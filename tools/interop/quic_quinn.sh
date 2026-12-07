@@ -214,9 +214,39 @@ run_quinn_client_case() {
   cat "$netz_log"
 }
 
+run_netz_client_retry_case() {
+  local port
+  port=$(free_udp_port)
+  local quinn_log="$work/quinn-server-retry.log"
+  local netz_log="$work/netz-client-retry.log"
+  "$quinn_peer" server "$port" "$work/quinn-cert.pem" \
+    "$work/quinn-key.pem" none retry >"$quinn_log" 2>&1 &
+  server_pid=$!
+  : >"$netz_log"
+  for _ in $(seq 1 200); do
+    grep -q 'Quinn interop server listening=' "$quinn_log" && break
+    kill -0 "$server_pid" 2>/dev/null || exit 1
+    sleep 0.05
+  done
+  grep -q 'Quinn interop server listening=' "$quinn_log" || {
+    echo 'timed out waiting for Quinn retry server' >&2
+    exit 1
+  }
+  run_with_timeout 20 "$netz_client" "$port" "$work/quinn-ca.pem" \
+    --peer=quinn --scenario=datagram --expect-retry >"$netz_log" 2>&1
+  wait "$server_pid"
+  server_pid=
+  grep -Fq 'Quinn server sent Retry' "$quinn_log"
+  grep -Fq 'netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true retry=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls' "$netz_log"
+  grep -Fq 'Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true retry=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls' "$quinn_log"
+  cat "$netz_log"
+  cat "$quinn_log"
+}
+
 run_netz_client_case datagram none
 run_quinn_client_case quinn_datagram none
 run_netz_client_case datagram_loss loss
 run_quinn_client_case quinn_datagram_loss loss
 run_netz_client_case datagram_reorder reorder
 run_quinn_client_case quinn_datagram_reorder reorder
+run_netz_client_retry_case

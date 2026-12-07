@@ -45,10 +45,12 @@ A fresh 2026-11-01 `interop-quic-quinn` run passed both roles with certificate
 verification, `hq-interop` ALPN, DATAGRAM, deterministic loss and reorder on
 netz outbound, a surviving stream sibling, and exact peer close; see
 `docs/evidence/quic_quinn/2026-11-01.json`. A 2026-12-07 aarch64 macOS run
-repeated all six role/fault cases with the checked-in Quinn 0.11.11 registry
-fallback because the pinned 0.12 development checkout is absent on that host;
-the fallback keeps DATAGRAM, stream, close, loss and reorder and excludes only
-the 0.12-specific handshake benchmark. See
+repeated all six role/fault cases plus an independent Retry case with the
+checked-in Quinn 0.11.11 registry fallback because the pinned 0.12 development
+checkout is absent on that host; the fallback keeps DATAGRAM, stream, close,
+Retry, loss and reorder and excludes only the 0.12-specific handshake
+benchmark. Quinn sends one Retry, netz reports `retry_processed=true`, and the
+full DATAGRAM/stream/close exchange completes. See
 `docs/evidence/quic_quinn/2026-12-07.json`.
 
 A fresh 2026-11-01 `interop-quic-s2n` run passed both roles with 32-stream

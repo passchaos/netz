@@ -95,7 +95,8 @@ pub fn main(init: std.process.Init) !void {
             scenario == .datagram_reorder) return error.InvalidArgument,
         .quinn => if ((scenario != .datagram and
             scenario != .datagram_loss and
-            scenario != .datagram_reorder) or expect_retry)
+            scenario != .datagram_reorder) or
+            (expect_retry and scenario != .datagram))
         {
             return error.InvalidArgument;
         },
@@ -467,7 +468,13 @@ pub fn main(init: std.process.Init) !void {
                     datagram_result.?.peer_boundary_bytes,
                 },
             ),
-            .quinn => std.debug.print(
+            .quinn => if (expect_retry) std.debug.print(
+                "netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true retry=true bidirectional=true small_datagrams=2 netz_boundary_bytes={d} quinn_boundary_bytes={d} oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls\n",
+                .{
+                    datagram_result.?.netz_boundary_bytes,
+                    datagram_result.?.peer_boundary_bytes,
+                },
+            ) else std.debug.print(
                 "netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes={d} quinn_boundary_bytes={d} oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls\n",
                 .{
                     datagram_result.?.netz_boundary_bytes,

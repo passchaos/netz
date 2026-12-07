@@ -69,8 +69,12 @@ async fn main() -> Result<()> {
             let cert = args.next().context("server requires CERT")?;
             let key = args.next().context("server requires KEY")?;
             let fault = datagram::Fault::parse(args.next().as_deref())?;
-            ensure!(args.next().is_none(), "unexpected server argument");
-            run_server(port, &cert, &key, fault).await
+            let force_retry = match args.next().as_deref() {
+                None => false,
+                Some("retry") => true,
+                Some(other) => bail!("unsupported server mode: {other}"),
+            };
+            run_server(port, &cert, &key, fault, force_retry).await
         }
         Some("client") => {
             let port = parse_port(args.next())?;
@@ -79,7 +83,7 @@ async fn main() -> Result<()> {
             ensure!(args.next().is_none(), "unexpected client argument");
             run_client(port, &ca, fault).await
         }
-        _ => bail!("usage: netz-quic-quinn-interop server PORT CERT KEY [none|loss|reorder] | client PORT CA [none|loss|reorder] | bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | bench-client PORT CA ROLE_PAIR [OPTIONS] | handshake-bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | handshake-bench-client PORT CA ROLE_PAIR [OPTIONS]"),
+        _ => bail!("usage: netz-quic-quinn-interop server PORT CERT KEY [none|loss|reorder] [retry] | client PORT CA [none|loss|reorder] | bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | bench-client PORT CA ROLE_PAIR [OPTIONS] | handshake-bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | handshake-bench-client PORT CA ROLE_PAIR [OPTIONS]"),
     }
 }
 
@@ -139,6 +143,7 @@ async fn run_server(
     cert_path: &str,
     key_path: &str,
     fault: datagram::Fault,
+    force_retry: bool,
 ) -> Result<()> {
     let server_config = server_config(cert_path, key_path, false)?;
 
@@ -152,9 +157,25 @@ async fn run_server(
         .await
         .context("incoming Quinn connection timed out")?
         .context("Quinn endpoint closed before accepting a connection")?;
-    let connection = timeout(TIMEOUT, incoming)
-        .await
-        .context("Quinn server handshake timed out")??;
+    let connection = if force_retry {
+        ensure!(
+            incoming.may_retry(),
+            "Quinn incoming cannot be retried in this state"
+        );
+        incoming.retry().context("Quinn Retry failed")?;
+        println!("Quinn server sent Retry");
+        let retried = timeout(TIMEOUT, endpoint.accept())
+            .await
+            .context("retried Quinn connection timed out")?
+            .context("Quinn endpoint closed before the retried connection")?;
+        timeout(TIMEOUT, retried)
+            .await
+            .context("Quinn retried handshake timed out")??
+    } else {
+        timeout(TIMEOUT, incoming)
+            .await
+            .context("Quinn server handshake timed out")??
+    };
     verify_handshake(&connection, true)?;
     let outcome = datagram::run(&connection, datagram::Role::Server, fault).await?;
 
@@ -163,17 +184,18 @@ async fn run_server(
     timeout(TIMEOUT, endpoint.wait_idle())
         .await
         .context("Quinn server close timed out")?;
+    let retry = if force_retry { "retry=true " } else { "" };
     match fault {
         datagram::Fault::None => println!(
-            "Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes={} quinn_boundary_bytes={} oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls",
+            "Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true {retry}bidirectional=true small_datagrams=2 netz_boundary_bytes={} quinn_boundary_bytes={} oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls",
             outcome.netz_boundary_bytes, outcome.quinn_boundary_bytes,
         ),
         datagram::Fault::Loss => println!(
-            "Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true fault=loss fault_scope=netz-client-outbound netz_datagrams_received={} first_datagram_missing=true unreliable_not_retransmitted=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls",
+            "Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true {retry}fault=loss fault_scope=netz-client-outbound netz_datagrams_received={} first_datagram_missing=true unreliable_not_retransmitted=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls",
             outcome.netz_datagrams_received,
         ),
         datagram::Fault::Reorder => println!(
-            "Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true fault=reorder fault_scope=netz-client-outbound netz_datagrams_received={} reordered={} all_datagrams_received=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls",
+            "Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true {retry}fault=reorder fault_scope=netz-client-outbound netz_datagrams_received={} reordered={} all_datagrams_received=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls",
             outcome.netz_datagrams_received, outcome.reordered,
         ),
     }

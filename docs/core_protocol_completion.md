@@ -45,9 +45,10 @@ current source and appropriate runtime evidence before being closed.
   endpoint roles over cleartext and TLS; results and the AArch64 ctypes shim
   are recorded in [the gate evidence](evidence/http_external_clients/2026-12-07.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
-  loss/reorder DATAGRAM and stream fault cases now pass in both endpoint roles
-  on aarch64 macOS; expand Retry, path-churn and long-running lifecycle
-  coverage. See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
+  loss/reorder DATAGRAM and stream fault cases plus a server-forced Retry now
+  pass in both endpoint roles on aarch64 macOS; expand path-churn and
+  long-running lifecycle coverage.
+  See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
   passed on aarch64 macOS in addition to the earlier Linux run, and the
   draft-15 HTTP/2 Python peer passed in both directions on the same host.
