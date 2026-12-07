@@ -322,10 +322,12 @@ test "include directory expansion follows Mosquitto order and file scopes" {
     try tmp.dir.createDir(io, "one.d", .default_dir);
     var one = try tmp.dir.openDir(io, "one.d", .{});
     defer one.close(io);
+    // Names must differ by more than case: case-insensitive filesystems
+    // (macOS APFS by default) merge A.conf/a.conf into one file.
     try one.writeFile(io, .{ .sub_path = "b.conf", .data = "listener 6\n" });
     try one.writeFile(io, .{ .sub_path = "A.conf", .data = "listener 3\n" });
-    try one.writeFile(io, .{ .sub_path = "a.conf", .data = "listener 4\n" });
-    try one.writeFile(io, .{ .sub_path = "B.conf", .data = "listener 5\n" });
+    try one.writeFile(io, .{ .sub_path = "C.conf", .data = "listener 4\n" });
+    try one.writeFile(io, .{ .sub_path = "d.conf", .data = "listener 5\n" });
     try one.writeFile(io, .{ .sub_path = "ignored.txt", .data = "bad\n" });
     try tmp.dir.createDir(io, "two dir", .default_dir);
     var two = try tmp.dir.openDir(io, "two dir", .{});
@@ -348,9 +350,9 @@ test "include directory expansion follows Mosquitto order and file scopes" {
     try std.testing.expectEqual(@as(usize, 6), document.scope_count);
     try std.testing.expectEqualStrings("listener 1\n", document.sources[0].bytes);
     try std.testing.expectEqualStrings("listener 3\n", document.sources[1].bytes);
-    try std.testing.expectEqualStrings("listener 4\n", document.sources[2].bytes);
-    try std.testing.expectEqualStrings("listener 5\n", document.sources[3].bytes);
-    try std.testing.expectEqualStrings("listener 6\n", document.sources[4].bytes);
+    try std.testing.expectEqualStrings("listener 6\n", document.sources[2].bytes);
+    try std.testing.expectEqualStrings("listener 4\n", document.sources[3].bytes);
+    try std.testing.expectEqualStrings("listener 5\n", document.sources[4].bytes);
     try std.testing.expectEqualStrings("listener 7\n", document.sources[5].bytes);
     try std.testing.expectEqualStrings("max_connections 2\n", document.sources[6].bytes);
     try std.testing.expectEqual(@as(usize, 0), document.sources[0].scope);
@@ -358,6 +360,18 @@ test "include directory expansion follows Mosquitto order and file scopes" {
     for (document.sources[1..6], 1..) |source, scope| {
         try std.testing.expectEqual(scope, source.scope);
     }
+}
+
+test "include file ordering is case-insensitive with uppercase tiebreak" {
+    var upper_a: [6]u8 = "A.conf".*;
+    var lower_a: [6]u8 = "a.conf".*;
+    var lower_b: [6]u8 = "b.conf".*;
+    var upper_c: [6]u8 = "C.conf".*;
+    try std.testing.expect(nameLessThan({}, &upper_a, &lower_a));
+    try std.testing.expect(!nameLessThan({}, &lower_a, &upper_a));
+    try std.testing.expect(nameLessThan({}, &lower_a, &lower_b));
+    // 'b' sorts before 'C' because the primary comparison ignores case.
+    try std.testing.expect(nameLessThan({}, &lower_b, &upper_c));
 }
 
 test "include directory expansion rejects nested directives" {

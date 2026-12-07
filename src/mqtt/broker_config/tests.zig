@@ -1748,6 +1748,8 @@ test "MQTT broker config loads include directories in Mosquitto order" {
     try tmp.dir.createDir(io, "one.d", .default_dir);
     var one = try tmp.dir.openDir(io, "one.d", .{});
     defer one.close(io);
+    // Names must differ by more than case: case-insensitive filesystems
+    // (macOS APFS by default) merge A.conf/a.conf into one file.
     try one.writeFile(io, .{
         .sub_path = "b.conf",
         .data = "listener 1886\nlistener_allow_anonymous true\n",
@@ -1757,11 +1759,11 @@ test "MQTT broker config loads include directories in Mosquitto order" {
         .data = "listener 1883\nlistener_allow_anonymous true\n",
     });
     try one.writeFile(io, .{
-        .sub_path = "a.conf",
+        .sub_path = "C.conf",
         .data = "listener 1884\nlistener_allow_anonymous true\n",
     });
     try one.writeFile(io, .{
-        .sub_path = "B.conf",
+        .sub_path = "d.conf",
         .data = "listener 1885\nlistener_allow_anonymous true\n",
     });
     try one.writeFile(io, .{
@@ -1785,7 +1787,7 @@ test "MQTT broker config loads include directories in Mosquitto order" {
     var config = try load(allocator, io, tmp.dir, "main.conf");
     defer config.deinit(allocator);
     try std.testing.expectEqual(@as(usize, 6), config.listeners.len);
-    const expected_ports = [_]u16{ 1882, 1883, 1884, 1885, 1886, 1887 };
+    const expected_ports = [_]u16{ 1882, 1883, 1886, 1884, 1885, 1887 };
     for (config.listeners, expected_ports) |listener, expected_port| {
         try std.testing.expectEqual(expected_port, listener.address.getPort());
     }
