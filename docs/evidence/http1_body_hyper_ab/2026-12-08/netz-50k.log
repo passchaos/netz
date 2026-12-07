@@ -1,0 +1,12 @@
+HTTP/1 streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 50000
+  ns/round-trip: 152097
+  aggregate body MiB/s: 205
+  checksum: 12200640
+record=config implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 chunk_bytes=16384 warmup=20 iterations=50000
+record=result implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 chunk_bytes=16384 warmup=20 iterations=50000 measured_body_bytes=1638400000 server_received_requests=50020 elapsed_ns=7604857417 ns_per_roundtrip=152097 aggregate_MiB_s=205 complete=true

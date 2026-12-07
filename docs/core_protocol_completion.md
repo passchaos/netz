@@ -110,7 +110,13 @@ HTTP/1 parse, HTTP/2 HPACK, HTTP/3 QPACK and QUIC padding-parse medians in
 The checked-in Linux baselines remain unchanged; the macOS fingerprint does not
 compare against them. Candidate optimizations still require interleaved A/B
 runs that preserve bytes, ordering, lifecycle, error behavior and memory
-ownership.
+ownership. A preliminary interleaved HTTP/1 16-KiB body comparison against
+Hyper measured netz at a 168-us median versus Hyper 125 us, but the harnesses
+use different runtime topologies (one zio backend versus multi-thread Tokio)
+and a 50,000-iteration netz run improved to 152 us; a 3-second sample found
+only kqueue I/O waits. The gap is recorded as a reference observation pending
+a topology-aligned measurement, not as a confirmed library regression; see
+[the preliminary evidence](evidence/http1_body_hyper_ab/2026-12-08/README.md).
 
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
