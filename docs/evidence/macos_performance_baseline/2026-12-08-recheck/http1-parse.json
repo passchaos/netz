@@ -1,0 +1,67 @@
+{
+  "entries": [
+    {
+      "name": "bench-http1-parse/borrowed",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        11208750,
+        11399375,
+        11221792,
+        11352333,
+        11011625
+      ],
+      "summary": {
+        "count": 5,
+        "min": 11011625,
+        "max": 11399375,
+        "mean": 11238775,
+        "stddev": 135258.88124481883,
+        "median": 11221792,
+        "p90": 11380558.2,
+        "p99": 11397493.32
+      }
+    },
+    {
+      "name": "bench-http1-parse/owned",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        11475417,
+        12108958,
+        12850791,
+        14953709,
+        14392917
+      ],
+      "summary": {
+        "count": 5,
+        "min": 11475417,
+        "max": 14953709,
+        "mean": 13156358.4,
+        "stddev": 1324804.0892638578,
+        "median": 12850791,
+        "p90": 14729392.2,
+        "p99": 14931277.32
+      }
+    },
+    {
+      "name": "bench-http1-parse/owned-host",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        19715458,
+        31150292,
+        17758958,
+        13198709,
+        19812250
+      ],
+      "summary": {
+        "count": 5,
+        "min": 13198709,
+        "max": 31150292,
+        "mean": 20327133.4,
+        "stddev": 5919290.043628463,
+        "median": 19715458,
+        "p90": 26615075.200000003,
+        "p99": 30696770.32
+      }
+    }
+  ]
+}

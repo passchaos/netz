@@ -1,0 +1,88 @@
+{
+  "entries": [
+    {
+      "name": "bench-http3-qpack/encode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        50750166,
+        50189625,
+        50731459,
+        49701084,
+        49543250
+      ],
+      "summary": {
+        "count": 5,
+        "min": 49543250,
+        "max": 50750166,
+        "mean": 50183116.8,
+        "stddev": 502802.43877825513,
+        "median": 50189625,
+        "p90": 50742683.2,
+        "p99": 50749417.72
+      }
+    },
+    {
+      "name": "bench-http3-qpack/large",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        740074333,
+        735316208,
+        801495208,
+        802246750,
+        740471625
+      ],
+      "summary": {
+        "count": 5,
+        "min": 735316208,
+        "max": 802246750,
+        "mean": 763920824.8,
+        "stddev": 31040151.610451482,
+        "median": 740471625,
+        "p90": 801946133.2,
+        "p99": 802216688.32
+      }
+    },
+    {
+      "name": "bench-http3-qpack/churn",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        51000209,
+        51040541,
+        52062250,
+        52290916,
+        51542959
+      ],
+      "summary": {
+        "count": 5,
+        "min": 51000209,
+        "max": 52290916,
+        "mean": 51587375,
+        "stddev": 522731.3498297195,
+        "median": 51542959,
+        "p90": 52199449.6,
+        "p99": 52281769.36
+      }
+    },
+    {
+      "name": "bench-http3-qpack/decode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        29584667,
+        30327875,
+        30549875,
+        30640459,
+        30964792
+      ],
+      "summary": {
+        "count": 5,
+        "min": 29584667,
+        "max": 30964792,
+        "mean": 30413533.6,
+        "stddev": 462239.5860242173,
+        "median": 30549875,
+        "p90": 30835058.8,
+        "p99": 30951818.68
+      }
+    }
+  ]
+}

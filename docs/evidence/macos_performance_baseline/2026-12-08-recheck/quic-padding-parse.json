@@ -1,0 +1,46 @@
+{
+  "entries": [
+    {
+      "name": "bench-quic-padding-parse/padding-only",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        30327417,
+        28151500,
+        27061750,
+        29577875,
+        28659833
+      ],
+      "summary": {
+        "count": 5,
+        "min": 27061750,
+        "max": 30327417,
+        "mean": 28755675,
+        "stddev": 1130484.9207112852,
+        "median": 28659833,
+        "p90": 30027600.2,
+        "p99": 30297435.32
+      }
+    },
+    {
+      "name": "bench-quic-padding-parse/padding-then-ping",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        28065084,
+        27954542,
+        29145084,
+        27594875,
+        27596000
+      ],
+      "summary": {
+        "count": 5,
+        "min": 27594875,
+        "max": 29145084,
+        "mean": 28071117,
+        "stddev": 569135.1071680607,
+        "median": 27954542,
+        "p90": 28713084,
+        "p99": 29101884
+      }
+    }
+  ]
+}

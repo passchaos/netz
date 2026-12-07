@@ -1,0 +1,193 @@
+{
+  "entries": [
+    {
+      "name": "bench-http2-hpack/encode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        11055584,
+        11413041,
+        10942292,
+        10634875,
+        9710666
+      ],
+      "summary": {
+        "count": 5,
+        "min": 9710666,
+        "max": 11413041,
+        "mean": 10751291.6,
+        "stddev": 576791.4267790742,
+        "median": 10942292,
+        "p90": 11270058.2,
+        "p99": 11398742.72
+      }
+    },
+    {
+      "name": "bench-http2-hpack/decode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        23012625,
+        22154834,
+        22302500,
+        22810875,
+        22776625
+      ],
+      "summary": {
+        "count": 5,
+        "min": 22154834,
+        "max": 23012625,
+        "mean": 22611491.8,
+        "stddev": 326172.5791953697,
+        "median": 22776625,
+        "p90": 22931925,
+        "p99": 23004555
+      }
+    },
+    {
+      "name": "bench-http2-hpack/decode-into",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        22097458,
+        22258708,
+        22225958,
+        22237750,
+        22240708
+      ],
+      "summary": {
+        "count": 5,
+        "min": 22097458,
+        "max": 22258708,
+        "mean": 22212116.4,
+        "stddev": 58281.175024531265,
+        "median": 22237750,
+        "p90": 22251508,
+        "p99": 22257988
+      }
+    },
+    {
+      "name": "bench-http2-hpack/decode-owned",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        23673042,
+        23389250,
+        23702167,
+        23476000,
+        23496583
+      ],
+      "summary": {
+        "count": 5,
+        "min": 23389250,
+        "max": 23702167,
+        "mean": 23547408.4,
+        "stddev": 120358.20378287519,
+        "median": 23496583,
+        "p90": 23690517,
+        "p99": 23701002
+      }
+    },
+    {
+      "name": "bench-http2-hpack/stateful-roundtrip",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        20417375,
+        20709916,
+        20813083,
+        20363583,
+        20360709
+      ],
+      "summary": {
+        "count": 5,
+        "min": 20360709,
+        "max": 20813083,
+        "mean": 20532933.2,
+        "stddev": 190526.2107054039,
+        "median": 20417375,
+        "p90": 20771816.2,
+        "p99": 20808956.32
+      }
+    },
+    {
+      "name": "bench-http2-hpack/stateless-roundtrip",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        52238125,
+        52103959,
+        52190542,
+        51337208,
+        51870209
+      ],
+      "summary": {
+        "count": 5,
+        "min": 51337208,
+        "max": 52238125,
+        "mean": 51948008.6,
+        "stddev": 330587.5538023782,
+        "median": 52103959,
+        "p90": 52219091.8,
+        "p99": 52236221.68
+      }
+    },
+    {
+      "name": "bench-http2-hpack/encoder-churn",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        7345750,
+        7327333,
+        7353125,
+        7302083,
+        7272708
+      ],
+      "summary": {
+        "count": 5,
+        "min": 7272708,
+        "max": 7353125,
+        "mean": 7320199.8,
+        "stddev": 29568.407352442937,
+        "median": 7327333,
+        "p90": 7350175,
+        "p99": 7352830
+      }
+    },
+    {
+      "name": "bench-http2-hpack/decoder-churn",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        1306041,
+        1298000,
+        1286458,
+        1281292,
+        1284709
+      ],
+      "summary": {
+        "count": 5,
+        "min": 1281292,
+        "max": 1306041,
+        "mean": 1291300,
+        "stddev": 9265.348239542862,
+        "median": 1286458,
+        "p90": 1302824.6,
+        "p99": 1305719.36
+      }
+    },
+    {
+      "name": "bench-http2-hpack/header-validation",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        6400625,
+        6614375,
+        6633625,
+        6641375,
+        6622583
+      ],
+      "summary": {
+        "count": 5,
+        "min": 6400625,
+        "max": 6641375,
+        "mean": 6582516.6,
+        "stddev": 91412.4805605887,
+        "median": 6622583,
+        "p90": 6638275,
+        "p99": 6641065
+      }
+    }
+  ]
+}
