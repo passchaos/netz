@@ -399,10 +399,13 @@ fn runBenchmarkWithAllocator(
     var backend = try netz.runtime.Backend.init(allocator);
     defer backend.deinit();
     const io = backend.io();
-    const original_dcid =
-        [_]u8{ 0x6e, 0x7a, 0x77, 0x74, 0x62, 0x00, 0x00, 0x01 };
-    const client_cid =
-        [_]u8{ 0x6e, 0x7a, 0x77, 0x74, 0x62, 0x00, 0x00, 0x02 };
+    // Fresh connection IDs per process prevent delayed datagrams from a
+    // previous benchmark run from reaching a new connection with the same
+    // tuple and failing authentication.
+    var original_dcid: [8]u8 = undefined;
+    var client_cid: [8]u8 = undefined;
+    std.Io.random(io, &original_dcid);
+    std.Io.random(io, &client_cid);
     var socket_traffic: netz.quic.runtime.SocketTrafficCounters = .{};
     const uri = try std.fmt.allocPrint(
         allocator,

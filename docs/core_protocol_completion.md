@@ -174,20 +174,19 @@ a cross-pair observation rather than a stack attribution. See
 The WebTransport wtransport gate also runs natively on aarch64 macOS after the
 same timeout, CPU-enumeration and pinning portability changes. Three runs with
 one 4-MiB stream and 5,000 32-byte DATAGRAM round trips verified every sample's
-bytes, checksum and completion. The wtransport-client+netz-server stream
-direction was stable at 65.1-68.4 ms (58.5-61.4 MiB/s), while the
-netz-client+wtransport-server direction was slow in five additional
-stream-only runs (284.5-300.9 ms, 13.3-14.1 MiB/s); the earlier 71.8-ms result
-was an outlier. DATAGRAM p50 stayed at 80.0-84.4 us in both directions, and a
-sample profile of the slow client showed wait time plus sent-packet loss scans
-as the main costs. A candidate that drained received packets during the
-blocking send path's pacing waits regressed to a 0.787 median ratio (1/8 wins)
-and was reverted; connection stats point at a 28.7-ms smoothed RTT against a
-56.5-us minimum with a mostly idle wtransport server, and an RTT probe shows
-1.0-3.3-ms samples with only 0-296-us ACK Delay fields, placing the delay on
-the client's ACK-processing side. The gate has no
-same-implementation controls, so the stream asymmetry remains a performance
-lead rather than an attribution. See
+bytes, checksum and completion. The stream directions show wide run-to-run
+variance: one window measured the netz-client direction at 284.5-300.9 ms
+(13.3-14.1 MiB/s), while later windows of the same client measured 65.3-93.2 ms
+(42.9-61.3 MiB/s); the wtransport-client direction ranged from 65.1 to
+98.4 ms. DATAGRAM p50 stayed at 80.0-84.4 us in both directions. The earlier
+13-14 MiB/s regime is not reproducible, so the cross-pair gate is not a
+reliable attribution instrument on this shared host. A candidate that drained
+received packets during the blocking send path's pacing waits regressed to a
+0.787 median ratio (1/8 wins) and was reverted; a benchmark-only receive pump
+improved one pump arm within the run but failed with `AuthenticationFailed` in
+later arms and was not committed. Connection stats and a temporary RTT probe
+from the slow window place the delay on the client's ACK-processing side rather
+than server ACK generation, but that lead remains host-dependent. See
 [the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json)
 and [the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json).
 

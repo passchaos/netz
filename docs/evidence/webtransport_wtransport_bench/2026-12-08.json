@@ -47,7 +47,19 @@
     "wtransport_client_to_netz_server_median_MiB_s": [50.74, 47.10, 54.19, 59.01, 55.43],
     "netz_client_to_wtransport_server_median_ms": [299.98, 284.54, 300.86, 292.42, 297.87],
     "netz_client_to_wtransport_server_median_MiB_s": [13.33, 14.06, 13.29, 13.68, 13.43],
-    "conclusion": "The slow netz-client direction is the stable regime; the 71.75 ms result in the three-run batch was an outlier."
+    "conclusion": "This five-run series was a slow-regime window, not a stable property. Later runs of the same baseline client measured 65.3-93.2 ms (42.9-61.3 MiB/s) in the netz-client direction, so the asymmetry is not reproducible across windows."
+  },
+  "later_observations": {
+    "baseline_pump_batch_base_arm_ms": [71.27, 77.24, 85.89, 93.19, 88.45],
+    "baseline_pump_batch_base_arm_MiB_s": [56.13, 51.79, 46.57, 42.92, 45.22],
+    "random_cid_stream_run": {
+      "wtransport_client_to_netz_server_ms": 98.35,
+      "wtransport_client_to_netz_server_MiB_s": 40.67,
+      "netz_client_to_wtransport_server_ms": 65.29,
+      "netz_client_to_wtransport_server_MiB_s": 61.26,
+      "log": "2026-12-08/random-cid-stream.log"
+    },
+    "note": "Both directions vary from roughly 40 to 61 MiB/s across windows, and the earlier netz-client 13-14 MiB/s window was not reproduced. The cross-pair gate is not a reliable attribution instrument on this shared host without many repetitions."
   },
   "profile": {
     "command": "sample <netz-client pid> 5 during the netz-client+wtransport-server stream upload",
@@ -67,7 +79,7 @@
     "macOS runs unpinned; Linux keeps the distinct client/server CPUs."
   ],
   "attribution": "Cross-pair only. The gate has no netz-net or wtransport-wtransport controls, and a manual netz-net stream control failed with ReliableResetNotNegotiated because the two netz bench endpoints did not negotiate the same WebTransport reset feature. The stream asymmetry therefore cannot be attributed to the client or server stack.",
-  "notes": "The wtransport-client+netz-server stream direction was stable at 65.1-68.4 ms. The netz-client+wtransport-server direction was slow in five additional stream-only runs (284.5-300.9 ms, 13.3-14.1 MiB/s); the 71.8 ms result in the three-run batch was an outlier. Datagram p50 stayed at 80.0-84.4 us in both directions, so the slowdown is specific to the netz client stream-upload path or the wtransport server receive path, not the basic round-trip path. A sample profile of the slow client shows mostly wait time plus sent-packet loss-threshold scans as the largest CPU consumers. Host load was shared and the processes were unpinned; absolute values are not comparable with the CPU-pinned Linux baselines.",
+  "notes": "The stream directions show wide run-to-run variance: one window measured the netz-client direction at 284.5-300.9 ms (13.3-14.1 MiB/s) while a later window measured 65.3-93.2 ms (42.9-61.3 MiB/s), and the wtransport-client direction ranged from 65.1 to 98.4 ms. The earlier 13-14 MiB/s regime is therefore not reproducible and the cross-pair gate is not a reliable attribution instrument on this shared host without many repetitions. Datagram p50 stayed at 80.0-84.4 us in both directions. A sample profile of one slow window showed mostly wait time plus sent-packet loss-threshold scans. Host load was shared and the processes were unpinned; absolute values are not comparable with the CPU-pinned Linux baselines.",
   "logs": [
     "2026-12-08/run-1.log",
     "2026-12-08/run-2.log",
@@ -77,12 +89,13 @@
     "2026-12-08/stream-runs/run-3.log",
     "2026-12-08/stream-runs/run-4.log",
     "2026-12-08/stream-runs/run-5.log",
-    "2026-12-08/profile.txt"
+    "2026-12-08/profile.txt",
+    "2026-12-08/random-cid-stream.log"
   ],
   "source_sha256": {
     "tools/interop/webtransport_wtransport.sh": "cf7c2460429bc62db3908ae1b1608015e7a82c7727f23e72cb30d885a428ad9a",
-    "tools/interop/webtransport_wtransport_bench.zig": "42722d6e5e9b7ed6d726de02006d6da548c8230f15ca693b5e9e5358ec0ab579",
-    "tools/interop/webtransport_wtransport_client.zig": "b9f5cdb97f4601a629a1af183062329dd28dad8f894c5a5f1190c11c710d77b6",
-    "tools/interop/webtransport_wtransport_server.zig": "1de68a840f8a1e229534abb9fc839b25c2eed4eba63b20cb00e2d4358dbf47fd"
+    "tools/interop/webtransport_wtransport_bench.zig": "cee0030cb6f3d866738a0c68cee2bc6eff3ad0024974c36665c24eb38c746ec8",
+    "tools/interop/webtransport_wtransport_client.zig": "c83a9a98502b2b1a10da2db5950b524415450c1109cdddced1ba02b043f0ddbc",
+    "tools/interop/webtransport_wtransport_server.zig": "255be672366c4017e0e8145353b9b28f652f29afcb2596191a03303f70ce13d4"
   }
 }

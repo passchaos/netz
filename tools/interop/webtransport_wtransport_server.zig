@@ -609,8 +609,8 @@ fn runBenchmarkWithAllocator(
         netz.tls.testing.certificate_base64,
     );
     const key_pair = try netz.tls.testing.serverKeyPair();
-    const server_cid =
-        [_]u8{ 0x6e, 0x7a, 0x77, 0x74, 0x73, 0x00, 0x00, 0x01 };
+    var server_cid: [8]u8 = undefined;
+    std.Io.random(io, &server_cid);
     var socket_traffic: netz.quic.runtime.SocketTrafficCounters = .{};
     var server = try netz.webtransport.runtime.HandshakeServer.bind(
         allocator,

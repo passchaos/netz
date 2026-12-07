@@ -1369,30 +1369,23 @@ after replacing its GNU `timeout`/`taskset` calls with portable helpers and
 falling back from `sched_getaffinity` to `os.cpu_count()`. Three runs with one
 4-MiB stream (20 warmup, 5 samples) and 5,000 32-byte DATAGRAM round trips
 verified every sample's bytes, checksum 534,773,760 or 15,084,056, and
-completion. The wtransport-client+netz-server stream direction was stable at
-65.1-68.4 ms (58.5-61.4 MiB/s). The netz-client+wtransport-server direction was
-slow in five additional stream-only runs (284.5-300.9 ms, 13.3-14.1 MiB/s);
-the 71.8 ms third run in the first batch was an outlier. DATAGRAM p50 stayed at
-80.0-84.4 us in both directions, so the slowdown is specific to the netz client
-stream-upload path or the wtransport server receive path. A sample profile of
-the slow client showed mostly wait time with the sent-packet packet-threshold
-and time-threshold loss scans as the largest user-space CPU consumers. The gate
-has no same-implementation controls, and a manual netz-net stream control
-failed with `ReliableResetNotNegotiated`, so the stream asymmetry remains a
-performance lead rather than an attribution. macOS runs unpinned. See
-`docs/evidence/webtransport_wtransport_bench/2026-12-08.json`.
-
-The first candidate for that lead, draining received packets during the
-blocking send path's pacing waits, was rejected: eight interleaved pairs
-measured a 0.787 median candidate/base ratio with only one candidate win, and
-the change was reverted. Connection stats now show the slow regime at a
-~595-KiB congestion window, 28.7-ms smoothed RTT versus 56.5-us minimum RTT,
-and a 25.9-MB/s pacing rate while the wtransport server remains mostly idle.
-A temporary RTT probe then showed inflated samples of 1.0-3.3 ms with ACK
-Delay fields of only 0-296 us, so the delay is on the client's ACK-processing
-side rather than in the server's ACK generation. The next investigation
-targets receive starvation in the blocking send loop, not the pacing sleep
-itself. See `docs/evidence/quic_pacing_receive_service/2026-12-08.json`.
+completion. The stream directions show wide run-to-run variance: one window
+measured the netz-client direction at 284.5-300.9 ms (13.3-14.1 MiB/s), while
+later windows of the same client measured 65.3-93.2 ms (42.9-61.3 MiB/s), and
+the wtransport-client direction ranged from 65.1 to 98.4 ms. DATAGRAM p50
+stayed at 80.0-84.4 us in both directions. The earlier 13-14 MiB/s regime is
+not reproducible, so the cross-pair gate is not a reliable attribution
+instrument on this shared host. A sample profile of one slow window showed
+wait time plus sent-packet loss scans; a candidate that drained received
+packets during pacing waits was rejected (0.787 median ratio, 1/8 wins) and
+reverted. A benchmark-only receive-pump experiment improved one pump arm
+within the run from 34.7 to 54.9 MiB/s, but two later pump arms failed with
+`AuthenticationFailed`, so it was not committed. Connection stats and a
+temporary RTT probe from the slow window point at client-side ACK processing
+rather than server ACK generation; that lead remains open and host-dependent.
+macOS runs unpinned. See
+`docs/evidence/webtransport_wtransport_bench/2026-12-08.json` and
+`docs/evidence/quic_pacing_receive_service/2026-12-08.json`.
 
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented
