@@ -1,0 +1,27 @@
+{
+  "command": "zig build interop-webtransport-wtransport -j1",
+  "date": "2026-12-07",
+  "base_revision": "645b0b3c",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "log": "2026-12-07/interop.log",
+  "peer": "wtransport d96cbb87 (quinn/tokio)",
+  "status": "passed",
+  "portability_changes": [
+    "The gate uses a portable outer timeout when GNU timeout/gtimeout is absent."
+  ],
+  "transcripts": [
+    "wtransport client interop passed: CONNECT admission-headers=true DATAGRAM max_datagram_size=1287 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close client_io=wtransport-quinn-tokio server_io=zio-std-io",
+    "netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1170 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-connection-close=true close client_io=wtransport-quinn-tokio server_io=zio-std-io",
+    "netz WebTransport client interop passed: CONNECT uri=true rejection=404 admission-headers=true DATAGRAM max_datagram_size=1170 oversized_rejected=true bidi uni reset=73 stop=74 dropped_stop_sending=1 concurrent_sibling=true reuse=true peer-close client_io=zio-std-io server_io=wtransport-quinn-tokio",
+    "wtransport server rejected CONNECT with 404",
+    "wtransport server interop passed: CONNECT admission-headers=true DATAGRAM max_datagram_size=1350 oversized_rejected=true bidi uni reset=73 stop=74 reuse=true client_io=zio-std-io server_io=wtransport-quinn-tokio",
+    "exit=0"
+  ],
+  "source_sha256": {
+    "tools/interop/webtransport_wtransport.sh": "bf07436895bd7587d45d2e9dc15fa37b51ba3ff1ce93c925bfc18460771548ce",
+    "tools/interop/webtransport_wtransport/Cargo.toml": "6271db10aac55e501986ce8916e3d27fae09bfe2963951d4449660d3bfe29d4c",
+    "tools/interop/webtransport_wtransport/Cargo.lock": "040053b170033c9afeedff3c2d502b0ee2f82a17387a98ba67b4526e9f90f978",
+    "tools/interop/webtransport_wtransport/src/main.rs": "0a8423c7048b008cfcb959a1f7948c032f8ae0cefadd3fdff2443e09f60ce9b8"
+  }
+}

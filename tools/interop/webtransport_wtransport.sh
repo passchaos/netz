@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 netz_server=${1:?netz server executable path}
 netz_client=${2:?netz client executable path}
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -279,7 +304,7 @@ if ! grep -q 'WebTransport interop server listening' "$work/server.log"; then
   exit 1
 fi
 
-if ! timeout 180s cargo run --quiet --release --locked \
+if ! run_with_timeout 180 cargo run --quiet --release --locked \
     --manifest-path "$client_manifest" -- client "$port" \
     >"$work/wtransport-client.log" 2>&1; then
   cat "$work/wtransport-client.log" >&2
@@ -310,7 +335,7 @@ grep -Fq 'client_io=wtransport-quinn-tokio server_io=zio-std-io' \
 
 rust_log="$work/wtransport-server.log"
 : >"$rust_log"
-timeout 30s cargo run --quiet --release --locked \
+run_with_timeout 30 cargo run --quiet --release --locked \
   --manifest-path "$client_manifest" -- server \
   >"$rust_log" 2>&1 &
 server_pid=$!
@@ -331,7 +356,7 @@ if [[ -z "${rust_port:-}" ]]; then
   cat "$rust_log" >&2
   exit 1
 fi
-if ! timeout 30s "$netz_client" "$rust_port" \
+if ! run_with_timeout 30 "$netz_client" "$rust_port" \
     >"$work/netz-client.log" 2>&1; then
   cat "$work/netz-client.log" >&2
   cat "$rust_log" >&2

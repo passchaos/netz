@@ -50,11 +50,13 @@ current source and appropriate runtime evidence before being closed.
   long-running lifecycle coverage.
   See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
-  passed on aarch64 macOS in addition to the earlier Linux run, and the
-  draft-15 HTTP/2 Python peer passed in both directions on the same host.
-  Broaden H2 draft peer coverage and audit capability differences among public
-  adapters. See [the browser evidence](evidence/webtransport_chrome/2026-12-07.json)
-  and [the H2 peer evidence](evidence/webtransport_h2_python/2026-12-07.json).
+  passed on aarch64 macOS in addition to the earlier Linux run; the draft-15
+  HTTP/2 Python peer and the pinned wtransport peer passed in both directions
+  on the same host. Broaden H2 draft peer coverage and audit capability
+  differences among public adapters. See
+  [the browser evidence](evidence/webtransport_chrome/2026-12-07.json),
+  [the H2 peer evidence](evidence/webtransport_h2_python/2026-12-07.json), and
+  [the wtransport evidence](evidence/webtransport_wtransport/2026-12-07.json).
 - Cross-protocol APIs: continue checking body replay, partial progress, source
   and callback errors, deadlines, trust policy and same-connection reuse.
   Reader bodies with declared trailers now stream through an HTTPS CONNECT
