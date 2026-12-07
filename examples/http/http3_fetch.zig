@@ -4,6 +4,10 @@ const netz = @import("netz");
 const default_uri = "https://robotics.bytedance.com/";
 const max_attempts = 5;
 
+/// Diagnostic group selection for public peers with limited key-exchange
+/// support. `.default` leaves the library's production preference unchanged.
+const KeyExchange = enum { default, x25519, hybrid, mixed, classic };
+
 const DiscoveredTarget = struct {
     allocator: std.mem.Allocator,
     alpn: []u8,
@@ -36,6 +40,7 @@ pub fn main(init: std.process.Init) !void {
     var manual_alt_svc: ?[]const u8 = null;
     var expected_status: ?u16 = null;
     var min_body_bytes: ?usize = null;
+    var key_exchange: KeyExchange = .default;
     while (args.next()) |arg| {
         if (std.mem.eql(u8, arg, "--verify")) {
             verify_server = true;
@@ -50,6 +55,11 @@ pub fn main(init: std.process.Init) !void {
             method = arg["--method=".len..];
         } else if (std.mem.startsWith(u8, arg, "--alt-svc=")) {
             manual_alt_svc = arg["--alt-svc=".len..];
+        } else if (std.mem.startsWith(u8, arg, "--key-exchange=")) {
+            key_exchange = std.meta.stringToEnum(
+                KeyExchange,
+                arg["--key-exchange=".len..],
+            ) orelse return error.InvalidArgument;
         } else if (std.mem.startsWith(u8, arg, "--expect-status=")) {
             expected_status = try std.fmt.parseInt(
                 u16,
@@ -82,7 +92,7 @@ pub fn main(init: std.process.Init) !void {
     // Verify the server with the platform roots by default, matching the
     // unified HTTP client. `--no-verify` is only for controlled test peers;
     // `--verify` remains accepted as an explicit no-op for older scripts.
-    var response = try fetchWithRetries(allocator, io, uri, method, verify_server, if (discovered) |*target| target else null, init.minimal.environ);
+    var response = try fetchWithRetries(allocator, io, uri, method, verify_server, if (discovered) |*target| target else null, key_exchange, init.minimal.environ);
     defer response.deinit(allocator);
     if (expected_status) |expected| {
         if (response.response.status != expected) return error.UnexpectedStatus;
@@ -153,12 +163,13 @@ fn fetchWithRetries(
     method: []const u8,
     verify_server: bool,
     discovered: ?*const DiscoveredTarget,
+    key_exchange: KeyExchange,
     environ: std.process.Environ,
 ) !netz.http3.runtime.OwnedHandshakeResponse {
     var attempt: usize = 0;
     var last_err: ?anyerror = null;
     while (attempt < max_attempts) : (attempt += 1) {
-        return fetchOnce(allocator, io, uri, method, verify_server, discovered, environ) catch |err| {
+        return fetchOnce(allocator, io, uri, method, verify_server, discovered, key_exchange, environ) catch |err| {
             last_err = err;
             std.debug.print(
                 "HTTP/3 fetch attempt {d}/{d} failed: {s}\n",
@@ -177,6 +188,7 @@ fn fetchOnce(
     method: []const u8,
     verify_server: bool,
     discovered: ?*const DiscoveredTarget,
+    key_exchange: KeyExchange,
     environ: std.process.Environ,
 ) !netz.http3.runtime.OwnedHandshakeResponse {
     var original_dcid: [8]u8 = undefined;
@@ -185,6 +197,33 @@ fn fetchOnce(
     try std.Io.randomSecure(io, &local_cid);
 
     const native_environ: ?std.process.Environ = if (verify_server) environ else null;
+
+    var handshake_options: netz.quic.handshake.ClientOptions = .{
+        .original_destination_connection_id = &original_dcid,
+        .local_connection_id = &local_cid,
+        .max_crypto_buffer = 64 * 1024,
+        .handshake_recovery = .{
+            .initial_pto_ms = 750,
+            .max_pto_ms = 6000,
+            .max_retries = 5,
+            .max_duration_ms = 30_000,
+        },
+        .system_environ = native_environ,
+    };
+    switch (key_exchange) {
+        .default => {},
+        .x25519 => handshake_options.key_exchange_groups = &.{.x25519},
+        .hybrid => handshake_options.key_exchange_groups = &.{.x25519_mlkem768},
+        .mixed => handshake_options.key_exchange_groups = &.{
+            .x25519_mlkem768,
+            .x25519,
+        },
+        .classic => handshake_options.key_exchange_groups = &.{
+            .x25519,
+            .secp256r1,
+            .secp384r1,
+        },
+    }
 
     if (discovered) |target| {
         return try netz.http3.runtime.HandshakeClient.requestUriAltSvc(
@@ -202,18 +241,7 @@ fn fetchOnce(
             .{ .method = method },
             .{ .quic = .{ .max_datagram_size = 4096, .max_frames_per_datagram = 16 } },
             .{
-                .handshake = .{
-                    .original_destination_connection_id = &original_dcid,
-                    .local_connection_id = &local_cid,
-                    .max_crypto_buffer = 64 * 1024,
-                    .handshake_recovery = .{
-                        .initial_pto_ms = 750,
-                        .max_pto_ms = 6000,
-                        .max_retries = 5,
-                        .max_duration_ms = 30_000,
-                    },
-                    .system_environ = native_environ,
-                },
+                .handshake = handshake_options,
                 .session = .{ .max_stream_buffer = 512 * 1024 },
             },
         );
@@ -227,18 +255,7 @@ fn fetchOnce(
         .{ .method = method },
         .{ .quic = .{ .max_datagram_size = 4096, .max_frames_per_datagram = 16 } },
         .{
-            .handshake = .{
-                .original_destination_connection_id = &original_dcid,
-                .local_connection_id = &local_cid,
-                .max_crypto_buffer = 64 * 1024,
-                .handshake_recovery = .{
-                    .initial_pto_ms = 750,
-                    .max_pto_ms = 6000,
-                    .max_retries = 5,
-                    .max_duration_ms = 30_000,
-                },
-                .system_environ = native_environ,
-            },
+            .handshake = handshake_options,
             .session = .{ .max_stream_buffer = 512 * 1024 },
         },
     );
@@ -260,7 +277,7 @@ fn discoverAltSvc(
     // runtime exposes raw blocking TCP/TLS operations and can hang when one
     // resolved address blackholes. If this probe fails, main treats discovery
     // as best-effort and falls back to the normal request path.
-    var response = try fetchWithRetries(allocator, io, uri, "HEAD", false, null, environ);
+    var response = try fetchWithRetries(allocator, io, uri, "HEAD", false, null, .default, environ);
     defer response.deinit(allocator);
 
     const alt = (try netz.http3.firstHttp3AltSvcHeader(response.response.headers)) orelse {

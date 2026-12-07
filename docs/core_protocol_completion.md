@@ -61,6 +61,12 @@ current source and appropriate runtime evidence before being closed.
   including KeyUpdate, fragmented text, Ping/Pong, unsolicited Pong and bounded
   close; see
   [the Hyper evidence](evidence/websocket_hyper_h2/2026-12-08.json).
+- HTTP/3 public interop: ByteDance passed with the production default on
+  aarch64 macOS; Meta and Cloudflare passed in an X25519-only full run, while
+  Cloudflare is currently network-flaky. quic.tech exposed an oversized
+  four-share ClientHello; the client now sends only X25519MLKEM768 and X25519
+  shares by default, matching browsers. See
+  [the public H3 evidence](evidence/http3_public/2026-12-08.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
   loss/reorder DATAGRAM and stream fault cases, a server-forced Retry,
   UDP-proxy outbound loss/corruption/reorder in both directions, a Quinn client

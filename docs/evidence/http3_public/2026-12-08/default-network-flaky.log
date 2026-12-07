@@ -1,0 +1,47 @@
+[traex-zig-guard 2026-12-08 01:31:30] waiting for the global TRAE Zig build slot
+[traex-zig-guard 2026-12-08 01:33:39] started Zig tree root=98530 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+HTTP/3 public interop: ByteDance/Tengine verified HEAD
+Alt-Svc override: h3 authority=:443 -> robotics.bytedance.com:443 ma=2592000
+debug(zio): Spawning thread 0
+HTTP/3 https://robotics.bytedance.com/ -> 200
+:status: 200
+server: Tengine
+content-type: text/html; charset=utf-8
+date: Mon, 07 Dec 2026 17:33:50 GMT
+vary: Accept-Encoding
+cache-control: no-cache
+x-ggw-config-version: 591335
+x-tt-logid: 20261208013350C7E4534DB940E234E592
+server-timing: inner; dur=9
+x-tt-trace-host: 01f91df4f06fbd644ddecc00e64dd160e5864810c577a6a08794264840126271b153d96b84fe1d7aa4dc80212ef56291812bb9bad490a7941273af2b837439b8ffcbe9fae671e06115d0720468055a953fa21bae0331b4e6051e4702b99777b1fc
+x-tt-trace-tag: id=03;cdn-cache=miss;type=dyn
+x-tt-trace-id: 00-261208013350C7E4534DB940E234E592-4E1D0BA00A4D4699-00
+x-tt-timestamp: 1796664830.952
+via: cache29.l2cm9-7[25,0], cache8.cn8517[42,0]
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+timing-allow-origin: *
+eagleid: dcb5ab1c17966648309227557e
+body-bytes: 0
+debug(zio): Removing thread 0
+HTTP/3 public interop: Cloudflare verified GET and cross-signed anchor
+Alt-Svc override: h3 authority=:443 -> cloudflare-quic.com:443 ma=86400
+debug(zio): Spawning thread 0
+HTTP/3 fetch attempt 1/5 failed: ConnectionClosed
+HTTP/3 fetch attempt 2/5 failed: ConnectionClosed
+debug(zio): Removing thread 0
+HTTP/3 fetch attempt 3/5 failed: ConnectionClosed
+debug(zio): Spawning thread 1
+debug(zio): Removing thread 1
+interop-http3-public
++- run sh failure
+error: process exited with error code 124
+failed command: sh tools/interop/http3_public.sh ./.zig-cache/o/772bdfc8c9c0f03988e31e707dee8938/netz-http3-public-fetch
+
+Build Summary: 7/9 steps succeeded (1 failed)
+interop-http3-public transitive failure
++- run sh failure
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/0f23196b0d50c7a101fff0e31426d825/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0x6413f388 -Z44b9d11e2ca71c8f interop-http3-public -j1
+[traex-zig-guard 2026-12-08 01:38:51] finished Zig tree root=98530 peak=48MiB result=0
+EXIT:1

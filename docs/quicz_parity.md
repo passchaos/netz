@@ -83,6 +83,18 @@ each ACK and for its Finished flight. quic.tech
 now completes the handshake and returns HTTP/3 200 with a 462-byte body. See
 `docs/evidence/http3_public/2026-11-01.json`.
 
+On 2026-12-08 the public HTTP/3 gate was exercised from aarch64 macOS.
+ByteDance passed with the production default; Meta and Cloudflare passed in an
+X25519-only full run, but Cloudflare was network-flaky in later runs.
+quic.tech/quiche exposed a key-share sizing issue: the previous default
+offered four key shares (X25519MLKEM768, X25519, P-256, P-384) and timed out on
+every attempt, while X25519MLKEM768+X25519 passed on attempt 3 and the classic
+NIST set passed on attempt 1. The client default now sends only
+X25519MLKEM768 and X25519 key shares, matching the browser default key-share
+set and keeping the ClientHello compact; NIST groups remain available to
+callers that explicitly request them. See
+`docs/evidence/http3_public/2026-12-08.json`.
+
 After both handshake fixes, the external client-role gates were re-run on
 2026-11-01: `interop-quic-quinn`, `interop-quic-s2n`, `interop-quic-quic-go`,
 `interop-http3-quic-go`, `interop-websocket-h3-quic-go`, `interop-http3-tquic`

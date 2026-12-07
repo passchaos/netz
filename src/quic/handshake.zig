@@ -84,12 +84,14 @@ pub const ClientOptions = struct {
     /// Deterministic test/embedding inputs for NIST ECDHE-ML-KEM groups.
     /// Production callers normally leave these null to use secure randomness.
     nist_hybrid_key_material: ClientNistHybridKeyMaterial = .{},
+    /// Groups offered in supported_groups, with one key share per group.
+    /// X25519MLKEM768 and X25519 match the browser default key-share set and
+    /// keep the ClientHello compact; NIST groups remain available to callers
+    /// that explicitly need them.
     key_exchange_groups: []const quic.tls_client_hello.NamedGroup =
         &.{
             .x25519_mlkem768,
             .x25519,
-            .secp256r1,
-            .secp384r1,
         },
     keylog: ?*quic.keylog.Log = null,
     resumption_session: ?*const quic.resumption.Session = null,

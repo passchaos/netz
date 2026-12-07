@@ -13,7 +13,22 @@ run_fetch() {
     label=$1
     shift
     echo "HTTP/3 public interop: $label"
-    timeout "${timeout_seconds}s" "$fetch" "$@"
+    if command -v timeout >/dev/null 2>&1; then
+        timeout "${timeout_seconds}s" "$fetch" "$@"
+    elif command -v gtimeout >/dev/null 2>&1; then
+        gtimeout "${timeout_seconds}s" "$fetch" "$@"
+    else
+        python3 - "$timeout_seconds" "$fetch" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+    fi
 }
 
 run_fetch "ByteDance/Tengine verified HEAD" \

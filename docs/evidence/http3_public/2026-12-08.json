@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-08",
+  "status": "partial-network-flaky",
+  "gate": "interop-http3-public",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "base_revision": "7457006c",
+  "finding": "The QUIC client default offered four key shares (X25519MLKEM768, X25519, P-256, P-384), producing an oversized ClientHello. quic.tech/quiche timed out on every attempt with that default, while a compact key-share set interoperated. The client default now sends only X25519MLKEM768 and X25519 shares, matching the browser default key-share set; NIST groups remain available to callers that explicitly request them.",
+  "observations": [
+    {
+      "endpoint": "ByteDance/Tengine",
+      "result": "HTTP/3 200 with the new default",
+      "log": "2026-12-08/default-network-flaky.log"
+    },
+    {
+      "endpoint": "Cloudflare",
+      "result": "passed in an earlier x25519-only full run; later runs from this network hung or returned ConnectionClosed on all attempts",
+      "classification": "network flakiness, not a netz protocol failure",
+      "log": "2026-12-08/default-network-flaky.log"
+    },
+    {
+      "endpoint": "quic.tech/quiche UDP 8443",
+      "result": "classic (x25519, P-256, P-384) passed on the first attempt; mixed (X25519MLKEM768 + X25519) passed on attempt 3; x25519 passed on attempt 5 after transient ConnectionClosed; hybrid-only and the old four-share default timed out on every attempt",
+      "classification": "ClientHello size/key-share sensitivity in the public peer; the new two-share default interoperates",
+      "log": "2026-12-08/quic-tech-classic-hybrid.log, 2026-12-08/quic-tech-mixed.log"
+    },
+    {
+      "endpoint": "Meta",
+      "result": "HTTP/3 302 in the earlier x25519-only full run",
+      "log": "2026-12-08/x25519-full-pass.log"
+    }
+  ],
+  "full_gate_attempts": [
+    "NETZ_HTTP3_PUBLIC_TIMEOUT_SECONDS=150 with x25519-only: all four endpoints passed (ByteDance 200, Cloudflare 200, quic.tech 200, Meta 302).",
+    "NETZ_HTTP3_PUBLIC_TIMEOUT_SECONDS=150/300 with the new default: ByteDance passed; Cloudflare hung or failed its five attempts; quic.tech and Meta were not reached."
+  ],
+  "supporting_tests": [
+    "zig build test-quic -j1 '-Dtest-filter=handshake' (400 passed, 1 skipped)",
+    "zig build test-http3 -j1 '-Dtest-filter=handshake' (400 passed, 1 skipped)"
+  ],
+  "changes": [
+    "src/quic/handshake.zig: client key_exchange_groups default reduced to {X25519MLKEM768, X25519}.",
+    "examples/http/http3_fetch.zig: added --key-exchange=default|x25519|hybrid|mixed|classic for public-peer diagnostics.",
+    "tools/interop/http3_public.sh: portable outer timeout when GNU timeout/gtimeout is absent."
+  ],
+  "source_sha256": {
+    "src/quic/handshake.zig": "0f2b2d3eb282fe5a5a205e54c8487f6e4dd67057315d103488cfd05824047562",
+    "examples/http/http3_fetch.zig": "d78eb9712774f565ebc6a3809a8ee5211e877165186bc24e46453f4e2a8bd3ee",
+    "tools/interop/http3_public.sh": "e900aaab0b54231260a5aed23fc253f0621fc7c898914c293a2e4d127cbfec15"
+  },
+  "open": "A full four-endpoint public H3 pass on this host is blocked by Cloudflare network flakiness; repeat on a stable network."
+}

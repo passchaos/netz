@@ -1,0 +1,88 @@
+[traex-zig-guard 2026-12-08 00:59:57] started Zig tree root=54818 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+HTTP/3 public interop: ByteDance/Tengine verified HEAD
+Alt-Svc override: h3 authority=:443 -> robotics.bytedance.com:443 ma=2592000
+debug(zio): Spawning thread 0
+HTTP/3 https://robotics.bytedance.com/ -> 200
+:status: 200
+server: Tengine
+content-type: text/html; charset=utf-8
+date: Mon, 07 Dec 2026 17:00:39 GMT
+vary: Accept-Encoding
+cache-control: no-cache
+x-ggw-config-version: 590652
+x-tt-logid: 20261208010039549A89CFFEFF182B389C
+server-timing: inner; dur=6
+x-tt-trace-host: 01ff80c9edf596e8bdc3dd44d78c39eec9265f45463abb98ae9c4a805545db410be4ef7ae3738fee6aa37604453bdb29a99736d333cc70bd20931e0f802072361285bfb77d8c3f6f69804d8f12e4d6bc3fdb74f3679fa711906045ab99b56134fc
+x-tt-trace-tag: id=03;cdn-cache=miss;type=dyn
+x-tt-trace-id: 00-261208010039549A89CFFEFF182B389C-0F45C4CF4D0F75EB-00
+x-tt-timestamp: 1796662839.546
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+via: cache4.cn3418[27,0]
+timing-allow-origin: *
+eagleid: 6fa14f9817966628395366471e
+body-bytes: 0
+debug(zio): Removing thread 0
+HTTP/3 public interop: Cloudflare verified GET and cross-signed anchor
+Alt-Svc override: h3 authority=:443 -> cloudflare-quic.com:443 ma=86400
+debug(zio): Spawning thread 0
+HTTP/3 fetch attempt 1/5 failed: ConnectionClosed
+HTTP/3 fetch attempt 2/5 failed: ConnectionClosed
+HTTP/3 fetch attempt 3/5 failed: ConnectionClosed
+HTTP/3 https://cloudflare-quic.com/ -> 200
+:status: 200
+date: Mon, 07 Dec 2026 17:01:30 GMT
+priority: u=3,i=?0
+content-type: text/html
+server: cloudflare
+cf-ray: a66517b90d1c1065-HKG
+alt-svc: h3=":443"; ma=86400
+server-timing: cfExtPri
+body-bytes: 125959
+body-preview:
+<!DOCTYPE html>
+<html lang="en" itemscope="" itemtype="http://schema.org/Article"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>QUIC | Cloudflare</title>
+    <meta name="viewport" content="width=device-width, initial-
+debug(zio): Removing thread 0
+HTTP/3 public interop: quiche verified GET on UDP/8443
+Alt-Svc override: h3 authority=:8443 -> quic.tech:8443 ma=86400
+debug(zio): Spawning thread 0
+HTTP/3 https://quic.tech/ -> 200
+:status: 200
+server: quiche
+content-length: 462
+body-bytes: 462
+body-preview:
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+
+    <link rel="shortcut icon" href="/quic.ico" type="image/x-icon">
+
+    <style>
+    img {
+        position: absolute;
+        margin: auto;
+        top
+debug(zio): Removing thread 0
+HTTP/3 public interop: Meta verified redirect
+Alt-Svc override: h3 authority=:443 -> www.facebook.com:443 ma=86400
+debug(zio): Spawning thread 0
+HTTP/3 https://www.facebook.com/ -> 302
+:status: 302
+location: https://www.facebook.com/unsupportedbrowser
+strict-transport-security: max-age=15552000; preload
+content-type: text/html; charset="utf-8"
+x-fb-debug: m50FWud+kpQE6UpKLXKd5OZ65M5LjVFy24tL+Aq9XxANKj0C4fOBp1nIgqDU0OIrda36m0R59fqrg5rcG/Y1Yw==
+content-length: 0
+date: Mon, 07 Dec 2026 17:01:32 GMT
+x-fb-connection-quality: GOOD; q=0.7, rtt=59, rtx=2, c=4, mss=1232, tbw=5455, tp=11, tpl=2, uplat=106, ullat=0
+alt-svc: h3=":443"; ma=86400
+server-timing: slb_crtt;dur=59,slb_srtt;dur=-1,slb_req_start;dur=1796662892446063,slb_srv_hdr_rcvd;dur=106577,slb_cli_body_rcvd_first;dur=-1,slb_cli_body_rcvd_last;dur=-1,slb_conn_lat;dur=0,slb_ssl;dur=202,slb_rule_lat;dur=0
+priority: u=3,i
+body-bytes: 0
+debug(zio): Removing thread 0
+[traex-zig-guard 2026-12-08 01:01:32] finished Zig tree root=54818 peak=2497MiB result=0
+EXIT:0
