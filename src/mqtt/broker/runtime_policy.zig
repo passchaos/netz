@@ -68,6 +68,12 @@ pub const Snapshot = struct {
             const expiry = self.persistent_session_expiry_seconds.load(
                 .monotonic,
             );
+            // Zig 0.16 has no standalone atomic fence. A seq_cst RMW that
+            // writes back the same generation provides the full barrier
+            // needed before re-reading the sequence: without it, the field
+            // loads above may be reordered past the second generation load
+            // on weakly ordered targets (observed on aarch64).
+            _ = @constCast(&self.generation).fetchAdd(0, .seq_cst);
             const after = self.generation.load(.acquire);
             if (before != after) continue;
             return .{
@@ -122,13 +128,15 @@ test "delivery policy snapshot never exposes a mixed generation" {
         Writer.run,
         .{ &snapshot, first, second, &done },
     );
+    // Join even when an assertion fails: the writer still touches the
+    // stack-allocated snapshot, so returning early corrupts this frame.
+    defer writer.join();
     while (!done.load(.acquire)) {
         const value = snapshot.load();
         try std.testing.expect(
             std.meta.eql(value, first) or std.meta.eql(value, second),
         );
     }
-    writer.join();
     const final = snapshot.load();
     try std.testing.expect(
         std.meta.eql(final, first) or std.meta.eql(final, second),
