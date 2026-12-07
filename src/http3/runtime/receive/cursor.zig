@@ -69,6 +69,12 @@ pub const Connection = struct {
     batch: ?quic.one_rtt.ReceivedPacketBatch = null,
     raw_batch: ?RawDatagramBatch = null,
     ack_pending: bool = false,
+    /// Coalesces one ACK across a large independent-datagram receive batch.
+    batch_ack: quic.one_rtt.BatchAckObservation = .{
+        .largest_packet_number = null,
+        .reordering_threshold = 0,
+    },
+    batch_ack_active: bool = false,
     max_datagrams: usize = receive_policy.max_raw_datagram_batch,
 
     pub fn deinit(self: *Connection) void {
@@ -103,7 +109,16 @@ pub const Connection = struct {
                 _ = try adapter.connection.retransmitPacketThresholdLosses(
                     quic.one_rtt.max_batch_packets,
                 );
-                if (try_only) {
+                if (adapter.cursor.batch_ack_active) {
+                    const before =
+                        adapter.cursor.batch_ack.ack_eliciting_count;
+                    try adapter.cursor.batch_ack.observe(packet);
+                    if (adapter.cursor.batch_ack.ack_eliciting_count !=
+                        before)
+                    {
+                        adapter.connection.noteAckElicitingPacket();
+                    }
+                } else if (try_only) {
                     _ = adapter.connection.trySendAckForPacketIfNeeded(
                         packet.packet_number,
                         packet.frames,
@@ -217,7 +232,42 @@ pub const Connection = struct {
                 visitor,
             )) return true;
         }
+        self.flushBatchAck(connection);
         return false;
+    }
+
+    /// Coalesce ACKs only for large receive batches. Small exchanges keep the
+    /// immediate per-packet ACK behavior that flow-control and reset paths
+    /// depend on.
+    const batch_ack_min_datagrams: u8 = 8;
+
+    fn beginBatchAck(
+        self: *Connection,
+        connection: *quic.one_rtt.Connection,
+    ) void {
+        const raw_batch = self.raw_batch orelse return;
+        self.batch_ack_active =
+            raw_batch.count >= batch_ack_min_datagrams;
+        if (!self.batch_ack_active) return;
+        self.batch_ack = .{
+            .largest_packet_number = connection.received.largestReceived(),
+            .reordering_threshold = connection.ack_reordering_threshold,
+        };
+    }
+
+    fn flushBatchAck(
+        self: *Connection,
+        connection: *quic.one_rtt.Connection,
+    ) void {
+        if (!self.batch_ack_active) return;
+        if (self.batch_ack.ack_eliciting_count != 0) {
+            _ = connection.sendAckIfDue(self.batch_ack.reordered) catch |err| blk: {
+                cancellation.preserveIgnored(connection.endpoint.io, err);
+                self.ack_pending = true;
+                break :blk false;
+            };
+        }
+        self.batch_ack_active = false;
     }
 
     fn ensureRawBatch(
@@ -248,6 +298,7 @@ pub const Connection = struct {
         ));
         raw_batch.next_index = 0;
         raw_batch.received_at_ns = monotonicNowNs(connection.endpoint.io);
+        self.beginBatchAck(connection);
     }
 
     pub fn visit(
@@ -301,6 +352,7 @@ pub const Connection = struct {
                 raw_batch.received_at_ns = monotonicNowNs(
                     connection.endpoint.io,
                 );
+                self.beginBatchAck(connection);
             }
         }
         var batch = try connection.receivePacketBatchServicingTimers();

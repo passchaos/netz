@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "head": "46793fbc",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "subject": "Thresholded ACK coalescing for large independent-datagram receive batches",
+  "motivation": "Unconditional per-batch ACK coalescing was rejected earlier because it deferred ACKs for small flow-control and reset exchanges and broke WebTransport tests. Coalescing only large receive batches keeps the immediate ACK behavior for control traffic while reducing ACK datagrams during bulk transfers.",
+  "change": "Added Connection.noteAckElicitingPacket/sendAckIfDue to separate ACK accounting from the send decision, and made the HTTP/3 ConnectionPacketCursor coalesce ACKs only when the raw datagram batch contains at least 8 datagrams. Smaller batches, pending single datagrams and the single-packet fallback keep the existing per-packet ACK policy. The delayed-ACK timer is armed on the first accumulated packet so a stalled reader still acknowledges promptly.",
+  "benchmark": {
+    "workload": "netz-net WebTransport stream upload, one 4-MiB stream per round, 20 warmup + 5 measured rounds, persistent QUIC v1 connection",
+    "pair": "baseline binary at 46793fbc versus candidate binary, both built with the benchmark ACK_FREQUENCY request disabled so the default ACK policy is measured",
+    "pairs": 8,
+    "order": "alternating baseline/candidate",
+    "baseline_binary_sha256": {
+      "server": "ec2bf6aca95b2c126f5ea9aa37a6945cf236e83c52464591e1069bed3a7ed942",
+      "client": "a8a2e3b3d182256de9db52555bcd43eb78c9717250c178e92ab1ac23717c3a3d"
+    },
+    "candidate_binary_sha256": {
+      "server": "045b179274a377501338ae588cce10e71ef4d1b82e6ce1b689671bbc68ada0a9",
+      "client": "04f1d76ebb19a6813225d7fd93942d8436f9c95529556b472b8d4f5dd615e84b"
+    },
+    "per_pair_median_ms": {
+      "1": {"base": 87.66, "candidate": 83.55},
+      "2": {"base": 78.73, "candidate": 77.47},
+      "3": {"base": 83.11, "candidate": 77.92},
+      "4": {"base": 98.48, "candidate": 78.49},
+      "5": {"base": 107.94, "candidate": 95.51},
+      "6": {"base": 90.37, "candidate": 80.97},
+      "7": {"base": 109.07, "candidate": 81.27},
+      "8": {"base": 93.36, "candidate": 78.37}
+    },
+    "baseline_median_ms": 91.86,
+    "baseline_range_ms": [78.73, 109.07],
+    "candidate_median_ms": 79.73,
+    "candidate_range_ms": [77.47, 95.51],
+    "median_ratio_base_over_candidate": 1.123,
+    "candidate_wins": "8/8",
+    "host_load": "shared host, load averages around 13 during the batch; only interleaved ratios and per-pair wins are claimed"
+  },
+  "verification": {
+    "http3_root": "1009 passed, 4 skipped, 0 failed",
+    "quic_root": "1161 passed, 25 skipped, 0 failed",
+    "webtransport_root": "804 passed, 2 skipped, 0 failed",
+    "mixed_benchmark_gate": "stream and datagram modes pass in both role pairs with the benchmark ACK_FREQUENCY request restored"
+  },
+  "decision": "accepted",
+  "source_sha256": {
+    "src/http3/runtime/receive/cursor.zig": "8e7c0785cdab1df8ef4f77da90c6434e556b0b3f03cdb24e35383550fc06127a",
+    "src/quic/one_rtt/connection.zig": "1d60462f1bf6a8e2c278e1c3b7952bfab91a49b942711385b60d79d437b7a878",
+    "tools/interop/webtransport_wtransport_bench.zig": "32966a8fca7d017db833db8d6e36794ea3303fbb5ff7ee586092f7597cfda1ff"
+  },
+  "logs": [
+    "2026-12-08/ab/"
+  ]
+}

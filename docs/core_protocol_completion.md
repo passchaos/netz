@@ -213,8 +213,11 @@ the benchmark (min_ack_delay 1,000 us, request threshold 7) measured a
 wtransport-wtransport; the library keeps the request opt-in so ordinary
 connections preserve the peer's ACK policy. A default-policy ACK batching
 candidate was rejected after it broke WebTransport flow-control and
-write-deadline tests in two consecutive runs; the opt-in ACK_FREQUENCY path
-remains the accepted lever. See
+write-deadline tests in two consecutive runs. A thresholded variant that
+coalesces only batches of at least eight datagrams passes the HTTP/3, QUIC
+and WebTransport roots and won 8/8 interleaved pairs at a 1.123 median ratio
+under the default ACK policy; the opt-in ACK_FREQUENCY path remains available
+on top. See
 [the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json),
 [the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json),
 [the receive-discard fix](evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json),

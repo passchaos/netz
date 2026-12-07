@@ -1426,8 +1426,14 @@ A default-policy alternative that coalesced one ACK per independent-datagram
 HTTP/3 receive batch was rejected: it deferred ACKs enough to break the
 WebTransport flow-control, reset/stop and write-deadline tests in two
 consecutive runs (802/806 and 801/806), and passed 804/806 again after the
-revert. The opt-in ACK_FREQUENCY path remains the accepted lever. See
-`docs/evidence/quic_ack_batch_rejected/2026-12-08.json`.
+revert. A thresholded variant that coalesces ACKs only when a raw receive
+batch contains at least eight datagrams avoids that latency cliff: it passes
+the HTTP/3, QUIC and WebTransport roots and, with the benchmark
+ACK_FREQUENCY request disabled so the default policy is measured, wins all
+eight interleaved pairs at a 1.123 median ratio (79.73 versus 91.86 ms). The
+opt-in ACK_FREQUENCY path remains available on top of it. See
+`docs/evidence/quic_ack_batch_rejected/2026-12-08.json` and
+`docs/evidence/quic_ack_batch_thresholded/2026-12-08.json`.
 
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented

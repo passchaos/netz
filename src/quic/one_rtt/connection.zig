@@ -6488,6 +6488,38 @@ pub const Connection = struct {
         return self.sendAckForObservedPacketMetadata(1, reordered);
     }
 
+    /// Account for one ack-eliciting packet without applying the send policy.
+    ///
+    /// Large batch receivers use this to coalesce one ACK across several
+    /// packets; `sendAckIfDue` applies the threshold/reordering decision at
+    /// batch end. The delayed-ACK timer is armed on the first packet so a
+    /// stalled reader still acknowledges promptly.
+    pub fn noteAckElicitingPacket(self: *Connection) void {
+        self.ack_eliciting_since_last_ack +|= 1;
+        self.scheduleAckDelayIfNeeded();
+    }
+
+    /// Apply the local ACK policy to packets already accounted by
+    /// `noteAckElicitingPacket`. Returns whether an ACK was sent.
+    pub fn sendAckIfDue(self: *Connection, reordered: bool) Error!bool {
+        if (self.ack_eliciting_since_last_ack == 0) return false;
+        const immediate_requested = self.immediate_ack_requested;
+        if (immediate_requested) self.immediate_ack_requested = false;
+        errdefer if (immediate_requested) {
+            self.immediate_ack_requested = true;
+        };
+        if (!immediate_requested and
+            self.requested_max_ack_delay != 0 and
+            !reordered and
+            self.ack_eliciting_since_last_ack < self.ack_eliciting_threshold)
+        {
+            self.scheduleAckDelayIfNeeded();
+            return false;
+        }
+        try self.sendAck(0);
+        return true;
+    }
+
     fn sendAckForObservedPacketMetadata(
         self: *Connection,
         ack_eliciting_count: u64,
