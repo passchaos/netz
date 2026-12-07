@@ -1394,6 +1394,16 @@ host-dependent. macOS runs unpinned. See
 `docs/evidence/quic_pacing_receive_service/2026-12-08.json`, and
 `docs/evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json`.
 
+Same-implementation controls now run after the benchmark advertises
+`reset_stream_at` and the netz server accepts the netz benchmark user agent.
+In one host window, netz-net measured an 80.97-ms median (49.4 MiB/s) versus
+63.62 ms (62.9 MiB/s) for wtransport-wtransport, while a wtransport client
+against the netz server measured 65.29 ms. This points at the netz client's
+blocking send path rather than the server, consistent with the ACK-processing
+lead, but the controls were sequential single-window runs under load and are
+not yet a confirmed regression. See
+`docs/evidence/webtransport_wtransport_controls/2026-12-08/README.md`.
+
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented
 `processPacket`, `pollStream`, `pollCompleteStream`, `pollDatagram`, and

@@ -180,6 +180,9 @@ pub const Config = struct {
             .initial_max_streams_uni = try self.streamLimit(),
             .active_connection_id_limit = 4,
             .max_datagram_frame_size = max_datagram_size,
+            // Match wtransport's default so netz-net controls negotiate the
+            // draft-16 WebTransport reliable-reset feature.
+            .reset_stream_at = true,
         };
     }
 

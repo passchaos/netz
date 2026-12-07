@@ -192,10 +192,18 @@ regression test; the plain owning single-packet API keeps surfacing
 pre-authentication errors. After the fix, five large pump runs completed with
 24 counted and discarded authentication failures. Connection stats and a temporary RTT probe from the
 slow window place the delay on the client's ACK-processing side rather than
-server ACK generation, but that performance lead remains host-dependent. See
+server ACK generation, but that performance lead remains host-dependent.
+Same-implementation controls now run after the benchmark advertises
+`reset_stream_at` and the netz server accepts the netz benchmark user agent:
+in one loaded window, netz-net measured 80.97 ms versus 63.62 ms for
+wtransport-wtransport, while a wtransport client against the netz server
+measured 65.29 ms, pointing at the netz client's blocking send path. These
+controls were sequential single-window runs, so they are a lead rather than a
+confirmed regression. See
 [the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json),
 [the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json),
-and [the receive-discard fix](evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json).
+[the receive-discard fix](evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json),
+and [the same-implementation controls](evidence/webtransport_wtransport_controls/2026-12-08/README.md).
 
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in

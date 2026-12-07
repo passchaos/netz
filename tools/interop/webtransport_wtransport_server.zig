@@ -651,12 +651,13 @@ fn runBenchmarkWithAllocator(
     var pending = try server.receiveSessionRequestWithTimeout(config.timeout());
     var pending_owned = true;
     defer if (pending_owned) pending.deinit();
+    const user_agent = pending.userAgent() orelse
+        return error.UnexpectedHeader;
+    // Accept both peer implementations so netz-net controls can run against
+    // this server; mixed pairs still send their own benchmark user agent.
     if (!std.mem.eql(u8, pending.path(), "/benchmark") or
-        !std.mem.eql(
-            u8,
-            pending.userAgent() orelse return error.UnexpectedHeader,
-            "wtransport-benchmark",
-        ))
+        (!std.mem.eql(u8, user_agent, "wtransport-benchmark") and
+            !std.mem.eql(u8, user_agent, "netz-benchmark")))
     {
         return error.UnexpectedBenchmarkConnect;
     }
