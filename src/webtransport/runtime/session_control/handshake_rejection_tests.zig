@@ -105,7 +105,9 @@ fn retainedMalformedCapsule(io: std.Io) !void {
         const ctrl = pair.control(role);
         try std.testing.expect(ctrl.capsule_error_rejected and !ctrl.capsule_error_reported);
         try std.testing.expectEqual(@as(usize, 1), observed.calls);
-        try std.testing.expect(conn.sendStreamStats(stream_id).?.reset == null);
+        const stats = conn.sendStreamStats(stream_id) orelse
+            return error.MissingStreamStats;
+        try std.testing.expect(stats.reset == null);
         conn.pacer.enabled = false;
         try std.testing.expectError(error.InvalidCapsule, pair.receiveWithTimeout(role, .fromSeconds(1)));
         try pair.expectRejected(role, stream_id);

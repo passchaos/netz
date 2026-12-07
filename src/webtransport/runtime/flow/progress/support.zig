@@ -5,6 +5,25 @@ const quic = @import("../../../../quic/mod.zig");
 pub const Pair = @import("../../session_control/test_support/handshake_pair.zig").Pair;
 pub const Role = @import("../../session_control/test_support/handshake_pair.zig").Role;
 
+/// Wait for the peer's DRAIN event with a bounded deadline. The session
+/// control state is updated asynchronously by the receive path, so a single
+/// non-blocking poll can race under full-suite load.
+pub fn expectDraining(pair: *Pair, io: std.Io, role: Role) !void {
+    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{
+        .clock = .awake,
+        .raw = .fromSeconds(1),
+    });
+    while (true) {
+        if (try pair.poll(role)) |event| {
+            if (std.meta.activeTag(event) == .draining) return;
+        }
+        if (deadline.durationFromNow(io).raw.nanoseconds <= 0) {
+            return error.ExpectedDrainingEvent;
+        }
+        std.Io.sleep(io, .fromMilliseconds(2), .awake) catch {};
+    }
+}
+
 pub fn pending(pair: *Pair, io: std.Io, comptime role: Role) !u62 {
     return pendingWithCredit(pair, io, role, 6);
 }

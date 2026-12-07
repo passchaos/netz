@@ -34,7 +34,7 @@ test "WebTransport stream send pacing wake resumes sends and retains DRAIN" {
             try std.testing.expectEqualStrings("paced", stream.payload);
             try std.testing.expect(session.streams.get(id).?.local_fin);
             if (drain) {
-                try std.testing.expect((try pair.poll(role)).? == .draining);
+                try support.expectDraining(&pair, threaded.io(), role);
                 try std.testing.expect(session.control.state.draining and !session.control.state.closed);
             }
         }

@@ -1,0 +1,69 @@
+# Core protocol focused acceptance — 2026-12-08
+
+Base revision: `dd6edf61`, Zig 0.16.0, macOS aarch64. The WebTransport timing
+tests in this run include test-only hardening that replaces single-shot polls
+with bounded waits and removes an optional-unwrap panic; no production protocol
+code changed after the recorded base revision.
+
+These are the repository's focused protocol roots (`test-http1`, `test-http2`,
+`test-http3`, `test-quic`, `test-websocket`, `test-webtransport`) run on the
+host. They prove the in-repo feature and lifecycle suites for this revision;
+they do not replace the external-peer, browser, cross-platform or benchmark
+gates indexed in the per-protocol parity documents.
+
+| Suite | Result | Command |
+| --- | --- | --- |
+| HTTP/1.1 | 511 passed, 0 skipped, 0 failed | `zig build test-http1 -j1 -Dtest-progress=true --summary failures` |
+| HTTP/2 | 1014 passed, 0 skipped, 0 failed | `zig build test-http2 -j1 -Dtest-progress=true --summary failures` |
+| HTTP/3 | 1009 passed, 4 skipped, 0 failed | `zig build test-http3 -j1 -Dtest-progress=true --summary failures` |
+| QUIC | 1160 passed, 25 skipped, 0 failed | `zig build test-quic -j1 -Dtest-progress=true --summary failures` |
+| WebSocket | 574 passed, 1 skipped, 0 failed | `zig build test-websocket -j1 -Dtest-progress=true --summary failures` |
+| WebTransport | 804 passed, 2 skipped, 0 failed | `zig build test-webtransport -j1 -Dtest-progress=true --summary failures` |
+
+Logs: [http1.log](http1.log), [http2.log](http2.log), [http3.log](http3.log),
+[quic.log](quic.log), [websocket.log](websocket.log),
+[webtransport.log](webtransport.log). Skipped tests are platform- or
+capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
+127.0.0.0/8 aliases).
+
+## External peers in the same period
+
+- HTTP/1.1 and HTTP/2: curl 8.7.1, libcurl 8.7.1 and nghttp2 1.68.1 in both
+  roles over cleartext and TLS
+  ([2026-12-07](../../http_external_clients/2026-12-07.json)); Hyper 1.11.0
+  both roles over cleartext/TLS and h2c/TLS, including trailers, Expect,
+  CONNECT, Upgrade, redirect, pool reuse, cancellation, GOAWAY drain and
+  KeyUpdate ([HTTP/1](../../http1_hyper/2026-12-08.json),
+  [HTTP/2](../../http2_hyper/2026-12-08.json),
+  [unified pool](../../http_unified_hyper/2026-12-08.json)).
+- HTTP/2 conformance: strict h2spec 2.6.0 147/147 over h2c, TLS 1.3 and TLS 1.2
+  after the RFC 9113 5.3.1 self-dependency fix
+  ([2026-12-07](../../http2_h2spec/2026-12-07.json)).
+- QUIC: Quinn 0.11.11 loss/reorder/corruption/Retry/NAT rebinding/long-run in
+  both roles ([2026-12-07](../../quic_quinn/2026-12-07.json)); the client
+  default now sends only X25519MLKEM768 and X25519 key shares to keep the
+  ClientHello compact ([public H3](../../http3_public/2026-12-08.json)).
+- WebSocket: Chrome `ws`/`wss` and RFC 8441 Hyper direct/CONNECT-proxy matrices
+  ([browser](../../browser_interop/2026-12-07.json),
+  [RFC 8441](../../websocket_hyper_h2/2026-12-08.json)).
+- WebTransport: Chrome 152, Firefox 161 reset-only, wtransport both roles,
+  wtransport churn, and the draft-15 HTTP/2 Python peer
+  ([Chrome](../../webtransport_chrome/2026-12-07.json),
+  [Firefox](../../webtransport_firefox/2026-12-07.json),
+  [wtransport](../../webtransport_wtransport/2026-12-07.json),
+  [churn](../../webtransport_wtransport_churn/2026-12-07.json),
+  [H2 draft](../../webtransport_h2_python/2026-12-08.json)).
+- Public HTTP/3: ByteDance passed with the production default; Meta and
+  Cloudflare passed in an X25519-only full run, but Cloudflare is currently
+  network-flaky from this host ([2026-12-08](../../http3_public/2026-12-08.json)).
+
+## Open acceptance work
+
+- A stable-network four-endpoint public HTTP/3 pass; Cloudflare's UDP path is
+  currently flaky here.
+- Active QUIC IP migration across distinct loopback aliases; this host does not
+  assign 127.0.0.2/3. NAT rebinding and the in-repo path fuzz remain covered.
+- A second independent HTTP/2 WebTransport draft peer and broader draft
+  conformance.
+- Repeatable native runs beyond macOS aarch64.
+- The performance phase, after functional acceptance.

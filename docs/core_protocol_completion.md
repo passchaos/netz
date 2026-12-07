@@ -38,6 +38,10 @@ The overall functional acceptance remains open. Existing parity documents
 record delivered features and historical results; their open claims require
 current source and appropriate runtime evidence before being closed.
 
+- Focused acceptance: the 2026-12-08 run passes all six protocol roots
+  (HTTP/1.1 511, HTTP/2 1014, HTTP/3 1009 + 4 skipped, QUIC 1160 + 25 skipped,
+  WebSocket 574 + 1 skipped, WebTransport 804 + 2 skipped) at `dd6edf61`; see
+  [the acceptance evidence](evidence/core_protocol_acceptance/2026-12-08/README.md).
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
 - Independent HTTP/1.1 and HTTP/2 peers: the 2026-12-07 aarch64 macOS
