@@ -24,7 +24,25 @@ const migration_seed = smithSliceSeed(&.{
 const timeout_seed = smithSliceSeed(&.{ 0, 6, 6, 6, 4, 1, 3, 4 });
 const corpus = &.{ &migration_seed, &timeout_seed };
 
+/// The harness models migration across distinct 127.0.0.0/8 aliases. Some
+/// hosts only configure 127.0.0.1, so the focused QUIC suite skips the same
+/// cases on `AddressUnavailable`; keep this root portable with that policy.
+fn alternateLoopbackAvailable() bool {
+    var threaded = std.Io.Threaded.init(std.testing.allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    inline for (.{ 2, 3 }) |octet| {
+        const address: std.Io.net.IpAddress = .{
+            .ip4 = .{ .bytes = .{ 127, 0, 0, octet }, .port = 0 },
+        };
+        var listener = address.listen(io, .{ .reuse_address = true }) catch return false;
+        listener.deinit(io);
+    }
+    return true;
+}
+
 test "structured QUIC path sequences reach migration states" {
+    if (!alternateLoopbackAvailable()) return error.SkipZigTest;
     const migrated = try harness.runSequence(migration_seed[4..]);
     try std.testing.expect(migrated.migrations_started >= 2);
     try std.testing.expect(migrated.paths_validated >= 1);
@@ -40,10 +58,12 @@ test "structured QUIC path sequences reach migration states" {
 }
 
 test "fuzz bounded authenticated QUIC path sequences" {
+    if (!alternateLoopbackAvailable()) return error.SkipZigTest;
     try std.testing.fuzz({}, fuzzPaths, .{ .corpus = corpus });
 }
 
 test "bounded deterministic QUIC path mutation smoke" {
+    if (!alternateLoopbackAvailable()) return error.SkipZigTest;
     var mutated: [model.max_operations]u8 = undefined;
     inline for (corpus) |seed_with_prefix| {
         const seed = seed_with_prefix[4..];

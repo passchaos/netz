@@ -1,0 +1,125 @@
+[traex-zig-guard 2026-12-07 21:39:24] started Zig tree root=41324 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+1/12 http2_connection_fuzz_test.test.structured live HTTP2 sequences reach connection states...OK
+2/12 http2_connection_fuzz_test.test.fuzz bounded live HTTP2 connection sequences...OK
+3/12 http2_connection_fuzz_test.test.bounded deterministic live HTTP2 connection mutation smoke...OK
+4/12 http2_tls_connection_fuzz_test.test.structured TLS HTTP2 sequences reach connection and key states...OK
+5/12 http2_tls_connection_fuzz_test.test.fuzz bounded authenticated TLS HTTP2 connection sequences...OK
+6/12 http2_tls_connection_fuzz_test.test.bounded deterministic TLS HTTP2 connection mutation smoke...OK
+7/12 websocket_h2_context_fuzz_test.test.structured live HTTP2 context-takeover sequences cover runtime APIs...OK
+8/12 websocket_h2_context_fuzz_test.test.fuzz live HTTP2 WebSocket context takeover...OK
+9/12 websocket_h2_context_fuzz_test.test.bounded deterministic live HTTP2 context-takeover mutation smoke...OK
+10/12 websocket_h2_tls_context_fuzz_test.test.structured TLS RFC 8441 sequences cover TLS and runtime APIs...OK
+11/12 websocket_h2_tls_context_fuzz_test.test.fuzz authenticated RFC 8441 context takeover...OK
+12/12 websocket_h2_tls_context_fuzz_test.test.bounded deterministic TLS RFC 8441 context mutation smoke...OK
+All 12 tests passed.
+4 fuzz tests found.
+1/12 mqtt_bridge_fuzz_test.test.structured live MQTT bridge sequences reach routing states...OK
+2/12 mqtt_bridge_fuzz_test.test.fuzz bounded live MQTT bridge routing...OK
+3/12 mqtt_bridge_fuzz_test.test.bounded deterministic live MQTT bridge mutation smoke...OK
+4/12 mqtt_tls_bridge_fuzz_test.test.structured TLS MQTT bridge sequences reach routing states...OK
+5/12 mqtt_tls_bridge_fuzz_test.test.fuzz bounded authenticated TLS MQTT bridge routing...OK
+6/12 mqtt_tls_bridge_fuzz_test.test.bounded deterministic TLS MQTT bridge mutation smoke...OK
+7/12 mqtt_bridge_qos2_fuzz_test.test.structured durable MQTT bridge QoS2 sequences reach recovery states...OK
+8/12 mqtt_bridge_qos2_fuzz_test.test.fuzz bounded durable MQTT bridge QoS2 ordering...OK
+9/12 mqtt_bridge_qos2_fuzz_test.test.bounded deterministic durable MQTT bridge QoS2 mutation smoke...OK
+10/12 mqtt_tls_bridge_qos2_fuzz_test.test.structured TLS durable MQTT bridge reaches recovery states...OK
+11/12 mqtt_tls_bridge_qos2_fuzz_test.test.fuzz bounded TLS durable MQTT bridge QoS2 ordering...OK
+12/12 mqtt_tls_bridge_qos2_fuzz_test.test.bounded deterministic TLS durable MQTT bridge mutation smoke...OK
+All 12 tests passed.
+4 fuzz tests found.
+1/12 http1_connection_fuzz_test.test.structured live HTTP1 sequences reach connection states...OK
+2/12 http1_connection_fuzz_test.test.fuzz bounded live HTTP1 connection sequences...OK
+3/12 http1_connection_fuzz_test.test.bounded deterministic live HTTP1 connection mutation smoke...OK
+4/12 http1_tls_connection_fuzz_test.test.structured TLS HTTP1 sequences reach connection and key states...OK
+5/12 http1_tls_connection_fuzz_test.test.fuzz bounded authenticated TLS HTTP1 connection sequences...OK
+6/12 http1_tls_connection_fuzz_test.test.bounded deterministic TLS HTTP1 connection mutation smoke...OK
+7/12 websocket_h1_context_fuzz_test.test.structured live HTTP1 context-takeover sequences cover runtime APIs...OK
+8/12 websocket_h1_context_fuzz_test.test.fuzz live HTTP1 WebSocket context takeover...OK
+9/12 websocket_h1_context_fuzz_test.test.bounded deterministic live HTTP1 context-takeover mutation smoke...OK
+10/12 websocket_h1_tls_context_fuzz_test.test.structured WSS context-takeover sequences cover TLS and runtime APIs...OK
+11/12 websocket_h1_tls_context_fuzz_test.test.fuzz authenticated WSS context takeover...OK
+12/12 websocket_h1_tls_context_fuzz_test.test.bounded deterministic WSS context-takeover mutation smoke...OK
+All 12 tests passed.
+4 fuzz tests found.
+1/12 mqtt_outbound_bridge_fuzz_test.test.structured outbound MQTT bridge sequences reach recovery states...OK
+2/12 mqtt_outbound_bridge_fuzz_test.test.fuzz bounded outbound MQTT bridge ordering...OK
+3/12 mqtt_outbound_bridge_fuzz_test.test.bounded deterministic outbound MQTT bridge mutation smoke...OK
+4/12 mqtt_tls_outbound_bridge_fuzz_test.test.structured TLS outbound bridge sequences reach recovery states...OK
+5/12 mqtt_tls_outbound_bridge_fuzz_test.test.fuzz bounded authenticated TLS outbound bridge ordering...OK
+6/12 mqtt_tls_outbound_bridge_fuzz_test.test.bounded deterministic TLS outbound bridge mutation smoke...OK
+7/12 mqtt_outbound_bridge_qos2_fuzz_test.test.structured durable outbound MQTT bridge sequences reach recovery states...OK
+8/12 mqtt_outbound_bridge_qos2_fuzz_test.test.fuzz bounded durable outbound MQTT bridge QoS2 ordering...OK
+9/12 mqtt_outbound_bridge_qos2_fuzz_test.test.bounded deterministic durable outbound MQTT bridge mutation smoke...OK
+10/12 mqtt_tls_outbound_bridge_qos2_fuzz_test.test.structured TLS durable outbound bridge reaches recovery states...OK
+11/12 mqtt_tls_outbound_bridge_qos2_fuzz_test.test.fuzz bounded TLS durable outbound MQTT bridge QoS2 ordering...OK
+12/12 mqtt_tls_outbound_bridge_qos2_fuzz_test.test.bounded deterministic TLS durable outbound bridge mutation smoke...OK
+All 12 tests passed.
+4 fuzz tests found.
+1/19 parser_fuzz_test.test.fuzz bounded cross-protocol parsers...OK
+2/19 parser_fuzz_test.test.bounded deterministic parser mutation smoke...OK
+3/19 stateful_fuzz_test.test.fuzz bounded stateful protocol sequences...OK
+4/19 stateful_fuzz_test.test.bounded deterministic stateful mutation smoke...OK
+5/19 websocket_compression_fuzz_test.test.fuzz bounded WebSocket compression...OK
+6/19 websocket_compression_fuzz_test.test.bounded deterministic WebSocket compression mutation smoke...OK
+7/19 http_content_coding_fuzz_test.test.fuzz bounded HTTP content coding...OK
+8/19 http_content_coding_fuzz_test.test.bounded deterministic HTTP content coding mutation smoke...OK
+9/19 websocket_context_fuzz_test.test.structured WebSocket context-takeover sequences reach target states...OK
+10/19 websocket_context_fuzz_test.test.fuzz bounded WebSocket context takeover...OK
+11/19 websocket_context_fuzz_test.test.bounded deterministic WebSocket context-takeover mutation smoke...OK
+12/19 quic_wire_fuzz_test.test.structured QUIC wire seeds reach successful parsers...OK
+13/19 quic_wire_fuzz_test.test.fuzz bounded QUIC wire parsers...OK
+14/19 quic_wire_fuzz_test.test.bounded deterministic QUIC wire mutation smoke...OK
+15/19 quic_protection_fuzz_test.test.structured QUIC packet-protection seeds round trip...OK
+16/19 quic_protection_fuzz_test.test.fuzz bounded QUIC packet protection...OK
+17/19 quic_protection_fuzz_test.test.bounded deterministic QUIC packet-protection mutation smoke...OK
+18/19 proxy_fuzz_test.test.fuzz bounded proxy codecs...OK
+19/19 wireguard_mesh_fuzz_test.test.fuzz bounded WireGuard and mesh codecs...OK
+All 19 tests passed.
+9 fuzz tests found.
+1/9 http3_connection_fuzz_test.test.structured live HTTP3 sequences reach connection states...OK
+2/9 http3_connection_fuzz_test.test.fuzz bounded live HTTP3 connection sequences...OK
+3/9 http3_connection_fuzz_test.test.bounded deterministic live HTTP3 connection mutation smoke...OK
+4/9 webtransport_endpoint_fuzz_test.test.structured WebTransport endpoint sequences cover both sessions...OK
+5/9 webtransport_endpoint_fuzz_test.test.fuzz authenticated WebTransport shared-endpoint routing...OK
+6/9 webtransport_endpoint_fuzz_test.test.bounded deterministic WebTransport endpoint mutation smoke...OK
+7/9 websocket_h3_context_fuzz_test.test.structured live HTTP3 context-takeover sequences cover runtime APIs...OK
+8/9 websocket_h3_context_fuzz_test.test.fuzz live HTTP3 WebSocket context takeover...OK
+9/9 websocket_h3_context_fuzz_test.test.bounded deterministic live HTTP3 context-takeover mutation smoke...OK
+All 9 tests passed.
+3 fuzz tests found.
+1/18 mqtt_live_broker_fuzz_test.test.structured live MQTT broker sequence reaches routing states...OK
+2/18 mqtt_live_broker_fuzz_test.test.fuzz bounded live MQTT broker ordering...OK
+3/18 mqtt_live_broker_fuzz_test.test.bounded deterministic live MQTT broker mutation smoke...OK
+4/18 mqtt_tls_live_broker_fuzz_test.test.structured TLS MQTT broker sequence reaches routing and key states...OK
+5/18 mqtt_tls_live_broker_fuzz_test.test.fuzz bounded authenticated TLS MQTT broker ordering...OK
+6/18 mqtt_tls_live_broker_fuzz_test.test.bounded deterministic TLS MQTT broker mutation smoke...OK
+7/18 mqtt_reconnect_fuzz_test.test.server-assigned MQTT identity survives TCP reconnect recovery sequences...OK
+8/18 mqtt_reconnect_fuzz_test.test.structured live MQTT reconnect sequences reach recovery states...OK
+9/18 mqtt_reconnect_fuzz_test.test.fuzz bounded live MQTT reconnect ordering...OK
+10/18 mqtt_reconnect_fuzz_test.test.bounded deterministic live MQTT reconnect mutation smoke...OK
+11/18 mqtt_tls_reconnect_fuzz_test.test.server-assigned MQTT identity survives TLS reconnect recovery sequences...OK
+12/18 mqtt_tls_reconnect_fuzz_test.test.structured TLS MQTT reconnect sequences reach recovery states...OK
+13/18 mqtt_tls_reconnect_fuzz_test.test.fuzz bounded authenticated TLS MQTT reconnect ordering...OK
+14/18 mqtt_tls_reconnect_fuzz_test.test.bounded deterministic TLS MQTT reconnect mutation smoke...OK
+15/18 mqtt_wss_reconnect_fuzz_test.test.server-assigned MQTT identity survives WSS reconnect recovery sequences...OK
+16/18 mqtt_wss_reconnect_fuzz_test.test.structured WSS MQTT reconnect sequences reach recovery states...OK
+17/18 mqtt_wss_reconnect_fuzz_test.test.fuzz bounded authenticated WSS MQTT reconnect ordering...OK
+18/18 mqtt_wss_reconnect_fuzz_test.test.bounded deterministic WSS MQTT reconnect mutation smoke...OK
+All 18 tests passed.
+5 fuzz tests found.
+1/13 quic_connection_fuzz_test.test.structured stateful QUIC connection sequences reach target states...OK
+2/13 quic_connection_fuzz_test.test.fuzz bounded stateful QUIC connections...OK
+3/13 quic_connection_fuzz_test.test.bounded deterministic stateful QUIC connection mutation smoke...OK
+4/13 quic_path_fuzz_test.test.structured QUIC path sequences reach migration states...SKIP
+5/13 quic_path_fuzz_test.test.fuzz bounded authenticated QUIC path sequences...SKIP
+6/13 quic_path_fuzz_test.test.bounded deterministic QUIC path mutation smoke...SKIP
+7/13 quic_handshake_fuzz_test.test.structured QUIC handshake sequences cover recovery states...OK
+8/13 quic_handshake_fuzz_test.test.fuzz bounded authenticated QUIC handshake recovery...OK
+9/13 quic_handshake_fuzz_test.test.bounded deterministic QUIC handshake mutation smoke...OK
+10/13 quic_handshake_fuzz_test.test.QUIC RFC 8879 compressed Certificate across an authenticated handshake...OK
+11/13 quic_endpoint_fuzz_test.test.structured QUIC endpoint sequence covers capacity and socket ownership...OK
+12/13 quic_endpoint_fuzz_test.test.fuzz authenticated QUIC endpoint lifecycle...OK
+13/13 quic_endpoint_fuzz_test.test.bounded deterministic QUIC endpoint mutation smoke...OK
+10 passed; 3 skipped; 0 failed.
+3 fuzz tests found.
+[traex-zig-guard 2026-12-07 21:44:28] finished Zig tree root=41324 peak=3295MiB result=0
