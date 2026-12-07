@@ -302,11 +302,15 @@ pub const Transport = struct {
     }
 };
 
-/// Pads a plaintext length to the WireGuard 16-byte multiple, excluding the
-/// AEAD tag. Returns null when the padded message cannot fit `max_total`.
-pub fn paddedLength(plaintext_len: usize) usize {
-    return (plaintext_len + padding_multiple - 1) &
-        ~(@as(usize, padding_multiple) - 1);
+/// Pads a plaintext length up to the WireGuard 16-byte multiple, excluding the
+/// AEAD tag. Returns null when the rounding arithmetic would overflow.
+pub fn paddedLength(plaintext_len: usize) ?usize {
+    const rounded = std.math.add(
+        usize,
+        plaintext_len,
+        padding_multiple - 1,
+    ) catch return null;
+    return rounded & ~(@as(usize, padding_multiple) - 1);
 }
 
 test "rejects wrong lengths and reserved bits" {
@@ -341,8 +345,17 @@ test "transport bounds" {
 }
 
 test "padding multiple" {
-    try std.testing.expectEqual(@as(usize, 0), paddedLength(0));
-    try std.testing.expectEqual(@as(usize, 16), paddedLength(1));
-    try std.testing.expectEqual(@as(usize, 16), paddedLength(16));
-    try std.testing.expectEqual(@as(usize, 32), paddedLength(17));
+    try std.testing.expectEqual(@as(?usize, 0), paddedLength(0));
+    try std.testing.expectEqual(@as(?usize, 16), paddedLength(1));
+    try std.testing.expectEqual(@as(?usize, 16), paddedLength(16));
+    try std.testing.expectEqual(@as(?usize, 32), paddedLength(17));
+    const last_roundable = std.math.maxInt(usize) - (padding_multiple - 1);
+    try std.testing.expectEqual(
+        @as(?usize, last_roundable),
+        paddedLength(last_roundable),
+    );
+    try std.testing.expectEqual(
+        @as(?usize, null),
+        paddedLength(std.math.maxInt(usize) - (padding_multiple - 2)),
+    );
 }

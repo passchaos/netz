@@ -76,8 +76,13 @@ pub const Keypair = struct {
         if (self.send_counter >= reject_after_messages) {
             return error.CounterExhausted;
         }
-        const padded_len = message.paddedLength(plaintext.len);
-        const total_len = message.transport_header_size + padded_len + 16;
+        const padded_len = message.paddedLength(plaintext.len) orelse
+            return error.InvalidLength;
+        const total_len = std.math.add(
+            usize,
+            message.transport_header_size + 16,
+            padded_len,
+        ) catch return error.InvalidLength;
         if (out.len < total_len) return error.BufferTooSmall;
 
         std.mem.writeInt(u32, out[0..4], 4, .little);
@@ -184,7 +189,7 @@ test "transport round trip and padding" {
     var packet: [16 + 64 + 16]u8 = undefined;
     const packet_len = try sender.encrypt(&packet, &payload);
     try std.testing.expectEqual(
-        @as(usize, 16 + message.paddedLength(payload.len) + 16),
+        @as(usize, 16 + message.paddedLength(payload.len).? + 16),
         packet_len,
     );
 
@@ -194,7 +199,7 @@ test "transport round trip and padding" {
         packet[0..packet_len],
         1000,
     );
-    try std.testing.expectEqual(message.paddedLength(payload.len), plaintext_len);
+    try std.testing.expectEqual(message.paddedLength(payload.len).?, plaintext_len);
     try std.testing.expectEqualSlices(u8, &payload, plaintext[0..payload.len]);
     for (plaintext[payload.len..plaintext_len]) |byte| {
         try std.testing.expectEqual(@as(u8, 0), byte);
