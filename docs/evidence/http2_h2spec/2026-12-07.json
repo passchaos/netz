@@ -66,6 +66,7 @@
   },
   "supporting_tests": [
     "zig build test-http2 -j1 '-Dtest-filter=priority self dependency' (36/36)",
-    "zig build test-http2 -j1 (1014/1014)"
+    "zig build test-http2 -j1 (1014/1014)",
+    "zig build test-fuzz-replay -j1 (all grouped bounded replays passed, exit 0)"
   ]
 }

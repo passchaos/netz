@@ -3266,7 +3266,9 @@ state and returns transport `MAX_STREAMS` credit.
    both the legacy-signal and RFC 9218-ignored modes; an open stream receives
    `RST_STREAM(PROTOCOL_ERROR)`, an idle PRIORITY stream fails the connection,
    and the request reader maps the error to a stream reset. The rerun passes
-   147/147 over h2c, TLS 1.3 and TLS 1.2. The published v2.6.0 darwin/amd64
+   147/147 over h2c, TLS 1.3 and TLS 1.2; the full HTTP/2 test root passes
+   1014/1014 and the grouped bounded fuzz replay exits 0. The published v2.6.0
+   darwin/amd64
    binary is built with Go 1.12.7 and cannot run the TLS arms (TLS 1.3 is
    opt-in and its TLS 1.2 ClientHello omits `extended_master_secret`), so the
    evidence records the source build. The runner also uses a bash 3.2-safe
