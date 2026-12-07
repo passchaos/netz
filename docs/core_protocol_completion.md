@@ -49,9 +49,9 @@ current source and appropriate runtime evidence before being closed.
   HEADERS/PRIORITY handling; see
   [the h2spec evidence](evidence/http2_h2spec/2026-12-07.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
-  loss/reorder DATAGRAM and stream fault cases plus a server-forced Retry now
-  pass in both endpoint roles on aarch64 macOS; expand path-churn and
-  long-running lifecycle coverage.
+  loss/reorder DATAGRAM and stream fault cases, a server-forced Retry, and
+  UDP-proxy outbound loss/corruption/reorder in both directions now pass on
+  aarch64 macOS; expand path-churn and long-running lifecycle coverage.
   See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
   passed on aarch64 macOS in addition to the earlier Linux run; the draft-15

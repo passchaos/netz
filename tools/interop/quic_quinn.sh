@@ -66,10 +66,15 @@ fi
 
 work=$(mktemp -d)
 server_pid=
+proxy_pid=
 cleanup() {
   if [[ -n "$server_pid" ]]; then
     kill "$server_pid" 2>/dev/null || true
     wait "$server_pid" 2>/dev/null || true
+  fi
+  if [[ -n "$proxy_pid" ]]; then
+    kill "$proxy_pid" 2>/dev/null || true
+    wait "$proxy_pid" 2>/dev/null || true
   fi
   rm -rf "$work"
 }
@@ -243,6 +248,102 @@ run_netz_client_retry_case() {
   cat "$quinn_log"
 }
 
+run_proxy_fault_case() {
+  local direction=$1
+  local fault=$2
+  local scope
+  if [[ $direction == client ]]; then
+    scope=netz-client-outbound
+  else
+    scope=netz-server-outbound
+  fi
+  local quinn_port proxy_port proxy_control_port
+  quinn_port=$(free_udp_port)
+  local quinn_log="$work/quinn-server-proxy-$direction-$fault.log"
+  local netz_log="$work/netz-client-proxy-$direction-$fault.log"
+  local proxy_log="$work/proxy-$direction-$fault.log"
+  "$quinn_peer" server "$quinn_port" "$work/quinn-cert.pem" \
+    "$work/quinn-key.pem" none >"$quinn_log" 2>&1 &
+  server_pid=$!
+  : >"$netz_log"
+  for _ in $(seq 1 200); do
+    grep -q 'Quinn interop server listening=' "$quinn_log" && break
+    kill -0 "$server_pid" 2>/dev/null || exit 1
+    sleep 0.05
+  done
+  grep -q 'Quinn interop server listening=' "$quinn_log" || {
+    echo 'timed out waiting for Quinn proxy-fault server' >&2
+    exit 1
+  }
+  python3 "$repo_root/tools/interop/udp_fault_proxy.py" \
+    "--server-port=$quinn_port" "--fault=$fault" \
+    "--direction=$direction" "--scope=$scope" \
+    >"$proxy_log" 2>&1 &
+  proxy_pid=$!
+  proxy_port=
+  proxy_control_port=
+  for _ in $(seq 1 200); do
+    proxy_port=$(sed -n 's/^UDP_FAULT_PROXY_PORT=//p' "$proxy_log" | head -1)
+    proxy_control_port=$(sed -n 's/^UDP_FAULT_CONTROL_PORT=//p' \
+      "$proxy_log" | head -1)
+    if [[ -n $proxy_port && -n $proxy_control_port ]]; then
+      break
+    fi
+    kill -0 "$proxy_pid" 2>/dev/null || exit 1
+    sleep 0.05
+  done
+  if [[ -z $proxy_port || -z $proxy_control_port ]]; then
+    echo 'timed out waiting for the UDP fault proxy' >&2
+    exit 1
+  fi
+  local proxy_summary
+  proxy_summary=$(python3 - "$proxy_control_port" "$netz_client" \
+    "$proxy_port" "$work/quinn-ca.pem" "$netz_log" <<'PY'
+import socket
+import subprocess
+import sys
+
+control_port = int(sys.argv[1])
+client = sys.argv[2]
+port = sys.argv[3]
+ca = sys.argv[4]
+log_path = sys.argv[5]
+with socket.create_connection(("127.0.0.1", control_port), timeout=10) as control:
+    control.sendall(b"arm-once\n")
+    reply = control.recv(64)
+    if reply != b"armed\n":
+        raise SystemExit(f"unexpected proxy arm reply: {reply!r}")
+    with open(log_path, "w") as output:
+        completed = subprocess.run(
+            [client, port, ca, "--peer=quinn", "--scenario=datagram"],
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            timeout=20,
+        )
+    control.sendall(b"stop\n")
+    summary = control.recv(4096).decode()
+    if not summary.startswith("stopped "):
+        raise SystemExit(f"unexpected proxy stop reply: {summary!r}")
+    print(summary[len("stopped "):].strip())
+    sys.exit(completed.returncode)
+PY
+)
+  wait "$proxy_pid"
+  proxy_pid=
+  wait "$server_pid"
+  server_pid=
+  case $fault in
+    loss) grep -Eq 'dropped=[1-9][0-9]*' <<<"$proxy_summary" ;;
+    corrupt) grep -Eq 'corrupted=[1-9][0-9]*' <<<"$proxy_summary" ;;
+    reorder) grep -Eq 'reordered=[1-9][0-9]*' <<<"$proxy_summary" ;;
+  esac
+  grep -Fq 'netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls' "$netz_log"
+  grep -Fq 'Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls' "$quinn_log"
+  echo "proxy fault passed: direction=$direction fault=$fault $proxy_summary"
+  cat "$netz_log"
+  cat "$quinn_log"
+}
+
 run_netz_client_case datagram none
 run_quinn_client_case quinn_datagram none
 run_netz_client_case datagram_loss loss
@@ -250,3 +351,8 @@ run_quinn_client_case quinn_datagram_loss loss
 run_netz_client_case datagram_reorder reorder
 run_quinn_client_case quinn_datagram_reorder reorder
 run_netz_client_retry_case
+run_proxy_fault_case client loss
+run_proxy_fault_case server loss
+run_proxy_fault_case server corrupt
+run_proxy_fault_case client reorder
+run_proxy_fault_case server reorder

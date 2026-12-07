@@ -1,7 +1,7 @@
 {
   "command": "NETZ_QUINN_REGISTRY=1 zig build interop-quic-quinn -j1",
   "date": "2026-12-07",
-  "base_revision": "98292608",
+  "base_revision": "7baabcb8",
   "host": "aarch64-macos",
   "zig_version": "0.16.0",
   "log": "2026-12-07/interop.log",
@@ -10,13 +10,14 @@
   "fallback": {
     "reason": "The audited Quinn 0.12 development checkout at ../../../../../Work/quinn is not present on this host.",
     "identity": "quinn 0.11.11, quinn-proto 0.11.17, quinn-udp 0.5.15, rustls 0.23.45",
-    "scope": "DATAGRAM, bidirectional stream, close, Retry, loss and reorder modes; the 0.12-only handshake benchmark is excluded by a Cargo feature."
+    "scope": "DATAGRAM, bidirectional stream, close, Retry, loss, reorder and corruption modes; the 0.12-only handshake benchmark is excluded by a Cargo feature."
   },
   "portability_changes": [
     "tools/interop/quic_quinn/registry is an explicit NETZ_QUINN_REGISTRY=1 fallback manifest for the latest published Quinn release; the primary manifest and pinned checkout remain the default.",
     "The handshake benchmark module is behind the default-on handshake-bench feature so the fallback can compile against Quinn 0.11 HandshakeData.",
     "The gate uses a portable outer timeout when GNU timeout/gtimeout is absent.",
-    "The Quinn server accepts an optional `retry` mode and forces one Retry before the verified DATAGRAM/stream exchange."
+    "The Quinn server accepts an optional `retry` mode and forces one Retry before the verified DATAGRAM/stream exchange.",
+    "The UDP fault proxy sits between netz and Quinn for independent outbound loss, corruption and reorder. Its arm-once control injects exactly one fault, then disarms, so the unreliable DATAGRAM payload exchange still completes deterministically."
   ],
   "coverage": [
     "netz client against Quinn server: verified QUIC v1, hq-interop ALPN, DATAGRAM boundary 1171/55, bidirectional stream, oversized rejection, sibling stream 4, peer close 57",
@@ -25,10 +26,23 @@
     "netz server outbound loss: one DATAGRAM dropped, not retransmitted, Quinn observes the missing first DATAGRAM",
     "netz client outbound reorder: one pair reordered, all DATAGRAMs received",
     "netz server outbound reorder: one pair reordered, all DATAGRAMs received",
-    "Quinn server Retry: the independent server sends one Retry, netz reports retry_processed=true and completes the full DATAGRAM/stream/close exchange"
+    "Quinn server Retry: the independent server sends one Retry, netz reports retry_processed=true and completes the full DATAGRAM/stream/close exchange",
+    "UDP proxy, netz outbound loss: the first client Initial is dropped; netz PTO recovers and the full exchange completes",
+    "UDP proxy, Quinn outbound loss: the first server datagram is dropped; netz retries and the full exchange completes",
+    "UDP proxy, Quinn outbound corruption: the last byte of the first server datagram is flipped; netz discards the authentication failure and the full exchange completes",
+    "UDP proxy, netz outbound reorder: the first client datagram is held and delivered after the next; the exchange completes",
+    "UDP proxy, Quinn outbound reorder: the first server datagram is held and delivered after the next; the exchange completes"
+  ],
+  "proxy_summaries": [
+    "direction=client fault=loss considered=1 dropped=1 held=0 reordered=0",
+    "direction=server fault=loss considered=1 dropped=1 held=0 reordered=0",
+    "direction=server fault=corrupt considered=1 dropped=0 held=0 reordered=0 corrupted=1",
+    "direction=client fault=reorder considered=2 dropped=0 held=1 reordered=1",
+    "direction=server fault=reorder considered=2 dropped=0 held=1 reordered=1"
   ],
   "source_sha256": {
-    "tools/interop/quic_quinn.sh": "160dc9e24a608640e090a7b3fd4db76937348a08afc06ee01725f2226bc05f4f",
+    "tools/interop/quic_quinn.sh": "b4438b9e8f104a3997129a369e4c329ec9488e0f12aaf8c3b568c5bd09a70a4b",
+    "tools/interop/udp_fault_proxy.py": "eece23cc49dc26d4030070a0ef0cada0530884f0bb53c9acf3a8a8ebc9a056ed",
     "tools/interop/quic_quinn/Cargo.toml": "f9b82c9a02c2ab308fdd2ba82b53baaa13cfe9003aa8c3eda25dc4e801e56066",
     "tools/interop/quic_quinn/src/main.rs": "a01a9ce881f953987e7a8b8da8dedd86bfb0e152d4451c55a76976329a902ed8",
     "tools/interop/quic_peer_client.zig": "98a4ed1cd85c30fc01331f96f86ec8dc806a68710e1bf2d8d7483b237848d8e6",
