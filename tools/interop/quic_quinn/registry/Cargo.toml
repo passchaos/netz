@@ -1,0 +1,24 @@
+[package]
+name = "netz-quic-quinn-interop-registry"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Fallback peer for hosts without the pinned ../../../../../Work/quinn
+# checkout. Quinn 0.11.11 is the latest published release and shares the
+# DATAGRAM, stream, close, and fault API used by the interop modes. The
+# benchmark-only handshake module needs 0.12 HandshakeData fields, so it is
+# compiled only by the primary manifest.
+[features]
+default = []
+handshake-bench = []
+
+[dependencies]
+anyhow = "1"
+bytes = "1"
+quinn = { version = "=0.11.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[[bin]]
+name = "netz-quic-quinn-interop"
+path = "../src/main.rs"

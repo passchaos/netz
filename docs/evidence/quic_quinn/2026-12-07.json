@@ -1,0 +1,35 @@
+{
+  "command": "NETZ_QUINN_REGISTRY=1 zig build interop-quic-quinn -j1",
+  "date": "2026-12-07",
+  "base_revision": "e00bc2d8",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "log": "2026-12-07/interop.log",
+  "peer": "Quinn 0.11.11 (tokio/rustls) from the checked-in registry fallback",
+  "status": "passed",
+  "fallback": {
+    "reason": "The audited Quinn 0.12 development checkout at ../../../../../Work/quinn is not present on this host.",
+    "identity": "quinn 0.11.11, quinn-proto 0.11.17, quinn-udp 0.5.15, rustls 0.23.45",
+    "scope": "DATAGRAM, bidirectional stream, close, loss and reorder modes in both endpoint roles; the 0.12-only handshake benchmark is excluded by a Cargo feature."
+  },
+  "portability_changes": [
+    "tools/interop/quic_quinn/registry is an explicit NETZ_QUINN_REGISTRY=1 fallback manifest for the latest published Quinn release; the primary manifest and pinned checkout remain the default.",
+    "The handshake benchmark module is behind the default-on handshake-bench feature so the fallback can compile against Quinn 0.11 HandshakeData.",
+    "The gate uses a portable outer timeout when GNU timeout/gtimeout is absent."
+  ],
+  "coverage": [
+    "netz client against Quinn server: verified QUIC v1, hq-interop ALPN, DATAGRAM boundary 1171/55, bidirectional stream, oversized rejection, sibling stream 4, peer close 57",
+    "Quinn client against netz server: the same matrix with peer close 58",
+    "netz client outbound loss: one DATAGRAM dropped, not retransmitted, stream sibling and close still complete",
+    "netz server outbound loss: one DATAGRAM dropped, not retransmitted, Quinn observes the missing first DATAGRAM",
+    "netz client outbound reorder: one pair reordered, all DATAGRAMs received",
+    "netz server outbound reorder: one pair reordered, all DATAGRAMs received"
+  ],
+  "source_sha256": {
+    "tools/interop/quic_quinn.sh": "0cb51caac97c2cca0b729682881e3c0b61ca1794fa412b5b8e39d1098a9cf81a",
+    "tools/interop/quic_quinn/Cargo.toml": "f9b82c9a02c2ab308fdd2ba82b53baaa13cfe9003aa8c3eda25dc4e801e56066",
+    "tools/interop/quic_quinn/src/main.rs": "3c3f0d07bf3ed06447538a080a59c5883527110587092a99732d63cfde5402e1",
+    "tools/interop/quic_quinn/registry/Cargo.toml": "4c9fea564a4a33fa347debd8c9b73e15d4c47abbbebfb37bfb6e3681306883d1",
+    "tools/interop/quic_quinn/registry/Cargo.lock": "747242a9d74d9bc6b8937dd23e703f6c3ebfada5c274357fd678481a91fdd03e"
+  }
+}

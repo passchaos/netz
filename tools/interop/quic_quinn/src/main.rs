@@ -12,6 +12,7 @@ use tokio::time::{sleep, timeout};
 
 mod bench;
 mod datagram;
+#[cfg(feature = "handshake-bench")]
 mod handshake_bench;
 
 const ALPN: &[u8] = b"hq-interop";
@@ -21,6 +22,7 @@ const TIMEOUT: Duration = Duration::from_secs(20);
 async fn main() -> Result<()> {
     let mut args = std::env::args().skip(1);
     match args.next().as_deref() {
+        #[cfg(feature = "handshake-bench")]
         Some("handshake-bench-server") => {
             let port = parse_port(args.next())?;
             let cert = args.next().context("benchmark server requires CERT")?;
@@ -29,6 +31,7 @@ async fn main() -> Result<()> {
             let config = handshake_bench::Config::parse(args)?;
             handshake_bench::run_server(port, &cert, &key, &role_pair, config).await
         }
+        #[cfg(feature = "handshake-bench")]
         Some("handshake-bench-client") => {
             let port = parse_port(args.next())?;
             let ca = args.next().context("benchmark client requires CA")?;
@@ -183,7 +186,7 @@ async fn run_client(port: u16, ca_path: &str, fault: datagram::Fault) -> Result<
     );
     let client_config = client_config(ca_path, false)?;
 
-    let endpoint = Endpoint::client("0.0.0.0:0".parse()?)?;
+    let mut endpoint = Endpoint::client("0.0.0.0:0".parse()?)?;
     endpoint.set_default_client_config(client_config);
     let address: SocketAddr = format!("127.0.0.1:{port}").parse()?;
     let connection = timeout(TIMEOUT, endpoint.connect(address, "localhost")?)
@@ -260,7 +263,7 @@ async fn run_bench_client(
     role_pair: &str,
     config: bench::Config,
 ) -> Result<()> {
-    let endpoint = Endpoint::client("0.0.0.0:0".parse()?)?;
+    let mut endpoint = Endpoint::client("0.0.0.0:0".parse()?)?;
     endpoint.set_default_client_config(client_config(ca_path, true)?);
     let address: SocketAddr = format!("127.0.0.1:{port}").parse()?;
     let connection = timeout(config.timeout(), endpoint.connect(address, "localhost")?)

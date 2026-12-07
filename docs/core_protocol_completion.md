@@ -44,8 +44,10 @@ current source and appropriate runtime evidence before being closed.
   `interop-http-external-clients` run passed curl, libcurl and nghttp2 in both
   endpoint roles over cleartext and TLS; results and the AArch64 ctypes shim
   are recorded in [the gate evidence](evidence/http_external_clients/2026-12-07.json).
-- QUIC recovery, Retry and path-churn breadth: expand independent fault and
-  long-running lifecycle validation.
+- QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
+  loss/reorder DATAGRAM and stream fault cases now pass in both endpoint roles
+  on aarch64 macOS; expand Retry, path-churn and long-running lifecycle
+  coverage. See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
   passed on aarch64 macOS in addition to the earlier Linux run, and the
   draft-15 HTTP/2 Python peer passed in both directions on the same host.

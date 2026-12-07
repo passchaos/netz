@@ -4,6 +4,13 @@ version = "0.0.0"
 edition = "2021"
 publish = false
 
+[features]
+default = ["handshake-bench"]
+# The pinned 0.12 development checkout exposes HandshakeData's protocol and
+# cipher-suite fields. The registry fallback (0.11) keeps the DATAGRAM,
+# stream, and fault modes and omits the benchmark-only module.
+handshake-bench = []
+
 [dependencies]
 anyhow = "1"
 bytes = "1"

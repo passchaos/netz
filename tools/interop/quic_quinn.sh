@@ -1,17 +1,37 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 netz_client=${1:?netz client executable path}
 netz_server=${2:?netz server executable path}
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
 quinn_root="$repo_root/../../Work/quinn"
-fixture_manifest="$repo_root/tools/interop/quic_quinn/Cargo.toml"
 expected_quinn_commit=d9c8c4c695fc64292d9b117844ea6924ca0d0815
 
-if [[ ! -f "$quinn_root/quinn/Cargo.toml" ]]; then
-  echo "Quinn checkout not found under $quinn_root" >&2
-  exit 127
-fi
 if ! command -v cargo >/dev/null 2>&1; then
   echo 'cargo not found; install it to build the Quinn interop fixture' >&2
   exit 127
@@ -20,10 +40,28 @@ if ! command -v openssl >/dev/null 2>&1; then
   echo 'openssl not found; install it to create the test identity' >&2
   exit 127
 fi
-actual_quinn_commit=$(git -C "$quinn_root" rev-parse HEAD)
-if [[ "$actual_quinn_commit" != "$expected_quinn_commit" ]]; then
-  echo "Quinn must be checked out at $expected_quinn_commit (found $actual_quinn_commit)" >&2
-  exit 1
+
+if [[ ${NETZ_QUINN_REGISTRY:-0} == 1 ]]; then
+  # Explicit opt-in for hosts without the pinned 0.12 development checkout.
+  # The fallback uses the latest published Quinn release and keeps every
+  # DATAGRAM, stream, close, and fault mode; the handshake benchmark stays
+  # exclusive to the pinned checkout.
+  fixture_manifest="$repo_root/tools/interop/quic_quinn/registry/Cargo.toml"
+  quinn_peer="$repo_root/tools/interop/quic_quinn/registry/target/release/netz-quic-quinn-interop"
+  echo 'using registry Quinn 0.11.11 fallback'
+else
+  if [[ ! -f "$quinn_root/quinn/Cargo.toml" ]]; then
+    echo "Quinn checkout not found under $quinn_root" >&2
+    echo 'set NETZ_QUINN_REGISTRY=1 to use the published Quinn fallback' >&2
+    exit 127
+  fi
+  actual_quinn_commit=$(git -C "$quinn_root" rev-parse HEAD)
+  if [[ "$actual_quinn_commit" != "$expected_quinn_commit" ]]; then
+    echo "Quinn must be checked out at $expected_quinn_commit (found $actual_quinn_commit)" >&2
+    exit 1
+  fi
+  fixture_manifest="$repo_root/tools/interop/quic_quinn/Cargo.toml"
+  quinn_peer="$repo_root/tools/interop/quic_quinn/target/release/netz-quic-quinn-interop"
 fi
 
 work=$(mktemp -d)
@@ -76,7 +114,6 @@ openssl x509 -req -in "$work/quinn.csr" -CA "$work/quinn-ca.pem" \
   -extfile "$work/quinn-leaf.ext"
 
 cargo build --quiet --release --locked --manifest-path "$fixture_manifest"
-quinn_peer="$repo_root/tools/interop/quic_quinn/target/release/netz-quic-quinn-interop"
 
 cat >"$work/netz-ca.pem" <<'EOF'
 -----BEGIN CERTIFICATE-----
@@ -121,7 +158,7 @@ run_netz_client_case() {
     echo 'timed out waiting for Quinn server' >&2
     exit 1
   }
-  timeout 20s "$netz_client" "$port" "$work/quinn-ca.pem" \
+  run_with_timeout 20 "$netz_client" "$port" "$work/quinn-ca.pem" \
     --peer=quinn --scenario="$scenario" >"$netz_log" 2>&1
   wait "$server_pid"
   server_pid=
@@ -167,7 +204,7 @@ run_quinn_client_case() {
     echo 'timed out waiting for netz QUIC server' >&2
     exit 1
   }
-  timeout 20s "$quinn_peer" client "$port" "$work/netz-ca.pem" "$fault" \
+  run_with_timeout 20 "$quinn_peer" client "$port" "$work/netz-ca.pem" "$fault" \
     >"$quinn_log" 2>&1
   wait "$server_pid"
   server_pid=
