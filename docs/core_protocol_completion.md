@@ -65,7 +65,9 @@ current source and appropriate runtime evidence before being closed.
   aarch64 macOS; Meta and Cloudflare passed in an X25519-only full run, while
   Cloudflare is currently network-flaky. quic.tech exposed an oversized
   four-share ClientHello; the client now sends only X25519MLKEM768 and X25519
-  shares by default, matching browsers. See
+  shares by default, matching browsers, and each public attempt has an
+  8-second DNS/connect/handshake deadline. Full HTTP/3 (1009 passed, 4
+  skipped) and QUIC (1160 passed, 25 skipped) roots pass. See
   [the public H3 evidence](evidence/http3_public/2026-12-08.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
   loss/reorder DATAGRAM and stream fault cases, a server-forced Retry,

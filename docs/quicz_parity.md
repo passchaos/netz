@@ -92,8 +92,11 @@ every attempt, while X25519MLKEM768+X25519 passed on attempt 3 and the classic
 NIST set passed on attempt 1. The client default now sends only
 X25519MLKEM768 and X25519 key shares, matching the browser default key-share
 set and keeping the ClientHello compact; NIST groups remain available to
-callers that explicitly request them. See
-`docs/evidence/http3_public/2026-12-08.json`.
+callers that explicitly request them. The public fetch also bounds each attempt
+with an 8-second deadline covering DNS, connect and handshake, so a blackholed
+peer fails fast instead of consuming the gate budget. Full HTTP/3 (1009
+passed, 4 skipped) and QUIC (1160 passed, 25 skipped) roots pass with the new
+default. See `docs/evidence/http3_public/2026-12-08.json`.
 
 After both handshake fixes, the external client-role gates were re-run on
 2026-11-01: `interop-quic-quinn`, `interop-quic-s2n`, `interop-quic-quic-go`,

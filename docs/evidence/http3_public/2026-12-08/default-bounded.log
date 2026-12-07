@@ -1,0 +1,54 @@
+[traex-zig-guard 2026-12-08 01:49:45] started Zig tree root=45583 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+HTTP/3 public interop: ByteDance/Tengine verified HEAD
+Alt-Svc override: h3 authority=:443 -> robotics.bytedance.com:443 ma=2592000
+debug(zio): Spawning thread 0
+HTTP/3 fetch attempt 1/5 failed: HandshakeTimeout
+HTTP/3 https://robotics.bytedance.com/ -> 200
+:status: 200
+server: Tengine
+content-type: text/html; charset=utf-8
+date: Mon, 07 Dec 2026 17:50:37 GMT
+vary: Accept-Encoding
+cache-control: no-cache
+x-ggw-config-version: 591596
+x-tt-logid: 20261208015037E393F1BEE29E31385B70
+server-timing: inner; dur=6
+x-tt-trace-host: 01391227dc466da46c504ab157bb562a4f1f56d7df34fc4abb6618720fe7af165e73bf320f7d678cbcde4dc04e16b9ed121d2cc179348a3d5370d4d051bdb1563f7cbd2049a181e93e85dda7dd3dae00572aa0065575ab56e8677311d2b63797479fccbd7b81e158a3e46e328222904c6c
+x-tt-trace-tag: id=03;cdn-cache=miss;type=dyn
+x-tt-trace-id: 00-261208015037E393F1BEE29E31385B70-348CF7E03E570830-00
+x-tt-timestamp: 1796665837.921
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+via: ens-cache5.cn8374[20,0]
+timing-allow-origin: *
+eagleid: 6f0d6e0a17966658379077592e
+body-bytes: 0
+debug(zio): Removing thread 0
+HTTP/3 public interop: Cloudflare verified GET and cross-signed anchor
+Alt-Svc override: h3 authority=:443 -> cloudflare-quic.com:443 ma=86400
+debug(zio): Spawning thread 0
+HTTP/3 fetch attempt 1/5 failed: HandshakeTimeout
+HTTP/3 fetch attempt 2/5 failed: HandshakeTimeout
+HTTP/3 fetch attempt 3/5 failed: Timeout
+HTTP/3 fetch attempt 4/5 failed: HandshakeTimeout
+HTTP/3 fetch attempt 5/5 failed: HandshakeTimeout
+debug(zio): Removing thread 0
+error: HandshakeTimeout
+/Users/USER/project-z/netz/examples/http/http3_fetch.zig:182:5: 0x104d287a3 in fetchWithRetries (netz-http3-public-fetch)
+    return last_err orelse error.Unexpected;
+    ^
+/Users/USER/project-z/netz/examples/http/http3_fetch.zig:96:20: 0x104d29bd3 in main (netz-http3-public-fetch)
+    var response = try fetchWithRetries(allocator, io, uri, method, verify_server, if (discovered) |*target| target else null, key_exchange, init.minimal.environ);
+                   ^
+interop-http3-public
++- run sh failure
+error: process exited with error code 1
+failed command: sh tools/interop/http3_public.sh ./.zig-cache/o/4e6382ebcf19d76ef7f85eb3f44a4bb9/netz-http3-public-fetch
+
+Build Summary: 7/9 steps succeeded (1 failed)
+interop-http3-public transitive failure
++- run sh failure
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/0f23196b0d50c7a101fff0e31426d825/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0xa5643925 -Z284b1f95ca4c9c44 interop-http3-public -j1
+[traex-zig-guard 2026-12-08 01:51:18] finished Zig tree root=45583 peak=2400MiB result=0
+EXIT:1

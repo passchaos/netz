@@ -3,6 +3,7 @@ const netz = @import("netz");
 
 const default_uri = "https://robotics.bytedance.com/";
 const max_attempts = 5;
+const attempt_timeout = std.Io.Duration.fromSeconds(8);
 
 /// Diagnostic group selection for public peers with limited key-exchange
 /// support. `.default` leaves the library's production preference unchanged.
@@ -226,7 +227,7 @@ fn fetchOnce(
     }
 
     if (discovered) |target| {
-        return try netz.http3.runtime.HandshakeClient.requestUriAltSvc(
+        return try netz.http3.runtime.HandshakeClient.requestUriAltSvcWithTimeout(
             allocator,
             io,
             .{ .ip4 = .unspecified(0) },
@@ -244,10 +245,11 @@ fn fetchOnce(
                 .handshake = handshake_options,
                 .session = .{ .max_stream_buffer = 512 * 1024 },
             },
+            attempt_timeout,
         );
     }
 
-    return try netz.http3.runtime.HandshakeClient.requestUri(
+    return try netz.http3.runtime.HandshakeClient.requestUriWithTimeout(
         allocator,
         io,
         .{ .ip4 = .unspecified(0) },
@@ -258,6 +260,7 @@ fn fetchOnce(
             .handshake = handshake_options,
             .session = .{ .max_stream_buffer = 512 * 1024 },
         },
+        attempt_timeout,
     );
 }
 
