@@ -22,6 +22,7 @@ suite reports them separately from passes and failures.
 | HTTP/2 | 1014 passed, 0 skipped, 0 failed | `zig build test-http2 -j1 -Dtest-progress=true --summary failures` |
 | HTTP/3 sink failure regression | 105/105 (includes both new cases) | `zig build test-http -j1 '-Dtest-filter=direct H3 sink failures' -Dtest-progress=true --summary failures` |
 | Grouped fuzz replay | 8 groups passed; QUIC path family 10 passed, 3 platform skips, 0 failed | `zig build test-fuzz-replay -j1 -Dtest-progress=true --summary failures` |
+| Public package surface | 28/28 | `zig build test-package -j1 --summary all` |
 
 The sink regression is in
 [`src/http/client_tests/h3_sink_failure.zig`](../../../../src/http/client_tests/h3_sink_failure.zig)
