@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-07",
+  "status": "passed-with-documented-browser-gap",
+  "gate": "interop-webtransport-firefox",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "base_revision": "47dbe666",
+  "firefox": {
+    "version": "Mozilla Firefox 161.0.1",
+    "reported_version": "firefox/161.0.1",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0",
+    "launcher_sha256": "7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f",
+    "process_sha256": "7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f",
+    "install": "Official macOS dmg downloaded to /tmp, mounted read-only, Firefox.app copied to /tmp/firefox-app; no system-wide installation.",
+    "note": "The checked-in runner and browser client are shared with the Chrome gate; only BROWSER_PRODUCT/BROWSER_EXECUTABLE and Firefox prefs differ."
+  },
+  "runs": [
+    {
+      "mode": "reset-only",
+      "command": "FIREFOX=/tmp/firefox-app/Contents/MacOS/firefox zig build interop-webtransport-firefox -j1",
+      "result": "passed",
+      "evidence": "rejecting Origin 403; CONNECT; DATAGRAM max_datagram_size=1224 (server 1175); bidi; uni; reset=71; reuse-after-reset=true; drain-before-close=true; close=77/netz-done",
+      "log": "2026-12-07/reset-only.log"
+    },
+    {
+      "mode": "full STOP_SENDING",
+      "command": "FIREFOX=/tmp/firefox-app/Contents/MacOS/firefox WEBTRANSPORT_FIREFOX_STOP_SENDING=1 zig build interop-webtransport-firefox -j1",
+      "result": "failed in the browser",
+      "evidence": "The browser completed Origin rejection, CONNECT, DATAGRAM, bidi and uni, then reported `cancel-done DATAGRAM timed out` after `ReadableStreamDefaultReader.cancel()`. Firefox 161.0.1 still does not produce a server-visible STOP_SENDING for this cancellation path.",
+      "classification": "documented Gecko browser gap, not a netz regression; the reset-only matrix remains the verified Firefox default",
+      "log": "2026-12-07/stop-sending.log"
+    }
+  ],
+  "source_sha256": {
+    "tools/interop/webtransport_chrome.sh": "a09e4dd82055892fa0c7711fd41ff43ec6dc2d79d422d042f82537085372583f",
+    "tools/interop/webtransport_chrome/client.js": "e06718783dd639cfec395da2369f7b948ee7344e97f47bb4d4f669985326bed2",
+    "tools/interop/webtransport_wtransport_server.zig": "1de68a840f8a1e229534abb9fc839b25c2eed4eba63b20cb00e2d4358dbf47fd"
+  },
+  "open": "Firefox STOP_SENDING remains a browser limitation; capture-backed equal-wire throughput remains open"
+}

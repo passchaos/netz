@@ -195,7 +195,15 @@ protocol failure. Firefox STOP_SENDING remains the separately documented
 browser gap. The native gate and churn gate still exercise both
 directions, DATAGRAM/stream exchange, mapped reset/stop codes, sibling
 survival, and close-code validation. This refreshes the external interop
-runtime-path evidence; capture-backed equal-wire throughput remains open. The
+runtime-path evidence; capture-backed equal-wire throughput remains open. A
+2026-12-07 aarch64 macOS run used Firefox 161.0.1 extracted from the official
+dmg without a system-wide install. The reset-only matrix passed Origin 403,
+CONNECT, DATAGRAM `max_datagram_size` 1224/1175, bidi/uni, reset 71,
+reuse-after-reset, drain-before-close and close 77/`netz done`. The full
+STOP_SENDING mode still timed out at `cancel-done` after
+`ReadableStreamDefaultReader.cancel()`, confirming the Gecko limitation in
+Firefox 161.0.1; the reset-only matrix remains the verified Firefox default.
+See `docs/evidence/webtransport_firefox/2026-12-07.json`. The
 response stream is now opened before each peer sends STOP_SENDING, and the
 receiver withholds its reply until it observes that cancellation. In the
 netz-client half, the first mapped STOP_SENDING datagram is deliberately

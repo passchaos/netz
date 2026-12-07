@@ -55,12 +55,15 @@ current source and appropriate runtime evidence before being closed.
   macOS; expand active IP migration and longer soak coverage.
   See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
-  passed on aarch64 macOS in addition to the earlier Linux run; the draft-15
-  HTTP/2 Python peer and the pinned wtransport peer passed in both directions
-  on the same host, and a scoped wtransport loss/reorder churn matrix passed in
-  both roles. Broaden H2 draft peer coverage and audit capability differences
-  among public adapters. See
-  [the browser evidence](evidence/webtransport_chrome/2026-12-07.json),
+  passed on aarch64 macOS in addition to the earlier Linux run; Firefox
+  161.0.1 also passed the reset-only matrix on macOS, while its full
+  STOP_SENDING mode still times out in the browser after
+  `ReadableStreamDefaultReader.cancel()`; the draft-15 HTTP/2 Python peer and
+  the pinned wtransport peer passed in both directions on the same host, and a
+  scoped wtransport loss/reorder churn matrix passed in both roles. Broaden H2
+  draft peer coverage and audit capability differences among public adapters.
+  See [the browser evidence](evidence/webtransport_chrome/2026-12-07.json),
+  [the Firefox evidence](evidence/webtransport_firefox/2026-12-07.json),
   [the H2 peer evidence](evidence/webtransport_h2_python/2026-12-07.json),
   [the wtransport evidence](evidence/webtransport_wtransport/2026-12-07.json),
   and [the churn evidence](evidence/webtransport_wtransport_churn/2026-12-07.json).

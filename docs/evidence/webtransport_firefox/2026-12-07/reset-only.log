@@ -1,0 +1,15 @@
+Firefox WebTransport Origin policy passed: rejected=true browser_version=firefox/161.0.1 browser_launcher_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_process_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0
+debug(zio): Spawning thread 0
+netz WebTransport interop server listening on 127.0.0.1:64182
+netz WebTransport Origin policy passed: rejected=403 client_io=firefox-necko server_io=zio-std-io
+debug(zio): Removing thread 0
+Firefox WebTransport interop passed: CONNECT DATAGRAM max_datagram_size=1224 bidi uni reset=71 reuse-after-reset=true drain-before-close=true close=77/netz-done browser_version=firefox/161.0.1 browser_launcher_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_process_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0
+debug(zio): Spawning thread 0
+netz WebTransport interop server listening on 127.0.0.1:57818
+netz WebTransport interop accepted CONNECT with admission metadata
+netz WebTransport interop received DATAGRAM
+netz WebTransport interop received bidi
+netz WebTransport interop received uni
+netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1175 oversized_rejected=true bidi uni reset=71 reuse-after-reset=true drain-before-close=true close client_io=firefox-necko server_io=zio-std-io
+debug(zio): Removing thread 0
+EXIT:0

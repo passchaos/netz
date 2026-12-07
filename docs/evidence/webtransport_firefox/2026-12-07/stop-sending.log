@@ -1,0 +1,31 @@
+Firefox WebTransport Origin policy passed: rejected=true browser_version=firefox/161.0.1 browser_launcher_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_process_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0
+debug(zio): Spawning thread 0
+netz WebTransport interop server listening on 127.0.0.1:50999
+netz WebTransport Origin policy passed: rejected=403 client_io=firefox-necko server_io=zio-std-io
+debug(zio): Removing thread 0
+Firefox WebTransport Origin policy passed: rejected=true browser_version=firefox/161.0.1 browser_launcher_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_process_sha256=7b9d77264b26fa2daa34450891eabf7381153ffa79a3ebec4b3ea3d9fb72e92f browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0
+debug(zio): Spawning thread 0
+netz WebTransport interop server listening on 127.0.0.1:50999
+netz WebTransport Origin policy passed: rejected=403 client_io=firefox-necko server_io=zio-std-io
+debug(zio): Removing thread 0
+Error: cancel-done DATAGRAM timed out
+    at runBrowserProbe (evaluate at /Users/USER/project-z/netz/tools/interop/webtransport_chrome/client.js:277:28, <anonymous>:158:8)
+    at evaluate (evaluate at /Users/USER/project-z/netz/tools/interop/webtransport_chrome/client.js:277:28, <anonymous>:175:2)
+debug(zio): Spawning thread 0
+netz WebTransport interop server listening on 127.0.0.1:63387
+netz WebTransport interop accepted CONNECT with admission metadata
+netz WebTransport interop received DATAGRAM
+netz WebTransport interop received bidi
+netz WebTransport interop received uni
+interop-webtransport-firefox
++- run tools/interop/webtransport_firefox.sh failure
+error: process exited with error code 1
+failed command: tools/interop/webtransport_firefox.sh ./.zig-cache/o/1c72c8ec6301c8ff8000ad77d8d14577/netz-webtransport-wtransport-server
+
+Build Summary: 7/9 steps succeeded (1 failed)
+interop-webtransport-firefox transitive failure
++- run tools/interop/webtransport_firefox.sh failure
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/0f23196b0d50c7a101fff0e31426d825/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0xf887779a -Z7fc09dc3209fc8f8 interop-webtransport-firefox -j1
+EXIT:1
