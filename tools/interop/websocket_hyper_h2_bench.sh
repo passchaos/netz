@@ -1,6 +1,43 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
+# taskset is Linux-only. The comparison still runs unpinned elsewhere.
+run_pinned_with_timeout() {
+  local seconds=$1
+  local cpu=$2
+  shift 2
+  if command -v taskset >/dev/null 2>&1; then
+    run_with_timeout "$seconds" taskset -c "$cpu" "$@"
+  else
+    run_with_timeout "$seconds" "$@"
+  fi
+}
+
 netz_client=${1:?netz RFC 8441 benchmark client path}
 netz_server=${2:?netz RFC 8441 benchmark server path}
 shift 2
@@ -88,11 +125,17 @@ wait_for_line() {
   echo "timed out waiting for $prefix" >&2
   return 1
 }
-mapfile -t bench_cpus < <(python3 - <<'PY'
+# sched_getaffinity is Linux-only; other hosts fall back to every online CPU
+# and the unpinned run_pinned_with_timeout path.
+bench_cpus=($(python3 - <<'PY'
 import os
-for cpu in sorted(os.sched_getaffinity(0))[:2]: print(cpu)
+try:
+    cpus = sorted(os.sched_getaffinity(0))
+except AttributeError:
+    cpus = list(range(os.cpu_count() or 1))
+print(" ".join(str(cpu) for cpu in cpus[:2]))
 PY
-)
+))
 if [[ ${#bench_cpus[@]} -lt 2 ]]; then
   echo 'WebSocket-over-H2 comparison requires two available CPUs' >&2
   exit 1
@@ -116,22 +159,26 @@ check_result() {
 
 port=$(free_tcp_port)
 if [[ $stats == true ]]; then
-  timeout 180s "${time_command[@]}" -f '%M' -o "$work/hyper-server.rss" \
-    taskset -c "$server_cpu" "$peer" server "$port" "$@" \
+  run_pinned_with_timeout 180 "$server_cpu" \
+    "${time_command[@]}" -f '%M' -o "$work/hyper-server.rss" \
+    "$peer" server "$port" "$@" \
     >"$work/hyper-server.log" 2>&1 &
 else
-  timeout 180s taskset -c "$server_cpu" "$peer" server "$port" "$@" \
+  run_pinned_with_timeout 180 "$server_cpu" \
+    "$peer" server "$port" "$@" \
     >"$work/hyper-server.log" 2>&1 &
 fi
 server_pid=$!
 wait_for_line "$server_pid" "$work/hyper-server.log" HYPER_WEBSOCKET_H2_BENCH_PORT
 if [[ $stats == true ]]; then
-  timeout 180s "${time_command[@]}" -f '%M' -o "$work/netz-client.rss" \
-    taskset -c "$client_cpu" "$netz_client" bench-client "$port" "$@" \
+  run_pinned_with_timeout 180 "$client_cpu" \
+    "${time_command[@]}" -f '%M' -o "$work/netz-client.rss" \
+    "$netz_client" bench-client "$port" "$@" \
     >"$work/netz-client.log" 2>&1
 else
-  timeout 180s taskset -c "$client_cpu" "$netz_client" \
-    bench-client "$port" "$@" >"$work/netz-client.log" 2>&1
+  run_pinned_with_timeout 180 "$client_cpu" \
+    "$netz_client" bench-client "$port" "$@" \
+    >"$work/netz-client.log" 2>&1
 fi
 wait "$server_pid"
 server_pid=
@@ -147,21 +194,25 @@ cat "$work/netz-client.log"
 
 port=$(free_tcp_port)
 if [[ $stats == true ]]; then
-  timeout 180s "${time_command[@]}" -f '%M' -o "$work/netz-server.rss" \
-    taskset -c "$server_cpu" "$netz_server" bench-server "$port" "$@" \
+  run_pinned_with_timeout 180 "$server_cpu" \
+    "${time_command[@]}" -f '%M' -o "$work/netz-server.rss" \
+    "$netz_server" bench-server "$port" "$@" \
     >"$work/netz-server.log" 2>&1 &
 else
-  timeout 180s taskset -c "$server_cpu" "$netz_server" \
-    bench-server "$port" "$@" >"$work/netz-server.log" 2>&1 &
+  run_pinned_with_timeout 180 "$server_cpu" \
+    "$netz_server" bench-server "$port" "$@" \
+    >"$work/netz-server.log" 2>&1 &
 fi
 server_pid=$!
 wait_for_line "$server_pid" "$work/netz-server.log" NETZ_WEBSOCKET_H2_BENCH_PORT
 if [[ $stats == true ]]; then
-  timeout 180s "${time_command[@]}" -f '%M' -o "$work/hyper-client.rss" \
-    taskset -c "$client_cpu" "$peer" client "$port" "$@" \
+  run_pinned_with_timeout 180 "$client_cpu" \
+    "${time_command[@]}" -f '%M' -o "$work/hyper-client.rss" \
+    "$peer" client "$port" "$@" \
     >"$work/hyper-client.log" 2>&1
 else
-  timeout 180s taskset -c "$client_cpu" "$peer" client "$port" "$@" \
+  run_pinned_with_timeout 180 "$client_cpu" \
+    "$peer" client "$port" "$@" \
     >"$work/hyper-client.log" 2>&1
 fi
 wait "$server_pid"

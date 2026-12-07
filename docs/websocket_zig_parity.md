@@ -872,6 +872,17 @@ RFC 8441 echo runs measured 31.105-31.955 us/roundtrip (31.507 us mean, 0.94%
 standard deviation, 244.48-251.16 logical MiB/s). This is a persistent-connection
 regression sample; the one-time CONNECT allocation removal is intentionally not
 presented as a steady-state echo throughput gain.
+The `bench-websocket-hyper-h2` cross-pair gate also runs natively on aarch64
+macOS after replacing its GNU `timeout`/`taskset` calls with portable helpers
+and falling back from `sched_getaffinity` to `os.cpu_count()`. Five checked
+runs with 20 warmups and 1,000 4-KiB binary echoes measured a
+netz-client+Hyper-server median of 110.3 us/roundtrip (70.8 logical MiB/s,
+range 105.8-241.3 us) and a Hyper-client+netz-server median of
+78.4 us/roundtrip (99.6 MiB/s, range 69.5-79.5 us). All runs verified
+4,096,000 bytes, checksum 522,240,000 and completion in both directions. The
+harness has no same-implementation controls and macOS runs unpinned, so this
+is a cross-pair observation rather than a netz-versus-Hyper attribution. See
+`docs/evidence/websocket_hyper_h2_bench/2026-12-08.json`.
 RFC 8441 server application frames now keep their RFC 6455 header on the stack
 and pass it with the borrowed payload to `Tunnel.writeParts`. HTTP/2 applies
 DATA frame sizing and connection/stream flow control across that logical join,

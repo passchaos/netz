@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "gate": "bench-websocket-hyper-h2",
+  "status": "passed",
+  "base_revision": "6eee9a50",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "peer": "Hyper 1.11.0 fixture at 67ace6484db5d4a15367013847768f5f94f4b97d",
+  "command": "tools/interop/websocket_hyper_h2_bench.sh <netz-client> <netz-server> --warmup=20 --iterations=1000 --payload-bytes=4096",
+  "workload": {
+    "transport": "h2c RFC 8441 Extended CONNECT",
+    "mode": "binary-echo",
+    "payload_bytes": 4096,
+    "warmup": 20,
+    "iterations": 1000,
+    "connection_scope": "persistent",
+    "compression": false,
+    "stream_window": 1048576,
+    "connection_window": 8388608,
+    "max_frame_size": 16384,
+    "tcp_nodelay": true,
+    "cpu_layout": "client:0,server:1 (advisory only; macOS has no taskset, so the processes were not pinned)"
+  },
+  "runs": 5,
+  "results": {
+    "netz_client_hyper_server_ns_per_roundtrip": [110346.083, 241309.875, 109986.125, 162729.292, 105763.833],
+    "netz_client_hyper_server_median_ns_per_roundtrip": 110346.083,
+    "netz_client_hyper_server_logical_MiB_s": [70.800, 32.375, 71.032, 48.009, 73.867],
+    "netz_client_hyper_server_median_logical_MiB_s": 70.800,
+    "hyper_client_netz_server_ns_per_roundtrip": [78424.041, 69515.208, 75413.500, 79179.166, 79517.667],
+    "hyper_client_netz_server_median_ns_per_roundtrip": 78424.041,
+    "hyper_client_netz_server_logical_MiB_s": [99.619, 112.385, 103.596, 98.669, 98.249],
+    "hyper_client_netz_server_median_logical_MiB_s": 99.619
+  },
+  "verification": "every run reported 4,096,000 sent and received bytes, checksum 522,240,000, 1000 measured round trips, and complete=true/server_complete=true for both role pairs; the checker independently recomputed ns_per_roundtrip, roundtrips_per_s and logical_MiB_s from elapsed_ns and rejected mismatches",
+  "portability_changes": [
+    "The benchmark script defines run_with_timeout and run_pinned_with_timeout instead of calling GNU timeout and taskset directly.",
+    "Bench-mode CPU enumeration falls back from os.sched_getaffinity to os.cpu_count() and no longer requires bash 4 mapfile.",
+    "The 180-second server/client bounds use the portable helper; macOS runs unpinned."
+  ],
+  "attribution": "Cross-pair only. The two role pairs use different client and server implementations, and the harness has no netz-net or hyper-hyper controls, so the difference between the medians cannot be attributed to one stack. The stable Hyper-client direction (69.5-79.5 us) and the variable netz-client direction (105.8-241.3 us) are recorded as observations, not as a netz-versus-Hyper performance claim.",
+  "notes": "Host load averages rose from 6.71 to 14.51 across the surrounding benchmark batches; these five checked runs completed after that rise and were not individually load-instrumented. The variance is consistent with the shared host. Absolute values are not comparable with the CPU-pinned Linux or earlier internal RFC 8441 baselines.",
+  "logs": [
+    "2026-12-08/run-1.log",
+    "2026-12-08/run-2.log",
+    "2026-12-08/run-3.log",
+    "2026-12-08/run-4.log",
+    "2026-12-08/run-5.log"
+  ],
+  "source_sha256": {
+    "tools/interop/websocket_hyper_h2_bench.sh": "f9d8a7034ba2998520a43cc386e7a3b1c3b37ed7b59ed6b461b2d7c1f5e8e165",
+    "tools/interop/websocket_hyper_h2_client.zig": "e90d3cba4e8cdabc613a74119affbcafd3577f05c25a32e9acfc7effae6554b1",
+    "tools/interop/websocket_hyper_h2_server.zig": "5502ff4ff5bba9d35f3211ed75ced32e4cc4fdec2d8fe2d4858457ca414830a4",
+    "tools/hyper_http2_flow/src/bin/websocket_bench_peer.rs": "750843babb4324aa23b7e33fc8d211a3e9c8cc8adaefe0dde29b9569484a6973",
+    "tools/hyper_http2_flow/target/release/netz-hyper-http2-websocket-bench": "596f62a3e6e279eb792a3e9e5088fed9c406b7cec15a6e5f8ee6453f56aab4d4"
+  }
+}

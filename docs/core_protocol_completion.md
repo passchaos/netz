@@ -161,6 +161,16 @@ remains same-application-shape and unpinned on macOS, and the absolute values
 are not comparable with the Linux rerun. See
 [the macOS HTTP/3 benchmark evidence](evidence/http3_quic_go/2026-12-08-bench-macos.json).
 
+The RFC 8441 WebSocket cross-pair gate also runs natively on aarch64 macOS
+after making its timeout, CPU enumeration and pinning handling portable. Five
+checked runs with 20 warmups and 1,000 4-KiB binary echoes measured a
+netz-client+Hyper-server median of 110.3 us (70.8 logical MiB/s) and a
+Hyper-client+netz-server median of 78.4 us (99.6 MiB/s), with every run
+verifying the exact bytes, checksum 522,240,000 and completion. The harness
+has no same-implementation controls and macOS runs unpinned, so this remains
+a cross-pair observation rather than a stack attribution. See
+[the WebSocket cross-pair evidence](evidence/websocket_hyper_h2_bench/2026-12-08.json).
+
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
 interleaved A/B runs with equal payloads, TLS/trust policy, wire features,
