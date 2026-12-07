@@ -17,6 +17,7 @@ mod handshake_bench;
 
 const ALPN: &[u8] = b"hq-interop";
 const TIMEOUT: Duration = Duration::from_secs(20);
+const LONG_RUN_ITERATIONS: u64 = 64;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -89,7 +90,13 @@ async fn main() -> Result<()> {
             ensure!(args.next().is_none(), "unexpected client argument");
             run_nat_rebinding_client(port, &ca).await
         }
-        _ => bail!("usage: netz-quic-quinn-interop server PORT CERT KEY [none|loss|reorder] [retry] | client PORT CA [none|loss|reorder] | nat-rebinding-client PORT CA | bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | bench-client PORT CA ROLE_PAIR [OPTIONS] | handshake-bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | handshake-bench-client PORT CA ROLE_PAIR [OPTIONS]"),
+        Some("long-run-client") => {
+            let port = parse_port(args.next())?;
+            let ca = args.next().context("client requires CA")?;
+            ensure!(args.next().is_none(), "unexpected client argument");
+            run_long_run_client(port, &ca).await
+        }
+        _ => bail!("usage: netz-quic-quinn-interop server PORT CERT KEY [none|loss|reorder] [retry] | client PORT CA [none|loss|reorder] | nat-rebinding-client PORT CA | long-run-client PORT CA | bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | bench-client PORT CA ROLE_PAIR [OPTIONS] | handshake-bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | handshake-bench-client PORT CA ROLE_PAIR [OPTIONS]"),
     }
 }
 
@@ -138,6 +145,45 @@ async fn run_nat_rebinding_client(port: u16, ca_path: &str) -> Result<()> {
         .context("Quinn NAT rebinding close timed out")?;
     println!(
         "Quinn client NAT rebinding interoperated with netz: handshake_done=true same_ip=true source_port_changed=true echo_stream=4 echo_bytes=7"
+    );
+    Ok(())
+}
+
+async fn run_long_run_client(port: u16, ca_path: &str) -> Result<()> {
+    let client_config = client_config(ca_path, false)?;
+    let mut endpoint = Endpoint::client("0.0.0.0:0".parse()?)?;
+    endpoint.set_default_client_config(client_config);
+    let address: SocketAddr = format!("127.0.0.1:{port}").parse()?;
+    let connection = timeout(TIMEOUT, endpoint.connect(address, "localhost")?)
+        .await
+        .context("Quinn long-run handshake timed out")??;
+    verify_handshake(&connection, false)?;
+
+    for index in 0..LONG_RUN_ITERATIONS {
+        let (mut send, mut recv) = timeout(TIMEOUT, connection.open_bi())
+            .await
+            .with_context(|| format!("opening long-run stream {index} timed out"))??;
+        ensure!(
+            u64::from(send.id()) == index * 4,
+            "unexpected long-run stream id"
+        );
+        let payload = index.to_be_bytes();
+        send.write_all(&payload).await?;
+        send.finish()?;
+        let mut echo = [0u8; 8];
+        timeout(TIMEOUT, recv.read_exact(&mut echo))
+            .await
+            .with_context(|| format!("long-run echo {index} timed out"))??;
+        ensure!(echo == payload, "unexpected long-run echo");
+    }
+
+    connection.close(VarInt::from_u32(57), b"quinn interop complete");
+    timeout(TIMEOUT, endpoint.wait_idle())
+        .await
+        .context("Quinn long-run close timed out")?;
+    println!(
+        "Quinn client long-run interoperated with netz: iterations={LONG_RUN_ITERATIONS} echo_bytes={}",
+        LONG_RUN_ITERATIONS * 8
     );
     Ok(())
 }

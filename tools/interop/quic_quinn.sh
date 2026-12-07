@@ -371,6 +371,33 @@ run_quinn_nat_rebinding_case() {
   cat "$netz_log"
 }
 
+run_quinn_long_run_case() {
+  local port
+  port=$(free_udp_port)
+  local netz_log="$work/netz-server-long-run.log"
+  local quinn_log="$work/quinn-client-long-run.log"
+  "$netz_server" "$port" quinn_long_run >"$netz_log" 2>&1 &
+  server_pid=$!
+  : >"$quinn_log"
+  for _ in $(seq 1 200); do
+    grep -q 'netz QUIC interop server listening' "$netz_log" && break
+    kill -0 "$server_pid" 2>/dev/null || exit 1
+    sleep 0.05
+  done
+  grep -q 'netz QUIC interop server listening' "$netz_log" || {
+    echo 'timed out waiting for netz long-run server' >&2
+    exit 1
+  }
+  run_with_timeout 60 "$quinn_peer" long-run-client "$port" \
+    "$work/netz-ca.pem" >"$quinn_log" 2>&1
+  wait "$server_pid"
+  server_pid=
+  grep -Fq 'Quinn client long-run interoperated with netz: iterations=64 echo_bytes=512' "$quinn_log"
+  grep -Fq 'netz QUIC long-run server interoperated with Quinn: alpn=hq-interop iterations=64 echo_bytes=512' "$netz_log"
+  cat "$quinn_log"
+  cat "$netz_log"
+}
+
 run_netz_client_case datagram none
 run_quinn_client_case quinn_datagram none
 run_netz_client_case datagram_loss loss
@@ -379,6 +406,7 @@ run_netz_client_case datagram_reorder reorder
 run_quinn_client_case quinn_datagram_reorder reorder
 run_netz_client_retry_case
 run_quinn_nat_rebinding_case
+run_quinn_long_run_case
 run_proxy_fault_case client loss
 run_proxy_fault_case server loss
 run_proxy_fault_case server corrupt

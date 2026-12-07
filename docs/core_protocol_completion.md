@@ -50,9 +50,9 @@ current source and appropriate runtime evidence before being closed.
   [the h2spec evidence](evidence/http2_h2spec/2026-12-07.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
   loss/reorder DATAGRAM and stream fault cases, a server-forced Retry,
-  UDP-proxy outbound loss/corruption/reorder in both directions, and a Quinn
-  client NAT rebind now pass on aarch64 macOS; expand active IP migration and
-  long-running lifecycle coverage.
+  UDP-proxy outbound loss/corruption/reorder in both directions, a Quinn client
+  NAT rebind, and a 64-stream single-connection long-run now pass on aarch64
+  macOS; expand active IP migration and longer soak coverage.
   See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
   passed on aarch64 macOS in addition to the earlier Linux run; the draft-15

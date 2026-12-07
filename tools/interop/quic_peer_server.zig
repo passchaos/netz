@@ -21,6 +21,7 @@ const server_uni_payload = "uni-reply";
 const migration_initial_payload = "hello";
 const nat_rebinding_payload = "rebound";
 const migration_payloads = [_][]const u8{ "migrated", "migrated-again" };
+const long_run_iterations: usize = 64;
 const migration_addresses = [_][4]u8{
     .{ 127, 0, 0, 2 },
     .{ 127, 0, 0, 3 },
@@ -55,6 +56,7 @@ const Mode = enum {
     quinn_datagram_loss,
     quinn_datagram_reorder,
     quinn_nat_rebinding,
+    quinn_long_run,
 };
 
 const CancellationLoss = struct {
@@ -322,7 +324,7 @@ pub fn main(init: std.process.Init) !void {
             .s2n_mixed_churn_reorder,
             .s2n_datagram,
             => "s2n-quic-tokio",
-            .quinn_datagram, .quinn_datagram_loss, .quinn_datagram_reorder, .quinn_nat_rebinding => "quinn-tokio-rustls",
+            .quinn_datagram, .quinn_datagram_loss, .quinn_datagram_reorder, .quinn_nat_rebinding, .quinn_long_run => "quinn-tokio-rustls",
             else => "quic-go-netpoll",
         }},
     );
@@ -564,8 +566,34 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
 
+    if (mode == .quinn_long_run) {
+        for (0..long_run_iterations) |index| {
+            var payload: [8]u8 = undefined;
+            std.mem.writeInt(u64, &payload, @intCast(index), .big);
+            const stream_id: u64 = @intCast(index * 4);
+            try receiveExpectedStream(
+                &established.connection,
+                allocator,
+                stream_id,
+                &payload,
+            );
+            try sendEcho(
+                &established.connection,
+                stream_id,
+                &payload,
+            );
+        }
+        try std.Io.sleep(io, .fromMilliseconds(250), .awake);
+        std.debug.print(
+            "netz QUIC long-run server interoperated with Quinn: alpn=hq-interop iterations={d} echo_bytes={d}\n",
+            .{ long_run_iterations, long_run_iterations * 8 },
+        );
+        return;
+    }
+
     switch (mode) {
         .quinn_nat_rebinding => unreachable, // handled above.
+        .quinn_long_run => unreachable, // handled above.
         .echo, .application_pto, .initial_pto, .peer_close, .peer_close_v2, .v2, .s2n => {
             for (payloads, 0..) |expected, index| {
                 const stream_id: u64 = @intCast(index * 4);
@@ -943,6 +971,7 @@ pub fn main(init: std.process.Init) !void {
         .migration_loss => unreachable,
         .nat_rebinding => unreachable,
         .quinn_nat_rebinding => unreachable,
+        .quinn_long_run => unreachable,
         .v2 => std.debug.print(
             "netz QUIC v2 server interoperated with quic-go: version=2 alpn=hq-interop streams=2 bytes=10\n",
             .{},

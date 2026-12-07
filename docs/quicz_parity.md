@@ -57,7 +57,9 @@ and one reorder in each direction; every exchange completed and the proxy
 reported the exact injected fault. The same run also drove a Quinn client NAT
 rebind: the client kept 127.0.0.1 and changed its source port, and netz
 observed the new tuple with `peerAddressValidated=true` and no queued path
-validation before echoing stream 4. See
+validation before echoing stream 4. A 64-iteration single-connection long-run
+then opened and completed 64 sequential bidirectional streams with exact
+8-byte iteration counters (512 bytes) without reconnecting. See
 `docs/evidence/quic_quinn/2026-12-07.json`.
 
 A fresh 2026-11-01 `interop-quic-s2n` run passed both roles with 32-stream

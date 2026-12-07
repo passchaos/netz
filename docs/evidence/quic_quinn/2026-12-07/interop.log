@@ -5,12 +5,12 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:52853
+Quinn interop server listening=127.0.0.1:59839
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn interop runtime: endpoint_role=client client_io=quinn-tokio-rustls server_io=zio-std-io
 Quinn client interoperated with netz: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=58 client_io=quinn-tokio-rustls server_io=zio-std-io
-netz QUIC interop server listening on 127.0.0.1:61616
+netz QUIC interop server listening on 127.0.0.1:61675
 netz QUIC interop runtime: endpoint_role=server client_io=quinn-tokio-rustls server_io=zio-std-io
 debug(zio): Spawning thread 0
 netz QUIC server interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=58 client_io=quinn-tokio-rustls server_io=zio-std-io
@@ -19,12 +19,12 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true fault=loss fault_scope=netz-client-outbound dropped_datagrams=1 unreliable_not_retransmitted=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:50567
+Quinn interop server listening=127.0.0.1:53828
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true fault=loss fault_scope=netz-client-outbound netz_datagrams_received=2 first_datagram_missing=true unreliable_not_retransmitted=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn interop runtime: endpoint_role=client client_io=quinn-tokio-rustls server_io=zio-std-io
 Quinn client interoperated with netz: verified=true version=1 alpn=hq-interop datagram=true fault=loss fault_scope=netz-server-outbound netz_datagrams_received=2 first_datagram_missing=true unreliable_not_retransmitted=true stream_sibling=4 peer_close=58 client_io=quinn-tokio-rustls server_io=zio-std-io
-netz QUIC interop server listening on 127.0.0.1:53868
+netz QUIC interop server listening on 127.0.0.1:54775
 netz QUIC interop runtime: endpoint_role=server client_io=quinn-tokio-rustls server_io=zio-std-io
 debug(zio): Spawning thread 0
 netz QUIC server interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true fault=loss fault_scope=netz-server-outbound dropped_datagrams=1 unreliable_not_retransmitted=true stream_sibling=4 peer_close=58 client_io=quinn-tokio-rustls server_io=zio-std-io
@@ -33,12 +33,12 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true fault=reorder fault_scope=netz-client-outbound reordered_pairs=1 all_datagrams_received=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:51386
+Quinn interop server listening=127.0.0.1:55564
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true fault=reorder fault_scope=netz-client-outbound netz_datagrams_received=3 reordered=true all_datagrams_received=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn interop runtime: endpoint_role=client client_io=quinn-tokio-rustls server_io=zio-std-io
 Quinn client interoperated with netz: verified=true version=1 alpn=hq-interop datagram=true fault=reorder fault_scope=netz-server-outbound netz_datagrams_received=3 reordered=true all_datagrams_received=true stream_sibling=4 peer_close=58 client_io=quinn-tokio-rustls server_io=zio-std-io
-netz QUIC interop server listening on 127.0.0.1:64896
+netz QUIC interop server listening on 127.0.0.1:58070
 netz QUIC interop runtime: endpoint_role=server client_io=quinn-tokio-rustls server_io=zio-std-io
 debug(zio): Spawning thread 0
 netz QUIC server interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true fault=reorder fault_scope=netz-server-outbound reordered_pairs=1 all_datagrams_received=true stream_sibling=4 peer_close=58 client_io=quinn-tokio-rustls server_io=zio-std-io
@@ -47,22 +47,28 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true retry=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:61236
+Quinn interop server listening=127.0.0.1:64401
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server sent Retry
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true retry=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn client NAT rebinding interoperated with netz: handshake_done=true same_ip=true source_port_changed=true echo_stream=4 echo_bytes=7
-netz QUIC interop server listening on 127.0.0.1:56678
+netz QUIC interop server listening on 127.0.0.1:64214
 netz QUIC interop runtime: endpoint_role=server client_io=quinn-tokio-rustls server_io=zio-std-io
 debug(zio): Spawning thread 0
 netz QUIC NAT rebinding server interoperated with Quinn: alpn=hq-interop same_ip=true source_port_changed=true path_validation_queued=false echo_stream=4 echo_bytes=7
+debug(zio): Removing thread 0
+Quinn client long-run interoperated with netz: iterations=64 echo_bytes=512
+netz QUIC interop server listening on 127.0.0.1:53494
+netz QUIC interop runtime: endpoint_role=server client_io=quinn-tokio-rustls server_io=zio-std-io
+debug(zio): Spawning thread 0
+netz QUIC long-run server interoperated with Quinn: alpn=hq-interop iterations=64 echo_bytes=512
 debug(zio): Removing thread 0
 proxy fault passed: direction=client fault=loss considered=1 dropped=1 held=0 reordered=0
 netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:50199
+Quinn interop server listening=127.0.0.1:65281
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 proxy fault passed: direction=server fault=loss considered=1 dropped=1 held=0 reordered=0
@@ -70,7 +76,7 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:52863
+Quinn interop server listening=127.0.0.1:61729
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 proxy fault passed: direction=server fault=corrupt considered=1 dropped=0 held=0 reordered=0 corrupted=1
@@ -78,7 +84,7 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:55384
+Quinn interop server listening=127.0.0.1:55624
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 proxy fault passed: direction=client fault=reorder considered=2 dropped=0 held=1 reordered=1
@@ -86,7 +92,7 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:65421
+Quinn interop server listening=127.0.0.1:61981
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 proxy fault passed: direction=server fault=reorder considered=2 dropped=0 held=1 reordered=1
@@ -94,7 +100,7 @@ netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=q
 debug(zio): Spawning thread 0
 netz QUIC client interoperated with Quinn: verified=true version=1 alpn=hq-interop datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 debug(zio): Removing thread 0
-Quinn interop server listening=127.0.0.1:56613
+Quinn interop server listening=127.0.0.1:53219
 Quinn interop runtime: endpoint_role=server client_io=zio-std-io server_io=quinn-tokio-rustls
 Quinn server interoperated with netz: verified=true version=1 alpn=hq-interop sni=localhost datagram=true bidirectional=true small_datagrams=2 netz_boundary_bytes=1171 quinn_boundary_bytes=55 oversized_rejected=true stream_sibling=4 peer_close=57 client_io=zio-std-io server_io=quinn-tokio-rustls
 EXIT:0
