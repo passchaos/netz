@@ -352,6 +352,7 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
     if (port == 0) return error.InvalidArgument;
     var stats = false;
     var traffic = false;
+    var conn_stats = false;
     var config_args: std.ArrayList([]const u8) = .empty;
     defer config_args.deinit(std.heap.c_allocator);
     for (args[1..]) |arg| {
@@ -359,6 +360,8 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
             stats = true;
         } else if (std.mem.eql(u8, arg, "--traffic") and !traffic) {
             traffic = true;
+        } else if (std.mem.eql(u8, arg, "--conn-stats") and !conn_stats) {
+            conn_stats = true;
         } else {
             try config_args.append(std.heap.c_allocator, arg);
         }
@@ -367,7 +370,13 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
     const config = try benchmark.Config.parse(config_args.items);
     var counting = CountingAllocator.init(std.heap.c_allocator);
     const allocator = if (stats) counting.allocator() else std.heap.c_allocator;
-    try runBenchmarkWithAllocator(allocator, port, config, traffic);
+    try runBenchmarkWithAllocator(
+        allocator,
+        port,
+        config,
+        traffic,
+        conn_stats,
+    );
     if (stats) {
         const snapshot = counting.snapshot();
         if (snapshot.current_bytes != 0) return error.MemoryLeak;
@@ -385,6 +394,7 @@ fn runBenchmarkWithAllocator(
     port: u16,
     config: benchmark.Config,
     traffic: bool,
+    conn_stats: bool,
 ) !void {
     var backend = try netz.runtime.Backend.init(allocator);
     defer backend.deinit();
@@ -446,7 +456,25 @@ fn runBenchmarkWithAllocator(
         datagram_limit,
     );
     const control = try benchmark.openControlClient(&client, config);
+    if (conn_stats) {
+        benchmark.printNetzConnStats(
+            "netz-client+wtransport-server",
+            "client",
+            "before",
+            config,
+            client.stats(),
+        );
+    }
     try benchmark.runClient(allocator, io, &client, control, config);
+    if (conn_stats) {
+        benchmark.printNetzConnStats(
+            "netz-client+wtransport-server",
+            "client",
+            "after",
+            config,
+            client.stats(),
+        );
+    }
     try benchmark.sendCloseReady(&client, control, config);
     try benchmark.receiveCloseAck(&client, control, config);
     try benchmark.finishControlAndReceivePeerFin(&client, control, config);

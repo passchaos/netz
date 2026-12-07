@@ -1230,6 +1230,47 @@ pub fn printNetzTraffic(
     );
 }
 
+pub fn printNetzConnStats(
+    role_pair: []const u8,
+    endpoint_role: []const u8,
+    phase: []const u8,
+    config: Config,
+    stats: netz.quic.one_rtt.ConnectionStats,
+) void {
+    std.debug.print(
+        "record=conn-stats implementation=netz protocol=webtransport transport=h3 " ++
+            "mode={s} direction={s} role_pair={s} endpoint_role={s} phase={s} " ++
+            "packets_sent={d} packets_received={d} packets_lost={d} " ++
+            "loss_rate={d:.6} bytes_sent={d} bytes_received={d} " ++
+            "bytes_in_flight={d} congestion_window={d} congestion_available={d} " ++
+            "pacing_rate_bytes_per_second={?d} smoothed_rtt_ns={?d} " ++
+            "min_rtt_ns={?d} latest_rtt_ns={?d} pto_backoff_count={d} " ++
+            "pending_recovery_count={d} complete=true\n",
+        .{
+            config.mode.name(),
+            config.mode.direction(),
+            role_pair,
+            endpoint_role,
+            phase,
+            stats.packets_sent,
+            stats.packets_received,
+            stats.packets_lost,
+            stats.lossRate(),
+            stats.bytes_sent,
+            stats.bytes_received,
+            stats.bytes_in_flight,
+            stats.congestion_window,
+            stats.congestion_available,
+            stats.pacing_rate_bytes_per_second,
+            stats.smoothed_rtt_ns,
+            stats.min_rtt_ns,
+            stats.latest_rtt_ns,
+            stats.pto_backoff_count,
+            stats.pending_recovery_count,
+        },
+    );
+}
+
 pub fn clientIo(role_pair: []const u8) []const u8 {
     return if (std.mem.startsWith(u8, role_pair, "netz-client"))
         "zio-std-io"

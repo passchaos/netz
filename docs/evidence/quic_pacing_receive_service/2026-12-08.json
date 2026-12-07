@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "head": "c19dd89c",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "peer": "wtransport 0.7.1 at d96cbb87c9127fcb453fb05bbb47ef93402daec2",
+  "subject": "Rejected: service received packets during blocking-send pacing waits",
+  "hypothesis": "The blocking stream send path slept for the pacing delay without processing received packets. If ACKs arrived during that sleep, their RTT samples would include the pacing delay, inflating smoothed_rtt and lowering the pacing rate in a feedback loop. Draining received packets during the pacing wait should break the loop and raise the netz-client upload throughput against wtransport.",
+  "change": "In both sendStreamUntil and sendStreamSlicesUntil, the error.PacingLimited branch replaced waitForPacing/waitForPacingAvailabilityWithDeadline with servicePacketServicingTimersTimeout bounded by the earlier of the pacing deadline and the caller deadline, ignoring only Timeout/ConcurrencyUnavailable/PacingLimited/CongestionLimited.",
+  "diagnostic_context": {
+    "conn_stats_command": "netz-webtransport-wtransport-client bench-client <port> --mode=stream --warmup=20 --iterations=5 --streams=1 --bytes-per-stream=4194304 --conn-stats",
+    "slow_25_round_regime": {
+      "measured_ms": [247.98, 271.28, 290.61, 312.87, 317.44],
+      "packets_sent": 103107,
+      "packets_lost": 113,
+      "loss_rate": 0.001096,
+      "congestion_window_bytes": 594992,
+      "smoothed_rtt_ns": 28739025,
+      "min_rtt_ns": 56500,
+      "latest_rtt_ns": 73500,
+      "pacing_rate_bytes_per_second": 25879096
+    },
+    "fast_8_round_regime": {
+      "measured_ms": [86.50, 102.53, 117.53],
+      "congestion_window_bytes": 1064911,
+      "smoothed_rtt_ns": 11803143,
+      "min_rtt_ns": 66625,
+      "latest_rtt_ns": 66625,
+      "pacing_rate_bytes_per_second": 112778329
+    },
+    "note": "The smoothed RTT is inflated relative to min RTT and grows with the round count, while the loss rate stays near 0.1% and the wtransport server is mostly idle. The pacing-sleep hypothesis was plausible but the candidate below did not fix it."
+  },
+  "benchmark": {
+    "workload": "one 4-MiB WebTransport stream per round, 20 warmup + 5 measured rounds, persistent connection, QUIC v1",
+    "pairs": 8,
+    "order": "alternating base/candidate",
+    "base_binary_sha256": "b8871bea5c620790cdb8fb7f181d85f16db01c8a6f416a5aff4379c42f16b7f6",
+    "candidate_binary_sha256": "48177349304d7e3a44ff1bbcfe6e247632a5046889178cff3dc555f2a7a9559f",
+    "per_pair_median_ms": {
+      "1": {"base": 291.01, "candidate": 385.23, "ratio": 0.755},
+      "2": {"base": 274.72, "candidate": 313.22, "ratio": 0.877},
+      "3": {"base": 273.42, "candidate": 333.63, "ratio": 0.820},
+      "4": {"base": 197.40, "candidate": 304.61, "ratio": 0.648},
+      "5": {"base": 279.38, "candidate": 252.73, "ratio": 1.105},
+      "6": {"base": 68.03, "candidate": 246.06, "ratio": 0.276},
+      "7": {"base": 168.53, "candidate": 246.64, "ratio": 0.683},
+      "8": {"base": 227.23, "candidate": 276.38, "ratio": 0.822}
+    },
+    "base_median_ms": 250.32,
+    "candidate_median_ms": 290.49,
+    "median_ratio": 0.787,
+    "candidate_wins": "1/8",
+    "host_load": "load averages 9.37-9.93 during the batch"
+  },
+  "decision": "rejected",
+  "reason": "The candidate was slower in 7 of 8 interleaved pairs and the median regressed by 21.3%. The change was reverted; src/quic/one_rtt/connection.zig is back to the committed revision with SHA-256 e9f322e6387c631de01e73f9bf940ede0dd20d192f48792b37393c3b2459bba0.",
+  "logs": [
+    "2026-12-08/ab.log",
+    "2026-12-08/conn-stats.log"
+  ]
+}

@@ -1382,6 +1382,15 @@ failed with `ReliableResetNotNegotiated`, so the stream asymmetry remains a
 performance lead rather than an attribution. macOS runs unpinned. See
 `docs/evidence/webtransport_wtransport_bench/2026-12-08.json`.
 
+The first candidate for that lead, draining received packets during the
+blocking send path's pacing waits, was rejected: eight interleaved pairs
+measured a 0.787 median candidate/base ratio with only one candidate win, and
+the change was reverted. Connection stats now show the slow regime at a
+~595-KiB congestion window, 28.7-ms smoothed RTT versus 56.5-us minimum RTT,
+and a 25.9-MB/s pacing rate while the wtransport server remains mostly idle.
+The next investigation targets that RTT inflation rather than the pacing sleep
+itself. See `docs/evidence/quic_pacing_receive_service/2026-12-08.json`.
+
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented
 `processPacket`, `pollStream`, `pollCompleteStream`, `pollDatagram`, and

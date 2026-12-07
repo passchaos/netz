@@ -180,9 +180,14 @@ netz-client+wtransport-server direction was slow in five additional
 stream-only runs (284.5-300.9 ms, 13.3-14.1 MiB/s); the earlier 71.8-ms result
 was an outlier. DATAGRAM p50 stayed at 80.0-84.4 us in both directions, and a
 sample profile of the slow client showed wait time plus sent-packet loss scans
-as the main costs. The gate has no same-implementation controls, so the stream
-asymmetry remains a performance lead rather than an attribution. See
-[the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json).
+as the main costs. A candidate that drained received packets during the
+blocking send path's pacing waits regressed to a 0.787 median ratio (1/8 wins)
+and was reverted; connection stats now point at a 28.7-ms smoothed RTT against
+a 56.5-us minimum with a mostly idle wtransport server. The gate has no
+same-implementation controls, so the stream asymmetry remains a performance
+lead rather than an attribution. See
+[the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json)
+and [the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json).
 
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
