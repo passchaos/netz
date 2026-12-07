@@ -26,6 +26,18 @@ sys.exit(completed.returncode)
 PY
 }
 
+# taskset is Linux-only. The comparison still runs unpinned elsewhere.
+run_pinned_with_timeout() {
+  local seconds=$1
+  local cpu=$2
+  shift 2
+  if command -v taskset >/dev/null 2>&1; then
+    run_with_timeout "$seconds" taskset -c "$cpu" "$@"
+  else
+    run_with_timeout "$seconds" "$@"
+  fi
+}
+
 netz_server=${1:?netz server executable path}
 netz_client=${2:?netz client executable path}
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -56,12 +68,17 @@ trap on_exit EXIT
 
 if [[ ${3:-} == --bench ]]; then
   shift 3
-  mapfile -t bench_cpus < <(python3 - <<'PY'
+  # sched_getaffinity is Linux-only; other hosts fall back to every online CPU
+  # and the unpinned run_pinned_with_timeout path.
+  bench_cpus=($(python3 - <<'PY'
 import os
-for cpu in sorted(os.sched_getaffinity(0))[:2]:
-    print(cpu)
+try:
+    cpus = sorted(os.sched_getaffinity(0))
+except AttributeError:
+    cpus = list(range(os.cpu_count() or 1))
+print(" ".join(str(cpu) for cpu in cpus[:2]))
 PY
-  )
+  ))
   if [[ ${#bench_cpus[@]} -lt 2 ]]; then
     echo 'WebTransport comparison requires two available CPUs' >&2
     exit 1
@@ -160,7 +177,7 @@ PY
     local benchmark_mode=$1
     local pair_dir="$work/$benchmark_mode"
     mkdir -p "$pair_dir"
-    local mode_args=("--mode=$benchmark_mode" "${common_args[@]}")
+    local mode_args=("--mode=$benchmark_mode" ${common_args[@]+"${common_args[@]}"})
     local result_mode=$benchmark_mode
     local warmup=${warmup_override:-20}
     local iterations=${iterations_override:-5}
@@ -193,13 +210,13 @@ PY
     }
 
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
-        taskset -c "$server_cpu" "$netz_server" \
-        bench-server 0 "${mode_args[@]}" \
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
+        "$netz_server" bench-server 0 "${mode_args[@]}" \
         >"$pair_dir/netz-server.log" 2>&1 &
     else
-      timeout 180s taskset -c "$server_cpu" "$netz_server" \
-        bench-server 0 "${mode_args[@]}" \
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "$netz_server" bench-server 0 "${mode_args[@]}" \
         >"$pair_dir/netz-server.log" 2>&1 &
     fi
     server_pid=$!
@@ -207,13 +224,13 @@ PY
     netz_port=$(wait_for_port "$server_pid" \
       "$pair_dir/netz-server.log" NETZ_BENCH_PORT)
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-client.rss" \
-        taskset -c "$client_cpu" "$rust_bench" \
-        bench-client "$netz_port" "${mode_args[@]}" \
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-client.rss" \
+        "$rust_bench" bench-client "$netz_port" "${mode_args[@]}" \
         >"$pair_dir/wtransport-client.log" 2>&1
     else
-      timeout 180s taskset -c "$client_cpu" "$rust_bench" \
-        bench-client "$netz_port" "${mode_args[@]}" \
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "$rust_bench" bench-client "$netz_port" "${mode_args[@]}" \
         >"$pair_dir/wtransport-client.log" 2>&1
     fi
     wait "$server_pid"
@@ -231,25 +248,25 @@ PY
 
     rust_log="$pair_dir/wtransport-server.log"
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-server.rss" \
-        taskset -c "$server_cpu" "$rust_bench" \
-        bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-server.rss" \
+        "$rust_bench" bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
     else
-      timeout 180s taskset -c "$server_cpu" "$rust_bench" \
-        bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "$rust_bench" bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
     fi
     server_pid=$!
     local rust_port
     rust_port=$(wait_for_port "$server_pid" "$rust_log" \
       WTRANSPORT_BENCH_PORT)
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
-        taskset -c "$client_cpu" "$netz_client" \
-        bench-client "$rust_port" "${mode_args[@]}" \
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
+        "$netz_client" bench-client "$rust_port" "${mode_args[@]}" \
         >"$pair_dir/netz-client.log" 2>&1
     else
-      timeout 180s taskset -c "$client_cpu" "$netz_client" \
-        bench-client "$rust_port" "${mode_args[@]}" \
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "$netz_client" bench-client "$rust_port" "${mode_args[@]}" \
         >"$pair_dir/netz-client.log" 2>&1
     fi
     wait "$server_pid"

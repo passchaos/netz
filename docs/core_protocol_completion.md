@@ -171,6 +171,17 @@ has no same-implementation controls and macOS runs unpinned, so this remains
 a cross-pair observation rather than a stack attribution. See
 [the WebSocket cross-pair evidence](evidence/websocket_hyper_h2_bench/2026-12-08.json).
 
+The WebTransport wtransport gate also runs natively on aarch64 macOS after the
+same timeout, CPU-enumeration and pinning portability changes. Three runs with
+one 4-MiB stream and 5,000 32-byte DATAGRAM round trips verified every sample's
+bytes, checksum and completion. The wtransport-client+netz-server stream
+direction was stable at 65.1-68.4 ms (58.5-61.4 MiB/s), while the
+netz-client+wtransport-server direction was bimodal at 238.3/267.2 ms in two
+runs and 71.8 ms in the third; DATAGRAM p50 stayed at 80.0-84.4 us in both
+directions. The gate has no same-implementation controls, so the stream
+asymmetry remains a performance lead rather than an attribution. See
+[the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json).
+
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
 interleaved A/B runs with equal payloads, TLS/trust policy, wire features,

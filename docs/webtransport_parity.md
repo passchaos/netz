@@ -1364,6 +1364,20 @@ fixed-binary samples varied from 19 to 40 MiB/s under host scheduling noise, so
 they are retained only as completion and no-deadlock evidence rather than a new
 throughput baseline.
 
+The `bench-webtransport-wtransport` gate now runs natively on aarch64 macOS
+after replacing its GNU `timeout`/`taskset` calls with portable helpers and
+falling back from `sched_getaffinity` to `os.cpu_count()`. Three runs with one
+4-MiB stream (20 warmup, 5 samples) and 5,000 32-byte DATAGRAM round trips
+verified every sample's bytes, checksum 534,773,760 or 15,084,056, and
+completion. The wtransport-client+netz-server stream direction was stable at
+65.1-68.4 ms (58.5-61.4 MiB/s). The netz-client+wtransport-server direction was
+bimodal: 238.3 and 267.2 ms in the first two runs, then 71.8 ms in the third.
+DATAGRAM p50 was stable at 80.0-84.4 us in both directions. The gate has no
+same-implementation controls, and a manual netz-net stream control failed with
+`ReliableResetNotNegotiated`, so the stream asymmetry is retained as a
+performance lead rather than an attribution. macOS runs unpinned. See
+`docs/evidence/webtransport_wtransport_bench/2026-12-08.json`.
+
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented
 `processPacket`, `pollStream`, `pollCompleteStream`, `pollDatagram`, and

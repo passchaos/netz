@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "gate": "bench-webtransport-wtransport",
+  "status": "passed",
+  "base_revision": "be0184ea",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "peer": "wtransport 0.7.1 at d96cbb87c9127fcb453fb05bbb47ef93402daec2 (Quinn/Tokio)",
+  "command": "zig build bench-webtransport-wtransport -Doptimize=ReleaseFast",
+  "workload": {
+    "stream": {
+      "mode": "stream-upload",
+      "streams": 1,
+      "bytes_per_stream": 4194304,
+      "warmup": 20,
+      "iterations": 5,
+      "chunk_bytes": 16384
+    },
+    "datagram": {
+      "mode": "datagram-pingpong",
+      "payload_bytes": 32,
+      "warmup": 200,
+      "iterations": 5000
+    },
+    "transport": "WebTransport over QUIC v1",
+    "connection_scope": "persistent",
+    "benchmark_scope": "same-application-shape",
+    "cpu_layout": "client:0,server:1 (advisory only; macOS has no taskset, so the processes were not pinned)"
+  },
+  "runs": 3,
+  "results": {
+    "stream_wtransport_client_to_netz_server_median_ms": [65.47, 68.35, 65.11],
+    "stream_wtransport_client_to_netz_server_median_MiB_s": [61.10, 58.53, 61.44],
+    "stream_netz_client_to_wtransport_server_median_ms": [238.31, 267.15, 71.75],
+    "stream_netz_client_to_wtransport_server_median_MiB_s": [16.79, 14.97, 55.75],
+    "datagram_wtransport_client_netz_server_p50_ns": [83792, 84416, 81875],
+    "datagram_wtransport_client_netz_server_p90_ns": [147000, 117375, 98167],
+    "datagram_wtransport_client_netz_server_p99_ns": [1397208, 617292, 171375],
+    "datagram_netz_client_wtransport_server_p50_ns": [82917, 80000, 83750],
+    "datagram_netz_client_wtransport_server_p90_ns": [117041, 91125, 102625],
+    "datagram_netz_client_wtransport_server_p99_ns": [197250, 105166, 755000]
+  },
+  "verification": "every stream run reported four 4,194,304-byte samples per role pair with checksum 534,773,760, one finished stream and complete=true; every datagram run reported 166,400 sent and received bytes, checksum 15,084,056 and complete=true; the checker recomputed the rates and percentiles",
+  "portability_changes": [
+    "The benchmark script defines run_pinned_with_timeout instead of calling GNU timeout and taskset directly.",
+    "Bench-mode CPU enumeration falls back from os.sched_getaffinity to os.cpu_count() and no longer requires bash 4 mapfile.",
+    "The common_args expansion uses the bash 3.2 empty-safe ${arr[@]+\"${arr[@]}\"} form.",
+    "macOS runs unpinned; Linux keeps the distinct client/server CPUs."
+  ],
+  "attribution": "Cross-pair only. The gate has no netz-net or wtransport-wtransport controls, and a manual netz-net stream control failed with ReliableResetNotNegotiated because the two netz bench endpoints did not negotiate the same WebTransport reset feature. The stream asymmetry therefore cannot be attributed to the client or server stack.",
+  "notes": "The wtransport-client+netz-server stream direction was stable at 65.1-68.4 ms. The netz-client+wtransport-server direction was bimodal: runs 1-2 measured 238-267 ms while run 3 measured 71.8 ms. Datagram p50 was stable at 80.0-84.4 us in both directions. The netz-client stream bimodality is retained as a performance lead, not a claim. Host load was shared and the processes were unpinned; absolute values are not comparable with the CPU-pinned Linux baselines.",
+  "logs": [
+    "2026-12-08/run-1.log",
+    "2026-12-08/run-2.log",
+    "2026-12-08/run-3.log"
+  ],
+  "source_sha256": {
+    "tools/interop/webtransport_wtransport.sh": "cf7c2460429bc62db3908ae1b1608015e7a82c7727f23e72cb30d885a428ad9a",
+    "tools/interop/webtransport_wtransport_bench.zig": "42722d6e5e9b7ed6d726de02006d6da548c8230f15ca693b5e9e5358ec0ab579",
+    "tools/interop/webtransport_wtransport_client.zig": "b9f5cdb97f4601a629a1af183062329dd28dad8f894c5a5f1190c11c710d77b6",
+    "tools/interop/webtransport_wtransport_server.zig": "1de68a840f8a1e229534abb9fc839b25c2eed4eba63b20cb00e2d4358dbf47fd"
+  }
+}
