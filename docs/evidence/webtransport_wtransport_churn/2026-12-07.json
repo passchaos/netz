@@ -1,0 +1,26 @@
+{
+  "command": "NETZ_WEBTRANSPORT_EXTERNAL_CHURN_RUNS=1 NETZ_WEBTRANSPORT_EXTERNAL_CHURN_STREAMS='32 64' zig build interop-webtransport-wtransport-churn -j1",
+  "date": "2026-12-07",
+  "base_revision": "1c71c045",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "log": "2026-12-07/interop.log",
+  "peer": "wtransport d96cbb87 (quinn/tokio) through the deterministic UDP fault proxy",
+  "status": "passed",
+  "scope": "One run per stream count and fault, 32 and 64 streams, loss and reorder, in both endpoint roles (8 cases).",
+  "coverage": [
+    "netz client to wtransport server: stream-upload churn with FIN/reset terminals under loss and reorder",
+    "wtransport client to netz server: the reverse role pair under loss and reorder",
+    "exact reset seed, FIN/reset counts, byte counts, checksums, reset masks and code sums on both sides",
+    "sibling survival and peer close after the mixed terminal set"
+  ],
+  "portability_changes": [
+    "The gate uses a portable outer timeout when GNU timeout/gtimeout is absent.",
+    "webtransport_churn_check.py and udp_fault_proxy.py use postponed annotations so the Python 3.9 system interpreter can run them."
+  ],
+  "source_sha256": {
+    "tools/interop/webtransport_wtransport_churn.sh": "2260fc9619882d24456acf867845db59c824f35bcb3a6c86fee539ebb1761051",
+    "tools/interop/webtransport_churn_check.py": "8c075bb6f16b743712bfb9ef4cb9d31cbf399b27be5ea07e39856af1a041570a",
+    "tools/interop/udp_fault_proxy.py": "eece23cc49dc26d4030070a0ef0cada0530884f0bb53c9acf3a8a8ebc9a056ed"
+  }
+}

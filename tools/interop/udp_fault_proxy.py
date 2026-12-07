@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Loopback UDP relay with explicitly armed deterministic one-way faults."""
 
+from __future__ import annotations
+
 import argparse
 import selectors
 import socket

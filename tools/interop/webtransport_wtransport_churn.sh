@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 netz_client=${1:?netz WebTransport churn client executable path}
 netz_server=${2:?netz WebTransport churn server executable path}
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -78,7 +103,7 @@ for streams in $stream_values; do
       reset_seed=$((base_reset_seed + streams * 1024 + run * 4 + fault_seed_offset))
       case_dir="$work/${streams}-${fault}-${run}"
       mkdir -p "$case_dir"
-      timeout "${timeout_seconds}s" "$wtransport" bench-server 0 \
+      run_with_timeout "$timeout_seconds" "$wtransport" bench-server 0 \
         "--churn=$fault" --mode=stream --warmup=1 --iterations=1 \
         "--streams=$streams" "--bytes-per-stream=$bytes_per_stream" \
         "--reset-seed=$reset_seed" \
@@ -90,7 +115,7 @@ for streams in $stream_values; do
         echo "external WebTransport churn server did not become ready" >&2
         exit 1
       fi
-      if ! timeout "${timeout_seconds}s" "$netz_client" churn-client "$port" \
+      if ! run_with_timeout "$timeout_seconds" "$netz_client" churn-client "$port" \
           "--fault=$fault" "--streams=$streams" \
           "--reset-seed=$reset_seed" \
           "--bytes-per-stream=$bytes_per_stream" \
@@ -122,7 +147,7 @@ for streams in $stream_values; do
       reset_seed=$((base_reset_seed + streams * 1024 + run * 4 + fault_seed_offset + 2))
       case_dir="$work/reverse-${streams}-${fault}-${run}"
       mkdir -p "$case_dir"
-      timeout "$((timeout_seconds + 5))s" "$netz_server" churn-server 0 "$fault" \
+      run_with_timeout "$((timeout_seconds + 5))" "$netz_server" churn-server 0 "$fault" \
         --mode=stream --warmup=1 --iterations=1 \
         "--reset-seed=$reset_seed" \
         "--streams=$streams" "--bytes-per-stream=$bytes_per_stream" \
@@ -148,7 +173,7 @@ for streams in $stream_values; do
         echo "WebTransport UDP fault proxy control port missing" >&2
         exit 1
       fi
-      if ! timeout "${timeout_seconds}s" "$wtransport" bench-client "$proxy_port" \
+      if ! run_with_timeout "$timeout_seconds" "$wtransport" bench-client "$proxy_port" \
           "--churn=$fault" "--proxy-control-port=$proxy_control_port" \
           "--reset-seed=$reset_seed" \
           --mode=stream --warmup=1 --iterations=1 \

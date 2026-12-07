@@ -1,0 +1,17 @@
+verified WebTransport churn: fault=loss reset_seed=81985529216519667 streams=32 fin=14 reset=18 bytes=233984 checksum=29832960 reset_mask=0x0000000000000000000000000000000000000000000000000000000097887e3d reset_code_sum=295171 client_io=zio-std-io server_io=wtransport-quinn-tokio considered=271 dropped=10
+external WebTransport churn passed: streams=32 fault=loss run=1/1
+verified WebTransport churn: fault=reorder reset_seed=81985529216519668 streams=32 fin=16 reset=16 bytes=266240 checksum=33945600 reset_mask=0x000000000000000000000000000000000000000000000000000000008fa25a35 reset_code_sum=262395 client_io=zio-std-io server_io=wtransport-quinn-tokio considered=244 held=48
+external WebTransport churn passed: streams=32 fault=reorder run=1/1
+verified WebTransport churn: fault=loss reset_seed=81985529216552435 streams=64 fin=34 reset=30 bytes=564736 checksum=72003840 reset_mask=0x000000000000000000000000000000000000000000000000e924b66fa1453099 reset_code_sum=492531 client_io=zio-std-io server_io=wtransport-quinn-tokio considered=655 dropped=32
+external WebTransport churn passed: streams=64 fault=loss run=1/1
+verified WebTransport churn: fault=reorder reset_seed=81985529216552436 streams=64 fin=33 reset=31 bytes=548608 checksum=69947520 reset_mask=0x0000000000000000000000000000000000000000000000005d0ecc2455b48779 reset_code_sum=508848 client_io=zio-std-io server_io=wtransport-quinn-tokio considered=523 held=104
+external WebTransport churn passed: streams=64 fault=reorder run=1/1
+verified WebTransport churn: fault=loss reset_seed=81985529216519669 streams=32 fin=11 reset=21 bytes=185600 checksum=23664000 reset_mask=0x00000000000000000000000000000000000000000000000000000000eb5de69d reset_code_sum=344402 client_io=wtransport-quinn-tokio server_io=zio-std-io considered=2 dropped=2
+external WebTransport reverse churn passed: streams=32 fault=loss run=1/1
+verified WebTransport churn: fault=reorder reset_seed=81985529216519670 streams=32 fin=17 reset=15 bytes=282368 checksum=36001920 reset_mask=0x0000000000000000000000000000000000000000000000000000000079b46c11 reset_code_sum=246032 client_io=wtransport-quinn-tokio server_io=zio-std-io considered=4 held=2
+external WebTransport reverse churn passed: streams=32 fault=reorder run=1/1
+verified WebTransport churn: fault=loss reset_seed=81985529216552437 streams=64 fin=33 reset=31 bytes=548608 checksum=69947520 reset_mask=0x0000000000000000000000000000000000000000000000008ef0db2baf342901 reset_code_sum=509006 client_io=wtransport-quinn-tokio server_io=zio-std-io considered=2 dropped=2
+external WebTransport reverse churn passed: streams=64 fault=loss run=1/1
+verified WebTransport churn: fault=reorder reset_seed=81985529216552438 streams=64 fin=34 reset=30 bytes=564736 checksum=72003840 reset_mask=0x000000000000000000000000000000000000000000000000394a8fab31234c8d reset_code_sum=492481 client_io=wtransport-quinn-tokio server_io=zio-std-io considered=4 held=2
+external WebTransport reverse churn passed: streams=64 fault=reorder run=1/1
+EXIT:0

@@ -179,7 +179,13 @@ bidi/uni/reset 71/stop 72/reuse/drain/close against the netz server, and the
 netz client against the wtransport server with 404 admission rejection,
 reset 73/stop 74, dropped STOP_SENDING recovery, sibling reuse and peer close.
 The runner now uses a portable outer timeout when GNU `timeout` is absent; see
-`docs/evidence/webtransport_wtransport/2026-12-07.json`.
+`docs/evidence/webtransport_wtransport/2026-12-07.json`. A scoped
+`interop-webtransport-wtransport-churn` run on the same host passed eight
+loss/reorder cases (32 and 64 streams in both endpoint roles) through the
+deterministic UDP fault proxy, with exact FIN/reset counts, bytes, checksums,
+reset masks and code sums. Its Python helpers now use postponed annotations so
+the Python 3.9 system interpreter can run them; see
+`docs/evidence/webtransport_wtransport_churn/2026-12-07.json`.
 
 A 2026-11-19 Chrome rerun (`Google Chrome 146.0.7680.164`) also passed
 `interop-webtransport-chrome` in 26 s. The Firefox gate could not launch on
