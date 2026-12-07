@@ -183,12 +183,19 @@ variance: one window measured the netz-client direction at 284.5-300.9 ms
 reliable attribution instrument on this shared host. A candidate that drained
 received packets during the blocking send path's pacing waits regressed to a
 0.787 median ratio (1/8 wins) and was reverted; a benchmark-only receive pump
-improved one pump arm within the run but failed with `AuthenticationFailed` in
-later arms and was not committed. Connection stats and a temporary RTT probe
-from the slow window place the delay on the client's ACK-processing side rather
-than server ACK generation, but that lead remains host-dependent. See
-[the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json)
-and [the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json).
+improved one pump arm within the run but later arms failed with
+`AuthenticationFailed`. That exposed a blocking-receive bug: the first
+unauthenticated short-header packet was propagated instead of being counted
+and discarded. The blocking visitor, timer-servicing and HTTP/3
+detached-response paths now share the dispatcher's discard policy, with a
+regression test; the plain owning single-packet API keeps surfacing
+pre-authentication errors. After the fix, five large pump runs completed with
+24 counted and discarded authentication failures. Connection stats and a temporary RTT probe from the
+slow window place the delay on the client's ACK-processing side rather than
+server ACK generation, but that performance lead remains host-dependent. See
+[the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json),
+[the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json),
+and [the receive-discard fix](evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json).
 
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in

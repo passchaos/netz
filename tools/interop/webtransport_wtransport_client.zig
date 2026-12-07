@@ -353,6 +353,7 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
     var stats = false;
     var traffic = false;
     var conn_stats = false;
+    var receive_pump = false;
     var config_args: std.ArrayList([]const u8) = .empty;
     defer config_args.deinit(std.heap.c_allocator);
     for (args[1..]) |arg| {
@@ -362,6 +363,8 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
             traffic = true;
         } else if (std.mem.eql(u8, arg, "--conn-stats") and !conn_stats) {
             conn_stats = true;
+        } else if (std.mem.eql(u8, arg, "--receive-pump") and !receive_pump) {
+            receive_pump = true;
         } else {
             try config_args.append(std.heap.c_allocator, arg);
         }
@@ -376,6 +379,7 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
         config,
         traffic,
         conn_stats,
+        receive_pump,
     );
     if (stats) {
         const snapshot = counting.snapshot();
@@ -395,6 +399,7 @@ fn runBenchmarkWithAllocator(
     config: benchmark.Config,
     traffic: bool,
     conn_stats: bool,
+    receive_pump: bool,
 ) !void {
     var backend = try netz.runtime.Backend.init(allocator);
     defer backend.deinit();
@@ -468,7 +473,22 @@ fn runBenchmarkWithAllocator(
             client.stats(),
         );
     }
-    try benchmark.runClient(allocator, io, &client, control, config);
+    if (receive_pump) {
+        std.debug.print(
+            "record=receive-pump implementation=netz protocol=webtransport " ++
+                "transport=h3 mode={s} role_pair=netz-client+wtransport-server " ++
+                "enabled=true interval_chunks=1 timeout_us=1 complete=true\n",
+            .{config.mode.name()},
+        );
+    }
+    try benchmark.runClient(
+        allocator,
+        io,
+        &client,
+        control,
+        config,
+        receive_pump,
+    );
     if (conn_stats) {
         benchmark.printNetzConnStats(
             "netz-client+wtransport-server",

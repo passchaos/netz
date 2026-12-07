@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "head": "ce87eae5",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "subject": "Blocking QUIC receive loops discard unauthenticated short-header packets",
+  "bug": "The shared endpoint dispatcher already treated AuthenticationFailed and other short-header pre-authentication errors as ordinary untrusted network input and continued its receive loop. The blocking receive paths propagated the first such error to the application instead: visitPacketAt, visitPacketServicingTimersUntil, receivePacketServicingTimersUntil, and the HTTP/3 detached response progress pump all returned error.AuthenticationFailed after the connection had counted one AEAD integrity failure. RFC 9000 section 10.3 requires counting these failures and closing only at the integrity limit, not terminating on the first bad packet.",
+  "reproduction": "A benchmark-only receive pump called serviceTransportWithTimeout between 16-KiB upload chunks. With the pump, 3 of 5 large 4-MiB upload runs failed with AuthenticationFailed. A temporary panic at the authentication-failure counter showed the propagating path: runStreamClient -> receiveControl(round_done) -> readStreamIdWithTimeout -> flow/progress receive -> HTTP/3 receiveDetachedResponseProgressWithDeadline -> receive_packets.visitWithDeadline -> processReceivedBytesVisitingWithDestinationIdAt -> handleAuthenticationFailureAt.",
+  "fix": [
+    "Moved the dispatcher's discardable short-packet error predicate to one_rtt.isDiscardedShortPacketError and reused it in the dispatcher.",
+    "visitPacketAt and visitPacketServicingTimersUntil discard those errors and keep receiving, for both pending and socket datagrams.",
+    "receivePacketServicingTimersUntil discards them for pending and socket packets.",
+    "processReceivedBytesVisitingWithDestinationIdAt returns false for them after the integrity counter has been updated, covering the HTTP/3 detached response pump and other visitor callers.",
+    "Plain receivePacketAt/receivePacketTimeout intentionally keep surfacing pre-authentication errors for their existing owning single-packet contract; only the wait-for-next-authenticated-packet loops discard.",
+    "AeadLimitReached and authenticated protocol violations still propagate."
+  ],
+  "regression_test": {
+    "command": "zig build test-quic -Dtest-filter=\"blocking receive discards unauthenticated short packets\"",
+    "status": "passed",
+    "coverage": "Sends a short-header packet with a valid destination CID and a flipped AEAD tag, then a valid PING. receivePacketServicingTimers must discard the corrupt packet, return the PING, and report exactly one authentication failure."
+  },
+  "verification": {
+    "pump_runs": "After the fix, five large receive-pump runs all completed with exact bytes and checksum. A temporary counter showed 7, 1, 8, 7 and 1 authentication failures (24 total) discarded without failing the session; a final five-run batch after the single-packet helper adjustment also passed 5/5.",
+    "roots": [
+      "zig build test-quic (1161 passed, 25 skipped, 0 failed)",
+      "zig build test-http3 (exit 0)",
+      "zig build test-webtransport (exit 0)"
+    ]
+  },
+  "source_sha256": {
+    "src/quic/one_rtt.zig": "520a70586bb737ca46f67aafa03c54b23ff08b1ec9675a46341701c7a38fb212",
+    "src/quic/one_rtt/connection.zig": "382c3dc983ccaef4d36924ee6cca570582e108e473251194219d0c61de43c2f3",
+    "src/quic/endpoint_dispatcher.zig": "2ae61624a5df54095a7dabda971615bc46065ac5d596c2ecf7eee96c13c8eb5b",
+    "src/quic/one_rtt/tests/basic.zig": "26388b3887d20960ff461d8d94a92376cb92123135413da95875343a3e8b6ae7"
+  }
+}

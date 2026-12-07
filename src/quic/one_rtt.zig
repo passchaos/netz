@@ -1352,6 +1352,29 @@ pub fn acknowledgePacketView(
     ) catch {};
 }
 
+/// Short-header failures that are ordinary untrusted network input.
+///
+/// The CID is public routing metadata and every error here occurs before an
+/// authenticated packet is applied. A single invalid ciphertext must be
+/// discarded (while still counting toward the AEAD integrity limit), not
+/// terminate the receive loop. `AeadLimitReached` and authenticated protocol
+/// violations are deliberately not included.
+pub fn isDiscardedShortPacketError(err: anyerror) bool {
+    return switch (err) {
+        error.AuthenticationFailed,
+        error.InvalidInitialPacket,
+        error.InvalidHeaderProtectionSample,
+        // A multi-endpoint owner can still receive a delayed datagram after a
+        // preferred-address validation has failed and the connection has
+        // detached that local socket.
+        error.InvalidReceiveEndpoint,
+        error.InvalidPacketNumber,
+        error.InvalidPacketNumberLength,
+        => true,
+        else => false,
+    };
+}
+
 pub const BatchAckObservation = struct {
     largest_packet_number: ?u64,
     reordering_threshold: u64,

@@ -884,6 +884,78 @@ test "QUIC 1-RTT receive pumps discard late long-header packets" {
     try std.testing.expectEqual(@as(u64, 5), server.stats().packets_received);
 }
 
+test "QUIC 1-RTT blocking receive discards unauthenticated short packets" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var receiver = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer receiver.deinit();
+    var sender = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer sender.deinit();
+
+    const keys = quic.protection.deriveAes128Keys(
+        [_]u8{0xba} ** quic.protection.secret_len,
+    );
+    var client = try one_rtt.Connection.init(&sender, .{
+        .peer = receiver.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "client",
+        .peer_connection_id = "server",
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&receiver, .{
+        .peer = sender.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "server",
+        .peer_connection_id = "client",
+        .local_endpoint = .server,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    // An unauthenticated short-header packet with a valid destination CID is
+    // ordinary untrusted network input. A blocking receive must discard it and
+    // keep waiting instead of failing the connection.
+    const payload = try one_rtt.encodeFrames(
+        allocator,
+        &[_]quic.Frame{.{ .ping = {} }},
+    );
+    defer allocator.free(payload);
+    const corrupt = try quic.protection.sealShortPacket(allocator, keys, .{
+        .destination_connection_id = "server",
+        .packet_number = 100,
+        .packet_number_len = 4,
+        .key_phase = false,
+        .payload = payload,
+    });
+    defer allocator.free(corrupt);
+    corrupt[corrupt.len - 1] ^= 0xff;
+    try sender.sendBytes(receiver.address(), corrupt);
+    try client.send(&.{.{ .ping = {} }});
+    var packet = try server.receivePacketServicingTimers();
+    defer packet.deinit(allocator);
+    try std.testing.expect(packet.frames[0] == .ping);
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        server.authenticationFailureCount(),
+    );
+}
+
 test "QUIC timer-servicing receive honors caller timeout" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{

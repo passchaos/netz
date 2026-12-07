@@ -9945,8 +9945,11 @@ pub const Connection = struct {
         caller_deadline: ?std.Io.Clock.Timestamp,
     ) (Error || quic.runtime.ReceiveTimeoutError)!ReceivedPacket {
         const now_ns = self.monotonicNowNs();
-        if (try self.receivePendingPacketAt(now_ns)) |packet|
-            return packet;
+        const pending_packet = self.receivePendingPacketAt(now_ns) catch |err| blk: {
+            if (runtime.isDiscardedShortPacketError(err)) break :blk null;
+            return err;
+        };
+        if (pending_packet) |packet| return packet;
         if (callerDeadlineExpired(caller_deadline, now_ns)) {
             return error.Timeout;
         }
@@ -9963,13 +9966,16 @@ pub const Connection = struct {
             // the short-header decoder incorrectly turns ordinary handshake
             // loss recovery into an application receive failure.
             if (isDiscardedLongHeaderPacket(datagram.bytes)) continue;
-            var packet = (try self.processReceivedBytesOrDropPeerAddressOnEndpointAt(
+            var packet = (self.processReceivedBytesOrDropPeerAddressOnEndpointAt(
                 datagram.from,
                 datagram.bytes,
                 datagram.ecn,
                 self.monotonicNowNs(),
                 datagram.received_on,
-            )) orelse continue;
+            ) catch |err| {
+                if (runtime.isDiscardedShortPacketError(err)) continue;
+                return err;
+            }) orelse continue;
             errdefer packet.deinit(self.endpoint.allocator);
             _ = try self.retransmitPacketThresholdLosses(max_batch_packets);
             return packet;
@@ -11033,14 +11039,18 @@ pub const Connection = struct {
             var pending = pending_value;
             defer pending.deinit(self.endpoint.allocator);
             if (!self.shouldDiscardPeerAddressBeforeAuthentication(pending.from)) {
-                if (try self.processReceivedBytesVisitingAt(
+                const processed = self.processReceivedBytesVisitingAt(
                     pending.from,
                     pending.bytes,
                     pending.ecn,
                     now_ns,
                     context,
                     visitor,
-                )) return;
+                ) catch |err| blk: {
+                    if (runtime.isDiscardedShortPacketError(err)) break :blk false;
+                    return err;
+                };
+                if (processed) return;
             }
         }
         while (true) {
@@ -11049,14 +11059,17 @@ pub const Connection = struct {
             );
             if (isDiscardedLongHeaderPacket(datagram.bytes)) continue;
             if (self.shouldDiscardPeerAddressBeforeAuthentication(datagram.from)) continue;
-            if (try self.processReceivedBytesVisitingAt(
+            if (self.processReceivedBytesVisitingAt(
                 datagram.from,
                 datagram.bytes,
                 datagram.ecn,
                 now_ns,
                 context,
                 visitor,
-            )) return;
+            ) catch |err| {
+                if (runtime.isDiscardedShortPacketError(err)) continue;
+                return err;
+            }) return;
         }
     }
 
@@ -11413,14 +11426,18 @@ pub const Connection = struct {
             var pending = pending_value;
             defer pending.deinit(self.endpoint.allocator);
             if (!self.shouldDiscardPeerAddressBeforeAuthentication(pending.from)) {
-                if (try self.processReceivedBytesVisitingAt(
+                const processed = self.processReceivedBytesVisitingAt(
                     pending.from,
                     pending.bytes,
                     pending.ecn,
                     now_ns,
                     context,
                     visitor,
-                )) return;
+                ) catch |err| blk: {
+                    if (runtime.isDiscardedShortPacketError(err)) break :blk false;
+                    return err;
+                };
+                if (processed) return;
             }
         }
 
@@ -11453,14 +11470,17 @@ pub const Connection = struct {
             const datagram = try self.receiveBytesIntoServicingTimersUntil(
                 caller_deadline,
             );
-            if (try self.processReceivedBytesVisitingAt(
+            if (self.processReceivedBytesVisitingAt(
                 datagram.from,
                 datagram.bytes,
                 datagram.ecn,
                 self.monotonicNowNs(),
                 &adapter,
                 Adapter.visit,
-            )) return;
+            ) catch |err| {
+                if (runtime.isDiscardedShortPacketError(err)) continue;
+                return err;
+            }) return;
         }
     }
 
@@ -11719,11 +11739,13 @@ pub const Connection = struct {
             self.expected_packet_number,
             self.config.accept_zero_fixed_bit,
         ) catch |err| {
-            return self.handlePacketProtectionErrorAt(
+            const handled = self.handlePacketProtectionErrorAt(
                 err,
                 reset_candidate,
                 now_ns,
             );
+            if (runtime.isDiscardedShortPacketError(handled)) return false;
+            return handled;
         };
         switch (current) {
             .opened => |packet| {
@@ -11756,10 +11778,11 @@ pub const Connection = struct {
             ecn,
             now_ns,
             received_on,
-        ) catch |err| switch (err) {
+        ) catch |err| {
             // Raised by receive packet-number preflight before frame effects.
-            error.DuplicatePacket => return false,
-            else => |other| return other,
+            if (err == error.DuplicatePacket) return false;
+            if (runtime.isDiscardedShortPacketError(err)) return false;
+            return err;
         };
         defer packet.deinit(self.endpoint.allocator);
         try visitor(context, .{

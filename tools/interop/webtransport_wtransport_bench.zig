@@ -522,9 +522,17 @@ pub fn runClient(
     session: anytype,
     control: ControlChannel,
     config: Config,
+    receive_pump: bool,
 ) !void {
     switch (config.mode) {
-        .stream => try runStreamClient(allocator, io, session, control, config),
+        .stream => try runStreamClient(
+            allocator,
+            io,
+            session,
+            control,
+            config,
+            receive_pump,
+        ),
         .datagram_pingpong => try runPingClient(allocator, io, session, control, config),
     }
 }
@@ -668,6 +676,7 @@ fn runStreamClient(
     session: anytype,
     control: ControlChannel,
     config: Config,
+    receive_pump: bool,
 ) !void {
     const payloads = try buildStreamPayloads(allocator, config);
     defer allocator.free(payloads.storage);
@@ -724,6 +733,19 @@ fn runStreamClient(
                 );
                 if (committed != payload.len) {
                     return error.InvalidBenchmarkStream;
+                }
+            }
+            if (receive_pump) {
+                // Diagnostic workload: drain transport packets between
+                // chunks so ACKs are not starved by the blocking send loop.
+                var pump_iterations: usize = 0;
+                while (pump_iterations < 32) : (pump_iterations += 1) {
+                    session.serviceTransportWithTimeout(
+                        std.Io.Duration.fromMicroseconds(1),
+                    ) catch |err| switch (err) {
+                        error.Timeout, error.ConcurrencyUnavailable => break,
+                        else => return err,
+                    };
                 }
             }
             offset = end;

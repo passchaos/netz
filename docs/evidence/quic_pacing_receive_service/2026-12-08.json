@@ -11,7 +11,13 @@
   "diagnostic_context": {
     "conn_stats_command": "netz-webtransport-wtransport-client bench-client <port> --mode=stream --warmup=20 --iterations=5 --streams=1 --bytes-per-stream=4194304 --conn-stats",
     "slow_25_round_regime": {
-      "measured_ms": [247.98, 271.28, 290.61, 312.87, 317.44],
+      "measured_ms": [
+        247.98,
+        271.28,
+        290.61,
+        312.87,
+        317.44
+      ],
       "packets_sent": 103107,
       "packets_lost": 113,
       "loss_rate": 0.001096,
@@ -22,7 +28,11 @@
       "pacing_rate_bytes_per_second": 25879096
     },
     "fast_8_round_regime": {
-      "measured_ms": [86.50, 102.53, 117.53],
+      "measured_ms": [
+        86.5,
+        102.53,
+        117.53
+      ],
       "congestion_window_bytes": 1064911,
       "smoothed_rtt_ns": 11803143,
       "min_rtt_ns": 66625,
@@ -35,7 +45,7 @@
     "change": "Benchmark-only --receive-pump option: after each 16-KiB chunk, drain up to 32 transport receives with serviceTransportWithTimeout(1 us).",
     "small_workload": "1 warmup + 1 measured 64-KiB stream: 3/3 runs passed at 30.5-36.1 MiB/s.",
     "large_workload": "4-MiB x 20 warmup + 5 measured: one completed pump arm improved within the run from 34.7 to 54.9 MiB/s across samples, but two later pump arms failed with AuthenticationFailed before completing the first measured sample. The failure did not reproduce with the small workload and persisted after switching to fresh random connection IDs.",
-    "status": "not committed; the failure needs investigation before the pump can be used as evidence"
+    "status": "The AuthenticationFailed was a blocking-receive bug: those loops propagated the first failed AEAD open instead of discarding it. It is fixed and regression-tested in docs/evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json; after the fix, five large pump runs completed with 24 counted and discarded authentication failures."
   },
   "regime_variance": {
     "note": "Later baseline runs of the same client and workload measured 65.3-93.2 ms (42.9-61.3 MiB/s), while this candidate A/B ran in a 250-291 ms window. The slow window is transient and host-dependent, so the candidate rejection stands only for the tested window and the RTT-inflation lead is weaker than the original single-window evidence suggested."
@@ -43,9 +53,56 @@
   "rtt_sample_probe": {
     "command": "temporary debug print in applyRttSample for samples above 1 ms, first 40 samples",
     "min_rtt_ns": 91959,
-    "latest_rtt_ns_range": [1036167, 3283334],
-    "ack_delay_ns_range": [0, 296000],
-    "smoothed_rtt_progression_ns": [498032, 610869, 673515, 737781, 803542, 859104, 899070, 908743, 987332, 1054769, 1094985, 1135174, 1140678, 1083276, 1181543, 1257751, 1322433, 1368790, 1414352, 1454516, 1470623, 1563998, 1602164, 1658560, 1733432, 1814310, 1879078, 1918266, 1990508, 2060720, 2109661, 2183896, 2236851, 2293187, 2344481, 2369243, 2473504, 2565732, 2652432, 2728294],
+    "latest_rtt_ns_range": [
+      1036167,
+      3283334
+    ],
+    "ack_delay_ns_range": [
+      0,
+      296000
+    ],
+    "smoothed_rtt_progression_ns": [
+      498032,
+      610869,
+      673515,
+      737781,
+      803542,
+      859104,
+      899070,
+      908743,
+      987332,
+      1054769,
+      1094985,
+      1135174,
+      1140678,
+      1083276,
+      1181543,
+      1257751,
+      1322433,
+      1368790,
+      1414352,
+      1454516,
+      1470623,
+      1563998,
+      1602164,
+      1658560,
+      1733432,
+      1814310,
+      1879078,
+      1918266,
+      1990508,
+      2060720,
+      2109661,
+      2183896,
+      2236851,
+      2293187,
+      2344481,
+      2369243,
+      2473504,
+      2565732,
+      2652432,
+      2728294
+    ],
     "note": "The inflated RTT samples are 1.0-3.3 ms while the ACK Delay field is only 0-296 us, far below the 25-ms max_ack_delay. The delay is therefore on the client's ACK-processing side (ACKs waiting while the blocking sender does not pump receives), not the server's ACK generation. This refines the lead; the rejected candidate only addressed pacing sleeps, not the general send-loop receive starvation."
   },
   "benchmark": {
@@ -55,14 +112,46 @@
     "base_binary_sha256": "b8871bea5c620790cdb8fb7f181d85f16db01c8a6f416a5aff4379c42f16b7f6",
     "candidate_binary_sha256": "48177349304d7e3a44ff1bbcfe6e247632a5046889178cff3dc555f2a7a9559f",
     "per_pair_median_ms": {
-      "1": {"base": 291.01, "candidate": 385.23, "ratio": 0.755},
-      "2": {"base": 274.72, "candidate": 313.22, "ratio": 0.877},
-      "3": {"base": 273.42, "candidate": 333.63, "ratio": 0.820},
-      "4": {"base": 197.40, "candidate": 304.61, "ratio": 0.648},
-      "5": {"base": 279.38, "candidate": 252.73, "ratio": 1.105},
-      "6": {"base": 68.03, "candidate": 246.06, "ratio": 0.276},
-      "7": {"base": 168.53, "candidate": 246.64, "ratio": 0.683},
-      "8": {"base": 227.23, "candidate": 276.38, "ratio": 0.822}
+      "1": {
+        "base": 291.01,
+        "candidate": 385.23,
+        "ratio": 0.755
+      },
+      "2": {
+        "base": 274.72,
+        "candidate": 313.22,
+        "ratio": 0.877
+      },
+      "3": {
+        "base": 273.42,
+        "candidate": 333.63,
+        "ratio": 0.82
+      },
+      "4": {
+        "base": 197.4,
+        "candidate": 304.61,
+        "ratio": 0.648
+      },
+      "5": {
+        "base": 279.38,
+        "candidate": 252.73,
+        "ratio": 1.105
+      },
+      "6": {
+        "base": 68.03,
+        "candidate": 246.06,
+        "ratio": 0.276
+      },
+      "7": {
+        "base": 168.53,
+        "candidate": 246.64,
+        "ratio": 0.683
+      },
+      "8": {
+        "base": 227.23,
+        "candidate": 276.38,
+        "ratio": 0.822
+      }
     },
     "base_median_ms": 250.32,
     "candidate_median_ms": 290.49,

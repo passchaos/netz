@@ -1379,13 +1379,20 @@ instrument on this shared host. A sample profile of one slow window showed
 wait time plus sent-packet loss scans; a candidate that drained received
 packets during pacing waits was rejected (0.787 median ratio, 1/8 wins) and
 reverted. A benchmark-only receive-pump experiment improved one pump arm
-within the run from 34.7 to 54.9 MiB/s, but two later pump arms failed with
-`AuthenticationFailed`, so it was not committed. Connection stats and a
-temporary RTT probe from the slow window point at client-side ACK processing
-rather than server ACK generation; that lead remains open and host-dependent.
-macOS runs unpinned. See
-`docs/evidence/webtransport_wtransport_bench/2026-12-08.json` and
-`docs/evidence/quic_pacing_receive_service/2026-12-08.json`.
+within the run from 34.7 to 54.9 MiB/s, but later arms failed with
+`AuthenticationFailed`. That exposed a blocking-receive bug: the first
+unauthenticated short-header packet was propagated to the application instead
+of being counted and discarded. The blocking visitor, timer-servicing and HTTP/3
+detached-response receive paths now share the dispatcher's discard policy, with
+a regression test; the plain owning single-packet API keeps surfacing
+pre-authentication errors. after the fix, five large pump runs completed with 24
+counted and discarded authentication failures. Connection stats and a temporary
+RTT probe from the slow window still point at client-side ACK processing rather
+than server ACK generation; that performance lead remains open and
+host-dependent. macOS runs unpinned. See
+`docs/evidence/webtransport_wtransport_bench/2026-12-08.json`,
+`docs/evidence/quic_pacing_receive_service/2026-12-08.json`, and
+`docs/evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json`.
 
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented

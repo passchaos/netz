@@ -1900,7 +1900,7 @@ pub const Dispatcher = struct {
                 entry.connection,
             );
             if (!adapter.entered and
-                isDiscardedShortPacketError(err)) return .consumed;
+                one_rtt.isDiscardedShortPacketError(err)) return .consumed;
             return err;
         };
         if (!processed) {
@@ -2196,7 +2196,7 @@ pub const Dispatcher = struct {
                 routed.route.connection_index,
                 entry.connection,
             );
-            if (isDiscardedShortPacketError(err)) {
+            if (one_rtt.isDiscardedShortPacketError(err)) {
                 // A short-header CID is visible before packet authentication.
                 // Invalid ciphertext and pre-authentication format failures
                 // addressed to an active CID are ordinary untrusted network
@@ -2247,24 +2247,6 @@ pub const Dispatcher = struct {
         } };
     }
 };
-
-fn isDiscardedShortPacketError(err: anyerror) bool {
-    return switch (err) {
-        error.AuthenticationFailed,
-        error.InvalidInitialPacket,
-        error.InvalidHeaderProtectionSample,
-        // A multi-endpoint owner can still receive a delayed datagram after a
-        // preferred-address validation has failed and the connection has
-        // detached that local socket. The CID is public routing metadata; an
-        // endpoint mismatch discovered before decryption is therefore
-        // untrusted network input, not a fatal dispatcher error.
-        error.InvalidReceiveEndpoint,
-        error.InvalidPacketNumber,
-        error.InvalidPacketNumberLength,
-        => true,
-        else => false,
-    };
-}
 
 fn earliestReceiveTimeout(
     io: std.Io,
