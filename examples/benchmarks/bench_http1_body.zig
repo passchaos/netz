@@ -47,9 +47,15 @@ pub fn main(init: std.process.Init) !void {
     var backend = try netz.runtime.Backend.init(std.heap.smp_allocator);
     defer backend.deinit();
     const io = backend.io();
+    // Give the server its own backend/thread, matching the Hyper fixture's
+    // dedicated server runtime instead of cooperatively sharing the client's
+    // executor.
+    var server_backend = try netz.runtime.Backend.init(std.heap.smp_allocator);
+    defer server_backend.deinit();
+    const server_io = server_backend.io();
     var server = try netz.http1.runtime.Server.listen(
         allocator,
-        io,
+        server_io,
         .{ .ip4 = .loopback(0) },
         .{
             .max_head_bytes = 4096,
@@ -126,8 +132,9 @@ pub fn main(init: std.process.Init) !void {
         .payload = payload,
         .chunks = chunks,
     };
-    var server_task = io.async(Shared.run, .{&shared});
-    defer server_task.cancel(io);
+    const server_thread = try std.Thread.spawn(.{}, Shared.run, .{&shared});
+    var server_joined = false;
+    defer if (!server_joined) server_thread.join();
 
     var client = try netz.http1.runtime.Client.connect(
         allocator,
@@ -175,7 +182,8 @@ pub fn main(init: std.process.Init) !void {
     }
     const elapsed = nowNs(io) -| started;
 
-    server_task.await(io);
+    server_thread.join();
+    server_joined = true;
     if (shared.err) |err| return err;
     if (shared.completed_exchanges !=
         options.warmup_iterations + options.iterations)

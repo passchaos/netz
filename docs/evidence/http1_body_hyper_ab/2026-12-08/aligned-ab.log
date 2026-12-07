@@ -1,0 +1,18 @@
+=== pair 1 netz-aligned ===
+  ns/round-trip: 137956
+  aggregate body MiB/s: 226
+=== pair 1 hyper ===
+  ns/round-trip: 139865
+  aggregate body MiB/s: 223
+=== pair 2 netz-aligned ===
+  ns/round-trip: 142448
+  aggregate body MiB/s: 219
+=== pair 2 hyper ===
+  ns/round-trip: 137817
+  aggregate body MiB/s: 226
+=== pair 3 netz-aligned ===
+  ns/round-trip: 141315
+  aggregate body MiB/s: 221
+=== pair 3 hyper ===
+  ns/round-trip: 129624
+  aggregate body MiB/s: 241

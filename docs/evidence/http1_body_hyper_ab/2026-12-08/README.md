@@ -1,7 +1,7 @@
-# HTTP/1 body vs Hyper — preliminary interleaved observation
+# HTTP/1 body vs Hyper — interleaved A/B
 
-Base revision: `8910fa45`, Zig 0.16.0, macOS aarch64, ReleaseFast. This is a
-preliminary reference observation, not an optimization result.
+Base revision: `a5591c7a` (benchmark harness change), Zig 0.16.0, macOS
+aarch64, ReleaseFast.
 
 ## Workload
 
@@ -16,36 +16,39 @@ tools/hyper_http1_body/target/release/netz-hyper-http1-body \
   --mode=fixed --body-bytes=16384 --warmup=20 --iterations=200
 ```
 
-## Results
+## Aligned topology result
+
+The netz benchmark originally ran its client and `io.async` server on one zio
+backend, while the Hyper fixture gives the server a dedicated thread and
+current-thread Tokio runtime. The benchmark now gives the netz server its own
+backend and thread as well, matching the Hyper fixture's two-thread topology.
 
 | Pair | netz ns/round-trip | netz MiB/s | Hyper ns/round-trip | Hyper MiB/s |
 | --- | --- | --- | --- | --- |
-| 1 | 163,055 | 191 | 127,689 | 244 |
-| 2 | 200,439 | 155 | 109,405 | 285 |
-| 3 | 168,474 | 185 | 125,295 | 249 |
-| median | 168,474 | 185 | 125,295 | 249 |
+| 1 | 137,956 | 226 | 139,865 | 223 |
+| 2 | 142,448 | 219 | 137,817 | 226 |
+| 3 | 141,315 | 221 | 129,624 | 241 |
+| median | 141,315 | 221 | 137,817 | 226 |
 
-A longer netz-only run (50,000 iterations) measured 152,097 ns/round-trip and
-205 MiB/s, so the short-run numbers are warmup/iteration-count sensitive. The
-two harnesses also use different checksum definitions, so only timing and
-aggregate body rate are compared.
+Netz is within ~2.5% of Hyper at the median, and the ranges overlap
+(netz 138.0-142.4 us, Hyper 129.6-139.9 us). This is not a confirmed library
+regression and is not a target for a blind micro-optimization.
 
-## Why this is not yet an optimization target
+## Earlier unaligned observation
 
-The runtimes and harnesses are not topology-aligned. Netz's benchmark runs the
-client and `io.async` server on one zio backend; the Hyper fixture runs its
-client and server on a multi-thread Tokio runtime. The performance playbook
-requires equal runtime topology before treating a gap as a library regression.
-
-A 3-second `sample` of the 50,000-iteration netz run shows the main thread
-dominated by `RuntimeTransport.writeAll` and `clientReadSome` waiting in the
-zio kqueue path (`__sendto`/`__recvfrom`); no user-space CPU hotspot was
-identified. The next step is to align runtime topology and count syscalls/wakes
-per round trip, then optimize only if the aligned comparison still shows a
-consistent gap.
+Before the topology alignment, netz measured a 168-us median versus Hyper
+125 us. A longer 50,000-iteration netz-only run measured 152 us / 205 MiB/s,
+and a 3-second `sample` showed the main thread dominated by
+`RuntimeTransport.writeAll` and `clientReadSome` waiting in the zio kqueue path
+(`__sendto`/`__recvfrom`) with no user-space CPU hotspot. The gap was therefore
+a harness-topology artifact, not a library defect.
 
 ## Files
 
-- [interleaved-ab.log](interleaved-ab.log)
+- [aligned-ab.log](aligned-ab.log)
+- [interleaved-ab.log](interleaved-ab.log) (unaligned)
 - [netz-50k.log](netz-50k.log)
 - [sample.txt](sample.txt)
+
+Benchmark source: `examples/benchmarks/bench_http1_body.zig`
+SHA-256 `11fba8e0bf6e64ad5123838779e20d0675de454cfd5f5186c99c695b12cb9bb1`.
