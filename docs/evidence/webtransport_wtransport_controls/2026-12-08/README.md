@@ -63,6 +63,62 @@ the earlier ACK-processing lead. The gap is not yet a confirmed regression
 because the controls were sequential single-window runs under a heavily loaded
 host.
 
+## Interleaved confirmation
+
+Eight alternating pairs of netz-net versus wtransport-wtransport (odd pairs
+netz-first, even pairs wtransport-first) confirmed the gap:
+
+| Pair | netz-net (ms) | wtransport-wtransport (ms) |
+| --- | --- | --- |
+| 1 | 87.13 | 60.57 |
+| 2 | 88.97 | 60.28 |
+| 3 | 83.27 | 60.52 |
+| 4 | 78.58 | 92.57 |
+| 5 | 79.15 | 62.49 |
+| 6 | 76.63 | 60.57 |
+| 7 | 76.61 | 60.14 |
+| 8 | 78.08 | 78.45 |
+| median | 78.86 | 60.57 |
+
+The median per-pair ratio is 1.27. Netz won only 2/8 pairs, and both wins
+coincide with wtransport outliers (92.57 and 78.45 ms); the other six
+wtransport runs were 60.1-62.5 ms. The netz-net range was 76.6-89.0 ms.
+
+## Parameter sweep
+
+Two netz-net runs per variant, same workload:
+
+| Variant | Median (ms) |
+| --- | --- |
+| base (16-KiB chunks, ack every 2, 1-MiB window) | 82.09 |
+| chunk 64 KiB | 77.34 |
+| stream window 4 MiB | 85.99 |
+| ack every 1 | 103.55 |
+| ack every 4 | 67.13 |
+| ack every 8 | 63.04 |
+| chunk 64 KiB + ack every 4 | 66.74 |
+
+ACK cadence is the dominant lever: ack-4 cuts 18% and ack-8 cuts 23%,
+approaching the 60.57-ms wtransport-wtransport median. Larger chunks help only
+~6%, a larger stream window is neutral, and more frequent ACKs are worse.
+`--netz-ack-every` configures both peers in this harness, so the upload
+direction's improvement comes primarily from the receiver's ACK policy.
+
+## Profile
+
+A 2-second `sample` of each netz peer during the netz-net upload (host load
+around 10-12) showed:
+
+- server: `__ulock_wait` 1204, `__sendmsg` 817, `__recvmsg` 172, `kevent` 71,
+  and no dominant user-space crypto or frame-processing hotspot;
+- client: `__ulock_wait` 612, `__sendmsg` 524, `__recvmsg` 22.
+
+The server spends roughly a third of the sampled time in `sendmsg`, consistent
+with one ACK datagram per small ACK threshold. The gap is therefore in ACK
+send/receive cadence rather than encryption throughput. The next optimization
+target is ACK coalescing/batching in the blocking receive path or negotiated
+ACK_FREQUENCY, not the cipher path.
+
 ## Caveats
 
 - The netz client's `record=result role_pair=` label is hardcoded to
@@ -73,8 +129,9 @@ host.
   after the client had completed all five measured rounds and received the
   expected checksums; this is the Rust peer's own control-channel teardown, not
   a netz failure.
-- No CPU pinning is available on macOS; load averages were around 29 during the
-  final runs.
+- No CPU pinning is available on macOS; load averages were around 10-15 during
+  the interleaved A/B and parameter sweep, and around 29 during the earlier
+  single-window control.
 - Checksums: every measured round reported checksum 534,773,760 and
   4,194,304 bytes per stream.
 

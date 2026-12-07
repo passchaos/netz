@@ -1404,6 +1404,19 @@ lead, but the controls were sequential single-window runs under load and are
 not yet a confirmed regression. See
 `docs/evidence/webtransport_wtransport_controls/2026-12-08/README.md`.
 
+An eight-pair alternating confirmation then measured netz-net at a 78.86-ms
+median versus 60.57 ms for wtransport-wtransport (median per-pair ratio 1.27;
+netz won 2/8 pairs, both coinciding with wtransport outliers). A parameter
+sweep identified the lever: chunk 64 KiB 77.34 ms, stream window 4 MiB
+85.99 ms, ack every 1 103.55 ms, ack every 4 67.13 ms and ack every 8
+63.04 ms, versus the 82.09-ms base. ACK cadence dominates; ack-8 approaches
+wtransport. Profiles of both netz peers show the server spending roughly a
+third of sampled time in `sendmsg` with no user-space crypto hotspot,
+consistent with one ACK datagram per small threshold. The next optimization
+target is ACK coalescing/batching in the blocking receive path or negotiated
+ACK_FREQUENCY. See
+`docs/evidence/webtransport_wtransport_controls/2026-12-08/README.md`.
+
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented
 `processPacket`, `pollStream`, `pollCompleteStream`, `pollDatagram`, and

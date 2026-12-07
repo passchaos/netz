@@ -197,9 +197,14 @@ Same-implementation controls now run after the benchmark advertises
 `reset_stream_at` and the netz server accepts the netz benchmark user agent:
 in one loaded window, netz-net measured 80.97 ms versus 63.62 ms for
 wtransport-wtransport, while a wtransport client against the netz server
-measured 65.29 ms, pointing at the netz client's blocking send path. These
-controls were sequential single-window runs, so they are a lead rather than a
-confirmed regression. See
+measured 65.29 ms, pointing at the netz client's blocking send path. An
+eight-pair alternating confirmation then measured netz-net at 78.86 ms versus
+60.57 ms for wtransport-wtransport (median ratio 1.27, 2/8 wins), and a
+parameter sweep showed ACK cadence is the dominant lever: ack-8 measured
+63.04 ms versus the 82.09-ms base, while larger chunks helped only ~6% and a
+larger stream window was neutral. Both netz peer profiles show `sendmsg`/ACK
+overhead rather than a crypto hotspot, so the next target is ACK
+coalescing/batching or negotiated ACK_FREQUENCY. See
 [the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json),
 [the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json),
 [the receive-discard fix](evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json),
