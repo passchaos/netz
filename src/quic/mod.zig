@@ -456,6 +456,11 @@ pub fn verifyRetryIntegrityTag(
     );
 }
 
+/// Maps the long-header type bits to a packet type. Unknown versions fall back
+/// to the version-1 layout because their true layout is undefined; callers that
+/// accept packets must compare `LongHeader.version` against the negotiated
+/// version and discard mismatches (Version Negotiation uses
+/// `peekUnsupportedVersionConnectionIds` instead of this parser).
 fn longHeaderPacketType(first_byte: u8, version: u32) PacketType {
     const bits: u2 = @truncate((first_byte >> 4) & 0x03);
     if (version == Version.version_2.wireValue()) {
