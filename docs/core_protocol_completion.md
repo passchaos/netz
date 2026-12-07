@@ -66,8 +66,10 @@ current source and appropriate runtime evidence before being closed.
 - Cross-protocol APIs: continue checking body replay, partial progress, source
   and callback errors, deadlines, trust policy and same-connection reuse.
   Reader bodies with declared trailers now stream through an HTTPS CONNECT
-  tunnel and reuse it for a second request; see
-  [the CONNECT streaming evidence](evidence/http_connect_reader_streaming/2026-12-07/README.md).
+  tunnel and reuse it for a second request, and response sink failures now
+  have explicit H1/H2/H3 retirement and reuse coverage; see
+  [the CONNECT streaming evidence](evidence/http_connect_reader_streaming/2026-12-07/README.md)
+  and [the sink-failure evidence](evidence/http_sink_failures/2026-12-07/README.md).
 - Delivery: make required external peer and native platform gates repeatable
   for the source revision being accepted.
 

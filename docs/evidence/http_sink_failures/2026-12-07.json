@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-07",
+  "status": "passed",
+  "feature": "response sink failure retirement across HTTP/1.1, HTTP/2 and HTTP/3",
+  "base_revision": "b5bc7194",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "commands": [
+    "zig build test-http -j1 '-Dtest-filter=H1 connection after a sink failure' -Dtest-progress=true --summary failures",
+    "zig build test-http -j1 '-Dtest-filter=H2 sink failures' -Dtest-progress=true --summary failures"
+  ],
+  "results": [
+    {
+      "protocol": "http1",
+      "tests": "109/109",
+      "new_case": "unified HTTP pool discards an H1 connection after a sink failure",
+      "backends": "Threaded and zio",
+      "log": "2026-12-07/h1.log"
+    },
+    {
+      "protocol": "http2",
+      "tests": "107/107",
+      "new_cases": [
+        "unified HTTP H2 sink failures retire only their stream",
+        "unified HTTP H2 sink failures preserve ownership with zio"
+      ],
+      "backends": "Threaded and zio",
+      "log": "2026-12-07/h2.log"
+    },
+    {
+      "protocol": "http3",
+      "tests": "already recorded in core_protocol_acceptance/2026-12-07 (105/105)",
+      "new_cases": [
+        "unified HTTP direct H3 sink failures retire only their stream",
+        "unified HTTP direct H3 sink failures preserve ownership with zio"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "src/http/client_tests/h1_sink_failure.zig": "b8415d1989b726521049463eda42b5355ea2c7c8631adb51f8ab2fa5445678b8",
+    "src/http/client_tests/h2_sink_failure.zig": "ad0095e4f86b6026010743313e9bf90b1d89a5a7f4c1fb1834e60549febe27ce",
+    "src/http/client_tests/h3_sink_failure.zig": "2f62a1bdb01f94f3f8713b52e52898a072093c30a3ffa34fed0e8fc86aadc4af",
+    "src/http/client_tests.zig": "bf236823e68caca395c1ce81ee149cac5ce995ef7a9ce49bf4e4192b6a1e0e0c"
+  }
+}

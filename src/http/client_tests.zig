@@ -13,6 +13,8 @@ test {
     _ = @import("client_tests/effective_trust.zig");
     _ = @import("client_tests/duplex.zig");
     _ = @import("client_tests/h3_sink_failure.zig");
+    _ = @import("client_tests/h2_sink_failure.zig");
+    _ = @import("client_tests/h1_sink_failure.zig");
     _ = @import("client_tests/peer_address.zig");
     _ = @import("client_tests/network_interface.zig");
     _ = @import("client_tests/trust_deadline.zig");

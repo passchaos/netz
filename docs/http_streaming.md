@@ -302,7 +302,10 @@ only needs to supply the callbacks it uses. `ResponseSink.discard()` drains a
 response without retaining its body. `ResponseSink.toWriter(&writer)` forwards
 body chunks to any `std.Io.Writer`; the caller owns flushing and can customize
 the head/trailer/1xx callbacks on the returned sink. Writer failures propagate
-through the response read. For example:
+through the response read. An HTTP/2 or HTTP/3 sink failure resets only that
+stream and the connection remains reusable; an HTTP/1.1 sink failure retires
+the connection because the unread body cannot be resynchronized, and a pool
+discards that lease before serving the next request. For example:
 
 ```zig
 var output: std.Io.Writer.Allocating = .init(allocator);
