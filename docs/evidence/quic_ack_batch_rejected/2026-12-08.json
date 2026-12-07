@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "head": "b86a160d",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "subject": "Rejected: coalesce one ACK per independent-datagram HTTP/3 receive batch",
+  "motivation": "The WebTransport netz-net control sent an ACK every two ack-eliciting packets on the non-GRO receive path and was about 27% slower than wtransport-wtransport. The GRO path already sends one cumulative ACK per batch, so applying the same coalescing to the non-GRO raw-datagram cursor should improve the default ACK policy without requiring ACK_FREQUENCY negotiation.",
+  "change": "Added Connection.noteAckElicitingPacket/sendAckIfDue to separate ACK accounting from the send decision, and made the HTTP/3 ConnectionPacketCursor accumulate a BatchAckObservation across a raw datagram batch, flushing one policy-driven ACK when the batch was exhausted.",
+  "results": {
+    "http3_root": "1009 passed, 4 skipped, 0 failed",
+    "quic_root": "1161 passed, 25 skipped, 0 failed",
+    "webtransport_first_run": "802 passed, 2 skipped, 2 failed",
+    "webtransport_rerun": "801 passed, 2 skipped, 3 failed",
+    "webtransport_after_revert": "804 passed, 2 skipped, 0 failed"
+  },
+  "failures": [
+    "webtransport.runtime.flow.streams.tests: WebTransport flow pending reset survives transport reclaim and returns stream credit once (FlowControlBlocked/StreamLimitExceeded)",
+    "webtransport.runtime.tests: WebTransport stateful preconfigured runtime exchanges associated streams (reset_stop Timeout)",
+    "webtransport.runtime.flow.write.tests: WebTransport send flow deadline reports exact prefix and resumes after automatic grant (rerun)"
+  ],
+  "decision": "rejected",
+  "reason": "Deferring the ACK until the raw batch is exhausted increased ACK latency for the flow-control and reset/stop paths enough to break existing WebTransport tests in two consecutive runs. The change was reverted; the working tree matches b86a160d. The opt-in ACK_FREQUENCY path recorded in the WebTransport controls evidence remains the accepted lever.",
+  "logs": [
+    "2026-12-08/http3.log",
+    "2026-12-08/quic.log",
+    "2026-12-08/webtransport-first.log",
+    "2026-12-08/webtransport-rerun.log",
+    "2026-12-08/webtransport-after-revert.log"
+  ]
+}

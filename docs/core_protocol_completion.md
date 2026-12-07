@@ -211,7 +211,10 @@ overhead rather than a crypto hotspot. Enabling negotiated ACK_FREQUENCY in
 the benchmark (min_ack_delay 1,000 us, request threshold 7) measured a
 61.98-ms median, a 24% improvement that essentially matches
 wtransport-wtransport; the library keeps the request opt-in so ordinary
-connections preserve the peer's ACK policy. See
+connections preserve the peer's ACK policy. A default-policy ACK batching
+candidate was rejected after it broke WebTransport flow-control and
+write-deadline tests in two consecutive runs; the opt-in ACK_FREQUENCY path
+remains the accepted lever. See
 [the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json),
 [the rejected candidate](evidence/quic_pacing_receive_service/2026-12-08.json),
 [the receive-discard fix](evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json),

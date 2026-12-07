@@ -1422,6 +1422,13 @@ keeps the request opt-in (`ack_frequency_request = null` by default) so
 ordinary connections preserve the peer's ACK policy. See
 `docs/evidence/webtransport_wtransport_controls/2026-12-08/README.md`.
 
+A default-policy alternative that coalesced one ACK per independent-datagram
+HTTP/3 receive batch was rejected: it deferred ACKs enough to break the
+WebTransport flow-control, reset/stop and write-deadline tests in two
+consecutive runs (802/806 and 801/806), and passed 804/806 again after the
+revert. The opt-in ACK_FREQUENCY path remains the accepted lever. See
+`docs/evidence/quic_ack_batch_rejected/2026-12-08.json`.
+
 Accepted stateful server sessions and authenticated/stateful client sessions
 now expose dispatcher-oriented
 `processPacket`, `pollStream`, `pollCompleteStream`, `pollDatagram`, and

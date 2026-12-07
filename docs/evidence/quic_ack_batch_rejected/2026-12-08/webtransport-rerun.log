@@ -1,0 +1,186 @@
+[traex-zig-guard 2026-12-08 06:57:14] started Zig tree root=43826 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+test-webtransport
++- run test 801 pass, 2 skip, 3 fail (806 total)
+webtransport.h2.endpoint_client.EndpointClient caller staging allocations: contiguous=2 sliced=2
+webtransport.h2.endpoint_server.EndpointServer caller staging allocations: contiguous=2 sliced=2
+error: 'webtransport.runtime.flow.streams.tests.test.WebTransport flow pending reset survives transport reclaim and returns stream credit once' failed:
+       /Users/USER/project-z/netz/src/webtransport/stream.zig:295:34: 0x10467b3d7 in checkRetention (test)
+               if (retained >= maximum) return if (closing) error.FlowControlBlocked else error.StreamLimitExceeded;
+                                        ^
+       /Users/USER/project-z/netz/src/webtransport/stream.zig:407:9: 0x1046bb857 in prepareLocalId (test)
+               try self.checkRetention(direction, true);
+               ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/open.zig:99:9: 0x1046bc403 in attempt (test)
+               try registry.prepareLocalId(value, direction);
+               ^
+       /Users/USER/project-z/netz/src/quic/runtime.zig:1721:38: 0x10460e1bb in finishManyKernelBytesInto (test)
+                   if (receive_error) |err| return err;
+                                            ^
+       /Users/USER/project-z/netz/src/quic/runtime.zig:1703:13: 0x10460dfd7 in receiveManyBytesIntoTimeout (test)
+                   return self.finishManyKernelBytesInto(
+                   ^
+       /Users/USER/project-z/netz/src/quic/one_rtt/connection.zig:11331:24: 0x10460d133 in receiveDatagramsIntoServicingTimersUntil (test)
+                           )) return error.Timeout;
+                              ^
+       /Users/USER/project-z/netz/src/quic/one_rtt/connection.zig:11233:9: 0x10461751b in receiveDatagramsIntoServicingTimersDeadline (test)
+               return self.receiveDatagramsIntoServicingTimersUntil(
+               ^
+       /Users/USER/project-z/netz/src/http3/runtime/receive/cursor.zig:285:36: 0x1046170d7 in fillRawBatchWithDeadline (test)
+               raw_batch.count = @intCast(try connection
+                                          ^
+       /Users/USER/project-z/netz/src/http3/runtime/receive/cursor.zig:419:17: 0x104615a23 in visitWithDeadline__anon_70853 (test)
+                       try self.fillRawBatchWithDeadline(connection, deadline);
+                       ^
+       /Users/USER/project-z/netz/src/http3/runtime/handshake_client.zig:5683:13: 0x1046055f3 in receiveDetachedResponsePacketInto (test)
+                   try self.receive_packets.visitWithDeadline(
+                   ^
+       /Users/USER/project-z/netz/src/http3/runtime/datagram/progress.zig:30:21: 0x104604777 in run__anon_70705 (test)
+                           return err;
+                           ^
+       /Users/USER/project-z/netz/src/http3/runtime/handshake_client.zig:5654:9: 0x104602e17 in receiveDetachedResponseProgressInternal (test)
+               return ConnectDatagramProgress.run(self, detached_stream_id, deadline, datagram_target);
+               ^
+       /Users/USER/project-z/netz/src/http3/runtime/handshake_client.zig:5641:9: 0x10467db87 in receiveDetachedResponseProgressWithDeadline (test)
+               try self.receiveDetachedResponseProgressInternal(
+               ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/progress.zig:192:21: 0x10460271b in receive (test)
+                           try self.h3.receiveDetachedResponseProgressWithDeadline(self.control.session_id.value, absolute)
+                           ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/progress.zig:200:13: 0x1046022f7 in receiveProgress (test)
+                   return self.receive(deadline);
+                   ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/progress.zig:68:9: 0x10456d05b in receive (test)
+               try function(self.context, deadline);
+               ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/stream/wait.zig:10:13: 0x10456c427 in receive (test)
+               if (try owner.receive(deadline)) {
+                   ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/open.zig:121:17: 0x1046bffcf in prepareInternal__anon_146686 (test)
+                       try send_wait.receive(&h3.established.connection, absolute, context.progress());
+                       ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/open.zig:37:13: 0x1046bdb2b in open__anon_146673 (test)
+               _ = try prepareInternal(control, h3, registry, expected, direction, deadline, one_attempt);
+                   ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/handshake_client_session.zig:1534:9: 0x1046bd66b in openLocalStream (test)
+               return flow_open.open(&self.control, &self.h3, &self.streams, direction, deadline, false);
+               ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/handshake_client_session.zig:1515:9: 0x105198ebb in openUnidirectionalStreamWithDeadline (test)
+               return self.openLocalStream(.unidirectional, deadline);
+               ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/handshake_client_session.zig:1498:9: 0x105198837 in openUnidirectionalStreamWithTimeout (test)
+               return self.openUnidirectionalStreamWithDeadline(.fromNow(
+               ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/streams/tests.zig:184:9: 0x10519ffe3 in test.WebTransport flow pending reset survives transport reclaim and returns stream credit once (test)
+           _ = try pair.client.openUnidirectionalStreamWithTimeout(.fromSeconds(1));
+               ^
+error: 'webtransport.runtime.flow.write.tests.test.WebTransport send flow deadline reports exact prefix and resumes after automatic grant' failed:
+       expected 3, found 0
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:118:17: 0x104436b23 in expectEqualInner__anon_39113 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:83:5: 0x1047c39d7 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/write/tests.zig:31:9: 0x1047c3a5b in resumeAfterGrant (test)
+               try std.testing.expectEqual(@as(usize, 3), committed);
+               ^
+       /Users/USER/project-z/netz/src/internal/testing/native_protocol_io.zig:22:9: 0x1047c4bd3 in runImpl__anon_171710 (test)
+               try test_case(threaded.io());
+               ^
+       /Users/USER/project-z/netz/src/internal/testing/native_protocol_io.zig:9:5: 0x1047c352b in run__anon_171709 (test)
+           return runImpl(test_case, builtin.os.tag != .windows);
+           ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/flow/write/tests.zig:16:5: 0x1047c34e7 in test.WebTransport send flow deadline reports exact prefix and resumes after automatic grant (test)
+           try native_protocol_io.run(resumeAfterGrant);
+           ^
+error: 'webtransport.runtime.tests.test.WebTransport stateful preconfigured runtime exchanges associated streams' failed:
+       WebTransport stateful associated-stream server failed during reset_stop: Timeout
+       WebTransport stateful associated-stream client failed during reset_stop
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:615:14: 0x1044316d3 in expect (test)
+           if (!ok) return error.TestUnexpectedResult;
+                    ^
+       /Users/USER/project-z/netz/src/webtransport/runtime/tests.zig:2853:5: 0x105e0dbb3 in test.WebTransport stateful preconfigured runtime exchanges associated streams (test)
+           try std.testing.expect(client.session.streams.get(bidi) == null);
+           ^
+failed command: ./.zig-cache/o/c5c442c9c2b9e2972eeef808c5cf4fd2/test --cache-dir=./.zig-cache --seed=0xd4ed2e72 --listen=-
+
+Build Summary: 8/10 steps succeeded (1 failed); 801/806 tests passed (2 skipped, 3 failed)
+test-webtransport transitive failure
++- run test 801 pass, 2 skip, 3 fail (806 total)
+   +- compile test Debug native cached 1s MaxRSS:34M
+      +- WriteFile macho_0_p256_field_arm64.S cached
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile macho_0_p256_field_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 204ms MaxRSS:31M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 204ms MaxRSS:31M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/e17d7c58ca1720003ffa05bba6458889/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0xd4ed2e72 -Z9dde732c2ccc0c5d test-webtransport --summary all
+[traex-zig-guard 2026-12-08 06:57:42] finished Zig tree root=43826 peak=357MiB result=0
