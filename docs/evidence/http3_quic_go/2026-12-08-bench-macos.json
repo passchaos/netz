@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "feature": "HTTP/3 quic-go upload/download benchmark on aarch64 macOS",
+  "decision": "native macOS benchmark evidence after making the gate portable",
+  "head": "32f4539e",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "go_version": "go1.24.13 darwin/arm64",
+  "peer": "quic-go v0.59.0 from the repository-owned Go fixture",
+  "command": "PATH=$HOME/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/bin:$PATH GO_BIN=/tmp/go-h2spec-124/bin/go zig build bench-http3-quic-go -Doptimize=ReleaseFast -- --mode=upload|download --warmup=2 --iterations=5 --streams=4 --body-bytes=4194304",
+  "workload": {
+    "modes": ["upload", "download"],
+    "streams": 4,
+    "body_bytes_per_stream": 4194304,
+    "warmup": 2,
+    "iterations": 5,
+    "connection_scope": "fresh-per-sample",
+    "quic_version": 1,
+    "benchmark_scope": "same-application-shape",
+    "cpu_layout": "client:0,server:1 (advisory only; macOS has no taskset, so the processes were not pinned)"
+  },
+  "results": {
+    "upload_netz_client_to_quic_go_server_mib_s": [60.364, 60.046, 59.617, 56.097, 40.364],
+    "upload_netz_client_to_quic_go_server_median_mib_s": 59.617,
+    "upload_quic_go_client_to_netz_server_mib_s": [52.033, 56.010, 57.569, 54.572, 53.766],
+    "upload_quic_go_client_to_netz_server_median_mib_s": 54.572,
+    "download_netz_client_from_quic_go_server_mib_s": [36.363, 35.944, 35.774, 29.399, 36.594],
+    "download_netz_client_from_quic_go_server_median_mib_s": 35.944,
+    "download_quic_go_client_from_netz_server_mib_s": [55.250, 64.915, 62.220, 66.266, 65.545],
+    "download_quic_go_client_from_netz_server_median_mib_s": 64.915
+  },
+  "sender_attribution": {
+    "upload_netz_row": "netz client sends, quic-go server receives",
+    "upload_quic_go_row": "quic-go client sends, netz server receives",
+    "download_netz_row": "quic-go server sends, netz client receives",
+    "download_quic_go_row": "netz server sends, quic-go client receives"
+  },
+  "verification": "every sample reported status 200, four finished streams, 16,777,216 bytes, checksum 2,139,095,040, per-stream verification, complete=true, and the matching zio-std-io/quic-go-netpoll runtime identities; the benchmark check scripts passed before the run",
+  "portability_changes": [
+    "The bench-mode CPU enumeration uses os.sched_getaffinity when available and falls back to os.cpu_count() on macOS; the result is read without bash 4 mapfile.",
+    "taskset is applied through run_pinned_with_timeout on Linux and omitted on hosts without it, so the macOS run is not CPU-pinned.",
+    "The 180-second bench timeouts use the existing run_with_timeout helper instead of GNU timeout.",
+    "Empty filtered_args, common_args and capture_args expansions use ${arr[@]+\"${arr[@]}\"} for the bash 3.2 default under set -u.",
+    "Bench mode requires Python 3.10+ for the checked-in benchmark checkers and fails with a clear message otherwise.",
+    "The Linux AF_PACKET capture unit tests run only on Linux; the benchmark itself still runs on macOS, and capture mode continues to fail closed when requested."
+  ],
+  "notes": "The absolute macOS numbers are lower than the 2026-11-19 Linux rerun (118-145 MiB/s netz sender ranges) and are not directly comparable across hosts. The sender attribution matches the Linux result: netz's server send path is faster than quic-go's, while the client-send directions are closer. The workload uses fresh connections per sample and remains same-application-shape; it is not an equal-wire claim.",
+  "logs": [
+    "2026-12-08-macos/upload.log",
+    "2026-12-08-macos/download.log"
+  ],
+  "source_sha256": {
+    "tools/interop/http3_quic_go.sh": "713e6807cd14f9ff40cae50d3cb605de4c5993ea8ee5c6bb7232d7e48bc9f212"
+  }
+}

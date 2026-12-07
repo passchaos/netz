@@ -117,6 +117,22 @@ fallback because macOS lacks GNU coreutils, and the `go_version_args` /
 default does not abort on empty arrays under `set -u`. See
 `docs/evidence/http3_quic_go/2026-12-08.json`.
 
+On 2026-12-08 the gate's benchmark mode also ran natively on aarch64 macOS.
+With four 4-MiB streams and fresh connections per sample over QUIC v1, upload
+medians were 59.6 MiB/s for the netz sender versus 54.6 MiB/s for the quic-go
+sender, and download medians were 64.9 MiB/s for the netz server sender versus
+35.9 MiB/s for the quic-go server sender. All samples verified four finished
+streams, exact bytes, checksum 2,139,095,040 and the zio-std-io/quic-go-netpoll
+runtime identities. The absolute macOS values are lower than the Linux rerun
+and are not cross-host comparable; the sender attribution matches Linux. To
+support this run, bench mode now falls back from `os.sched_getaffinity` to
+`os.cpu_count()`, omits `taskset` through `run_pinned_with_timeout` on hosts
+without it, uses `run_with_timeout` for its 180-second bounds, applies the
+bash 3.2 empty-array form to `filtered_args`/`common_args`/`capture_args`,
+requires Python 3.10+ for the benchmark checkers, and runs the Linux
+`AF_PACKET` capture unit tests only on Linux. See
+`docs/evidence/http3_quic_go/2026-12-08-bench-macos.json`.
+
 `fuzz-quic-wire` provides a dedicated 64 KiB-bounded corpus for QUIC long
 headers, Version Negotiation, Retry parsing and integrity verification, typed
 and untyped transport parameters, owned and caller-storage frame parsing,

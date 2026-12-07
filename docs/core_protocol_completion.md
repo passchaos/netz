@@ -149,6 +149,18 @@ with 1-MiB bodies and 5 warmup / 20 measured exchanges measured 2.82 ms
 8/8 wins. See
 [the HTTP/2 body A/B evidence](evidence/http2_body_hyper_ab/2026-12-08/README.md).
 
+The HTTP/3 quic-go benchmark gate now runs natively on aarch64 macOS after
+making its CPU enumeration, pinning, timeout, empty-array and Python-version
+handling portable; the Linux-only AF_PACKET capture unit tests are skipped
+outside Linux. Four 4-MiB streams with fresh connections per sample over QUIC
+v1 measured upload medians of 59.6 MiB/s for the netz sender versus 54.6 MiB/s
+for quic-go, and download medians of 64.9 MiB/s for the netz server sender
+versus 35.9 MiB/s for quic-go. Every sample verified four finished streams,
+exact bytes, the expected checksum and the runtime identities; the workload
+remains same-application-shape and unpinned on macOS, and the absolute values
+are not comparable with the Linux rerun. See
+[the macOS HTTP/3 benchmark evidence](evidence/http3_quic_go/2026-12-08-bench-macos.json).
+
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
 interleaved A/B runs with equal payloads, TLS/trust policy, wire features,

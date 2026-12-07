@@ -26,6 +26,32 @@ sys.exit(completed.returncode)
 PY
 }
 
+# macOS has no taskset. The benchmark still runs without CPU pinning; Linux
+# keeps the distinct client/server CPUs the comparison was designed around.
+pin_cpu() {
+  local cpu=$1
+  shift
+  if command -v taskset >/dev/null 2>&1; then
+    taskset -c "$cpu" "$@"
+  else
+    "$@"
+  fi
+}
+
+# run_with_timeout executes external programs, so it cannot invoke the
+# pin_cpu shell function. This variant puts the optional taskset prefix
+# inside the timeout command instead.
+run_pinned_with_timeout() {
+  local seconds=$1
+  local cpu=$2
+  shift 2
+  if command -v taskset >/dev/null 2>&1; then
+    run_with_timeout "$seconds" taskset -c "$cpu" "$@"
+  else
+    run_with_timeout "$seconds" "$@"
+  fi
+}
+
 client=${1:?netz HTTP/3 client executable path}
 server=${2:?netz HTTP/3 server executable path}
 bench_mode=${3:-}
@@ -133,12 +159,17 @@ if [[ ${3:-} == --bench ]]; then
     [[ $arg == --netz-only || $arg == --capture ]] ||
       filtered_args+=("$arg")
   done
-  set -- "${filtered_args[@]}"
+  set -- ${filtered_args[@]+"${filtered_args[@]}"}
   python3 "$netz_root/tools/interop/http3_benchmark_check_test.py"
   python3 "$netz_root/tools/interop/http3_socket_traffic_check_test.py"
-  python3 "$netz_root/tools/interop/http3_packet_capture_test.py"
-  python3 "$netz_root/tools/interop/http3_packet_capture_check_test.py"
-  python3 "$netz_root/tools/interop/http3_packet_capture_compare_test.py"
+  # The packet-capture checkers exercise Linux AF_PACKET tooling. Run their
+  # unit tests on Linux only; non-Linux hosts still run the benchmark and the
+  # capture path itself fails closed when it is requested.
+  if [[ $(uname -s) == Linux ]]; then
+    python3 "$netz_root/tools/interop/http3_packet_capture_test.py"
+    python3 "$netz_root/tools/interop/http3_packet_capture_check_test.py"
+    python3 "$netz_root/tools/interop/http3_packet_capture_compare_test.py"
+  fi
   python3 "$netz_root/tools/interop/quic_quic_go_auxiliary_check_test.py"
   free_udp_port() {
     python3 - <<'PY'
@@ -153,12 +184,24 @@ PY
 MIIBMDCB1qADAgECAgISNDAKBggqhkjOPQQDAjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwHhcNMjYwMTAxMDAwMDAwWhcNMzYwMTAxMDAwMDAwWjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARawLjuCeZXZ7tsfTRAu+FcuRLUr+ELbhoX/6Hs0fLlSZe0NNZYPUqZa65oYGMMs9Ud19Qc/RZMzn4vZv5+EakUoxgwFjAUBgNVHREEDTALgglsb2NhbGhvc3QwCgYIKoZIzj0EAwIDSQAwRgIhAJFAj+UlV/FOGaVRnB/9l7wXgSet0zn4CdgFIckqC1hEAiEApPR1fJT2M9PVNn3fwdZBboKEoWrUYLVy6sMvbrhNjKU=
 -----END CERTIFICATE-----
 EOF
-  mapfile -t bench_cpus < <(python3 - <<'PY'
-import os
-for cpu in sorted(os.sched_getaffinity(0))[:3]:
-    print(cpu)
+  # The benchmark checkers use Python 3.10+ syntax; fail clearly instead of
+  # letting an old interpreter report a syntax error deep in the run.
+  python3 - <<'PY'
+import sys
+if sys.version_info < (3, 10):
+    sys.exit("HTTP/3 quic-go benchmark requires Python 3.10 or newer")
 PY
-  )
+  # sched_getaffinity is Linux-only. On other hosts use every online CPU and
+  # rely on the unpinned pin_cpu fallback above.
+  bench_cpus=($(python3 - <<'PY'
+import os
+try:
+    cpus = sorted(os.sched_getaffinity(0))
+except AttributeError:
+    cpus = list(range(os.cpu_count() or 1))
+print(" ".join(str(cpu) for cpu in cpus[:3]))
+PY
+  ))
   if [[ ${#bench_cpus[@]} -lt 2 ]]; then
     echo 'HTTP/3 comparison requires two available CPUs' >&2
     exit 1
@@ -279,7 +322,7 @@ PY
     if [[ $capture == true ]]; then capture_args+=(--capture); fi
     if [[ $socket_traffic == true ]]; then capture_args+=(--socket-traffic); fi
     python3 "$netz_root/tools/interop/http3_benchmark_check.py" \
-      "${capture_args[@]}" "$@"
+      ${capture_args[@]+"${capture_args[@]}"} "$@"
   }
 
   check_socket_traffic() {
@@ -330,7 +373,7 @@ PY
     server_binary_sha256=$(sha256sum "$server_binary" | awk '{print $1}')
     quic_go_mod_sha256=$(sha256sum "$capture_go_mod" | awk '{print $1}')
     quic_go_sum_sha256=$(sha256sum "$capture_go_sum" | awk '{print $1}')
-    taskset -c "$capture_cpu" "$capture_python" \
+    pin_cpu "$capture_cpu" "$capture_python" \
       "$capture_tool" \
       --interface=lo --output="$capture_pcap" --server-ip=127.0.0.1 \
       --server-port="$capture_port" --role-pair="$role_pair" \
@@ -419,10 +462,10 @@ PY
     else
       sender_role=server
     fi
-    mode_args=("--mode=$benchmark_mode" ${netz_version_args[@]+"${netz_version_args[@]}"} "${common_args[@]}")
+    mode_args=("--mode=$benchmark_mode" ${netz_version_args[@]+"${netz_version_args[@]}"} ${common_args[@]+"${common_args[@]}"})
     if [[ $capture == true ]]; then mode_args+=(--capture); fi
     go_args=("-bench-mode=$benchmark_mode" ${go_version_args[@]+"${go_version_args[@]}"})
-    for arg in "${common_args[@]}"; do
+    for arg in ${common_args[@]+"${common_args[@]}"}; do
       go_args+=("-${arg#--}")
     done
     if [[ $capture == true ]]; then go_args+=(-capture); fi
@@ -433,24 +476,26 @@ PY
       port=$(free_udp_port)
       local_mode_args=(--role-pair=netz-client+netz-server "${mode_args[@]}")
       if [[ $stats == true ]]; then
-        timeout 180s "${time_command[@]}" -f '%M' \
-          -o "$pair_dir/netz-server.rss" taskset -c "$server_cpu" \
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "${time_command[@]}" -f '%M' \
+          -o "$pair_dir/netz-server.rss" \
           "$server" bench-server "$port" "${local_mode_args[@]}" \
           >"$pair_dir/netz-server.log" 2>&1 &
       else
-        timeout 180s taskset -c "$server_cpu" "$server" bench-server \
+        run_pinned_with_timeout 180 "$server_cpu" "$server" bench-server \
           "$port" "${local_mode_args[@]}" >"$pair_dir/netz-server.log" 2>&1 &
       fi
       server_pid=$!
       wait_for_line "$server_pid" "$pair_dir/netz-server.log" \
         NETZ_HTTP3_BENCH_PORT >/dev/null
       if [[ $stats == true ]]; then
-        timeout 180s "${time_command[@]}" -f '%M' \
-          -o "$pair_dir/netz-client.rss" taskset -c "$client_cpu" \
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "${time_command[@]}" -f '%M' \
+          -o "$pair_dir/netz-client.rss" \
           "$client" bench-client "$port" "$work/netz-ca.pem" \
           "${local_mode_args[@]}" >"$pair_dir/netz-client.log" 2>&1
       else
-        timeout 180s taskset -c "$client_cpu" "$client" bench-client \
+        run_pinned_with_timeout 180 "$client_cpu" "$client" bench-client \
           "$port" "$work/netz-ca.pem" "${local_mode_args[@]}" \
           >"$pair_dir/netz-client.log" 2>&1
       fi
@@ -484,15 +529,16 @@ PY
     start_capture netz-client+quic-go-server "$port" \
       "$client" "$work/quic-go-http3-bench"
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-server.rss" \
-        taskset -c "$server_cpu" "${go_environment[@]}" \
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-server.rss" \
+        "${go_environment[@]}" \
         "$work/quic-go-http3-bench" \
         -role=server -addr="127.0.0.1:$port" \
         -ca-out="$pair_dir/quic-go-ca.pem" "${go_args[@]}" \
         >"$pair_dir/quic-go-server.log" 2>&1 &
     else
-      timeout 180s "${go_environment[@]}" \
-        taskset -c "$server_cpu" "$work/quic-go-http3-bench" \
+      run_pinned_with_timeout 180 "$server_cpu" "${go_environment[@]}" \
+        "$work/quic-go-http3-bench" \
         -role=server -addr="127.0.0.1:$port" \
         -ca-out="$pair_dir/quic-go-ca.pem" "${go_args[@]}" \
         >"$pair_dir/quic-go-server.log" 2>&1 &
@@ -501,12 +547,13 @@ PY
     wait_for_line "$server_pid" "$pair_dir/quic-go-server.log" \
       QUIC_GO_HTTP3_BENCH_ADDR >/dev/null
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
-        taskset -c "$client_cpu" "$client" bench-client "$port" \
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
+        "$client" bench-client "$port" \
         "$pair_dir/quic-go-ca.pem" "${mode_args[@]}" \
         >"$pair_dir/netz-client.log" 2>&1
     else
-      timeout 180s taskset -c "$client_cpu" "$client" \
+      run_pinned_with_timeout 180 "$client_cpu" "$client" \
         bench-client "$port" "$pair_dir/quic-go-ca.pem" \
         "${mode_args[@]}" >"$pair_dir/netz-client.log" 2>&1
     fi
@@ -542,11 +589,12 @@ PY
     start_capture quic-go-client+netz-server "$port" \
       "$work/quic-go-http3-bench" "$server"
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
-        taskset -c "$server_cpu" "$server" bench-server "$port" \
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
+        "$server" bench-server "$port" \
         "${mode_args[@]}" >"$pair_dir/netz-server.log" 2>&1 &
     else
-      timeout 180s taskset -c "$server_cpu" "$server" \
+      run_pinned_with_timeout 180 "$server_cpu" "$server" \
         bench-server "$port" "${mode_args[@]}" \
         >"$pair_dir/netz-server.log" 2>&1 &
     fi
@@ -554,14 +602,15 @@ PY
     wait_for_line "$server_pid" "$pair_dir/netz-server.log" \
       NETZ_HTTP3_BENCH_PORT >/dev/null
     if [[ $stats == true ]]; then
-      timeout 180s "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-client.rss" \
-        taskset -c "$client_cpu" "${go_environment[@]}" \
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-client.rss" \
+        "${go_environment[@]}" \
         "$work/quic-go-http3-bench" \
         -role=client -addr="127.0.0.1:$port" -ca="$work/netz-ca.pem" \
         "${go_args[@]}" >"$pair_dir/quic-go-client.log" 2>&1
     else
-      timeout 180s "${go_environment[@]}" \
-        taskset -c "$client_cpu" "$work/quic-go-http3-bench" \
+      run_pinned_with_timeout 180 "$client_cpu" "${go_environment[@]}" \
+        "$work/quic-go-http3-bench" \
         -role=client -addr="127.0.0.1:$port" -ca="$work/netz-ca.pem" \
         "${go_args[@]}" >"$pair_dir/quic-go-client.log" 2>&1
     fi
