@@ -1,0 +1,62 @@
+{
+  "command": "GO_BIN=/tmp/go-h2spec-124/bin/go zig build interop-http3-quic-go -j1",
+  "date": "2026-12-08",
+  "base_revision": "45740afb",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "go_version": "go1.24.13 darwin/arm64",
+  "log": "2026-12-08/interop.log",
+  "peer": "quic-go v0.59.0 from the repository-owned Go fixture",
+  "status": "passed",
+  "versions": [
+    1,
+    2
+  ],
+  "portability_changes": [
+    "tools/interop/http3_quic_go.sh now defines run_with_timeout: GNU timeout, then gtimeout, then a Python subprocess.run(timeout=...) fallback that waits on the child directly. The five interop-mode timeout 20s calls use it, so the gate runs on macOS without GNU coreutils.",
+    "The bash 3.2 default on macOS aborts on empty-array expansion under set -u. go_version_args and netz_version_args now expand as ${arr[@]+\"${arr[@]}\"}, which is empty-safe for the default single-version run and unchanged for forced multi-version runs.",
+    "The Go fixture module cache was populated once with /tmp/go-h2spec-124/bin/go; the gate reuses it and needs no network during the run."
+  ],
+  "coverage": [
+    "netz HTTP/3 client against quic-go server, QUIC v1 and v2: verified POST headers, split body writes and trailers; cancellation drops the first H3_REQUEST_CANCELLED STOP_SENDING and requires retransmission plus a completed concurrent sibling; 8 KiB stream window; 12 KiB read before cancel from a 128 KiB response",
+    "quic-go HTTP/3 client against netz server, QUIC v1 and v2: the same body/trailer/cancellation matrix with connection_reused=true and origin=true",
+    "Redirect: netz follows quic-go 307, POST->GET, same-origin credentials, two connections; the exclusive and shared pools each reuse one connection; quic-go independently verifies 6 requests, 3 redirects, 4 connections",
+    "Informational responses: netz observes quic-go 103,102 then 200 body 5; quic-go observes the same sequence from the netz server",
+    "Runtime identities: client_io=zio-std-io server_io=quic-go-netpoll in both directions"
+  ],
+  "transcripts": [
+    "netz HTTP/3 client interoperated with quic-go: version=1 cancel=H3_REQUEST_CANCELLED dropped_stop_sending=1 concurrent_sibling=true stream_window=8192 read_before_cancel>=12288 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1",
+    "quic-go HTTP/3 server interoperated with netz: version=1 cancel=H3_REQUEST_CANCELLED concurrent_sibling=true stream_window=8192 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1",
+    "netz HTTP/3 client followed quic-go redirect: version=1 status=200 redirects=1 method=POST->GET credentials=same-origin connections=2",
+    "netz HTTP/3 pool reused quic-go connection through redirect: version=1 requests=2 redirects=1 idle=1 total=1 client_io=zio-std-io server_io=quic-go-netpoll",
+    "netz HTTP/3 shared pool routed quic-go redirect transaction: version=1 requests=2 redirects=1 idle=1 total=1 routes=1 unrelated_events_preserved=true client_io=zio-std-io server_io=quic-go-netpoll",
+    "quic-go HTTP/3 server verified netz redirects: version=1 requests=6 redirects=3 method=POST-to-GET credentials=same-origin connections=4 exclusive_pool_connections=1 shared_pool_connections=1",
+    "quic-go HTTP/3 client interoperated with netz: version=1 cancel=H3_REQUEST_CANCELLED dropped_stop_sending=1 stop_sending_transmissions>=2 concurrent_sibling=true connection_reused=true stream_window=8192 read_before_cancel=12288 large_response=131072 request_body=15 request_trailers=1 response_body=13 response_trailers=1",
+    "netz HTTP/3 server interoperated with quic-go: version=1 origin=true cancel=H3_REQUEST_CANCELLED concurrent_sibling=true connection_reused=true stream_window=8192 read_before_cancel=12288 large_response=131072 request_body=15 request_trailers=1 response_body=13 response_trailers=1",
+    "netz HTTP/3 client observed quic-go informational responses: version=1 statuses=103,102 final=200 body=5",
+    "quic-go HTTP/3 server sent informational responses to netz: version=1 statuses=103,102 final=200 body=5",
+    "quic-go HTTP/3 client received netz informational responses: version=1 statuses=103,102 final=200 body=5",
+    "netz HTTP/3 server sent informational responses to quic-go: version=1 origin=true statuses=103,102 final=200 body=5",
+    "netz HTTP/3 client interoperated with quic-go: version=2 cancel=H3_REQUEST_CANCELLED dropped_stop_sending=1 concurrent_sibling=true stream_window=8192 read_before_cancel>=12288 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1",
+    "quic-go HTTP/3 server interoperated with netz: version=2 cancel=H3_REQUEST_CANCELLED concurrent_sibling=true stream_window=8192 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1",
+    "netz HTTP/3 client followed quic-go redirect: version=2 status=200 redirects=1 method=POST->GET credentials=same-origin connections=2",
+    "netz HTTP/3 pool reused quic-go connection through redirect: version=2 requests=2 redirects=1 idle=1 total=1 client_io=zio-std-io server_io=quic-go-netpoll",
+    "netz HTTP/3 shared pool routed quic-go redirect transaction: version=2 requests=2 redirects=1 idle=1 total=1 routes=1 unrelated_events_preserved=true client_io=zio-std-io server_io=quic-go-netpoll",
+    "quic-go HTTP/3 server verified netz redirects: version=2 requests=6 redirects=3 method=POST-to-GET credentials=same-origin connections=4 exclusive_pool_connections=1 shared_pool_connections=1",
+    "quic-go HTTP/3 client interoperated with netz: version=2 cancel=H3_REQUEST_CANCELLED dropped_stop_sending=1 stop_sending_transmissions>=2 concurrent_sibling=true connection_reused=true stream_window=8192 read_before_cancel=12288 large_response=131072 request_body=15 request_trailers=1 response_body=13 response_trailers=1",
+    "netz HTTP/3 server interoperated with quic-go: version=2 origin=true cancel=H3_REQUEST_CANCELLED concurrent_sibling=true connection_reused=true stream_window=8192 read_before_cancel=12288 large_response=131072 request_body=15 response_trailers=1 response_body=13 response_trailers=1",
+    "netz HTTP/3 client observed quic-go informational responses: version=2 statuses=103,102 final=200 body=5",
+    "quic-go HTTP/3 server sent informational responses to netz: version=2 statuses=103,102 final=200 body=5",
+    "quic-go HTTP/3 client received netz informational responses: version=2 statuses=103,102 final=200 body=5",
+    "netz HTTP/3 server sent informational responses to quic-go: version=2 origin=true statuses=103,102 final=200 body=5",
+    "exit=0"
+  ],
+  "source_sha256": {
+    "tools/interop/http3_quic_go.sh": "1aeacfc231076148c92c3b973be00eaea21a444c369b257fbca63aeffb41532c",
+    "tools/interop/http3_quic_go_client.zig": "c2f4fdc34b1c0929df757d5560345f427bd668de19de613fd8a09232a9b58fc6",
+    "tools/interop/http3_quic_go_server.zig": "1c0332fe7db3489fc81840312e5dfd2f8f6a6a167aa0713e55dc1afe8ba57b16",
+    "tools/interop/quic_go_module/go.mod": "42f9111a8e29246b8d725c5db0aaa5fbf096e8d2b8c0183975562204af480247",
+    "tools/interop/quic_go_module/go.sum": "34b952e5bb4512f341159a1be569fcd138d30d757d6c987ca15bf4e289ca511b",
+    "tools/interop/quic_go_module/main.go": "c3f7e99bb7ab2fb815d45ca32c9ade72106f62d908731ed55f9a186e8cddfe56"
+  }
+}

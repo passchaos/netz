@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 client=${1:?netz HTTP/3 client executable path}
 server=${2:?netz HTTP/3 server executable path}
 bench_mode=${3:-}
@@ -394,9 +419,9 @@ PY
     else
       sender_role=server
     fi
-    mode_args=("--mode=$benchmark_mode" "${netz_version_args[@]}" "${common_args[@]}")
+    mode_args=("--mode=$benchmark_mode" ${netz_version_args[@]+"${netz_version_args[@]}"} "${common_args[@]}")
     if [[ $capture == true ]]; then mode_args+=(--capture); fi
-    go_args=("-bench-mode=$benchmark_mode" "${go_version_args[@]}")
+    go_args=("-bench-mode=$benchmark_mode" ${go_version_args[@]+"${go_version_args[@]}"})
     for arg in "${common_args[@]}"; do
       go_args+=("-${arg#--}")
     done
@@ -590,7 +615,7 @@ PY
 port=$(free_udp_port)
 "$work/quic-go-http3-peer" \
   -mode server -addr "127.0.0.1:$port" -ca-out "$work/quic-go-ca.pem" \
-  "${go_version_args[@]}" \
+  ${go_version_args[@]+"${go_version_args[@]}"} \
   >"$work/quic-go-server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 200); do
@@ -612,8 +637,8 @@ if [[ ! -s "$work/quic-go-ca.pem" ]] || ! \
   cat "$work/quic-go-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" "$work/quic-go-ca.pem" \
-    "${netz_version_args[@]}" \
+if ! run_with_timeout 20 "$client" "$port" "$work/quic-go-ca.pem" \
+    ${netz_version_args[@]+"${netz_version_args[@]}"} \
     >"$work/netz-client.log" 2>&1; then
   cat "$work/netz-client.log" >&2
   cat "$work/quic-go-server.log" >&2
@@ -634,7 +659,7 @@ port=$(free_udp_port)
 "$work/quic-go-http3-peer" \
   -mode server -redirect -addr "127.0.0.1:$port" \
   -ca-out "$work/quic-go-redirect-ca.pem" \
-  "${go_version_args[@]}" \
+  ${go_version_args[@]+"${go_version_args[@]}"} \
   >"$work/quic-go-redirect-server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 200); do
@@ -649,8 +674,8 @@ for _ in $(seq 1 200); do
   fi
   sleep 0.05
 done
-if ! timeout 20s "$client" "$port" "$work/quic-go-redirect-ca.pem" \
-    --redirect "${netz_version_args[@]}" \
+if ! run_with_timeout 20 "$client" "$port" "$work/quic-go-redirect-ca.pem" \
+    --redirect ${netz_version_args[@]+"${netz_version_args[@]}"} \
     >"$work/netz-redirect-client.log" 2>&1; then
   cat "$work/netz-redirect-client.log" >&2
   cat "$work/quic-go-redirect-server.log" >&2
@@ -680,7 +705,7 @@ MIIBMDCB1qADAgECAgISNDAKBggqhkjOPQQDAjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwHhcNMjYwMTAx
 EOF
 
 port=$(free_udp_port)
-"$server" "$port" "${netz_version_args[@]}" \
+"$server" "$port" ${netz_version_args[@]+"${netz_version_args[@]}"} \
   >"$work/netz-server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 200); do
@@ -700,9 +725,9 @@ if ! grep -q 'netz HTTP/3 quic-go interop server listening' \
   cat "$work/netz-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$work/quic-go-http3-peer" \
+if ! run_with_timeout 20 "$work/quic-go-http3-peer" \
     -mode client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
-    "${go_version_args[@]}" \
+    ${go_version_args[@]+"${go_version_args[@]}"} \
     >"$work/quic-go-client.log" 2>&1; then
   cat "$work/quic-go-client.log" >&2
   cat "$work/netz-server.log" >&2
@@ -723,7 +748,7 @@ port=$(free_udp_port)
 "$work/quic-go-http3-informational-peer" \
   -mode server -addr "127.0.0.1:$port" \
   -ca-out "$work/quic-go-informational-ca.pem" \
-  "${go_version_args[@]}" \
+  ${go_version_args[@]+"${go_version_args[@]}"} \
   >"$work/quic-go-informational-server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 200); do
@@ -745,9 +770,9 @@ if [[ ! -s "$work/quic-go-informational-ca.pem" ]] || ! \
   cat "$work/quic-go-informational-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" \
+if ! run_with_timeout 20 "$client" "$port" \
   "$work/quic-go-informational-ca.pem" --informational \
-  "${netz_version_args[@]}" \
+  ${netz_version_args[@]+"${netz_version_args[@]}"} \
   >"$work/netz-informational-client.log" 2>&1; then
   cat "$work/netz-informational-client.log" >&2
   cat "$work/quic-go-informational-server.log" >&2
@@ -765,7 +790,7 @@ cat "$work/netz-informational-client.log"
 cat "$work/quic-go-informational-server.log"
 
 port=$(free_udp_port)
-"$server" "$port" --informational "${netz_version_args[@]}" \
+"$server" "$port" --informational ${netz_version_args[@]+"${netz_version_args[@]}"} \
   >"$work/netz-informational-server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 200); do
@@ -785,9 +810,9 @@ if ! grep -q 'netz HTTP/3 quic-go interop server listening' \
   cat "$work/netz-informational-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$work/quic-go-http3-informational-peer" \
+if ! run_with_timeout 20 "$work/quic-go-http3-informational-peer" \
   -mode client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
-  "${go_version_args[@]}" \
+  ${go_version_args[@]+"${go_version_args[@]}"} \
   >"$work/quic-go-informational-client.log" 2>&1; then
   cat "$work/quic-go-informational-client.log" >&2
   cat "$work/netz-informational-server.log" >&2

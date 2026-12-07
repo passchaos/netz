@@ -73,6 +73,13 @@ current source and appropriate runtime evidence before being closed.
   8-second DNS/connect/handshake deadline. Full HTTP/3 (1009 passed, 4
   skipped) and QUIC (1160 passed, 25 skipped) roots pass. See
   [the public H3 evidence](evidence/http3_public/2026-12-08.json).
+- HTTP/3 quic-go interop on macOS: the 2026-12-08 `interop-http3-quic-go` run
+  passed both endpoint roles over QUIC v1 and v2 with Go 1.24.13, covering
+  bodies/trailers, dropped STOP_SENDING cancellation with retransmission and a
+  concurrent sibling, redirect pool reuse, and 103/102 informational responses.
+  The gate now uses a portable timeout helper instead of GNU `timeout` and
+  empty-safe array expansion for the bash 3.2 default on macOS. See
+  [the quic-go evidence](evidence/http3_quic_go/2026-12-08.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
   loss/reorder DATAGRAM and stream fault cases, a server-forced Retry,
   UDP-proxy outbound loss/corruption/reorder in both directions, a Quinn client

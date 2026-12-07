@@ -106,6 +106,17 @@ matrices. The quic-go gates used the pinned Go 1.24.13 toolchain through
 `GO_BIN`. Logs and per-gate results are in
 `docs/evidence/quic_handshake_ack/2026-11-01.json`.
 
+On 2026-12-08 `interop-http3-quic-go` was re-run natively on aarch64 macOS
+with Go 1.24.13 and passed both roles over QUIC v1 and forced v2: body,
+trailers, dropped-STOP_SENDING cancellation with retransmission and a
+concurrent sibling, redirect pool reuse, and 103/102 informational responses.
+Two portability fixes made the gate host-independent: `timeout 20s` was
+replaced by a `run_with_timeout` helper with a Python `subprocess.run`
+fallback because macOS lacks GNU coreutils, and the `go_version_args` /
+`netz_version_args` expansions became `${arr[@]+"${arr[@]}"}` so the bash 3.2
+default does not abort on empty arrays under `set -u`. See
+`docs/evidence/http3_quic_go/2026-12-08.json`.
+
 `fuzz-quic-wire` provides a dedicated 64 KiB-bounded corpus for QUIC long
 headers, Version Negotiation, Retry parsing and integrity verification, typed
 and untyped transport parameters, owned and caller-storage frame parsing,
