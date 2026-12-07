@@ -125,6 +125,18 @@ netz versus 137.8 us (226 MiB/s) for Hyper with overlapping ranges; the earlier
 gap was a harness-topology artifact, not a confirmed library regression. See
 [the A/B evidence](evidence/http1_body_hyper_ab/2026-12-08/README.md).
 
+The first microbenchmark optimization targets the shared HPACK/QPACK Huffman
+decoder, which a macOS `sample` profile showed at 1033 of 1435 decode-block
+samples. A big-endian 32-bit bit-window refill replaced the byte-at-a-time
+refill, and the redundant per-symbol masks were removed because every
+extraction already reads only the meaningful low `bit_count` window. In eight
+interleaved pairs on the same host, stateful decode improved 1.204x (7/8
+wins), decode-into 1.092x (7/8), decode-owned 1.179x (6/8), stateful
+round-trip 1.050x (7/8) and stateless round-trip 1.027x (5/8); encoder and
+header-validation scenarios split wins and stayed inside host noise. The
+Huffman unit tests, HPACK/QPACK filters, and full HTTP/2 and HTTP/3 roots pass.
+See [the Huffman decode evidence](evidence/hpack_huffman_decode/2026-12-08.json).
+
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
 interleaved A/B runs with equal payloads, TLS/trust policy, wire features,

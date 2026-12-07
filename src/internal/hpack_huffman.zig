@@ -170,27 +170,45 @@ fn decodeInternal(
     var pending_bits: usize = 0;
 
     while (true) {
-        while (bit_count < huffman_root_table_bits and
-            input_index < encoded.len)
-        {
-            buffer = (buffer << 8) | encoded[input_index];
-            bit_count += 8;
-            input_index += 1;
+        // Refill the low `bit_count` bits. A big-endian 32-bit load keeps the
+        // stream order of the former byte loop while covering two to four
+        // root-table lookups per load; the byte tail handles the final word.
+        while (bit_count < huffman_root_table_bits) {
+            const remaining = encoded.len - input_index;
+            if (remaining >= 4 and bit_count <= 32) {
+                const word = std.mem.readInt(
+                    u32,
+                    encoded[input_index..][0..4],
+                    .big,
+                );
+                buffer = (buffer << 32) | word;
+                bit_count += 32;
+                input_index += 4;
+            } else if (remaining != 0) {
+                buffer = (buffer << 8) | encoded[input_index];
+                bit_count += 8;
+                input_index += 1;
+            } else break;
         }
         if (bit_count < huffman_root_table_bits) break;
 
-        const shift: u6 = @intCast(bit_count - huffman_root_table_bits);
-        const index: u12 = @truncate(buffer >> shift);
+        // Bits above `bit_count` are already-consumed leftovers; every
+        // extraction below reads only the meaningful low window, so no
+        // per-symbol mask is needed.
+        const index: u12 = @truncate(
+            buffer >> @intCast(bit_count - huffman_root_table_bits),
+        );
         const entry = huffman_root_table[index];
         if (entry.count != 0) {
-            for (entry.symbols[0..@intCast(entry.count)]) |symbol| {
-                if (write_output) {
-                    if (out_index >= out.len) return error.BufferTooShort;
-                    out[out_index] = symbol;
+            if (write_output) {
+                if (out.len - out_index < entry.count) {
+                    return error.BufferTooShort;
                 }
-                out_index += 1;
+                out[out_index] = entry.symbols[0];
+                if (entry.count == 2) out[out_index + 1] = entry.symbols[1];
             }
-            consumeBits(&buffer, &bit_count, entry.bits);
+            out_index += entry.count;
+            bit_count -= entry.bits;
             node = huffman_root_node;
             pending_bits = 0;
             continue;
@@ -199,7 +217,7 @@ fn decodeInternal(
 
         // Codes longer than the root-table window fall back to the trie. The
         // table entry already validated the first 12 bits as a live prefix.
-        consumeBits(&buffer, &bit_count, huffman_root_table_bits);
+        bit_count -= huffman_root_table_bits;
         pending_bits += huffman_root_table_bits;
         node = entry.node;
         while (true) {
@@ -211,7 +229,6 @@ fn decodeInternal(
             }
             const bit: u1 = @truncate(buffer >> @intCast(bit_count - 1));
             bit_count -= 1;
-            buffer &= (@as(u64, 1) << @intCast(bit_count)) - 1;
             pending_bits += 1;
             const next = huffman_decode_trie[node].child[bit] orelse
                 return error.InvalidEncoding;
@@ -239,7 +256,6 @@ fn decodeInternal(
     while (bit_count != 0) {
         const bit: u1 = @truncate(buffer >> @intCast(bit_count - 1));
         bit_count -= 1;
-        buffer &= (@as(u64, 1) << @intCast(bit_count)) - 1;
         pending_bits += 1;
         const next = huffman_decode_trie[node].child[bit] orelse
             return error.InvalidEncoding;
@@ -269,11 +285,6 @@ fn decodeInternal(
     }
 
     return out_index;
-}
-
-fn consumeBits(buffer: *u64, bit_count: *u8, count: u8) void {
-    bit_count.* -= count;
-    buffer.* &= (@as(u64, 1) << @intCast(bit_count.*)) - 1;
 }
 
 const huffman_root_node: u16 = 0;

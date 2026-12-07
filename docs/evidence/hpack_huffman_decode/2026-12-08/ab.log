@@ -1,0 +1,386 @@
+ 2:58  up 40 days,  5:12, 12 users, load averages: 8.36 9.66 10.84
+record=run sample=1 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 96
+  stateful decode-only fields: 700000, ns/op: 284
+  stateful decode-into fields: 700000, ns/op: 260
+  stateful decode-owned fields: 700000, ns/op: 299
+  stateful total bytes: 1800000, ns/op: 276
+  stateless total bytes: 5200000, ns/op: 584
+  stateful speedup: 2.10x
+  encoder table churn iterations: 50000, ns/insert: 147
+  decoder table churn iterations: 50000, ns/insert: 25
+  request header validation: ns/block: 63
+    encode sample ns: min=9618084 p50=9664750 p90=9705934 p99=9724819 mean=9669475 stddev=34721
+    decode sample ns: min=26355709 p50=28473500 p90=29783284 p99=30272628 mean=28317684 stddev=1346212
+    decode-into sample ns: min=24453417 p50=26034708 p90=26955175 p99=27304405 mean=25901467 stddev=977138
+    decode-owned sample ns: min=29522333 p50=29919167 p90=30819209 p99=31037684 mean=30171784 stddev=535151
+    stateful-roundtrip sample ns: min=22722709 p50=27695750 p90=32589883 p99=33421813 mean=27853033 stddev=4086229
+    stateless-roundtrip sample ns: min=56238000 p50=58417167 p90=61428433 p99=62590843 mean=59037308 stddev=2121459
+    encoder-churn sample ns: min=7336875 p50=7356333 p90=7404900 p99=7405291 mean=7368417 stddev=30450
+    decoder-churn sample ns: min=1290000 p50=1299292 p90=1312383 p99=1314214 mean=1301275 stddev=9293
+    header-validation sample ns: min=6254083 p50=6353000 p90=6434467 p99=6451822 mean=6355308 stddev=70005
+record=run sample=1 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 97
+  stateful decode-only fields: 700000, ns/op: 222
+  stateful decode-into fields: 700000, ns/op: 220
+  stateful decode-owned fields: 700000, ns/op: 238
+  stateful total bytes: 1800000, ns/op: 203
+  stateless total bytes: 5200000, ns/op: 510
+  stateful speedup: 2.50x
+  encoder table churn iterations: 50000, ns/insert: 145
+  decoder table churn iterations: 50000, ns/insert: 25
+  request header validation: ns/block: 61
+    encode sample ns: min=9576625 p50=9752917 p90=9761942 p99=9766232 mean=9700533 stddev=74582
+    decode sample ns: min=22174459 p50=22259500 p90=22463558 p99=22464368 mean=22318683 stddev=121268
+    decode-into sample ns: min=21936666 p50=22061792 p90=22202583 p99=22254708 mean=22069533 stddev=114571
+    decode-owned sample ns: min=23471708 p50=23814375 p90=24266767 p99=24446827 mean=23861075 stddev=348615
+    stateful-roundtrip sample ns: min=20270042 p50=20380041 p90=20401892 p99=20410277 mean=20349417 stddev=55128
+    stateless-roundtrip sample ns: min=50581500 p50=51033625 p90=51217267 p99=51266377 mean=50985717 stddev=235066
+    encoder-churn sample ns: min=7215167 p50=7272500 p90=7305517 p99=7325302 mean=7264859 stddev=38236
+    decoder-churn sample ns: min=1288083 p50=1291625 p90=1298875 p99=1300000 mean=1293317 stddev=4536
+    header-validation sample ns: min=6111167 p50=6127000 p90=6201667 p99=6217942 mean=6150858 stddev=40729
+record=run sample=2 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 96
+  stateful decode-only fields: 700000, ns/op: 221
+  stateful decode-into fields: 700000, ns/op: 218
+  stateful decode-owned fields: 700000, ns/op: 237
+  stateful total bytes: 1800000, ns/op: 211
+  stateless total bytes: 5200000, ns/op: 556
+  stateful speedup: 2.63x
+  encoder table churn iterations: 50000, ns/insert: 156
+  decoder table churn iterations: 50000, ns/insert: 30
+  request header validation: ns/block: 69
+    encode sample ns: min=9591125 p50=9607333 p90=9726525 p99=9741540 mean=9647125 stddev=63081
+    decode sample ns: min=21982292 p50=22115125 p90=22242008 p99=22313138 mean=22128992 stddev=108904
+    decode-into sample ns: min=21865333 p50=21879583 p90=21970675 p99=22007155 mean=21908908 stddev=53192
+    decode-owned sample ns: min=23533458 p50=23757625 p90=23893825 p99=23903170 mean=23759316 stddev=132265
+    stateful-roundtrip sample ns: min=20667333 p50=21152166 p90=22262309 p99=22643968 mean=21412550 stddev=710442
+    stateless-roundtrip sample ns: min=54289209 p50=55696667 p90=56025033 p99=56143954 mean=55472659 stddev=640469
+    encoder-churn sample ns: min=7781167 p50=7812042 p90=8098817 p99=8231357 mean=7901517 stddev=175571
+    decoder-churn sample ns: min=1534958 p50=1541208 p90=1546925 p99=1548755 mean=1541508 stddev=4752
+    header-validation sample ns: min=6771416 p50=6931334 p90=9152975 p99=10385135 mean=7633400 stddev=1448471
+record=run sample=2 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 192
+  stateful decode-only fields: 700000, ns/op: 262
+  stateful decode-into fields: 700000, ns/op: 250
+  stateful decode-owned fields: 700000, ns/op: 286
+  stateful total bytes: 1800000, ns/op: 215
+  stateless total bytes: 5200000, ns/op: 559
+  stateful speedup: 2.60x
+  encoder table churn iterations: 50000, ns/insert: 145
+  decoder table churn iterations: 50000, ns/insert: 25
+  request header validation: ns/block: 62
+    encode sample ns: min=9954292 p50=19274666 p90=22215258 p99=23519313 mean=17951892 stddev=4560282
+    decode sample ns: min=25701459 p50=26254333 p90=27489034 p99=28023529 mean=26519575 stddev=836892
+    decode-into sample ns: min=24904292 p50=25043875 p90=25160150 p99=25176890 mean=25034525 stddev=111406
+    decode-owned sample ns: min=28060250 p50=28620917 p90=29721008 p99=30200438 mean=28889642 stddev=736314
+    stateful-roundtrip sample ns: min=20787209 p50=21515333 p90=21686350 p99=21745660 mean=21385700 stddev=334657
+    stateless-roundtrip sample ns: min=55241917 p50=55963209 p90=56154425 p99=56234105 mean=55760533 stddev=398438
+    encoder-churn sample ns: min=7227584 p50=7252750 p90=7292191 p99=7297082 mean=7258050 stddev=28587
+    decoder-churn sample ns: min=1288667 p50=1292209 p90=1293842 p99=1294022 mean=1291725 stddev=2034
+    header-validation sample ns: min=6011833 p50=6258792 p90=6283225 p99=6287635 mean=6208433 stddev=102066
+record=run sample=3 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 97
+  stateful decode-only fields: 700000, ns/op: 249
+  stateful decode-into fields: 700000, ns/op: 242
+  stateful decode-owned fields: 700000, ns/op: 274
+  stateful total bytes: 1800000, ns/op: 217
+  stateless total bytes: 5200000, ns/op: 597
+  stateful speedup: 2.74x
+  encoder table churn iterations: 50000, ns/insert: 145
+  decoder table churn iterations: 50000, ns/insert: 25
+  request header validation: ns/block: 63
+    encode sample ns: min=9636250 p50=9766667 p90=9788383 p99=9800863 mean=9742850 stddev=56697
+    decode sample ns: min=24890833 p50=24986167 p90=25331391 p99=25400002 mean=25095675 stddev=189815
+    decode-into sample ns: min=23666959 p50=24258834 p90=24464433 p99=24513168 mean=24151309 stddev=311212
+    decode-owned sample ns: min=27292709 p50=27433750 p90=27514008 p99=27560763 mean=27414467 stddev=93384
+    stateful-roundtrip sample ns: min=21544333 p50=21721875 p90=21775800 p99=21791805 mean=21684050 stddev=92165
+    stateless-roundtrip sample ns: min=56760125 p50=59720041 p90=61073392 p99=61090702 mean=59130750 stddev=1890234
+    encoder-churn sample ns: min=7240917 p50=7256666 p90=7272200 p99=7275320 mean=7258092 stddev=12226
+    decoder-churn sample ns: min=1290417 p50=1291792 p90=1293283 p99=1293553 mean=1291983 stddev=1118
+    header-validation sample ns: min=6274042 p50=6315084 p90=6374617 p99=6403836 mean=6323050 stddev=45674
+record=run sample=3 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 97
+  stateful decode-only fields: 700000, ns/op: 257
+  stateful decode-into fields: 700000, ns/op: 288
+  stateful decode-owned fields: 700000, ns/op: 285
+  stateful total bytes: 1800000, ns/op: 235
+  stateless total bytes: 5200000, ns/op: 569
+  stateful speedup: 2.42x
+  encoder table churn iterations: 50000, ns/insert: 157
+  decoder table churn iterations: 50000, ns/insert: 27
+  request header validation: ns/block: 66
+    encode sample ns: min=9649375 p50=9751458 p90=9823133 p99=9846339 mean=9748600 stddev=67510
+    decode sample ns: min=23148791 p50=25796208 p90=34289967 p99=36724647 mean=27969808 stddev=5156992
+    decode-into sample ns: min=24424834 p50=28852625 p90=42944000 p99=45953300 mean=32400550 stddev=8507463
+    decode-owned sample ns: min=25592500 p50=28550958 p90=29975508 p99=30086838 mean=27987925 stddev=1902112
+    stateful-roundtrip sample ns: min=21273292 p50=23509833 p90=26763100 p99=27953634 mean=23891475 stddev=2437874
+    stateless-roundtrip sample ns: min=55602500 p50=56918083 p90=59853000 p99=60529350 mean=57714825 stddev=1757956
+    encoder-churn sample ns: min=7700041 p50=7872041 p90=8281067 p99=8438282 mean=7968666 stddev=264930
+    decoder-churn sample ns: min=1350041 p50=1398208 p90=1479550 p99=1490905 mean=1411925 stddev=55989
+    header-validation sample ns: min=6609583 p50=6674417 p90=6759083 p99=6761859 mean=6693725 stddev=57423
+record=run sample=4 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 105
+  stateful decode-only fields: 700000, ns/op: 240
+  stateful decode-into fields: 700000, ns/op: 219
+  stateful decode-owned fields: 700000, ns/op: 240
+  stateful total bytes: 1800000, ns/op: 204
+  stateless total bytes: 5200000, ns/op: 557
+  stateful speedup: 2.72x
+  encoder table churn iterations: 50000, ns/insert: 148
+  decoder table churn iterations: 50000, ns/insert: 29
+  request header validation: ns/block: 59
+    encode sample ns: min=10466792 p50=10562709 p90=11282366 p99=11629961 mean=10777983 stddev=452901
+    decode sample ns: min=23494709 p50=24045459 p90=24565016 p99=24603027 mean=24078150 stddev=427553
+    decode-into sample ns: min=21672625 p50=21946958 p90=22256483 p99=22397648 mean=21975658 stddev=248691
+    decode-owned sample ns: min=23739625 p50=24005208 p90=24089558 p99=24101693 mean=23977208 stddev=127766
+    stateful-roundtrip sample ns: min=20308583 p50=20410083 p90=20546383 p99=20582413 mean=20439558 stddev=92606
+    stateless-roundtrip sample ns: min=53427458 p50=55710917 p90=57463041 p99=58410817 mean=55678533 stddev=1663786
+    encoder-churn sample ns: min=7339166 p50=7416667 p90=7447433 p99=7461443 mean=7407025 stddev=40845
+    decoder-churn sample ns: min=1307208 p50=1486167 p90=1510100 p99=1520436 mean=1451767 stddev=75691
+    header-validation sample ns: min=5952667 p50=5970208 p90=6055333 p99=6068533 mean=5998500 stddev=45308
+record=run sample=4 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 103
+  stateful decode-only fields: 700000, ns/op: 269
+  stateful decode-into fields: 700000, ns/op: 249
+  stateful decode-owned fields: 700000, ns/op: 291
+  stateful total bytes: 1800000, ns/op: 319
+  stateless total bytes: 5200000, ns/op: 552
+  stateful speedup: 1.73x
+  encoder table churn iterations: 50000, ns/insert: 146
+  decoder table churn iterations: 50000, ns/insert: 26
+  request header validation: ns/block: 61
+    encode sample ns: min=10198000 p50=10307875 p90=10878808 p99=11192293 mean=10470933 stddev=381657
+    decode sample ns: min=26487500 p50=26969042 p90=27116500 p99=27124375 mean=26926450 stddev=230539
+    decode-into sample ns: min=24879709 p50=24965667 p90=25361750 p99=25549625 mean=25076017 stddev=253660
+    decode-owned sample ns: min=28675292 p50=29180083 p90=30458342 p99=31141247 mean=29477442 stddev=896247
+    stateful-roundtrip sample ns: min=21845125 p50=31941292 p90=51291242 p99=53970736 mean=35409542 stddev=13094709
+    stateless-roundtrip sample ns: min=53838375 p50=55285709 p90=55826558 p99=56133593 mean=55024934 stddev=790296
+    encoder-churn sample ns: min=7262667 p50=7335292 p90=7433425 p99=7483705 mean=7343967 stddev=79446
+    decoder-churn sample ns: min=1307500 p50=1311041 p90=1317208 p99=1319458 mean=1312433 stddev=4102
+    header-validation sample ns: min=6055166 p50=6110917 p90=6171783 p99=6181579 mean=6114792 stddev=48703
+record=run sample=5 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 98
+  stateful decode-only fields: 700000, ns/op: 273
+  stateful decode-into fields: 700000, ns/op: 237
+  stateful decode-owned fields: 700000, ns/op: 287
+  stateful total bytes: 1800000, ns/op: 212
+  stateless total bytes: 5200000, ns/op: 581
+  stateful speedup: 2.73x
+  encoder table churn iterations: 50000, ns/insert: 151
+  decoder table churn iterations: 50000, ns/insert: 26
+  request header validation: ns/block: 62
+    encode sample ns: min=9568500 p50=9808417 p90=9829925 p99=9841955 mean=9760642 stddev=98602
+    decode sample ns: min=26840125 p50=27345375 p90=27744700 p99=27767619 mean=27373600 stddev=341065
+    decode-into sample ns: min=23742208 p50=23787333 p90=24107183 p99=24117218 mean=23897316 stddev=170016
+    decode-owned sample ns: min=28074709 p50=28731500 p90=29714133 p99=30248089 mean=28922175 stddev=740961
+    stateful-roundtrip sample ns: min=21119667 p50=21278042 p90=21434500 p99=21469750 mean=21304733 stddev=117761
+    stateless-roundtrip sample ns: min=55963375 p50=58138166 p90=59890642 p99=60823852 mean=58273625 stddev=1579590
+    encoder-churn sample ns: min=7526625 p50=7584667 p90=7705317 p99=7762332 mean=7608684 stddev=84841
+    decoder-churn sample ns: min=1310542 p50=1319041 p90=1324159 p99=1327053 mean=1318392 stddev=5496
+    header-validation sample ns: min=6193542 p50=6251041 p90=6309259 p99=6338989 mean=6259300 stddev=47683
+record=run sample=5 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 96
+  stateful decode-only fields: 700000, ns/op: 223
+  stateful decode-into fields: 700000, ns/op: 219
+  stateful decode-owned fields: 700000, ns/op: 233
+  stateful total bytes: 1800000, ns/op: 209
+  stateless total bytes: 5200000, ns/op: 619
+  stateful speedup: 2.95x
+  encoder table churn iterations: 50000, ns/insert: 148
+  decoder table churn iterations: 50000, ns/insert: 26
+  request header validation: ns/block: 61
+    encode sample ns: min=9661459 p50=9673291 p90=9818467 p99=9850147 mean=9724709 stddev=74839
+    decode sample ns: min=22250959 p50=22381041 p90=22651750 p99=22669075 mean=22456025 stddev=162534
+    decode-into sample ns: min=21835917 p50=21962125 p90=21991100 p99=22000385 mean=21947392 stddev=57566
+    decode-owned sample ns: min=23293375 p50=23390791 p90=23538367 p99=23548237 mean=23418733 stddev=100674
+    stateful-roundtrip sample ns: min=20721209 p50=20973500 p90=21647775 p99=21731191 mean=21182617 stddev=379404
+    stateless-roundtrip sample ns: min=52283584 p50=61933625 p90=80797458 p99=91190508 mean=64827142 stddev=14421605
+    encoder-churn sample ns: min=7365000 p50=7408334 p90=7426900 p99=7435690 mean=7402617 stddev=23828
+    decoder-churn sample ns: min=1293833 p50=1301917 p90=1304150 p99=1304915 mean=1300583 stddev=3841
+    header-validation sample ns: min=6094208 p50=6138167 p90=6150692 p99=6155882 mean=6129625 stddev=21701
+record=run sample=6 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 98
+  stateful decode-only fields: 700000, ns/op: 227
+  stateful decode-into fields: 700000, ns/op: 218
+  stateful decode-owned fields: 700000, ns/op: 238
+  stateful total bytes: 1800000, ns/op: 205
+  stateless total bytes: 5200000, ns/op: 526
+  stateful speedup: 2.56x
+  encoder table churn iterations: 50000, ns/insert: 156
+  decoder table churn iterations: 50000, ns/insert: 27
+  request header validation: ns/block: 64
+    encode sample ns: min=9785334 p50=9889791 p90=10266492 p99=10477437 mean=9977975 stddev=266208
+    decode sample ns: min=22512833 p50=22701708 p90=22833842 p99=22883222 mean=22682133 stddev=135998
+    decode-into sample ns: min=21852209 p50=21885250 p90=21986167 p99=21996142 mean=21914883 stddev=57581
+    decode-owned sample ns: min=23714250 p50=23855417 p90=24029525 p99=24126666 mean=23875667 stddev=141606
+    stateful-roundtrip sample ns: min=20264125 p50=20551541 p90=20557283 p99=20558228 mean=20493258 stddev=114814
+    stateless-roundtrip sample ns: min=51083667 p50=52617500 p90=56821675 p99=57572755 mean=53742233 stddev=2483042
+    encoder-churn sample ns: min=7619792 p50=7837834 p90=7920075 p99=7947645 mean=7795750 stddev=120647
+    decoder-churn sample ns: min=1343084 p50=1358250 p90=1432800 p99=1448055 mean=1381833 stddev=40722
+    header-validation sample ns: min=6343583 p50=6463708 p90=10584458 p99=11083733 mean=8028308 stddev=2022393
+record=run sample=6 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 106
+  stateful decode-only fields: 700000, ns/op: 290
+  stateful decode-into fields: 700000, ns/op: 234
+  stateful decode-owned fields: 700000, ns/op: 272
+  stateful total bytes: 1800000, ns/op: 219
+  stateless total bytes: 5200000, ns/op: 565
+  stateful speedup: 2.57x
+  encoder table churn iterations: 50000, ns/insert: 146
+  decoder table churn iterations: 50000, ns/insert: 26
+  request header validation: ns/block: 64
+    encode sample ns: min=10463083 p50=10642375 p90=10751642 p99=10752151 mean=10644583 stddev=106506
+    decode sample ns: min=28796750 p50=29034542 p90=29592075 p99=29773169 mean=29146817 stddev=369040
+    decode-into sample ns: min=23426334 p50=23488542 p90=23669600 p99=23741060 mean=23537550 stddev=112932
+    decode-owned sample ns: min=26989958 p50=27250583 p90=27800900 p99=27850566 mean=27380208 stddev=345291
+    stateful-roundtrip sample ns: min=21667958 p50=21955250 p90=22780691 p99=22807407 mean=22194475 stddev=481821
+    stateless-roundtrip sample ns: min=56026041 p50=56538542 p90=56930475 p99=56931960 mean=56543217 stddev=355028
+    encoder-churn sample ns: min=7319500 p50=7349084 p90=7383217 p99=7393597 mean=7354325 stddev=25106
+    decoder-churn sample ns: min=1302375 p50=1316291 p90=1426475 p99=1487435 mean=1350008 stddev=72462
+    header-validation sample ns: min=6342666 p50=6411791 p90=6423583 p99=6429883 mean=6398475 stddev=30180
+record=run sample=7 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 119
+  stateful decode-only fields: 700000, ns/op: 276
+  stateful decode-into fields: 700000, ns/op: 239
+  stateful decode-owned fields: 700000, ns/op: 277
+  stateful total bytes: 1800000, ns/op: 223
+  stateless total bytes: 5200000, ns/op: 598
+  stateful speedup: 2.67x
+  encoder table churn iterations: 50000, ns/insert: 157
+  decoder table churn iterations: 50000, ns/insert: 28
+  request header validation: ns/block: 64
+    encode sample ns: min=11024042 p50=11958541 p90=12272266 p99=12439877 mean=11766975 stddev=500386
+    decode sample ns: min=24172333 p50=27638000 p90=57837717 p99=65598071 mean=37529375 stddev=16359196
+    decode-into sample ns: min=23532000 p50=23965958 p90=24513025 p99=24689965 mean=24078075 stddev=385253
+    decode-owned sample ns: min=27057917 p50=27709708 p90=27885516 p99=27972876 mean=27557667 stddev=332852
+    stateful-roundtrip sample ns: min=22237583 p50=22368334 p90=24835034 p99=26188904 mean=23170683 stddev=1588258
+    stateless-roundtrip sample ns: min=58573375 p50=59885584 p90=61828500 p99=62251725 mean=60201308 stddev=1353202
+    encoder-churn sample ns: min=7698916 p50=7865625 p90=8143809 p99=8258168 mean=7926758 stddev=190485
+    decoder-churn sample ns: min=1348459 p50=1406625 p90=1543017 p99=1611552 mean=1433008 stddev=97529
+    header-validation sample ns: min=6277917 p50=6415333 p90=6612942 p99=6716082 mean=6447158 stddev=150775
+record=run sample=7 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 103
+  stateful decode-only fields: 700000, ns/op: 220
+  stateful decode-into fields: 700000, ns/op: 218
+  stateful decode-owned fields: 700000, ns/op: 240
+  stateful total bytes: 1800000, ns/op: 207
+  stateless total bytes: 5200000, ns/op: 514
+  stateful speedup: 2.47x
+  encoder table churn iterations: 50000, ns/insert: 149
+  decoder table churn iterations: 50000, ns/insert: 25
+  request header validation: ns/block: 63
+    encode sample ns: min=10267917 p50=10381833 p90=10436300 p99=10456131 mean=10358309 stddev=73278
+    decode sample ns: min=21865125 p50=22074541 p90=22313709 p99=22400784 mean=22088250 stddev=193755
+    decode-into sample ns: min=21757000 p50=21829833 p90=21930392 p99=21980552 mean=21845058 stddev=76747
+    decode-owned sample ns: min=23586375 p50=24018167 p90=24605842 p99=24917872 mean=24084917 stddev=468553
+    stateful-roundtrip sample ns: min=20460417 p50=20741667 p90=20840608 p99=20852473 mean=20680517 stddev=158625
+    stateless-roundtrip sample ns: min=51132500 p50=51425250 p90=51508533 p99=51515703 mean=51387033 stddev=138221
+    encoder-churn sample ns: min=7233291 p50=7463917 p90=7468975 p99=7470460 mean=7401533 stddev=91637
+    decoder-churn sample ns: min=1283666 p50=1292000 p90=1296325 p99=1297720 mean=1290616 stddev=5294
+    header-validation sample ns: min=6320459 p50=6370833 p90=6472950 p99=6478695 mean=6395292 stddev=64324
+record=run sample=8 arm=cand
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 97
+  stateful decode-only fields: 700000, ns/op: 220
+  stateful decode-into fields: 700000, ns/op: 219
+  stateful decode-owned fields: 700000, ns/op: 360
+  stateful total bytes: 1800000, ns/op: 210
+  stateless total bytes: 5200000, ns/op: 563
+  stateful speedup: 2.66x
+  encoder table churn iterations: 50000, ns/insert: 154
+  decoder table churn iterations: 50000, ns/insert: 27
+  request header validation: ns/block: 61
+    encode sample ns: min=9636208 p50=9766709 p90=9810150 p99=9829065 mean=9745125 stddev=66169
+    decode sample ns: min=21997208 p50=22079542 p90=22396125 p99=22406925 mean=22188433 stddev=170065
+    decode-into sample ns: min=21714667 p50=21930375 p90=22113517 p99=22174101 mean=21952892 stddev=150661
+    decode-owned sample ns: min=30131709 p50=36073375 p90=37153916 p99=37355516 mean=34301900 stddev=3050184
+    stateful-roundtrip sample ns: min=20948667 p50=21089916 p90=24605558 p99=26695418 mean=22208842 stddev=2360421
+    stateless-roundtrip sample ns: min=52814916 p50=56305084 p90=59463975 p99=60097860 mean=56780825 stddev=2465908
+    encoder-churn sample ns: min=7661917 p50=7749583 p90=7841400 p99=7855215 mean=7760625 stddev=69839
+    decoder-churn sample ns: min=1344959 p50=1351833 p90=1362442 p99=1368382 mean=1353259 stddev=8356
+    header-validation sample ns: min=6158333 p50=6199250 p90=6227417 p99=6228691 mean=6201342 stddev=25392
+record=run sample=8 arm=base
+HTTP/2 HPACK benchmark
+  io backend: zio-std-io
+  iterations: 100000
+  samples: 5, warmup: 1
+  stateful encode-only total bytes: 1800000, ns/op: 102
+  stateful decode-only fields: 700000, ns/op: 249
+  stateful decode-into fields: 700000, ns/op: 238
+  stateful decode-owned fields: 700000, ns/op: 275
+  stateful total bytes: 1800000, ns/op: 217
+  stateless total bytes: 5200000, ns/op: 546
+  stateful speedup: 2.50x
+  encoder table churn iterations: 50000, ns/insert: 147
+  decoder table churn iterations: 50000, ns/insert: 26
+  request header validation: ns/block: 64
+    encode sample ns: min=10129958 p50=10239917 p90=10669767 p99=10723827 mean=10370484 stddev=239489
+    decode sample ns: min=24217917 p50=24901209 p90=28080417 p99=28118217 mean=25917450 stddev=1773038
+    decode-into sample ns: min=23721500 p50=23804958 p90=23911733 p99=23938073 mean=23819683 stddev=77578
+    decode-owned sample ns: min=27399625 p50=27572208 p90=28538550 p99=28824480 mean=27876017 stddev=541055
+    stateful-roundtrip sample ns: min=21464500 p50=21772208 p90=21935475 p99=21951059 mean=21720000 stddev=203012
+    stateless-roundtrip sample ns: min=54221292 p50=54636791 p90=55188475 p99=55210061 mean=54735325 stddev=388590
+    encoder-churn sample ns: min=7283792 p50=7353459 p90=7422967 p99=7461172 mean=7358750 stddev=59585
+    decoder-churn sample ns: min=1319000 p50=1349708 p90=1518475 p99=1520560 mean=1405117 stddev=92739
+    header-validation sample ns: min=6183459 p50=6448375 p90=6456833 p99=6459159 mean=6347450 stddev=130069
+ 2:58  up 40 days,  5:12, 12 users, load averages: 10.02 10.01 10.95

@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "head": "10b67e7b",
+  "subject": "HPACK/QPACK Huffman decode bit-window fast path",
+  "change": "The shared HPACK/QPACK Huffman decoder now refills its 64-bit bit window with one big-endian 32-bit load whenever four input bytes remain, keeping the former byte-loop stream order only for the final word. Extractions already read only the meaningful low `bit_count` window, so the per-symbol buffer masks in the root-table and trie paths were removed. Root-table entries that complete one or two symbols are written with a single bounds check instead of a per-symbol loop. Decoding rules, EOS handling, padding validation and error results are unchanged.",
+  "profile": {
+    "command": "sample <bench-http2-hpack pid> 5 -file sample-decode.txt",
+    "decode_phase_samples": 3719,
+    "decode_block_samples": 1435,
+    "decode_block_huffman_samples": 1033,
+    "top_of_stack_huffman_samples": 1196,
+    "note": "During the decode scenario, 1033 of 1435 decodeBlockWithDynamicTable samples and 1196 top-of-stack samples were in internal.hpack_huffman.decodeInternal, so the Huffman bit walk was the dominant decode cost before the change."
+  },
+  "benchmark": {
+    "command": "<bench-http2-hpack> --samples=5 --warmup=1",
+    "host": "aarch64-macos",
+    "build_mode": "ReleaseFast",
+    "pairs": 8,
+    "order": "alternating before/after",
+    "before_sha256": "2d46d13ab61dc45b37cc160a3eaecb648601bc3e502e76f84d0574769454aa0e",
+    "after_sha256": "24e37540533650a691caf7c07c71cb3e0d57e13186f4431ffeea611b1a24c8cd",
+    "host_load": "load averages 8.36 -> 10.02; per the playbook only interleaved ratios and per-pair wins are claimed",
+    "results": {
+      "decode": {
+        "before_ns_per_sample": 27157208,
+        "after_ns_per_sample": 22320270,
+        "before_ns_per_op": 271.6,
+        "after_ns_per_op": 223.2,
+        "speedup": 1.204,
+        "wins": "7/8"
+      },
+      "decode-into": {
+        "before_ns_per_sample": 24112396,
+        "after_ns_per_sample": 21938666,
+        "before_ns_per_op": 241.1,
+        "after_ns_per_op": 219.4,
+        "speedup": 1.092,
+        "wins": "7/8"
+      },
+      "decode-owned": {
+        "before_ns_per_sample": 28165312,
+        "after_ns_per_sample": 23930312,
+        "before_ns_per_op": 281.7,
+        "after_ns_per_op": 239.3,
+        "speedup": 1.179,
+        "wins": "6/8"
+      },
+      "stateful-roundtrip": {
+        "before_ns_per_sample": 21863729,
+        "after_ns_per_sample": 20857584,
+        "before_ns_per_op": 218.6,
+        "after_ns_per_op": 208.6,
+        "speedup": 1.050,
+        "wins": "7/8"
+      },
+      "stateless-roundtrip": {
+        "before_ns_per_sample": 57338354,
+        "after_ns_per_sample": 55703792,
+        "before_ns_per_op": 573.4,
+        "after_ns_per_op": 557.0,
+        "speedup": 1.027,
+        "wins": "5/8"
+      },
+      "encode": {
+        "before_ns_per_sample": 10273896,
+        "after_ns_per_sample": 9759813,
+        "speedup": 1.031,
+        "wins": "6/8",
+        "neutral": "encode does not use the Huffman decoder; split wins and a ratio inside host noise"
+      },
+      "encoder-churn": {
+        "before_ns_per_sample": 7351272,
+        "after_ns_per_sample": 7606750,
+        "speedup": 0.969,
+        "wins": "3/8",
+        "neutral": "encoder churn does not use the Huffman decoder; split wins and a ratio inside host noise"
+      },
+      "decoder-churn": {
+        "before_ns_per_sample": 1313666,
+        "after_ns_per_sample": 1355042,
+        "speedup": 0.984,
+        "wins": "3/8",
+        "neutral": "dynamic-table churn inserts raw strings and does not call the Huffman decoder; split wins"
+      },
+      "header-validation": {
+        "before_ns_per_sample": 6334042,
+        "after_ns_per_sample": 6285042,
+        "speedup": 1.013,
+        "wins": "5/8",
+        "neutral": "header validation does not use the Huffman decoder; split wins"
+      }
+    },
+    "checksums": "every run reported 700,000 decoded fields, 1,800,000 stateful bytes and 5,200,000 stateless bytes; no run reported an error"
+  },
+  "tests": {
+    "huffman_unit": {
+      "command": "zig build test-lib -Dtest-filter=Huffman",
+      "status": "passed",
+      "note": "every single byte, every byte pair, and 512 random strings round-trip through encode/decode and decodedLen"
+    },
+    "http2_hpack": {
+      "command": "zig build test-http2 -Dtest-filter=hpack",
+      "status": "passed"
+    },
+    "http3_qpack": {
+      "command": "zig build test-http3 -Dtest-filter=qpack",
+      "status": "passed"
+    },
+    "http2_root": {
+      "command": "zig build test-http2",
+      "status": "passed"
+    },
+    "http3_root": {
+      "command": "zig build test-http3",
+      "status": "passed"
+    }
+  },
+  "notes": "The accepted batch is the second eight-pair run. A first batch ran while the full HTTP/2 and HTTP/3 test roots were compiling on the same host and was not used; it nevertheless showed the same direction with 8/8 wins for decode. The shared decoder also serves HTTP/3 QPACK, so the QPACK filter and full HTTP/3 root were run in addition to the HTTP/2 suites. The neutral scenarios moved in both directions with split win counts, which is expected because the change only touches Huffman bit-window refill and extraction; no regression claim is made for them.",
+  "source_sha256": {
+    "src/internal/hpack_huffman.zig": "f3f6e1f7b1b55f9c2d072bc15538e8688a981abf387a96840f6052f158a93633"
+  }
+}
