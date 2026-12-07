@@ -344,6 +344,33 @@ PY
   cat "$quinn_log"
 }
 
+run_quinn_nat_rebinding_case() {
+  local port
+  port=$(free_udp_port)
+  local netz_log="$work/netz-server-nat-rebinding.log"
+  local quinn_log="$work/quinn-client-nat-rebinding.log"
+  "$netz_server" "$port" quinn_nat_rebinding >"$netz_log" 2>&1 &
+  server_pid=$!
+  : >"$quinn_log"
+  for _ in $(seq 1 200); do
+    grep -q 'netz QUIC interop server listening' "$netz_log" && break
+    kill -0 "$server_pid" 2>/dev/null || exit 1
+    sleep 0.05
+  done
+  grep -q 'netz QUIC interop server listening' "$netz_log" || {
+    echo 'timed out waiting for netz NAT rebinding server' >&2
+    exit 1
+  }
+  run_with_timeout 20 "$quinn_peer" nat-rebinding-client "$port" \
+    "$work/netz-ca.pem" >"$quinn_log" 2>&1
+  wait "$server_pid"
+  server_pid=
+  grep -Fq 'Quinn client NAT rebinding interoperated with netz: handshake_done=true same_ip=true source_port_changed=true echo_stream=4 echo_bytes=7' "$quinn_log"
+  grep -Fq 'netz QUIC NAT rebinding server interoperated with Quinn: alpn=hq-interop same_ip=true source_port_changed=true path_validation_queued=false echo_stream=4 echo_bytes=7' "$netz_log"
+  cat "$quinn_log"
+  cat "$netz_log"
+}
+
 run_netz_client_case datagram none
 run_quinn_client_case quinn_datagram none
 run_netz_client_case datagram_loss loss
@@ -351,6 +378,7 @@ run_quinn_client_case quinn_datagram_loss loss
 run_netz_client_case datagram_reorder reorder
 run_quinn_client_case quinn_datagram_reorder reorder
 run_netz_client_retry_case
+run_quinn_nat_rebinding_case
 run_proxy_fault_case client loss
 run_proxy_fault_case server loss
 run_proxy_fault_case server corrupt

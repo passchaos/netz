@@ -10,7 +10,7 @@
   "fallback": {
     "reason": "The audited Quinn 0.12 development checkout at ../../../../../Work/quinn is not present on this host.",
     "identity": "quinn 0.11.11, quinn-proto 0.11.17, quinn-udp 0.5.15, rustls 0.23.45",
-    "scope": "DATAGRAM, bidirectional stream, close, Retry, loss, reorder and corruption modes; the 0.12-only handshake benchmark is excluded by a Cargo feature."
+    "scope": "DATAGRAM, bidirectional stream, close, Retry, loss, reorder, corruption and NAT rebinding modes; the 0.12-only handshake benchmark is excluded by a Cargo feature."
   },
   "portability_changes": [
     "tools/interop/quic_quinn/registry is an explicit NETZ_QUINN_REGISTRY=1 fallback manifest for the latest published Quinn release; the primary manifest and pinned checkout remain the default.",
@@ -27,6 +27,7 @@
     "netz client outbound reorder: one pair reordered, all DATAGRAMs received",
     "netz server outbound reorder: one pair reordered, all DATAGRAMs received",
     "Quinn server Retry: the independent server sends one Retry, netz reports retry_processed=true and completes the full DATAGRAM/stream/close exchange",
+    "Quinn client NAT rebinding: the client keeps 127.0.0.1 and switches to a new source port; the netz server observes the changed tuple, reports peerAddressValidated=true with no queued path validation, echoes stream 4, and both sides complete",
     "UDP proxy, netz outbound loss: the first client Initial is dropped; netz PTO recovers and the full exchange completes",
     "UDP proxy, Quinn outbound loss: the first server datagram is dropped; netz retries and the full exchange completes",
     "UDP proxy, Quinn outbound corruption: the last byte of the first server datagram is flipped; netz discards the authentication failure and the full exchange completes",
@@ -41,10 +42,11 @@
     "direction=server fault=reorder considered=2 dropped=0 held=1 reordered=1"
   ],
   "source_sha256": {
-    "tools/interop/quic_quinn.sh": "b4438b9e8f104a3997129a369e4c329ec9488e0f12aaf8c3b568c5bd09a70a4b",
+    "tools/interop/quic_quinn.sh": "309121a6ba421eb6da33cfcfd46d37486cf24a95c0ce717f3d11e2489be4f6db",
+    "tools/interop/quic_peer_server.zig": "6bf34db320d1e7814d8d5ba59f9a78d5147389230f6411629cf0303120269b60",
     "tools/interop/udp_fault_proxy.py": "eece23cc49dc26d4030070a0ef0cada0530884f0bb53c9acf3a8a8ebc9a056ed",
     "tools/interop/quic_quinn/Cargo.toml": "f9b82c9a02c2ab308fdd2ba82b53baaa13cfe9003aa8c3eda25dc4e801e56066",
-    "tools/interop/quic_quinn/src/main.rs": "a01a9ce881f953987e7a8b8da8dedd86bfb0e152d4451c55a76976329a902ed8",
+    "tools/interop/quic_quinn/src/main.rs": "c80ab876a1d48d739a001a977b4111f807ef9fa37e293cfee11e4f02a3694463",
     "tools/interop/quic_peer_client.zig": "98a4ed1cd85c30fc01331f96f86ec8dc806a68710e1bf2d8d7483b237848d8e6",
     "tools/interop/quic_quinn/registry/Cargo.toml": "4c9fea564a4a33fa347debd8c9b73e15d4c47abbbebfb37bfb6e3681306883d1",
     "tools/interop/quic_quinn/registry/Cargo.lock": "747242a9d74d9bc6b8937dd23e703f6c3ebfada5c274357fd678481a91fdd03e"

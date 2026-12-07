@@ -54,7 +54,10 @@ full DATAGRAM/stream/close exchange completes. The same run placed the
 deterministic UDP fault proxy between netz and Quinn and injected exactly one
 outbound loss in each direction, one corruption of Quinn's outbound datagram,
 and one reorder in each direction; every exchange completed and the proxy
-reported the exact injected fault. See
+reported the exact injected fault. The same run also drove a Quinn client NAT
+rebind: the client kept 127.0.0.1 and changed its source port, and netz
+observed the new tuple with `peerAddressValidated=true` and no queued path
+validation before echoing stream 4. See
 `docs/evidence/quic_quinn/2026-12-07.json`.
 
 A fresh 2026-11-01 `interop-quic-s2n` run passed both roles with 32-stream

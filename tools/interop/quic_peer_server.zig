@@ -54,6 +54,7 @@ const Mode = enum {
     quinn_datagram,
     quinn_datagram_loss,
     quinn_datagram_reorder,
+    quinn_nat_rebinding,
 };
 
 const CancellationLoss = struct {
@@ -321,7 +322,7 @@ pub fn main(init: std.process.Init) !void {
             .s2n_mixed_churn_reorder,
             .s2n_datagram,
             => "s2n-quic-tokio",
-            .quinn_datagram, .quinn_datagram_loss, .quinn_datagram_reorder => "quinn-tokio-rustls",
+            .quinn_datagram, .quinn_datagram_loss, .quinn_datagram_reorder, .quinn_nat_rebinding => "quinn-tokio-rustls",
             else => "quic-go-netpoll",
         }},
     );
@@ -504,7 +505,7 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
 
-    if (mode == .nat_rebinding) {
+    if (mode == .nat_rebinding or mode == .quinn_nat_rebinding) {
         const original_peer = established.connection.peerAddress();
         const original_port = try expectIpv4Address(
             original_peer,
@@ -537,8 +538,9 @@ pub fn main(init: std.process.Init) !void {
             return error.NatRebindingNotObserved;
         }
         // NAT rebinding keeps congestion/validation state and does not queue
-        // an active-migration PATH_CHALLENGE. The four dropped client packets
-        // force quic-go's PTO retransmission to reveal the new source tuple.
+        // an active-migration PATH_CHALLENGE. The quic-go fixture drops four
+        // client packets to force PTO; the Quinn client rebinds its endpoint
+        // socket and sends the next stream from the new tuple directly.
         if (established.connection.pendingPathValidationCount() != 0) {
             return error.UnexpectedPathValidation;
         }
@@ -548,14 +550,22 @@ pub fn main(init: std.process.Init) !void {
             nat_rebinding_payload,
         );
         try std.Io.sleep(io, .fromMilliseconds(250), .awake);
-        std.debug.print(
-            "netz QUIC NAT rebinding server interoperated with quic-go: alpn=hq-interop same_ip=true source_port_changed=true dropped_datagrams=4 path_validation_queued=false echo_stream=4 echo_bytes=7\n",
-            .{},
-        );
+        if (mode == .quinn_nat_rebinding) {
+            std.debug.print(
+                "netz QUIC NAT rebinding server interoperated with Quinn: alpn=hq-interop same_ip=true source_port_changed=true path_validation_queued=false echo_stream=4 echo_bytes=7\n",
+                .{},
+            );
+        } else {
+            std.debug.print(
+                "netz QUIC NAT rebinding server interoperated with quic-go: alpn=hq-interop same_ip=true source_port_changed=true dropped_datagrams=4 path_validation_queued=false echo_stream=4 echo_bytes=7\n",
+                .{},
+            );
+        }
         return;
     }
 
     switch (mode) {
+        .quinn_nat_rebinding => unreachable, // handled above.
         .echo, .application_pto, .initial_pto, .peer_close, .peer_close_v2, .v2, .s2n => {
             for (payloads, 0..) |expected, index| {
                 const stream_id: u64 = @intCast(index * 4);
@@ -932,6 +942,7 @@ pub fn main(init: std.process.Init) !void {
         .migration => unreachable,
         .migration_loss => unreachable,
         .nat_rebinding => unreachable,
+        .quinn_nat_rebinding => unreachable,
         .v2 => std.debug.print(
             "netz QUIC v2 server interoperated with quic-go: version=2 alpn=hq-interop streams=2 bytes=10\n",
             .{},

@@ -83,8 +83,63 @@ async fn main() -> Result<()> {
             ensure!(args.next().is_none(), "unexpected client argument");
             run_client(port, &ca, fault).await
         }
-        _ => bail!("usage: netz-quic-quinn-interop server PORT CERT KEY [none|loss|reorder] [retry] | client PORT CA [none|loss|reorder] | bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | bench-client PORT CA ROLE_PAIR [OPTIONS] | handshake-bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | handshake-bench-client PORT CA ROLE_PAIR [OPTIONS]"),
+        Some("nat-rebinding-client") => {
+            let port = parse_port(args.next())?;
+            let ca = args.next().context("client requires CA")?;
+            ensure!(args.next().is_none(), "unexpected client argument");
+            run_nat_rebinding_client(port, &ca).await
+        }
+        _ => bail!("usage: netz-quic-quinn-interop server PORT CERT KEY [none|loss|reorder] [retry] | client PORT CA [none|loss|reorder] | nat-rebinding-client PORT CA | bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | bench-client PORT CA ROLE_PAIR [OPTIONS] | handshake-bench-server PORT CERT KEY ROLE_PAIR [OPTIONS] | handshake-bench-client PORT CA ROLE_PAIR [OPTIONS]"),
     }
+}
+
+async fn run_nat_rebinding_client(port: u16, ca_path: &str) -> Result<()> {
+    let client_config = client_config(ca_path, false)?;
+    let mut endpoint = Endpoint::client("0.0.0.0:0".parse()?)?;
+    endpoint.set_default_client_config(client_config);
+    let address: SocketAddr = format!("127.0.0.1:{port}").parse()?;
+    let connection = timeout(TIMEOUT, endpoint.connect(address, "localhost")?)
+        .await
+        .context("Quinn NAT rebinding handshake timed out")??;
+    verify_handshake(&connection, false)?;
+
+    let (mut send, mut recv) = timeout(TIMEOUT, connection.open_bi())
+        .await
+        .context("opening initial stream timed out")??;
+    ensure!(u64::from(send.id()) == 0, "unexpected initial stream id");
+    send.write_all(b"hello").await?;
+    send.finish()?;
+    let mut initial = [0u8; 5];
+    timeout(TIMEOUT, recv.read_exact(&mut initial))
+        .await
+        .context("initial echo timed out")??;
+    ensure!(initial == *b"hello", "unexpected initial echo");
+
+    // NAT rebinding: keep 127.0.0.1 and switch to a new source port. The next
+    // stream write reveals the new tuple to the netz server.
+    let socket = std::net::UdpSocket::bind("127.0.0.1:0")?;
+    endpoint.rebind(socket)?;
+
+    let (mut send, mut recv) = timeout(TIMEOUT, connection.open_bi())
+        .await
+        .context("opening rebound stream timed out")??;
+    ensure!(u64::from(send.id()) == 4, "unexpected rebound stream id");
+    send.write_all(b"rebound").await?;
+    send.finish()?;
+    let mut rebound = [0u8; 7];
+    timeout(TIMEOUT, recv.read_exact(&mut rebound))
+        .await
+        .context("rebound echo timed out")??;
+    ensure!(rebound == *b"rebound", "unexpected rebound echo");
+
+    connection.close(VarInt::from_u32(57), b"quinn interop complete");
+    timeout(TIMEOUT, endpoint.wait_idle())
+        .await
+        .context("Quinn NAT rebinding close timed out")?;
+    println!(
+        "Quinn client NAT rebinding interoperated with netz: handshake_done=true same_ip=true source_port_changed=true echo_stream=4 echo_bytes=7"
+    );
+    Ok(())
 }
 
 fn parse_port(value: Option<String>) -> Result<u16> {
