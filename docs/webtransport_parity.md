@@ -2005,7 +2005,10 @@ the request direction with RFC 9113's NO_ERROR reset, while late DATA/trailers
 retain connection credit and HPACK ordering. Browsers ship WebTransport over
 HTTP/3 only; the HTTP/2 draft-15 path targets non-browser proxy and
 server-to-server legs, and broader external coverage of that path remains
-open.
+open. A 2026-12-07 aarch64 macOS run passed both directions again, including
+the EndpointClient/EndpointServer queue cleanup and the listener admission
+paths, with h2 4.3.0/hpack 4.1.0/hyperframe 6.1.0 under uv; see
+`docs/evidence/webtransport_h2_python/2026-12-07.json`.
 The HTTP/2 connection now exposes
 `startExtendedConnectDuplexWith{Timeout,Deadline}` as the transport foundation
 for a pooled endpoint: multiple CONNECT request/response halves register with

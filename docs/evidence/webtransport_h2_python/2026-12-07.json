@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-07",
+  "feature": "WebTransport over HTTP/2 draft-15 independent Python peer on aarch64 macOS",
+  "commit": "a4914b92",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "command": "zig build interop-webtransport-h2-python -j1",
+  "result": "passed",
+  "directions": 2,
+  "tls": "TLSv1.3",
+  "alpn": "h2",
+  "python_packages": {
+    "h2": "4.3.0",
+    "hpack": "4.1.0",
+    "hyperframe": "6.1.0"
+  },
+  "verified": {
+    "rejected_status": 429,
+    "connect_requests": "5 client / 4 server",
+    "virtual_streams_per_healthy_session": 4,
+    "datagram": true,
+    "credit_resume": true,
+    "reset": 42,
+    "reliable_size": 6,
+    "stop": true,
+    "stop_code": 4294967295,
+    "invalid_reset_scoped": true,
+    "reuse_after_error": true,
+    "drain": true,
+    "close": "17 client/server, 19 listener",
+    "capsule_data_fragmentation": true,
+    "endpoint_client_queue": true,
+    "endpoint_client_dropped_cleanup": true,
+    "endpoint_server_pending_cleanup": true,
+    "endpoint_listener": true
+  },
+  "scope": {
+    "independent_peer": true,
+    "browser_deployment_matrix": false,
+    "complete_draft_conformance": false
+  },
+  "driver_sha256": "1333b001f4ffb132352f897b3c327fd99021e83e28638602287b4b8c0f9aa7d3",
+  "source_sha256": {
+    "tools/interop/webtransport_h2/run.py": "7a14de0f9d4db7ad0d3a00d9d4f501c57873b0665b95a9f2a0828ff58f7d3834",
+    "tools/interop/webtransport_h2/peer.py": "a1017443068ddb5948a26ffa53b399cbc8a53fecc2e3002b0ef4baee82ab8afa",
+    "tools/interop/webtransport_h2/wire.py": "a05b6e736b3fff89fdd497656f66b7727b30318b50f9f14578c7727f62ac9698",
+    "tools/interop/webtransport_h2/driver.zig": "05cc273728458b59f36f59daccd74b7393d2371d3fe6df82116b0be3c5b477d6"
+  },
+  "log": "2026-12-07/gate.log",
+  "conclusion": "The HTTP/2 WebTransport draft-15 implementation passes the independent Python peer in both directions on aarch64 macOS, including rejected CONNECT, split capsules, Session and virtual-stream flow control, DATAGRAM, RESET/STOP, DRAIN, close, and endpoint queue cleanup. Browser HTTP/2 deployment coverage remains open."
+}

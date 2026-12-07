@@ -47,9 +47,11 @@ current source and appropriate runtime evidence before being closed.
 - QUIC recovery, Retry and path-churn breadth: expand independent fault and
   long-running lifecycle validation.
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
-  passed on aarch64 macOS in addition to the earlier Linux run; broaden H2
-  draft peer coverage and audit capability differences among public adapters.
-  See [the browser evidence](evidence/webtransport_chrome/2026-12-07.json).
+  passed on aarch64 macOS in addition to the earlier Linux run, and the
+  draft-15 HTTP/2 Python peer passed in both directions on the same host.
+  Broaden H2 draft peer coverage and audit capability differences among public
+  adapters. See [the browser evidence](evidence/webtransport_chrome/2026-12-07.json)
+  and [the H2 peer evidence](evidence/webtransport_h2_python/2026-12-07.json).
 - Cross-protocol APIs: continue checking body replay, partial progress, source
   and callback errors, deadlines, trust policy and same-connection reuse.
 - Delivery: make required external peer and native platform gates repeatable
