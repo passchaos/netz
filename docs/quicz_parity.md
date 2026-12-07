@@ -98,6 +98,13 @@ peer fails fast instead of consuming the gate budget. Full HTTP/3 (1009
 passed, 4 skipped) and QUIC (1160 passed, 25 skipped) roots pass with the new
 default. See `docs/evidence/http3_public/2026-12-08.json`.
 
+At `e6b42c8f` the four-endpoint gate passed on aarch64 macOS: ByteDance 200 and
+Meta 302 on the production default, while Cloudflare and quic.tech timed out
+on the first hybrid-share attempt and passed after `http3_fetch.zig` fell back
+to X25519-only for the remaining attempts. The library default remains
+X25519MLKEM768+X25519 and explicit `--key-exchange` choices are never
+overridden. See `docs/evidence/http3_public/2026-12-08-fallback.json`.
+
 After both handshake fixes, the external client-role gates were re-run on
 2026-11-01: `interop-quic-quinn`, `interop-quic-s2n`, `interop-quic-quic-go`,
 `interop-http3-quic-go`, `interop-websocket-h3-quic-go`, `interop-http3-tquic`

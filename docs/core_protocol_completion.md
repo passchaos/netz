@@ -69,14 +69,16 @@ current source and appropriate runtime evidence before being closed.
   including KeyUpdate, fragmented text, Ping/Pong, unsolicited Pong and bounded
   close; see
   [the Hyper evidence](evidence/websocket_hyper_h2/2026-12-08.json).
-- HTTP/3 public interop: ByteDance passed with the production default on
-  aarch64 macOS; Meta and Cloudflare passed in an X25519-only full run, while
-  Cloudflare is currently network-flaky. quic.tech exposed an oversized
-  four-share ClientHello; the client now sends only X25519MLKEM768 and X25519
-  shares by default, matching browsers, and each public attempt has an
-  8-second DNS/connect/handshake deadline. Full HTTP/3 (1009 passed, 4
-  skipped) and QUIC (1160 passed, 25 skipped) roots pass. See
-  [the public H3 evidence](evidence/http3_public/2026-12-08.json).
+- HTTP/3 public interop: at `e6b42c8f` the four-endpoint gate passed on
+  aarch64 macOS (ByteDance 200, Cloudflare 200, quic.tech 200, Meta 302).
+  ByteDance and Meta used the production X25519MLKEM768+X25519 default;
+  Cloudflare and quic.tech timed out on the first hybrid-share attempt and
+  passed after the fetch tool fell back to X25519-only for the remaining
+  attempts. The library default is unchanged; explicit `--key-exchange`
+  choices are never overridden, and each attempt retains the 8-second
+  DNS/connect/handshake deadline. Full HTTP/3 (1009 passed, 4 skipped) and
+  QUIC (1161 passed, 25 skipped) roots pass. See
+  [the public H3 evidence](evidence/http3_public/2026-12-08-fallback.json).
 - HTTP/3 quic-go interop on macOS: the 2026-12-08 `interop-http3-quic-go` run
   passed both endpoint roles over QUIC v1 and v2 with Go 1.24.13, covering
   bodies/trailers, dropped STOP_SENDING cancellation with retransmission and a

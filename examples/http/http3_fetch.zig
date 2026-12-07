@@ -169,13 +169,34 @@ fn fetchWithRetries(
 ) !netz.http3.runtime.OwnedHandshakeResponse {
     var attempt: usize = 0;
     var last_err: ?anyerror = null;
+    var active_key_exchange = key_exchange;
     while (attempt < max_attempts) : (attempt += 1) {
-        return fetchOnce(allocator, io, uri, method, verify_server, discovered, key_exchange, environ) catch |err| {
+        return fetchOnce(
+            allocator,
+            io,
+            uri,
+            method,
+            verify_server,
+            discovered,
+            active_key_exchange,
+            environ,
+        ) catch |err| {
             last_err = err;
             std.debug.print(
                 "HTTP/3 fetch attempt {d}/{d} failed: {s}\n",
                 .{ attempt + 1, max_attempts, @errorName(err) },
             );
+            // Public peers with limited hybrid key-share support can time out
+            // on the production default. Retry the remaining attempts with
+            // the universally supported X25519 group; an explicit
+            // --key-exchange selection is never overridden.
+            if (active_key_exchange == .default) {
+                active_key_exchange = .x25519;
+                std.debug.print(
+                    "HTTP/3 fetch falling back to x25519-only key shares after attempt {d}\n",
+                    .{attempt + 1},
+                );
+            }
             continue;
         };
     }
