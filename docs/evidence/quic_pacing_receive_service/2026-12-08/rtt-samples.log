@@ -1,0 +1,46 @@
+record=config implementation=netz protocol=webtransport transport=h3 mode=stream-upload direction=upload role_pair=netz-client+wtransport-server endpoint_role=client client_io=zio-std-io server_io=wtransport-quinn-tokio connection_scope=persistent benchmark_scope=same-application-shape warmup=20 iterations=5 streams=1 bytes_per_stream=4194304 payload_bytes=32 chunk_bytes=16384 stream_window_requested=1048576 stream_window_effective=1048576 connection_window=9437184 max_datagram_size=1170 timeout_ms=30000 quic_version=1 netz_ack_every=2 netz_max_ack_delay_us=25000 cipher=negotiated-unexposed cert_verify=false gso=false gro=false pacing=true
+rtt-debug latest_ns=1135542 ack_delay_ns=104000 smoothed_before_ns=498032 min_ns=91959
+rtt-debug latest_ns=1128041 ack_delay_ns=16000 smoothed_before_ns=610869 min_ns=91959
+rtt-debug latest_ns=1036875 ack_delay_ns=8000 smoothed_before_ns=673515 min_ns=91959
+rtt-debug latest_ns=1279875 ack_delay_ns=16000 smoothed_before_ns=737781 min_ns=91959
+rtt-debug latest_ns=1248042 ack_delay_ns=0 smoothed_before_ns=803542 min_ns=91959
+rtt-debug latest_ns=1178833 ack_delay_ns=0 smoothed_before_ns=859104 min_ns=91959
+rtt-debug latest_ns=1048458 ack_delay_ns=72000 smoothed_before_ns=899070 min_ns=91959
+rtt-debug latest_ns=1625458 ack_delay_ns=88000 smoothed_before_ns=908743 min_ns=91959
+rtt-debug latest_ns=1526833 ack_delay_ns=0 smoothed_before_ns=987332 min_ns=91959
+rtt-debug latest_ns=1416500 ack_delay_ns=40000 smoothed_before_ns=1054769 min_ns=91959
+rtt-debug latest_ns=1416500 ack_delay_ns=0 smoothed_before_ns=1094985 min_ns=91959
+rtt-debug latest_ns=1179208 ack_delay_ns=0 smoothed_before_ns=1135174 min_ns=91959
+rtt-debug latest_ns=1036167 ack_delay_ns=80000 smoothed_before_ns=1140678 min_ns=91959
+rtt-debug latest_ns=2037417 ack_delay_ns=168000 smoothed_before_ns=1083276 min_ns=91959
+rtt-debug latest_ns=1879208 ack_delay_ns=88000 smoothed_before_ns=1181543 min_ns=91959
+rtt-debug latest_ns=1879208 ack_delay_ns=104000 smoothed_before_ns=1257751 min_ns=91959
+rtt-debug latest_ns=1813292 ack_delay_ns=120000 smoothed_before_ns=1322433 min_ns=91959
+rtt-debug latest_ns=1813292 ack_delay_ns=80000 smoothed_before_ns=1368790 min_ns=91959
+rtt-debug latest_ns=1735667 ack_delay_ns=0 smoothed_before_ns=1414352 min_ns=91959
+rtt-debug latest_ns=1647375 ack_delay_ns=64000 smoothed_before_ns=1454516 min_ns=91959
+rtt-debug latest_ns=2281625 ack_delay_ns=64000 smoothed_before_ns=1470623 min_ns=91959
+rtt-debug latest_ns=2125333 ack_delay_ns=256000 smoothed_before_ns=1563998 min_ns=91959
+rtt-debug latest_ns=2125333 ack_delay_ns=72000 smoothed_before_ns=1602164 min_ns=91959
+rtt-debug latest_ns=2553541 ack_delay_ns=296000 smoothed_before_ns=1658560 min_ns=91959
+rtt-debug latest_ns=2380458 ack_delay_ns=0 smoothed_before_ns=1733432 min_ns=91959
+rtt-debug latest_ns=2380458 ack_delay_ns=48000 smoothed_before_ns=1814310 min_ns=91959
+rtt-debug latest_ns=2232583 ack_delay_ns=40000 smoothed_before_ns=1879078 min_ns=91959
+rtt-debug latest_ns=2552208 ack_delay_ns=56000 smoothed_before_ns=1918266 min_ns=91959
+rtt-debug latest_ns=2552208 ack_delay_ns=0 smoothed_before_ns=1990508 min_ns=91959
+rtt-debug latest_ns=2452250 ack_delay_ns=0 smoothed_before_ns=2060720 min_ns=91959
+rtt-debug latest_ns=2703542 ack_delay_ns=0 smoothed_before_ns=2109661 min_ns=91959
+rtt-debug latest_ns=2703542 ack_delay_ns=96000 smoothed_before_ns=2183896 min_ns=91959
+rtt-debug latest_ns=2703542 ack_delay_ns=16000 smoothed_before_ns=2236851 min_ns=91959
+rtt-debug latest_ns=2703542 ack_delay_ns=0 smoothed_before_ns=2293187 min_ns=91959
+rtt-debug latest_ns=2558584 ack_delay_ns=16000 smoothed_before_ns=2344481 min_ns=91959
+rtt-debug latest_ns=3283334 ack_delay_ns=80000 smoothed_before_ns=2369243 min_ns=91959
+rtt-debug latest_ns=3283334 ack_delay_ns=72000 smoothed_before_ns=2473504 min_ns=91959
+rtt-debug latest_ns=3283334 ack_delay_ns=24000 smoothed_before_ns=2565732 min_ns=91959
+rtt-debug latest_ns=3283334 ack_delay_ns=24000 smoothed_before_ns=2652432 min_ns=91959
+rtt-debug latest_ns=3105125 ack_delay_ns=0 smoothed_before_ns=2728294 min_ns=91959
+record=result implementation=netz protocol=webtransport transport=h3 mode=stream-upload direction=upload role_pair=netz-client+wtransport-server endpoint_role=client client_io=zio-std-io server_io=wtransport-quinn-tokio connection_scope=persistent benchmark_scope=same-application-shape warmup=20 iterations=5 streams=1 bytes_per_stream=4194304 payload_bytes=32 chunk_bytes=16384 stream_window=1048576 timeout_ms=30000 netz_ack_every=2 netz_max_ack_delay_us=25000 sample=1 elapsed_ns=235450125 logical_MiB_s=16.989 sent_bytes=4194304 received_bytes=4194304 streams_finished=1 checksum=534773760 complete=true
+record=result implementation=netz protocol=webtransport transport=h3 mode=stream-upload direction=upload role_pair=netz-client+wtransport-server endpoint_role=client client_io=zio-std-io server_io=wtransport-quinn-tokio connection_scope=persistent benchmark_scope=same-application-shape warmup=20 iterations=5 streams=1 bytes_per_stream=4194304 payload_bytes=32 chunk_bytes=16384 stream_window=1048576 timeout_ms=30000 netz_ack_every=2 netz_max_ack_delay_us=25000 sample=2 elapsed_ns=296821209 logical_MiB_s=13.476 sent_bytes=4194304 received_bytes=4194304 streams_finished=1 checksum=534773760 complete=true
+record=result implementation=netz protocol=webtransport transport=h3 mode=stream-upload direction=upload role_pair=netz-client+wtransport-server endpoint_role=client client_io=zio-std-io server_io=wtransport-quinn-tokio connection_scope=persistent benchmark_scope=same-application-shape warmup=20 iterations=5 streams=1 bytes_per_stream=4194304 payload_bytes=32 chunk_bytes=16384 stream_window=1048576 timeout_ms=30000 netz_ack_every=2 netz_max_ack_delay_us=25000 sample=3 elapsed_ns=300912250 logical_MiB_s=13.293 sent_bytes=4194304 received_bytes=4194304 streams_finished=1 checksum=534773760 complete=true
+record=result implementation=netz protocol=webtransport transport=h3 mode=stream-upload direction=upload role_pair=netz-client+wtransport-server endpoint_role=client client_io=zio-std-io server_io=wtransport-quinn-tokio connection_scope=persistent benchmark_scope=same-application-shape warmup=20 iterations=5 streams=1 bytes_per_stream=4194304 payload_bytes=32 chunk_bytes=16384 stream_window=1048576 timeout_ms=30000 netz_ack_every=2 netz_max_ack_delay_us=25000 sample=4 elapsed_ns=313064250 logical_MiB_s=12.777 sent_bytes=4194304 received_bytes=4194304 streams_finished=1 checksum=534773760 complete=true
+record=result implementation=netz protocol=webtransport transport=h3 mode=stream-upload direction=upload role_pair=netz-client+wtransport-server endpoint_role=client client_io=zio-std-io server_io=wtransport-quinn-tokio connection_scope=persistent benchmark_scope=same-application-shape warmup=20 iterations=5 streams=1 bytes_per_stream=4194304 payload_bytes=32 chunk_bytes=16384 stream_window=1048576 timeout_ms=30000 netz_ack_every=2 netz_max_ack_delay_us=25000 sample=5 elapsed_ns=308612000 logical_MiB_s=12.961 sent_bytes=4194304 received_bytes=4194304 streams_finished=1 checksum=534773760 complete=true

@@ -182,8 +182,10 @@ was an outlier. DATAGRAM p50 stayed at 80.0-84.4 us in both directions, and a
 sample profile of the slow client showed wait time plus sent-packet loss scans
 as the main costs. A candidate that drained received packets during the
 blocking send path's pacing waits regressed to a 0.787 median ratio (1/8 wins)
-and was reverted; connection stats now point at a 28.7-ms smoothed RTT against
-a 56.5-us minimum with a mostly idle wtransport server. The gate has no
+and was reverted; connection stats point at a 28.7-ms smoothed RTT against a
+56.5-us minimum with a mostly idle wtransport server, and an RTT probe shows
+1.0-3.3-ms samples with only 0-296-us ACK Delay fields, placing the delay on
+the client's ACK-processing side. The gate has no
 same-implementation controls, so the stream asymmetry remains a performance
 lead rather than an attribution. See
 [the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json)

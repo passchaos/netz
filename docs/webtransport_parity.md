@@ -1388,7 +1388,10 @@ measured a 0.787 median candidate/base ratio with only one candidate win, and
 the change was reverted. Connection stats now show the slow regime at a
 ~595-KiB congestion window, 28.7-ms smoothed RTT versus 56.5-us minimum RTT,
 and a 25.9-MB/s pacing rate while the wtransport server remains mostly idle.
-The next investigation targets that RTT inflation rather than the pacing sleep
+A temporary RTT probe then showed inflated samples of 1.0-3.3 ms with ACK
+Delay fields of only 0-296 us, so the delay is on the client's ACK-processing
+side rather than in the server's ACK generation. The next investigation
+targets receive starvation in the blocking send loop, not the pacing sleep
 itself. See `docs/evidence/quic_pacing_receive_service/2026-12-08.json`.
 
 Accepted stateful server sessions and authenticated/stateful client sessions

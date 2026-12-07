@@ -31,6 +31,14 @@
     },
     "note": "The smoothed RTT is inflated relative to min RTT and grows with the round count, while the loss rate stays near 0.1% and the wtransport server is mostly idle. The pacing-sleep hypothesis was plausible but the candidate below did not fix it."
   },
+  "rtt_sample_probe": {
+    "command": "temporary debug print in applyRttSample for samples above 1 ms, first 40 samples",
+    "min_rtt_ns": 91959,
+    "latest_rtt_ns_range": [1036167, 3283334],
+    "ack_delay_ns_range": [0, 296000],
+    "smoothed_rtt_progression_ns": [498032, 610869, 673515, 737781, 803542, 859104, 899070, 908743, 987332, 1054769, 1094985, 1135174, 1140678, 1083276, 1181543, 1257751, 1322433, 1368790, 1414352, 1454516, 1470623, 1563998, 1602164, 1658560, 1733432, 1814310, 1879078, 1918266, 1990508, 2060720, 2109661, 2183896, 2236851, 2293187, 2344481, 2369243, 2473504, 2565732, 2652432, 2728294],
+    "note": "The inflated RTT samples are 1.0-3.3 ms while the ACK Delay field is only 0-296 us, far below the 25-ms max_ack_delay. The delay is therefore on the client's ACK-processing side (ACKs waiting while the blocking sender does not pump receives), not the server's ACK generation. This refines the lead; the rejected candidate only addressed pacing sleeps, not the general send-loop receive starvation."
+  },
   "benchmark": {
     "workload": "one 4-MiB WebTransport stream per round, 20 warmup + 5 measured rounds, persistent connection, QUIC v1",
     "pairs": 8,
@@ -57,6 +65,7 @@
   "reason": "The candidate was slower in 7 of 8 interleaved pairs and the median regressed by 21.3%. The change was reverted; src/quic/one_rtt/connection.zig is back to the committed revision with SHA-256 e9f322e6387c631de01e73f9bf940ede0dd20d192f48792b37393c3b2459bba0.",
   "logs": [
     "2026-12-08/ab.log",
-    "2026-12-08/conn-stats.log"
+    "2026-12-08/conn-stats.log",
+    "2026-12-08/rtt-samples.log"
   ]
 }
