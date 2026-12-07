@@ -1430,8 +1430,10 @@ revert. A thresholded variant that coalesces ACKs only when a raw receive
 batch contains at least eight datagrams avoids that latency cliff: it passes
 the HTTP/3, QUIC and WebTransport roots and, with the benchmark
 ACK_FREQUENCY request disabled so the default policy is measured, wins all
-eight interleaved pairs at a 1.123 median ratio (79.73 versus 91.86 ms). The
-opt-in ACK_FREQUENCY path remains available on top of it. See
+eight interleaved pairs at a 1.123 median ratio (79.73 versus 91.86 ms). A
+threshold sweep kept 8: threshold 4 measured a 1.07 median ratio with 6/8
+wins and overlapping ranges, while threshold 16 was neutral (0.993, 4/8).
+The opt-in ACK_FREQUENCY path remains available on top of it. See
 `docs/evidence/quic_ack_batch_rejected/2026-12-08.json` and
 `docs/evidence/quic_ack_batch_thresholded/2026-12-08.json`.
 

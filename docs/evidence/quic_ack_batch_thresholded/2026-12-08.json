@@ -21,19 +21,49 @@
       "client": "04f1d76ebb19a6813225d7fd93942d8436f9c95529556b472b8d4f5dd615e84b"
     },
     "per_pair_median_ms": {
-      "1": {"base": 87.66, "candidate": 83.55},
-      "2": {"base": 78.73, "candidate": 77.47},
-      "3": {"base": 83.11, "candidate": 77.92},
-      "4": {"base": 98.48, "candidate": 78.49},
-      "5": {"base": 107.94, "candidate": 95.51},
-      "6": {"base": 90.37, "candidate": 80.97},
-      "7": {"base": 109.07, "candidate": 81.27},
-      "8": {"base": 93.36, "candidate": 78.37}
+      "1": {
+        "base": 87.66,
+        "candidate": 83.55
+      },
+      "2": {
+        "base": 78.73,
+        "candidate": 77.47
+      },
+      "3": {
+        "base": 83.11,
+        "candidate": 77.92
+      },
+      "4": {
+        "base": 98.48,
+        "candidate": 78.49
+      },
+      "5": {
+        "base": 107.94,
+        "candidate": 95.51
+      },
+      "6": {
+        "base": 90.37,
+        "candidate": 80.97
+      },
+      "7": {
+        "base": 109.07,
+        "candidate": 81.27
+      },
+      "8": {
+        "base": 93.36,
+        "candidate": 78.37
+      }
     },
     "baseline_median_ms": 91.86,
-    "baseline_range_ms": [78.73, 109.07],
+    "baseline_range_ms": [
+      78.73,
+      109.07
+    ],
     "candidate_median_ms": 79.73,
-    "candidate_range_ms": [77.47, 95.51],
+    "candidate_range_ms": [
+      77.47,
+      95.51
+    ],
     "median_ratio_base_over_candidate": 1.123,
     "candidate_wins": "8/8",
     "host_load": "shared host, load averages around 13 during the batch; only interleaved ratios and per-pair wins are claimed"
@@ -51,6 +81,39 @@
     "tools/interop/webtransport_wtransport_bench.zig": "32966a8fca7d017db833db8d6e36794ea3303fbb5ff7ee586092f7597cfda1ff"
   },
   "logs": [
-    "2026-12-08/ab/"
-  ]
+    "2026-12-08/ab/",
+    "2026-12-08/threshold-sweep/"
+  ],
+  "threshold_sweep": {
+    "description": "Same netz-net workload with the benchmark ACK_FREQUENCY request disabled; threshold 8 binaries versus threshold 4 and threshold 16 binaries, eight alternating pairs each.",
+    "threshold_8_vs_4": {
+      "threshold_8_median_ms": 76.49,
+      "threshold_8_range_ms": [
+        71.99,
+        84.33
+      ],
+      "threshold_4_median_ms": 71.78,
+      "threshold_4_range_ms": [
+        68.78,
+        81.69
+      ],
+      "median_ratio_8_over_4": 1.07,
+      "threshold_4_wins": "6/8"
+    },
+    "threshold_8_vs_16": {
+      "threshold_8_median_ms": 75.95,
+      "threshold_8_range_ms": [
+        72.82,
+        83.92
+      ],
+      "threshold_16_median_ms": 75.18,
+      "threshold_16_range_ms": [
+        73.07,
+        85.97
+      ],
+      "median_ratio_8_over_16": 0.993,
+      "threshold_16_wins": "4/8"
+    },
+    "decision": "keep threshold 8: it has the strongest validated result against the unbatched baseline (8/8 wins, 1.123 median ratio) and avoids coalescing the small control exchanges that broke the unconditional variant. Threshold 4 is about 7% faster in this window but only wins 6/8 with overlapping ranges, and threshold 16 is neutral."
+  }
 }
