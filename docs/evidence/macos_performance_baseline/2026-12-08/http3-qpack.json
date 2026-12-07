@@ -1,0 +1,88 @@
+{
+  "entries": [
+    {
+      "name": "bench-http3-qpack/encode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        53122125,
+        51222958,
+        51239875,
+        55146416,
+        50776959
+      ],
+      "summary": {
+        "count": 5,
+        "min": 50776959,
+        "max": 55146416,
+        "mean": 52301666.6,
+        "stddev": 1635939.9772591412,
+        "median": 51239875,
+        "p90": 54336699.6,
+        "p99": 55065444.36
+      }
+    },
+    {
+      "name": "bench-http3-qpack/large",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        732185334,
+        773218792,
+        779181417,
+        793823458,
+        768869750
+      ],
+      "summary": {
+        "count": 5,
+        "min": 732185334,
+        "max": 793823458,
+        "mean": 769455750.2,
+        "stddev": 20454640.45968529,
+        "median": 773218792,
+        "p90": 787966641.6,
+        "p99": 793237776.36
+      }
+    },
+    {
+      "name": "bench-http3-qpack/churn",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        50825458,
+        50729875,
+        50809833,
+        50739833,
+        50787042
+      ],
+      "summary": {
+        "count": 5,
+        "min": 50729875,
+        "max": 50825458,
+        "mean": 50778408.2,
+        "stddev": 37733.96823764982,
+        "median": 50787042,
+        "p90": 50819208,
+        "p99": 50824833
+      }
+    },
+    {
+      "name": "bench-http3-qpack/decode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        29162875,
+        29193166,
+        29165791,
+        29199542,
+        29127417
+      ],
+      "summary": {
+        "count": 5,
+        "min": 29127417,
+        "max": 29199542,
+        "mean": 29169758.2,
+        "stddev": 25654.996311829647,
+        "median": 29165791,
+        "p90": 29196991.6,
+        "p99": 29199286.96
+      }
+    }
+  ]
+}

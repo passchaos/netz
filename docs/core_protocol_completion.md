@@ -104,6 +104,14 @@ current source and appropriate runtime evidence before being closed.
 
 ## Performance acceptance after functionality
 
+A 2026-12-08 macOS aarch64 baseline at `d9a651e2` records the sampler-backed
+HTTP/1 parse, HTTP/2 HPACK, HTTP/3 QPACK and QUIC padding-parse medians in
+[the macOS baseline evidence](evidence/macos_performance_baseline/2026-12-08/README.md).
+The checked-in Linux baselines remain unchanged; the macOS fingerprint does not
+compare against them. Candidate optimizations still require interleaved A/B
+runs that preserve bytes, ordering, lifecycle, error behavior and memory
+ownership.
+
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
 interleaved A/B runs with equal payloads, TLS/trust policy, wire features,
