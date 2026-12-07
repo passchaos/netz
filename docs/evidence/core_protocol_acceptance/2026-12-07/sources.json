@@ -1,0 +1,9 @@
+{
+  "base_revision": "fff56c75",
+  "zig_version": "0.16.0",
+  "host": "aarch64-macos",
+  "source_sha256": {
+    "src/http/client_tests.zig": "7e7d17ab5712e3ba2eec40efe07317862011abd9048c455a0c89a73be62f3e18",
+    "src/http/client_tests/h3_sink_failure.zig": "2f62a1bdb01f94f3f8713b52e52898a072093c30a3ffa34fed0e8fc86aadc4af"
+  }
+}
