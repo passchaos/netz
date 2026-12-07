@@ -59,8 +59,11 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
 
 ## Open acceptance work
 
-- A stable-network four-endpoint public HTTP/3 pass; Cloudflare's UDP path is
-  currently flaky here.
+- Public HTTP/3: the four-endpoint gate passed at `f9c9120b` (ByteDance 200,
+  Cloudflare 200, quic.tech 200, Meta 302) after the fetch tool fell back to
+  X25519-only key shares for Cloudflare and quic.tech, which timed out on the
+  first hybrid-share attempt. Keep watching peer key-share sensitivity; the
+  library default remains X25519MLKEM768+X25519.
 - Active QUIC IP migration across distinct loopback aliases; this host does not
   assign 127.0.0.2/3. NAT rebinding and the in-repo path fuzz remain covered.
 - A second independent HTTP/2 WebTransport draft peer and broader draft
