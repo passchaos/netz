@@ -863,10 +863,13 @@ test "gRPC hostname refresh preserves unchanged connections and authority" {
     );
     defer server_a.deinit();
     const port = server_a.address().ip4.port;
+    // Use a second loopback port instead of a 127.0.0.0/8 alias: macOS only
+    // configures 127.0.0.1 on lo0, so binding 127.0.0.2 fails with
+    // AddressUnavailable. The authority below stays tied to server_a's port.
     var server_b = try http2.runtime.Server.listen(
         allocator,
         io,
-        try std.Io.net.IpAddress.parse("127.0.0.2", port),
+        .{ .ip4 = .loopback(0) },
         .{},
     );
     defer server_b.deinit();
@@ -1160,17 +1163,20 @@ test "gRPC wait-for-ready re-resolves after every endpoint fails" {
     var server = try http2.runtime.Server.listen(
         allocator,
         io,
-        try std.Io.net.IpAddress.parse("127.0.0.2", 0),
+        .{ .ip4 = .loopback(0) },
         .{},
     );
     defer server.deinit();
     var peer = UnaryPeer{ .server = &server, .reply = "refreshed" };
     const thread = try std.Thread.spawn(.{}, UnaryPeer.run, .{&peer});
     defer thread.join();
-    const unavailable = try std.Io.net.IpAddress.parse(
-        "127.0.0.1",
-        server.address().ip4.port,
-    );
+    // Reserve and release a loopback port so the first scripted endpoint is
+    // guaranteed to refuse the connection. Binding a 127.0.0.0/8 alias is not
+    // portable (macOS only configures 127.0.0.1 on lo0).
+    const probe_address: std.Io.net.IpAddress = .{ .ip4 = .loopback(0) };
+    var probe = try probe_address.listen(io, .{ .reuse_address = true });
+    const unavailable = probe.socket.address;
+    probe.deinit(io);
     const initial = [_]std.Io.net.IpAddress{unavailable};
     const refreshed = [_]std.Io.net.IpAddress{server.address()};
     const steps = [_]ResolutionStep{
