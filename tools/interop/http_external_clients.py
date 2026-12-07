@@ -541,8 +541,8 @@ def main() -> None:
         "Netz h2 against nghttpd; cleartext+certificate-verified TLS, persistent "
         "H1 chunked and H2 multiplexed body/trailer traffic verified; "
         f"curl={curl_version[0]} nghttp={nghttp_version} "
-        f"libcurl={libcurl.version} nghttpd={nghttpd_version} "
-        "netz_io=zio-std-io"
+        f"libcurl={libcurl.version} libcurl_abi={libcurl.abi} "
+        f"nghttpd={nghttpd_version} netz_io=zio-std-io"
     )
 
 

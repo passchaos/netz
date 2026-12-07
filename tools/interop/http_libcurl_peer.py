@@ -5,8 +5,17 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.util
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+
+
+SHIM_SOURCE = Path(__file__).with_name("libcurl_ctypes_shim.c")
 
 
 # Stable libcurl 8.5.0 ABI values from include/curl/curl.h. Pointer options use
@@ -34,6 +43,7 @@ CURLOPT_RESOLVE = 10203
 CURLOPT_TRAILERFUNCTION = 20283
 CURLOPT_TRAILERDATA = 10284
 
+CURLINFO_EFFECTIVE_URL = 0x100001
 CURLINFO_RESPONSE_CODE = 0x200002
 CURLINFO_NUM_CONNECTS = 0x20001A
 CURLINFO_HTTP_VERSION = 0x20002E
@@ -161,7 +171,9 @@ def _write_header(
 
 class LibcurlPeer:
     def __init__(self) -> None:
-        library_name = ctypes.util.find_library("curl")
+        library_name = os.environ.get("NETZ_LIBCURL") or ctypes.util.find_library(
+            "curl"
+        )
         if library_name is None:
             raise LibcurlError("installed libcurl shared library not found")
         self.library = ctypes.CDLL(library_name)
@@ -196,16 +208,134 @@ class LibcurlPeer:
         self.library.curl_version.restype = ctypes.c_char_p
         self._check(self.library.curl_global_init(CURL_GLOBAL_ALL))
         version = self.library.curl_version()
-        if version is None or not version.startswith(b"libcurl/8.5.0 "):
+        if version is None:
             self.close()
-            raise LibcurlError(f"expected libcurl 8.5.0, found {version!r}")
+            raise LibcurlError("installed libcurl reported no version")
+        # Every option/info value used here belongs to libcurl's stable public
+        # ABI. Accept the audited 8.5.0 release or any newer one so the same
+        # trailer gate runs against a distribution or system library; the
+        # exact version is still recorded in the interop transcript.
+        match = re.match(rb"libcurl/(\d+)\.(\d+)\.(\d+)", version)
+        if match is None or tuple(int(part) for part in match.groups()) < (8, 5, 0):
+            self.close()
+            raise LibcurlError(f"expected libcurl >= 8.5.0, found {version!r}")
         self.version = version.decode().split()[0]
+        self.shim = None
+        self.shim_directory: str | None = None
+        if not self._variadic_abi_works():
+            self.shim = self._compile_shim(library_name)
         self.closed = False
+
+    def _variadic_abi_works(self) -> bool:
+        """Probe whether ctypes can call libcurl's variadic entry points.
+
+        ctypes cannot describe C variadic prototypes. On AArch64 the AAPCS
+        passes variadic arguments on the stack, so a direct ctypes call leaves
+        the value argument in a register and libcurl reads zero. The probe sets
+        a URL and reads it back; a shim is compiled when the round trip fails.
+        """
+        easy = self.library.curl_easy_init()
+        if not easy:
+            raise LibcurlError("curl_easy_init")
+        try:
+            probe_url = b"http://variadic-probe.invalid/"
+            self.library.curl_easy_setopt(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(CURLOPT_URL),
+                ctypes.c_char_p(probe_url),
+            )
+            effective = ctypes.c_char_p()
+            self.library.curl_easy_getinfo(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(CURLINFO_EFFECTIVE_URL),
+                ctypes.byref(effective),
+            )
+            return effective.value == probe_url
+        finally:
+            self.library.curl_easy_cleanup(ctypes.c_void_p(easy))
+
+    def _compile_shim(self, library_name: str) -> ctypes.CDLL:
+        compiler = os.environ.get("CC", "cc")
+        if shutil.which(compiler) is None:
+            raise LibcurlError(
+                "this libcurl ABI needs the fixed-arity interop shim, but no "
+                f"C compiler was found: {compiler}"
+            )
+        if not SHIM_SOURCE.is_file():
+            raise LibcurlError(f"libcurl interop shim source missing: {SHIM_SOURCE}")
+        self.shim_directory = tempfile.mkdtemp(prefix="netz-libcurl-shim-")
+        suffix = ".dylib" if sys.platform == "darwin" else ".so"
+        output = Path(self.shim_directory) / f"libnetz-curl-shim{suffix}"
+        # macOS keeps libcurl only in the dyld shared cache, so the linker
+        # resolves it through the SDK stub with -lcurl. Linux can link the
+        # exact resolved file when it is on disk and otherwise falls back to
+        # the development symlink.
+        link_argument = "-lcurl"
+        if (
+            sys.platform != "darwin"
+            and os.path.isabs(library_name)
+            and Path(library_name).is_file()
+        ):
+            link_argument = library_name
+        result = subprocess.run(
+            [
+                compiler,
+                "-shared",
+                "-fPIC",
+                "-o",
+                str(output),
+                str(SHIM_SOURCE),
+                link_argument,
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            raise LibcurlError(
+                "failed to build the libcurl interop shim: "
+                f"{result.stderr.strip() or result.stdout.strip()}"
+            )
+        shim = ctypes.CDLL(str(output))
+        shim.netz_curl_setopt_long.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_long,
+        ]
+        shim.netz_curl_setopt_long.restype = ctypes.c_int
+        shim.netz_curl_setopt_ptr.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
+        shim.netz_curl_setopt_ptr.restype = ctypes.c_int
+        shim.netz_curl_getinfo_long.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.POINTER(ctypes.c_long),
+        ]
+        shim.netz_curl_getinfo_long.restype = ctypes.c_int
+        return shim
+
+    @property
+    def abi(self) -> str:
+        return "fixed-arity-shim" if self.shim is not None else "direct"
+
+    @staticmethod
+    def _pointer_address(value: object) -> int:
+        if isinstance(value, int):
+            return value
+        if isinstance(value, ctypes.c_void_p):
+            return value.value or 0
+        return ctypes.cast(value, ctypes.c_void_p).value or 0
 
     def close(self) -> None:
         if getattr(self, "closed", False):
             return
         self.library.curl_global_cleanup()
+        shim_directory = getattr(self, "shim_directory", None)
+        if shim_directory is not None:
+            shutil.rmtree(shim_directory, ignore_errors=True)
+            self.shim_directory = None
         self.closed = True
 
     def _check(self, code: int) -> None:
@@ -217,26 +347,50 @@ class LibcurlPeer:
         )
 
     def _set_long(self, easy: int, option: int, value: int) -> None:
-        self._check(self.library.curl_easy_setopt(
-            ctypes.c_void_p(easy),
-            ctypes.c_int(option),
-            ctypes.c_long(value),
-        ))
+        if self.shim is not None:
+            code = self.shim.netz_curl_setopt_long(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(option),
+                ctypes.c_long(value),
+            )
+        else:
+            code = self.library.curl_easy_setopt(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(option),
+                ctypes.c_long(value),
+            )
+        self._check(code)
 
     def _set_pointer(self, easy: int, option: int, value: object) -> None:
-        self._check(self.library.curl_easy_setopt(
-            ctypes.c_void_p(easy),
-            ctypes.c_int(option),
-            value,
-        ))
+        if self.shim is not None:
+            code = self.shim.netz_curl_setopt_ptr(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(option),
+                ctypes.c_void_p(self._pointer_address(value)),
+            )
+        else:
+            code = self.library.curl_easy_setopt(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(option),
+                value,
+            )
+        self._check(code)
 
     def _get_long(self, easy: int, info: int) -> int:
         value = ctypes.c_long()
-        self._check(self.library.curl_easy_getinfo(
-            ctypes.c_void_p(easy),
-            ctypes.c_int(info),
-            ctypes.byref(value),
-        ))
+        if self.shim is not None:
+            code = self.shim.netz_curl_getinfo_long(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(info),
+                ctypes.byref(value),
+            )
+        else:
+            code = self.library.curl_easy_getinfo(
+                ctypes.c_void_p(easy),
+                ctypes.c_int(info),
+                ctypes.byref(value),
+            )
+        self._check(code)
         return value.value
 
     def _trailer_value(self, easy: int, name: bytes) -> bytes:

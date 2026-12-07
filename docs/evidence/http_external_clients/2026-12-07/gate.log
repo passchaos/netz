@@ -1,0 +1,4 @@
+libcurl trailer interop passed: protocol=http1 transport=cleartext requests=2 connections=1 request_trailers=1 response_trailers=2
+libcurl trailer interop passed: protocol=http1 transport=tls requests=2 connections=1 request_trailers=1 response_trailers=2
+External HTTP interop passed in both endpoint roles: curl HTTP/1.1+h2, libcurl HTTP/1.1 trailers, and nghttp2 h2 clients against Netz, plus Netz h2 against nghttpd; cleartext+certificate-verified TLS, persistent H1 chunked and H2 multiplexed body/trailer traffic verified; curl=curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1 nghttp=nghttp nghttp2/1.68.1 libcurl=libcurl/8.7.1 libcurl_abi=fixed-arity-shim nghttpd=nghttpd nghttp2/1.68.1 netz_io=zio-std-io
+EXIT:0

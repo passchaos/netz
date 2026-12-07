@@ -3299,7 +3299,14 @@ state and returns transport `MAX_STREAMS` credit.
    table instead of its removed `IPv4: listen` line, so the readiness check
    cannot add a spurious connection to nghttpd's one-connection transcript.
    Logs and tool identities are in
-   `docs/evidence/http_external_clients/2026-11-01.json`. A separate unified
+   `docs/evidence/http_external_clients/2026-11-01.json`. On 2026-12-07 the
+   same gate passed on aarch64 macOS with curl/libcurl 8.7.1 (nghttp2 1.68.1)
+   and nghttp/nghttpd 1.68.1. The peer accepts the audited libcurl 8.5.0 ABI
+   or newer, honors `NETZ_LIBCURL`, and compiles a fixed-arity shim on AArch64
+   because ctypes cannot pass the variadic `curl_easy_setopt`/
+   `curl_easy_getinfo` argument under AAPCS; the transcript records the
+   selected ABI and exact library version. See
+   `docs/evidence/http_external_clients/2026-12-07.json`. A separate unified
    pool gate drives the same audited Hyper fixture for both protocols: a fresh
    2026-11-01 run selected Hyper `h1` with ALPN `http/1.1` and `h2` with ALPN
    `h2`, completing two requests on one reusable connection per protocol while

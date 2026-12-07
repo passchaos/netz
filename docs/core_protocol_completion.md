@@ -40,6 +40,10 @@ current source and appropriate runtime evidence before being closed.
 
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
+- Independent HTTP/1.1 and HTTP/2 peers: the 2026-12-07 aarch64 macOS
+  `interop-http-external-clients` run passed curl, libcurl and nghttp2 in both
+  endpoint roles over cleartext and TLS; results and the AArch64 ctypes shim
+  are recorded in [the gate evidence](evidence/http_external_clients/2026-12-07.json).
 - QUIC recovery, Retry and path-churn breadth: expand independent fault and
   long-running lifecycle validation.
 - WebTransport: finish browser cancellation coverage, broaden H2 draft peer
