@@ -1414,7 +1414,12 @@ wtransport. Profiles of both netz peers show the server spending roughly a
 third of sampled time in `sendmsg` with no user-space crypto hotspot,
 consistent with one ACK datagram per small threshold. The next optimization
 target is ACK coalescing/batching in the blocking receive path or negotiated
-ACK_FREQUENCY. See
+ACK_FREQUENCY. Enabling the negotiated path in the benchmark
+(`min_ack_delay = 1_000`, `OneRttConfig.ack_frequency_request` threshold 7)
+measured 60.89-67.02 ms with a 61.98-ms median, a 24% improvement over the
+82.09-ms base and essentially matching wtransport-wtransport. The library
+keeps the request opt-in (`ack_frequency_request = null` by default) so
+ordinary connections preserve the peer's ACK policy. See
 `docs/evidence/webtransport_wtransport_controls/2026-12-08/README.md`.
 
 Accepted stateful server sessions and authenticated/stateful client sessions

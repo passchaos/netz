@@ -183,6 +183,8 @@ pub const Config = struct {
             // Match wtransport's default so netz-net controls negotiate the
             // draft-16 WebTransport reliable-reset feature.
             .reset_stream_at = true,
+            // Permit peers to negotiate a less chatty ACK cadence.
+            .min_ack_delay = 1_000,
         };
     }
 
@@ -197,6 +199,11 @@ pub const Config = struct {
             .local_ack_eliciting_threshold = self.netz_ack_every,
             .local_max_ack_delay_us = self.netz_max_ack_delay_us,
             .local_ack_reordering_threshold = 3,
+            // Request one ACK per eight ack-eliciting packets when the peer
+            // advertises min_ack_delay.
+            .ack_frequency_request = .{
+                .ack_eliciting_threshold = 7,
+            },
         };
     }
 

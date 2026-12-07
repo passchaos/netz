@@ -115,9 +115,30 @@ around 10-12) showed:
 
 The server spends roughly a third of the sampled time in `sendmsg`, consistent
 with one ACK datagram per small ACK threshold. The gap is therefore in ACK
-send/receive cadence rather than encryption throughput. The next optimization
-target is ACK coalescing/batching in the blocking receive path or negotiated
-ACK_FREQUENCY, not the cipher path.
+send/receive cadence rather than encryption throughput.
+
+## ACK_FREQUENCY negotiation
+
+The library's `practical_transport_parameters` already advertises
+`min_ack_delay = 1_000`, but the benchmark overrides the transport parameters
+and had left it unset, so no peer could request ACK_FREQUENCY. Setting
+`min_ack_delay = 1_000` and `OneRttConfig.ack_frequency_request =
+.{ .ack_eliciting_threshold = 7 }` (one ACK per eight ack-eliciting packets)
+in the benchmark produced:
+
+| Run | Median (ms) |
+| --- | --- |
+| 1 | 67.02 |
+| 2 | 61.98 |
+| 3 | 60.89 |
+| median | 61.98 |
+
+That is a 24% improvement over the 82.09-ms base and essentially matches the
+60.57-ms wtransport-wtransport median, using a standards-compliant negotiated
+request rather than a non-negotiated local threshold change. The library keeps
+`ack_frequency_request = null` as its default so ordinary connections preserve
+the peer's transport-parameter ACK policy; applications can opt in through
+`OneRttConfig.ack_frequency_request`, and the benchmark now exercises it.
 
 ## Caveats
 
@@ -138,7 +159,7 @@ ACK_FREQUENCY, not the cipher path.
 ## Source hashes
 
 - `tools/interop/webtransport_wtransport_bench.zig`
-  `0270f7d878179497112d3f443b94b3060e06e4b519f0cfc701a3ec7f97ca6299`
+  `32966a8fca7d017db833db8d6e36794ea3303fbb5ff7ee586092f7597cfda1ff`
 - `tools/interop/webtransport_wtransport_client.zig`
   `33ad7989ad1b8a77d8a597a618da2a9356d6b0e9853694ed84f8586a2aedf3da`
 - `tools/interop/webtransport_wtransport_server.zig`
@@ -150,3 +171,6 @@ ACK_FREQUENCY, not the cipher path.
 - [netz-net-server.log](netz-net-server.log)
 - [wtransport-wtransport-client.log](wtransport-wtransport-client.log)
 - [wtransport-wtransport-server.log](wtransport-wtransport-server.log)
+- [ab/](ab/) (eight-pair interleaved confirmation)
+- [variants/](variants/) (chunk/ACK/window parameter sweep)
+- [ackfreq/](ackfreq/) (ACK_FREQUENCY negotiation runs)
