@@ -176,9 +176,11 @@ same timeout, CPU-enumeration and pinning portability changes. Three runs with
 one 4-MiB stream and 5,000 32-byte DATAGRAM round trips verified every sample's
 bytes, checksum and completion. The wtransport-client+netz-server stream
 direction was stable at 65.1-68.4 ms (58.5-61.4 MiB/s), while the
-netz-client+wtransport-server direction was bimodal at 238.3/267.2 ms in two
-runs and 71.8 ms in the third; DATAGRAM p50 stayed at 80.0-84.4 us in both
-directions. The gate has no same-implementation controls, so the stream
+netz-client+wtransport-server direction was slow in five additional
+stream-only runs (284.5-300.9 ms, 13.3-14.1 MiB/s); the earlier 71.8-ms result
+was an outlier. DATAGRAM p50 stayed at 80.0-84.4 us in both directions, and a
+sample profile of the slow client showed wait time plus sent-packet loss scans
+as the main costs. The gate has no same-implementation controls, so the stream
 asymmetry remains a performance lead rather than an attribution. See
 [the WebTransport benchmark evidence](evidence/webtransport_wtransport_bench/2026-12-08.json).
 

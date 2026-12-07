@@ -1371,10 +1371,14 @@ falling back from `sched_getaffinity` to `os.cpu_count()`. Three runs with one
 verified every sample's bytes, checksum 534,773,760 or 15,084,056, and
 completion. The wtransport-client+netz-server stream direction was stable at
 65.1-68.4 ms (58.5-61.4 MiB/s). The netz-client+wtransport-server direction was
-bimodal: 238.3 and 267.2 ms in the first two runs, then 71.8 ms in the third.
-DATAGRAM p50 was stable at 80.0-84.4 us in both directions. The gate has no
-same-implementation controls, and a manual netz-net stream control failed with
-`ReliableResetNotNegotiated`, so the stream asymmetry is retained as a
+slow in five additional stream-only runs (284.5-300.9 ms, 13.3-14.1 MiB/s);
+the 71.8 ms third run in the first batch was an outlier. DATAGRAM p50 stayed at
+80.0-84.4 us in both directions, so the slowdown is specific to the netz client
+stream-upload path or the wtransport server receive path. A sample profile of
+the slow client showed mostly wait time with the sent-packet packet-threshold
+and time-threshold loss scans as the largest user-space CPU consumers. The gate
+has no same-implementation controls, and a manual netz-net stream control
+failed with `ReliableResetNotNegotiated`, so the stream asymmetry remains a
 performance lead rather than an attribution. macOS runs unpinned. See
 `docs/evidence/webtransport_wtransport_bench/2026-12-08.json`.
 
