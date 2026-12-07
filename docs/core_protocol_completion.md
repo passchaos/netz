@@ -1,0 +1,60 @@
+# Core protocol completion and correctness
+
+The objective covers HTTP/1.1, HTTP/2, HTTP/3, QUIC, WebSocket and
+WebTransport. Functional completeness and correctness are the current phase;
+comparative performance optimization follows their acceptance. Completing one
+feature or passing one selected suite does not complete this objective.
+
+## Requirements and authorities
+
+| Protocol | Contract to audit | Feature and interoperability authority |
+| --- | --- | --- |
+| HTTP/1.1 | RFC 9110/9112 request/response framing, persistence, streaming, trailers, interim responses, Upgrade/CONNECT, TLS and URI/proxy composition | [HTTP review](http-overview.md), [Hyper parity](hyper_parity.md) |
+| HTTP/2 | RFC 9113 frames and stream state, HPACK, flow control, multiplexing, streaming, priority, reset/GOAWAY and Extended CONNECT | [Hyper parity](hyper_parity.md), [streaming contracts](http_streaming.md) |
+| HTTP/3 | RFC 9114/QPACK messages and critical streams, streaming, flow control, priority, push, GOAWAY, CONNECT and pooled/direct request contracts | [HTTP review](http-overview.md), [QUIC/H3 parity](quicz_parity.md) |
+| QUIC | v1/v2 TLS handshakes and protection, recovery/PTO, congestion, flow/stream control, DATAGRAM, resumption, Retry, CID lifecycle and path migration | [QUIC parity](quicz_parity.md) |
+| WebSocket | RFC 6455 framing, role/masking, fragmentation and UTF-8, control/close, RFC 7692 compression and H1/H2/H3 transport composition | [WebSocket parity](websocket_zig_parity.md) |
+| WebTransport | Supported H3 and H2 drafts, admission, Session and stream lifecycle, DATAGRAM, flow control, reliable reset, close/drain and multiplexed endpoints | [WebTransport parity](webtransport_parity.md), [H2 capsules](webtransport_http2_capsules.md) |
+
+Acceptance must cover both endpoint roles and each advertised owning API:
+buffered and incremental I/O, Reader sources, sinks, timeout/deadline forms,
+concurrent operations, cancellation, shutdown and ownership transfer. Borrowed
+storage must survive until its users join; completed results transfer once.
+Invalid or expired admission must preserve state and emit no application data.
+Input, queue, stream and memory bounds must hold through malformed input,
+allocation failure, backpressure and repeated connection/session churn.
+
+Independent peers must verify the actual wire contract. Core references include
+Hyper/h2spec, quic-go/s2n-quic/Quinn, independent WebSocket clients,
+wtransport and browser network stacks. A scripted H2 Capsule peer proves its
+tested transcript; it does not prove broad draft interoperability. QUIC tests
+must extend loss, reordering, corruption and path-churn distributions beyond
+the currently recorded short loopback cases. Native runtime verification must
+cover the advertised platform/backend combinations separately from compilation.
+
+## Current work
+
+The overall functional acceptance remains open. Existing parity documents
+record delivered features and historical results; their open claims require
+current source and appropriate runtime evidence before being closed.
+
+- Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
+  acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
+- QUIC recovery, Retry and path-churn breadth: expand independent fault and
+  long-running lifecycle validation.
+- WebTransport: finish browser cancellation coverage, broaden H2 draft peer
+  coverage and audit capability differences among public adapters.
+- Cross-protocol APIs: continue checking body replay, partial progress, source
+  and callback errors, deadlines, trust policy and same-connection reuse.
+- Delivery: make required external peer and native platform gates repeatable
+  for the source revision being accepted.
+
+## Performance acceptance after functionality
+
+Use the [performance playbook](performance-playbook.md) and per-protocol
+reference workloads after functional acceptance. Compare fixed binaries in
+interleaved A/B runs with equal payloads, TLS/trust policy, wire features,
+limits and runtime topology. Validate bytes, ordering, lifecycle, error behavior
+and memory ownership with every candidate. Preserve original regression and
+rejected-candidate evidence. Throughput, latency and memory improvements cannot
+be obtained by removing functionality or weakening correctness.

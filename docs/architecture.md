@@ -5,9 +5,11 @@ documents describe feature completeness and their own evidence; this document
 defines the architecture those modules must preserve and the performance rules a
 change must satisfy before it is accepted.
 
-The first requirement is performance beyond the reference implementations. That
-does not relax correctness: protocol conformance, bounded memory, and explicit
-error semantics are prerequisites for measuring speed at all.
+Feature completeness and correctness come first: protocol conformance, bounded
+memory, ownership, cancellation and explicit error semantics must be verified
+before performance optimization. Once that functional acceptance is complete,
+performance beyond the reference implementations remains the objective. Faster
+results cannot justify dropping a feature or weakening a correctness contract.
 
 ## 1. Mission and non-goals
 

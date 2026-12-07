@@ -19,6 +19,7 @@ test {
     _ = @import("client_tests/protocol_policy.zig");
     _ = @import("client_tests/trailers.zig");
     _ = @import("client_tests/body_sources.zig");
+    _ = @import("client_tests/forward_proxy_streaming.zig");
     _ = @import("client_tests/reader_concurrency.zig");
     _ = @import("client_tests/reader_replay.zig");
     _ = @import("client_tests/reader_replay_h3.zig");

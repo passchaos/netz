@@ -53,6 +53,37 @@ HTTPS CONNECT negotiates the origin protocol normally, including `h2`. The
 pool's shared HTTP/2 owner can reuse one tunneled connection for later requests
 to the same origin, with independent streams and deadlines.
 
+## Streaming through a forward proxy
+
+Cleartext forward requests accept Reader bodies through
+`Client.requestUri*` and `Pool.requestUri*`. A known Reader length uses
+Content-Length; an unknown length uses chunked framing and can carry trailers.
+The source takes precedence over the fallback `body`. Expect/100-continue is
+handled before reading the source, so an early final response leaves the
+Reader untouched and retires the incomplete exchange.
+
+`Connection.startRequest*` and `Pool.startRequest*` support the same route:
+
+```zig
+var request = try pool.startRequestWithTimeout("http://example.com/upload", .{
+    .method = "POST",
+    .body_length = .unknown,
+}, .fromSeconds(5));
+defer request.deinit();
+try request.writeBody("first chunk");
+try request.finishBody();
+_ = try request.readResponse(http.ResponseSink.discard());
+```
+
+Direct connection callers pass the absolute URI to `startRequest*`, as they
+do for `Connection.request*`. The native HTTP/1 client exposes
+`startForwardProxyUri`, `startForwardProxyUriWithTimeout` and
+`startForwardProxyUriWithDeadline`. All use the buffered proxy request's URI
+and header policy, preserve the origin Host and strip URI fragments. The
+returned writer uses the ordinary body, trailer, response and abandonment
+contracts. An absolute deadline can be reused across setup, source reads,
+body writes and response consumption.
+
 ## Limits
 
 The proxy transport is cleartext HTTP/1.1. HTTPS-to-proxy, proxy
@@ -66,6 +97,7 @@ Focused coverage is available with:
 zig build test-lib -Dtest-filter='unified HTTP' --summary all
 ```
 
-The regressions exercise a reused cleartext absolute-form proxy connection and
-an HTTPS CONNECT tunnel that verifies origin TLS and keeps proxy authorization
-off the origin request.
+The regressions exercise reused cleartext buffered, Reader and manual streaming
+requests, fixed/chunked/empty bodies, trailers, native writer admission and both
+Threaded/zio execution backends. HTTPS CONNECT checks verify origin TLS and
+keep proxy authorization off the origin request.

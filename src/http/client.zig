@@ -368,7 +368,6 @@ pub const Connection = struct {
     }
 
     fn startRequestBefore(self: *Connection, target: []const u8, options: RequestOptions, deadline: ?std.Io.Clock.Timestamp) Error!RequestHandle {
-        if (self.forward_proxy != null) return error.StreamingBodyUnsupported;
         switch (self.value) {
             .http3 => |owner| return owner.start(target, options, requestBodyLength(options), deadline) catch |err| return @errorCast(err),
             .http1 => |*client| {
@@ -396,7 +395,7 @@ pub const Connection = struct {
                     .body_length = requestBodyLength(options),
                     .trailer_names = names.items,
                 };
-                const writer = if (deadline) |absolute| try client.startRequestWithDeadline(request_options, absolute) else try client.startRequest(request_options);
+                const writer = try startHttp1Writer(self.allocator, client, target, request_options, self.forward_proxy, deadline);
                 return RequestHandle.initHttp1(self.allocator, writer);
             },
             .http2 => |*connection| {
@@ -459,9 +458,6 @@ pub const Connection = struct {
                 if (options.body_source) |source| {
                     switch (source) {
                         .reader => |reader_body| {
-                            if (self.forward_proxy != null) {
-                                return error.StreamingBodyUnsupported;
-                            }
                             return streamHttp1Body(
                                 self.allocator,
                                 client,
@@ -470,6 +466,7 @@ pub const Connection = struct {
                                 headers.items,
                                 trailers.items,
                                 reader_body,
+                                self.forward_proxy,
                                 deadline,
                             );
                         },
@@ -589,6 +586,30 @@ pub const Connection = struct {
 
 const streaming_chunk_size = 16 * 1024;
 
+fn startHttp1Writer(
+    allocator: std.mem.Allocator,
+    client: *http1_runtime.Client,
+    target: []const u8,
+    options: http1_runtime.StreamingRequestOptions,
+    proxy: ?HttpProxy,
+    deadline: ?std.Io.Clock.Timestamp,
+) Error!http1_runtime.RequestWriter {
+    if (proxy) |route| {
+        var stack: [max_stack_headers]http1.Header = undefined;
+        var headers = try header_mapping.mapHttp1(allocator, route.headers, &stack);
+        defer headers.deinit(allocator);
+        const proxy_options: http1_runtime.ProxyOptions = .{ .headers = headers.items };
+        return if (deadline) |until|
+            client.startForwardProxyUriWithDeadline(target, options, proxy_options, until)
+        else
+            client.startForwardProxyUri(target, options, proxy_options);
+    }
+    return if (deadline) |until|
+        client.startRequestWithDeadline(options, until)
+    else
+        client.startRequest(options);
+}
+
 fn streamHttp1Body(
     allocator: std.mem.Allocator,
     client: *http1_runtime.Client,
@@ -597,6 +618,7 @@ fn streamHttp1Body(
     headers: []const http1.Header,
     trailers: []const http1.Header,
     body: types.ReaderBody,
+    proxy: ?HttpProxy,
     deadline: ?std.Io.Clock.Timestamp,
 ) ResponseTimeoutError!OwnedResponse {
     var trailer_names: [max_stack_trailers][]const u8 = undefined;
@@ -609,7 +631,7 @@ fn streamHttp1Body(
         .body_length = body.length,
         .trailer_names = names.items,
     };
-    var writer = if (deadline) |until| try client.startRequestWithDeadline(request_options, until) else try client.startRequest(request_options);
+    var writer = try startHttp1Writer(allocator, client, target, request_options, proxy, deadline);
     defer writer.deinit();
 
     if (writer.expects_continue) {

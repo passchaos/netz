@@ -1,0 +1,25 @@
+{
+  "base_revision": "1c52c9eebc710a2ccb44aa17851b9ee0fb5a0fc5",
+  "zig_version": "0.16.0",
+  "host": "aarch64-macos",
+  "source_sha256": {
+    "src/http/client.zig": "24a075b333b7e3a98e18f8966a1c4c21fcfe697cd84606f0bfdbd4200e9a685f",
+    "src/http/client_tests.zig": "8f64994819df8cda0ae4220ba872ceccc3a541b1c04a439375832f36d284dabd",
+    "src/http/client_tests/forward_proxy_streaming.zig": "3543ee90c2f384db83ee921bae0fa0a2e2749ae3a61d25d8f3b400050394170d",
+    "src/http1/runtime/client.zig": "516cfc2dd40fcf0899a0366b4d043dfa36db25b46fdfa45a25bdd184d0ad2203",
+    "src/http1/runtime/forward_proxy_streaming.zig": "3d5be8880f336de6f7dd0c2efa6042d206e3b84e7304d7308a5bb69163f0dc45",
+    "src/http1/runtime/forward_proxy_streaming_tests.zig": "34203259c7bb490ccd86237e50eab1293a0b65add157eea423786ba01a16d2c8"
+  },
+  "dependency_revisions": {
+    "vail": "d93847a7e091c835406ee10c0a86fd064f1475dd",
+    "vort": "11aa9efcab507ef28529d9223ace6f983a47e074",
+    "kron": "77b9572a0256da0ece836c6b49024b3282bd1d5b",
+    "webpkiz": "35c9f4bfecb51a7794670d474c01b3c6fe541e9e",
+    "regexz": "5673dbf2b4b88e44f6ba5b05543e760d695fcc91",
+    "harnessz": "80117591603f35b1b084b9a5eafd040810ab4b3d"
+  },
+  "zio": {
+    "revision": "8f4ce3a97cc69eddb03409b01d1137c2f99ef42b",
+    "hash": "zio-0.19.1-xHbVVE1kLABhvcTZ2InisM3hdkwDdj0fzzAUxvw2AmGk"
+  }
+}

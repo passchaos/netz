@@ -7,6 +7,7 @@ const socket_address = @import("../../internal/socket_address.zig");
 const runtime = @import("../runtime.zig");
 const endpoint_host = @import("../../internal/endpoint_host.zig");
 const named_connect = @import("../../internal/tcp_connect/named.zig");
+const forward_proxy_streaming = @import("forward_proxy_streaming.zig");
 
 const ConnectIpSession = runtime.ConnectIpSession;
 const ConnectUdpSession = runtime.ConnectUdpSession;
@@ -1695,6 +1696,13 @@ pub const Client = struct {
             ),
         };
     }
+
+    /// Start an absolute-form request over a connected HTTP proxy. URI and
+    /// proxy header storage is needed only while the head is serialized;
+    /// subsequent body, trailer and response operations use the normal writer.
+    pub const startForwardProxyUri = forward_proxy_streaming.start;
+    pub const startForwardProxyUriWithDeadline = forward_proxy_streaming.startWithDeadline;
+    pub const startForwardProxyUriWithTimeout = forward_proxy_streaming.startWithTimeout;
 
     /// Send one absolute-form request over an already connected HTTP proxy.
     /// The target URI must use `http`; HTTPS uses CONNECT plus TLS through the

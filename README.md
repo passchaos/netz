@@ -14,9 +14,9 @@ WebSocket, WebTransport and QUIC entry points and links a runnable example for
 each.
 
 The architecture and performance rules are defined in
-[docs/architecture.md](docs/architecture.md): performance beyond the reference
-implementations is the first acceptance requirement, with correctness, protocol
-conformance, and bounded memory as prerequisites. The profiling, benchmark, and
+[docs/architecture.md](docs/architecture.md): feature completeness, correctness,
+protocol conformance, and bounded memory come first. Performance beyond the
+reference implementations is pursued after functional acceptance. The profiling, benchmark, and
 evidence workflow is in
 [docs/performance-playbook.md](docs/performance-playbook.md), and the complete
 documentation map is in [docs/README.md](docs/README.md).

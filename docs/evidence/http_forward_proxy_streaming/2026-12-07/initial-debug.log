@@ -1,0 +1,192 @@
+1/22 test_scope.test_0...OK
+2/22 http1.mod.test_0...OK
+3/22 http1.mod.test_1...OK
+4/22 http1.mod.test_2...OK
+5/22 http1.runtime.test_0...OK
+6/22 http1.runtime.tests.test_0...OK
+7/22 http1.runtime.write.test_0...OK
+8/22 http1.runtime.proxy_tests.test.HTTP1 forward proxy sends strict absolute-form requests persistently...OK
+9/22 http1.runtime.redirect_tests.test.HTTP redirects retain forward proxy and isolate credentials...OK
+10/22 internal.tcp_connect.test_0...OK
+11/22 tls.mod.test_0...OK
+12/22 tls.stream.mod.test_0...OK
+13/22 internal.stream_io.test_0...OK
+14/22 internal.stream_io.timed_read.test_0...OK
+15/22 tls.stream.record_stream.test_0...OK
+16/22 http.field_value.test_0...OK
+17/22 internal.stream_io.timed_write.test_0...OK
+18/22 http.authority.host.test_0...OK
+19/22 internal.socket_address.test_0...OK
+20/22 internal.socket_address.winsock.test_0...OK
+21/22 tls.stream.alpn_tests.test_0...OK
+22/22 tls.server_identity_file.test_0...OK
+All 22 tests passed.
+1/117 test_scope.test_0...OK
+2/117 http.mod.test_0...OK
+3/117 http.digest.test_0...OK
+4/117 http.multipart.test_0...OK
+5/117 http.authority.mod.test_0...OK
+6/117 http.cookies.mod.test_0...OK
+7/117 quic.client_trust.test_0...OK
+8/117 http.client.test_0...OK
+9/117 http.client_pool.test_0...OK
+10/117 http.client_tests.test_0...OK
+11/117 http.client_tests.forward_proxy_streaming.test.unified HTTP forward proxy Reader uploads retain framing trailers and reuse...OK
+12/117 http.client_tests.forward_proxy_streaming.test.unified HTTP forward proxy Reader uploads work with zio...expected 1, found 0
+FAIL (TestExpectedEqual)
+/Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:118:17: 0x10045814b in expectEqualInner__anon_39663 (test)
+                return error.TestExpectedEqual;
+                ^
+/Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:83:5: 0x1013e3b33 in expectEqual (test)
+    return expectEqualInner(T, expected, actual);
+    ^
+/Users/USER/project-z/netz/src/http/client_tests/forward_proxy_streaming.zig:83:5: 0x1013e3c57 in exerciseReader (test)
+    try std.testing.expectEqual(@as(usize, 1), pool.connectionCount());
+    ^
+/Users/USER/project-z/netz/src/http/client_tests/forward_proxy_streaming.zig:95:5: 0x1013e3e2f in test.unified HTTP forward proxy Reader uploads work with zio (test)
+    try exerciseReader(backend.io());
+    ^
+13/117 http.client_tests.forward_proxy_streaming.test.unified HTTP forward proxy duplex streams preserve trailers and reuse...expected 1, found 0
+FAIL (TestExpectedEqual)
+/Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:118:17: 0x10045814b in expectEqualInner__anon_39663 (test)
+                return error.TestExpectedEqual;
+                ^
+/Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:83:5: 0x1013db2d3 in expectEqual (test)
+    return expectEqualInner(T, expected, actual);
+    ^
+/Users/USER/project-z/netz/src/http/client_tests/forward_proxy_streaming.zig:145:5: 0x1013db3c7 in exerciseDuplex (test)
+    try std.testing.expectEqual(@as(usize, 1), pool.connectionCount());
+    ^
+/Users/USER/project-z/netz/src/http/client_tests/forward_proxy_streaming.zig:151:5: 0x1013e2103 in test.unified HTTP forward proxy duplex streams preserve trailers and reuse (test)
+    try exerciseDuplex(threaded.io());
+    ^
+14/117 http.client_tests.forward_proxy_streaming.test.unified HTTP forward proxy duplex streams work with zio...expected 1, found 0
+FAIL (TestExpectedEqual)
+/Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:118:17: 0x10045814b in expectEqualInner__anon_39663 (test)
+                return error.TestExpectedEqual;
+                ^
+/Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:83:5: 0x1013db2d3 in expectEqual (test)
+    return expectEqualInner(T, expected, actual);
+    ^
+/Users/USER/project-z/netz/src/http/client_tests/forward_proxy_streaming.zig:145:5: 0x1013db3c7 in exerciseDuplex (test)
+    try std.testing.expectEqual(@as(usize, 1), pool.connectionCount());
+    ^
+/Users/USER/project-z/netz/src/http/client_tests/forward_proxy_streaming.zig:157:5: 0x1013db59f in test.unified HTTP forward proxy duplex streams work with zio (test)
+    try exerciseDuplex(backend.io());
+    ^
+15/117 http.client_tests.forward_proxy_streaming.test.unified HTTP forward proxy early final keeps the Reader untouched and retires the connection...OK
+16/117 http.client_tests.forward_proxy_streaming.test.unified HTTP forward proxy early final preserves ownership with zio...OK
+17/117 http1.runtime.test_0...OK
+18/117 internal.tcp_connect.test_0...OK
+19/117 http1.mod.test_0...OK
+20/117 http1.mod.test_1...OK
+21/117 http1.mod.test_2...OK
+22/117 tls.mod.test_0...OK
+23/117 tls.stream.mod.test_0...OK
+24/117 internal.stream_io.test_0...OK
+25/117 internal.stream_io.timed_read.test_0...OK
+26/117 tls.stream.record_stream.test_0...OK
+27/117 http1.runtime.write.test_0...OK
+28/117 http2.runtime.test_0...OK
+29/117 http2.mod.test_0...OK
+30/117 http2.mod.test_1...OK
+31/117 http3.runtime.test_0...OK
+32/117 http3.mod.test_0...OK
+33/117 http3.mod.test_1...OK
+34/117 http3.mod.test_2...OK
+35/117 http3.mod.test_3...OK
+36/117 http3.mod.test_4...OK
+37/117 quic.mod.test_0...OK
+38/117 quic.mod.test_1...OK
+39/117 quic.mod.test_2...OK
+40/117 quic.runtime.test_0...OK
+41/117 quic.runtime.test_1...OK
+42/117 quic.handshake.test_0...OK
+43/117 quic.handshake.client_authentication.test_0...OK
+44/117 quic.protection.test_0...OK
+45/117 quic.tls_client_hello.test_0...OK
+46/117 quic.resumption.mod.test_0...OK
+47/117 quic.tls.mod.test_0...OK
+48/117 quic.one_rtt.test_0...OK
+49/117 quic.packet_space.test_0...OK
+50/117 quic.recovery.test_0...OK
+51/117 quic.congestion.test_0...OK
+52/117 quic.path_validation.test_0...OK
+53/117 quic.connection_id.test_0...OK
+54/117 quic.load_balancing.quic_lb.mod.test_0...OK
+55/117 quic.stream.test_0...OK
+56/117 quic.zero_rtt.mod.test_0...OK
+57/117 quic.resumption.ticket.mod.test_0...OK
+58/117 quic.endpoint_dispatcher.test_0...OK
+59/117 http3.settings.test_0...OK
+60/117 http3.runtime.datagram.test_0...OK
+61/117 http3.runtime.datagram.test_1...OK
+62/117 http3.origin_pool.test_0...OK
+63/117 internal.pool_returns.test_0...OK
+64/117 internal.retired_capacity.test_0...OK
+65/117 internal.owned_fifo_admission.test_0...OK
+66/117 quic.pacing.test_0...OK
+67/117 http3.runtime.qpack.encoder.test_0...OK
+68/117 quic.pmtu.test_0...OK
+69/117 quic.observability.qlog.mod.test_0...OK
+70/117 http3.runtime.body_batch.test_0...OK
+71/117 http.authority.host.test_0...OK
+72/117 internal.priority.test_0...OK
+73/117 internal.stream_io.timed_write.test_0...OK
+74/117 http.client.reader_io.test_0...OK
+75/117 http3.runtime.shared_handshake_client_pool.stream_command.test_0...OK
+76/117 http.client.reader_upload.test_0...OK
+77/117 http2.runtime.transport.output.test_0...OK
+78/117 http.field_name.test_0...OK
+79/117 http.field_value.test_0...OK
+80/117 http1.runtime.forward_proxy_streaming.test_0...OK
+81/117 internal.progress_deadline.test_0...OK
+82/117 internal.secure_random.deadline.test_0...OK
+83/117 http3.socks5_runtime.test_0...OK
+84/117 internal.owned_result_deadline.test_0...OK
+85/117 quic.initial_exchange.flight.test_0...OK
+86/117 quic.address_validation_token.test_0...OK
+87/117 http3.runtime.client.complete_request.test_0...OK
+88/117 internal.socket_address.test_0...OK
+89/117 http1.runtime.forward_proxy_streaming_tests.test.HTTP1 forward proxy streaming preflight preserves the connection and owns trailer names...OK
+90/117 quic.endpoint_dispatcher.tests.test_0...OK
+91/117 quic.one_rtt.tests.mod.test_0...OK
+92/117 quic.one_rtt.tests.mod.test_1...OK
+93/117 quic.handshake.tests.test_0...OK
+94/117 quic.endpoint_server.test_0...OK
+95/117 quic.endpoint_server.tests.test_0...OK
+96/117 http3.runtime.tests.test_0...OK
+97/117 http3.runtime.tests.test_1...OK
+98/117 http3.runtime.development.tests.send.test_0...OK
+99/117 http3.runtime.stream.reader_tests.test_0...OK
+100/117 http3.runtime.client.happy_eyeballs_tests.test_0...OK
+101/117 http3.runtime.concurrent_tests.test_0...OK
+102/117 http3.runtime.receive.field_value_tests.test_0...OK
+103/117 http2.runtime.tests.test_0...OK
+104/117 http2.runtime.tests.test_1...OK
+105/117 http2.runtime.tests.test_2...OK
+106/117 http2.runtime.response.allocation_failure_tests.test_0...OK
+107/117 http2.runtime.response.forbidden_body_tests.test_0...OK
+108/117 http2.runtime.request.credit_failure_tests.test_0...OK
+109/117 http2.runtime.refusal_tests.test_0...OK
+110/117 http2.runtime.concurrent_tests.test_0...OK
+111/117 internal.socket_address.winsock.test_0...OK
+112/117 tls.stream.alpn_tests.test_0...OK
+113/117 tls.server_identity_file.test_0...OK
+114/117 http1.runtime.tests.test_0...OK
+115/117 http1.runtime.proxy_tests.test.HTTP1 forward proxy sends strict absolute-form requests persistently...OK
+116/117 http1.runtime.redirect_tests.test.HTTP redirects retain forward proxy and isolate credentials...OK
+117/117 http.cookies.syntax.test_0...OK
+114 passed; 0 skipped; 3 failed.
+test-http
++- run test test: src/test_scope.zig failure
+error: process exited with error code 1
+failed command: ./.zig-cache/o/bdb7292bc2969f04a508d6e8c660ab9a/test --cache-dir=./.zig-cache --seed=0xa3ee79d9
+
+Build Summary: 12/14 steps succeeded (1 failed)
+test-http transitive failure
++- run test test: src/test_scope.zig failure
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/0f23196b0d50c7a101fff0e31426d825/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0xa3ee79d9 -Z608de9721e26d247 test-http test-http1 -j1 -Dtest-filter=forward proxy -Dtest-progress=true --summary failures
+[traex-zig-guard 2026-12-07 20:28:03] finished Zig tree root=68310 peak=3218MiB result=0

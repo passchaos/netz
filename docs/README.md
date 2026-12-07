@@ -11,6 +11,7 @@ performance record.
 | --- | --- |
 | [usage.md](usage.md) | Practical entry point: dependency setup, runtime init, recommended HTTP/WebSocket/WebTransport/QUIC APIs, deadlines, close and error conventions, runnable examples. |
 | [architecture.md](architecture.md) | Layered design, performance invariants P1-P10, memory/concurrency doctrine, change acceptance checklist, known structural gaps. |
+| [core_protocol_completion.md](core_protocol_completion.md) | Six-protocol functional acceptance requirements, open work and the prerequisite for comparative performance optimization. |
 | [local_network_binding.md](local_network_binding.md) | Source address and native network interface constraints across HTTP, QUIC, WebSocket, WebTransport and proxies. |
 | [architecture/address-resolution.md](architecture/address-resolution.md) | Shared resolver callbacks, system DNS task admission, address ownership and whole-lookup deadlines. |
 | [http-overview.md](http-overview.md) | HTTP/1.1, HTTP/2 and HTTP/3 functionality, unified APIs, defaults, ownership boundaries and verified integration findings. |

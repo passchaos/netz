@@ -288,7 +288,7 @@ configuration, ownership and Pool boundary.
 
 The fixed HTTP proxy has explicit product limits: no TLS connection to the
 proxy itself, authentication challenge exchange, PAC or automatic proxy
-selection. Its forward-H1 path rejects Reader and duplex body streaming. H3
+selection. Its forward-H1 path supports Reader and manual body streaming. H3
 through an HTTP proxy is rejected rather than bypassing that route. Streaming
 multipart parsing exists, but nested multipart is not supported. These are
 supported-scope boundaries rather than the reproduced H2 precedence defect.
