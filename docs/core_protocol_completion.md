@@ -46,9 +46,12 @@ current source and appropriate runtime evidence before being closed.
   are recorded in [the gate evidence](evidence/http_external_clients/2026-12-07.json).
   Hyper 1.11.0 also passed both HTTP/1.1 and HTTP/2 in both roles on the same
   host, including bodies/trailers, informational/Expect, CONNECT, Upgrade,
-  redirect, pool reuse, flow-blocked cancellation, GOAWAY drain and KeyUpdate;
-  see [the HTTP/1 Hyper evidence](evidence/http1_hyper/2026-12-08.json) and
-  [the HTTP/2 Hyper evidence](evidence/http2_hyper/2026-12-08.json).
+  redirect, pool reuse, flow-blocked cancellation, GOAWAY drain and KeyUpdate,
+  and the unified pool selected Hyper h1/h2 with two-request reuse plus the
+  shared seven-request cancellation batch; see
+  [the HTTP/1 Hyper evidence](evidence/http1_hyper/2026-12-08.json),
+  [the HTTP/2 Hyper evidence](evidence/http2_hyper/2026-12-08.json), and
+  [the unified Hyper evidence](evidence/http_unified_hyper/2026-12-08.json).
 - HTTP/2 conformance: strict h2spec 2.6.0 passed 147/147 over h2c, TLS 1.3 and
   TLS 1.2 on aarch64 macOS after fixing RFC 9113 5.3.1 self-dependent
   HEADERS/PRIORITY handling, and Hyper 1.11.0 passed both roles over h2c and

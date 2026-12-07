@@ -3286,9 +3286,14 @@ state and returns transport `MAX_STREAMS` credit.
    pooled multiplexing/batch/streaming senders, redirects and rustls
    KeyUpdate. After the final GOAWAY, the fixture accepts
    `ConnectionGoAway`, `ConnectionResetByPeer`, or `ConnectionClosed` for the
-   refused request because Hyper may close the socket first. See
-   `docs/evidence/http1_hyper/2026-12-08.json` and
-   `docs/evidence/http2_hyper/2026-12-08.json`.
+   refused request because Hyper may close the socket first. The unified pool
+   gate also passed: Hyper h1 with ALPN `http/1.1` and h2 with ALPN `h2`, two
+   requests on one reusable connection per protocol, plus the shared H2
+   seven-request batch with a canceled first request, late sibling, surviving
+   second request and later reuse. See
+   `docs/evidence/http1_hyper/2026-12-08.json`,
+   `docs/evidence/http2_hyper/2026-12-08.json`, and
+   `docs/evidence/http_unified_hyper/2026-12-08.json`.
    On 2026-10-16,
    `zig build interop-http-external-clients -Doptimize=ReleaseFast` ran
    installed curl 8.5.0 (libcurl/OpenSSL/nghttp2 1.59.0) against netz
