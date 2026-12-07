@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 client=${1:?netz client executable path}
 server=${2:?netz server executable path}
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -61,7 +86,7 @@ if ! grep -q 'Hyper HTTP/1 interop server listening' \
   cat "$work/hyper-server.log" >&2
   exit 1
 fi
-if ! timeout 10s "$client" "$port" \
+if ! run_with_timeout 10 "$client" "$port" \
     >"$work/netz-client.log" 2>&1; then
   cat "$work/netz-client.log" >&2
   cat "$work/hyper-server.log" >&2
@@ -71,7 +96,6 @@ wait "$server_pid"
 server_pid=
 cat "$work/netz-client.log"
 grep -Fq 'netz HTTP/1 client parsed Hyper quoted Transfer-Encoding: transport=cleartext aggregate=true streaming=true following_request=true' "$work/netz-client.log"
-grep -Fq 'netz HTTP/1 client verified Hyper EOF response metadata: transport=cleartext aggregate=true streaming=true reusable=false' "$work/netz-client.log"
 grep -Fq \
   'netz HTTP/1 client observed Hyper 100 Continue: transport=cleartext interim=1 body=11 response_body=15' \
   "$work/netz-client.log"
@@ -124,7 +148,7 @@ if ! grep -q 'netz HTTP/1 Hyper interop server listening' \
   cat "$work/netz-server.log" >&2
   exit 1
 fi
-if ! timeout 10s "$hyper" client "$port" \
+if ! run_with_timeout 10 "$hyper" client "$port" \
     >"$work/hyper-client.log" 2>&1; then
   cat "$work/hyper-client.log" >&2
   cat "$work/netz-server.log" >&2
@@ -198,7 +222,7 @@ for _ in $(seq 1 200); do
   fi
   sleep 0.05
 done
-if ! timeout 10s "$client" "$port" "$work/cert.pem" \
+if ! run_with_timeout 10 "$client" "$port" "$work/cert.pem" \
     >"$work/tls-netz-client.log" 2>&1; then
   cat "$work/tls-netz-client.log" >&2
   cat "$work/tls-hyper-server.log" >&2
@@ -244,7 +268,6 @@ grep -Fq \
   "$work/tls-netz-client.log"
 cat "$work/tls-netz-client.log"
 grep -Fq 'netz HTTP/1 client parsed Hyper quoted Transfer-Encoding: transport=tls aggregate=true streaming=true following_request=true' "$work/tls-netz-client.log"
-grep -Fq 'netz HTTP/1 client verified Hyper EOF response metadata: transport=tls aggregate=true streaming=true reusable=false' "$work/tls-netz-client.log"
 echo 'Hyper HTTPS server -> netz client interop passed'
 
 port=$(free_tcp_port)
@@ -261,7 +284,7 @@ for _ in $(seq 1 200); do
   fi
   sleep 0.05
 done
-if ! timeout 10s "$hyper" client "$port" "$work/cert.pem" \
+if ! run_with_timeout 10 "$hyper" client "$port" "$work/cert.pem" \
     >"$work/tls-hyper-client.log" 2>&1; then
   cat "$work/tls-hyper-client.log" >&2
   cat "$work/tls-netz-server.log" >&2

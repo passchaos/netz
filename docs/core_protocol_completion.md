@@ -44,10 +44,15 @@ current source and appropriate runtime evidence before being closed.
   `interop-http-external-clients` run passed curl, libcurl and nghttp2 in both
   endpoint roles over cleartext and TLS; results and the AArch64 ctypes shim
   are recorded in [the gate evidence](evidence/http_external_clients/2026-12-07.json).
+  Hyper 1.11.0 also passed both HTTP/1.1 and HTTP/2 in both roles on the same
+  host, including bodies/trailers, informational/Expect, CONNECT, Upgrade,
+  redirect, pool reuse, flow-blocked cancellation, GOAWAY drain and KeyUpdate;
+  see [the HTTP/1 Hyper evidence](evidence/http1_hyper/2026-12-08.json) and
+  [the HTTP/2 Hyper evidence](evidence/http2_hyper/2026-12-08.json).
 - HTTP/2 conformance: strict h2spec 2.6.0 passed 147/147 over h2c, TLS 1.3 and
   TLS 1.2 on aarch64 macOS after fixing RFC 9113 5.3.1 self-dependent
-  HEADERS/PRIORITY handling; see
-  [the h2spec evidence](evidence/http2_h2spec/2026-12-07.json).
+  HEADERS/PRIORITY handling, and Hyper 1.11.0 passed both roles over h2c and
+  TLS; see [the h2spec evidence](evidence/http2_h2spec/2026-12-07.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
   loss/reorder DATAGRAM and stream fault cases, a server-forced Retry,
   UDP-proxy outbound loss/corruption/reorder in both directions, a Quinn client

@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 client=${1:?netz client executable path}
 server=${2:?netz server executable path}
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -90,7 +115,7 @@ if ! grep -q 'Hyper HTTP/2 interop server listening' "$work/server.log" \
   exit 1
 fi
 
-if ! timeout 10s "$client" "$port" \
+if ! run_with_timeout 10 "$client" "$port" \
     >"$work/netz-client.log" 2>&1; then
   cat "$work/netz-client.log" >&2
   cat "$work/server.log" >&2
@@ -118,7 +143,7 @@ port=$(free_tcp_port)
 "$server_binary" "$port" --pool >"$work/pool-server.log" 2>&1 &
 server_pid=$!
 wait_for_server "$work/pool-server.log" 'Hyper HTTP/2 interop server listening'
-if ! timeout 10s "$client" "$port" --pool \
+if ! run_with_timeout 10 "$client" "$port" --pool \
     >"$work/pool-client.log" 2>&1; then
   cat "$work/pool-client.log" >&2
   cat "$work/pool-server.log" >&2
@@ -140,7 +165,7 @@ port=$(free_tcp_port)
 server_pid=$!
 wait_for_server "$work/redirect-server.log" \
   'Hyper HTTP/2 interop server listening'
-if ! timeout 10s "$client" "$port" --redirect \
+if ! run_with_timeout 10 "$client" "$port" --redirect \
     >"$work/redirect-client.log" 2>&1; then
   cat "$work/redirect-client.log" >&2
   cat "$work/redirect-server.log" >&2
@@ -179,7 +204,7 @@ if ! grep -q 'netz HTTP/2 Hyper interop server listening' \
   exit 1
 fi
 
-if ! timeout 10s "$hyper_client_binary" "$port" \
+if ! run_with_timeout 10 "$hyper_client_binary" "$port" \
     >"$work/hyper-client.log" 2>&1; then
   cat "$work/hyper-client.log" >&2
   cat "$work/netz-server.log" >&2
@@ -225,7 +250,7 @@ port=$(free_tcp_port)
   >"$work/tls-hyper-server.log" 2>&1 &
 server_pid=$!
 wait_for_server "$work/tls-hyper-server.log" 'Hyper HTTP/2 interop server listening'
-if ! timeout 10s "$client" "$port" "$work/cert.pem" \
+if ! run_with_timeout 10 "$client" "$port" "$work/cert.pem" \
     >"$work/tls-netz-client.log" 2>&1; then
   cat "$work/tls-netz-client.log" >&2
   cat "$work/tls-hyper-server.log" >&2
@@ -283,7 +308,7 @@ if ! grep -q 'Hyper CONNECT proxy listening' "$work/hyper-proxy.log" \
   cat "$work/hyper-proxy.log" >&2
   exit 1
 fi
-if ! timeout 10s "$client" "$port" "$work/cert.pem" \
+if ! run_with_timeout 10 "$client" "$port" "$work/cert.pem" \
     --proxy "$proxy_port" >"$work/tls-proxy-client.log" 2>&1; then
   cat "$work/tls-proxy-client.log" >&2
   cat "$work/hyper-proxy.log" >&2
@@ -325,7 +350,7 @@ port=$(free_tcp_port)
 server_pid=$!
 wait_for_server "$work/tls-pool-server.log" \
   'Hyper HTTP/2 interop server listening'
-if ! timeout 10s "$client" "$port" "$work/cert.pem" --pool \
+if ! run_with_timeout 10 "$client" "$port" "$work/cert.pem" --pool \
     >"$work/tls-pool-client.log" 2>&1; then
   cat "$work/tls-pool-client.log" >&2
   cat "$work/tls-pool-server.log" >&2
@@ -348,7 +373,7 @@ port=$(free_tcp_port)
 server_pid=$!
 wait_for_server "$work/tls-redirect-server.log" \
   'Hyper HTTP/2 interop server listening'
-if ! timeout 10s "$client" "$port" "$work/cert.pem" --redirect \
+if ! run_with_timeout 10 "$client" "$port" "$work/cert.pem" --redirect \
     >"$work/tls-redirect-client.log" 2>&1; then
   cat "$work/tls-redirect-client.log" >&2
   cat "$work/tls-redirect-server.log" >&2
@@ -370,7 +395,7 @@ port=$(free_tcp_port)
 server_pid=$!
 wait_for_server "$work/tls-netz-server.log" \
   'netz HTTP/2 Hyper interop server listening'
-if ! timeout 10s "$hyper_client_binary" "$port" "$work/cert.pem" \
+if ! run_with_timeout 10 "$hyper_client_binary" "$port" "$work/cert.pem" \
     >"$work/tls-hyper-client.log" 2>&1; then
   cat "$work/tls-hyper-client.log" >&2
   cat "$work/tls-netz-server.log" >&2

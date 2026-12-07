@@ -3273,6 +3273,22 @@ state and returns transport `MAX_STREAMS` credit.
    opt-in and its TLS 1.2 ClientHello omits `extended_master_secret`), so the
    evidence records the source build. The runner also uses a bash 3.2-safe
    empty-array expansion. See `docs/evidence/http2_h2spec/2026-12-07.json`.
+   On 2026-12-08 both Hyper process gates were rerun on aarch64 macOS with
+   Hyper 1.11.0 (tag `v1.11.0`, commit `67ace64`) cloned under `~/Work/hyper`.
+   `interop-http1-hyper` passed both directions over cleartext and TLS,
+   including bodies/trailers, 103/102, Expect/100, 417, CONNECT, Upgrade,
+   redirect, pooled reuse, graceful drain, and trailer rejection. The legacy
+   HTTP/1.0 `/eof` case was removed from both fixtures because netz supports
+   HTTP/1.1 only; close-delimited response handling remains covered by the
+   in-repo HTTP/1 runtime tests. `interop-http2-hyper-client` passed both
+   directions over h2c and TLS, including trailers, keep-alive, concurrent
+   handlers, flow-blocked cancellation with a surviving sibling, GOAWAY drain,
+   pooled multiplexing/batch/streaming senders, redirects and rustls
+   KeyUpdate. After the final GOAWAY, the fixture accepts
+   `ConnectionGoAway`, `ConnectionResetByPeer`, or `ConnectionClosed` for the
+   refused request because Hyper may close the socket first. See
+   `docs/evidence/http1_hyper/2026-12-08.json` and
+   `docs/evidence/http2_hyper/2026-12-08.json`.
    On 2026-10-16,
    `zig build interop-http-external-clients -Doptimize=ReleaseFast` ran
    installed curl 8.5.0 (libcurl/OpenSSL/nghttp2 1.59.0) against netz

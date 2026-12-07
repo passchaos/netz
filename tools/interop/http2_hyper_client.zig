@@ -301,15 +301,26 @@ pub fn main(init: std.process.Init) !void {
     {
         return error.InvalidResponse;
     }
-    try std.testing.expectError(
+    const after_goaway = connection.request(.{
+        .method = "GET",
+        .path = "/after-goaway",
+        .scheme = "http",
+        .authority = "localhost",
+    });
+    if (after_goaway) |response_value| {
+        var refused_response = response_value;
+        refused_response.deinit(allocator);
+        return error.ExpectedGoAwayRefusal;
+    } else |err| switch (err) {
+        // Hyper may close the socket immediately after its final GOAWAY, so
+        // the refused request can surface as a transport reset instead of the
+        // cached GOAWAY error. Both outcomes prove no new stream was served.
         error.ConnectionGoAway,
-        connection.request(.{
-            .method = "GET",
-            .path = "/after-goaway",
-            .scheme = "http",
-            .authority = "localhost",
-        }),
-    );
+        error.ConnectionResetByPeer,
+        error.ConnectionClosed,
+        => {},
+        else => return err,
+    }
     std.debug.print(
         "netz HTTP/2 client drained Hyper GOAWAY: transport={s} active_stream=9 new_request_refused=true client_io=zio-std-io server_io=hyper-tokio\n",
         .{if (tls_enabled) "tls" else "h2c"},
