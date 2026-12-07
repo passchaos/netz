@@ -67,3 +67,33 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   conformance.
 - Repeatable native runs beyond macOS aarch64.
 - The performance phase, after functional acceptance.
+
+## Recheck at `400a3c96`
+
+The focused roots were rerun after the HPACK Huffman decode optimization, the
+QUIC unauthenticated-short-packet discard fix, and the WebTransport benchmark
+control changes. All six roots pass:
+
+| Suite | Result |
+| --- | --- |
+| HTTP/1.1 | 511 passed, 0 skipped, 0 failed |
+| HTTP/2 | 1014 passed, 0 skipped, 0 failed |
+| HTTP/3 | 1009 passed, 4 skipped, 0 failed |
+| QUIC | 1161 passed, 25 skipped, 0 failed |
+| WebSocket | 574 passed, 1 skipped, 0 failed |
+| WebTransport | 804 passed, 2 skipped, 0 failed |
+
+The QUIC count is one higher than the `dd6edf61` run because of the new
+blocking-receive authentication-discard regression test.
+
+The first HTTP/3 run failed
+`http3.runtime.concurrent.command_completion_tests.test.HTTP/3 concurrent
+command cancellation joins skipped stack command before return` with
+`expected 1, found 2` joins under host load averages around 14. An immediate
+rerun of the same binary and seed family passed 1009/1013 with 4 skipped, so
+the failure is recorded as a timing flake, not a regression
+([flake log](recheck-http3-flake.log), [clean rerun](recheck-http3.log)).
+
+Logs: [HTTP/1](recheck-http1.log), [HTTP/2](recheck-http2.log),
+[HTTP/3](recheck-http3.log), [QUIC](recheck-quic.log),
+[WebSocket](recheck-websocket.log), [WebTransport](recheck-webtransport.log).

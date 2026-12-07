@@ -40,7 +40,11 @@ current source and appropriate runtime evidence before being closed.
 
 - Focused acceptance: the 2026-12-08 run passes all six protocol roots
   (HTTP/1.1 511, HTTP/2 1014, HTTP/3 1009 + 4 skipped, QUIC 1160 + 25 skipped,
-  WebSocket 574 + 1 skipped, WebTransport 804 + 2 skipped) at `dd6edf61`; see
+  WebSocket 574 + 1 skipped, WebTransport 804 + 2 skipped) at `dd6edf61`, and
+  a recheck at `400a3c96` after the HPACK Huffman optimization and QUIC
+  receive-discard fix passes the same roots with QUIC at 1161 + 25 skipped;
+  one HTTP/3 concurrent-command timing test flaked under load and passed on an
+  immediate same-binary rerun. See
   [the acceptance evidence](evidence/core_protocol_acceptance/2026-12-08/README.md).
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
