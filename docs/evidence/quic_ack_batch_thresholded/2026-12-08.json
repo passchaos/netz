@@ -72,7 +72,11 @@
     "http3_root": "1009 passed, 4 skipped, 0 failed",
     "quic_root": "1161 passed, 25 skipped, 0 failed",
     "webtransport_root": "804 passed, 2 skipped, 0 failed",
-    "mixed_benchmark_gate": "stream and datagram modes pass in both role pairs with the benchmark ACK_FREQUENCY request restored"
+    "mixed_benchmark_gate": "stream and datagram modes pass in both role pairs with the benchmark ACK_FREQUENCY request restored",
+    "external_interop": [
+      "GO_BIN=/tmp/go-h2spec-124/bin/go zig build interop-http3-quic-go -j1 passed both roles over QUIC v1/v2, including cancellation, redirects and informational responses.",
+      "GO_BIN=/tmp/go-h2spec-124/bin/go zig build interop-websocket-h3-quic-go -j1 passed both roles over QUIC v1/v2, including Extended CONNECT, fragmented text, Ping/Pong, bounded close and key updates."
+    ]
   },
   "decision": "accepted",
   "source_sha256": {

@@ -1,6 +1,43 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
+# taskset is Linux-only. The benchmark still runs unpinned elsewhere.
+run_pinned_with_timeout() {
+  local seconds=$1
+  local cpu=$2
+  shift 2
+  if command -v taskset >/dev/null 2>&1; then
+    run_with_timeout "$seconds" taskset -c "$cpu" "$@"
+  else
+    run_with_timeout "$seconds" "$@"
+  fi
+}
+
 client=${1:?netz RFC 9220 client executable path}
 server=${2:?netz RFC 9220 server executable path}
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -72,12 +109,20 @@ PY
 
 if [[ ${3:-} == --bench ]]; then
   shift 3
-  mapfile -t bench_cpus < <(python3 - <<'PY'
-import os
-for cpu in sorted(os.sched_getaffinity(0))[:2]:
-    print(cpu)
+  python3 - <<'PY'
+import sys
+if sys.version_info < (3, 10):
+    sys.exit("WebSocket-over-H3 benchmark requires Python 3.10 or newer")
 PY
-  )
+  bench_cpus=($(python3 - <<'PY'
+import os
+try:
+    cpus = sorted(os.sched_getaffinity(0))
+except AttributeError:
+    cpus = list(range(os.cpu_count() or 1))
+print(" ".join(str(cpu) for cpu in cpus[:2]))
+PY
+  ))
   if [[ ${#bench_cpus[@]} -lt 2 ]]; then
     echo 'WebSocket-over-H3 comparison requires two available CPUs' >&2
     exit 1
@@ -89,7 +134,7 @@ PY
   iterations=1000
   payload_bytes=4096
   timeout_ms=30000
-  go_args=("${go_version_args[@]}")
+  go_args=(${go_version_args[@]+"${go_version_args[@]}"})
   for arg in "$@"; do
     if [[ $arg == --version=* || $arg == --v2-only ]]; then
       echo 'select benchmark QUIC version with NETZ_WEBSOCKET_H3_INTEROP_VERSION=1|2' >&2
@@ -104,7 +149,7 @@ PY
       --timeout-ms=*) timeout_ms=${arg#--timeout-ms=} ;;
     esac
   done
-  netz_args=("${netz_version_args[@]}" "$@")
+  netz_args=(${netz_version_args[@]+"${netz_version_args[@]}"} "$@")
   time_command=()
   rss_source=gnu-time-maxrss
   if [[ -n ${TIME_BIN:-} ]]; then
@@ -159,13 +204,14 @@ MIIBMDCB1qADAgECAgISNDAKBggqhkjOPQQDAjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwHhcNMjYwMTAx
 EOF
   port=$(free_udp_port)
   if [[ $stats == true ]]; then
-    timeout 180s "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-server.rss" \
-      taskset -c "$server_cpu" "$work/quic-go-rfc9220-peer" \
+    run_pinned_with_timeout 180 "$server_cpu" \
+      "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-server.rss" \
+      "$work/quic-go-rfc9220-peer" \
       -mode bench-server -addr "127.0.0.1:$port" \
       -ca-out "$work/quic-go-bench-ca.pem" "${go_args[@]}" \
       >"$work/quic-go-bench-server.log" 2>&1 &
   else
-    timeout 180s taskset -c "$server_cpu" "$work/quic-go-rfc9220-peer" \
+    run_pinned_with_timeout 180 "$server_cpu" "$work/quic-go-rfc9220-peer" \
       -mode bench-server -addr "127.0.0.1:$port" \
       -ca-out "$work/quic-go-bench-ca.pem" "${go_args[@]}" \
       >"$work/quic-go-bench-server.log" 2>&1 &
@@ -175,13 +221,14 @@ EOF
     QUIC_GO_WEBSOCKET_H3_BENCH_ADDR >/dev/null
   sleep 0.05
   if [[ $stats == true ]]; then
-    timeout 180s "${time_command[@]}" -f '%M' -o "$work/netz-bench-client.rss" \
-      taskset -c "$client_cpu" "$client" \
+    run_pinned_with_timeout 180 "$client_cpu" \
+      "${time_command[@]}" -f '%M' -o "$work/netz-bench-client.rss" \
+      "$client" \
       bench-client "$port" "$work/quic-go-bench-ca.pem" \
       "${netz_args[@]}" \
       >"$work/netz-bench-client.log" 2>&1
   else
-    timeout 180s taskset -c "$client_cpu" "$client" \
+    run_pinned_with_timeout 180 "$client_cpu" "$client" \
       bench-client "$port" "$work/quic-go-bench-ca.pem" \
       "${netz_args[@]}" \
       >"$work/netz-bench-client.log" 2>&1
@@ -201,12 +248,13 @@ EOF
 
   port=$(free_udp_port)
   if [[ $stats == true ]]; then
-    timeout 180s "${time_command[@]}" -f '%M' -o "$work/netz-bench-server.rss" \
-      taskset -c "$server_cpu" "$server" bench-server "$port" \
+    run_pinned_with_timeout 180 "$server_cpu" \
+      "${time_command[@]}" -f '%M' -o "$work/netz-bench-server.rss" \
+      "$server" bench-server "$port" \
       "${netz_args[@]}" \
       >"$work/netz-bench-server.log" 2>&1 &
   else
-    timeout 180s taskset -c "$server_cpu" "$server" \
+    run_pinned_with_timeout 180 "$server_cpu" "$server" \
       bench-server "$port" "${netz_args[@]}" \
       >"$work/netz-bench-server.log" 2>&1 &
   fi
@@ -214,12 +262,13 @@ EOF
   wait_for_line "$server_pid" "$work/netz-bench-server.log" \
     NETZ_WEBSOCKET_H3_BENCH_PORT >/dev/null
   if [[ $stats == true ]]; then
-    timeout 180s "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-client.rss" \
-      taskset -c "$client_cpu" "$work/quic-go-rfc9220-peer" \
+    run_pinned_with_timeout 180 "$client_cpu" \
+      "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-client.rss" \
+      "$work/quic-go-rfc9220-peer" \
       -mode bench-client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
       "${go_args[@]}" >"$work/quic-go-bench-client.log" 2>&1
   else
-    timeout 180s taskset -c "$client_cpu" "$work/quic-go-rfc9220-peer" \
+    run_pinned_with_timeout 180 "$client_cpu" "$work/quic-go-rfc9220-peer" \
       -mode bench-client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
       "${go_args[@]}" >"$work/quic-go-bench-client.log" 2>&1
   fi
@@ -242,7 +291,7 @@ port=$(free_udp_port)
 "$work/quic-go-rfc9220-peer" \
   -mode server -addr "127.0.0.1:$port" \
   -ca-out "$work/quic-go-ca.pem" \
-  "${go_version_args[@]}" \
+  ${go_version_args[@]+"${go_version_args[@]}"} \
   >"$work/quic-go-server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 200); do
@@ -264,8 +313,8 @@ if [[ ! -s "$work/quic-go-ca.pem" ]] || ! \
   cat "$work/quic-go-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" "$work/quic-go-ca.pem" \
-    "${netz_version_args[@]}" >"$work/netz-client.log" 2>&1; then
+if ! run_with_timeout 20 "$client" "$port" "$work/quic-go-ca.pem" \
+    ${netz_version_args[@]+"${netz_version_args[@]}"} >"$work/netz-client.log" 2>&1; then
   cat "$work/netz-client.log" >&2
   cat "$work/quic-go-server.log" >&2
   exit 1
@@ -295,7 +344,7 @@ MIIBMDCB1qADAgECAgISNDAKBggqhkjOPQQDAjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwHhcNMjYwMTAx
 EOF
 
 port=$(free_udp_port)
-"$server" "$port" "${netz_version_args[@]}" \
+"$server" "$port" ${netz_version_args[@]+"${netz_version_args[@]}"} \
   >"$work/netz-server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 200); do
@@ -315,9 +364,9 @@ if ! grep -q 'netz RFC 9220 quic-go interop server listening' \
   cat "$work/netz-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$work/quic-go-rfc9220-peer" \
+if ! run_with_timeout 20 "$work/quic-go-rfc9220-peer" \
     -mode client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
-    "${go_version_args[@]}" >"$work/quic-go-client.log" 2>&1; then
+    ${go_version_args[@]+"${go_version_args[@]}"} >"$work/quic-go-client.log" 2>&1; then
   cat "$work/quic-go-client.log" >&2
   cat "$work/netz-server.log" >&2
   exit 1

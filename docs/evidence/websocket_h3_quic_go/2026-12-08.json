@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "gate": "interop-websocket-h3-quic-go",
+  "status": "passed",
+  "command": "GO_BIN=/tmp/go-h2spec-124/bin/go zig build interop-websocket-h3-quic-go -j1",
+  "base_revision": "5f1c14f0",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "go_version": "go1.24.13 darwin/arm64",
+  "peer": "quic-go v0.59.0 RFC 9220 fixture from the repository-owned Go module",
+  "coverage": [
+    "QUIC v1 and v2 in both endpoint roles",
+    "RFC 9220 Extended CONNECT with tls_verified=true and origin=true",
+    "subprotocol=netz-chat, masked fragmented text, permessage-deflate with no_context_takeover",
+    "Ping/Pong and bounded close 1000/done",
+    "local_key_updates=1 and peer_key_updates=1 in both directions",
+    "client_io/server_io identities: zio-std-io and quic-go-netpoll"
+  ],
+  "portability_changes": [
+    "The gate defines run_with_timeout and run_pinned_with_timeout instead of calling GNU timeout and taskset directly.",
+    "Bench-mode CPU enumeration falls back from os.sched_getaffinity to os.cpu_count() and no longer requires bash 4 mapfile.",
+    "Empty go_version_args/netz_version_args expansions use the bash 3.2 empty-safe ${arr[@]+\"${arr[@]}\"} form.",
+    "Bench mode requires Python 3.10+ for the checked-in benchmark checkers.",
+    "The interop-mode 20-second bounds use the portable timeout helper; macOS runs unpinned."
+  ],
+  "notes": "This run also re-verifies the WebSocket-over-H3 path after the QUIC unauthenticated-short-packet discard fix and the thresholded ACK coalescing change. The previous evidence was recorded on 2026-11-01.",
+  "logs": [
+    "2026-12-08/interop.log"
+  ],
+  "source_sha256": {
+    "tools/interop/websocket_h3_quic_go.sh": "c18998338417527f87584377fba382c7c318740ddf8f086e2e523479b9bb63fd",
+    "tools/interop/websocket_h3_quic_go_client.zig": "91f168c1d1a55a4a445732cd5bba700739dac46935fcd8253e22121ec173d468",
+    "tools/interop/websocket_h3_quic_go_server.zig": "5735c1dbfde792b96154f4b5c2d0b4235e749014280c003a23ffad09e2b7de2d"
+  }
+}

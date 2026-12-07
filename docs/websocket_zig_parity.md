@@ -874,7 +874,11 @@ regression sample; the one-time CONNECT allocation removal is intentionally not
 presented as a steady-state echo throughput gain.
 The `bench-websocket-hyper-h2` cross-pair gate also runs natively on aarch64
 macOS after replacing its GNU `timeout`/`taskset` calls with portable helpers
-and falling back from `sched_getaffinity` to `os.cpu_count()`. Five checked
+and falling back from `sched_getaffinity` to `os.cpu_count()`. The RFC 9220
+quic-go interop gate was likewise made portable and passed natively on
+aarch64 macOS for QUIC v1/v2 in both roles after the QUIC receive-discard and
+ACK-coalescing changes; see
+`docs/evidence/websocket_h3_quic_go/2026-12-08.json`. Five checked
 runs with 20 warmups and 1,000 4-KiB binary echoes measured a
 netz-client+Hyper-server median of 110.3 us/roundtrip (70.8 logical MiB/s,
 range 105.8-241.3 us) and a Hyper-client+netz-server median of
