@@ -209,16 +209,20 @@ pub fn processTlsConnection(
     var address_storage: [1 + 1 + 255 + 2]u8 = undefined;
     const decoded = try readAddress(connection, &address_storage);
 
-    var first_payload: [1]u8 = undefined;
+    // A client may append an optional CRLF before its first payload byte.
+    // Read up to two bytes so a payload that merely starts with '\r' is not
+    // discarded when the next byte is not '\n'.
+    var first_payload: [2]u8 = undefined;
     var initial_payload: []const u8 = "";
-    const first_count = try connection.read(&first_payload);
+    const first_count = try connection.read(first_payload[0..1]);
     if (first_count == 0) {
         return error.TruncatedRequest;
     }
     if (first_payload[0] == '\r') {
-        var second: [1]u8 = undefined;
-        try readExact(connection, &second);
-        if (second[0] != '\n') return error.InvalidRequest;
+        try readExact(connection, first_payload[1..2]);
+        if (first_payload[1] != '\n') {
+            initial_payload = first_payload[0..2];
+        }
     } else {
         initial_payload = first_payload[0..1];
     }

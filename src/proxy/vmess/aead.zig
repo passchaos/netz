@@ -40,31 +40,53 @@ pub fn kdf16(key: []const u8, path: []const []const u8) [16]u8 {
 }
 
 fn eval(chain: []const []const u8, data: []const u8) [32]u8 {
-    if (chain.len == 0) {
+    return evalInner(chain, chain.len, 0, data);
+}
+
+/// Evaluates the nested KDF while streaming the HMAC message through the hash
+/// state instead of concatenating it into a fixed-size stack buffer. `top` is
+/// the number of remaining chain entries and `prefix_blocks` counts the `ipad`
+/// blocks accumulated on the all-inner path; the outer branch restarts both.
+fn evalInner(
+    chain: []const []const u8,
+    top: usize,
+    prefix_blocks: usize,
+    data: []const u8,
+) [32]u8 {
+    if (top == 0) {
+        var state = Hmac.init(kdf_base);
+        var index: usize = 0;
+        while (index < prefix_blocks) : (index += 1) {
+            var keypad: [64]u8 = @splat(0);
+            normalizeKey(chain[index], &keypad);
+            var ipad: [64]u8 = undefined;
+            for (keypad, 0..) |byte, pad_index| {
+                ipad[pad_index] = byte ^ 0x36;
+            }
+            state.update(&ipad);
+        }
+        state.update(data);
         var output: [32]u8 = undefined;
-        Hmac.create(&output, data, kdf_base);
+        state.final(&output);
         return output;
     }
-    const outer_key = chain[chain.len - 1];
-    var keypad: [64]u8 = @splat(0);
-    normalizeKey(outer_key, &keypad);
 
-    var inner_input: [64 + 512]u8 = undefined;
+    const index = top - 1;
+    var keypad: [64]u8 = @splat(0);
+    normalizeKey(chain[index], &keypad);
     var ipad: [64]u8 = undefined;
-    for (keypad, 0..) |byte, index| ipad[index] = byte ^ 0x36;
-    @memcpy(inner_input[0..64], &ipad);
-    @memcpy(inner_input[64..][0..data.len], data);
-    const inner = eval(
-        chain[0 .. chain.len - 1],
-        inner_input[0 .. 64 + data.len],
-    );
+    var opad: [64]u8 = undefined;
+    for (keypad, 0..) |byte, pad_index| {
+        ipad[pad_index] = byte ^ 0x36;
+        opad[pad_index] = byte ^ 0x5c;
+    }
+
+    const inner = evalInner(chain, top - 1, prefix_blocks + 1, data);
 
     var outer_input: [64 + 32]u8 = undefined;
-    var opad: [64]u8 = undefined;
-    for (keypad, 0..) |byte, index| opad[index] = byte ^ 0x5c;
     @memcpy(outer_input[0..64], &opad);
     @memcpy(outer_input[64..][0..32], &inner);
-    return eval(chain[0 .. chain.len - 1], outer_input[0..96]);
+    return evalInner(chain[0 .. top - 1], top - 1, 0, outer_input[0..96]);
 }
 
 fn normalizeKey(key: []const u8, output: *[64]u8) void {
@@ -381,8 +403,8 @@ pub fn decodeResponseHeader(
     var header_plain: [255]u8 = undefined;
     decryptor.process(header_plain[0..length], payload_plain[0..length]);
     if (header_plain[0] != response_header) return error.InvalidAuthID;
-    if (length >= 3 and header_plain[2] != 0) {
-        const command_len = header_plain[3];
+    if (length >= 4 and header_plain[2] != 0) {
+        const command_len: usize = header_plain[3];
         if (length < 4 + command_len) return error.InvalidLength;
     }
 }
@@ -415,6 +437,46 @@ test "VMess AEAD KDF matches the upstream reference vector" {
         },
         &key,
     );
+}
+
+test "VMess AEAD KDF streams inputs longer than the former stack buffer" {
+    const key = "k" ** 700;
+    const path = [_][]const u8{ "first", "second", "third" };
+    const expected = try referenceKdf(std.testing.allocator, &path, key);
+    try std.testing.expectEqual(expected, kdf(key, &path));
+}
+
+/// Heap-backed transcription of the original recursive KDF, kept in tests as
+/// an independent reference for inputs that exceed any fixed stack buffer.
+fn referenceKdf(
+    allocator: std.mem.Allocator,
+    chain: []const []const u8,
+    data: []const u8,
+) ![32]u8 {
+    if (chain.len == 0) {
+        var output: [32]u8 = undefined;
+        Hmac.create(&output, data, kdf_base);
+        return output;
+    }
+    const outer_key = chain[chain.len - 1];
+    var keypad: [64]u8 = @splat(0);
+    normalizeKey(outer_key, &keypad);
+    var ipad: [64]u8 = undefined;
+    var opad: [64]u8 = undefined;
+    for (keypad, 0..) |byte, index| {
+        ipad[index] = byte ^ 0x36;
+        opad[index] = byte ^ 0x5c;
+    }
+    const inner_input = try std.mem.concat(allocator, u8, &.{ &ipad, data });
+    defer allocator.free(inner_input);
+    const inner = try referenceKdf(
+        allocator,
+        chain[0 .. chain.len - 1],
+        inner_input,
+    );
+    const outer_input = try std.mem.concat(allocator, u8, &.{ &opad, &inner });
+    defer allocator.free(outer_input);
+    return referenceKdf(allocator, chain[0 .. chain.len - 1], outer_input);
 }
 
 test "VMess AEAD AuthID round trips and rejects corruption" {

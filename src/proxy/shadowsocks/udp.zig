@@ -183,7 +183,6 @@ pub const Server = struct {
             const now = std.Io.Timestamp.now(self.io, .awake).nanoseconds;
             if (!value.allow(client, 1, now)) return error.RateLimited;
         }
-        const association = try self.getOrCreate(client);
         const salt_len = self.config.method.keyLength();
         if (packet.len < salt_len + 16) return error.MalformedDatagram;
         const salt = packet[0..salt_len];
@@ -236,6 +235,10 @@ pub const Server = struct {
             .udp_associate,
             self.config.connect_timeout,
         );
+        // Authenticate the datagram and resolve its target before creating any
+        // per-client state, so unauthenticated traffic cannot exhaust the
+        // association table or spawn receiver threads.
+        const association = try self.getOrCreate(client);
         try association.socket.send(self.io, &resolved, payload);
         if (self.config.stats) |value| {
             value.addBytesIn(@intCast(payload.len));
