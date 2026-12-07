@@ -65,6 +65,11 @@ run of the direct and proxy Hyper matrices passed fragmented text, Ping/Pong
 with unsolicited Pong tolerance, bounded Close 1000/`done`, verified TLS
 KeyUpdate metadata, exact origin authority and isolated
 `Proxy-Authorization`; see `docs/evidence/websocket_hyper_h2/2026-11-01.json`.
+A 2026-12-08 aarch64 macOS run repeated the direct and three-process proxy
+matrices with Hyper 1.11.0 (tag `v1.11.0`, commit `67ace64`), including the
+rustls KeyUpdate request, unsolicited-Pong tolerance with interleaved data,
+and the isolated proxy credential; see
+`docs/evidence/websocket_hyper_h2/2026-12-08.json`.
 
 RFC 9220 now has an owning authenticated HTTP/3 client/server runtime in
 `websocket.runtime.h3`. It enables `SETTINGS_ENABLE_CONNECT_PROTOCOL`, waits

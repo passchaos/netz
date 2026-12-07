@@ -56,6 +56,11 @@ current source and appropriate runtime evidence before being closed.
   TLS 1.2 on aarch64 macOS after fixing RFC 9113 5.3.1 self-dependent
   HEADERS/PRIORITY handling, and Hyper 1.11.0 passed both roles over h2c and
   TLS; see [the h2spec evidence](evidence/http2_h2spec/2026-12-07.json).
+- WebSocket: the RFC 8441 Hyper gate passed both the direct TLS/h2 and
+  three-process CONNECT-proxy matrices on aarch64 macOS with Hyper 1.11.0,
+  including KeyUpdate, fragmented text, Ping/Pong, unsolicited Pong and bounded
+  close; see
+  [the Hyper evidence](evidence/websocket_hyper_h2/2026-12-08.json).
 - QUIC recovery, Retry and path-churn breadth: independent Quinn 0.11.11
   loss/reorder DATAGRAM and stream fault cases, a server-forced Retry,
   UDP-proxy outbound loss/corruption/reorder in both directions, a Quinn client

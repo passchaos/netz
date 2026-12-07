@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-08",
+  "status": "passed",
+  "gate": "interop-websocket-hyper-h2",
+  "command": "zig build interop-websocket-hyper-h2 -j1",
+  "base_revision": "ede46db6",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "peer": "Hyper 1.11.0 fixture (Tokio/rustls), cloned from tag v1.11.0 at 67ace64",
+  "coverage": [
+    "Direct RFC 8441 Extended CONNECT against a Hyper HTTP/2 server",
+    "Hyper server validates CONNECT method, :protocol=websocket, path and WebSocket version",
+    "Masked fragmented text from netz, unmasked Hyper response, Ping/Pong and bounded Close 1000/done",
+    "Hyper TLS KeyUpdate request and verified TLS/exporter metadata",
+    "Unsolicited Pong tolerated while interleaved application data is preserved",
+    "Three-process route: netz -> Hyper HTTP/1.1 CONNECT proxy -> Hyper TLS/h2 RFC 8441 origin, with exact authority and isolated Proxy-Authorization"
+  ],
+  "transcripts": [
+    "netz RFC 8441 client interoperated with Hyper: transport=tls fragmented-text ping pong bounded-close tls_metadata=verified key_update=verified client_io=zio-std-io server_io=hyper-tokio",
+    "Hyper RFC 8441 server interoperated with netz: fragmented-text ping pong bounded-close client_io=zio-std-io server_io=hyper-tokio",
+    "netz RFC 8441 client tunneled Hyper TLS through Hyper CONNECT proxy: origin=localhost:57897 scheme=https authority=exact proxy_authorization=isolated client_io=zio-std-io proxy_io=hyper-tokio server_io=hyper-tokio",
+    "Hyper CONNECT proxy tunneled netz TLS HTTP/2: authority=localhost:57897 proxy_authorization=true client_io=zio-std-io proxy_io=hyper-tokio",
+    "netz RFC 8441 -> Hyper CONNECT proxy -> Hyper TLS/h2 server interop passed",
+    "exit=0"
+  ],
+  "changes": [
+    "The gate now uses the portable outer timeout when GNU timeout/gtimeout is absent."
+  ],
+  "log": "2026-12-08/gate.log",
+  "source_sha256": {
+    "tools/interop/websocket_hyper_h2.sh": "e597faea6d077c2c7d24b4dbed0c9e748bfb0a91338057e1b36a7ecd5d0495ee",
+    "tools/interop/websocket_hyper_h2_client.zig": "e90d3cba4e8cdabc613a74119affbcafd3577f05c25a32e9acfc7effae6554b1",
+    "tools/interop/websocket_hyper_h2_server.zig": "5502ff4ff5bba9d35f3211ed75ced32e4cc4fdec2d8fe2d4858457ca414830a4"
+  },
+  "hyper_revision": "67ace64 (v1.11.0)"
+}

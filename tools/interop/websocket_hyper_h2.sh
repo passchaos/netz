@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 client=${1:?netz RFC 8441 client executable path}
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 manifest="$repo_root/tools/hyper_http2_flow/Cargo.toml"
@@ -53,7 +78,7 @@ if ! grep -q 'Hyper RFC 8441 server listening' "$work/server.log"; then
   exit 1
 fi
 
-if ! timeout 10s "$client" "$port" >"$work/client.log" 2>&1; then
+if ! run_with_timeout 10 "$client" "$port" >"$work/client.log" 2>&1; then
   cat "$work/client.log" >&2
   cat "$work/server.log" >&2
   exit 1
@@ -103,7 +128,7 @@ for _ in $(seq 1 200); do
   fi
   sleep 0.05
 done
-if ! timeout 10s "$client" "$port" "$work/cert.pem" \
+if ! run_with_timeout 10 "$client" "$port" "$work/cert.pem" \
     >"$work/tls-client.log" 2>&1; then
   cat "$work/tls-client.log" >&2
   cat "$work/tls-server.log" >&2
@@ -165,7 +190,7 @@ for _ in $(seq 1 200); do
   fi
   sleep 0.05
 done
-if ! timeout 10s "$client" "$port" "$work/cert.pem" \
+if ! run_with_timeout 10 "$client" "$port" "$work/cert.pem" \
     --proxy "$proxy_port" >"$work/proxy-client.log" 2>&1; then
   cat "$work/proxy-client.log" >&2
   cat "$work/proxy.log" >&2
