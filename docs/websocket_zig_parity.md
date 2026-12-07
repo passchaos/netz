@@ -120,7 +120,11 @@ User-Agent binding; see `docs/evidence/browser_interop/2026-11-01.json`. A
 2026-11-08 headless Google Chrome 146.0.7680.164 run repeated both matrices,
 including Origin rejection, subprotocol selection, permessage-deflate text,
 binary frames, Ping/Pong and the 1001 browser close, against the current HTTP/1
-Upgrade parser; see `docs/evidence/browser_interop/2026-11-08.json`.
+Upgrade parser; see `docs/evidence/browser_interop/2026-11-08.json`. A
+2026-12-07 headless Google Chrome 152.0.7977.83 run passed both `ws` and `wss`
+on aarch64 macOS with the same matrix; the runner now has a portable outer
+timeout and a completion guard so an early shell exit cannot report success.
+See `docs/evidence/browser_interop/2026-12-07.json`.
 
 `websocket.runtime.TlsServer` negotiates TLS 1.2 or TLS 1.3 before the same transport-neutral
 HTTP Upgrade parser and frame state machine used by cleartext `Server`.

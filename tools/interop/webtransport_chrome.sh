@@ -1,6 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. Keep the outer browser budget identical on
+# hosts without coreutils instead of making the gate Linux-only. The Python
+# fallback waits on the child directly so no watchdog process outlives the
+# gate and trips the Zig process-tree guard.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 netz_server=${1:?netz server executable path}
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
 client_dir="$repo_root/tools/interop/webtransport_chrome"
@@ -52,8 +79,14 @@ cleanup() {
   fi
   rm -rf "$work"
 }
+gate_completed=false
 on_exit() {
   local status=$?
+  # bash 3.2 reports 0 from an EXIT trap after a set -u expansion failure.
+  # Never let an early exit look like a completed gate.
+  if [[ $gate_completed != true && $status -eq 0 ]]; then
+    status=1
+  fi
   if [[ $status -ne 0 ]]; then
     [[ ! -s "$work/rejected-client.log" ]] || cat "$work/rejected-client.log" >&2
     [[ ! -s "$work/rejected-server.log" ]] || cat "$work/rejected-server.log" >&2
@@ -150,7 +183,7 @@ grep -q 'WebTransport interop server listening' \
 BROWSER_NAME="$browser_name" BROWSER_PRODUCT="$browser_product" \
   BROWSER_EXECUTABLE="$browser_executable" \
   WEBTRANSPORT_REJECT_ONLY=1 ORIGIN_PORT="$origin_port" \
-  timeout 30s node "$client_dir/client.js" \
+  run_with_timeout 30 node "$client_dir/client.js" \
   "$rejected_port" "$certificate_hash" >"$work/rejected-client.log" 2>&1
 wait "$server_pid"
 server_pid=
@@ -209,7 +242,7 @@ grep -q 'WebTransport interop server listening' "$work/server.log" || {
 
 if ! BROWSER_NAME="$browser_name" BROWSER_PRODUCT="$browser_product" \
   BROWSER_EXECUTABLE="$browser_executable" ORIGIN_PORT="$origin_port" \
-  timeout 30s node "$client_dir/client.js" \
+  run_with_timeout 30 node "$client_dir/client.js" \
   "$port" "$certificate_hash" >"$work/client.log" 2>&1; then
   sleep 0.2
   exit 1
@@ -246,6 +279,7 @@ if [[ ${WEBTRANSPORT_ORIGIN_ONLY:-0} == 1 ]]; then
     "$work/server.log"
   grep -Fq "client_io=$browser_client_io server_io=zio-std-io" \
     "$work/server.log"
+  gate_completed=true
   exit 0
 fi
 grep -Fq \
@@ -267,3 +301,4 @@ grep -Fq \
   "$work/server.log"
 grep -Fq "client_io=$browser_client_io server_io=zio-std-io" \
   "$work/server.log"
+gate_completed=true

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "date": "2026-12-07",
+  "feature": "real-browser protocol interop on aarch64 macOS",
+  "head": "39899639",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "browser": {
+    "product": "Google Chrome",
+    "version": "152.0.7977.83",
+    "user_agent": "HeadlessChrome/152.0.0.0",
+    "launcher_sha256": "5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c",
+    "process_sha256": "5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c"
+  },
+  "gates": {
+    "webtransport": {
+      "command": "BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' zig build interop-webtransport-chrome -j1",
+      "result": "passed",
+      "evidence": "rejecting Origin 403, CONNECT, DATAGRAM max_datagram_size=1024, bidi, uni, reset=71, stop=72, concurrent_sibling=true, reuse=true, drain-before-close=true, close=77/netz-done",
+      "server_side": "max_datagram_size=1178 oversized_rejected=true, reset=71, stop=72, concurrent_sibling=true, reuse=true, drain-before-close=true, client_io=chromium-network-service server_io=zio-std-io",
+      "details": "webtransport_chrome/2026-12-07.json"
+    },
+    "websocket_cleartext": {
+      "command": "CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' zig build interop-websocket-chrome -j1",
+      "result": "passed",
+      "evidence": "scheme=ws, rejected-origin, accepted-origin, subprotocol, compressed-text, binary, ping-pong, close=1001/netz-browser-done"
+    },
+    "websocket_tls": {
+      "command": "CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' zig build interop-websocket-chrome -j1 -- --tls",
+      "result": "passed",
+      "evidence": "scheme=wss, rejected-origin, accepted-origin, subprotocol, compressed-text, binary, ping-pong, close=1001/netz-browser-done"
+    }
+  },
+  "tooling_change": [
+    "Both browser runners use a portable run_with_timeout helper when GNU timeout/gtimeout is absent; the Python fallback waits on its child so no watchdog process outlives the build tree.",
+    "Both runners force a failing exit status when the shell stops before all success assertions, because bash 3.2 reports 0 from an EXIT trap after a set -u expansion failure.",
+    "The WebTransport browser identity check resolves the launched process image through ps(1) on non-Linux hosts instead of /proc/<pid>/exe."
+  ],
+  "blocked_environment": {
+    "firefox": {
+      "status": "not run",
+      "reason": "Firefox is not installed on this host; STOP_SENDING remains the separately documented browser gap."
+    }
+  },
+  "conclusion": "Chrome 152 passes the WebTransport and WebSocket (ws/wss) browser gates on aarch64 macOS, including Origin rejection, permessage-deflate, DATAGRAM size limits, mapped cancellation codes, session reuse and terminal close.",
+  "source_sha256": {
+    "tools/interop/webtransport_chrome.sh": "a09e4dd82055892fa0c7711fd41ff43ec6dc2d79d422d042f82537085372583f",
+    "tools/interop/webtransport_chrome/client.js": "e06718783dd639cfec395da2369f7b948ee7344e97f47bb4d4f669985326bed2",
+    "tools/interop/websocket_chrome.sh": "a1c80fefe51a2d903b581cdfbc385819f87c0abce4ffdd860dbdf18c644d0801",
+    "tools/interop/websocket_chrome/client.js": "477776d9c9f25d2a13f08c767fb73c4622e66938682d1770f4ed26481d512fca",
+    "tools/interop/webtransport_wtransport_server.zig": "1de68a840f8a1e229534abb9fc839b25c2eed4eba63b20cb00e2d4358dbf47fd",
+    "tools/interop/websocket_chrome_server.zig": "c7d6c2d773279eead291e50f4348dde0830d9bf948351029581a42e085e4cb41"
+  },
+  "logs": {
+    "websocket_cleartext": "2026-12-07/websocket-ws.log",
+    "websocket_tls": "2026-12-07/websocket-wss.log",
+    "webtransport": "webtransport_chrome/2026-12-07/gate.log"
+  },
+  "open": "Firefox STOP_SENDING remains the separately documented browser gap; browser coverage beyond Chromium remains open"
+}

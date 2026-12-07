@@ -230,8 +230,9 @@ Puppeteer, not a native QUIC substitute. It generates a fresh P-256 localhost
 identity because the browser's `serverCertificateHashes` exception requires a
 certificate validity period of at most two weeks. The driver requires
 Puppeteer's launched-browser version to identify Chrome and records both the
-requested launcher and live `/proc/<pid>/exe` SHA-256 values in every client
-success record, alongside the page's Chrome User-Agent. The server receives the
+requested launcher and live process-image SHA-256 values in every client
+success record (`/proc/<pid>/exe` on Linux, `ps -p <pid> -o comm=` elsewhere),
+alongside the page's Chrome User-Agent. The server receives the
 same zio-backed netz server binary and its success records identify the browser
 side as `chromium-network-service`, avoiding a false wtransport runtime label.
 The server receives the
@@ -258,6 +259,13 @@ evidence for CLOSE_WEBTRANSPORT_SESSION metadata propagation.
 It additionally requires Chrome's real
 `WebTransportDatagramDuplexStream.maxDatagramSize` to be a positive negotiated
 limit, while the netz peer performs its own one-byte-over-limit rejection.
+A 2026-12-07 aarch64 macOS run passed both Chrome phases with Chrome
+152.0.7977.83 over the same full matrix: rejecting Origin 403, CONNECT,
+DATAGRAM, bidi/uni streams, RESET_STREAM 71, STOP_SENDING 72, sibling reuse,
+drain-before-close, and close 77/`netz done`. The runner now uses a portable
+outer timeout when GNU `timeout` is absent, and the process-image identity
+check reads `ps(1)` on non-Linux hosts. Logs, tool identities and source hashes
+are in `docs/evidence/webtransport_chrome/2026-12-07.json`.
 The sibling Firefox gate runs the same origin-rejection and accepted-session
 paths through Firefox 156.0.1's native WebTransport/Necko implementation. It
 requires Puppeteer's launched-browser version to begin with `firefox/`, records

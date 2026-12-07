@@ -3,6 +3,24 @@
 const puppeteer = require('puppeteer-core');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const {execFileSync} = require('node:child_process');
+
+// /proc is Linux-only. macOS exposes the executable path through ps(1), which
+// keeps the launcher/process-image identity checks available to both hosts.
+function processImagePath(pid) {
+  if (process.platform === 'linux') {
+    return fs.realpathSync(`/proc/${pid}/exe`);
+  }
+  const command = execFileSync(
+    'ps',
+    ['-p', String(pid), '-o', 'comm='],
+    {encoding: 'utf8'},
+  ).trim();
+  if (command === '') {
+    throw new Error(`ps did not report an executable for pid ${pid}`);
+  }
+  return fs.realpathSync(command);
+}
 
 const [portText, certificateHash] = process.argv.slice(2);
 const port = Number(portText);
@@ -243,7 +261,7 @@ async function runBrowserProbe({
       );
     }
     const browserLauncherSha256 = await sha256File(launchedExecutable);
-    const processImage = fs.realpathSync(`/proc/${browserProcess.pid}/exe`);
+    const processImage = processImagePath(browserProcess.pid);
     const browserProcessSha256 = await sha256File(processImage);
     const browserVersion = await browser.version();
     const expectedVersionPrefix = firefox ? 'firefox/' : 'Chrome/';

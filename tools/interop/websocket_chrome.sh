@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 netz_server=${1:?netz server executable path}
 shift
 use_tls=false
@@ -29,8 +54,14 @@ cleanup() {
   fi
   rm -rf "$work"
 }
+gate_completed=false
 on_exit() {
   local status=$?
+  # bash 3.2 reports 0 from an EXIT trap after a set -u expansion failure.
+  # Never let an early exit look like a completed gate.
+  if [[ $gate_completed != true && $status -eq 0 ]]; then
+    status=1
+  fi
   if [[ $status -ne 0 ]]; then
     [[ ! -s "$work/client.log" ]] || cat "$work/client.log" >&2
     [[ ! -s "$work/server.log" ]] || cat "$work/server.log" >&2
@@ -105,8 +136,12 @@ grep -q 'Chrome WebSocket server listening' "$work/server.log" || {
   exit 1
 }
 
-env NODE_PATH="$client_dir/node_modules" ORIGIN_PORT="$origin_port" \
-  "${chrome_env[@]}" timeout 30s node "$client_js" "$port" "$scheme" \
+export NODE_PATH="$client_dir/node_modules"
+export ORIGIN_PORT="$origin_port"
+for assignment in ${chrome_env[@]+"${chrome_env[@]}"}; do
+  export "$assignment"
+done
+run_with_timeout 30 node "$client_js" "$port" "$scheme" \
   >"$work/client.log" 2>&1
 wait "$server_pid"
 server_pid=
@@ -118,3 +153,4 @@ grep -Fq \
 grep -Fq \
   "netz Chrome WebSocket interop passed: scheme=$scheme rejected-origin accepted-origin subprotocol compressed-text binary ping-pong close=1001/netz-browser-done" \
   "$work/server.log"
+gate_completed=true

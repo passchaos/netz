@@ -1,0 +1,15 @@
+Chrome WebTransport Origin policy passed: rejected=true browser_version=Chrome/152.0.7977.83 browser_launcher_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_process_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36
+debug(zio): Spawning thread 0
+netz WebTransport interop server listening on 127.0.0.1:57593
+netz WebTransport Origin policy passed: rejected=403 client_io=chromium-network-service server_io=zio-std-io
+debug(zio): Removing thread 0
+Chrome WebTransport interop passed: CONNECT DATAGRAM max_datagram_size=1024 bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close=77/netz-done browser_version=Chrome/152.0.7977.83 browser_launcher_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_process_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36
+debug(zio): Spawning thread 0
+netz WebTransport interop server listening on 127.0.0.1:54561
+netz WebTransport interop accepted CONNECT with admission metadata
+netz WebTransport interop received DATAGRAM
+netz WebTransport interop received bidi
+netz WebTransport interop received uni
+netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1178 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close client_io=chromium-network-service server_io=zio-std-io
+debug(zio): Removing thread 0
+EXIT:0
