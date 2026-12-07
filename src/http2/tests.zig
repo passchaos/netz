@@ -136,7 +136,7 @@ test "HTTP/2 payload helpers" {
         .header = .{ .length = 0, .frame_type = .data, .flags = 0, .stream_id = 1 },
         .payload = &.{},
     }));
-    try std.testing.expectError(error.InvalidStreamId, HeadersPayload.parse(.{
+    try std.testing.expectError(error.SelfDependentPriority, HeadersPayload.parse(.{
         .header = .{ .length = 5, .frame_type = .headers, .flags = (@as(Flags, .{ .priority = true })).byte(), .stream_id = 1 },
         .payload = &.{ 0, 0, 0, 1, 16 },
     }));
@@ -159,12 +159,12 @@ test "HTTP/2 PRIORITY payload helper" {
     try std.testing.expectEqual(@as(u8, 200), priority.weight);
 
     try std.testing.expectError(error.InvalidStreamId, PriorityPayload.write(&encoded, allocator, 0, false, 0, 1));
-    try std.testing.expectError(error.InvalidStreamId, PriorityPayload.write(&encoded, allocator, 5, false, 5, 1));
+    try std.testing.expectError(error.SelfDependentPriority, PriorityPayload.write(&encoded, allocator, 5, false, 5, 1));
     try std.testing.expectError(error.InvalidFrameSize, PriorityPayload.parse(.{
         .header = .{ .length = 4, .frame_type = .priority, .flags = 0, .stream_id = 1 },
         .payload = &.{ 0, 0, 0, 0 },
     }));
-    try std.testing.expectError(error.InvalidStreamId, PriorityPayload.parse(.{
+    try std.testing.expectError(error.SelfDependentPriority, PriorityPayload.parse(.{
         .header = .{ .length = 5, .frame_type = .priority, .flags = 0, .stream_id = 5 },
         .payload = &.{ 0, 0, 0, 5, 1 },
     }));

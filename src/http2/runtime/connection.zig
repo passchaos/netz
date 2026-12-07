@@ -14629,10 +14629,30 @@ pub const Connection = struct {
             },
             .priority => {
                 // PRIORITY can be interleaved with DATA/HEADERS and does not
-                // alter the message body.  The envelope validator has already
-                // checked stream id and payload length; parse it here so
-                // malformed priority payloads still fail before being ignored.
-                try legacy_priority.validateFrame(self, frame);
+                // alter the message body. Validate the complete payload,
+                // including RFC 9113 5.3.1 self-dependency. A self-dependent
+                // priority on an open stream is a stream error; an idle
+                // stream cannot be reset, so that case fails the connection
+                // with PROTOCOL_ERROR.
+                legacy_priority.validateFrame(self, frame) catch |err| switch (err) {
+                    error.SelfDependentPriority => {
+                        const stream_id = frame.header.stream_id;
+                        if (!self.peerStreamIsActive(stream_id)) {
+                            // RST_STREAM must not be sent for an idle stream;
+                            // fail the connection so the peer observes
+                            // PROTOCOL_ERROR.
+                            return error.SelfDependentPriority;
+                        }
+                        try self.writeLocalErrorResetStream(
+                            stream_id,
+                            .protocol_error,
+                        );
+                        self.releasePeerStream(stream_id);
+                        self.forgetStreamWindows(stream_id);
+                        return true;
+                    },
+                    else => return err,
+                };
                 return true;
             },
             .priority_update => {

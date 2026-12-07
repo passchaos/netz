@@ -221,6 +221,7 @@ pub fn serveRequestStreamErrorCode(err: anyerror) ?http2.ErrorCode {
         error.MissingPseudoHeader,
         error.InvalidContentLength,
         error.ExtendedConnectDisabled,
+        error.SelfDependentPriority,
         => .protocol_error,
         error.MessageTooLarge => .enhance_your_calm,
         else => null,

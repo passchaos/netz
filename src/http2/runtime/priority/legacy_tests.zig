@@ -151,7 +151,7 @@ fn responseCase(comptime mode: Mode, fragmented: bool) !void {
 
 test "HTTP/2 RFC9218 ignored legacy fields retain stream and framing validation" {
     var connection = runtime.Connection{ .allocator = allocator, .io = undefined, .stream = undefined, .role = .server };
-    const priority = http2.Frame{ .header = .{ .length = 5, .frame_type = .priority, .flags = 0, .stream_id = 1 }, .payload = &.{ 0, 0, 0, 1, 16 } };
+    const priority = http2.Frame{ .header = .{ .length = 5, .frame_type = .priority, .flags = 0, .stream_id = 1 }, .payload = &.{ 0, 0, 0, 0, 16 } };
     try std.testing.expect(try runtime.testing.handleConnectionFrame(&connection, priority));
     connection.peer_no_rfc7540_priorities = true;
     try std.testing.expect(try runtime.testing.handleConnectionFrame(&connection, priority));
@@ -165,16 +165,26 @@ test "HTTP/2 RFC9218 ignored legacy fields retain stream and framing validation"
     var short_priority = priority;
     short_priority.payload = priority.payload[0..4];
     try std.testing.expectError(error.InvalidFrameSize, runtime.testing.handleConnectionFrame(&connection, short_priority));
-    const headers = http2.Frame{ .header = .{ .length = 9, .frame_type = .headers, .flags = 0x2d, .stream_id = 1 }, .payload = &.{ 2, 0, 0, 0, 1, 16, 0x88, 0, 0 } };
-    try std.testing.expectError(error.InvalidStreamId, http2.HeadersPayload.parse(headers));
+    var self_dependent_priority = priority;
+    self_dependent_priority.payload = &.{ 0, 0, 0, 1, 16 };
+    // An idle stream cannot be reset; the self-dependency fails the
+    // connection with PROTOCOL_ERROR.
+    try std.testing.expectError(error.SelfDependentPriority, runtime.testing.handleConnectionFrame(&connection, self_dependent_priority));
+    const headers = http2.Frame{ .header = .{ .length = 9, .frame_type = .headers, .flags = 0x2d, .stream_id = 1 }, .payload = &.{ 2, 0, 0, 0, 0, 16, 0x88, 0, 0 } };
+    const parsed = try http2.HeadersPayload.parse(headers);
+    try std.testing.expect(parsed.priority != null);
     const ignored = try http2.HeadersPayload.parseIgnoringPriority(headers);
     try std.testing.expect(ignored.priority == null);
     try std.testing.expectEqual(@as(u8, 2), ignored.padding_len);
     try std.testing.expectEqualSlices(u8, &.{0x88}, ignored.header_block);
+    var self_dependent_headers = headers;
+    self_dependent_headers.payload = &.{ 2, 0, 0, 0, 1, 16, 0x88, 0, 0 };
+    try std.testing.expectError(error.SelfDependentPriority, http2.HeadersPayload.parse(self_dependent_headers));
+    try std.testing.expectError(error.SelfDependentPriority, http2.HeadersPayload.parseIgnoringPriority(self_dependent_headers));
     var truncated = headers;
     truncated.payload = headers.payload[0..5];
     try std.testing.expectError(error.InvalidFrameSize, http2.HeadersPayload.parseIgnoringPriority(truncated));
     var padded = headers;
-    padded.payload = &.{ 5, 0, 0, 0, 1, 16, 0x88, 0, 0 };
+    padded.payload = &.{ 5, 0, 0, 0, 0, 16, 0x88, 0, 0 };
     try std.testing.expectError(error.InvalidPadding, http2.HeadersPayload.parseIgnoringPriority(padded));
 }

@@ -364,7 +364,7 @@ test "HTTP/2 runtime decodes padded priority HEADERS payloads" {
     try std.testing.expectEqualStrings("ok", response.body);
 }
 
-test "HTTP/2 runtime ignores HEADERS priority self dependency" {
+test "HTTP/2 runtime resets HEADERS priority self dependency" {
     const allocator = std.testing.allocator;
 
     var threaded = std.Io.Threaded.init(allocator, .{});
@@ -381,26 +381,41 @@ test "HTTP/2 runtime ignores HEADERS priority self dependency" {
 
     const Shared = struct {
         server: *Server,
-        saw_expected: bool = false,
+        saw_followup: bool = false,
         err: ?anyerror = null,
 
         fn run(shared: *@This()) void {
-            var connection = shared.server.accept() catch |err| {
+            shared.runFallible() catch |err| {
                 shared.err = err;
-                return;
             };
+        }
+
+        fn runFallible(shared: *@This()) !void {
+            var connection = try shared.server.accept();
             defer connection.close();
 
-            var request = connection.readRequest() catch |err| {
-                shared.err = err;
-                return;
-            };
+            const first = connection.readRequest();
+            if (first) |request_value| {
+                var request = request_value;
+                request.deinit(shared.server.allocator);
+                return error.ExpectedSelfDependencyReset;
+            } else |err| switch (err) {
+                error.SelfDependentPriority => {},
+                else => return err,
+            }
+            connection.sendServeReadError(error.SelfDependentPriority);
+
+            var request = try connection.readRequest();
             defer request.deinit(shared.server.allocator);
-            shared.saw_expected = std.mem.eql(
+            shared.saw_followup = std.mem.eql(
                 u8,
                 request.path,
-                "/self-priority",
+                "/follow-up",
             );
+            try connection.writeResponse(request.stream_id, .{
+                .status = 200,
+                .body = "ok",
+            });
         }
     };
 
@@ -429,9 +444,38 @@ test "HTTP/2 runtime ignores HEADERS priority self dependency" {
         @as(u8, (@as(http2.Flags, .{ .priority = true })).byte());
     try writeFrame(allocator, io, client.stream, .headers, flags, 1, payload.items);
 
+    var reset_frame = try readFrame(allocator, io, client.stream, client.limits);
+    defer reset_frame.deinit(allocator);
+    const reset = try http2.ResetStreamPayload.parse(reset_frame.frame);
+    try std.testing.expectEqual(@as(u31, 1), reset.stream_id);
+    try std.testing.expectEqual(http2.ErrorCode.protocol_error, reset.error_code);
+
+    // The stream error must not poison the connection: a follow-up request on
+    // stream 3 is served normally.
+    block.clearRetainingCapacity();
+    try http2.Hpack.encodeLiteralBlock(&block, allocator, &.{
+        .{ .name = ":method", .value = "GET" },
+        .{ .name = ":path", .value = "/follow-up" },
+        .{ .name = ":scheme", .value = "https" },
+    });
+    try writeFrame(
+        allocator,
+        io,
+        client.stream,
+        .headers,
+        flag_end_headers | flag_end_stream,
+        3,
+        block.items,
+    );
+    try client.addActiveLocalStream(3);
+    var response = try client.readResponse(3, "GET", false, null);
+    defer response.deinit(allocator);
+    try std.testing.expectEqual(@as(u16, 200), response.status);
+    try std.testing.expectEqualStrings("ok", response.body);
+
     thread.join();
     if (shared.err) |err| return err;
-    try std.testing.expect(shared.saw_expected);
+    try std.testing.expect(shared.saw_followup);
 }
 
 test "HTTP/2 runtime answers PING while reading request body" {

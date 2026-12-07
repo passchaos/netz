@@ -6,7 +6,10 @@ const allocator = std.testing.allocator;
 
 pub fn legacyHeaders(connection: *runtime.Connection, id: u31, fields: []const http2.Hpack.HeaderField, fragmented: bool) !void {
     var priority: [5]u8 = undefined;
-    std.mem.writeInt(u32, priority[0..4], id, .big);
+    // Dependency 0 keeps the frame valid while still exercising the ignored
+    // legacy exclusive/weight signals. A self-dependency is a separate
+    // RFC 9113 5.3.1 stream error, covered by dedicated tests.
+    std.mem.writeInt(u32, priority[0..4], 0, .big);
     priority[4] = 16;
     try runtime.testing.writeRawFrame(connection, .priority, 0, id, &priority);
     const block = try connection.hpack_encoder.encodeBlockRetained(allocator, fields);

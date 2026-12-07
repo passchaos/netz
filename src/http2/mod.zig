@@ -15,6 +15,7 @@ pub const Error = wire.Error || error{
     InvalidStreamId,
     InvalidPreface,
     InvalidSetting,
+    SelfDependentPriority,
     IntegerOverflow,
     HpackDynamicTableUnsupported,
     HeaderListTooLarge,
@@ -246,7 +247,7 @@ pub const PriorityPayload = struct {
         if (frame.header.frame_type != .priority) return error.InvalidFrameSize;
         if (frame.header.stream_id == 0) return error.InvalidStreamId;
         const priority = try Priority.parse(frame.payload);
-        if (priority.stream_dependency == frame.header.stream_id) return error.InvalidStreamId;
+        if (priority.stream_dependency == frame.header.stream_id) return error.SelfDependentPriority;
         return .{
             .stream_id = frame.header.stream_id,
             .exclusive = priority.exclusive,
@@ -264,7 +265,7 @@ pub const PriorityPayload = struct {
         weight: u8,
     ) Error!void {
         if (stream_id == 0) return error.InvalidStreamId;
-        if (stream_dependency == stream_id) return error.InvalidStreamId;
+        if (stream_dependency == stream_id) return error.SelfDependentPriority;
         var dep = @as(u32, stream_dependency);
         if (exclusive) dep |= 0x8000_0000;
         const start = list.items.len;
@@ -691,10 +692,14 @@ pub const HeadersPayload = struct {
         var priority: ?Priority = null;
         if (flags.priority) {
             if (frame.payload.len < pos + 5) return error.InvalidFrameSize;
-            if (use_priority) {
-                priority = try Priority.parse(frame.payload[pos .. pos + 5]);
-                if (priority.?.stream_dependency == frame.header.stream_id) return error.InvalidStreamId;
+            // RFC 9113 5.3.1: a stream cannot depend on itself. This is a
+            // stream error even when the deprecated priority signals are
+            // otherwise ignored under RFC 9218.
+            const parsed_priority = try Priority.parse(frame.payload[pos .. pos + 5]);
+            if (parsed_priority.stream_dependency == frame.header.stream_id) {
+                return error.SelfDependentPriority;
             }
+            if (use_priority) priority = parsed_priority;
             pos += 5;
         }
         if (frame.payload.len < pos + @as(usize, pad_len)) return error.InvalidPadding;

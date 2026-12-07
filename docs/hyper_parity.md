@@ -3259,6 +3259,18 @@ state and returns transport `MAX_STREAMS` credit.
    from zio and schedules accepted connections in a `std.Io.Group`, with no
    detached OS-thread fallback; its readiness line identifies
    `server_io=zio-std-io`. This covers the external h2c wire checks.
+   On 2026-12-07 the gate was rerun on aarch64 macOS with a Go 1.24.13 build of
+   the same locked source. It exposed and now covers two RFC 9113 5.3.1 gaps:
+   self-dependent HEADERS were served as ordinary requests, and self-dependent
+   PRIORITY frames were ignored. Priority parsing validates the dependency in
+   both the legacy-signal and RFC 9218-ignored modes; an open stream receives
+   `RST_STREAM(PROTOCOL_ERROR)`, an idle PRIORITY stream fails the connection,
+   and the request reader maps the error to a stream reset. The rerun passes
+   147/147 over h2c, TLS 1.3 and TLS 1.2. The published v2.6.0 darwin/amd64
+   binary is built with Go 1.12.7 and cannot run the TLS arms (TLS 1.3 is
+   opt-in and its TLS 1.2 ClientHello omits `extended_master_secret`), so the
+   evidence records the source build. The runner also uses a bash 3.2-safe
+   empty-array expansion. See `docs/evidence/http2_h2spec/2026-12-07.json`.
    On 2026-10-16,
    `zig build interop-http-external-clients -Doptimize=ReleaseFast` ran
    installed curl 8.5.0 (libcurl/OpenSSL/nghttp2 1.59.0) against netz

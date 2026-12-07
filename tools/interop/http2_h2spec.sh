@@ -116,7 +116,7 @@ log="$work/h2spec.log"
 # skips. Keep it mandatory for the repository gate rather than relying on every
 # caller to remember an optional flag.
 "$h2spec" --host 127.0.0.1 --port "$port" --timeout 2 --strict \
-  "${h2spec_transport_args[@]}" "$@" \
+  ${h2spec_transport_args[@]+"${h2spec_transport_args[@]}"} "$@" \
   2>&1 | tee "$log"
 
 # h2spec currently exits successfully when a selector matches no tests. Its

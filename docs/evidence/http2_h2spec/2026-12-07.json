@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-07",
+  "status": "passed",
+  "gate": "interop-http2-h2spec",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "base_revision": "05fa3354",
+  "h2spec": {
+    "version": "2.6.0",
+    "source_commit": "70ac2294010887f48b18e2d64f5cccd48421fad1",
+    "source": "https://github.com/summerwind/h2spec",
+    "build": "go1.24.13 darwin/arm64, go build -ldflags '-X main.VERSION=2.6.0 -X main.COMMIT=70ac2294010887f48b18e2d64f5cccd48421fad1' ./cmd/h2spec",
+    "binary_sha256": "70520eb7109a8fad3f16c2682ed0e672e1a55943e1512f7283b964271152eb00",
+    "note": "The published v2.6.0 darwin/amd64 release was built with Go 1.12.7. It passes h2c but cannot run the TLS arms: Go 1.12 makes TLS 1.3 opt-in and its TLS 1.2 ClientHello omits extended_master_secret. Building the locked source with Go 1.24.13 gives one client for all three transports."
+  },
+  "commands": [
+    "H2SPEC=/tmp/h2spec/h2spec-1.24 zig build interop-http2-h2spec -j1",
+    "H2SPEC=/tmp/h2spec/h2spec-1.24 zig build interop-http2-h2spec -j1 -- --tls",
+    "H2SPEC=/tmp/h2spec/h2spec-1.24 zig build interop-http2-h2spec -j1 -- --tls12"
+  ],
+  "server": "netz-h2spec-server, Debug, server_io=zio-std-io",
+  "results": [
+    {
+      "transport": "h2c",
+      "exit": 0,
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "failed": 0,
+      "log": "2026-12-07/h2c.log"
+    },
+    {
+      "transport": "tls13",
+      "exit": 0,
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "failed": 0,
+      "log": "2026-12-07/tls13.log"
+    },
+    {
+      "transport": "tls12",
+      "exit": 0,
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "failed": 0,
+      "log": "2026-12-07/tls12.log"
+    }
+  ],
+  "regressions_fixed": [
+    "RFC 9113 5.3.1: HEADERS with a priority dependency equal to its own stream id was served as an ordinary request. Priority parsing now validates the dependency in both the legacy-signal and RFC 9218-ignored modes; the request reader sends RST_STREAM(PROTOCOL_ERROR) for that stream and keeps the connection alive.",
+    "RFC 9113 5.3.1: a self-dependent PRIORITY frame on an open stream now sends RST_STREAM(PROTOCOL_ERROR) and releases the stream; on an idle stream it fails the connection with PROTOCOL_ERROR because RST_STREAM must not be sent for idle streams.",
+    "The h2spec runner uses a bash 3.2-safe empty-array expansion for the h2c transport."
+  ],
+  "source_sha256": {
+    "tools/interop/http2_h2spec.sh": "322d7a87654d2933d1af72d31fc173be1cf8f860cb65a678ba4e0f752b108f7e",
+    "src/http2/mod.zig": "8d2a134cbf6c821ad93495df48a2afa373ae4e954676f9bc23f88cda96928575",
+    "src/http2/runtime/priority/legacy.zig": "da4068e84ee00ca3c242501df64d40b8e133e8058f9c413fac824aead45bb9f4",
+    "src/http2/runtime/connection.zig": "ac8e6be37ab91734bb4456b296005cb1264cc0ada48ffa48e3c57848ea70b0b1",
+    "src/http2/runtime.zig": "536d6dad3a1ec711c0f4607aaa165852e5eed35db4b01c227d6b89ffd3799c62",
+    "src/http2/tests.zig": "6d4c02194e1d5bd335494d2d3d29f908ef066f8a600e981e1d27d4c35f7fb3dc",
+    "src/http2/runtime/headers_priority_tests.zig": "c68441211864883d24b92a352db723aaa4892b21c0fa71488e5d7b74c7752601",
+    "src/http2/runtime/priority/legacy_tests.zig": "19c099eecb094db5d8da2857f8e49694bc0e5d8ac6e1f49ad2cac995845ce30b",
+    "src/http2/runtime/priority/legacy_test_support.zig": "ae91dfced7716c66a55a5a54e1b21c5284796f5746fbc421f7886d9fcb373554"
+  },
+  "supporting_tests": [
+    "zig build test-http2 -j1 '-Dtest-filter=priority self dependency' (36/36)",
+    "zig build test-http2 -j1 (1014/1014)"
+  ]
+}
