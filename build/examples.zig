@@ -393,6 +393,12 @@ pub const specs = [_]Spec{
         .description = "Benchmark HTTP/2 h2c persistent request/response round trips",
     },
     .{
+        .exe_name = "netz-bench-http2-body",
+        .path = "examples/benchmarks/bench_http2_body.zig",
+        .run_step = "bench-http2-body",
+        .description = "Benchmark HTTP/2 h2c fixed-body round trips",
+    },
+    .{
         .exe_name = "netz-bench-grpc-shared",
         .path = "examples/benchmarks/bench_grpc_shared.zig",
         .run_step = "bench-grpc-shared",

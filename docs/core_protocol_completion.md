@@ -137,6 +137,18 @@ header-validation scenarios split wins and stayed inside host noise. The
 Huffman unit tests, HPACK/QPACK filters, and full HTTP/2 and HTTP/3 roots pass.
 See [the Huffman decode evidence](evidence/hpack_huffman_decode/2026-12-08.json).
 
+An aligned HTTP/2 body A/B against Hyper 1.11.0 uses the same dedicated
+server-thread topology as the HTTP/1 body comparison: a fixed body in each
+direction over one persistent h2c connection, 65,535-byte windows, and
+byte-exact verification on both sides. For 16-KiB bodies with 20 warmup and
+200 measured exchanges, netz measured a 79.5-us median (393 MiB/s) versus
+Hyper 141.7 us (220 MiB/s); netz won all eight interleaved pairs at a median
+per-pair ratio of 0.561 with non-overlapping ranges. A second eight-pair batch
+with 1-MiB bodies and 5 warmup / 20 measured exchanges measured 2.82 ms
+(710 MiB/s) versus 4.17 ms (479 MiB/s), a median per-pair ratio of 0.670 with
+8/8 wins. See
+[the HTTP/2 body A/B evidence](evidence/http2_body_hyper_ab/2026-12-08/README.md).
+
 Use the [performance playbook](performance-playbook.md) and per-protocol
 reference workloads after functional acceptance. Compare fixed binaries in
 interleaved A/B runs with equal payloads, TLS/trust policy, wire features,

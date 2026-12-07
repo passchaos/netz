@@ -1,0 +1,194 @@
+ 3:10  up 40 days,  5:25, 12 users, load averages: 14.93 10.40 10.48
+record=run sample=1 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 79743
+  aggregate body MiB/s: 391
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=15948791 ns_per_roundtrip=79743 aggregate_MiB_s=391 complete=true
+record=run sample=1 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 141801
+  aggregate body MiB/s: 220
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=28360375 ns_per_roundtrip=141801 aggregate_MiB_s=220 complete=true
+record=run sample=2 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 141686
+  aggregate body MiB/s: 220
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=28337333 ns_per_roundtrip=141686 aggregate_MiB_s=220 complete=true
+record=run sample=2 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 79664
+  aggregate body MiB/s: 392
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=15932959 ns_per_roundtrip=79664 aggregate_MiB_s=392 complete=true
+record=run sample=3 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 78323
+  aggregate body MiB/s: 398
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=15664792 ns_per_roundtrip=78323 aggregate_MiB_s=398 complete=true
+record=run sample=3 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 151964
+  aggregate body MiB/s: 205
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=30392833 ns_per_roundtrip=151964 aggregate_MiB_s=205 complete=true
+record=run sample=4 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 161171
+  aggregate body MiB/s: 193
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=32234208 ns_per_roundtrip=161171 aggregate_MiB_s=193 complete=true
+record=run sample=4 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 87847
+  aggregate body MiB/s: 355
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=17569541 ns_per_roundtrip=87847 aggregate_MiB_s=355 complete=true
+record=run sample=5 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 82930
+  aggregate body MiB/s: 376
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=16586000 ns_per_roundtrip=82930 aggregate_MiB_s=376 complete=true
+record=run sample=5 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 146592
+  aggregate body MiB/s: 213
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=29318458 ns_per_roundtrip=146592 aggregate_MiB_s=213 complete=true
+record=run sample=6 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 140431
+  aggregate body MiB/s: 222
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=28086375 ns_per_roundtrip=140431 aggregate_MiB_s=222 complete=true
+record=run sample=6 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 78717
+  aggregate body MiB/s: 396
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=15743584 ns_per_roundtrip=78717 aggregate_MiB_s=396 complete=true
+record=run sample=7 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 78708
+  aggregate body MiB/s: 397
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=15741708 ns_per_roundtrip=78708 aggregate_MiB_s=397 complete=true
+record=run sample=7 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 140393
+  aggregate body MiB/s: 222
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=28078666 ns_per_roundtrip=140393 aggregate_MiB_s=222 complete=true
+record=run sample=8 arm=hyper
+Hyper HTTP/2 h2c streaming body benchmark
+  io backend: hyper-tokio
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 140689
+  aggregate body MiB/s: 222
+  checksum: 1966080
+record=config implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=28137875 ns_per_roundtrip=140689 aggregate_MiB_s=222 complete=true
+record=run sample=8 arm=netz
+HTTP/2 h2c streaming body benchmark
+  io backend: zio-std-io
+  mode: fixed
+  body bytes/direction: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 79284
+  aggregate body MiB/s: 394
+  checksum: 9053193548203725652
+record=config implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http2 transport=h2c workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent mode=fixed body_bytes=16384 warmup=20 iterations=200 measured_body_bytes=6553600 server_received_requests=220 elapsed_ns=15856958 ns_per_roundtrip=79284 aggregate_MiB_s=394 complete=true
+ 3:10  up 40 days,  5:25, 12 users, load averages: 14.93 10.40 10.48
