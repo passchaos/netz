@@ -56,6 +56,9 @@ current source and appropriate runtime evidence before being closed.
   and [the H2 peer evidence](evidence/webtransport_h2_python/2026-12-07.json).
 - Cross-protocol APIs: continue checking body replay, partial progress, source
   and callback errors, deadlines, trust policy and same-connection reuse.
+  Reader bodies with declared trailers now stream through an HTTPS CONNECT
+  tunnel and reuse it for a second request; see
+  [the CONNECT streaming evidence](evidence/http_connect_reader_streaming/2026-12-07/README.md).
 - Delivery: make required external peer and native platform gates repeatable
   for the source revision being accepted.
 

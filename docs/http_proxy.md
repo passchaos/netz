@@ -99,5 +99,6 @@ zig build test-lib -Dtest-filter='unified HTTP' --summary all
 
 The regressions exercise reused cleartext buffered, Reader and manual streaming
 requests, fixed/chunked/empty bodies, trailers, native writer admission and both
-Threaded/zio execution backends. HTTPS CONNECT checks verify origin TLS and
-keep proxy authorization off the origin request.
+Threaded/zio execution backends. HTTPS CONNECT checks verify origin TLS,
+keep proxy authorization off the origin request, and stream a Reader body with
+a declared trailer through the tunnel for two same-connection requests.
