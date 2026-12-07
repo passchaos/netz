@@ -878,7 +878,14 @@ and falling back from `sched_getaffinity` to `os.cpu_count()`. The RFC 9220
 quic-go interop gate was likewise made portable and passed natively on
 aarch64 macOS for QUIC v1/v2 in both roles after the QUIC receive-discard and
 ACK-coalescing changes; see
-`docs/evidence/websocket_h3_quic_go/2026-12-08.json`. Five checked
+`docs/evidence/websocket_h3_quic_go/2026-12-08.json`.
+
+The same gate's benchmark mode also runs natively on aarch64 macOS. Three runs
+with 20 warmups and 1,000 4-KiB binary echoes measured a netz median of
+238.0 us (32.8 MiB/s) versus 246.6 us (31.7 MiB/s) for quic-go; runs 1-2 were
+within 1-3% of each other and run 3 contained a quic-go outlier. This is a
+cross-pair same-application-shape parity observation, not an attribution. See
+`docs/evidence/websocket_h3_quic_go/2026-12-08-bench.json`. Five checked
 runs with 20 warmups and 1,000 4-KiB binary echoes measured a
 netz-client+Hyper-server median of 110.3 us/roundtrip (70.8 logical MiB/s,
 range 105.8-241.3 us) and a Hyper-client+netz-server median of

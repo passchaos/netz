@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "date": "2026-12-08",
+  "gate": "bench-websocket-h3-quic-go",
+  "status": "passed",
+  "command": "PATH=$HOME/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/bin:$PATH GO_BIN=/tmp/go-h2spec-124/bin/go zig build bench-websocket-h3-quic-go -Doptimize=ReleaseFast -- --warmup=20 --iterations=1000 --payload-bytes=4096",
+  "base_revision": "ce9522ab",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "go_version": "go1.24.13 darwin/arm64",
+  "peer": "quic-go v0.59.0 RFC 9220 fixture from the repository-owned Go module",
+  "workload": {
+    "mode": "binary-echo",
+    "payload_bytes": 4096,
+    "warmup": 20,
+    "iterations": 1000,
+    "connection_scope": "persistent",
+    "quic_version": 1,
+    "stream_window": 1048576,
+    "connection_window": 8388608,
+    "compression": false,
+    "benchmark_scope": "same-application-shape",
+    "cpu_layout": "client:0,server:1 (advisory only; macOS has no taskset, so the processes were not pinned)"
+  },
+  "runs": 3,
+  "results": {
+    "netz_client_to_quic_go_server_ns_per_roundtrip": [253435.500, 219449.667, 238011.541],
+    "netz_client_to_quic_go_server_MiB_s": [30.826, 35.600, 32.824],
+    "quic_go_client_to_netz_server_ns_per_roundtrip": [246564.750, 218540.542, 446652.875],
+    "quic_go_client_to_netz_server_MiB_s": [31.685, 35.749, 17.491],
+    "netz_median_ns_per_roundtrip": 238011.541,
+    "netz_median_MiB_s": 32.824,
+    "quic_go_median_ns_per_roundtrip": 246564.750,
+    "quic_go_median_MiB_s": 31.685,
+    "per_pair_ratio_netz_over_quic_go": [1.028, 1.004, 0.533],
+    "median_per_pair_ratio": 1.004
+  },
+  "verification": "every run reported 4,096,000 sent and received bytes, checksum 522,240,000, and complete=true/server_complete=true for both role pairs; the benchmark checkers recomputed the rates and rejected mismatches",
+  "notes": "Cross-pair only: the two role pairs use different client and server implementations, so the result is a same-application-shape parity observation, not an attribution. Runs 1-2 measured netz and quic-go within 1-3% of each other; run 3 contains a quic-go outlier at 446.7 us while netz stayed at 238.0 us. Host load averages were 10.7-11.0 and macOS runs unpinned; absolute values are not comparable with the CPU-pinned Linux baselines.",
+  "logs": [
+    "2026-12-08-bench/run-1.log",
+    "2026-12-08-bench/run-2.log",
+    "2026-12-08-bench/run-3.log"
+  ],
+  "source_sha256": {
+    "tools/interop/websocket_h3_quic_go.sh": "c18998338417527f87584377fba382c7c318740ddf8f086e2e523479b9bb63fd",
+    "tools/interop/websocket_h3_quic_go_client.zig": "91f168c1d1a55a4a445732cd5bba700739dac46935fcd8253e22121ec173d468",
+    "tools/interop/websocket_h3_quic_go_server.zig": "5735c1dbfde792b96154f4b5c2d0b4235e749014280c003a23ffad09e2b7de2d"
+  }
+}
