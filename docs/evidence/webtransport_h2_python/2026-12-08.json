@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-08",
+  "feature": "WebTransport over HTTP/2 draft-15 peer refresh after the RFC 9113 priority-parser change",
+  "commit": "546e93eb",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "command": "zig build interop-webtransport-h2-python -j1",
+  "result": "passed",
+  "directions": 2,
+  "tls": "TLSv1.3",
+  "alpn": "h2",
+  "python_packages": {
+    "h2": "4.3.0",
+    "hpack": "4.1.0",
+    "hyperframe": "6.1.0"
+  },
+  "verified": {
+    "rejected_status": 429,
+    "connect_requests": "5 client / 4 server",
+    "virtual_streams_per_healthy_session": 4,
+    "datagram": true,
+    "credit_resume": true,
+    "reset": 42,
+    "reliable_size": 6,
+    "stop": true,
+    "stop_code": 4294967295,
+    "invalid_reset_scoped": true,
+    "reuse_after_error": true,
+    "drain": true,
+    "close": "17 client/server, 19 listener",
+    "capsule_data_fragmentation": true,
+    "endpoint_client_queue": true,
+    "endpoint_client_dropped_cleanup": true,
+    "endpoint_server_pending_cleanup": true,
+    "endpoint_listener": true
+  },
+  "scope": {
+    "independent_peer": true,
+    "browser_deployment_matrix": false,
+    "complete_draft_conformance": false
+  },
+  "log": "2026-12-08/gate.log",
+  "conclusion": "The HTTP/2 WebTransport draft-15 implementation still passes the independent Python peer in both directions after the HTTP/2 priority parser began enforcing RFC 9113 5.3.1 self-dependency errors. Browser HTTP/2 deployment coverage remains open."
+}

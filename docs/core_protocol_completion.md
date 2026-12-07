@@ -64,7 +64,7 @@ current source and appropriate runtime evidence before being closed.
   draft peer coverage and audit capability differences among public adapters.
   See [the browser evidence](evidence/webtransport_chrome/2026-12-07.json),
   [the Firefox evidence](evidence/webtransport_firefox/2026-12-07.json),
-  [the H2 peer evidence](evidence/webtransport_h2_python/2026-12-07.json),
+  [the H2 peer evidence](evidence/webtransport_h2_python/2026-12-08.json),
   [the wtransport evidence](evidence/webtransport_wtransport/2026-12-07.json),
   and [the churn evidence](evidence/webtransport_wtransport_churn/2026-12-07.json).
 - Cross-protocol APIs: continue checking body replay, partial progress, source

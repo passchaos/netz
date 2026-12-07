@@ -2028,7 +2028,10 @@ server-to-server legs, and broader external coverage of that path remains
 open. A 2026-12-07 aarch64 macOS run passed both directions again, including
 the EndpointClient/EndpointServer queue cleanup and the listener admission
 paths, with h2 4.3.0/hpack 4.1.0/hyperframe 6.1.0 under uv; see
-`docs/evidence/webtransport_h2_python/2026-12-07.json`.
+`docs/evidence/webtransport_h2_python/2026-12-07.json`. A 2026-12-08 refresh
+at `546e93eb` repeated both directions after the HTTP/2 priority parser began
+enforcing RFC 9113 5.3.1 self-dependency errors; see
+`docs/evidence/webtransport_h2_python/2026-12-08.json`.
 The HTTP/2 connection now exposes
 `startExtendedConnectDuplexWith{Timeout,Deadline}` as the transport foundation
 for a pooled endpoint: multiple CONNECT request/response halves register with
