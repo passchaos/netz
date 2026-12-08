@@ -122,18 +122,14 @@
   "max_raw_datagram_batch": 16,
   "raw_datagram_storage_limit_bytes": 65536,
   "observation": "The HTTP/3 cursor requests up to 16 datagrams per receiveManyTimeout call with a 64-KiB storage budget, so the client is not configured to one datagram per syscall.",
-  "interpretation": "The remaining limit is likely the actual number of datagrams returned per receiveManyTimeout call (sender pacing and socket wakeups) and the executor wait per batch, not the configured batch size.",
+  "interpretation": "The backend already drains queued datagrams (see zio_receive_backend), so the remaining limit is how many datagrams are queued when each call runs (sender pacing and consumer speed) plus the per-batch executor wait, not the configured batch size.",
   "next_step": "Instrument the per-call return count and executor wait time, and inspect the socket receive buffer and sender pacing burst; if calls usually return one datagram, increase the receive buffer or the sender burst before changing the cursor batching."
  },
  "zio_receive_backend": {
-  "source": "zig-pkg/zio-0.19.1-xHbVVE1kLABhvcTZ2InisM3hdkwDdj0fzzAUxvw2AmGk/src/io.zig:841-861",
-  "observation": "The zio net_receive batch operation binds only o.message_buffer[0] and submits a single iovec, so each async receiveManyTimeout call returns at most one datagram on the pinned zio commit.",
-  "interpretation": "The single-datagram batch return is real, but the measured patch A/B (see zio_batch_patch_rejected) shows it is not the throughput limiter on this loopback benchmark: draining already-queued datagrams right after the first async completion did not improve and slightly reduced the median.",
-  "fix_options": [
-   "Drain queued datagrams before arming the async receive, so datagrams that arrived while the consumer processed the previous batch are batched without an extra executor round trip.",
-   "Submit multiple concurrent receiveTimeout operations in Endpoint.receiveManyBytesIntoTimeout and await them with the Io batch API, canceling the remainder once the first completes."
-  ],
-  "next_step": "If the per-call return count is still the target, prototype the pre-arm drain rather than the post-completion drain, and require a fixed-binary A/B where every candidate run beats every baseline run before adoption."
+  "source": "zio src/io.zig:437-491 (operateInner net_receive), 649-670 (single-operation batch fast path), 2587-2688 (netReceiveMmsg/netReceiveMore)",
+  "observation": "The pinned zio already batches netz's receiveManyTimeout: operateTimeout creates a one-operation Io.Batch, batchAwaitConcurrentImpl takes the single-operation fast path into operateInner, and net_receive then uses recvmmsg on Linux or blocking recvmsg + MSG_DONTWAIT drain (netReceiveMore) elsewhere. A temporary probe on the pinned commit returned all three queued datagrams (n=3) in one macOS call.",
+  "interpretation": "The earlier attribution to initBatchOperation's single-message binding was wrong for this call site: that binding applies only to multi-operation batches, which netz never submits. The client receive path is not limited to one datagram per call.",
+  "next_step": "Re-attribute the remaining client throughput gap by instrumenting the actual per-call return count and the executor wait during the download benchmark; do not patch the multi-operation batch path again."
  },
  "zio_batch_patch_rejected": {
   "zio_base_commit": "8f4ce3a97cc69eddb03409b01d1137c2f99ef42b",
@@ -207,8 +203,8 @@
     50.95
    ]
   },
-  "observation": "The candidate did not beat the baseline: the medians overlap and the candidate median is 2.94 MiB/s lower. The drain runs inside the completion callback, immediately after the first datagram leaves the queue; with a paced sender the next datagram usually has not arrived yet, so the drain mostly pays an extra WouldBlock recvmsg.",
-  "decision": "Rejected and reverted; the zio worktree is clean at the pinned commit. The patch is archived as a candidate for a future dedicated zio change, where the batch-contract fix can be justified and tested on its own merits rather than as a netz throughput optimization."
+  "observation": "The candidate did not beat the baseline: the medians overlap and the candidate median is 2.94 MiB/s lower. This is consistent with the patch being unreachable from netz's call site (the one-operation fast path bypasses initBatchOperation/extractBatchResult), so both binaries behaved identically on this benchmark and the difference is host noise. The probe on the unmodified pinned zio returned n=3 for three queued datagrams, confirming the existing drain.",
+  "decision": "Rejected and reverted; the zio worktree is clean at the pinned commit. The patch is archived only as a record; it is not a netz throughput fix and the multi-operation batch path has no current netz caller."
  },
  "receive_pump_design": {
   "select_constraint": "Io.Select can spawn concurrent receiveTimeout tasks and await the first, but canceling the remaining in-flight recvmsg operations can discard datagrams the kernel already delivered; that turns the fix into avoidable QUIC loss.",
@@ -256,16 +252,16 @@
    "pump_on_median": 32.78
   },
   "failure": "One pump-on run failed at sample 3 with ConnectionClosed after two completed samples; the same binary passed the other pump-on runs. The pump lifecycle adds stop/cancel risk on top of the regression.",
-  "decision": "Reverted the pump API, receive-path branches, benchmark flag and test. The zio net_receive single-message limitation remains the root cause; a real fix needs concurrent/non-blocking receives or a zio backend change.",
+  "decision": "Reverted the pump API, receive-path branches, benchmark flag and test. A later probe showed the pinned zio already drains queued datagrams on the single-operation receive path, so the earlier single-message root-cause attribution was wrong; the pump could not have removed a per-datagram wait that was not there.",
   "logs": "2026-12-08/pump-ab/"
  },
  "raw_drain_feasibility": {
   "observation": "Zig 0.16 std.Io.net.IpAddress exposes no public sockaddr conversion, and raw recvmsg is not exposed through the std.posix surface used by this project.",
-  "implication": "A non-blocking drain after the first datagram would require manual sockaddr/control-message handling per platform or a fork/patch of the zio net_receive backend, raising the risk beyond a contained prototype.",
-  "decision": "The zio-side raw drain was implemented and A/B tested (see zio_batch_patch_rejected); it showed no gain and was reverted. The production code remains at the proven pre-pump state (QUIC root 1161 passed, 25 skipped).",
+  "implication": "The raw drain is unnecessary at the netz layer: zio's single-operation net_receive path already implements it internally (netReceiveMore), and the probe returned all queued datagrams in one call.",
+  "decision": "Do not add a netz-level raw drain. The zio multi-operation batch patch was also reverted (see zio_batch_patch_rejected); the production code remains at the proven pre-pump state (QUIC root 1161 passed, 25 skipped).",
   "remaining_options": [
-   "Drain queued datagrams before arming the async receive instead of after completion, so the drain sees datagrams that arrived during consumer processing.",
-   "Accept the client receive gap and revisit only with a dedicated zio-level design and full interop budget."
+   "Instrument the per-call return count and executor wait in the HTTP/3 download benchmark to find the real remaining client cost.",
+   "Accept the client receive gap and revisit only with direct evidence and a full interop budget."
   ]
  }
 }
