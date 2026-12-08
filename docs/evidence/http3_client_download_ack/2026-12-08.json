@@ -117,5 +117,12 @@
   "observation": "flushPendingReceiveCreditAt returns immediately unless pending_max_data or pending_receive_stream_credits is set; flow.consume only sets those when the receive window crosses its threshold (roughly every half window), not on every frame.",
   "interpretation": "The per-frame credit flush is not the 1.4 s client cost. The client received about 43,859 datagrams for 48 MiB in the socket-traffic run; at the measured ~25 MiB/s this is roughly 23k datagrams/s, or about 20 us/datagram including the executor wait.",
   "next_step": "Measure the receive batch size and datagrams per executor round-trip in receiveManyBytesIntoTimeout, and compare with the quic-go client. If netz submits one datagram per executor wait, batch the reads or process a received batch without a per-datagram executor round-trip."
+ },
+ "receive_batch_configuration": {
+  "max_raw_datagram_batch": 16,
+  "raw_datagram_storage_limit_bytes": 65536,
+  "observation": "The HTTP/3 cursor requests up to 16 datagrams per receiveManyTimeout call with a 64-KiB storage budget, so the client is not configured to one datagram per syscall.",
+  "interpretation": "The remaining limit is likely the actual number of datagrams returned per receiveManyTimeout call (sender pacing and socket wakeups) and the executor wait per batch, not the configured batch size.",
+  "next_step": "Instrument the per-call return count and executor wait time, and inspect the socket receive buffer and sender pacing burst; if calls usually return one datagram, increase the receive buffer or the sender burst before changing the cursor batching."
  }
 }
