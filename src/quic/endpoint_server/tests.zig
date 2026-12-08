@@ -1172,7 +1172,13 @@ test "QUIC endpoint server routes preferred address CID and path validation" {
                     .local_transport_parameters = .{
                         .active_connection_id_limit = 2,
                     },
-                    .initial_one_rtt_config = .{ .enable_pacing = false },
+                    .initial_one_rtt_config = .{
+                        .enable_pacing = false,
+                        // These tests script the preferred-address migration
+                        // packet sequence; DPLPMTUD probes would interleave
+                        // their own send events.
+                        .enable_pmtud = false,
+                    },
                     .handshake_recovery = .{
                         .initial_pto_ms = 20,
                         .max_pto_ms = 40,
@@ -1507,7 +1513,13 @@ fn testDistinctPreferredEndpoint(
                     .local_transport_parameters = .{
                         .active_connection_id_limit = 2,
                     },
-                    .initial_one_rtt_config = .{ .enable_pacing = false },
+                    .initial_one_rtt_config = .{
+                        .enable_pacing = false,
+                        // These tests script the preferred-address migration
+                        // packet sequence; DPLPMTUD probes would interleave
+                        // their own send events.
+                        .enable_pmtud = false,
+                    },
                     .handshake_recovery = .{
                         .initial_pto_ms = 20,
                         .max_pto_ms = 40,

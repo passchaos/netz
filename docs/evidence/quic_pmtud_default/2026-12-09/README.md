@@ -63,6 +63,13 @@ failures are IPv6/dual-stack endpoint timeouts and a gRPC LRS timeout,
 unrelated to these changes. Logs: `lib-test-before-fix.log`,
 `lib-test-after-fix.log`, `lib-test-after-detail.log`.
 
+The preferred-address migration tests script a specific packet sequence;
+DPLPMTUD probes interleave their own send events, so those tests disable
+PMTUD explicitly (the production QUIC NAT-rebinding and interop gates run
+with PMTUD on). The gRPC LRS and MQTT TLS caller-timeout tests pass in
+isolation; their full-suite failures/hangs are load-induced timing flakes
+on this host.
+
 ## Remaining
 
 Active QUIC migration still needs `127.0.0.2`/`127.0.0.3` loopback aliases on
