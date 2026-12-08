@@ -81,6 +81,31 @@ runtime-generated Date measured netz at 0.733-0.750 us/request
 (11.73-12.00 us/batch) and Hyper at 13.50-13.54 us/batch
 (0.844-0.846 us/request). Netz remained about 1.13-1.15x faster.
 
+### macOS zio recheck, 2026-12-08
+
+The current zio backend was compared against Hyper 1.11.0 on aarch64 macOS
+with `zig build bench-http1-hyper -Doptimize=ReleaseFast`. The gate runs a
+16-deep pipeline and 1-MiB fixed/chunked bodies with five interleaved ABBA
+samples; raw records and the profile are in
+[the HTTP/1 A/B evidence](evidence/http1_hyper_ab/2026-12-08/evidence.json).
+
+```text
+workload                 netz            Hyper           netz speedup
+16-deep pipeline         4325 ns/req     3278 ns/req     0.758
+1-MiB fixed body         1141253 ns      1204827 ns      1.056
+1-MiB chunked body       1293919 ns      1600426 ns      1.237
+```
+
+The body transfers remain ahead of Hyper. The pipeline is slower on this
+host. A profile attributes the pipeline time to `sendto`/`recvfrom` and
+`kevent` waits rather than HTTP/1 parsing, and the benchmark's default single
+zio executor runs the server task and the client on the calling thread while
+Hyper uses a synchronous client plus a Tokio worker pool. Interleaved
+`--executors=1` versus `--executors=2` runs moved the pipeline median from
+4765 to 4508 ns/request (5.4% faster with a tighter range), so the remaining
+gap is event-loop/syscall latency rather than the cooperative topology alone.
+This is a same-application-shape comparison, not an equal-runtime claim.
+
 ## Implementation evidence
 
 The result is backed by reusable runtime changes rather than a pre-rendered
