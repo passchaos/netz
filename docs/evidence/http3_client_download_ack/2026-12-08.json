@@ -232,7 +232,23 @@
     51.608
    ]
   },
-  "decision": "Adopted. Every candidate sample beat every baseline sample; the median rose 47.4%, and the netz client is now near the quic-go client (~50 MiB/s) in the same harness.",
+  "decision": "Adopted. Every candidate sample beat every baseline sample; the median rose 47.4%.",
+  "post_fix_cross_implementation_mib_s": {
+   "netz_client_quic_go_server": [
+    52.118,
+    47.483,
+    51.003
+   ],
+   "netz_client_quic_go_server_median": 51.003,
+   "quic_go_client_netz_server": [
+    45.519,
+    54.9,
+    57.132
+   ],
+   "quic_go_client_netz_server_median": 54.9,
+   "netz_net_median_from_ab": 48.946,
+   "note": "Same window with the fixed binaries and load about 14: the netz client is within about 7% of the quic-go client, and the netz-net pair is at the same level."
+  },
   "logs": "2026-12-08/blocked-budget-ab/"
  },
  "receive_batch_configuration": {
