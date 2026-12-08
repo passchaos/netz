@@ -66,6 +66,10 @@ def verify(
         "netz-client+quic-go-server": {"client": "netz", "server": "quic-go"},
         "quic-go-client+netz-server": {"client": "quic-go", "server": "netz"},
         "netz-client+netz-server": {"client": "netz", "server": "netz"},
+        "quic-go-client+quic-go-server": {
+            "client": "quic-go",
+            "server": "quic-go",
+        },
     }.get(role_pair)
     if endpoints is None or mode not in ("upload", "download"):
         raise ValueError("invalid role pair or mode")

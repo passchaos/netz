@@ -140,6 +140,22 @@ requires Python 3.10+ for the benchmark checkers, and runs the Linux
 `AF_PACKET` capture unit tests only on Linux. See
 `docs/evidence/http3_quic_go/2026-12-08-bench-macos.json`.
 
+On 2026-12-08 the benchmark gained a balanced 2x2 control matrix. The harness
+accepts `--only=<role pair>` and the Go fixture accepts `-role-pair=` with a
+bounded graceful shutdown, so netz/netz, both cross pairs and quic-go/quic-go
+run through the same checker in rotated order. At `50a819b9` with four 4-MiB
+streams and two repeats of four rotations (24 samples per cell), download
+medians were 68.1 (netz/netz), 69.5 (netz client, quic-go server), 56.7
+(quic-go client, netz server) and 57.3 (quic-go/quic-go) MiB/s; upload medians
+were 64.2, 52.0, 66.9 and 54.6. Factorial estimates put the netz receiver about
+12 MiB/s ahead in both directions, the senders within about 3 MiB/s, and the
+netz-net pair first in both directions. Profiles show the download receiver
+parked in `kevent` and the download sender in the pacer, while the upload
+sender spends 89% of its samples inside `sendmsg`; the constrained-window
+workload is pacing/syscall-bound, not CPU-bound, and the 1-MiB socket-traffic
+counters show matching datagrams per transfer (1846-1863 netz versus 1842
+quic-go). See `docs/evidence/http3_quic_go_matrix/2026-12-08/README.md`.
+
 `fuzz-quic-wire` provides a dedicated 64 KiB-bounded corpus for QUIC long
 headers, Version Negotiation, Retry parsing and integrity verification, typed
 and untyped transport parameters, owned and caller-storage frame parsing,

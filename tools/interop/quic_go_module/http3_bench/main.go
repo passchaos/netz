@@ -117,8 +117,11 @@ func readMemory() memorySnapshot {
 	}
 }
 
+var benchRolePair string
+
 func main() {
 	role := flag.String("role", "server", "server or client")
+	rolePairFlag := flag.String("role-pair", "", "role pair label for records (defaults by role)")
 	address := flag.String("addr", "127.0.0.1:0", "listen or peer UDP address")
 	caPath := flag.String("ca", "", "PEM trust anchor for client mode")
 	caOut := flag.String("ca-out", "", "PEM output path for server mode")
@@ -136,6 +139,14 @@ func main() {
 	capture := flag.Bool("capture", false, "require capture-safe UDP packetization")
 	socketTraffic := flag.Bool("socket-traffic", false, "report userspace UDP payload traffic")
 	flag.Parse()
+	benchRolePair = *rolePairFlag
+	if benchRolePair == "" {
+		if *role == "server" {
+			benchRolePair = "netz-client+quic-go-server"
+		} else {
+			benchRolePair = "quic-go-client+netz-server"
+		}
+	}
 	config := benchConfig{
 		mode: *mode, version: 1, capture: *capture, socketTraffic: *socketTraffic,
 		streams: *streams, warmup: *warmup, iterations: *iterations,
@@ -161,12 +172,12 @@ func main() {
 	case "server":
 		runServer(*address, *caOut, config)
 		if *stats {
-			printMemory("netz-client+quic-go-server", "server", config, before, readMemory())
+			printMemory(benchRolePair, "server", config, before, readMemory())
 		}
 	case "client":
 		runClient(*address, *caPath, config)
 		if *stats {
-			printMemory("quic-go-client+netz-server", "client", config, before, readMemory())
+			printMemory(benchRolePair, "client", config, before, readMemory())
 		}
 	default:
 		log.Fatalf("unknown role %q", *role)
@@ -506,7 +517,7 @@ func runServer(address, caOut string, config benchConfig) {
 				return
 			}
 			if roundDone && round >= uint64(config.warmup) {
-				printServerComplete("quic-go", "netz-client+quic-go-server", config, uint(round)-config.warmup+1, config.aggregateChecksum())
+				printServerComplete("quic-go", benchRolePair, config, uint(round)-config.warmup+1, config.aggregateChecksum())
 			}
 			_ = allDone
 		}),
@@ -530,7 +541,7 @@ func runServer(address, caOut string, config benchConfig) {
 	errChan := make(chan error, 1)
 	go func() { errChan <- serve() }()
 	fmt.Printf("QUIC_GO_HTTP3_BENCH_ADDR=%s\n", address)
-	printConfig("quic-go", "netz-client+quic-go-server", "server", config)
+	printConfig("quic-go", benchRolePair, "server", config)
 	select {
 	case err := <-served:
 		if err != nil {
@@ -542,7 +553,16 @@ func runServer(address, caOut string, config benchConfig) {
 		log.Fatalf("HTTP/3 benchmark server timed out: %s", tracker.status())
 	}
 	benchmarkHandlers.Wait()
-	if err := server.Close(); err != nil {
+	// The netz client keeps its connection until process exit, so the
+	// graceful wait is bounded and a deadline is not a failure: the close
+	// response has already been delivered by the time the final round ends.
+	shutdownContext, cancelShutdown := context.WithTimeout(
+		context.Background(),
+		500*time.Millisecond,
+	)
+	defer cancelShutdown()
+	if err := server.Shutdown(shutdownContext); err != nil &&
+		!errors.Is(err, context.DeadlineExceeded) {
 		log.Fatal(err)
 	}
 	if err := <-errChan; err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -551,13 +571,13 @@ func runServer(address, caOut string, config benchConfig) {
 	if counting != nil {
 		printSocketTraffic(
 			"quic-go",
-			"netz-client+quic-go-server",
+			benchRolePair,
 			"server",
 			config,
 			counting.Stats(),
 		)
 		printPacketDrops(
-			"netz-client+quic-go-server",
+			benchRolePair,
 			"server",
 			config,
 			dropTrace.stats(),
@@ -576,10 +596,10 @@ func runClient(address, caPath string, config benchConfig) {
 	}
 	expectedAggregateChecksum := config.aggregateChecksum()
 	implementation := "quic-go"
-	if config.mode == "download" {
+	if config.mode == "download" && strings.HasSuffix(benchRolePair, "netz-server") {
 		implementation = "netz"
 	}
-	printConfig("quic-go", "quic-go-client+netz-server", "client", config)
+	printConfig("quic-go", benchRolePair, "client", config)
 	var aggregateTraffic sockettraffic.Stats
 	var dropTrace *packetDropTrace
 	if config.socketTraffic {
@@ -705,7 +725,7 @@ func runClient(address, caPath string, config benchConfig) {
 		}
 		cancelClose()
 		if round >= config.warmup {
-			printSample(implementation, "quic-go-client+netz-server", "client", config, round-config.warmup+1, elapsed, aggregateChecksum)
+			printSample(implementation, benchRolePair, "client", config, round-config.warmup+1, elapsed, aggregateChecksum)
 		}
 		_ = transport.Close()
 		if quicTransport != nil {
@@ -719,13 +739,13 @@ func runClient(address, caPath string, config benchConfig) {
 	if config.socketTraffic {
 		printSocketTraffic(
 			"quic-go",
-			"quic-go-client+netz-server",
+			benchRolePair,
 			"client",
 			config,
 			aggregateTraffic,
 		)
 		printPacketDrops(
-			"quic-go-client+netz-server",
+			benchRolePair,
 			"client",
 			config,
 			dropTrace.stats(),

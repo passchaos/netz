@@ -58,6 +58,7 @@ bench_mode=${3:-}
 netz_only=false
 capture=false
 socket_traffic=false
+only_pair=
 if [[ $bench_mode == --bench ]]; then
   for arg in "${@:4}"; do
     if [[ $arg == --netz-only ]]; then
@@ -66,6 +67,13 @@ if [[ $bench_mode == --bench ]]; then
         exit 2
       fi
       netz_only=true
+    fi
+    if [[ $arg == --only=* ]]; then
+      if [[ -n $only_pair ]]; then
+        echo 'duplicate --only option' >&2
+        exit 2
+      fi
+      only_pair=${arg#--only=}
     fi
     if [[ $arg == --capture ]]; then
       if [[ $capture == true ]]; then
@@ -82,6 +90,25 @@ if [[ $bench_mode == --bench ]]; then
       socket_traffic=true
     fi
   done
+fi
+if [[ $netz_only == true ]]; then
+  if [[ -n $only_pair && $only_pair != netz-client+netz-server ]]; then
+    echo '--netz-only conflicts with --only' >&2
+    exit 2
+  fi
+  only_pair=netz-client+netz-server
+fi
+case $only_pair in
+  "" | netz-client+netz-server | netz-client+quic-go-server | \
+    quic-go-client+netz-server | quic-go-client+quic-go-server) ;;
+  *)
+    echo "unsupported --only role pair: $only_pair" >&2
+    exit 2
+    ;;
+esac
+if [[ $socket_traffic == true && $only_pair == quic-go-client+quic-go-server ]]; then
+  echo '--socket-traffic is not supported for the quic-go/quic-go control' >&2
+  exit 2
 fi
 netz_root=$(cd "$(dirname "$0")/../.." && pwd)
 fixture_dir="$netz_root/tools/interop/quic_go_module"
@@ -160,7 +187,7 @@ if [[ ${3:-} == --bench ]]; then
   shift 3
   filtered_args=()
   for arg in "$@"; do
-    [[ $arg == --netz-only || $arg == --capture ]] ||
+    [[ $arg == --netz-only || $arg == --capture || $arg == --only=* ]] ||
       filtered_args+=("$arg")
   done
   set -- ${filtered_args[@]+"${filtered_args[@]}"}
@@ -456,6 +483,22 @@ PY
     echo "benchmark_cpu_layout=client:$client_cpu,server:$server_cpu"
   fi
 
+  run_netz_netz=false
+  run_nc_gs=false
+  run_gc_ns=false
+  run_gc_gs=false
+  if [[ -z $only_pair ]]; then
+    run_nc_gs=true
+    run_gc_ns=true
+  else
+    case $only_pair in
+      netz-client+netz-server) run_netz_netz=true ;;
+      netz-client+quic-go-server) run_nc_gs=true ;;
+      quic-go-client+netz-server) run_gc_ns=true ;;
+      quic-go-client+quic-go-server) run_gc_gs=true ;;
+    esac
+  fi
+
   for benchmark_mode in "${requested_modes[@]}"; do
     if [[ $benchmark_mode != upload && $benchmark_mode != download ]]; then
       echo "unsupported HTTP/3 benchmark mode: $benchmark_mode" >&2
@@ -478,7 +521,7 @@ PY
     pair_dir="$work/$benchmark_mode"
     mkdir -p "$pair_dir"
 
-    if [[ $netz_only == true ]]; then
+    if [[ $run_netz_netz == true ]]; then
       port=$(free_udp_port)
       local_mode_args=(--role-pair=netz-client+netz-server "${mode_args[@]}")
       if [[ $stats == true ]]; then
@@ -531,123 +574,184 @@ PY
       continue
     fi
 
-    port=$(free_udp_port)
-    start_capture netz-client+quic-go-server "$port" \
-      "$client" "$work/quic-go-http3-bench"
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$server_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-server.rss" \
-        "${go_environment[@]}" \
-        "$work/quic-go-http3-bench" \
-        -role=server -addr="127.0.0.1:$port" \
-        -ca-out="$pair_dir/quic-go-ca.pem" "${go_args[@]}" \
-        >"$pair_dir/quic-go-server.log" 2>&1 &
-    else
-      run_pinned_with_timeout 180 "$server_cpu" "${go_environment[@]}" \
-        "$work/quic-go-http3-bench" \
-        -role=server -addr="127.0.0.1:$port" \
-        -ca-out="$pair_dir/quic-go-ca.pem" "${go_args[@]}" \
-        >"$pair_dir/quic-go-server.log" 2>&1 &
+    if [[ $run_nc_gs == true ]]; then
+      port=$(free_udp_port)
+      start_capture netz-client+quic-go-server "$port" \
+        "$client" "$work/quic-go-http3-bench"
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-server.rss" \
+          "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=server -addr="127.0.0.1:$port" \
+          -ca-out="$pair_dir/quic-go-ca.pem" "${go_args[@]}" \
+          >"$pair_dir/quic-go-server.log" 2>&1 &
+      else
+        run_pinned_with_timeout 180 "$server_cpu" "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=server -addr="127.0.0.1:$port" \
+          -ca-out="$pair_dir/quic-go-ca.pem" "${go_args[@]}" \
+          >"$pair_dir/quic-go-server.log" 2>&1 &
+      fi
+      server_pid=$!
+      wait_for_line "$server_pid" "$pair_dir/quic-go-server.log" \
+        QUIC_GO_HTTP3_BENCH_ADDR >/dev/null
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
+          "$client" bench-client "$port" \
+          "$pair_dir/quic-go-ca.pem" "${mode_args[@]}" \
+          >"$pair_dir/netz-client.log" 2>&1
+      else
+        run_pinned_with_timeout 180 "$client_cpu" "$client" \
+          bench-client "$port" "$pair_dir/quic-go-ca.pem" \
+          "${mode_args[@]}" >"$pair_dir/netz-client.log" 2>&1
+      fi
+      wait "$server_pid"
+      server_pid=
+      stop_and_check_capture netz-client+quic-go-server "$port" \
+        "$client" "$work/quic-go-http3-bench" \
+        "$pair_dir/netz-client.log" "$pair_dir/quic-go-server.log"
+      check_samples --role-pair=netz-client+quic-go-server \
+        --mode="$benchmark_mode" --iterations="$iterations" \
+        --streams="$streams" --body-bytes="$body_bytes" --quic-version="$version" \
+        --warmup="$warmup" --chunk-bytes="$chunk_bytes" \
+        --stream-window="$stream_window" --timeout-ms="$timeout_ms" \
+        --netz-max-pacing-rate-bytes-per-second="$netz_max_pacing_rate_bytes_per_second" \
+        --client-log="$pair_dir/netz-client.log" \
+        --server-log="$pair_dir/quic-go-server.log"
+      check_socket_traffic netz-client+quic-go-server \
+        "$pair_dir/netz-client.log" "$pair_dir/quic-go-server.log" \
+        "$client" "$work/quic-go-http3-bench"
+      check_memory --role-pair=netz-client+quic-go-server \
+        --sender="$sender_role" \
+        --streams="$streams" --mode="$benchmark_mode" --body-bytes="$body_bytes" \
+        --quic-version="$version" \
+        --warmup="$warmup" --iterations="$iterations" \
+        --client-log="$pair_dir/netz-client.log" \
+        --server-log="$pair_dir/quic-go-server.log" \
+        --client-rss="$pair_dir/netz-client.rss" \
+        --server-rss="$pair_dir/quic-go-server.rss"
+      cat "$pair_dir/quic-go-server.log"
+      cat "$pair_dir/netz-client.log"
     fi
-    server_pid=$!
-    wait_for_line "$server_pid" "$pair_dir/quic-go-server.log" \
-      QUIC_GO_HTTP3_BENCH_ADDR >/dev/null
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$client_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
-        "$client" bench-client "$port" \
-        "$pair_dir/quic-go-ca.pem" "${mode_args[@]}" \
-        >"$pair_dir/netz-client.log" 2>&1
-    else
-      run_pinned_with_timeout 180 "$client_cpu" "$client" \
-        bench-client "$port" "$pair_dir/quic-go-ca.pem" \
-        "${mode_args[@]}" >"$pair_dir/netz-client.log" 2>&1
-    fi
-    wait "$server_pid"
-    server_pid=
-    stop_and_check_capture netz-client+quic-go-server "$port" \
-      "$client" "$work/quic-go-http3-bench" \
-      "$pair_dir/netz-client.log" "$pair_dir/quic-go-server.log"
-    check_samples --role-pair=netz-client+quic-go-server \
-      --mode="$benchmark_mode" --iterations="$iterations" \
-      --streams="$streams" --body-bytes="$body_bytes" --quic-version="$version" \
-      --warmup="$warmup" --chunk-bytes="$chunk_bytes" \
-      --stream-window="$stream_window" --timeout-ms="$timeout_ms" \
-      --netz-max-pacing-rate-bytes-per-second="$netz_max_pacing_rate_bytes_per_second" \
-      --client-log="$pair_dir/netz-client.log" \
-      --server-log="$pair_dir/quic-go-server.log"
-    check_socket_traffic netz-client+quic-go-server \
-      "$pair_dir/netz-client.log" "$pair_dir/quic-go-server.log" \
-      "$client" "$work/quic-go-http3-bench"
-    check_memory --role-pair=netz-client+quic-go-server \
-      --sender="$sender_role" \
-      --streams="$streams" --mode="$benchmark_mode" --body-bytes="$body_bytes" \
-      --quic-version="$version" \
-      --warmup="$warmup" --iterations="$iterations" \
-      --client-log="$pair_dir/netz-client.log" \
-      --server-log="$pair_dir/quic-go-server.log" \
-      --client-rss="$pair_dir/netz-client.rss" \
-      --server-rss="$pair_dir/quic-go-server.rss"
-    cat "$pair_dir/quic-go-server.log"
-    cat "$pair_dir/netz-client.log"
 
-    port=$(free_udp_port)
-    start_capture quic-go-client+netz-server "$port" \
-      "$work/quic-go-http3-bench" "$server"
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$server_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
-        "$server" bench-server "$port" \
-        "${mode_args[@]}" >"$pair_dir/netz-server.log" 2>&1 &
-    else
-      run_pinned_with_timeout 180 "$server_cpu" "$server" \
-        bench-server "$port" "${mode_args[@]}" \
-        >"$pair_dir/netz-server.log" 2>&1 &
+    if [[ $run_gc_ns == true ]]; then
+      port=$(free_udp_port)
+      start_capture quic-go-client+netz-server "$port" \
+        "$work/quic-go-http3-bench" "$server"
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
+          "$server" bench-server "$port" \
+          "${mode_args[@]}" >"$pair_dir/netz-server.log" 2>&1 &
+      else
+        run_pinned_with_timeout 180 "$server_cpu" "$server" \
+          bench-server "$port" "${mode_args[@]}" \
+          >"$pair_dir/netz-server.log" 2>&1 &
+      fi
+      server_pid=$!
+      wait_for_line "$server_pid" "$pair_dir/netz-server.log" \
+        NETZ_HTTP3_BENCH_PORT >/dev/null
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-client.rss" \
+          "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=client -addr="127.0.0.1:$port" -ca="$work/netz-ca.pem" \
+          "${go_args[@]}" >"$pair_dir/quic-go-client.log" 2>&1
+      else
+        run_pinned_with_timeout 180 "$client_cpu" "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=client -addr="127.0.0.1:$port" -ca="$work/netz-ca.pem" \
+          "${go_args[@]}" >"$pair_dir/quic-go-client.log" 2>&1
+      fi
+      wait "$server_pid"
+      server_pid=
+      stop_and_check_capture quic-go-client+netz-server "$port" \
+        "$work/quic-go-http3-bench" "$server" \
+        "$pair_dir/quic-go-client.log" "$pair_dir/netz-server.log"
+      check_samples --role-pair=quic-go-client+netz-server \
+        --mode="$benchmark_mode" --iterations="$iterations" \
+        --streams="$streams" --body-bytes="$body_bytes" --quic-version="$version" \
+        --warmup="$warmup" --chunk-bytes="$chunk_bytes" \
+        --stream-window="$stream_window" --timeout-ms="$timeout_ms" \
+        --netz-max-pacing-rate-bytes-per-second="$netz_max_pacing_rate_bytes_per_second" \
+        --client-log="$pair_dir/quic-go-client.log" \
+        --server-log="$pair_dir/netz-server.log"
+      check_socket_traffic quic-go-client+netz-server \
+        "$pair_dir/quic-go-client.log" "$pair_dir/netz-server.log" \
+        "$work/quic-go-http3-bench" "$server"
+      check_memory --role-pair=quic-go-client+netz-server \
+        --sender="$sender_role" \
+        --streams="$streams" --mode="$benchmark_mode" --body-bytes="$body_bytes" \
+        --quic-version="$version" \
+        --warmup="$warmup" --iterations="$iterations" \
+        --client-log="$pair_dir/quic-go-client.log" \
+        --server-log="$pair_dir/netz-server.log" \
+        --client-rss="$pair_dir/quic-go-client.rss" \
+        --server-rss="$pair_dir/netz-server.rss"
+      cat "$pair_dir/netz-server.log"
+      cat "$pair_dir/quic-go-client.log"
     fi
-    server_pid=$!
-    wait_for_line "$server_pid" "$pair_dir/netz-server.log" \
-      NETZ_HTTP3_BENCH_PORT >/dev/null
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$client_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-client.rss" \
-        "${go_environment[@]}" \
-        "$work/quic-go-http3-bench" \
-        -role=client -addr="127.0.0.1:$port" -ca="$work/netz-ca.pem" \
-        "${go_args[@]}" >"$pair_dir/quic-go-client.log" 2>&1
-    else
-      run_pinned_with_timeout 180 "$client_cpu" "${go_environment[@]}" \
-        "$work/quic-go-http3-bench" \
-        -role=client -addr="127.0.0.1:$port" -ca="$work/netz-ca.pem" \
-        "${go_args[@]}" >"$pair_dir/quic-go-client.log" 2>&1
+    if [[ $run_gc_gs == true ]]; then
+      port=$(free_udp_port)
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-server-gg.rss" \
+          "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=server -addr="127.0.0.1:$port" \
+          -ca-out="$pair_dir/quic-go-gg-ca.pem" \
+          -role-pair=quic-go-client+quic-go-server "${go_args[@]}" \
+          >"$pair_dir/quic-go-server-gg.log" 2>&1 &
+      else
+        run_pinned_with_timeout 180 "$server_cpu" "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=server -addr="127.0.0.1:$port" \
+          -ca-out="$pair_dir/quic-go-gg-ca.pem" \
+          -role-pair=quic-go-client+quic-go-server "${go_args[@]}" \
+          >"$pair_dir/quic-go-server-gg.log" 2>&1 &
+      fi
+      server_pid=$!
+      wait_for_line "$server_pid" "$pair_dir/quic-go-server-gg.log" \
+        QUIC_GO_HTTP3_BENCH_ADDR >/dev/null
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/quic-go-client-gg.rss" \
+          "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=client -addr="127.0.0.1:$port" \
+          -ca="$pair_dir/quic-go-gg-ca.pem" \
+          -role-pair=quic-go-client+quic-go-server "${go_args[@]}" \
+          >"$pair_dir/quic-go-client-gg.log" 2>&1
+      else
+        run_pinned_with_timeout 180 "$client_cpu" "${go_environment[@]}" \
+          "$work/quic-go-http3-bench" \
+          -role=client -addr="127.0.0.1:$port" \
+          -ca="$pair_dir/quic-go-gg-ca.pem" \
+          -role-pair=quic-go-client+quic-go-server "${go_args[@]}" \
+          >"$pair_dir/quic-go-client-gg.log" 2>&1
+      fi
+      wait "$server_pid"
+      server_pid=
+      check_samples --role-pair=quic-go-client+quic-go-server \
+        --mode="$benchmark_mode" --iterations="$iterations" \
+        --streams="$streams" --body-bytes="$body_bytes" --quic-version="$version" \
+        --warmup="$warmup" --chunk-bytes="$chunk_bytes" \
+        --stream-window="$stream_window" --timeout-ms="$timeout_ms" \
+        --netz-max-pacing-rate-bytes-per-second="$netz_max_pacing_rate_bytes_per_second" \
+        --client-log="$pair_dir/quic-go-client-gg.log" \
+        --server-log="$pair_dir/quic-go-server-gg.log"
+      check_socket_traffic quic-go-client+quic-go-server \
+        "$pair_dir/quic-go-client-gg.log" "$pair_dir/quic-go-server-gg.log" \
+        "$work/quic-go-http3-bench" "$work/quic-go-http3-bench"
+      cat "$pair_dir/quic-go-server-gg.log"
+      cat "$pair_dir/quic-go-client-gg.log"
     fi
-    wait "$server_pid"
-    server_pid=
-    stop_and_check_capture quic-go-client+netz-server "$port" \
-      "$work/quic-go-http3-bench" "$server" \
-      "$pair_dir/quic-go-client.log" "$pair_dir/netz-server.log"
-    check_samples --role-pair=quic-go-client+netz-server \
-      --mode="$benchmark_mode" --iterations="$iterations" \
-      --streams="$streams" --body-bytes="$body_bytes" --quic-version="$version" \
-      --warmup="$warmup" --chunk-bytes="$chunk_bytes" \
-      --stream-window="$stream_window" --timeout-ms="$timeout_ms" \
-      --netz-max-pacing-rate-bytes-per-second="$netz_max_pacing_rate_bytes_per_second" \
-      --client-log="$pair_dir/quic-go-client.log" \
-      --server-log="$pair_dir/netz-server.log"
-    check_socket_traffic quic-go-client+netz-server \
-      "$pair_dir/quic-go-client.log" "$pair_dir/netz-server.log" \
-      "$work/quic-go-http3-bench" "$server"
-    check_memory --role-pair=quic-go-client+netz-server \
-      --sender="$sender_role" \
-      --streams="$streams" --mode="$benchmark_mode" --body-bytes="$body_bytes" \
-      --quic-version="$version" \
-      --warmup="$warmup" --iterations="$iterations" \
-      --client-log="$pair_dir/quic-go-client.log" \
-      --server-log="$pair_dir/netz-server.log" \
-      --client-rss="$pair_dir/quic-go-client.rss" \
-      --server-rss="$pair_dir/netz-server.rss"
-    cat "$pair_dir/netz-server.log"
-    cat "$pair_dir/quic-go-client.log"
-    compare_captures
+    if [[ $run_nc_gs == true && $run_gc_ns == true ]]; then
+      compare_captures
+    fi
   done
   exit 0
 fi
