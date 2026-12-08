@@ -112,6 +112,7 @@ def validate_pipeline(
     implementation: str,
     warmup: int,
     iterations: int,
+    executors: int,
 ) -> int:
     for record in (config, result):
         validate_common(record, implementation, "pipeline")
@@ -134,6 +135,10 @@ def validate_pipeline(
     for key, value in expected_config.items():
         if config.get(key) != value:
             raise ValueError(f"pipeline config {key} mismatch: {config}")
+    if implementation == "netz" and config.get("executors") != str(executors):
+        raise ValueError(
+            f"pipeline executors mismatch: expected {executors}, {config}"
+        )
     requests = iterations * 16
     expected_result = {
         "requests": requests,
@@ -202,6 +207,7 @@ def summarize(
     mode: str | None = None,
     body_bytes: int = 1024 * 1024,
     chunk_bytes: int = 16 * 1024,
+    pipeline_executors: int = 1,
 ) -> list[str]:
     order = expected_order(samples)
     if cpu < 0 or warmup < 0 or iterations <= 0:
@@ -224,6 +230,13 @@ def summarize(
     if len(environments) != 1:
         raise ValueError(f"expected one environment record, found {len(environments)}")
     validate_environment(environments[0], workload, samples, cpu)
+    if workload == "pipeline" and (
+        environments[0].get("pipeline_executors") != str(pipeline_executors)
+    ):
+        raise ValueError(
+            "environment pipeline_executors mismatch: "
+            f"expected {pipeline_executors}, {environments[0]}"
+        )
     runs = [record for record in parsed if record["record"] != "environment"]
     if len(runs) != samples * 6:
         raise ValueError(f"expected {samples * 6} run records, found {len(runs)}")
@@ -254,7 +267,8 @@ def summarize(
             )
         if workload == "pipeline":
             value = validate_pipeline(
-                config, result, implementation, warmup, iterations
+                config, result, implementation, warmup, iterations,
+                pipeline_executors,
             )
         elif workload == "streaming-body":
             assert mode is not None
@@ -272,12 +286,18 @@ def summarize(
         else ""
     )
     environment = environments[0]
+    executors_field = (
+        f" pipeline_executors={pipeline_executors}"
+        if workload == "pipeline"
+        else ""
+    )
     output = [
         "record=environment protocol=http1 "
         f"workload={workload} samples={samples} schedule=abba cpu={cpu} "
         f"host={environment['host']} arch={environment['arch']} "
         f"kernel={environment['kernel']} zig={environment['zig']} "
-        f"rustc={environment['rustc']} netz_build_mode=ReleaseFast "
+        f"rustc={environment['rustc']} netz_build_mode=ReleaseFast"
+        f"{executors_field} "
         f"hyper_revision={HYPER_REVISION} "
         f"netz_binary_sha256={environment['netz_binary_sha256']} "
         f"hyper_binary_sha256={environment['hyper_binary_sha256']} "
@@ -325,10 +345,12 @@ def main() -> None:
     parser.add_argument("--mode", choices=("fixed", "chunked"))
     parser.add_argument("--body-bytes", type=int, default=1024 * 1024)
     parser.add_argument("--chunk-bytes", type=int, default=16 * 1024)
+    parser.add_argument("--pipeline-executors", type=int, default=1)
     args = parser.parse_args()
     for line in summarize(
         args.log, args.workload, args.samples, args.cpu, args.warmup,
         args.iterations, args.mode, args.body_bytes, args.chunk_bytes,
+        args.pipeline_executors,
     ):
         print(line)
 

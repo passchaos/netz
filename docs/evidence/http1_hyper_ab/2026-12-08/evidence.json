@@ -32,7 +32,8 @@
  "observation": "Body transfers are ahead of Hyper, but the 16-deep pipeline is 27% slower. A profile of the pipeline run attributes the time to sendto/recvfrom and kevent waits (I/O latency), not HTTP/1 parsing or formatting; parseRequestHead and writeHeaderLines together account for a negligible share. The write-strategy sweep on the same binary measured auto 5049 ns/request, vectored 6233 and flatten 6183, so the auto strategy is already the best local choice.",
  "portability_changes": [
   "tools/interop/http1_hyper_benchmark.sh defines run_with_timeout and run_pinned_with_timeout instead of requiring GNU timeout and taskset; macOS runs unpinned.",
-  "The expected Hyper revision is updated from 084473f to v1.11.0 (67ace648) in both the shell gate and the Python checker, matching the fixture lock and the HTTP/2/WebSocket Hyper gates."
+  "The expected Hyper revision is updated from 084473f to v1.11.0 (67ace648) in both the shell gate and the Python checker, matching the fixture lock and the HTTP/2/WebSocket Hyper gates.",
+  "The gate accepts --pipeline-executors (netz pipeline only) and --keep-logs=DIR for raw per-sample records; the checker now verifies the netz pipeline config executors field matches the environment record."
  ],
  "next_unit": "The pipeline gap points at per-operation zio I/O latency for small batched reads/writes on macOS; any change there must be A/B verified across HTTP/1, HTTP/2 and WebSocket and must keep the body-transfer wins.",
  "logs": "2026-12-08/",
@@ -113,5 +114,78 @@
    }
   },
   "log": "2026-12-08/ab-tcp-nodelay.log"
+ },
+ "executor_recheck_after_nodelay": {
+  "method": "Same NODELAY pipeline binary, 7 interleaved ABBA samples against Hyper per configuration, 200 warmup + 2000 iterations of the 16-deep pipeline; per-sample logs archived.",
+  "exec1_ns_per_request": [
+   4405,
+   4508,
+   5384,
+   4211,
+   5011,
+   4047,
+   4752
+  ],
+  "exec2_ns_per_request": [
+   4639,
+   4715,
+   4936,
+   4483,
+   4579,
+   4315,
+   5061
+  ],
+  "exec1_median": 4508,
+  "exec2_median": 4639,
+  "direct_interleaved_check": {
+   "exec1_ns_per_request": [
+    4433,
+    4188,
+    4986,
+    4426,
+    4107,
+    4855,
+    5883
+   ],
+   "exec2_ns_per_request": [
+    4569,
+    6066,
+    4670,
+    4088,
+    4331,
+    4406,
+    4539
+   ],
+   "exec1_median": 4433,
+   "exec2_median": 4539
+  },
+  "observation": "After the client NODELAY fix, two executors no longer help: the script medians are 2.9% worse and a direct interleaved loop is 2.4% worse, with overlapping ranges. The pre-NODELAY 5.4% gain does not reproduce, so the default single executor stays.",
+  "logs": [
+   "2026-12-08/ab-exec1-idle.log",
+   "2026-12-08/ab-exec2-idle.log",
+   "2026-12-08/pipeline-exec1-idle.log",
+   "2026-12-08/pipeline-exec2-idle.log"
+  ]
+ },
+ "idle_host_recheck": {
+  "command": "bash tools/interop/http1_hyper_benchmark.sh <netz-pipeline> <netz-body> ReleaseFast --pipeline-executors=1 --samples=7 --keep-logs=<dir>",
+  "samples": 7,
+  "pipeline": {
+   "netz_median_ns": 4508,
+   "hyper_median_ns": 3232,
+   "netz_speedup": 0.717
+  },
+  "streaming_body_fixed": {
+   "netz_median_ns": 1091291,
+   "hyper_median_ns": 1122873,
+   "netz_speedup": 1.029
+  },
+  "streaming_body_chunked": {
+   "netz_median_ns": 1202764,
+   "hyper_median_ns": 1376035,
+   "netz_speedup": 1.144
+  },
+  "note": "Idle-host medians. The earlier 0.794 pipeline recheck ran while background benchmarks were active, so ratios should only be compared within one ABBA run.",
+  "log": "2026-12-08/ab-exec1-idle.log"
  }
 }

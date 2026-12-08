@@ -48,6 +48,8 @@ samples=5
 cpu=0
 pipeline_warmup=200
 pipeline_iterations=2000
+pipeline_executors=1
+keep_logs=
 body_warmup=20
 body_iterations=200
 body_bytes=1048576
@@ -58,6 +60,8 @@ for argument in "$@"; do
     --cpu=*) cpu=${argument#*=} ;;
     --pipeline-warmup=*) pipeline_warmup=${argument#*=} ;;
     --pipeline-iterations=*) pipeline_iterations=${argument#*=} ;;
+    --pipeline-executors=*) pipeline_executors=${argument#*=} ;;
+    --keep-logs=*) keep_logs=${argument#*=} ;;
     --body-warmup=*) body_warmup=${argument#*=} ;;
     --body-iterations=*) body_iterations=${argument#*=} ;;
     --body-bytes=*) body_bytes=${argument#*=} ;;
@@ -75,13 +79,15 @@ if ! [[ $samples =~ ^[0-9]+$ ]] || (( samples == 0 || samples % 2 == 0 )); then
   exit 2
 fi
 for value in "$cpu" "$pipeline_warmup" "$pipeline_iterations" \
-  "$body_warmup" "$body_iterations" "$body_bytes" "$chunk_bytes"; do
+  "$pipeline_executors" "$body_warmup" "$body_iterations" "$body_bytes" \
+  "$chunk_bytes"; do
   if ! [[ $value =~ ^[0-9]+$ ]]; then
     echo "benchmark numeric arguments must be non-negative integers" >&2
     exit 2
   fi
 done
-if (( pipeline_iterations == 0 || body_iterations == 0 || body_bytes == 0 || \
+if (( pipeline_iterations == 0 || pipeline_executors == 0 || \
+  body_iterations == 0 || body_bytes == 0 || \
   chunk_bytes == 0 || body_bytes % chunk_bytes != 0 )); then
   echo "invalid HTTP/1 benchmark workload" >&2
   exit 2
@@ -152,7 +158,8 @@ run_pair() {
     printf 'record=run protocol=http1 workload=%s sample=%d implementation=%s schedule=abba cpu=%d\n' \
       "$workload" "$sample" "$implementation" "$cpu" >>"$log"
     if [[ $implementation == netz ]]; then
-      run_pinned_with_timeout 120 "$cpu" "$netz_binary" "$@" >>"$log" 2>&1
+      run_pinned_with_timeout 120 "$cpu" "$netz_binary" "$@" \
+        ${netz_extra_args[@]+"${netz_extra_args[@]}"} >>"$log" 2>&1
     else
       run_pinned_with_timeout 120 "$cpu" "$hyper_binary" "$@" >>"$log" 2>&1
     fi
@@ -165,21 +172,28 @@ run_workload() {
   local netz_binary=$3
   local hyper_binary=$4
   shift 4
+  local workload_env=
+  if [[ $workload == pipeline ]]; then
+    workload_env=" pipeline_executors=$pipeline_executors"
+  fi
   printf '%s\n' \
-    "record=environment protocol=http1 workload=$workload samples=$samples schedule=abba cpu=$cpu host=$host arch=$arch kernel=$kernel zig=$zig_version rustc=$rustc_version netz_build_mode=$build_mode hyper_revision=$actual_hyper_revision netz_binary_sha256=$(sha256 "$netz_binary") hyper_binary_sha256=$(sha256 "$hyper_binary") hyper_lock_sha256=$(sha256 "$repo_root/tools/hyper_http1_body/Cargo.lock") complete=true" \
+    "record=environment protocol=http1 workload=$workload samples=$samples schedule=abba cpu=$cpu host=$host arch=$arch kernel=$kernel zig=$zig_version rustc=$rustc_version netz_build_mode=$build_mode$workload_env hyper_revision=$actual_hyper_revision netz_binary_sha256=$(sha256 "$netz_binary") hyper_binary_sha256=$(sha256 "$hyper_binary") hyper_lock_sha256=$(sha256 "$repo_root/tools/hyper_http1_body/Cargo.lock") complete=true" \
     >"$log"
   for ((sample = 1; sample <= samples; sample++)); do
     run_pair "$log" "$sample" "$netz_binary" "$hyper_binary" "$@"
   done
 }
 
+netz_extra_args=(--executors="$pipeline_executors")
 run_workload pipeline "$work/pipeline.log" \
   "$netz_pipeline" "$hyper_pipeline" \
   --warmup="$pipeline_warmup" --iterations="$pipeline_iterations"
+netz_extra_args=()
 python3 "$checker" \
   --log "$work/pipeline.log" --workload pipeline --samples "$samples" \
   --cpu "$cpu" --warmup "$pipeline_warmup" \
-  --iterations "$pipeline_iterations"
+  --iterations "$pipeline_iterations" \
+  --pipeline-executors "$pipeline_executors"
 
 for mode in fixed chunked; do
   run_workload streaming-body "$work/body-$mode.log" \
@@ -192,3 +206,8 @@ for mode in fixed chunked; do
     --warmup "$body_warmup" --iterations "$body_iterations" \
     --mode "$mode" --body-bytes "$body_bytes" --chunk-bytes "$chunk_bytes"
 done
+
+if [[ -n $keep_logs ]]; then
+  mkdir -p "$keep_logs"
+  cp "$work"/*.log "$keep_logs"/
+fi

@@ -85,29 +85,29 @@ runtime-generated Date measured netz at 0.733-0.750 us/request
 
 The current zio backend was compared against Hyper 1.11.0 on aarch64 macOS
 with `zig build bench-http1-hyper -Doptimize=ReleaseFast`. The gate runs a
-16-deep pipeline and 1-MiB fixed/chunked bodies with five interleaved ABBA
+16-deep pipeline and 1-MiB fixed/chunked bodies with interleaved ABBA
 samples; raw records and the profile are in
 [the HTTP/1 A/B evidence](evidence/http1_hyper_ab/2026-12-08/evidence.json).
 
 ```text
 workload                 netz            Hyper           netz speedup
-16-deep pipeline         4833 ns/req     3836 ns/req     0.794
-1-MiB fixed body         1257338 ns      1375438 ns      1.094
-1-MiB chunked body       1419290 ns      1861287 ns      1.311
+16-deep pipeline         4508 ns/req     3232 ns/req     0.717
+1-MiB fixed body         1091291 ns      1122873 ns      1.029
+1-MiB chunked body       1202764 ns      1376035 ns      1.144
 ```
 
-The benchmark client now sets `TCP_NODELAY` after connect, matching the
-Hyper client and the accepted server side; the earlier 0.758 pipeline ratio
-included a Nagle-state asymmetry. The body transfers remain ahead of Hyper.
-The pipeline is still slower on this host. A profile attributes the pipeline
-time to `sendto`/`recvfrom` and `kevent` waits rather than HTTP/1 parsing, and
-the benchmark's default single zio executor runs the server task and the
-client on the calling thread while Hyper uses a synchronous client plus a
-Tokio worker pool. Interleaved `--executors=1` versus `--executors=2` runs
-moved the pipeline median from 4765 to 4508 ns/request (5.4% faster with a
-tighter range), so the remaining gap is event-loop/syscall latency rather
-than the cooperative topology alone. This is a same-application-shape
-comparison, not an equal-runtime claim.
+These are seven-sample idle-host medians. An earlier five-sample run on a
+loaded host measured 4833/3836 (0.794), so compare ratios within one ABBA run
+rather than across runs. The benchmark client sets `TCP_NODELAY` after
+connect, matching the Hyper client and the accepted server side. The body
+transfers remain ahead of Hyper. The pipeline is still slower. A profile
+attributes the pipeline time to `sendto`/`recvfrom` and `kevent` waits rather
+than HTTP/1 parsing. Interleaved `--executors=1` versus `--executors=2` runs
+after the NODELAY fix show no gain (4508 versus 4639 ns/request with
+overlapping ranges; a direct interleaved loop measured 4433 versus 4539), so
+the default single executor stays and the remaining gap is event-loop/syscall
+latency rather than cooperative topology alone. This is a
+same-application-shape comparison, not an equal-runtime claim.
 
 ## Implementation evidence
 
