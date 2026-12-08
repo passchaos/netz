@@ -1,0 +1,46 @@
+[traex-zig-guard 2026-12-08 14:09:34] started Zig tree root=76208 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.077s
+
+OK
+protocol=http3 role_pair=netz-client+netz-server mode=download samples=1 streams=4 body_bytes=1024 total_bytes=4096 checksum=522240 per_stream_verified=true netz_max_pacing_rate_bytes_per_second=0 quic_version=2 client_io=zio-std-io server_io=zio-std-io complete=true
+protocol=http3 role_pair=quic-go-client+netz-server mode=download samples=1 streams=4 body_bytes=1024 total_bytes=4096 checksum=522240 per_stream_verified=true netz_max_pacing_rate_bytes_per_second=0 quic_version=2 client_io=quic-go-netpoll server_io=zio-std-io complete=true
+protocol=http3 role_pair=quic-go-client+netz-server mode=download samples=1 streams=4 body_bytes=1024 total_bytes=4096 checksum=522240 per_stream_verified=true netz_max_pacing_rate_bytes_per_second=0 quic_version=2 client_io=quic-go-netpoll server_io=zio-std-io complete=true
+protocol=http3 role_pair=quic-go-client+netz-server mode=download samples=1 streams=4 body_bytes=1024 total_bytes=4096 checksum=522240 per_stream_verified=true netz_max_pacing_rate_bytes_per_second=0 quic_version=2 client_io=quic-go-netpoll server_io=zio-std-io complete=true
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.034s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.170s
+
+OK
+ok  	netz-quic-go-interop/http3_bench	(cached)
+ok  	netz-quic-go-interop/internal/sockettraffic	(cached)
+benchmark_cpu_layout=client:0,server:1
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.Cgg7qexphk/download/netz-client.log =====
+record=config implementation=netz protocol=http3 mode=download role_pair=netz-client+quic-go-server endpoint_role=client sender_role=server client_io=zio-std-io server_io=quic-go-netpoll connection_scope=fresh-per-sample benchmark_scope=same-application-shape timing_usable=true body_deadline_scope=sample warmup=1 iterations=3 streams=4 body_bytes=4194304 application_chunk_requested=16384 application_chunk_effective=1152 stream_window=1048576 connection_window=8388608 timeout_ms=30000 steady_state_mtu=1280 quic_version=1 cipher=negotiated-unexposed cert_verify=true gso=false gro=false pacing=true netz_ack_every=2 netz_receive_pump=true netz_max_pacing_rate_bytes_per_second=0
+record=result implementation=quic-go protocol=http3 mode=download role_pair=netz-client+quic-go-server result_owner=client endpoint_role=client sender_role=server client_io=zio-std-io server_io=quic-go-netpoll connection_scope=fresh-per-sample benchmark_scope=same-application-shape timing_usable=true body_deadline_scope=sample sample=1 streams=4 body_bytes=4194304 elapsed_ns=416728500 logical_MiB_s=38.394 sent_bytes=16777216 received_bytes=16777216 checksum=2139095040 status=200 streams_finished=4 per_stream_verified=true quic_version=1 complete=true
+record=result implementation=quic-go protocol=http3 mode=download role_pair=netz-client+quic-go-server result_owner=client endpoint_role=client sender_role=server client_io=zio-std-io server_io=quic-go-netpoll connection_scope=fresh-per-sample benchmark_scope=same-application-shape timing_usable=true body_deadline_scope=sample sample=2 streams=4 body_bytes=4194304 elapsed_ns=380854250 logical_MiB_s=42.011 sent_bytes=16777216 received_bytes=16777216 checksum=2139095040 status=200 streams_finished=4 per_stream_verified=true quic_version=1 complete=true
+error: ConnectionClosed
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.Cgg7qexphk/download/quic-go-server.log =====
+QUIC_GO_HTTP3_BENCH_ADDR=127.0.0.1:54799
+record=config implementation=quic-go protocol=http3 mode=download role_pair=netz-client+quic-go-server endpoint_role=server sender_role=server client_io=zio-std-io server_io=quic-go-netpoll connection_scope=fresh-per-sample benchmark_scope=same-application-shape timing_usable=true body_deadline_scope=sample warmup=1 iterations=3 streams=4 body_bytes=4194304 application_chunk_requested=16384 application_chunk_effective=1152 stream_window=1048576 connection_window=8388608 timeout_ms=30000 steady_state_mtu=1280 quic_version=1 cipher=negotiated-unexposed cert_verify=true gso=implementation-default gro=implementation-default pacing=true netz_max_pacing_rate_bytes_per_second=0
+record=server-complete implementation=quic-go protocol=http3 mode=download role_pair=netz-client+quic-go-server endpoint_role=server sender_role=server client_io=zio-std-io server_io=quic-go-netpoll connection_scope=fresh-per-sample benchmark_scope=same-application-shape timing_usable=true body_deadline_scope=sample sample=1 streams=4 body_bytes=4194304 sent_bytes=16777216 received_bytes=0 checksum=2139095040 status=200 streams_finished=4 per_stream_verified=true quic_version=1 complete=true
+record=server-complete implementation=quic-go protocol=http3 mode=download role_pair=netz-client+quic-go-server endpoint_role=server sender_role=server client_io=zio-std-io server_io=quic-go-netpoll connection_scope=fresh-per-sample benchmark_scope=same-application-shape timing_usable=true body_deadline_scope=sample sample=2 streams=4 body_bytes=4194304 sent_bytes=16777216 received_bytes=0 checksum=2139095040 status=200 streams_finished=4 per_stream_verified=true quic_version=1 complete=true
+record=server-complete implementation=quic-go protocol=http3 mode=download role_pair=netz-client+quic-go-server endpoint_role=server sender_role=server client_io=zio-std-io server_io=quic-go-netpoll connection_scope=fresh-per-sample benchmark_scope=same-application-shape timing_usable=true body_deadline_scope=sample sample=3 streams=4 body_bytes=4194304 sent_bytes=16777216 received_bytes=0 checksum=2139095040 status=200 streams_finished=4 per_stream_verified=true quic_version=1 complete=true
+bench-http3-quic-go
++- run tools/interop/http3_quic_go.sh failure
+error: process exited with error code 1
+failed command: tools/interop/http3_quic_go.sh ./.zig-cache/o/a57e4c74b9077392f05df613276a98aa/netz-http3-quic-go-client ./.zig-cache/o/76e757759cb8183e8043eb71e1543d39/netz-http3-quic-go-server --bench --mode=download --warmup=1 --iterations=3 --streams=4 --body-bytes=4194304 --netz-receive-pump
+
+Build Summary: 8/10 steps succeeded (1 failed)
+bench-http3-quic-go transitive failure
++- run tools/interop/http3_quic_go.sh failure
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/9dd8ea51d073e763d14a9c3db6d1d9d6/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0x7d6ab160 -Zb292b3846a109307 bench-http3-quic-go -Doptimize=ReleaseFast -- --mode=download --warmup=1 --iterations=3 --streams=4 --body-bytes=4194304 --netz-receive-pump
+[traex-zig-guard 2026-12-08 14:09:46] finished Zig tree root=76208 peak=159MiB result=0

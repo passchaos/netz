@@ -153,12 +153,35 @@
   "remaining_risk": "Every receive variant must be audited for the pump path, and existing callers must not start the pump while also reading the socket directly.",
   "next_step": "Implement the explicit start/stop API and the queue/condition wiring behind an opt-in flag, then A/B the HTTP/3 download benchmark and run the QUIC/HTTP3 roots plus external interop."
  },
- "receive_pump_implementation": {
-  "status": "opt-in API, receive-path branches and unit test landed",
-  "api": "Endpoint.startReceivePump()/stopReceivePump(); deinit stops and joins the pump first.",
-  "mechanism": "A std.Io.Group task loops on socket.receiveManyTimeout with a single message, copies each datagram into pending_received under pending_receive_mutex, signals receive_pump_condition, and bounds the FIFO at 256 datagrams. The endpoint must not move after start.",
-  "verification": "The pump unit test covers single receive, batch receive and a short-deadline timeout path. The QUIC root passes 1162 tests with 25 skipped and 0 failed; the default path (pump inactive) is unchanged.",
-  "remaining_work": "Expose a config/option that starts the pump on the HTTP/3 benchmark client endpoint, run a fixed-binary download A/B, then the QUIC/HTTP3 roots and external interop before considering default enablement.",
-  "branches": "receiveBytesIntoTimeout, receiveManyBytesIntoTimeout, receiveBytesTimeout and receiveBytesBatchTimeout check receive_pump_active and consume/wait on the pending FIFO with a 1 ms poll that honors the caller deadline; the socket is not read while the pump is active."
+ "receive_pump_rejected": {
+  "reason": "The opt-in endpoint receive pump did not reduce the zio single-datagram executor wait; it added a per-datagram copy and a 1 ms consumer poll.",
+  "ab_download_netz_client_mib_s": {
+   "pump_off": [
+    35.7,
+    47.0,
+    48.6,
+    43.4,
+    45.7,
+    44.8,
+    45.1,
+    47.0,
+    42.3
+   ],
+   "pump_on": [
+    32.0,
+    36.8,
+    31.9,
+    38.4,
+    42.0,
+    24.2,
+    33.1,
+    32.5
+   ],
+   "pump_off_median": 45.12,
+   "pump_on_median": 32.78
+  },
+  "failure": "One pump-on run failed at sample 3 with ConnectionClosed after two completed samples; the same binary passed the other pump-on runs. The pump lifecycle adds stop/cancel risk on top of the regression.",
+  "decision": "Reverted the pump API, receive-path branches, benchmark flag and test. The zio net_receive single-message limitation remains the root cause; a real fix needs concurrent/non-blocking receives or a zio backend change.",
+  "logs": "2026-12-08/pump-ab/"
  }
 }

@@ -174,10 +174,6 @@ pub const max_gro_receive_bytes: usize = std.math.maxInt(u16);
 /// and keeps all message/control descriptors on the stack.
 pub const max_receive_batch_messages: usize = 64;
 
-/// Bound on the opt-in receive pump FIFO. Datagrams beyond this are dropped,
-/// which is safe for QUIC and keeps endpoint memory bounded.
-const receive_pump_queue_limit: usize = 256;
-
 const HeldSend = struct {
     to: net.IpAddress,
     bytes: []u8,
@@ -432,10 +428,6 @@ pub const Endpoint = struct {
     socks5_route_mutex: std.Io.Mutex = .init,
     pending_received: std.ArrayList(OwnedBytes) = .empty,
     pending_receive_index: usize = 0,
-    receive_pump_group: std.Io.Group = .init,
-    receive_pump_active: bool = false,
-    receive_pump_stop: std.atomic.Value(bool) = .init(false),
-    receive_pump_condition: std.Io.Condition = .init,
     held_send: ?HeldSend = null,
 
     pub fn bind(allocator: std.mem.Allocator, io: std.Io, bind_address: net.IpAddress, limits: Limits) Error!Endpoint {
@@ -587,7 +579,6 @@ pub const Endpoint = struct {
     }
 
     pub fn deinit(self: *Endpoint) void {
-        self.stopReceivePump();
         for (self.pending_received.items[self.pending_receive_index..]) |*pending| {
             pending.deinit(self.allocator);
         }
@@ -1630,9 +1621,6 @@ pub const Endpoint = struct {
         if (self.gro_receive_enabled) {
             return error.CallerBufferReceiveWithGro;
         }
-        if (self.receive_pump_active) {
-            return self.receiveBytesIntoFromPump(buffer, absolute);
-        }
         var guard = try MutexGuard.initBefore(&self.socket_receive_mutex, self.io, absolute);
         defer guard.unlock();
         return self.receiveKernelBytesIntoTimeout(buffer, if (absolute) |until| .{ .deadline = until } else .none);
@@ -1680,9 +1668,6 @@ pub const Endpoint = struct {
     ) ReceiveTimeoutError!usize {
         const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
         try self.validateManyReceiveBuffers(buffer, out);
-        if (self.receive_pump_active) {
-            return self.receiveManyFromPumpIntoTimeout(buffer, out, timeout);
-        }
         var messages: [max_receive_batch_messages]net.IncomingMessage =
             undefined;
         var controls: [max_receive_batch_messages][
@@ -1782,7 +1767,6 @@ pub const Endpoint = struct {
         timeout: std.Io.Timeout,
     ) ReceiveTimeoutError!OwnedBytes {
         const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
-        if (self.receive_pump_active) return self.receiveBytesFromPump(absolute);
         if (self.takePendingReceived()) |pending| return pending;
         var guard = try MutexGuard.initBefore(&self.socket_receive_mutex, self.io, absolute);
         defer guard.unlock();
@@ -1828,9 +1812,6 @@ pub const Endpoint = struct {
         timeout: std.Io.Timeout,
     ) ReceiveTimeoutError!OwnedBytesBatch {
         const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
-        if (self.receive_pump_active) {
-            return ownedBytesAsBatch(try self.receiveBytesFromPump(absolute));
-        }
         if (self.takePendingReceived()) |pending| {
             return ownedBytesAsBatch(pending);
         }
@@ -2458,144 +2439,6 @@ pub const Endpoint = struct {
         self.pending_receive_index += 1;
         self.compactPendingReceivedIfSparse();
         return pending;
-    }
-
-    fn receiveBytesFromPump(
-        self: *Endpoint,
-        absolute: ?std.Io.Clock.Timestamp,
-    ) ReceiveTimeoutError!OwnedBytes {
-        while (true) {
-            if (self.takePendingReceived()) |pending| return pending;
-            if (absolute) |until| _ = try deadline_policy.usableAwake(self.io, until);
-            try std.Io.sleep(self.io, .fromMilliseconds(1), .awake);
-        }
-    }
-
-    fn receiveBytesIntoFromPump(
-        self: *Endpoint,
-        buffer: []u8,
-        absolute: ?std.Io.Clock.Timestamp,
-    ) ReceiveTimeoutError!ReceivedBytesView {
-        var pending = try self.receiveBytesFromPump(absolute);
-        defer pending.deinit(self.allocator);
-        if (pending.bytes.len > buffer.len) return error.BufferTooShort;
-        @memcpy(buffer[0..pending.bytes.len], pending.bytes);
-        return .{
-            .from = pending.from,
-            .received_on = pending.received_on,
-            .bytes = buffer[0..pending.bytes.len],
-            .ecn = pending.ecn,
-        };
-    }
-
-    fn receiveManyFromPumpIntoTimeout(
-        self: *Endpoint,
-        buffer: []u8,
-        out: []ReceivedBytesView,
-        timeout: std.Io.Timeout,
-    ) ReceiveTimeoutError!usize {
-        const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
-        const capacity = self.receiveBufferCapacity();
-        while (true) {
-            self.pending_receive_mutex.lockUncancelable(self.io);
-            var count: usize = 0;
-            while (count < out.len and
-                self.pending_receive_index < self.pending_received.items.len)
-            {
-                var pending = self.pending_received.items[self.pending_receive_index];
-                self.pending_receive_index += 1;
-                if (pending.bytes.len > capacity) {
-                    pending.deinit(self.allocator);
-                    continue;
-                }
-                const slot = buffer[count * capacity ..][0..capacity];
-                @memcpy(slot[0..pending.bytes.len], pending.bytes);
-                out[count] = .{
-                    .from = pending.from,
-                    .received_on = pending.received_on,
-                    .bytes = slot[0..pending.bytes.len],
-                    .ecn = pending.ecn,
-                };
-                pending.deinit(self.allocator);
-                count += 1;
-            }
-            self.compactPendingReceivedIfSparse();
-            self.pending_receive_mutex.unlock(self.io);
-            if (count != 0) return count;
-            if (absolute) |until| _ = try deadline_policy.usableAwake(self.io, until);
-            try std.Io.sleep(self.io, .fromMilliseconds(1), .awake);
-        }
-    }
-
-    /// Start an opt-in background receive pump. The endpoint must not move
-    /// after this call because the pump task captures its address. While the
-    /// pump is active, callers must consume datagrams through the pending
-    /// queue and must not read the socket directly.
-    pub fn startReceivePump(self: *Endpoint) !void {
-        if (self.receive_pump_active) return;
-        self.receive_pump_stop.store(false, .release);
-        self.receive_pump_group = .init;
-        try self.receive_pump_group.concurrent(self.io, receivePumpTask, .{self});
-        self.receive_pump_active = true;
-    }
-
-    /// Stop and join the opt-in receive pump before closing the endpoint.
-    pub fn stopReceivePump(self: *Endpoint) void {
-        if (!self.receive_pump_active) return;
-        self.receive_pump_stop.store(true, .release);
-        self.receive_pump_group.cancel(self.io);
-        self.receive_pump_group.await(self.io) catch {};
-        self.receive_pump_active = false;
-    }
-
-    fn receivePumpTask(self: *Endpoint) std.Io.Cancelable!void {
-        const buffer = self.allocator.alloc(u8, self.limits.max_datagram_size) catch
-            return;
-        defer self.allocator.free(buffer);
-        var control: [receive_control_buffer_len]u8 align(@alignOf(EcnCmsgHdr)) = undefined;
-        while (!self.receive_pump_stop.load(.acquire)) {
-            var message: net.IncomingMessage = .init;
-            message.control = &control;
-            const receive_error, const count = self.socket.receiveManyTimeout(
-                self.io,
-                (&message)[0..1],
-                buffer,
-                .{},
-                .none,
-            );
-            if (count == 0) {
-                if (self.receive_pump_stop.load(.acquire)) return;
-                if (receive_error) |err| switch (err) {
-                    error.Canceled => return error.Canceled,
-                    else => continue,
-                };
-                continue;
-            }
-            if (self.receive_pump_stop.load(.acquire)) return;
-            if (message.flags.trunc or message.flags.ctrunc) continue;
-            const control_info = receiveControlFromBytes(message.control);
-            const copy = self.allocator.dupe(u8, message.data) catch continue;
-            self.pending_receive_mutex.lockUncancelable(self.io);
-            var queued = false;
-            if (self.pendingReceivedCount() < receive_pump_queue_limit) {
-                self.ensurePendingReceivedCapacity(1) catch {};
-                if (self.pending_received.items.len < self.pending_received.capacity) {
-                    self.pending_received.appendAssumeCapacity(.{
-                        .from = message.from,
-                        .received_on = self,
-                        .bytes = copy,
-                        .ecn = if (self.receive_ecn_enabled) control_info.ecn else .not_ect,
-                    });
-                    queued = true;
-                }
-            }
-            self.pending_receive_mutex.unlock(self.io);
-            if (queued) {
-                self.receive_pump_condition.signal(self.io);
-            } else {
-                self.allocator.free(copy);
-            }
-        }
     }
 
     pub fn pendingReceivedCount(self: *const Endpoint) usize {
