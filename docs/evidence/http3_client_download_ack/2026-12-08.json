@@ -89,5 +89,16 @@
    "note": "ReleaseFast test with the testing allocator; HEADERS then 1152-byte DATA frames."
   },
   "interpretation": "Both insert layers are fast in isolation, so the production client cost is not the insert implementation alone. The next step is to record frames-per-sample and bytes-per-frame in the benchmark client, then profile the response delivery/reader path; changing RecvState.insert without that evidence would be premature."
+ },
+ "stream_frame_granularity": {
+  "log": "2026-12-08/framecount.log",
+  "client_stream_frames_received": 87483,
+  "client_bytes_received": 52304227,
+  "mean_bytes_per_frame": 597.88,
+  "server_packets_sent": 43841,
+  "frames_per_datagram": 2.0,
+  "note": "Temporary diagnostic counter, reverted after the run. The sender packs about two STREAM frames per datagram, so the production frame rate is roughly twice the datagram rate.",
+  "interpretation": "At ~25 MiB/s the client processes about 44k frames per second; the 3-second profile CPU of ~1.4 s implies roughly 10.7 us/frame, about 20x the isolated insert cost (~0.5 us/frame). The remaining cost is in the per-frame routing/credit path or cache pressure across four concurrent 4-MiB buffers, not the insert implementation alone.",
+  "next_step": "Add per-component counters/timers around messageStreamDisposition, request-lifecycle checks, streaming insert, Set.insert and commitReceivedThrough in the benchmark client, or repeat the insert microbenchmark with four concurrent streams and cold buffers."
  }
 }
