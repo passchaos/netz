@@ -1,0 +1,107 @@
+diff --git a/src/io.zig b/src/io.zig
+index 8065008..2b22687 100644
+--- a/src/io.zig
++++ b/src/io.zig
+@@ -2420,6 +2420,72 @@ fn sendErrToSocketSendErr(err: ev.NetSendMsg.Error) Io.net.Socket.SendError {
+     };
+ }
+ 
++/// macOS-only batched UDP send. `sendmsg_x` is the kernel interface used by
++/// Network.framework; it submits several datagrams in one syscall. The
++/// portable per-message path below stays authoritative whenever the batch
++/// path is unavailable or the socket is not immediately writable.
++const darwin_send = if (builtin.os.tag == .macos) struct {
++    const MsghdrX = extern struct {
++        msg_name: ?*anyopaque,
++        msg_namelen: os_net.socklen_t,
++        msg_iov: [*]os_net.iovec_const,
++        msg_iovlen: c_int,
++        msg_control: ?*anyopaque,
++        msg_controllen: os_net.socklen_t,
++        msg_flags: c_int,
++        msg_datalen: usize,
++    };
++    extern "c" fn sendmsg_x(fd: c_int, msgp: [*]const MsghdrX, cnt: c_uint, flags: c_int) isize;
++} else struct {};
++
++const max_sendmsg_x_batch = 64;
++
++/// Submit a multi-datagram batch through one `sendmsg_x` call.
++///
++/// Returns the number of leading messages the kernel accepted, or null when
++/// the batch path is unavailable (single message, oversized batch, confirmation
++/// semantics, or a syscall error before any progress). The caller completes any
++/// unsent suffix through the portable per-message path, so exact progress and
++/// error semantics are unchanged.
++fn tryDarwinSendManyX(
++    handle: Io.net.Socket.Handle,
++    messages: []Io.net.OutgoingMessage,
++    zio_flags: os_net.SendFlags,
++) ?usize {
++    if (comptime builtin.os.tag != .macos) return null;
++    if (messages.len <= 1 or messages.len > max_sendmsg_x_batch) return null;
++    if (zio_flags.confirm) return null;
++    var addrs: [max_sendmsg_x_batch]zio_net.IpAddress = undefined;
++    var iovecs: [max_sendmsg_x_batch]os_net.iovec_const = undefined;
++    var headers: [max_sendmsg_x_batch]darwin_send.MsghdrX = undefined;
++    for (messages, 0..) |msg, index| {
++        addrs[index] = stdIoIpToZio(msg.address.*);
++        iovecs[index] = os_net.iovecConstFromSlice(msg.data_ptr[0..msg.data_len]);
++        headers[index] = .{
++            .msg_name = @ptrCast(&addrs[index].any),
++            .msg_namelen = sockAddrLen(&addrs[index].any),
++            .msg_iov = @ptrCast(&iovecs[index]),
++            .msg_iovlen = 1,
++            .msg_control = if (msg.control.len != 0)
++                @ptrCast(@constCast(msg.control.ptr))
++            else
++                null,
++            .msg_controllen = @intCast(msg.control.len),
++            .msg_flags = 0,
++            .msg_datalen = msg.data_len,
++        };
++    }
++    const sent = darwin_send.sendmsg_x(
++        stdIoHandleToZio(handle),
++        &headers,
++        @intCast(messages.len),
++        os_net.sendFlagsToSys(zio_flags),
++    );
++    if (sent <= 0) return null;
++    const count: usize = @intCast(sent);
++    return if (count <= messages.len) count else null;
++}
++
+ fn netSendImpl(_: ?*anyopaque, handle: Io.net.Socket.Handle, messages: []Io.net.OutgoingMessage, flags: Io.net.SendFlags) struct { ?Io.net.Socket.SendError, usize } {
+     const zio_flags: os_net.SendFlags = .{
+         .confirm = flags.confirm,
+@@ -2429,7 +2495,15 @@ fn netSendImpl(_: ?*anyopaque, handle: Io.net.Socket.Handle, messages: []Io.net.
+         .fastopen = flags.fastopen,
+     };
+ 
+-    for (messages, 0..) |*msg, i| {
++    var start: usize = 0;
++    if (comptime builtin.os.tag == .macos) {
++        if (tryDarwinSendManyX(handle, messages, zio_flags)) |sent| {
++            if (sent == messages.len) return .{ null, sent };
++            start = sent;
++        }
++    }
++
++    for (messages[start..], start..) |*msg, i| {
+         const zio_addr = stdIoIpToZio(msg.address.*);
+         const iovec = os_net.iovecConstFromSlice(msg.data_ptr[0..msg.data_len]);
+ 
+diff --git a/src/os/net.zig b/src/os/net.zig
+index 084364c..2146420 100644
+--- a/src/os/net.zig
++++ b/src/os/net.zig
+@@ -1167,7 +1167,7 @@ pub const SendFlags = packed struct {
+     fastopen: bool = false,
+ };
+ 
+-fn sendFlagsToSys(flags: SendFlags) c_int {
++pub fn sendFlagsToSys(flags: SendFlags) c_int {
+     var sys_flags: c_int = 0;
+     const MSG = posix.system.MSG;
+     if (builtin.os.tag != .windows and flags.no_signal) sys_flags |= MSG.NOSIGNAL;
