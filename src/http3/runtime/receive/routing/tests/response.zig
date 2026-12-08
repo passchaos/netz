@@ -1190,3 +1190,83 @@ test "HTTP/3 response router distinguishes allocated extension and future IDs" {
     );
     try std.testing.expect(!responses.contains(8));
 }
+
+test "HTTP/3 buffered blocked budget stops at unread DATA" {
+    const allocator = std.testing.allocator;
+    const from: net.IpAddress = .{ .ip4 = .loopback(443) };
+    var control: http3.ControlState = .{};
+    defer control.deinit(allocator);
+    const local_settings: http3.Settings = .{
+        .qpack_max_table_capacity = 256,
+        .qpack_blocked_streams = 1,
+    };
+    var qpack_decode = QpackDecodeState.init(allocator, 256, 1024);
+    defer qpack_decode.deinit();
+    var qpack_encode = QpackEncodeState.initAwaitingPeerSettings(
+        allocator,
+        1024,
+    );
+    defer qpack_encode.deinit();
+    var responses = ResponseStreamSet.init(allocator, 1024, 2);
+    defer responses.deinit();
+
+    var encoder_table = http3.Qpack.DynamicTable.init(allocator, 256);
+    defer encoder_table.deinit();
+    try encoder_table.setCapacity(256);
+    _ = try encoder_table.insert("x-blocked", "response");
+    var block: std.ArrayList(u8) = .empty;
+    defer block.deinit(allocator);
+    try http3.Qpack.encodeDynamicBlock(&block, allocator, &.{
+        .{ .name = ":status", .value = "204" },
+        .{ .name = "x-blocked", .value = "response" },
+    }, encoder_table);
+
+    // Stream 0 holds a readable DATA frame followed by blocked trailers. The
+    // application can still read the body, so the stream is not blocked.
+    var message: std.ArrayList(u8) = .empty;
+    defer message.deinit(allocator);
+    try (http3.Frame{
+        .frame_type = http3.FrameType.data,
+        .payload = "body",
+        .consumed = 0,
+    }).write(&message, allocator);
+    try (http3.Frame{
+        .frame_type = http3.FrameType.headers,
+        .payload = block.items,
+        .consumed = 0,
+    }).write(&message, allocator);
+    try responses.insert(from, .{
+        .stream_id = 0,
+        .data = message.items,
+        .fin = true,
+    });
+
+    // Stream 4 carries a complete blocked field section. With the limit at
+    // one, routing succeeds only if stream 0's hidden trailers are skipped.
+    var blocked_headers: std.ArrayList(u8) = .empty;
+    defer blocked_headers.deinit(allocator);
+    try (http3.Frame{
+        .frame_type = http3.FrameType.headers,
+        .payload = block.items,
+        .consumed = 0,
+    }).write(&blocked_headers, allocator);
+
+    var state: response_routing.State = .{
+        .allocator = allocator,
+        .control = &control,
+        .qpack_decode = &qpack_decode,
+        .qpack_encode = &qpack_encode,
+        .max_blocked_streams = local_settings.qpack_blocked_streams,
+        .response_streams = &responses,
+        .streaming_responses = null,
+        .push_streams = null,
+        .request_lifecycle = null,
+    };
+    _ = try response_routing.routePacket(&state, from, &.{.{ .stream = .{
+        .stream_id = 4,
+        .data = blocked_headers.items,
+        .fin = true,
+    } }});
+    try std.testing.expect(responses.contains(0));
+    try std.testing.expect(responses.contains(4));
+}

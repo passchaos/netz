@@ -116,6 +116,12 @@ pub fn receiveUsesDynamicQpack(
 /// Return whether the currently contiguous bytes contain a complete field
 /// section whose Required Insert Count is still unavailable. Incomplete frame
 /// or prefix bytes are not blocked yet and remain retryable.
+///
+/// Scanning stops at the first DATA frame. A parser parked on DATA cannot
+/// reach a later field section until the application reads or skips the
+/// remaining payload, so the stream can still make progress and is not
+/// blocked; this matches `Reader.blockedByQpack`. Continuing past DATA would
+/// rescan the entire unread body on every packet.
 pub fn receiveBlockedByQpack(
     receive: quic.stream_state.RecvState,
     table: http3.Qpack.DynamicTable,
@@ -130,6 +136,7 @@ pub fn receiveBlockedByQpack(
             else => return err,
         };
         offset += frame.consumed;
+        if (frame.frame_type == http3.FrameType.data) return false;
         const field_section = try frameFieldSectionPayload(
             frame.frame_type,
             frame.payload,
