@@ -72,8 +72,12 @@ same 4-MiB 2x2 (12 samples per cell) measures download medians 81.08
 68.39; that is +19-27% and +23-25% per cell against the non-PMTUD matrix. A
 fixed-binary interleaved A/B on 64-MiB upload swept all five rounds: PMTUD
 median 74.97 versus 65.04 MiB/s (+15.3%), and the slowest PMTUD sample
-(67.87) beat the fastest off sample (67.30). Evidence:
-`docs/evidence/http3_pmtu_probe/2026-12-09/`.
+(67.87) beat the fastest off sample (67.30). A 2026-12-09 recheck with the
+current tree (24 samples per cell) measured 81.66, 60.72, 84.80 and 65.93;
+the cross-pair deltas are within run variance and the receiver/sender
+ordering is unchanged. Evidence:
+`docs/evidence/http3_pmtu_probe/2026-12-09/` and
+`docs/evidence/http3_quic_go_matrix/2026-12-09-pmtud/`.
 
 `HandshakeSessionOptions.max_stream_frame_data` now defaults to 0, which
 derives the DATA frame limit from the connection: the live datagram minus
