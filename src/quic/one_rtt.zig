@@ -419,6 +419,13 @@ pub const ConnectionConfig = struct {
     /// ACK. One preserves the low-level historical behavior for callers that
     /// do not drive transport timers; handshake defaults use delayed ACKs.
     local_ack_eliciting_threshold: u64 = 1,
+    /// After this many received ack-eliciting application packets, raise the
+    /// local ACK threshold to `local_ack_decimation_threshold`. Zero disables
+    /// decimation. Bulk transfers use this to cut ACK sends; reordering,
+    /// immediate-ACK requests and the delayed-ACK timer still force an ACK.
+    local_ack_decimation_after: u64 = 0,
+    /// ACK threshold used once `local_ack_decimation_after` is reached.
+    local_ack_decimation_threshold: u64 = 0,
     /// Maximum local ACK delay in microseconds when the packet threshold has
     /// not yet been reached. Zero disables delayed ACKs.
     local_max_ack_delay_us: u64 = 0,

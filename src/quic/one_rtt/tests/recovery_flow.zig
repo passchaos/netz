@@ -9128,3 +9128,58 @@ test "QUIC 1-RTT qlog observer reports sticky failures without rolling back send
     );
     try std.testing.expect(!sender.qlogFailed());
 }
+
+test "ACK decimation raises the bulk threshold after the configured count" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer endpoint.deinit();
+    const keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x9b} ** quic.protection.secret_len,
+    );
+    var connection = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "local",
+        .peer_connection_id = "peer",
+        .local_ack_eliciting_threshold = 2,
+        .local_ack_decimation_after = 4,
+        .local_ack_decimation_threshold = 4,
+        .local_max_ack_delay_us = 25_000,
+    });
+    defer connection.deinit();
+
+    const Feed = struct {
+        fn one(conn: *one_rtt.Connection, packet_number: u64) !bool {
+            const frames = [_]quic.Frame{.{ .ping = {} }};
+            try one_rtt.testing.applyReceivedFrames(
+                conn,
+                packet_number,
+                &frames,
+                null,
+                .not_ect,
+            );
+            return conn.sendAckForPacketsIfNeeded(
+                &.{testReceivedPacket(packet_number, &frames)},
+            );
+        }
+    };
+    // Two-packet cadence before the decimation start.
+    try std.testing.expect(!try Feed.one(&connection, 0));
+    try std.testing.expect(try Feed.one(&connection, 1));
+    // The fourth received packet switches to the four-packet cadence, so the
+    // second packet after the switch no longer sends an ACK.
+    try std.testing.expect(!try Feed.one(&connection, 2));
+    try std.testing.expect(!try Feed.one(&connection, 3));
+    try std.testing.expect(!try Feed.one(&connection, 4));
+    try std.testing.expect(try Feed.one(&connection, 5));
+}

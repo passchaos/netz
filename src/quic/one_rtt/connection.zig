@@ -304,6 +304,12 @@ pub const Connection = struct {
     latest_in_flight_ack_frequency: ?InFlightAckFrequencyRequest = null,
     unconfirmed_max_ack_delay_us: ?u64 = null,
     ack_eliciting_threshold: u64 = 1,
+    ack_decimation_after: u64 = 0,
+    ack_decimation_threshold: u64 = 0,
+    ack_eliciting_received_total: u64 = 0,
+    /// A received ACK_FREQUENCY request owns the cadence; bulk decimation
+    /// must not override the peer's negotiated threshold.
+    ack_frequency_received: bool = false,
     ack_eliciting_since_last_ack: u64 = 0,
     ack_delay_start_ns: ?u64 = null,
     ack_delay_deadline_ns: ?u64 = null,
@@ -521,6 +527,8 @@ pub const Connection = struct {
                 .server => 3,
             },
             .ack_eliciting_threshold = config.local_ack_eliciting_threshold,
+            .ack_decimation_after = config.local_ack_decimation_after,
+            .ack_decimation_threshold = config.local_ack_decimation_threshold,
             .requested_max_ack_delay = config.local_max_ack_delay_us,
             .ack_reordering_threshold = config.local_ack_reordering_threshold,
             .pending_ack_frequency_request = pending_ack_frequency_request,
@@ -6496,7 +6504,21 @@ pub const Connection = struct {
     /// stalled reader still acknowledges promptly.
     pub fn noteAckElicitingPacket(self: *Connection) void {
         self.ack_eliciting_since_last_ack +|= 1;
+        self.ack_eliciting_received_total +|= 1;
         self.scheduleAckDelayIfNeeded();
+    }
+
+    /// ACK threshold currently in force. Bulk decimation raises the threshold
+    /// after the configured number of received ack-eliciting packets; the
+    /// delayed-ACK timer and the reordering check remain independent.
+    fn effectiveAckElicitingThreshold(self: Connection) u64 {
+        if (!self.ack_frequency_received and
+            self.ack_decimation_threshold != 0 and
+            self.ack_eliciting_received_total >= self.ack_decimation_after)
+        {
+            return self.ack_decimation_threshold;
+        }
+        return self.ack_eliciting_threshold;
     }
 
     /// Apply the local ACK policy to packets already accounted by
@@ -6511,7 +6533,7 @@ pub const Connection = struct {
         if (!immediate_requested and
             self.requested_max_ack_delay != 0 and
             !reordered and
-            self.ack_eliciting_since_last_ack < self.ack_eliciting_threshold)
+            self.ack_eliciting_since_last_ack < self.effectiveAckElicitingThreshold())
         {
             self.scheduleAckDelayIfNeeded();
             return false;
@@ -6566,11 +6588,12 @@ pub const Connection = struct {
 
         self.ack_eliciting_since_last_ack +|= ack_eliciting_count;
         errdefer self.ack_eliciting_since_last_ack -|= ack_eliciting_count;
+        self.ack_eliciting_received_total +|= ack_eliciting_count;
 
         if (!immediate_requested and
             self.requested_max_ack_delay != 0 and
             !reordered and
-            self.ack_eliciting_since_last_ack < self.ack_eliciting_threshold)
+            self.ack_eliciting_since_last_ack < self.effectiveAckElicitingThreshold())
         {
             self.scheduleAckDelayIfNeeded();
             return false;
@@ -14021,6 +14044,7 @@ pub const Connection = struct {
         try self.validateAckFrequencyForReceive(ack_frequency);
         if (ack_frequency.sequence_number < self.ack_frequency_recv_next_sequence) return;
         self.ack_frequency_recv_next_sequence = ack_frequency.sequence_number +| 1;
+        self.ack_frequency_received = true;
         // The wire value is how many ack-eliciting packets may remain
         // unacknowledged. Internally we store the count that triggers an ACK.
         self.ack_eliciting_threshold = ack_frequency.ack_eliciting_threshold +| 1;

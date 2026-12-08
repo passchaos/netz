@@ -316,6 +316,13 @@ pub const OneRttConfig = struct {
     /// The default acknowledges every second ack-eliciting application packet
     /// within 25 ms, matching RFC 9000's recommendation and mature peers.
     local_ack_eliciting_threshold: u64 = 2,
+    /// Bulk ACK decimation for handshake-established 1-RTT traffic. After
+    /// `local_ack_decimation_after` received ack-eliciting packets, ACK every
+    /// `local_ack_decimation_threshold` packets instead. Reordering,
+    /// immediate-ACK requests and the 25 ms delayed-ACK cap still force an
+    /// ACK. Zero disables decimation.
+    local_ack_decimation_after: u64 = 100,
+    local_ack_decimation_threshold: u64 = 8,
     local_max_ack_delay_us: u64 = 25_000,
     local_ack_reordering_threshold: u64 =
         quic.packet_space.default_packet_threshold,
@@ -391,6 +398,8 @@ pub const OneRttConfig = struct {
             .peer_max_idle_timeout_ms = peer_transport_parameters.max_idle_timeout,
             .keep_alive_period_ms = self.keep_alive_period_ms,
             .local_ack_eliciting_threshold = self.local_ack_eliciting_threshold,
+            .local_ack_decimation_after = self.local_ack_decimation_after,
+            .local_ack_decimation_threshold = self.local_ack_decimation_threshold,
             .local_max_ack_delay_us = @min(
                 self.local_max_ack_delay_us,
                 std.math.mul(
