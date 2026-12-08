@@ -142,3 +142,23 @@ affected roots were re-run:
 HTTP/1, HTTP/2, WebSocket and WebTransport are unchanged from the `5e763463`
 recheck. Logs: [HTTP/3](revert-32c4af95-http3.log),
 [QUIC](revert-32668c43-quic.log).
+
+## Recheck at `272ff728`
+
+The blocked-budget DATA-stop fix, the bulk ACK decimation and the WebTransport
+retirement test synchronization landed after the `5e763463` recheck. All six
+protocol roots were rebuilt and run again at `272ff728` with a cold global Zig
+cache:
+
+| Suite | Result |
+| --- | --- |
+| HTTP/1 | 511 passed, 0 skipped, 0 failed |
+| HTTP/2 | 1014 passed, 0 skipped, 0 failed |
+| HTTP/3 | 1011 passed, 4 skipped, 0 failed |
+| QUIC | 1162 passed, 25 skipped, 0 failed |
+| WebSocket | 574 passed, 1 skipped, 0 failed |
+| WebTransport | 804 passed, 2 skipped, 0 failed |
+
+The counts match the `5e763463` recheck plus the new ACK-decimation test in the
+QUIC root and the blocked-budget regression test in the HTTP/3 root. Raw log:
+[roots-272ff728.log](roots-272ff728.log).
