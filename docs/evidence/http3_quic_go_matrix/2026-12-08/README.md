@@ -114,7 +114,12 @@ caller overlapping socket writes on the pump) was implemented behind an
 opt-in endpoint flag and rejected: 64.39 versus 64.40 MiB/s over five
 alternating fixed-binary rounds, with the pump winning 2/5
 (`send-pump-ab.log`). The queue handoff and the pump thread's blocking send
-path offset the overlap, so the remaining gap is not recoverable by
+path offset the overlap. A second variant placed the pump on a worker
+executor (two executors, main layout, the client's event loop on executor 0)
+and was also rejected: 59.80 versus 61.52 MiB/s over five alternating rounds,
+winning one (`send-pump-task-ab.log`). The background-executor layout cannot
+host this client at all because its receive path uses a zio race group that
+requires an event loop. The remaining gap is therefore not recoverable by
 offloading the send syscalls alone.
 
 CPU accounting during the same netz-net upload supports the concurrency

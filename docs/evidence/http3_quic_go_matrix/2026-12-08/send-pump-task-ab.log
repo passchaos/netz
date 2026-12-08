@@ -1,0 +1,13 @@
+record=send_pump_task_ab mode=upload streams=1 body_bytes=67108864 stream_window=16777216 warmup=1 iterations=5 rounds=5 schedule=alternating executors=2 executor_layout=main
+record=implementation candidate=quic-endpoint-sender-task-on-worker-executor-bounded-queue baseline=inline-event-loop-sends
+round=1 variant=off median_MiB_s=60.638
+round=1 variant=pump median_MiB_s=60.780
+round=2 variant=pump median_MiB_s=59.584
+round=2 variant=off median_MiB_s=60.557
+round=3 variant=off median_MiB_s=62.416
+round=3 variant=pump median_MiB_s=59.976
+round=4 variant=pump median_MiB_s=59.795
+round=4 variant=off median_MiB_s=61.515
+round=5 variant=off median_MiB_s=61.546
+round=5 variant=pump median_MiB_s=55.336
+record=send_pump_task_ab_summary off_median=61.515 pump_median=59.795 rounds_won=1/5 observation=rejected-queue-handoff-exceeds-overlap
