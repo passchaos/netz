@@ -891,6 +891,28 @@ Corresponding Hyper spot samples were 12.514 us, 41.012 ms, 37.168 us and
 47.994 us/batch. The real automatic-Date path therefore preserves the earlier
 ordering; the five-run ranges above remain the primary baseline.
 
+### zio recheck, 2026-12-08
+
+The h2c benchmark now runs the blocking client on the calling thread and the
+server task on a dedicated background executor, matching the Hyper criterion
+bench's shape. On aarch64 macOS against Hyper 1.11.0 at `67ace648`, three
+netz runs (median) measured:
+
+```text
+shape                                  netz            Hyper           speedup
+consecutive x1 empty                   45,757 ns       52,962 ns       1.16x
+consecutive x1 req 10 B                44,229 ns       81,672 ns       1.85x
+consecutive x1 req 100 KiB             91,465 ns      187,456 ns       2.05x
+parallel x10 empty                     51,893 ns      75,489 ns       1.46x
+parallel x10 req 10 KiB x100 chunks  6,813,487 ns  12,456,333 ns      1.83x
+parallel x10 res 1 MiB               5,296,314 ns   8,077,965 ns      1.53x
+```
+
+A second Hyper run kept every ratio in the 1.12-2.06x band. These are
+same-host macOS zio numbers; the Linux Threaded-backend ranges above are not
+comparable with them. Raw logs are in
+[the h2c zio evidence](evidence/http2_h2c_zio/2026-12-08/README.md).
+
 For the response case, Hyper supplies one `Full<Bytes>` per stream. The locked
 h2 0.4.15 scheduler splits it at the default 16-KiB frame limit and requeues
 the stream after each frame. Netz uses the same 16-KiB round-robin contribution,

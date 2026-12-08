@@ -56,7 +56,12 @@ pub fn main(init: std.process.Init) !void {
     else
         std.heap.smp_allocator;
 
-    var backend = try netz.runtime.Backend.init(std.heap.smp_allocator);
+    // The benchmark client blocks on the calling thread; keep the server task
+    // off it so both sides match the peer's dedicated-server-thread shape.
+    var backend = try netz.runtime.Backend.initWithBackgroundExecutors(
+        std.heap.smp_allocator,
+        1,
+    );
     defer backend.deinit();
     const io = backend.io();
 

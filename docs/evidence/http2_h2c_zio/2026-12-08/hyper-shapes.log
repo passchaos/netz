@@ -1,0 +1,12 @@
+== http2_consecutive_x1_empty
+test http2_consecutive_x1_empty                             ... bench:      52,961.91 ns/iter (+/- 7,969.26)
+== http2_consecutive_x1_req_10b
+test http2_consecutive_x1_req_10b                           ... bench:      81,672.14 ns/iter (+/- 4,234.34)
+== http2_consecutive_x1_req_100kb
+test http2_consecutive_x1_req_100kb                         ... bench:     187,455.73 ns/iter (+/- 11,023.74) = 546 MB/s
+== http2_parallel_x10_empty
+test http2_parallel_x10_empty                               ... bench:      75,489.48 ns/iter (+/- 11,833.98)
+== http2_parallel_x10_req_10kb_100_chunks_max_window
+test http2_parallel_x10_req_10kb_100_chunks_max_window      ... bench:  12,456,333.40 ns/iter (+/- 676,241.69) = 822 MB/s
+== http2_parallel_x10_res_1mb
+test http2_parallel_x10_res_1mb                             ... bench:   8,077,964.65 ns/iter (+/- 610,859.39) = 1298 MB/s

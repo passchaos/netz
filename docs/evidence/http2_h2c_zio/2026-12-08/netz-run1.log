@@ -1,0 +1,102 @@
+[traex-zig-guard 2026-12-08 23:15:01] started Zig tree root=58987 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_consecutive_x1_empty
+  parallel requests: 1
+  warmup iterations: 1000
+  iterations: 2000
+  status total: 400000
+  ns/op: 49203
+  ns/request: 49203
+  requests/s: 20323
+HTTP/2 SharedSender h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_shared_consecutive_x1_empty
+  parallel requests: 1
+  warmup iterations: 1000
+  iterations: 2000
+  status total: 400000
+  ns/op: 81541
+  ns/request: 81541
+  requests/s: 12263
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_consecutive_x1_req_10b
+  parallel requests: 1
+  warmup iterations: 1000
+  iterations: 2000
+  status total: 400000
+  ns/op: 44229
+  ns/request: 44229
+  requests/s: 22609
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_consecutive_x1_req_100kb
+  parallel requests: 1
+  warmup iterations: 100
+  iterations: 2000
+  status total: 400000
+  ns/op: 91465
+  ns/request: 91465
+  requests/s: 10933
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_consecutive_x1_res_10b
+  parallel requests: 1
+  warmup iterations: 1000
+  iterations: 2000
+  status total: 400000
+  ns/op: 45482
+  ns/request: 45482
+  requests/s: 21986
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_parallel_x10_empty
+  parallel requests: 10
+  warmup iterations: 1000
+  iterations: 2000
+  status total: 4000000
+  ns/op: 51893
+  ns/request: 5189
+  requests/s: 192700
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_parallel_x10_req_10kb_100_chunks_max_window
+  parallel requests: 10
+  warmup iterations: 5
+  iterations: 20
+  status total: 40000
+  ns/op: 6621864
+  ns/request: 662186
+  requests/s: 1510
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_parallel_x10_res_1mb
+  parallel requests: 10
+  warmup iterations: 5
+  iterations: 20
+  status total: 40000
+  ns/op: 5296314
+  ns/request: 529631
+  requests/s: 1880
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_parallel_x10_duplex_1mb_aggregate
+  parallel requests: 10
+  warmup iterations: 2
+  iterations: 5
+  status total: 10000
+  ns/op: 11561333
+  ns/request: 1156133
+  requests/s: 860
+HTTP/2 h2c runtime benchmark
+  io backend: zio-std-io
+  scenario: http2_parallel_x10_duplex_1mb_streaming
+  parallel requests: 10
+  warmup iterations: 2
+  iterations: 5
+  status total: 10000
+  ns/op: 12023041
+  ns/request: 1202304
+  requests/s: 830
+[traex-zig-guard 2026-12-08 23:16:39] finished Zig tree root=58987 peak=3068MiB result=0
