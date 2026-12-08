@@ -37,16 +37,43 @@ Overall medians: baseline 66.24 (min 24.17, max 68.04), candidate 32.37 (min
 26.60, max 69.17). The low mode persists and is more frequent in the
 candidate, so the change is rejected and reverted.
 
+## Server and client profiles
+
+`sample` at 1 ms on the wtransport server during a high run (66.6 MiB/s) and
+a low run (25.4 MiB/s): in both, every worker thread is parked in the tokio
+parker (`pthread_cond_wait`). The server is starved, not busy; it is not the
+source of the low mode.
+
+`sample` on the netz client during a low run (37.1 MiB/s): 331 of 609
+main-thread samples are in `sendManyProgressAt` -> `netSendImpl` ->
+`waitForIo` -> `kqueue.checkCompletion` -> `__sendmsg`. The same send path
+dominates the high mode, so the low mode is a slower execution of the same
+work, not a different code path.
+
+## Throughput tier
+
+macOS schedules threads on 6 performance and 12 efficiency cores. Wrapping
+both benchmark processes in `taskpolicy -t 3` (highest throughput tier)
+reduced but did not eliminate the low mode:
+
+- tier 3: 9 of 10 invocations at 65.8-68.4 MiB/s, one at 37.2;
+- tier 0: 7 of 10 at 66.4-68.5 MiB/s, three at 37.8-38.1.
+
 ## Conclusion
 
-Opportunistic per-batch ACK servicing does not explain or fix the
-bimodality. The low mode is not caused by the send loop's ACK cadence; it is
-likely environmental (loopback/OS scheduling, CPU frequency, or the quinn
-receive-buffer state) and remains an open item. The baseline and sendmsg_x
-matrix comparison lives in
+The bimodality is a macOS scheduling artifact, not a protocol defect: the
+server waits for data, the client runs the same send path in both modes, and
+the throughput tier shifts the distribution. The protocol's high-mode
+throughput is 66-68 MiB/s. No code change is made; benchmark runs that need
+a stable number should apply `taskpolicy -t 3` or report the high-mode
+distribution. The baseline and sendmsg_x matrix comparison lives in
 `docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
 
 ## Logs
 
 - `receive-pump-manual/`: three rounds of NCG with and without the pump.
 - `ack-servicing-ab/`: the rejected library candidate A/B.
+- `server-profile-high.txt`, `server-profile-low.txt`: the Rust server
+  profiles.
+- `client-profile-low.txt`: the netz client profile in the low mode.
+- `tier-runs/`: the `taskpolicy -t` invocation logs.

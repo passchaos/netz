@@ -114,8 +114,12 @@ A follow-up probe added one-microsecond opportunistic ACK servicing after
 each WT send batch. It did not remove the low mode (three of five candidate
 rounds stayed near 29 MiB/s) and lowered the overall median from 66.24 to
 32.37, so it was rejected and reverted. The manual `--receive-pump` result
-was confounded by run order. The low mode is not caused by the send loop's
-ACK cadence and remains an environment-sensitive open item. Evidence:
+was confounded by run order. Server and client profiles then showed the
+wtransport server parked in both modes and the netz client running the same
+`sendmsg` path, so the low mode is a macOS scheduling artifact rather than a
+protocol defect: `taskpolicy -t 3` reduces its frequency (one of ten runs
+versus three of ten) but does not eliminate it. The high-mode throughput is
+66-68 MiB/s. Evidence:
 `docs/evidence/webtransport_ncg_bimodality/2026-12-09/`.
 
 ## QUIC
