@@ -183,5 +183,14 @@
   "failure": "One pump-on run failed at sample 3 with ConnectionClosed after two completed samples; the same binary passed the other pump-on runs. The pump lifecycle adds stop/cancel risk on top of the regression.",
   "decision": "Reverted the pump API, receive-path branches, benchmark flag and test. The zio net_receive single-message limitation remains the root cause; a real fix needs concurrent/non-blocking receives or a zio backend change.",
   "logs": "2026-12-08/pump-ab/"
+ },
+ "raw_drain_feasibility": {
+  "observation": "Zig 0.16 std.Io.net.IpAddress exposes no public sockaddr conversion, and raw recvmsg is not exposed through the std.posix surface used by this project.",
+  "implication": "A non-blocking drain after the first datagram would require manual sockaddr/control-message handling per platform or a fork/patch of the zio net_receive backend, raising the risk beyond a contained prototype.",
+  "decision": "Do not attempt the raw drain in the current optimization unit. The production code remains at the proven pre-pump state (QUIC root 1161 passed, 25 skipped).",
+  "remaining_options": [
+   "Patch or fork zio so net_receive honors multiple message buffers (recvmmsg on Linux, concurrent recvmsg on macOS).",
+   "Accept the client receive gap and revisit only with a dedicated zio-level design and full interop budget."
+  ]
  }
 }
