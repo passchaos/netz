@@ -63,5 +63,16 @@
   "log": "2026-12-08/client-profile.txt",
   "observation": "A 3-second sample of the netz HTTP/3 client during a netz-net download spent about 69% of samples in http3.runtime.receive.routing.response.routePacket, dominated by ResponseStreamSet.insert for each DATA frame; I/O waits were secondary."
  },
- "conclusion": "ACK cadence is a secondary lever. The main remaining gap is the netz client HTTP/3 receive/DATA-insertion path. The next unit should isolate RecvState.insert and ResponseStreamSet.insert with an in-order 4-MiB microbenchmark before changing production code."
+ "conclusion": "ACK cadence is a secondary lever. The main remaining gap is the netz client HTTP/3 receive/DATA-insertion path. The next unit should isolate RecvState.insert and ResponseStreamSet.insert with an in-order 4-MiB microbenchmark before changing production code.",
+ "netz_net_download_long_run_mib_s": {
+  "samples": 50,
+  "median": 24.9925,
+  "min": 8.042,
+  "max": 47.457,
+  "checksums": [
+   "2139095040"
+  ],
+  "log": "2026-12-08/netz-net-long.log",
+  "note": "Fifty measured samples on the same netz-net download workload, all status 200 with 16,777,216 verified bytes per sample. The median remains far below the quic-go-client receive arm."
+ }
 }
