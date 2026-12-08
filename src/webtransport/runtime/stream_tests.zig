@@ -128,6 +128,10 @@ test "WebTransport handshake streams read incrementally and exchange cancellatio
             const reset_stream = try session.openBidirectionalStream();
             try session.sendStream(reset_stream, "before reset", false);
             try session.resetStream(reset_stream, 42);
+            // Bulk ACK decimation may leave the FIN acknowledgement pending
+            // until the delayed-ACK timer. Flush it before the graceful close
+            // so the peer can retire the stream.
+            _ = try session.h3.established.connection.flushPendingAck();
         }
     };
 
@@ -250,8 +254,30 @@ test "WebTransport handshake streams read incrementally and exchange cancellatio
     }
     try std.testing.expect(saw_stop_reset);
     try std.testing.expect(saw_streamed_fin);
+    // Local retirement follows the peer's acknowledgment of the FIN. Drive the
+    // receive path until that ACK is processed instead of assuming it arrived
+    // with the reset event; bulk ACK decimation delays the ACK by design.
+    var retire_waits: usize = 0;
+    while (!client.h3.established.connection.localStreamClosed(streamed)) {
+        if (retire_waits == 200) return error.TestUnexpectedResult;
+        retire_waits += 1;
+        client.h3.pollControlWithTimeout(.fromMilliseconds(5)) catch |err| switch (err) {
+            error.Timeout => {},
+            else => return err,
+        };
+    }
     try std.testing.expect(client.h3.established.connection
         .localStreamClosed(streamed));
+    // A session-level pass retires the closed registry entry.
+    retire_waits = 0;
+    while (client.streams.get(streamed) != null) {
+        if (retire_waits == 200) return error.TestUnexpectedResult;
+        retire_waits += 1;
+        _ = client.readStreamWithTimeout(&read_buffer, .fromMilliseconds(5)) catch |err| switch (err) {
+            error.Timeout => {},
+            else => return err,
+        };
+    }
     try std.testing.expect(client.streams.get(streamed) == null);
     try std.testing.expectEqual(@as(u64, stream_payload_len), client.streams.flow.?.sent.data);
     // RESET_STREAM can overtake its preceding STREAM packet. Both outcomes are
