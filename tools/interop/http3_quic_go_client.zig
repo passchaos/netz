@@ -596,35 +596,49 @@ fn runBenchmarkUpload(
             .headers = &headers,
         }, @intCast(config.body_bytes));
     }
-    var offsets = [_]usize{0} ** benchmark.max_streams;
-    var chunks: [benchmark.max_streams]netz.http3.runtime.BodyChunk = undefined;
-    while (offsets[0] < config.body_bytes) {
-        // PMTUD grows the datagram size after the session starts; slice each
-        // write to the connection's current size so one chunk stays one frame
-        // in one packet.
-        const chunk_limit = @max(
-            @as(usize, 1),
-            @min(
-                config.effectiveChunk(),
-                client.currentSendDatagramSize() -| 128,
-            ),
-        );
-        for (stream_ids[0..config.streams], 0..) |stream_id, index| {
-            const end = @min(payloads.streams[index].len, offsets[index] + chunk_limit);
-            chunks[index] = .{
-                .stream_id = stream_id,
-                .data = payloads.streams[index][offsets[index]..end],
-                .fin = end == payloads.streams[index].len,
-            };
-        }
-        var committed: usize = 0;
-        try client.sendRequestBodyBatchPacedWithDeadline(
-            chunks[0..config.streams],
-            &committed,
+    if (config.send_api == .fragment) {
+        // One retained contribution per stream; the resumable fragment path
+        // splits it by the live datagram size. The fragment mode is limited to
+        // one stream so sequential framing does not distort the comparison.
+        var state: netz.http3.runtime.BodyWriteState = .{};
+        try client.sendRequestBodyFragmentPacedWithDeadline(
+            stream_ids[0],
+            payloads.streams[0],
+            true,
+            &state,
             deadline,
         );
-        if (committed != config.streams) return error.IncompleteBenchmarkSend;
-        for (0..config.streams) |index| offsets[index] += chunks[index].data.len;
+    } else {
+        var offsets = [_]usize{0} ** benchmark.max_streams;
+        var chunks: [benchmark.max_streams]netz.http3.runtime.BodyChunk = undefined;
+        while (offsets[0] < config.body_bytes) {
+            // PMTUD grows the datagram size after the session starts; slice
+            // each write to the connection's current size so one chunk stays
+            // one frame in one packet.
+            const chunk_limit = @max(
+                @as(usize, 1),
+                @min(
+                    config.effectiveChunk(),
+                    client.currentSendDatagramSize() -| 128,
+                ),
+            );
+            for (stream_ids[0..config.streams], 0..) |stream_id, index| {
+                const end = @min(payloads.streams[index].len, offsets[index] + chunk_limit);
+                chunks[index] = .{
+                    .stream_id = stream_id,
+                    .data = payloads.streams[index][offsets[index]..end],
+                    .fin = end == payloads.streams[index].len,
+                };
+            }
+            var committed: usize = 0;
+            try client.sendRequestBodyBatchPacedWithDeadline(
+                chunks[0..config.streams],
+                &committed,
+                deadline,
+            );
+            if (committed != config.streams) return error.IncompleteBenchmarkSend;
+            for (0..config.streams) |index| offsets[index] += chunks[index].data.len;
+        }
     }
     try receiveBenchmarkResponses(
         allocator,

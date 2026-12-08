@@ -74,13 +74,14 @@ median 74.97 versus 65.04 MiB/s (+15.3%), and the slowest PMTUD sample
 (67.87) beat the fastest off sample (67.30). Evidence:
 `docs/evidence/http3_pmtu_probe/2026-12-09/`.
 
-The high-level `writeBodyFragment` path caps its first fragment at
-`max_stream_frame_data` and the live datagram size. With the default
-1200-byte frame cap on a 1200-byte datagram the packet-length preflight
-rejects that fragment and halves it, so the path emits roughly 600-byte
-STREAM frames until PMTUD raises the datagram. No throughput benchmark
-exercises this API yet; a dedicated fragment-path shape is needed before
-changing the cap or the default.
+The high-level `writeBodyFragment` path now caps its first fragment at
+`currentSendDatagramSize() - 128`, so a 1200-byte datagram carries a
+~1072-byte STREAM frame instead of the ~600-byte frame produced by the old
+packet-length halving fallback. A fixed-binary interleaved A/B on the new
+fragment benchmark shape (4 MiB, one stream, netz-net) measured 73.35 versus
+40.98 MiB/s (+79%); every fixed invocation's median beat every baseline
+invocation's median. Evidence:
+`docs/evidence/http3_fragment_path/2026-12-09/`.
 
 ## WebTransport versus wtransport
 

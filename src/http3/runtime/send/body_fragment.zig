@@ -45,7 +45,14 @@ pub fn write(connection: *quic.one_rtt.Connection, bodies: *outbound_body.Set, s
     const wire_len = std.math.add(usize, prefix_len, data.len) catch return error.InvalidFrameLength;
     const remaining = wire_len - state.wire_sent;
     const credit = @min(connection.connectionSendAvailable(), connection.streamSendAvailable(stream_id));
-    var length = @min(remaining, @min(options.max_stream_frame_data, connection.currentSendDatagramSize()));
+    // Leave room for the STREAM frame header, the DATA prefix, and the short
+    // packet header/AEAD tag. Starting from the full datagram size instead
+    // would fail the packet-length check below and halve the fragment,
+    // wasting roughly half of every packet on the default frame cap.
+    var length = @min(remaining, @min(
+        options.max_stream_frame_data,
+        connection.currentSendDatagramSize() -| 128,
+    ));
     length = @min(length, std.math.cast(usize, credit) orelse std.math.maxInt(usize));
     if (length == 0 and remaining != 0) return error.FlowControlBlocked;
     var frame: quic.Frame = undefined;

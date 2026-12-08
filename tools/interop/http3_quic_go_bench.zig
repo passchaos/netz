@@ -20,6 +20,26 @@ pub const Mode = enum {
     }
 };
 
+/// Request-body submission API exercised by the upload benchmark.
+pub const SendApi = enum {
+    /// One paced multi-stream batch per round; the default production shape.
+    batch,
+    /// One retained DATA contribution per stream driven through the resumable
+    /// `trySendRequestBodyFragment` path, which splits internally by the live
+    /// datagram size.
+    fragment,
+
+    pub fn parse(value: []const u8) !SendApi {
+        if (std.mem.eql(u8, value, "batch")) return .batch;
+        if (std.mem.eql(u8, value, "fragment")) return .fragment;
+        return error.InvalidArgument;
+    }
+
+    pub fn name(self: SendApi) []const u8 {
+        return @tagName(self);
+    }
+};
+
 pub const Config = struct {
     mode: Mode,
     version: netz.quic.Version = .version_1,
@@ -40,6 +60,8 @@ pub const Config = struct {
     /// Enable DPLPMTUD on both endpoints for this benchmark run.
     pmtud: bool = false,
     pmtud_max_probe_size: usize = 1472,
+    /// Upload request-body submission API. Download ignores it.
+    send_api: SendApi = .batch,
     capture: bool = false,
     socket_traffic: bool = false,
 
@@ -59,6 +81,7 @@ pub const Config = struct {
         config.executors = 1;
         config.pmtud = false;
         config.pmtud_max_probe_size = 1472;
+        config.send_api = .batch;
         config.capture = false;
         config.socket_traffic = false;
         for (args) |arg| {
@@ -92,6 +115,8 @@ pub const Config = struct {
                 config.pmtud = true;
             } else if (option(arg, "--pmtud-max-probe-size=")) |value| {
                 config.pmtud_max_probe_size = try parsePositive(usize, value);
+            } else if (option(arg, "--send-api=")) |value| {
+                config.send_api = try SendApi.parse(value);
             } else if (option(
                 arg,
                 "--netz-max-pacing-rate-bytes-per-second=",
@@ -121,6 +146,9 @@ pub const Config = struct {
         if (config.streams != 1 and config.streams != 4 and
             config.streams != 16)
         {
+            return error.InvalidArgument;
+        }
+        if (config.send_api == .fragment and config.streams != 1) {
             return error.InvalidArgument;
         }
         if (round_count > 4096 or config.body_bytes > 1024 * 1024 * 1024 or
@@ -407,6 +435,7 @@ pub fn printConfig(
             "benchmark_scope={s} timing_usable={} body_deadline_scope=sample warmup={d} " ++
             "iterations={d} streams={d} body_bytes={d} " ++
             "application_chunk_requested={d} application_chunk_effective={d} " ++
+            "send_api={s} " ++
             "stream_window={d} connection_window={d} timeout_ms={d} " ++
             "steady_state_mtu=1280 " ++
             "quic_version={d} cipher=negotiated-unexposed cert_verify=true " ++
@@ -429,6 +458,7 @@ pub fn printConfig(
             config.body_bytes,
             config.chunk_bytes,
             effective_chunk,
+            config.send_api.name(),
             config.stream_window,
             try config.connectionWindow(),
             config.timeout_ms,

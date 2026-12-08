@@ -4240,6 +4240,68 @@ pub const HandshakeClient = struct {
         return runtime.body_fragment.write(&self.established.connection, &self.outbound_bodies, stream_id, data, fin, state, self.options);
     }
 
+    /// Send one retained request DATA contribution through the resumable
+    /// fragment path, driving the receive side on QUIC backpressure.
+    ///
+    /// `data` must stay valid and unchanged until `state.complete`. The call
+    /// returns only when the contribution is fully framed and handed to the
+    /// endpoint, or with a transport error.
+    pub fn sendRequestBodyFragmentPaced(
+        self: *HandshakeClient,
+        stream_id: u62,
+        data: []const u8,
+        fin: bool,
+        state: *runtime.BodyWriteState,
+    ) Error!void {
+        if (self.dispatcher_bound) return error.InvalidDispatcherState;
+        if (!self.request_lifecycle.contains(stream_id)) {
+            return error.UnexpectedStream;
+        }
+        while (!state.complete) {
+            self.trySendRequestBodyFragment(stream_id, data, fin, state) catch |err| switch (err) {
+                error.FlowControlBlocked, error.CongestionLimited => {
+                    try self.receiveBatchProgressForSend();
+                    continue;
+                },
+                error.PacingLimited => {
+                    try self.established.connection.waitForPacingAvailability();
+                    continue;
+                },
+                else => return err,
+            };
+        }
+    }
+
+    /// Deadline-bounded counterpart to `sendRequestBodyFragmentPaced`.
+    pub fn sendRequestBodyFragmentPacedWithDeadline(
+        self: *HandshakeClient,
+        stream_id: u62,
+        data: []const u8,
+        fin: bool,
+        state: *runtime.BodyWriteState,
+        deadline: std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!void {
+        if (self.dispatcher_bound) return error.InvalidDispatcherState;
+        if (!self.request_lifecycle.contains(stream_id)) {
+            return error.UnexpectedStream;
+        }
+        _ = try deadline_policy.usableAwake(self.connectionIo(), deadline);
+        while (!state.complete) {
+            _ = try deadline_policy.usableAwake(self.connectionIo(), deadline);
+            self.trySendRequestBodyFragment(stream_id, data, fin, state) catch |err| switch (err) {
+                error.FlowControlBlocked, error.CongestionLimited => {
+                    try self.receiveBatchProgressForSendUntil(deadline);
+                    continue;
+                },
+                error.PacingLimited => {
+                    try self.established.connection.waitForPacingAvailabilityWithDeadline(deadline);
+                    continue;
+                },
+                else => return err,
+            };
+        }
+    }
+
     /// Submit several borrowed slices as one DATA frame and one QUIC packet
     /// without waiting for pacing or reading UDP. The entire contribution is
     /// retryable after backpressure because no offset is committed unless the
