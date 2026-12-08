@@ -1319,22 +1319,27 @@ pub const Hpack = struct {
             entry: HeaderField,
             physical_index: usize,
         ) void {
-            if (self.latest_name.get(entry.name) == physical_index) {
+            if (self.latest_name.getEntry(entry.name)) |index_entry| {
                 // The dynamic table evicts strictly from oldest to newest. If
                 // the latest name entry still points at the removed physical
                 // slot, no newer live entry with this name exists; removing
                 // the map entry is enough and avoids a reverse scan on every
-                // capacity-pressure eviction.
-                _ = self.latest_name.remove(entry.name);
+                // capacity-pressure eviction. removeByPtr reuses the probe
+                // that getEntry already performed.
+                if (index_entry.value_ptr.* == physical_index) {
+                    self.latest_name.removeByPtr(index_entry.key_ptr);
+                }
             }
 
             const exact_key = DynamicExactKey{
                 .name = entry.name,
                 .value = entry.value,
             };
-            if (self.latest_exact.get(exact_key) == physical_index) {
+            if (self.latest_exact.getEntry(exact_key)) |index_entry| {
                 // Same FIFO invariant as above for exact name/value keys.
-                _ = self.latest_exact.remove(exact_key);
+                if (index_entry.value_ptr.* == physical_index) {
+                    self.latest_exact.removeByPtr(index_entry.key_ptr);
+                }
             }
         }
 

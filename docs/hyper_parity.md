@@ -2603,6 +2603,19 @@ ReleaseFast runs measured 277-282 ns/insert with
 reverse indexes and 46-50 ns/insert for the decoder's positional-only table.
 Allocation, eviction, clone and failure-path tests verify the no-index
 lifecycle while encoder lookup behavior remains unchanged.
+Encoder eviction now reuses its lookup probe: `removeLatestIndexes` obtains the
+key/value pointer with `getEntry` and deletes it with `removeByPtr` instead of
+a `get` followed by a second hashed `remove`. The maps remain exact
+string-keyed, so collisions cannot change lookup results. An eight-pair
+fixed-binary interleaved comparison at 200,000 churn insertions measured
+184.0 ns/insert baseline median (175-226) versus 158.0 ns/insert (152-166), a
+14.1% reduction with the candidate winning every pair; the decoder-only
+control stayed at 31.5 versus 32.0 ns/insert, as expected because decoders do
+not maintain the indexes. The same change on the QPACK indexes measured
+106.5 versus 101.5 ns/insert but won only 7/8 pairs with overlapping ranges,
+so it was reverted and retained as negative evidence. The HTTP/2 root passed
+1,014 tests and the bidirectional Hyper TLS interop gate passed. See
+`docs/evidence/http2_hpack_eviction_probe_reuse/2026-12-08.json`.
 HPACK and QPACK now also share one canonical Huffman codec module. HPACK's
 encoder writes compressed string bytes directly into its already-reserved
 header-block output instead of allocating a temporary encoded slice and then
