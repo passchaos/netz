@@ -83,6 +83,25 @@ larger batches) was retested under the highest throughput tier
 Rejected; zio stays at `4099e6f` (tree equal to `8f4ce3a`). Logs:
 `capped-16/`.
 
+## Tier-controlled 64-batch recheck
+
+The earlier 64-batch NCG rejection was measured without throughput-tier
+control, so it was repeated with both processes in `taskpolicy -t 3` (ten
+samples per invocation, five interleaved rounds):
+
+| round | baseline | sendmsg_x (64) |
+| --- | --- | --- |
+| 1 | 36.93 | 38.17 |
+| 2 | 65.64 | 37.61 |
+| 3 | 36.23 | 37.73 |
+| 4 | 38.93 | 38.95 |
+| 5 | 36.83 | 37.22 |
+
+The baseline still reaches the 65.64 MiB/s high mode in one round; the
+candidate never exceeds 38.95. The 64-datagram bursts suppress the quinn
+high mode even with the highest throughput tier, so the rejection stands.
+Logs: `full-64-tier3/`.
+
 ## Reproduction
 
 ```

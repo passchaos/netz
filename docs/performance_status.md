@@ -175,7 +175,9 @@ candidates were rejected with interleaved fixed-binary A/Bs:
   netz-net improved 64.77 to 67.55 MiB/s (+4.3%), but the netz client +
   wtransport server high mode disappeared (baseline reached 66.07 MiB/s;
   candidate maximum 34.44), so zio was reverted to `4099e6f` and the netz
-  pin returned to `8f4ce3a`.
+  pin returned to `8f4ce3a`. A tier-3 controlled recheck confirmed the
+  suppression: the baseline reached 65.64 MiB/s in one round while the
+  candidate never exceeded 38.95.
 - receiver ACK cadence 1 instead of the default 2: 77.90 versus 82.51 MiB/s
   on the PMTUD 4-stream upload (the candidate lost four of five rounds); the
   default stays at two.
