@@ -1,0 +1,13 @@
+record=send_buffer_ab mode=upload streams=1 body_bytes=67108864 stream_window=16777216 warmup=1 iterations=5 rounds=5 schedule=alternating
+record=implementation candidate=quic-endpoint-so-sndbuf-7mib baseline=default-macos-udp-send-buffer
+round=1 variant=nosndbuf median_MiB_s=61.067
+round=1 variant=sndbuf median_MiB_s=49.406
+round=2 variant=sndbuf median_MiB_s=54.595
+round=2 variant=nosndbuf median_MiB_s=46.428
+round=3 variant=nosndbuf median_MiB_s=61.393
+round=3 variant=sndbuf median_MiB_s=52.915
+round=4 variant=sndbuf median_MiB_s=59.566
+round=4 variant=nosndbuf median_MiB_s=64.817
+round=5 variant=nosndbuf median_MiB_s=63.612
+round=5 variant=sndbuf median_MiB_s=57.728
+record=send_buffer_ab_summary nosndbuf_median=61.393 sndbuf_median=54.595 rounds_won=1/5 observation=rejected-larger-send-buffer-is-slower-on-macos

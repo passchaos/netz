@@ -105,6 +105,17 @@ op was also tested and rejected: 61.86 versus 61.60 MiB/s over five
 alternating rounds, so the per-send loop submission is already negligible
 (`inline-send-ab.log`). Both results leave the sender gap attributable to
 the single event loop serializing send syscalls with receive/ACK work.
+A 7-MiB `SO_SNDBUF` (quic-go's desired send buffer) was also tested and
+rejected: 54.60 versus 61.39 MiB/s over five alternating rounds, so the
+default macOS send buffer is not the limiter (`send-buffer-ab.log`).
+
+CPU accounting during the same netz-net upload supports the concurrency
+explanation: the netz client used 0.96-0.97 cores (about 0.86 s user and
+5.1 s sys per 5 x 64 MiB) at 61.6-63.7 MiB/s, while the quic-go client used
+1.67-1.81 cores (about 2.6 s user and 8.1 s sys) at 63.7-67.1 MiB/s against
+the same netz server (`cpu-utilization.log`). Quic-go does more total CPU
+work but overlaps it across threads; the netz sender is a saturated single
+thread.
 
 One exploratory netz-net 64-MiB download sample in the first bulk matrix
 timed out on the client and then reported `StreamStateError` on the server

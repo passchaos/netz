@@ -1,0 +1,6 @@
+round=1 tag=netz median_MiB_s=63.743 real_s=6.08 user_s=0.84 sys_s=5.06 cores=0.97
+round=1 tag=go median_MiB_s=67.113 real_s=5.78 user_s=2.54 sys_s=7.95 cores=1.81
+round=2 tag=go median_MiB_s=66.097 real_s=6.35 user_s=2.59 sys_s=7.99 cores=1.67
+round=2 tag=netz median_MiB_s=63.425 real_s=6.16 user_s=0.88 sys_s=5.08 cores=0.97
+round=3 tag=netz median_MiB_s=61.586 real_s=6.39 user_s=0.86 sys_s=5.28 cores=0.96
+round=3 tag=go median_MiB_s=63.696 real_s=6.10 user_s=2.71 sys_s=8.31 cores=1.81
