@@ -38,6 +38,22 @@ run_pinned_with_timeout() {
   fi
 }
 
+# Benchmark redirections point a client's stdout/stderr at its own log. If the
+# EXIT trap fires while such a redirection is still active, echoing that log
+# through fd 2 would read and write the same file, growing it without bound.
+# Keep the original stderr on fd 3 and cap every dump.
+exec 3>&2
+
+dump_log() {
+  local path=$1
+  local limit=${2:-65536}
+  [[ -f $path ]] || return 0
+  head -c "$limit" "$path"
+  if (( $(wc -c <"$path") > limit )); then
+    printf '\n[log truncated after %d bytes: %s]\n' "$limit" "$path"
+  fi
+}
+
 netz_server=${1:?netz server executable path}
 netz_client=${2:?netz client executable path}
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -56,8 +72,8 @@ on_exit() {
   local status=$?
   if [[ $status -ne 0 ]]; then
     while IFS= read -r log; do
-      echo "===== $log =====" >&2
-      cat "$log" >&2
+      echo "===== $log =====" >&3
+      dump_log "$log" >&3
     done < <(find "$work" -type f \
       \( -name '*.log' -o -name '*.rss' \) -size +0c | sort)
   fi
@@ -163,13 +179,13 @@ PY
         return 0
       fi
       if ! kill -0 "$pid" 2>/dev/null; then
-        cat "$log" >&2
+        dump_log "$log" >&3
         return 1
       fi
       sleep 0.05
     done
-    echo "timed out waiting for ${prefix}" >&2
-    cat "$log" >&2
+    echo "timed out waiting for ${prefix}" >&3
+    dump_log "$log" >&3
     return 1
   }
 
@@ -243,8 +259,8 @@ PY
       check_result wtransport-client+netz-server \
         "$pair_dir/wtransport-client.log" "$pair_dir/netz-server.log"
     fi
-    cat "$pair_dir/netz-server.log"
-    cat "$pair_dir/wtransport-client.log"
+    dump_log "$pair_dir/netz-server.log"
+    dump_log "$pair_dir/wtransport-client.log"
 
     rust_log="$pair_dir/wtransport-server.log"
     if [[ $stats == true ]]; then
@@ -279,8 +295,8 @@ PY
       check_result netz-client+wtransport-server \
         "$pair_dir/netz-client.log" "$pair_dir/wtransport-server.log"
     fi
-    cat "$rust_log"
-    cat "$pair_dir/netz-client.log"
+    dump_log "$rust_log"
+    dump_log "$pair_dir/netz-client.log"
   }
 
   echo "benchmark_cpu_layout=client:$client_cpu,server:$server_cpu"
@@ -310,28 +326,28 @@ for _ in $(seq 1 200); do
     break
   fi
   if ! kill -0 "$server_pid" 2>/dev/null; then
-    cat "$work/server.log" >&2
+    dump_log "$work/server.log" >&3
     exit 1
   fi
   sleep 0.05
 done
 if ! grep -q 'WebTransport interop server listening' "$work/server.log"; then
   echo 'timed out waiting for netz WebTransport server' >&2
-  cat "$work/server.log" >&2
+  dump_log "$work/server.log" >&3
   exit 1
 fi
 
 if ! run_with_timeout 180 cargo run --quiet --release --locked \
     --manifest-path "$client_manifest" -- client "$port" \
     >"$work/wtransport-client.log" 2>&1; then
-  cat "$work/wtransport-client.log" >&2
-  cat "$work/server.log" >&2
+  dump_log "$work/wtransport-client.log" >&3
+  dump_log "$work/server.log" >&3
   exit 1
 fi
 wait "$server_pid"
 server_pid=
-cat "$work/wtransport-client.log"
-cat "$work/server.log"
+dump_log "$work/wtransport-client.log"
+dump_log "$work/server.log"
 grep -Fq \
   'wtransport client interop passed: CONNECT admission-headers=true DATAGRAM max_datagram_size=' \
   "$work/wtransport-client.log"
@@ -363,26 +379,26 @@ for _ in $(seq 1 200); do
     break
   fi
   if ! kill -0 "$server_pid" 2>/dev/null; then
-    cat "$rust_log" >&2
+    dump_log "$rust_log" >&3
     exit 1
   fi
   sleep 0.05
 done
 if [[ -z "${rust_port:-}" ]]; then
   echo 'timed out waiting for wtransport server' >&2
-  cat "$rust_log" >&2
+  dump_log "$rust_log" >&3
   exit 1
 fi
 if ! run_with_timeout 30 "$netz_client" "$rust_port" \
     >"$work/netz-client.log" 2>&1; then
-  cat "$work/netz-client.log" >&2
-  cat "$rust_log" >&2
+  dump_log "$work/netz-client.log" >&3
+  dump_log "$rust_log" >&3
   exit 1
 fi
 wait "$server_pid"
 server_pid=
-cat "$work/netz-client.log"
-cat "$rust_log"
+dump_log "$work/netz-client.log"
+dump_log "$rust_log"
 grep -Fq \
   'netz WebTransport client interop passed: CONNECT uri=true rejection=404 admission-headers=true DATAGRAM max_datagram_size=' \
   "$work/netz-client.log"
