@@ -101,11 +101,14 @@ At a shared 1472-byte MTU (`--pmtud`, opt-in), wtransport/wtransport rises to
 sender is not MTU-bound, so PMTUD stays opt-in and the sender path is the next
 target. Evidence: `docs/evidence/webtransport_wtransport_pmtud/2026-12-09/`.
 
-The zio `sendmsg_x` batch (commit `e1232d0`) lifts the netz-net WT upload from
-64.77 to 67.55 MiB/s (+4.3%) in a ten-sample interleaved A/B where every
-candidate invocation beat every baseline invocation. The gain is specific to
-the WT multi-packet batch; the HTTP/3 4-message shape stays neutral. Evidence:
-`docs/evidence/webtransport_sendmsg_x/2026-12-09/`.
+The zio `sendmsg_x` batch experiment lifted the netz-net WT upload from
+64.77 to 67.55 MiB/s (+4.3%), but the netz client + wtransport server pair
+is bimodal and the candidate suppressed its high mode: the baseline reached
+66.07 MiB/s in one interleaved round while the candidate never exceeded
+34.44. The change was reverted (zio `4099e6f`, netz pin `8f4ce3a`). The
+NCG bimodality itself is a pre-existing receiver-side issue. Evidence:
+`docs/evidence/webtransport_sendmsg_x/2026-12-09/` and
+`docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
 
 ## QUIC
 
@@ -136,21 +139,24 @@ with interleaved fixed-binary A/Bs:
 - sender task on a worker executor with a bounded queue: 59.80 versus 61.52;
 - macOS batched `sendmsg_x` in zio: neutral on the HTTP/3 4-message batch
   (run-level medians 79.48 versus 81.31; the candidate lost four of five
-  rounds) but adopted for the WebTransport multi-packet batch, which
-  improved from 64.77 to 67.55 MiB/s (+4.3%, clean sweep at ten samples per
-  invocation).
+  rounds) and reverted after the WebTransport cross-implementation test:
+  netz-net improved 64.77 to 67.55 MiB/s (+4.3%), but the netz client +
+  wtransport server high mode disappeared (baseline reached 66.07 MiB/s;
+  candidate maximum 34.44), so zio was reverted to `4099e6f` and the netz
+  pin returned to `8f4ce3a`.
 
 The queue handoff, blocking send path and kernel syscall rate offset the
-attempted overlap. Batching the send syscall helps only when the batch is
-large: the 4-message HTTP/3 shape stays ACK-limited, while the WebTransport
-sender's multi-packet batch gains 4.3%. Larger datagrams are
+attempted overlap. Batching the send syscall helps large batches, but the
+64-datagram bursts suppress the wtransport receiver's high mode, so the
+zio change is not adopted. Larger datagrams are
 now available through opt-in DPLPMTUD and recover most of the HTTP/3 upload
 gap on paths with MTU > 1200; the WebTransport sender does not benefit from
 the larger MTU (see its section). The non-PMTUD matrix keeps the benchmark
 MTU at 1280 for comparability. Evidence:
 `docs/evidence/http3_quic_go_matrix/2026-12-08/`,
-`docs/evidence/http3_sendmsg_x/2026-12-09/` and
-`docs/evidence/webtransport_sendmsg_x/2026-12-09/`.
+`docs/evidence/http3_sendmsg_x/2026-12-09/`,
+`docs/evidence/webtransport_sendmsg_x/2026-12-09/` and
+`docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
 
 ## Open functional work
 

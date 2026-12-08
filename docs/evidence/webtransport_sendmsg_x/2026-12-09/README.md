@@ -42,22 +42,41 @@ small-sample noise.
 
 ## Decision
 
-Adopted. The win is specific to the multi-packet WebTransport batch; the
-HTTP/3 4-message result stays neutral and its earlier rejection stands.
-The zio change is shared, so the HTTP/3 matrix should be rechecked for
-regressions in a future batch, but the 4-message A/B showed no regression
-(overall median slightly higher, run-level mixed).
+Reverted. The netz-net gain is real, but the cross-implementation pair
+regresses. The netz client + wtransport server pair is bimodal: the baseline
+reaches a ~66 MiB/s high mode in some invocations while the sendmsg_x
+candidate never does.
+
+Targeted interleaved NCG A/B (10 samples per invocation, five rounds):
+
+| round | baseline | sendmsg_x |
+| --- | --- | --- |
+| 1 | 28.66 | 29.48 |
+| 2 | 28.51 | 29.70 |
+| 3 | 29.46 | 29.96 |
+| 4 | 28.60 | 29.51 |
+| 5 | 66.07 | 29.17 |
+
+The low-mode medians are comparable, but the baseline's high mode (66.07,
+overall max 66.61) disappears entirely in the candidate (max 34.44). The
+2026-12-09 baseline and sendmsg_x 2x2 matrices show the same picture: NCG
+medians 31.28 versus 30.81 with baseline max 67.32 and candidate max 33.97;
+netz-net improves +4.0%; the other pairs are within noise. The 64-datagram
+bursts overwhelm the quinn receive path, so the zio change was reverted
+(`4099e6f`) and the netz pin returned to `8f4ce3a`. The HTTP/3 4-message
+result stays neutral and its rejection stands.
 
 ## Reproduction
 
 ```
-# zio e1232d0, netz pin updated
+# baseline: zio 8f4ce3a; the rejected candidate used zio e1232d0
 zig build bench-webtransport-wtransport -Doptimize=ReleaseFast -j1 -- \
   --only=netz-client+netz-server --mode=stream --warmup=1 --iterations=1 \
   --streams=1 --bytes-per-stream=4194304
 tools/interop/webtransport_wtransport.sh <server> <client> --bench \
-  --only=netz-client+netz-server --mode=stream --warmup=20 --iterations=10 \
-  --streams=1 --bytes-per-stream=4194304
+  --only=netz-client+wtransport-server --mode=stream --warmup=20 \
+  --iterations=10 --streams=1 --bytes-per-stream=4194304
 ```
 
-Logs: `ab-5samples/`, `ab-pinned-5samples/`, `ab-pinned-10samples/`.
+Logs: `ab-5samples/`, `ab-pinned-5samples/`, `ab-pinned-10samples/`, and
+the NCG A/B in `ab-ncg/`.

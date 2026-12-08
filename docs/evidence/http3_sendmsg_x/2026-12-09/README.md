@@ -67,7 +67,9 @@ add receiver drops and retransmissions. The patch was rejected for the
 HTTP/3 4-message shape and zio stayed at `8f4ce3a` at that point.
 
 Follow-up: the WebTransport stream sender batches up to 64 packets per call.
-The same patch was retested on that shape and adopted (+4.3%, clean sweep at
-ten samples per invocation) in zio `e1232d0`. See
+The same patch improved netz-net (+4.3%, clean sweep at ten samples) but
+suppressed the netz client + wtransport server high mode (baseline reached
+66 MiB/s, candidate maximum 34 MiB/s), so it was reverted in zio (`4099e6f`)
+and the netz pin returned to `8f4ce3a`. See
 `docs/evidence/webtransport_sendmsg_x/2026-12-09/`. The HTTP/3 4-message
 result remains neutral.
