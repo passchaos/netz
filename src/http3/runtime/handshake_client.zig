@@ -4415,6 +4415,11 @@ pub const HandshakeClient = struct {
     /// `sendRequestBodyPaced`, but socket-visible packet prefixes are committed
     /// together so multi-stream schedulers can amortize protection and
     /// sendmmsg/GSO overhead without sharing mutable DATA payload storage.
+    ///
+    /// Each contribution must fit one QUIC packet at the connection's current
+    /// datagram size. With DPLPMTUD enabled the datagram grows after the
+    /// handshake, so slice writes to `currentSendDatagramSize() - 128` (as the
+    /// HTTP/3 benchmark does) or use `writeBodyFragment` for arbitrary sizes.
     pub fn sendRequestBodyBatchPaced(
         self: *HandshakeClient,
         chunks: []const BodyChunk,
@@ -4458,7 +4463,9 @@ pub const HandshakeClient = struct {
 
     /// Send one DATA contribution per request stream under one caller-owned
     /// deadline. `committed_chunks` is the exact socket-visible input prefix
-    /// and remains valid on timeout or a socket error.
+    /// and remains valid on timeout or a socket error. Each contribution must
+    /// fit one QUIC packet at the current datagram size (see
+    /// `sendRequestBodyBatchPaced`).
     pub fn sendRequestBodyBatchPacedWithDeadline(
         self: *HandshakeClient,
         chunks: []const BodyChunk,

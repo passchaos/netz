@@ -3929,6 +3929,9 @@ pub const HandshakeServerSession = struct {
     /// Batched counterpart to `sendResponseBodyPaced` for concurrent response
     /// streams. Each contribution becomes one QUIC packet and the socket-visible
     /// prefix commits atomically into the corresponding body stream states.
+    /// A contribution must fit the connection's current datagram size; with
+    /// DPLPMTUD enabled, slice writes to `currentSendDatagramSize() - 128` or
+    /// use the paced response body path for arbitrary sizes.
     pub fn sendResponseBodyBatchPaced(
         self: *HandshakeServerSession,
         chunks: []const BodyChunk,
