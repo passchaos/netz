@@ -116,6 +116,10 @@ work=$(mktemp -d)
 server_pid=
 capture_pid=
 capture_log=
+# Keep the diagnostic channel on a saved descriptor: when a redirection-scoped
+# command fails under set -e, bash 3.2 runs the EXIT trap with that redirection
+# still active, and dumping through stderr would append a log to itself.
+exec 3>&2
 cleanup() {
   if [[ -n "$server_pid" ]]; then
     kill "$server_pid" 2>/dev/null || true
@@ -141,11 +145,11 @@ on_exit() {
       capture_pid=
     fi
     while IFS= read -r log_file; do
-      echo "===== $log_file =====" >&2
-      cat "$log_file" >&2
+      echo "===== $log_file =====" >&3
+      cat "$log_file" >&3
     done < <(find "$work" -type f \
       \( -name '*.log' -o -name '*.rss' \) -size +0c | sort)
-    [[ -z $capture_log || ! -s $capture_log ]] || cat "$capture_log" >&2
+    [[ -z $capture_log || ! -s $capture_log ]] || cat "$capture_log" >&3
   fi
   cleanup
   exit "$status"

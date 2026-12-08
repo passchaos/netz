@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "base_revision": "9b02603c",
+ "gate": "bench-http3-quic-go",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "go_version": "go1.24.13 darwin/arm64",
+ "peer": "quic-go v0.59.0 from the repository-owned Go fixture",
+ "command": "bash tools/interop/http3_quic_go.sh <netz-client> <netz-server> --bench --mode=download --warmup=2 --iterations=5 --streams=4 --body-bytes=4194304",
+ "status": "passed-on-rerun",
+ "first_attempt": {
+  "result": "failed at sample 5 of the netz-client+quic-go-server download arm with error: ConnectionClosed after samples 1-4 completed",
+  "harness_issue": "The EXIT trap dumped logs through stderr while a redirection-scoped client command was still active; bash 3.2 appended the client log to itself and produced a 315 GB sparse file. The process was killed and the temp directory removed; the volume stayed at 311 GiB free.",
+  "fix": "tools/interop/http3_quic_go.sh now saves stderr on fd 3 with exec 3>&2 and dumps failure logs to fd 3, matching the HTTP/2 harness fix."
+ },
+ "rerun_results": {
+  "netz_client_download_mib_s": [
+   43.544,
+   42.676,
+   42.762,
+   33.768,
+   23.944
+  ],
+  "netz_client_download_median_mib_s": 42.676,
+  "quic_go_client_download_mib_s": [
+   45.932,
+   43.368,
+   52.487,
+   56.721,
+   51.172
+  ],
+  "quic_go_client_download_median_mib_s": 51.172,
+  "note": "All five samples in both arms reported status 200, four finished streams, 16,777,216 bytes, checksum 2,139,095,040 and complete=true. The transient ConnectionClosed did not reproduce."
+ },
+ "attribution": "The first failure did not reproduce on a rerun of the same binary and workload, and the host was under heavy load. It is recorded as a transient, not a confirmed netz regression. The netz-client download median (42.7 MiB/s) remains below the quic-go-client download median from the netz server (51.2 MiB/s) in this noisy window; the earlier 32f4539e evidence measured 35.9 versus 64.9 MiB/s. This is an observation, not a strict A/B claim.",
+ "log": "2026-12-08-rerun/download.log"
+}
