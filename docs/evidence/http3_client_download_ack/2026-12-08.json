@@ -100,5 +100,17 @@
   "note": "Temporary diagnostic counter, reverted after the run. The sender packs about two STREAM frames per datagram, so the production frame rate is roughly twice the datagram rate.",
   "interpretation": "At ~25 MiB/s the client processes about 44k frames per second; the 3-second profile CPU of ~1.4 s implies roughly 10.7 us/frame, about 20x the isolated insert cost (~0.5 us/frame). The remaining cost is in the per-frame routing/credit path or cache pressure across four concurrent 4-MiB buffers, not the insert implementation alone.",
   "next_step": "Add per-component counters/timers around messageStreamDisposition, request-lifecycle checks, streaming insert, Set.insert and commitReceivedThrough in the benchmark client, or repeat the insert microbenchmark with four concurrent streams and cold buffers."
+ },
+ "four_stream_insert_microbenchmark": {
+  "total_ns": 6932000,
+  "frames": 28056,
+  "ns_per_frame": 247,
+  "workload": "four concurrent 4-MiB ResponseStreamSet entries, 598-byte in-order frames, matching the measured production granularity",
+  "interpretation": "Four-stream cold buffers do not reproduce the production cost; the insert layer remains fast at the measured frame size."
+ },
+ "profile_leaf_analysis": {
+  "observation": "In the 3-second client sample every one of the 2056 samples had __ulock_wait as the top-of-stack leaf; routePacket (1424 samples) is the caller chain, not the leaf.",
+  "interpretation": "The netz client is dominated by zio executor lock/I/O wait cycles in the receive/credit path, not by ResponseStreamSet.insert CPU. The next step is to inspect per-frame commitReceivedThrough/flushPendingReceiveCreditAt send-and-wait behavior and the receive batching in receiveManyBytesIntoTimeout.",
+  "next_step": "Measure whether commitReceivedThrough/flushPendingReceiveCreditAt performs a socket send and executor wait per frame; if so, coalesce credit updates or defer the flush to the existing timer/batch path."
  }
 }
