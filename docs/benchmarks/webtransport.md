@@ -1380,6 +1380,10 @@ Factorial estimates put the wtransport client sender 11-17 MiB/s ahead and the
 netz server receiver 13-19 MiB/s ahead; the fastest pair is the wtransport
 client with the netz server. The netz sender trail matches the HTTP/3
 bulk-upload single-thread finding, while the netz receiver lead matches the
-other protocol matrices. This remains same-application-shape, not equal-wire:
+other protocol matrices. The datagram ping-pong shape (200 warmup + 5000
+32-byte round trips, 8 samples per cell) measured p50 medians of 70.3 us
+(netz/netz), 74.7 us (netz client), 75.1 us (netz server) and 92.5 us
+(wtransport/wtransport), so both netz endpoints are ahead there and the
+netz-net pair is 24% faster than wtransport/wtransport. This remains same-application-shape, not equal-wire:
 netz disables GSO/GRO while the Rust peer uses implementation defaults. See
 [the matrix evidence](../evidence/webtransport_wtransport_matrix/2026-12-08/README.md).

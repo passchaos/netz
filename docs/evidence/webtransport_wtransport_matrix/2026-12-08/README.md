@@ -52,3 +52,21 @@ netz receiver lead matches the HTTP/3 and WebSocket-over-H3 matrices.
   "not connected";
 - netz disables GSO/GRO while the Rust peer uses implementation defaults, so
   this is same-application-shape, not equal-wire.
+
+## Datagram ping-pong shape
+
+The same four arms with `--mode=datagram-pingpong` (200 warmup and 5000
+measured 32-byte datagram round trips, 8 samples per cell) measured p50
+round-trip latency:
+
+| role pair | p50 median (ns) |
+| --- | --- |
+| netz-client+netz-server | **70272** |
+| netz-client+wtransport-server | 74666 |
+| wtransport-client+netz-server | 75146 |
+| wtransport-client+wtransport-server | 92479 |
+
+Factorial estimates: the wtransport client adds 4.4k-17.3k ns and the
+wtransport server adds 4.9k-17.8k ns; the netz-net pair is fastest and beats
+wtransport/wtransport by 24%. Raw per-run logs are under `datagram/` and the
+distilled records in `matrix-datagram.log`.

@@ -9,12 +9,13 @@ set -euo pipefail
 #
 # Usage:
 #   webtransport_wtransport_bench_matrix.sh <netz-client> <netz-server> \
-#     <out-dir> [repeats]
+#     <out-dir> [repeats] [mode]
 
 netz_client=${1:?netz WebTransport client executable path}
 netz_server=${2:?netz WebTransport server executable path}
 out_dir=${3:?output directory for per-run logs}
 repeats=${4:-2}
+mode=${5:-stream}
 
 if ! [[ $repeats =~ ^[1-9][0-9]*$ ]]; then
   echo "repeats must be a positive integer" >&2
@@ -31,8 +32,24 @@ pairs=(
 )
 mkdir -p "$out_dir"
 
-printf 'record=matrix_config protocol=webtransport repeats=%d mode=stream bytes_per_stream=4194304 pairs=%s\n' \
-  "$repeats" "$(IFS=,; echo "${pairs[*]}")"
+case $mode in
+  stream)
+    workload_args=(--mode=stream --warmup=20 --iterations=5 --streams=1 \
+      --bytes-per-stream=4194304 --chunk-bytes=16384 --stream-window=1048576 \
+      --timeout-ms=30000)
+    ;;
+  datagram-pingpong)
+    workload_args=(--mode=datagram-pingpong --warmup=200 --iterations=5000 \
+      --streams=1 --payload-bytes=32 --stream-window=1048576 --timeout-ms=30000)
+    ;;
+  *)
+    echo "mode must be stream or datagram-pingpong" >&2
+    exit 2
+    ;;
+esac
+
+printf 'record=matrix_config protocol=webtransport repeats=%d mode=%s pairs=%s\n' \
+  "$repeats" "$mode" "$(IFS=,; echo "${pairs[*]}")"
 
 for repeat in $(seq 1 "$repeats"); do
   for rotation in 0 1 2 3; do
@@ -40,11 +57,14 @@ for repeat in $(seq 1 "$repeats"); do
       pair=${pairs[$(((offset + rotation) % 4))]}
       log="$out_dir/r$repeat-rot$rotation-$pair.log"
       bash "$harness" "$netz_server" "$netz_client" --bench \
-        --mode=stream --only="$pair" --warmup=20 --iterations=5 \
-        --streams=1 --bytes-per-stream=4194304 --chunk-bytes=16384 \
-        --stream-window=1048576 --timeout-ms=30000 >"$log" 2>&1
-      grep 'record=result' "$log" | sed -n \
-        "s/.*role_pair=\([^ ]*\).*logical_MiB_s=\([0-9.]*\).*/record=matrix repeat=$repeat rotation=$rotation pairing=\1 logical_MiB_s=\2/p"
+        --only="$pair" "${workload_args[@]}" >"$log" 2>&1
+      if [[ $mode == stream ]]; then
+        grep 'record=result' "$log" | sed -n \
+          "s/.*role_pair=\([^ ]*\).*logical_MiB_s=\([0-9.]*\).*/record=matrix repeat=$repeat rotation=$rotation pairing=\1 logical_MiB_s=\2/p"
+      else
+        grep 'record=result' "$log" | sed -n \
+          "s/.*role_pair=\([^ ]*\).*p50_ns=\([0-9]*\).*/record=matrix repeat=$repeat rotation=$rotation pairing=\1 p50_ns=\2/p"
+      fi
     done
   done
 done
