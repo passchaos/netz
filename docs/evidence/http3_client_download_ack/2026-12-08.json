@@ -74,5 +74,20 @@
   ],
   "log": "2026-12-08/netz-net-long.log",
   "note": "Fifty measured samples on the same netz-net download workload, all status 200 with 16,777,216 verified bytes per sample. The median remains far below the quic-go-client receive arm."
+ },
+ "insert_microbenchmarks": {
+  "recv_state_in_order_4mib": {
+   "total_ns": 2360000,
+   "frames": 3641,
+   "ns_per_frame": 648,
+   "note": "ReleaseFast test with the testing allocator; 1152-byte in-order frames."
+  },
+  "response_stream_set_in_order_4mib": {
+   "total_ns": 1756000,
+   "frames": 3641,
+   "ns_per_frame": 482,
+   "note": "ReleaseFast test with the testing allocator; HEADERS then 1152-byte DATA frames."
+  },
+  "interpretation": "Both insert layers are fast in isolation, so the production client cost is not the insert implementation alone. The next step is to record frames-per-sample and bytes-per-frame in the benchmark client, then profile the response delivery/reader path; changing RecvState.insert without that evidence would be premature."
  }
 }
