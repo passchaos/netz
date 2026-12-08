@@ -115,6 +115,8 @@ PY
   timeout_ms=30000
   netz_ack_every=2
   netz_max_ack_delay_us=25000
+  pmtud=false
+  pmtud_max_probe_size=1472
   only_pair=
   for arg in "$@"; do
     if [[ $arg == --mode=* ]]; then
@@ -130,6 +132,10 @@ PY
       case "$arg" in
         --stats) stats=true ;;
         --traffic) traffic=true ;;
+        --pmtud) pmtud=true ;;
+        --pmtud-max-probe-size=*)
+          pmtud_max_probe_size=${arg#--pmtud-max-probe-size=}
+          ;;
         --warmup=*) warmup_override=${arg#--warmup=} ;;
         --iterations=*) iterations_override=${arg#--iterations=} ;;
         --streams=*) streams=${arg#--streams=} ;;
@@ -245,6 +251,9 @@ PY
         --netz-ack-every="$netz_ack_every" \
         --netz-max-ack-delay-us="$netz_max_ack_delay_us" \
         --client-log="$2" --server-log="$3")
+      if [[ $pmtud == true ]]; then
+        check_args+=(--pmtud --pmtud-max-probe-size="$pmtud_max_probe_size")
+      fi
       if [[ -n ${4:-} ]]; then
         check_args+=(--client-rss="$4" --server-rss="$5" \
           --rss-source="$rss_source")

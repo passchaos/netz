@@ -9,10 +9,11 @@ use wtransport::stream::{RecvStream, SendStream};
 use wtransport::{ClientConfig, Connection, Endpoint, Identity, ServerConfig};
 
 const CONTROL_MAGIC: &[u8; 6] = b"NZWTB2";
-const CONTROL_LEN: usize = 82;
+const CONTROL_LEN: usize = 84;
 const PING_MAGIC: &[u8; 6] = b"NZPING";
 const PING_HEADER_LEN: usize = 14;
-const MAX_DATAGRAM_SIZE: u16 = 1200;
+const DEFAULT_MTU: u16 = 1200;
+const MAX_MTU: u16 = 1472;
 const MAX_STREAMS: u64 = 4096;
 const MAX_PARALLEL_STREAMS: u16 = 256;
 const STREAM_MASK_WORDS: usize = MAX_PARALLEL_STREAMS as usize / u64::BITS as usize;
@@ -67,6 +68,8 @@ pub(crate) struct Config {
     timeout_ms: u32,
     netz_ack_every: u64,
     netz_max_ack_delay_us: u64,
+    /// Effective steady-state UDP payload size; 1200 unless PMTUD is enabled.
+    mtu: u16,
     role_pair: Option<String>,
 }
 
@@ -83,8 +86,15 @@ impl Config {
         let mut timeout_ms = 30_000u32;
         let mut netz_ack_every = 2u64;
         let mut netz_max_ack_delay_us = 25_000u64;
+        let mut pmtud = false;
+        let mut pmtud_max_probe_size = None;
         let mut role_pair = None;
         for arg in args {
+            if arg == "--pmtud" {
+                ensure!(!pmtud, "duplicate --pmtud");
+                pmtud = true;
+                continue;
+            }
             let (name, value) = arg
                 .split_once('=')
                 .with_context(|| format!("benchmark option must use --name=value: {arg}"))?;
@@ -101,6 +111,13 @@ impl Config {
                 "--netz-ack-every" => netz_ack_every = parse_positive(value, name)?,
                 "--netz-max-ack-delay-us" => {
                     netz_max_ack_delay_us = value.parse().context("invalid ACK delay")?
+                }
+                "--pmtud-max-probe-size" => {
+                    ensure!(
+                        pmtud_max_probe_size.is_none(),
+                        "duplicate --pmtud-max-probe-size"
+                    );
+                    pmtud_max_probe_size = Some(value.parse().context("invalid PMTUD probe size")?);
                 }
                 "--role-pair" => {
                     ensure!(role_pair.is_none(), "duplicate --role-pair");
@@ -154,6 +171,21 @@ impl Config {
                 "benchmark stream count must not exceed {MAX_STREAMS}"
             );
         }
+        let mtu = if pmtud {
+            let mtu = pmtud_max_probe_size.unwrap_or(MAX_MTU);
+            ensure!(
+                mtu > DEFAULT_MTU && mtu <= MAX_MTU,
+                "--pmtud-max-probe-size must be in {}..={MAX_MTU}",
+                DEFAULT_MTU + 1
+            );
+            mtu
+        } else {
+            ensure!(
+                pmtud_max_probe_size.is_none(),
+                "--pmtud-max-probe-size requires --pmtud"
+            );
+            DEFAULT_MTU
+        };
         Ok(Self {
             mode,
             warmup,
@@ -166,6 +198,7 @@ impl Config {
             timeout_ms,
             netz_ack_every,
             netz_max_ack_delay_us,
+            mtu,
             role_pair,
         })
     }
@@ -288,6 +321,7 @@ impl Control {
         out[58..66].copy_from_slice(&self.config.netz_max_ack_delay_us.to_be_bytes());
         out[66..74].copy_from_slice(&self.received_bytes.to_be_bytes());
         out[74..82].copy_from_slice(&self.checksum.to_be_bytes());
+        out[82..84].copy_from_slice(&self.config.mtu.to_be_bytes());
         out
     }
 
@@ -317,6 +351,7 @@ impl Control {
             timeout_ms: read_u32(bytes, 46),
             netz_ack_every: read_u64(bytes, 50),
             netz_max_ack_delay_us: read_u64(bytes, 58),
+            mtu: read_u16(bytes, 82),
             role_pair: None,
         };
         Ok(Self {
@@ -388,8 +423,8 @@ fn transport_config(config: &Config) -> Result<QuicTransportConfig> {
         .send_window(config.connection_window()?)
         .max_concurrent_bidi_streams(stream_limit)
         .max_concurrent_uni_streams(stream_limit)
-        .initial_mtu(MAX_DATAGRAM_SIZE)
-        .min_mtu(MAX_DATAGRAM_SIZE)
+        .initial_mtu(config.mtu)
+        .min_mtu(config.mtu)
         .mtu_discovery_config(None)
         .enable_segmentation_offload(false);
     Ok(transport)
@@ -1111,7 +1146,7 @@ fn stream_checksum(config: &Config) -> u64 {
 }
 
 fn ping_checksum(config: &Config) -> u64 {
-    let mut storage = [0u8; MAX_DATAGRAM_SIZE as usize];
+    let mut storage = [0u8; MAX_MTU as usize];
     let payload = &mut storage[..config.payload_bytes as usize];
     let mut checksum = 0u64;
     for sequence in 0..config.rounds() {

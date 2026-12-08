@@ -121,6 +121,7 @@ class BenchmarkCheckTest(unittest.TestCase):
             "benchmark_scope=same-application-shape "
             "stream_window_requested=1024 stream_window_effective=1024 "
             "connection_window=10240 max_datagram_size=1200 quic_version=1 "
+            "pmtud=false pmtud_max_probe_size=1472 "
             "cipher=negotiated-unexposed cert_verify=false gso=false "
             "gro={gro} pacing=true"
         )
@@ -303,6 +304,35 @@ class BenchmarkCheckTest(unittest.TestCase):
                 f"--client-rss={self.client_rss}",
                 f"--server-rss={self.server_rss}",
             )
+        )
+
+    def test_accepts_pmtud_records(self) -> None:
+        self.write_logs()
+        self.client_log.write_text(
+            self.client_log.read_text(encoding="utf-8").replace(
+                "pmtud=false", "pmtud=true"
+            ),
+            encoding="utf-8",
+        )
+        self.server_log.write_text(
+            self.server_log.read_text(encoding="utf-8").replace(
+                "max_datagram_size=1200", "max_datagram_size=1472"
+            ),
+            encoding="utf-8",
+        )
+        result = self.run_check("--pmtud", "--pmtud-max-probe-size=1472")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_rejects_missing_pmtud_record(self) -> None:
+        self.write_logs()
+        self.server_log.write_text(
+            self.server_log.read_text(encoding="utf-8").replace(
+                "max_datagram_size=1200", "max_datagram_size=1472"
+            ),
+            encoding="utf-8",
+        )
+        self.assert_rejected(
+            self.run_check("--pmtud", "--pmtud-max-probe-size=1472")
         )
 
     def test_rejects_ack_shape_mismatch(self) -> None:

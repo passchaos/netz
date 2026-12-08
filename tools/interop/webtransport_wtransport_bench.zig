@@ -2,7 +2,7 @@ const std = @import("std");
 const netz = @import("netz");
 
 const control_magic = "NZWTB2";
-const control_len: usize = 82;
+const control_len: usize = 84;
 const ping_magic = "NZPING";
 const ping_header_len: usize = 14;
 pub const max_datagram_size: usize = 1200;
@@ -50,6 +50,9 @@ pub const Config = struct {
     timeout_ms: u32 = 30_000,
     netz_ack_every: u64 = 2,
     netz_max_ack_delay_us: u64 = 25_000,
+    /// Enable DPLPMTUD on the netz endpoints for this benchmark run.
+    pmtud: bool = false,
+    pmtud_max_probe_size: usize = netz.quic.pmtu.max_ipv4_udp_payload_size,
 
     pub fn parse(args: []const []const u8) !Config {
         var mode: ?Mode = null;
@@ -63,6 +66,8 @@ pub const Config = struct {
         var timeout_ms: u32 = 30_000;
         var netz_ack_every: u64 = 2;
         var netz_max_ack_delay_us: u64 = 25_000;
+        var pmtud = false;
+        var pmtud_max_probe_size: ?usize = null;
         for (args) |arg| {
             if (option(arg, "--mode=")) |value| {
                 mode = try Mode.parse(value);
@@ -86,6 +91,10 @@ pub const Config = struct {
                 netz_ack_every = try parsePositive(u64, value);
             } else if (option(arg, "--netz-max-ack-delay-us=")) |value| {
                 netz_max_ack_delay_us = try parseNonNegative(u64, value);
+            } else if (std.mem.eql(u8, arg, "--pmtud") and !pmtud) {
+                pmtud = true;
+            } else if (option(arg, "--pmtud-max-probe-size=")) |value| {
+                pmtud_max_probe_size = try parsePositive(usize, value);
             } else if (option(arg, "--direction=")) |value| {
                 if (!std.mem.eql(u8, value, "upload")) {
                     return error.InvalidArgument;
@@ -125,6 +134,18 @@ pub const Config = struct {
         if (selected == .stream and total_streams > max_benchmark_streams) {
             return error.InvalidArgument;
         }
+        const probe_size = if (pmtud)
+            pmtud_max_probe_size orelse netz.quic.pmtu.max_ipv4_udp_payload_size
+        else blk: {
+            if (pmtud_max_probe_size != null) return error.InvalidArgument;
+            break :blk netz.quic.pmtu.max_ipv4_udp_payload_size;
+        };
+        if (pmtud and
+            (probe_size <= max_datagram_size or
+                probe_size > netz.quic.pmtu.max_ipv4_udp_payload_size))
+        {
+            return error.InvalidArgument;
+        }
         return .{
             .mode = selected,
             .warmup = warmup_rounds,
@@ -137,7 +158,14 @@ pub const Config = struct {
             .timeout_ms = timeout_ms,
             .netz_ack_every = netz_ack_every,
             .netz_max_ack_delay_us = netz_max_ack_delay_us,
+            .pmtud = pmtud,
+            .pmtud_max_probe_size = probe_size,
         };
+    }
+
+    /// Effective steady-state UDP payload size: 1200 unless PMTUD is on.
+    pub fn mtu(self: Config) usize {
+        return if (self.pmtud) self.pmtud_max_probe_size else max_datagram_size;
     }
 
     pub fn rounds(self: Config) u32 {
@@ -171,7 +199,7 @@ pub const Config = struct {
     pub fn transportParameters(self: Config) !netz.quic.TransportParameters {
         const connection_window = try self.connectionWindow();
         return .{
-            .max_udp_payload_size = max_datagram_size,
+            .max_udp_payload_size = self.mtu(),
             .initial_max_data = connection_window,
             .initial_max_stream_data_bidi_local = self.stream_window,
             .initial_max_stream_data_bidi_remote = self.stream_window,
@@ -195,7 +223,9 @@ pub const Config = struct {
             .max_receive_window = try self.connectionWindow(),
             .stream_receive_window = self.stream_window,
             .max_stream_receive_window = self.stream_window,
-            .max_datagram_size = max_datagram_size,
+            .max_datagram_size = self.mtu(),
+            .enable_pmtud = self.pmtud,
+            .pmtud_max_probe_size = self.pmtud_max_probe_size,
             .local_ack_eliciting_threshold = self.netz_ack_every,
             .local_max_ack_delay_us = self.netz_max_ack_delay_us,
             .local_ack_reordering_threshold = 3,
@@ -235,7 +265,10 @@ pub const Config = struct {
                 usize,
                 whole_stream_limit,
             ) orelse return error.InvalidArgument,
-            .max_stream_frame_data = max_datagram_size,
+            .max_stream_frame_data = if (self.pmtud)
+                self.mtu() - 128
+            else
+                max_datagram_size,
         };
     }
 };
@@ -298,6 +331,7 @@ const Control = struct {
         std.mem.writeInt(u64, bytes[58..66], self.config.netz_max_ack_delay_us, .big);
         std.mem.writeInt(u64, bytes[66..74], self.received_bytes, .big);
         std.mem.writeInt(u64, bytes[74..82], self.checksum, .big);
+        std.mem.writeInt(u16, bytes[82..84], @intCast(self.config.mtu()), .big);
         return bytes;
     }
 
@@ -311,6 +345,8 @@ const Control = struct {
             return error.InvalidBenchmarkControl;
         const mode = std.enums.fromInt(Mode, bytes[7]) orelse
             return error.InvalidBenchmarkControl;
+        const mtu: usize = std.mem.readInt(u16, bytes[82..84], .big);
+        if (mtu < max_datagram_size) return error.InvalidBenchmarkControl;
         return .{
             .kind = kind,
             .round = std.mem.readInt(u32, bytes[8..12], .big),
@@ -326,6 +362,11 @@ const Control = struct {
                 .timeout_ms = std.mem.readInt(u32, bytes[46..50], .big),
                 .netz_ack_every = std.mem.readInt(u64, bytes[50..58], .big),
                 .netz_max_ack_delay_us = std.mem.readInt(u64, bytes[58..66], .big),
+                .pmtud = mtu > max_datagram_size,
+                .pmtud_max_probe_size = if (mtu > max_datagram_size)
+                    mtu
+                else
+                    netz.quic.pmtu.max_ipv4_udp_payload_size,
             },
             .received_bytes = std.mem.readInt(u64, bytes[66..74], .big),
             .checksum = std.mem.readInt(u64, bytes[74..82], .big),
@@ -466,6 +507,7 @@ pub fn printConfig(
             "connection_window={d} max_datagram_size={d} timeout_ms={d} " ++
             "quic_version=1 " ++
             "netz_ack_every={d} netz_max_ack_delay_us={d} " ++
+            "pmtud={} pmtud_max_probe_size={d} " ++
             "cipher=negotiated-unexposed cert_verify=false gso=false " ++
             "gro=false pacing=true\n",
         .{
@@ -489,6 +531,8 @@ pub fn printConfig(
             config.timeout_ms,
             config.netz_ack_every,
             config.netz_max_ack_delay_us,
+            config.pmtud,
+            config.pmtud_max_probe_size,
         },
     );
 }

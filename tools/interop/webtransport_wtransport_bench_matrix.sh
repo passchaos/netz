@@ -9,13 +9,14 @@ set -euo pipefail
 #
 # Usage:
 #   webtransport_wtransport_bench_matrix.sh <netz-client> <netz-server> \
-#     <out-dir> [repeats] [mode]
+#     <out-dir> [repeats] [mode] [pmtud]
 
 netz_client=${1:?netz WebTransport client executable path}
 netz_server=${2:?netz WebTransport server executable path}
 out_dir=${3:?output directory for per-run logs}
 repeats=${4:-2}
 mode=${5:-stream}
+pmtud=${6:-false}
 
 if ! [[ $repeats =~ ^[1-9][0-9]*$ ]]; then
   echo "repeats must be a positive integer" >&2
@@ -56,8 +57,11 @@ for repeat in $(seq 1 "$repeats"); do
     for offset in 0 1 2 3; do
       pair=${pairs[$(((offset + rotation) % 4))]}
       log="$out_dir/r$repeat-rot$rotation-$pair.log"
+      extra_args=()
+      if [[ $pmtud == true ]]; then extra_args+=(--pmtud); fi
       bash "$harness" "$netz_server" "$netz_client" --bench \
-        --only="$pair" "${workload_args[@]}" >"$log" 2>&1
+        --only="$pair" "${workload_args[@]}" \
+        ${extra_args[@]+"${extra_args[@]}"} >"$log" 2>&1
       if [[ $mode == stream ]]; then
         grep 'record=result' "$log" | sed -n \
           "s/.*role_pair=\([^ ]*\).*logical_MiB_s=\([0-9.]*\).*/record=matrix repeat=$repeat rotation=$rotation pairing=\1 logical_MiB_s=\2/p"

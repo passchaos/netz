@@ -192,6 +192,8 @@ def main() -> None:
     parser.add_argument("--timeout-ms", type=int, required=True)
     parser.add_argument("--netz-ack-every", type=int, required=True)
     parser.add_argument("--netz-max-ack-delay-us", type=int, required=True)
+    parser.add_argument("--pmtud", action="store_true")
+    parser.add_argument("--pmtud-max-probe-size", type=int, default=1472)
     parser.add_argument("--client-log", required=True, type=Path)
     parser.add_argument("--server-log", required=True, type=Path)
     parser.add_argument("--client-rss", type=Path)
@@ -229,6 +231,7 @@ def main() -> None:
         or args.timeout_ms <= 0
         or args.netz_ack_every <= 0
         or not 0 <= args.netz_max_ack_delay_us <= 25_000
+        or not 1200 < args.pmtud_max_probe_size <= 1472
     ):
         raise SystemExit("invalid WebTransport validation configuration")
 
@@ -263,7 +266,17 @@ def main() -> None:
         for key, value in expected_config.items():
             if config.get(key) != value:
                 raise SystemExit(f"{role} config {key} mismatch: {config}")
-        if integer(config, "max_datagram_size", positive=True) > 1200:
+        if implementations[role] == "netz":
+            if config.get("pmtud") != ("true" if args.pmtud else "false"):
+                raise SystemExit(f"{role} config pmtud mismatch: {config}")
+            if args.pmtud and config.get("pmtud_max_probe_size") != str(
+                args.pmtud_max_probe_size
+            ):
+                raise SystemExit(
+                    f"{role} config PMTUD probe size mismatch: {config}"
+                )
+        datagram_limit = args.pmtud_max_probe_size if args.pmtud else 1200
+        if integer(config, "max_datagram_size", positive=True) > datagram_limit:
             raise SystemExit(f"invalid negotiated datagram limit: {config}")
 
     results = records(args.client_log, "result", args.role_pair)
