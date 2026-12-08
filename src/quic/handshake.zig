@@ -286,7 +286,7 @@ pub const OneRttConfig = struct {
     /// peer's advertised max_udp_payload_size. Enabling this raises the
     /// send-buffer cap to that probe size while the first packets stay at
     /// the minimum.
-    enable_pmtud: bool = false,
+    enable_pmtud: bool = true,
     pmtud_max_probe_size: usize = quic.pmtu.max_ipv4_udp_payload_size,
     /// Select the 1-RTT key-update derivation for this connection. The default
     /// is RFC 9001/RFC 9369; the compatibility value exists only for pinned

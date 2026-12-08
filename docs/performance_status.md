@@ -64,7 +64,8 @@ beats quic-go/quic-go on the standard shape. At 64 MiB the receiver lead
 persists (11-17 MiB/s) while the quic-go sender is 5.9-8.6 MiB/s ahead on bulk
 upload. Evidence: `docs/evidence/http3_quic_go_matrix/2026-12-08/`.
 
-With DPLPMTUD enabled on the netz endpoints (`--pmtud`, still opt-in), the
+With DPLPMTUD enabled on the netz endpoints (`--pmtud`; now the library
+default), the
 same 4-MiB 2x2 (12 samples per cell) measures download medians 81.08
 (netz/netz), 88.09 (netz client), 71.68 (netz server) and 72.43
 (quic-go/quic-go) logical MiB/s, and upload medians 78.99, 65.04, 85.17 and
@@ -79,6 +80,13 @@ derives the DATA frame limit from the connection: the live datagram minus
 128 bytes, or the DPLPMTUD probe size minus 128 when PMTUD is enabled.
 Applications that enable PMTUD get the larger frames without tuning the
 session options; explicit non-zero values still override the derivation.
+
+DPLPMTUD is on by default (`OneRttConfig.enable_pmtud = true`). The full
+HTTP/3 quic-go interop, the four public HTTP/3 endpoints, the WebTransport
+wtransport interop, the WebSocket-over-H3 interop and the raw QUIC
+quic-go/quinn gates pass with the default on; the QUIC migration case is
+blocked only by the missing loopback aliases on this host. Evidence:
+`docs/evidence/quic_pmtud_default/2026-12-09/`.
 
 The high-level `writeBodyFragment` path now caps its first fragment at
 `currentSendDatagramSize() - 128`, so a 1200-byte datagram carries a
@@ -101,10 +109,12 @@ pair combines the wtransport client with the netz server. Datagram ping-pong
 netz-net pair is 24% faster than the peer pair. Evidence:
 `docs/evidence/webtransport_wtransport_matrix/2026-12-08/`.
 
-At a shared 1472-byte MTU (`--pmtud`, opt-in), wtransport/wtransport rises to
+At a shared 1472-byte MTU (`--pmtud`; the benchmark disables PMTUD unless
+asked), wtransport/wtransport rises to
 78.12 MiB/s (+24.5%) while netz-net stays at 65.78; a same-binary A/B measures
 66.73 off versus 65.84 MiB/s with PMTUD (off wins 4/5 rounds). The netz WT
-sender is not MTU-bound, so PMTUD stays opt-in and the sender path is the next
+sender is not MTU-bound, so the benchmark keeps PMTUD off and the sender
+path is the next
 target. Evidence: `docs/evidence/webtransport_wtransport_pmtud/2026-12-09/`.
 
 The zio `sendmsg_x` batch experiment lifted the netz-net WT upload from
@@ -167,7 +177,8 @@ The queue handoff, blocking send path and kernel syscall rate offset the
 attempted overlap. Batching the send syscall helps large batches, but the
 64-datagram bursts suppress the wtransport receiver's high mode, so the
 zio change is not adopted. Larger datagrams are
-now available through opt-in DPLPMTUD and recover most of the HTTP/3 upload
+now available through DPLPMTUD (on by default) and recover most of the
+HTTP/3 upload
 gap on paths with MTU > 1200; the WebTransport sender does not benefit from
 the larger MTU (see its section). The non-PMTUD matrix keeps the benchmark
 MTU at 1280 for comparability. Evidence:

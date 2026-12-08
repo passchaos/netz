@@ -1,0 +1,18 @@
+[traex-zig-guard 2026-12-09 04:34:59] waiting for the global TRAE Zig build slot
+[traex-zig-guard 2026-12-09 04:38:12] started Zig tree root=17621 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+wtransport client interop passed: CONNECT admission-headers=true DATAGRAM max_datagram_size=1287 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close client_io=wtransport-quinn-tokio server_io=zio-std-io
+netz WebTransport interop server listening on 127.0.0.1:49396
+debug(zio): Spawning thread 0
+netz WebTransport interop accepted CONNECT with admission metadata
+netz WebTransport interop received DATAGRAM
+netz WebTransport interop received bidi
+netz WebTransport interop received uni
+netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1170 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-connection-close=true close client_io=wtransport-quinn-tokio server_io=zio-std-io
+debug(zio): Removing thread 0
+debug(zio): Spawning thread 0
+netz WebTransport client interop passed: CONNECT uri=true rejection=404 admission-headers=true DATAGRAM max_datagram_size=1442 oversized_rejected=true bidi uni reset=73 stop=74 dropped_stop_sending=1 concurrent_sibling=true reuse=true peer-close client_io=zio-std-io server_io=wtransport-quinn-tokio
+debug(zio): Removing thread 0
+WTRANSPORT_PORT=62922
+wtransport server rejected CONNECT with 404
+wtransport server interop passed: CONNECT admission-headers=true DATAGRAM max_datagram_size=1287 oversized_rejected=true bidi uni reset=73 stop=74 reuse=true client_io=zio-std-io server_io=wtransport-quinn-tokio
+[traex-zig-guard 2026-12-09 04:40:14] finished Zig tree root=17621 peak=2648MiB result=0

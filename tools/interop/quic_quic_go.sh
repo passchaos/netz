@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 client=${1:?netz client executable path}
 server=${2:?netz server executable path}
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -84,7 +109,7 @@ if [[ ! -s "$work/ca.pem" ]] || ! grep -q 'listening=' \
   exit 1
 fi
 
-if ! timeout 20s "$client" "$port" "$work/ca.pem" \
+if ! run_with_timeout 20 "$client" "$port" "$work/ca.pem" \
     >"$work/netz-client.log" 2>&1; then
   cat "$work/netz-client.log" >&2
   cat "$work/server.log" >&2
@@ -121,7 +146,7 @@ if [[ ! -s "$work/v2-ca.pem" ]] || ! grep -q 'listening=' \
   cat "$work/v2-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" "$work/v2-ca.pem" \
+if ! run_with_timeout 20 "$client" "$port" "$work/v2-ca.pem" \
     --version=2 >"$work/v2-client.log" 2>&1; then
   cat "$work/v2-client.log" >&2
   cat "$work/v2-server.log" >&2
@@ -163,7 +188,7 @@ if [[ ! -s "$work/retry-ca.pem" ]] || ! \
   cat "$work/retry-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" "$work/retry-ca.pem" \
+if ! run_with_timeout 20 "$client" "$port" "$work/retry-ca.pem" \
     --expect-retry >"$work/retry-client.log" 2>&1; then
   cat "$work/retry-client.log" >&2
   cat "$work/retry-server.log" >&2
@@ -205,7 +230,7 @@ if [[ ! -s "$work/v2-retry-ca.pem" ]] || ! \
   cat "$work/v2-retry-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" "$work/v2-retry-ca.pem" \
+if ! run_with_timeout 20 "$client" "$port" "$work/v2-retry-ca.pem" \
     --version=2 --expect-retry \
     >"$work/v2-retry-client.log" 2>&1; then
   cat "$work/v2-retry-client.log" >&2
@@ -248,7 +273,7 @@ if [[ ! -s "$work/key-update-ca.pem" ]] || ! \
   cat "$work/key-update-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" "$work/key-update-ca.pem" \
+if ! run_with_timeout 20 "$client" "$port" "$work/key-update-ca.pem" \
     --expect-key-update >"$work/key-update-client.log" 2>&1; then
   cat "$work/key-update-client.log" >&2
   cat "$work/key-update-server.log" >&2
@@ -290,7 +315,7 @@ if [[ ! -s "$work/v2-key-update-ca.pem" ]] || ! \
   cat "$work/v2-key-update-server.log" >&2
   exit 1
 fi
-if ! timeout 20s "$client" "$port" \
+if ! run_with_timeout 20 "$client" "$port" \
     "$work/v2-key-update-ca.pem" --version=2 --expect-key-update \
     >"$work/v2-key-update-client.log" 2>&1; then
   cat "$work/v2-key-update-client.log" >&2
@@ -363,7 +388,7 @@ run_quic_go_client_scenario() {
   if [[ -n "$client_flag" ]]; then
     client_args+=("$client_flag")
   fi
-  if ! timeout 30s "$work/quic-go-client" \
+  if ! run_with_timeout 30 "$work/quic-go-client" \
       "${client_args[@]}" >"$client_log" 2>&1; then
     cat "$client_log" >&2
     cat "$server_log" >&2

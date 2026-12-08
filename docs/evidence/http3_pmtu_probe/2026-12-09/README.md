@@ -110,7 +110,7 @@ sizing fix; the earlier pre-fix upload matrix is superseded by
 - Teach the paced batch body API to split an oversized caller chunk across
   packets internally (preserving `committed_chunks` prefix semantics), or
   document the one-packet chunk contract on the public methods.
-- Run the full quic-go/wtransport interop gate with PMTUD enabled on both netz
-  endpoints before considering a default change.
-- PMTUD remains opt-in (`OneRttConfig.enable_pmtud = false`); the benchmark
-  enables it with `--pmtud`.
+- DPLPMTUD is now on by default (`OneRttConfig.enable_pmtud = true`); the
+  full interop and public gates are recorded in
+  `docs/evidence/quic_pmtud_default/2026-12-09/`. The benchmark can still
+  disable it with an explicit `--pmtud` off arm.

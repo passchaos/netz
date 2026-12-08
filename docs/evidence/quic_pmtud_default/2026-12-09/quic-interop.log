@@ -1,0 +1,75 @@
+[traex-zig-guard 2026-12-09 04:33:09] started Zig tree root=97087 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+ok  	netz-quic-go-interop/internal/rawpeer	(cached)
+?   	netz-quic-go-interop/raw_echo_server	[no test files]
+?   	netz-quic-go-interop/lifecycle_client	[no test files]
+netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Spawning thread 0
+netz QUIC client interoperated with quic-go: verified=true version=1 retry=false alpn=hq-interop streams=2 bytes=10 peer_close=57
+debug(zio): Removing thread 0
+quic-go server -> netz client interop passed
+netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Spawning thread 0
+netz QUIC client interoperated with quic-go: verified=true version=2 retry=false alpn=hq-interop streams=2 bytes=10 peer_close=57
+debug(zio): Removing thread 0
+quic-go QUIC v2 server -> netz client interop passed
+netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Spawning thread 0
+netz QUIC client interoperated with quic-go: verified=true version=1 retry=true alpn=hq-interop streams=2 bytes=10 peer_close=57
+debug(zio): Removing thread 0
+quic-go forced Retry server -> netz client interop passed
+netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Spawning thread 0
+netz QUIC client interoperated with quic-go: verified=true version=2 retry=true alpn=hq-interop streams=2 bytes=10 peer_close=57
+debug(zio): Removing thread 0
+quic-go forced Retry QUIC v2 server -> netz client interop passed
+netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Spawning thread 0
+netz QUIC client interoperated with quic-go: verified=true version=1 key_updates=2 peer_key_updates=2 final_phase=0 ack_gates_cleared=true streams=3 bytes=31 peer_close=57
+debug(zio): Removing thread 0
+netz client -> quic-go server key-update interop passed
+netz QUIC interop runtime: endpoint_role=client client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Spawning thread 0
+netz QUIC client interoperated with quic-go: verified=true version=2 key_updates=2 peer_key_updates=2 final_phase=0 ack_gates_cleared=true streams=3 bytes=31 peer_close=57
+debug(zio): Removing thread 0
+netz QUIC v2 client -> quic-go server key-update interop passed
+go_quic_echo_client: handshake_done=true version=1 echo_streams=2 echo_bytes=10
+quic-go client -> netz server echo interop passed
+go_quic_echo_client: handshake_done=true version=2 echo_streams=2 echo_bytes=10
+quic-go client -> netz server v2 interop passed
+go_quic_reset_client: handshake_done=true reset_error=41 echo_stream=4 echo_bytes=5
+quic-go client -> netz server reset interop passed
+go_quic_stop_sending_client: handshake_done=true stop_error=42 reset_error=42 echo_stream=4 echo_bytes=5
+quic-go client -> netz server stop interop passed
+go_quic_flow_control_client: handshake_done=true stream_bytes=12288 echo_bytes=12288
+quic-go client -> netz server flow interop passed
+go_quic_stream_limit_client: handshake_done=true initial_limit=1 released_stream=12 echo_bytes=19
+quic-go client -> netz server stream_limit interop passed
+go_quic_uni_client: handshake_done=true client_stream=2 server_stream=3 reply_bytes=9
+quic-go client -> netz server uni interop passed
+2026/12/09 04:34:31 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+go_quic_server_pto_client: handshake_done=true dropped_datagrams=4 echo_streams=2 echo_bytes=10
+quic-go client -> netz server application_pto interop passed
+2026/12/09 04:34:33 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+go_quic_server_initial_pto_client: handshake_done=true dropped_datagrams=4 echo_streams=2 echo_bytes=10
+quic-go client -> netz server initial_pto interop passed
+go_quic_peer_close_client: handshake_done=true peer_close=58 reason="netz interop complete" echo_streams=2 echo_bytes=10
+quic-go client -> netz server peer_close interop passed
+2026/12/09 04:34:38 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+2026/12/09 04:34:38 listen udp4 127.0.0.2:0: bind: can't assign requested address
+netz QUIC interop server listening on 127.0.0.1:54506
+netz QUIC interop runtime: endpoint_role=server client_io=quic-go-netpoll server_io=zio-std-io
+debug(zio): Spawning thread 0
+debug(zio): Removing thread 0
+error: ConnectionClosed
+interop-quic-quic-go
++- run tools/interop/quic_quic_go.sh failure
+error: process exited with error code 1
+failed command: tools/interop/quic_quic_go.sh ./.zig-cache/o/234079ee5cdf1b2cc79378bbfced229b/netz-quic-peer-client ./.zig-cache/o/29e9689c77bce8b650b795be07735201/netz-quic-peer-server
+
+Build Summary: 8/10 steps succeeded (1 failed)
+interop-quic-quic-go transitive failure
++- run tools/interop/quic_quic_go.sh failure
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/e17d7c58ca1720003ffa05bba6458889/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0xd55e7c59 -Z0e9e594c8b750a2a interop-quic-quic-go -j1
+[traex-zig-guard 2026-12-09 04:34:38] finished Zig tree root=97087 peak=109MiB result=0
