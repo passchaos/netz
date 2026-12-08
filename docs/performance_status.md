@@ -183,7 +183,11 @@ candidates were rejected with interleaved fixed-binary A/Bs:
 The queue handoff, blocking send path and kernel syscall rate offset the
 attempted overlap. Batching the send syscall helps large batches, but the
 64-datagram bursts suppress the wtransport receiver's high mode, so the
-zio change is not adopted. Larger datagrams are
+zio change is not adopted. A post-PMTUD profile of the current tree still
+places 703 of 788 (89%) and 702 of 785 (90%) main-thread samples in the
+`sendmsg` syscall, so the remaining gap is the single-threaded syscall rate;
+further improvement requires a different I/O or threading model. Larger
+datagrams are
 now available through DPLPMTUD (on by default) and recover most of the
 HTTP/3 upload
 gap on paths with MTU > 1200; the WebTransport sender does not benefit from
@@ -192,6 +196,7 @@ MTU at 1280 for comparability. Evidence:
 `docs/evidence/http3_quic_go_matrix/2026-12-08/`,
 `docs/evidence/http3_sendmsg_x/2026-12-09/`,
 `docs/evidence/http3_ack_cadence/2026-12-09/`,
+`docs/evidence/http3_sender_profile/2026-12-09/`,
 `docs/evidence/webtransport_sendmsg_x/2026-12-09/` and
 `docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
 
