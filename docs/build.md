@@ -756,8 +756,9 @@ The aggregate `bench` step runs the current protocol microbenchmarks:
   one-shot exact-block output reservation, plus scenario/iteration selection
   for isolated profiling,
 - HTTP/3 QPACK dynamic-table churn with single-allocation name/value ownership,
-  prehashed exact-match index keys, a newest-name exact-match fast path, and
-  byte-verified collision fallback,
+  prehashed exact-match index keys, a newest-name exact-match fast path,
+  byte-verified collision fallback, and bounded rehashing of both lookup
+  indexes to reclaim eviction tombstones,
 - HTTP/3 QPACK owned decoding with direct-to-final-block string materialization
   and one-shot compact stack-plan reservation,
 - WebSocket masked frame encoding with allocating, caller-buffer, and

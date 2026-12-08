@@ -1,0 +1,112 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "gate": "bench-http3-qpack",
+ "status": "passed",
+ "base_revision": "5f295bdb",
+ "change": "src/http3/qpack/dynamic_table.zig: reclaim newest-name/newest-exact index tombstones after half a capacity of evictions, at the start of insert before any index pointers are live",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "command": "netz-bench-http3-qpack --scenario=churn --iterations=100000 --samples=1 --warmup=0 (eight interleaved fixed-binary pairs)",
+ "workload": {
+  "scenario": "churn",
+  "table_capacity_bytes": 4096,
+  "live_entries": "about 62",
+  "iterations_per_sample": 100000,
+  "samples_per_run": 1,
+  "warmup": 0,
+  "operation": "insert a unique 19-byte name and 14-byte value, evicting the oldest entry under a 4-KiB capacity"
+ },
+ "binaries": {
+  "baseline_sha256": "af04d21c95ef4ac1ce4db8ef110e4f47234490c08a84cc44bd0d385c0db516f9",
+  "candidate_sha256": "a8422b86865282d837eca3a7bd94f62a0996b35157fd534236f0c81a892737b3",
+  "note": "Both binaries were built with Zig 0.16.0 -Doptimize=ReleaseFast; the baseline came from a detached worktree at 5f295bdb."
+ },
+ "churn_results_ns_per_insert": {
+  "baseline_samples": [
+   528,
+   513,
+   561,
+   580,
+   537,
+   574,
+   563,
+   552
+  ],
+  "candidate_samples": [
+   96,
+   97,
+   104,
+   99,
+   97,
+   107,
+   95,
+   95
+  ],
+  "baseline_median": 556.5,
+  "candidate_median": 97.0,
+  "median_ratio": 5.737113402061856,
+  "median_paired_ratio": 5.518041237113402,
+  "candidate_wins": 8,
+  "pairs": 8,
+  "best_baseline": 513,
+  "worst_candidate": 107
+ },
+ "parity_ns_per_block": {
+  "encode": {
+   "baseline": [
+    596,
+    654,
+    526,
+    508
+   ],
+   "candidate": [
+    642,
+    619,
+    518,
+    538
+   ]
+  },
+  "decode": {
+   "baseline": [
+    310,
+    333,
+    321,
+    293
+   ],
+   "candidate": [
+    321,
+    327,
+    331,
+    297
+   ]
+  },
+  "large_encode_iterations_2000": {
+   "baseline": [
+    8200,
+    8620,
+    10668,
+    16783
+   ],
+   "candidate": [
+    8123,
+    8971,
+    13032,
+    7627
+   ]
+  },
+  "note": "The change only runs on insertion with evictions; encode, owned decode and 512-reference encode stayed within host noise."
+ },
+ "root_cause": "std.HashMapUnmanaged reclaims deleted slots only through rehash. A steady insert/evict cycle accumulated tombstones until getOrPut had no empty slot left and scanned the whole capacity on every insertion. An isolated map cycle reproduced 253.6 ns/cycle without rehash and 32.8 ns/cycle with a rehash every half capacity.",
+ "correctness": {
+  "qpack_filtered_lib_tests": "368 passed, 0 failed",
+  "new_regression": "QPACK dynamic table indexes survive long insert/evict churn (10,000 inserts; live-window exact/name/absolute lookups; evicted entry and absolute index 0 absent)",
+  "http3_root": "1010 passed, 4 skipped, 0 failed",
+  "quic_go_http3_interop": "passed for QUIC v2 in both endpoint roles, including informational responses"
+ },
+ "host_load": {
+  "recorded_after_runs": "11.31 15.02 15.30",
+  "note": "The shared host was busy with other Zig builds; the A/B was interleaved so both arms saw the same load, and the candidate beat the baseline in every pair by more than 4x."
+ },
+ "verification": "Every benchmark run printed its own ns/insert and exited successfully. The fixed baseline binary was built from a detached 5f295bdb worktree; the candidate binary was rebuilt from the working tree. The HTTP/3 root and the external quic-go interop gate passed after the change."
+}

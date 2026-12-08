@@ -77,6 +77,11 @@ pub const DynamicTable = struct {
     capacity: usize = 0,
     max_capacity: usize,
     insert_count: u64 = 0,
+    /// Tombstones are not reclaimed by std.HashMapUnmanaged until a rehash,
+    /// and a steady insert/evict cycle can otherwise fill both indexes with
+    /// them; getOrPut then scans the whole capacity looking for an empty
+    /// slot. Rehash at a safe point before that happens.
+    evictions_since_rehash: usize = 0,
 
     pub fn init(allocator: std.mem.Allocator, max_capacity: usize) DynamicTable {
         return .{ .allocator = allocator, .max_capacity = max_capacity };
@@ -110,6 +115,9 @@ pub const DynamicTable = struct {
             self.clearEntries();
             return error.QpackEncoderStreamError;
         }
+        // No index pointers are live yet, so this is the safe point to
+        // reclaim tombstones left by previous evictions.
+        self.rehashIndexesIfNeeded();
         const next_insert_count = std.math.add(u64, self.insert_count, 1) catch
             return error.QpackEncoderStreamError;
         const name_hash = dynamicStringHash(name);
@@ -392,8 +400,24 @@ pub const DynamicTable = struct {
             self.removeLatestIndexes(entry.*);
             entry.deinit(self.allocator);
             self.head += 1;
+            self.evictions_since_rehash += 1;
         }
         self.compactIfNeeded();
+    }
+
+    fn rehashIndexesIfNeeded(self: *DynamicTable) void {
+        const index_capacity = self.latest_name.capacity();
+        if (index_capacity == 0) return;
+        // Half a capacity of tombstones keeps probes short while amortizing
+        // the rehash cost to a few slot visits per insertion.
+        if (self.evictions_since_rehash < @max(index_capacity / 2, 4)) return;
+        if (self.latest_name.capacity() != 0) {
+            self.latest_name.rehash(std.hash_map.AutoContext(u64){});
+        }
+        if (self.latest_exact.capacity() != 0) {
+            self.latest_exact.rehash(DynamicExactContext{});
+        }
+        self.evictions_since_rehash = 0;
     }
 
     fn clearEntries(self: *DynamicTable) void {
@@ -403,6 +427,7 @@ pub const DynamicTable = struct {
         self.latest_exact.clearRetainingCapacity();
         self.head = 0;
         self.current_size = 0;
+        self.evictions_since_rehash = 0;
     }
 
     fn removeLatestIndexes(self: *DynamicTable, entry: DynamicEntry) void {
@@ -456,4 +481,49 @@ test "QPACK dynamic exact index keeps combined-hash collisions distinct" {
     try index.put(std.testing.allocator, second, 22);
     try std.testing.expectEqual(@as(?u64, 11), index.get(first));
     try std.testing.expectEqual(@as(?u64, 22), index.get(second));
+}
+
+test "QPACK dynamic table indexes survive long insert/evict churn" {
+    // Each 13+10 byte entry costs 55 bytes with overhead, so 1024 bytes
+    // retains 18 entries and the last ten are safely inside the live window.
+    var table = DynamicTable.init(std.testing.allocator, 1024);
+    defer table.deinit();
+    try table.setCapacity(1024);
+    var name_buf: [32]u8 = undefined;
+    var value_buf: [32]u8 = undefined;
+    const iterations = 10_000;
+    for (0..iterations) |index| {
+        const name = try std.fmt.bufPrint(
+            &name_buf,
+            "x-churn-{d:0>5}",
+            .{index},
+        );
+        const value = try std.fmt.bufPrint(
+            &value_buf,
+            "v-{d:0>8}",
+            .{index},
+        );
+        _ = try table.insert(name, value);
+    }
+    for (0..10) |offset| {
+        const index = iterations - 1 - offset;
+        var name_check: [32]u8 = undefined;
+        var value_check: [32]u8 = undefined;
+        const name = try std.fmt.bufPrint(
+            &name_check,
+            "x-churn-{d:0>5}",
+            .{index},
+        );
+        const value = try std.fmt.bufPrint(
+            &value_check,
+            "v-{d:0>8}",
+            .{index},
+        );
+        try std.testing.expect(table.findExact(name, value) != null);
+        try std.testing.expect(table.findName(name) != null);
+        try std.testing.expect(table.absolute(@intCast(index)) != null);
+    }
+    try std.testing.expect(table.findExact("x-churn-00000", "v-00000000") == null);
+    try std.testing.expect(table.findName("x-churn-00000") == null);
+    try std.testing.expect(table.absolute(0) == null);
 }

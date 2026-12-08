@@ -1,0 +1,4 @@
+decode pair 1 baseline=310 candidate=321
+decode pair 2 baseline=333 candidate=327
+decode pair 3 baseline=321 candidate=331
+decode pair 4 baseline=293 candidate=297
