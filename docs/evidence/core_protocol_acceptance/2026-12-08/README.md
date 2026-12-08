@@ -160,5 +160,6 @@ cache:
 | WebTransport | 804 passed, 2 skipped, 0 failed |
 
 The counts match the `5e763463` recheck plus the new ACK-decimation test in the
-QUIC root and the blocked-budget regression test in the HTTP/3 root. Raw log:
-[roots-272ff728.log](roots-272ff728.log).
+QUIC root and the blocked-budget regression test in the HTTP/3 root. The public
+package surface gate (`test-package`) also passes 28/28 tests at this revision.
+Raw log: [roots-272ff728.log](roots-272ff728.log).
