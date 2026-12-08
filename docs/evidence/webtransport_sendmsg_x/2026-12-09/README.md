@@ -66,10 +66,28 @@ bursts overwhelm the quinn receive path, so the zio change was reverted
 (`4099e6f`) and the netz pin returned to `8f4ce3a`. The HTTP/3 4-message
 result stays neutral and its rejection stands.
 
+## Capped batch follow-up
+
+A capped variant (at most 16 datagrams per `sendmsg_x` call, looping over
+larger batches) was retested under the highest throughput tier
+(`taskpolicy -t 3`):
+
+- netz-net A/B (10 samples per invocation, five interleaved rounds):
+  baseline 66.62/66.39/66.16/64.50/65.00 versus candidate
+  67.80/67.31/66.03/65.48/63.97. The candidate wins three of five rounds;
+  not a clean sweep, median gain about 1.6%.
+- NCG A/B (tier 3): both arms still hit the scheduling low mode (two of five
+  rounds each), so the cap neither removes the artifact nor shows a stable
+  gain.
+
+Rejected; zio stays at `4099e6f` (tree equal to `8f4ce3a`). Logs:
+`capped-16/`.
+
 ## Reproduction
 
 ```
-# baseline: zio 8f4ce3a; the rejected candidate used zio e1232d0
+# baseline: zio 8f4ce3a; the rejected candidates used zio e1232d0 (64-batch)
+# and a 16-message cap
 zig build bench-webtransport-wtransport -Doptimize=ReleaseFast -j1 -- \
   --only=netz-client+netz-server --mode=stream --warmup=1 --iterations=1 \
   --streams=1 --bytes-per-stream=4194304
@@ -78,5 +96,5 @@ tools/interop/webtransport_wtransport.sh <server> <client> --bench \
   --iterations=10 --streams=1 --bytes-per-stream=4194304
 ```
 
-Logs: `ab-5samples/`, `ab-pinned-5samples/`, `ab-pinned-10samples/`, and
-the NCG A/B in `ab-ncg/`.
+Logs: `ab-5samples/`, `ab-pinned-5samples/`, `ab-pinned-10samples/`,
+`ab-ncg/`, and `capped-16/`.
