@@ -112,5 +112,10 @@
   "observation": "In the 3-second client sample every one of the 2056 samples had __ulock_wait as the top-of-stack leaf; routePacket (1424 samples) is the caller chain, not the leaf.",
   "interpretation": "The netz client is dominated by zio executor lock/I/O wait cycles in the receive/credit path, not by ResponseStreamSet.insert CPU. The next step is to inspect per-frame commitReceivedThrough/flushPendingReceiveCreditAt send-and-wait behavior and the receive batching in receiveManyBytesIntoTimeout.",
   "next_step": "Measure whether commitReceivedThrough/flushPendingReceiveCreditAt performs a socket send and executor wait per frame; if so, coalesce credit updates or defer the flush to the existing timer/batch path."
+ },
+ "credit_flush_analysis": {
+  "observation": "flushPendingReceiveCreditAt returns immediately unless pending_max_data or pending_receive_stream_credits is set; flow.consume only sets those when the receive window crosses its threshold (roughly every half window), not on every frame.",
+  "interpretation": "The per-frame credit flush is not the 1.4 s client cost. The client received about 43,859 datagrams for 48 MiB in the socket-traffic run; at the measured ~25 MiB/s this is roughly 23k datagrams/s, or about 20 us/datagram including the executor wait.",
+  "next_step": "Measure the receive batch size and datagrams per executor round-trip in receiveManyBytesIntoTimeout, and compare with the quic-go client. If netz submits one datagram per executor wait, batch the reads or process a received batch without a per-datagram executor round-trip."
  }
 }
