@@ -35,5 +35,49 @@
   "The expected Hyper revision is updated from 084473f to v1.11.0 (67ace648) in both the shell gate and the Python checker, matching the fixture lock and the HTTP/2/WebSocket Hyper gates."
  ],
  "next_unit": "The pipeline gap points at per-operation zio I/O latency for small batched reads/writes on macOS; any change there must be A/B verified across HTTP/1, HTTP/2 and WebSocket and must keep the body-transfer wins.",
- "logs": "2026-12-08/"
+ "logs": "2026-12-08/",
+ "recheck_after_executor_option": {
+  "command": "zig build bench-http1-hyper -Doptimize=ReleaseFast",
+  "pipeline": {
+   "netz_median_ns": 4325,
+   "hyper_median_ns": 3278,
+   "netz_speedup": 0.758
+  },
+  "streaming_body_fixed": {
+   "netz_median_ns": 1141253,
+   "hyper_median_ns": 1204827,
+   "netz_speedup": 1.056
+  },
+  "streaming_body_chunked": {
+   "netz_median_ns": 1293919,
+   "hyper_median_ns": 1600426,
+   "netz_speedup": 1.237
+  },
+  "log": "2026-12-08/ab-executors.log"
+ },
+ "executor_experiment": {
+  "method": "Same netz pipeline binary, interleaved --executors=1 versus --executors=2, 7 rounds, 2000 iterations, 16-deep pipeline.",
+  "exec1_ns_per_request": [
+   4110,
+   4539,
+   4577,
+   4765,
+   4795,
+   5412,
+   5962
+  ],
+  "exec2_ns_per_request": [
+   4104,
+   4126,
+   4488,
+   4508,
+   4608,
+   4655,
+   4871
+  ],
+  "exec1_median": 4765,
+  "exec2_median": 4508,
+  "observation": "Two executors move the server task off the client thread and cut the median 5.4% with a tighter range. The remaining gap to Hyper is event-loop/syscall latency, not the cooperative topology alone.",
+  "option": "examples/benchmarks/bench_http1_pipeline.zig now accepts --executors=N (default 1) and records it in the config line."
+ }
 }

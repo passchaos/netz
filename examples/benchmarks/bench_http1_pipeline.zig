@@ -33,7 +33,10 @@ pub fn main(init: std.process.Init) !void {
         "\r\n".len +
         "\r\n".len +
         response_body.len;
-    var backend = try netz.runtime.Backend.init(allocator);
+    var backend = try netz.runtime.Backend.initWithExecutors(
+        allocator,
+        config.executors,
+    );
     defer backend.deinit();
     const io = backend.io();
 
@@ -184,7 +187,7 @@ pub fn main(init: std.process.Init) !void {
             "connection_scope=persistent pipeline_depth={d} warmup={d} " ++
             "iterations={d} request_wire_bytes={d} " ++
             "response_wire_bytes={d} pipeline_flush=true " ++
-            "write_strategy={s}\n",
+            "write_strategy={s} executors={d}\n",
         .{
             pipelined_requests,
             config.warmup_iterations,
@@ -192,6 +195,7 @@ pub fn main(init: std.process.Init) !void {
             request.len,
             response_bytes,
             @tagName(config.write_strategy),
+            config.executors,
         },
     );
     std.debug.print(
@@ -221,6 +225,10 @@ const Config = struct {
     write_strategy: netz.http1.runtime.WriteStrategy = .auto,
     warmup_iterations: usize = default_warmup_iterations,
     iterations: usize = default_iterations,
+    /// Runtime executors. The default single executor runs the benchmark
+    /// server task and the client on the calling thread; larger values place
+    /// the server task on a background thread for a multi-threaded peer.
+    executors: u8 = 1,
 };
 
 fn parseConfig(init: std.process.Init) !Config {
@@ -252,9 +260,17 @@ fn parseConfig(init: std.process.Init) !Config {
                 arg["--iterations=".len..],
                 10,
             );
+        } else if (std.mem.startsWith(u8, arg, "--executors=")) {
+            config.executors = try std.fmt.parseInt(
+                u8,
+                arg["--executors=".len..],
+                10,
+            );
         } else return error.InvalidArgument;
     }
-    if (config.response_body_bytes == 0 or config.iterations == 0) {
+    if (config.response_body_bytes == 0 or config.iterations == 0 or
+        config.executors == 0)
+    {
         return error.InvalidArgument;
     }
     return config;
