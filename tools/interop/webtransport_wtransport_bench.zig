@@ -533,6 +533,7 @@ pub fn runClient(
     control: ControlChannel,
     config: Config,
     receive_pump: bool,
+    role_pair: []const u8,
 ) !void {
     switch (config.mode) {
         .stream => try runStreamClient(
@@ -542,8 +543,16 @@ pub fn runClient(
             control,
             config,
             receive_pump,
+            role_pair,
         ),
-        .datagram_pingpong => try runPingClient(allocator, io, session, control, config),
+        .datagram_pingpong => try runPingClient(
+            allocator,
+            io,
+            session,
+            control,
+            config,
+            role_pair,
+        ),
     }
 }
 
@@ -687,6 +696,7 @@ fn runStreamClient(
     control: ControlChannel,
     config: Config,
     receive_pump: bool,
+    role_pair: []const u8,
 ) !void {
     const payloads = try buildStreamPayloads(allocator, config);
     defer allocator.free(payloads.storage);
@@ -809,9 +819,9 @@ fn runStreamClient(
             std.debug.print(
                 "record=result implementation=netz protocol=webtransport " ++
                     "transport=h3 mode={s} direction={s} " ++
-                    "role_pair=netz-client+wtransport-server " ++
-                    "endpoint_role=client client_io=zio-std-io " ++
-                    "server_io=wtransport-quinn-tokio connection_scope=persistent " ++
+                    "role_pair={s} " ++
+                    "endpoint_role=client client_io={s} " ++
+                    "server_io={s} connection_scope=persistent " ++
                     "benchmark_scope=same-application-shape warmup={d} " ++
                     "iterations={d} streams={d} bytes_per_stream={d} " ++
                     "payload_bytes={d} chunk_bytes={d} stream_window={d} " ++
@@ -823,6 +833,9 @@ fn runStreamClient(
                 .{
                     config.mode.name(),
                     config.mode.direction(),
+                    role_pair,
+                    clientIo(role_pair),
+                    serverIo(role_pair),
                     config.warmup,
                     config.iterations,
                     config.streams,
@@ -1021,6 +1034,7 @@ fn runPingClient(
     session: anytype,
     control: ControlChannel,
     config: Config,
+    role_pair: []const u8,
 ) !void {
     try sendControl(session, control, .init(.round_ready, config, 0));
     const go = try receiveControl(session, control, config, .go);
@@ -1064,9 +1078,9 @@ fn runPingClient(
     std.debug.print(
         "record=result implementation=netz protocol=webtransport " ++
             "transport=h3 mode={s} direction={s} " ++
-            "role_pair=netz-client+wtransport-server " ++
-            "endpoint_role=client client_io=zio-std-io " ++
-            "server_io=wtransport-quinn-tokio connection_scope=persistent " ++
+            "role_pair={s} " ++
+            "endpoint_role=client client_io={s} " ++
+            "server_io={s} connection_scope=persistent " ++
             "benchmark_scope=same-application-shape warmup={d} " ++
             "iterations={d} streams={d} bytes_per_stream={d} " ++
             "payload_bytes={d} chunk_bytes={d} stream_window={d} " ++
@@ -1079,6 +1093,9 @@ fn runPingClient(
         .{
             config.mode.name(),
             config.mode.direction(),
+            role_pair,
+            clientIo(role_pair),
+            serverIo(role_pair),
             config.warmup,
             config.iterations,
             config.streams,

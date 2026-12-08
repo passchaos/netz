@@ -115,9 +115,16 @@ PY
   timeout_ms=30000
   netz_ack_every=2
   netz_max_ack_delay_us=25000
+  only_pair=
   for arg in "$@"; do
     if [[ $arg == --mode=* ]]; then
       requested_modes=("${arg#--mode=}")
+    elif [[ $arg == --only=* ]]; then
+      if [[ -n $only_pair ]]; then
+        echo 'duplicate --only option' >&2
+        exit 2
+      fi
+      only_pair=${arg#--only=}
     else
       common_args+=("$arg")
       case "$arg" in
@@ -141,6 +148,29 @@ PY
   if [[ $stats == true && $traffic == true ]]; then
     echo '--stats and --traffic must run separately' >&2
     exit 2
+  fi
+  case $only_pair in
+    "" | netz-client+netz-server | netz-client+wtransport-server | \
+      wtransport-client+netz-server | wtransport-client+wtransport-server) ;;
+    *)
+      echo "unsupported --only role pair: $only_pair" >&2
+      exit 2
+      ;;
+  esac
+  run_nn=false
+  run_nc_ws=false
+  run_wc_ns=false
+  run_ww=false
+  if [[ -z $only_pair ]]; then
+    run_nc_ws=true
+    run_wc_ns=true
+  else
+    case $only_pair in
+      netz-client+netz-server) run_nn=true ;;
+      netz-client+wtransport-server) run_nc_ws=true ;;
+      wtransport-client+netz-server) run_wc_ns=true ;;
+      wtransport-client+wtransport-server) run_ww=true ;;
+    esac
   fi
   time_command=()
   rss_source=gnu-time-maxrss
@@ -225,78 +255,141 @@ PY
       "${check_args[@]}"
     }
 
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$server_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
-        "$netz_server" bench-server 0 "${mode_args[@]}" \
-        >"$pair_dir/netz-server.log" 2>&1 &
-    else
-      run_pinned_with_timeout 180 "$server_cpu" \
-        "$netz_server" bench-server 0 "${mode_args[@]}" \
-        >"$pair_dir/netz-server.log" 2>&1 &
+    if [[ $run_wc_ns == true ]]; then
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
+          "$netz_server" bench-server 0 "${mode_args[@]}" \
+          >"$pair_dir/netz-server.log" 2>&1 &
+      else
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "$netz_server" bench-server 0 "${mode_args[@]}" \
+          >"$pair_dir/netz-server.log" 2>&1 &
+      fi
+      server_pid=$!
+      local netz_port
+      netz_port=$(wait_for_port "$server_pid" \
+        "$pair_dir/netz-server.log" NETZ_BENCH_PORT)
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-client.rss" \
+          "$rust_bench" bench-client "$netz_port" "${mode_args[@]}" \
+          >"$pair_dir/wtransport-client.log" 2>&1
+      else
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "$rust_bench" bench-client "$netz_port" "${mode_args[@]}" \
+          >"$pair_dir/wtransport-client.log" 2>&1
+      fi
+      wait "$server_pid"
+      server_pid=
+      if [[ $stats == true ]]; then
+        check_result wtransport-client+netz-server \
+          "$pair_dir/wtransport-client.log" "$pair_dir/netz-server.log" \
+          "$pair_dir/wtransport-client.rss" "$pair_dir/netz-server.rss"
+      else
+        check_result wtransport-client+netz-server \
+          "$pair_dir/wtransport-client.log" "$pair_dir/netz-server.log"
+      fi
+      dump_log "$pair_dir/netz-server.log"
+      dump_log "$pair_dir/wtransport-client.log"
     fi
-    server_pid=$!
-    local netz_port
-    netz_port=$(wait_for_port "$server_pid" \
-      "$pair_dir/netz-server.log" NETZ_BENCH_PORT)
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$client_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-client.rss" \
-        "$rust_bench" bench-client "$netz_port" "${mode_args[@]}" \
-        >"$pair_dir/wtransport-client.log" 2>&1
-    else
-      run_pinned_with_timeout 180 "$client_cpu" \
-        "$rust_bench" bench-client "$netz_port" "${mode_args[@]}" \
-        >"$pair_dir/wtransport-client.log" 2>&1
-    fi
-    wait "$server_pid"
-    server_pid=
-    if [[ $stats == true ]]; then
-      check_result wtransport-client+netz-server \
-        "$pair_dir/wtransport-client.log" "$pair_dir/netz-server.log" \
-        "$pair_dir/wtransport-client.rss" "$pair_dir/netz-server.rss"
-    else
-      check_result wtransport-client+netz-server \
-        "$pair_dir/wtransport-client.log" "$pair_dir/netz-server.log"
-    fi
-    dump_log "$pair_dir/netz-server.log"
-    dump_log "$pair_dir/wtransport-client.log"
 
-    rust_log="$pair_dir/wtransport-server.log"
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$server_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-server.rss" \
-        "$rust_bench" bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
-    else
-      run_pinned_with_timeout 180 "$server_cpu" \
-        "$rust_bench" bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
+    if [[ $run_nc_ws == true ]]; then
+      rust_log="$pair_dir/wtransport-server.log"
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/wtransport-server.rss" \
+          "$rust_bench" bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
+      else
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "$rust_bench" bench-server 0 "${mode_args[@]}" >"$rust_log" 2>&1 &
+      fi
+      server_pid=$!
+      local rust_port
+      rust_port=$(wait_for_port "$server_pid" "$rust_log" \
+        WTRANSPORT_BENCH_PORT)
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
+          "$netz_client" bench-client "$rust_port" "${mode_args[@]}" \
+          >"$pair_dir/netz-client.log" 2>&1
+      else
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "$netz_client" bench-client "$rust_port" "${mode_args[@]}" \
+          >"$pair_dir/netz-client.log" 2>&1
+      fi
+      wait "$server_pid"
+      server_pid=
+      if [[ $stats == true ]]; then
+        check_result netz-client+wtransport-server \
+          "$pair_dir/netz-client.log" "$pair_dir/wtransport-server.log" \
+          "$pair_dir/netz-client.rss" "$pair_dir/wtransport-server.rss"
+      else
+        check_result netz-client+wtransport-server \
+          "$pair_dir/netz-client.log" "$pair_dir/wtransport-server.log"
+      fi
+      dump_log "$rust_log"
+      dump_log "$pair_dir/netz-client.log"
     fi
-    server_pid=$!
-    local rust_port
-    rust_port=$(wait_for_port "$server_pid" "$rust_log" \
-      WTRANSPORT_BENCH_PORT)
-    if [[ $stats == true ]]; then
-      run_pinned_with_timeout 180 "$client_cpu" \
-        "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
-        "$netz_client" bench-client "$rust_port" "${mode_args[@]}" \
-        >"$pair_dir/netz-client.log" 2>&1
-    else
-      run_pinned_with_timeout 180 "$client_cpu" \
-        "$netz_client" bench-client "$rust_port" "${mode_args[@]}" \
-        >"$pair_dir/netz-client.log" 2>&1
+    if [[ $run_nn == true ]]; then
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$server_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/netz-server.rss" \
+          "$netz_server" bench-server 0 \
+          --role-pair=netz-client+netz-server "${mode_args[@]}" \
+          >"$pair_dir/netz-server.log" 2>&1 &
+      else
+        run_pinned_with_timeout 180 "$server_cpu" "$netz_server" \
+          bench-server 0 --role-pair=netz-client+netz-server \
+          "${mode_args[@]}" >"$pair_dir/netz-server.log" 2>&1 &
+      fi
+      server_pid=$!
+      local netz_port
+      netz_port=$(wait_for_port "$server_pid" \
+        "$pair_dir/netz-server.log" NETZ_BENCH_PORT)
+      if [[ $stats == true ]]; then
+        run_pinned_with_timeout 180 "$client_cpu" \
+          "${time_command[@]}" -f '%M' -o "$pair_dir/netz-client.rss" \
+          "$netz_client" bench-client "$netz_port" \
+          --role-pair=netz-client+netz-server "${mode_args[@]}" \
+          >"$pair_dir/netz-client.log" 2>&1
+      else
+        run_pinned_with_timeout 180 "$client_cpu" "$netz_client" \
+          bench-client "$netz_port" \
+          --role-pair=netz-client+netz-server "${mode_args[@]}" \
+          >"$pair_dir/netz-client.log" 2>&1
+      fi
+      wait "$server_pid"
+      server_pid=
+      if [[ $stats == true ]]; then
+        check_result netz-client+netz-server \
+          "$pair_dir/netz-client.log" "$pair_dir/netz-server.log" \
+          "$pair_dir/netz-client.rss" "$pair_dir/netz-server.rss"
+      else
+        check_result netz-client+netz-server \
+          "$pair_dir/netz-client.log" "$pair_dir/netz-server.log"
+      fi
+      dump_log "$pair_dir/netz-server.log"
+      dump_log "$pair_dir/netz-client.log"
     fi
-    wait "$server_pid"
-    server_pid=
-    if [[ $stats == true ]]; then
-      check_result netz-client+wtransport-server \
-        "$pair_dir/netz-client.log" "$pair_dir/wtransport-server.log" \
-        "$pair_dir/netz-client.rss" "$pair_dir/wtransport-server.rss"
-    else
-      check_result netz-client+wtransport-server \
-        "$pair_dir/netz-client.log" "$pair_dir/wtransport-server.log"
+    if [[ $run_ww == true ]]; then
+      "$rust_bench" bench-server 0 \
+        --role-pair=wtransport-client+wtransport-server \
+        "${mode_args[@]}" >"$pair_dir/wtransport-server.log" 2>&1 &
+      server_pid=$!
+      local rust_port
+      rust_port=$(wait_for_port "$server_pid" \
+        "$pair_dir/wtransport-server.log" WTRANSPORT_BENCH_PORT)
+      "$rust_bench" bench-client "$rust_port" \
+        --role-pair=wtransport-client+wtransport-server \
+        "${mode_args[@]}" >"$pair_dir/wtransport-client.log" 2>&1
+      wait "$server_pid"
+      server_pid=
+      check_result wtransport-client+wtransport-server \
+        "$pair_dir/wtransport-client.log" "$pair_dir/wtransport-server.log"
+      dump_log "$pair_dir/wtransport-server.log"
+      dump_log "$pair_dir/wtransport-client.log"
     fi
-    dump_log "$rust_log"
-    dump_log "$pair_dir/netz-client.log"
   }
 
   echo "benchmark_cpu_layout=client:$client_cpu,server:$server_cpu"

@@ -67,6 +67,7 @@ pub(crate) struct Config {
     timeout_ms: u32,
     netz_ack_every: u64,
     netz_max_ack_delay_us: u64,
+    role_pair: Option<String>,
 }
 
 impl Config {
@@ -82,6 +83,7 @@ impl Config {
         let mut timeout_ms = 30_000u32;
         let mut netz_ack_every = 2u64;
         let mut netz_max_ack_delay_us = 25_000u64;
+        let mut role_pair = None;
         for arg in args {
             let (name, value) = arg
                 .split_once('=')
@@ -99,6 +101,10 @@ impl Config {
                 "--netz-ack-every" => netz_ack_every = parse_positive(value, name)?,
                 "--netz-max-ack-delay-us" => {
                     netz_max_ack_delay_us = value.parse().context("invalid ACK delay")?
+                }
+                "--role-pair" => {
+                    ensure!(role_pair.is_none(), "duplicate --role-pair");
+                    role_pair = Some(value.to_owned());
                 }
                 "--direction" => ensure!(value == "upload", "only --direction=upload is supported"),
                 "--verify-cert" => ensure!(
@@ -160,6 +166,7 @@ impl Config {
             timeout_ms,
             netz_ack_every,
             netz_max_ack_delay_us,
+            role_pair,
         })
     }
 
@@ -310,6 +317,7 @@ impl Control {
             timeout_ms: read_u32(bytes, 46),
             netz_ack_every: read_u64(bytes, 50),
             netz_max_ack_delay_us: read_u64(bytes, 58),
+            role_pair: None,
         };
         Ok(Self {
             kind: Kind::parse(bytes[6])?,
@@ -357,8 +365,13 @@ async fn receive_control(
         "expected {kind:?}, received {:?}",
         control.kind
     );
+    // The role-pair label is a reporting-only field and is not carried in
+    // the fixed control record, so compare the benchmark configuration
+    // without it.
+    let mut expected = config.clone();
+    expected.role_pair = control.config.role_pair.clone();
     ensure!(
-        control.config == *config,
+        control.config == expected,
         "benchmark configuration mismatch"
     );
     Ok(control)
@@ -386,6 +399,15 @@ pub async fn run_client(args: &[String], traffic: bool) -> Result<Config> {
     let (port, options) = parse_port(args)?;
     ensure!(port != 0, "benchmark server port must be non-zero");
     let config = Config::parse(options)?;
+    let role_pair = config
+        .role_pair
+        .clone()
+        .unwrap_or_else(|| "wtransport-client+netz-server".to_owned());
+    ensure!(
+        role_pair == "wtransport-client+netz-server"
+            || role_pair == "wtransport-client+wtransport-server",
+        "unsupported client role pair: {role_pair}"
+    );
     let tls = wtransport::tls::client::build_default_tls_config(
         Arc::new(wtransport::tls::rustls::RootCertStore::empty()),
         Some(Arc::new(
@@ -404,34 +426,14 @@ pub async fn run_client(args: &[String], traffic: bool) -> Result<Config> {
         .await
         .context("benchmark CONNECT timed out")??;
     validate_datagram_limit(&connection, &config)?;
-    print_config(
-        "wtransport",
-        "wtransport-client+netz-server",
-        "client",
-        &config,
-        &connection,
-    );
+    print_config("wtransport", &role_pair, "client", &config, &connection);
     let mut control = open_control_client(&connection, &config).await?;
     match config.mode {
         Mode::Stream => {
-            run_stream_client(
-                &connection,
-                &mut control,
-                &config,
-                "wtransport",
-                "wtransport-client+netz-server",
-            )
-            .await?
+            run_stream_client(&connection, &mut control, &config, "wtransport", &role_pair).await?
         }
         Mode::DatagramPingPong => {
-            run_ping_client(
-                &connection,
-                &mut control,
-                &config,
-                "wtransport",
-                "wtransport-client+netz-server",
-            )
-            .await?
+            run_ping_client(&connection, &mut control, &config, "wtransport", &role_pair).await?
         }
     }
     send_control(
@@ -451,10 +453,13 @@ pub async fn run_client(args: &[String], traffic: bool) -> Result<Config> {
         .await
         .context("control stream peer FIN timed out")??;
     ensure!(terminal.is_none(), "unexpected data after CLOSE_ACK");
+    // Let the peer finish its own close sequence before this endpoint drops
+    // the connection; a wtransport peer reports "not connected" otherwise.
+    tokio::time::sleep(Duration::from_millis(100)).await;
     if traffic {
         print_traffic(
             "wtransport",
-            "wtransport-client+netz-server",
+            &role_pair,
             "client",
             &config,
             connection.quic_connection().stats(),
@@ -518,6 +523,15 @@ pub async fn run_churn_client(
 pub async fn run_server(args: &[String], traffic: bool) -> Result<Config> {
     let (port, options) = parse_port(args)?;
     let config = Config::parse(options)?;
+    let role_pair = config
+        .role_pair
+        .clone()
+        .unwrap_or_else(|| "netz-client+wtransport-server".to_owned());
+    ensure!(
+        role_pair == "netz-client+wtransport-server"
+            || role_pair == "wtransport-client+wtransport-server",
+        "unsupported server role pair: {role_pair}"
+    );
     let identity = Identity::self_signed(["localhost", "127.0.0.1"])?;
     let server_config = ServerConfig::builder()
         .with_bind_config(IpBindConfig::LocalV4, port)
@@ -535,13 +549,7 @@ pub async fn run_server(args: &[String], traffic: bool) -> Result<Config> {
     );
     let connection = request.accept().await?;
     validate_datagram_limit(&connection, &config)?;
-    print_config(
-        "wtransport",
-        "netz-client+wtransport-server",
-        "server",
-        &config,
-        &connection,
-    );
+    print_config("wtransport", &role_pair, "server", &config, &connection);
     let mut control = accept_control_server(&connection, &config).await?;
     match config.mode {
         Mode::Stream => run_stream_server(&connection, &mut control, &config).await?,
@@ -564,11 +572,15 @@ pub async fn run_server(args: &[String], traffic: bool) -> Result<Config> {
     timeout(config.timeout(), control.send.finish())
         .await
         .context("control stream finish timed out")??;
-    print_server_complete("wtransport", "netz-client+wtransport-server", &config);
+    // Give the peer time to observe the control-stream FIN before the
+    // endpoint drops the connection. The netz client tolerates an abrupt
+    // close; a wtransport client waits for this FIN.
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    print_server_complete("wtransport", &role_pair, &config);
     if traffic {
         print_traffic(
             "wtransport",
-            "netz-client+wtransport-server",
+            &role_pair,
             "server",
             &config,
             connection.quic_connection().stats(),
@@ -1175,10 +1187,16 @@ pub(crate) fn print_memory(
     config: &Config,
     stats: crate::counting_allocator::Snapshot,
 ) {
-    let (role_pair, endpoint_role) = if role == "bench-client" {
-        ("wtransport-client+netz-server", "client")
+    let default_role_pair = if role == "bench-client" {
+        "wtransport-client+netz-server"
     } else {
-        ("netz-client+wtransport-server", "server")
+        "netz-client+wtransport-server"
+    };
+    let role_pair = config.role_pair.as_deref().unwrap_or(default_role_pair);
+    let endpoint_role = if role == "bench-client" {
+        "client"
+    } else {
+        "server"
     };
     println!(
         "record=memory implementation=wtransport protocol=webtransport transport=h3 mode={} direction={} role_pair={role_pair} endpoint_role={endpoint_role} client_io={} server_io={} connection_scope=persistent warmup={} iterations={} streams={} bytes_per_stream={} payload_bytes={} chunk_bytes={} stream_window={} timeout_ms={} netz_ack_every={} netz_max_ack_delay_us={} memory_scope=process-start-through-runtime-teardown allocator_scope=rust-system-requested alloc_count={} free_count={} realloc_count={} total_allocated_bytes={} total_freed_bytes={} live_bytes_end={} peak_live_bytes={} complete=true",

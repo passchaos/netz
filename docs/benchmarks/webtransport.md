@@ -1368,3 +1368,18 @@ tests with 8 platform skips. With the remote dependency selected, Netz's
 focused Keep Alive gate passed 54 tests and the Mosquitto packet-sequence gate
 passed all 1,825 source-locked scenarios.
 
+## wtransport 2x2 control matrix, 2026-12-08
+
+The wtransport harness now accepts `--only=<role pair>` and the Rust and netz
+endpoints accept a role-pair label, so netz/netz and wtransport/wtransport run
+through the same checker as the cross pairs. Two repeats of four rotated
+orders (40 samples per cell) uploading one 4-MiB stream measured, in logical
+MiB/s: netz/netz 64.41, netz client with a wtransport server 45.78, a
+wtransport client with a netz server 75.30, and wtransport/wtransport 62.74.
+Factorial estimates put the wtransport client sender 11-17 MiB/s ahead and the
+netz server receiver 13-19 MiB/s ahead; the fastest pair is the wtransport
+client with the netz server. The netz sender trail matches the HTTP/3
+bulk-upload single-thread finding, while the netz receiver lead matches the
+other protocol matrices. This remains same-application-shape, not equal-wire:
+netz disables GSO/GRO while the Rust peer uses implementation defaults. See
+[the matrix evidence](../evidence/webtransport_wtransport_matrix/2026-12-08/README.md).

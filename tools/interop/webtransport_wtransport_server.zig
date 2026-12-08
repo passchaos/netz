@@ -565,6 +565,8 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
     const port = try std.fmt.parseInt(u16, args[0], 10);
     var stats = false;
     var traffic = false;
+    var role_pair: []const u8 = "wtransport-client+netz-server";
+    var role_pair_set = false;
     var config_args: std.ArrayList([]const u8) = .empty;
     defer config_args.deinit(std.heap.c_allocator);
     for (args[1..]) |arg| {
@@ -572,20 +574,30 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
             stats = true;
         } else if (std.mem.eql(u8, arg, "--traffic") and !traffic) {
             traffic = true;
+        } else if (std.mem.startsWith(u8, arg, "--role-pair=") and
+            !role_pair_set)
+        {
+            role_pair = arg["--role-pair=".len..];
+            role_pair_set = true;
         } else {
             try config_args.append(std.heap.c_allocator, arg);
         }
     }
     if (stats and traffic) return error.InvalidArgument;
+    if (!std.mem.eql(u8, role_pair, "wtransport-client+netz-server") and
+        !std.mem.eql(u8, role_pair, "netz-client+netz-server"))
+    {
+        return error.InvalidArgument;
+    }
     const config = try benchmark.Config.parse(config_args.items);
     var counting = CountingAllocator.init(std.heap.c_allocator);
     const allocator = if (stats) counting.allocator() else std.heap.c_allocator;
-    try runBenchmarkWithAllocator(allocator, port, config, traffic);
+    try runBenchmarkWithAllocator(allocator, port, config, traffic, role_pair);
     if (stats) {
         const snapshot = counting.snapshot();
         if (snapshot.current_bytes != 0) return error.MemoryLeak;
         benchmark.printNetzMemory(
-            "wtransport-client+netz-server",
+            role_pair,
             "server",
             config,
             snapshot,
@@ -598,6 +610,7 @@ fn runBenchmarkWithAllocator(
     port: u16,
     config: benchmark.Config,
     traffic: bool,
+    role_pair: []const u8,
 ) !void {
     var backend = try netz.runtime.Backend.init(allocator);
     defer backend.deinit();
@@ -667,7 +680,7 @@ fn runBenchmarkWithAllocator(
     const datagram_limit = try benchmark.validateDatagramLimit(&session, config);
     try benchmark.printConfig(
         "netz",
-        "wtransport-client+netz-server",
+        role_pair,
         "server",
         config,
         datagram_limit,
@@ -678,12 +691,12 @@ fn runBenchmarkWithAllocator(
     try benchmark.sendCloseAck(&session, control, config);
     try benchmark.receiveControlFinAndFinish(&session, control, config);
     benchmark.printServerComplete(
-        "wtransport-client+netz-server",
+        role_pair,
         config,
     );
     if (traffic) {
         benchmark.printNetzTraffic(
-            "wtransport-client+netz-server",
+            role_pair,
             "server",
             config,
             socket_traffic.stats(),

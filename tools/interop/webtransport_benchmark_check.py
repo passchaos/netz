@@ -203,6 +203,11 @@ def main() -> None:
     implementations = {
         "netz-client+wtransport-server": {"client": "netz", "server": "wtransport"},
         "wtransport-client+netz-server": {"client": "wtransport", "server": "netz"},
+        "netz-client+netz-server": {"client": "netz", "server": "netz"},
+        "wtransport-client+wtransport-server": {
+            "client": "wtransport",
+            "server": "wtransport",
+        },
     }.get(args.role_pair)
     endpoint_io = {
         role: (
