@@ -100,7 +100,11 @@ QUIC sender: a fixed candidate/baseline pair where zio omits the destination
 sockaddr on a connected single-peer client socket measured 60.85 versus
 61.10 MiB/s over five alternating rounds (the candidate won one round), so
 the connected-send fast path was rejected and reverted
-(`connected-send-ab.log`).
+(`connected-send-ab.log`). An inline nonblocking `sendmsg` before the loop
+op was also tested and rejected: 61.86 versus 61.60 MiB/s over five
+alternating rounds, so the per-send loop submission is already negligible
+(`inline-send-ab.log`). Both results leave the sender gap attributable to
+the single event loop serializing send syscalls with receive/ACK work.
 
 One exploratory netz-net 64-MiB download sample in the first bulk matrix
 timed out on the client and then reported `StreamStateError` on the server

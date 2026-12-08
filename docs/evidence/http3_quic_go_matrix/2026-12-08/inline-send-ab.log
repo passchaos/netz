@@ -1,0 +1,13 @@
+record=inline_send_ab mode=upload streams=1 body_bytes=67108864 stream_window=16777216 warmup=1 iterations=5 rounds=5 schedule=alternating
+record=implementation candidate=zio-inline-nonblocking-sendmsg-before-loop-op baseline=zio-loop-op-per-send
+round=1 variant=slow median_MiB_s=59.914
+round=1 variant=fastsend median_MiB_s=62.329
+round=2 variant=fastsend median_MiB_s=61.598
+round=2 variant=slow median_MiB_s=62.173
+round=3 variant=slow median_MiB_s=62.221
+round=3 variant=fastsend median_MiB_s=62.299
+round=4 variant=fastsend median_MiB_s=61.024
+round=4 variant=slow median_MiB_s=60.266
+round=5 variant=slow median_MiB_s=61.595
+round=5 variant=fastsend median_MiB_s=61.863
+record=inline_send_ab_summary slow_median=61.595 fastsend_median=61.863 rounds_won=4/5 observation=rejected-0.4-percent-overlapping-ranges
