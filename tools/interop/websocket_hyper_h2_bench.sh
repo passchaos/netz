@@ -46,6 +46,10 @@ manifest="$repo_root/tools/hyper_http2_flow/Cargo.toml"
 peer="$repo_root/tools/hyper_http2_flow/target/release/netz-hyper-http2-websocket-bench"
 work=$(mktemp -d)
 server_pid=
+# Keep the diagnostic channel on a saved descriptor: when a redirection-scoped
+# command fails under set -e, bash 3.2 runs the EXIT trap with that redirection
+# still active, and dumping through stderr would append a log to itself.
+exec 3>&2
 cleanup() {
   if [[ -n $server_pid ]]; then
     kill "$server_pid" 2>/dev/null || true
@@ -57,8 +61,8 @@ on_exit() {
   local status=$?
   if [[ $status -ne 0 ]]; then
     while IFS= read -r log_file; do
-      echo "===== $log_file =====" >&2
-      cat "$log_file" >&2
+      echo "===== $log_file =====" >&3
+      cat "$log_file" >&3
     done < <(find "$work" -type f \
       \( -name '*.log' -o -name '*.rss' \) -size +0c | sort)
   fi
@@ -68,17 +72,38 @@ on_exit() {
 trap on_exit EXIT
 
 stats=false
+controls=false
+only=
 warmup=20
 iterations=1000
 payload_bytes=4096
 timeout_ms=30000
+forward_args=()
 for arg in "$@"; do
   case "$arg" in
-    --stats) stats=true ;;
-    --warmup=*) warmup=${arg#--warmup=} ;;
-    --iterations=*) iterations=${arg#--iterations=} ;;
-    --payload-bytes=*) payload_bytes=${arg#--payload-bytes=} ;;
-    --timeout-ms=*) timeout_ms=${arg#--timeout-ms=} ;;
+    --stats)
+      stats=true
+      forward_args+=("$arg")
+      ;;
+    --controls) controls=true ;;
+    --only=*) only=${arg#--only=} ;;
+    --warmup=*)
+      warmup=${arg#--warmup=}
+      forward_args+=("$arg")
+      ;;
+    --iterations=*)
+      iterations=${arg#--iterations=}
+      forward_args+=("$arg")
+      ;;
+    --payload-bytes=*)
+      payload_bytes=${arg#--payload-bytes=}
+      forward_args+=("$arg")
+      ;;
+    --timeout-ms=*)
+      timeout_ms=${arg#--timeout-ms=}
+      forward_args+=("$arg")
+      ;;
+    *) forward_args+=("$arg") ;;
   esac
 done
 time_command=()
@@ -157,72 +182,103 @@ check_result() {
   "${check_args[@]}"
 }
 
-port=$(free_tcp_port)
-if [[ $stats == true ]]; then
-  run_pinned_with_timeout 180 "$server_cpu" \
-    "${time_command[@]}" -f '%M' -o "$work/hyper-server.rss" \
-    "$peer" server "$port" "$@" \
-    >"$work/hyper-server.log" 2>&1 &
-else
-  run_pinned_with_timeout 180 "$server_cpu" \
-    "$peer" server "$port" "$@" \
-    >"$work/hyper-server.log" 2>&1 &
-fi
-server_pid=$!
-wait_for_line "$server_pid" "$work/hyper-server.log" HYPER_WEBSOCKET_H2_BENCH_PORT
-if [[ $stats == true ]]; then
-  run_pinned_with_timeout 180 "$client_cpu" \
-    "${time_command[@]}" -f '%M' -o "$work/netz-client.rss" \
-    "$netz_client" bench-client "$port" "$@" \
-    >"$work/netz-client.log" 2>&1
-else
-  run_pinned_with_timeout 180 "$client_cpu" \
-    "$netz_client" bench-client "$port" "$@" \
-    >"$work/netz-client.log" 2>&1
-fi
-wait "$server_pid"
-server_pid=
-if [[ $stats == true ]]; then
-  check_result netz-client+hyper-server "$work/netz-client.log" \
-    "$work/hyper-server.log" "$work/netz-client.rss" "$work/hyper-server.rss"
-else
-  check_result netz-client+hyper-server "$work/netz-client.log" \
-    "$work/hyper-server.log"
-fi
-cat "$work/hyper-server.log"
-cat "$work/netz-client.log"
+# Every endpoint receives the explicit role pair, so the cross pairs and the
+# same-implementation controls share one record format and the checker can
+# attribute a result to the stack that produced it.
+run_pair() {
+  local role_pair=$1
+  local server_kind=$2
+  local client_kind=$3
+  local key=${role_pair//+/_}
+  local server_log="$work/$key-server.log"
+  local client_log="$work/$key-client.log"
+  local server_rss="$work/$key-server.rss"
+  local client_rss="$work/$key-client.rss"
+  local server_cmd client_cmd server_prefix
+  case "$server_kind" in
+    hyper)
+      server_cmd=("$peer" server "$port" "--role-pair=$role_pair")
+      server_prefix=HYPER_WEBSOCKET_H2_BENCH_PORT
+      ;;
+    netz)
+      server_cmd=("$netz_server" bench-server "$port" "--role-pair=$role_pair")
+      server_prefix=NETZ_WEBSOCKET_H2_BENCH_PORT
+      ;;
+    *)
+      echo "invalid server implementation $server_kind" >&2
+      return 1
+      ;;
+  esac
+  case "$client_kind" in
+    hyper) client_cmd=("$peer" client "$port" "--role-pair=$role_pair") ;;
+    netz) client_cmd=("$netz_client" bench-client "$port" "--role-pair=$role_pair") ;;
+    *)
+      echo "invalid client implementation $client_kind" >&2
+      return 1
+      ;;
+  esac
+  if [[ $stats == true ]]; then
+    run_pinned_with_timeout 180 "$server_cpu" \
+      "${time_command[@]}" -f '%M' -o "$server_rss" \
+      "${server_cmd[@]}" ${forward_args[@]+"${forward_args[@]}"} \
+      >"$server_log" 2>&1 &
+  else
+    run_pinned_with_timeout 180 "$server_cpu" \
+      "${server_cmd[@]}" ${forward_args[@]+"${forward_args[@]}"} \
+      >"$server_log" 2>&1 &
+  fi
+  server_pid=$!
+  wait_for_line "$server_pid" "$server_log" "$server_prefix"
+  if [[ $stats == true ]]; then
+    run_pinned_with_timeout 180 "$client_cpu" \
+      "${time_command[@]}" -f '%M' -o "$client_rss" \
+      "${client_cmd[@]}" ${forward_args[@]+"${forward_args[@]}"} \
+      >"$client_log" 2>&1
+  else
+    run_pinned_with_timeout 180 "$client_cpu" \
+      "${client_cmd[@]}" ${forward_args[@]+"${forward_args[@]}"} \
+      >"$client_log" 2>&1
+  fi
+  wait "$server_pid"
+  server_pid=
+  if [[ $stats == true ]]; then
+    check_result "$role_pair" "$client_log" "$server_log" \
+      "$client_rss" "$server_rss"
+  else
+    check_result "$role_pair" "$client_log" "$server_log"
+  fi
+  cat "$server_log"
+  cat "$client_log"
+}
 
-port=$(free_tcp_port)
-if [[ $stats == true ]]; then
-  run_pinned_with_timeout 180 "$server_cpu" \
-    "${time_command[@]}" -f '%M' -o "$work/netz-server.rss" \
-    "$netz_server" bench-server "$port" "$@" \
-    >"$work/netz-server.log" 2>&1 &
+run_named_pair() {
+  case "$1" in
+    netz-client+hyper-server) run_pair "$1" hyper netz ;;
+    hyper-client+netz-server) run_pair "$1" netz hyper ;;
+    netz-client+netz-server) run_pair "$1" netz netz ;;
+    hyper-client+hyper-server) run_pair "$1" hyper hyper ;;
+    *)
+      echo "invalid role pair $1" >&2
+      return 1
+      ;;
+  esac
+}
+
+# --only isolates one pair so a driver can interleave and balance pair order
+# across batches; otherwise the cross pairs run first and --controls adds the
+# same-implementation controls.
+if [[ -n $only ]]; then
+  port=$(free_tcp_port)
+  run_named_pair "$only"
 else
-  run_pinned_with_timeout 180 "$server_cpu" \
-    "$netz_server" bench-server "$port" "$@" \
-    >"$work/netz-server.log" 2>&1 &
+  port=$(free_tcp_port)
+  run_named_pair netz-client+hyper-server
+  port=$(free_tcp_port)
+  run_named_pair hyper-client+netz-server
+  if [[ $controls == true ]]; then
+    port=$(free_tcp_port)
+    run_named_pair netz-client+netz-server
+    port=$(free_tcp_port)
+    run_named_pair hyper-client+hyper-server
+  fi
 fi
-server_pid=$!
-wait_for_line "$server_pid" "$work/netz-server.log" NETZ_WEBSOCKET_H2_BENCH_PORT
-if [[ $stats == true ]]; then
-  run_pinned_with_timeout 180 "$client_cpu" \
-    "${time_command[@]}" -f '%M' -o "$work/hyper-client.rss" \
-    "$peer" client "$port" "$@" \
-    >"$work/hyper-client.log" 2>&1
-else
-  run_pinned_with_timeout 180 "$client_cpu" \
-    "$peer" client "$port" "$@" \
-    >"$work/hyper-client.log" 2>&1
-fi
-wait "$server_pid"
-server_pid=
-if [[ $stats == true ]]; then
-  check_result hyper-client+netz-server "$work/hyper-client.log" \
-    "$work/netz-server.log" "$work/hyper-client.rss" "$work/netz-server.rss"
-else
-  check_result hyper-client+netz-server "$work/hyper-client.log" \
-    "$work/netz-server.log"
-fi
-cat "$work/netz-server.log"
-cat "$work/hyper-client.log"

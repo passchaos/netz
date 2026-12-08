@@ -65,6 +65,8 @@ def endpoint_shape(role_pair: str) -> tuple[dict[str, str], dict[str, str]]:
     implementations = {
         "netz-client+hyper-server": {"client": "netz", "server": "hyper"},
         "hyper-client+netz-server": {"client": "hyper", "server": "netz"},
+        "netz-client+netz-server": {"client": "netz", "server": "netz"},
+        "hyper-client+hyper-server": {"client": "hyper", "server": "hyper"},
     }.get(role_pair)
     if implementations is None:
         raise ValueError("invalid WebSocket H2 role pair")

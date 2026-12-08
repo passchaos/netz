@@ -890,10 +890,24 @@ runs with 20 warmups and 1,000 4-KiB binary echoes measured a
 netz-client+Hyper-server median of 110.3 us/roundtrip (70.8 logical MiB/s,
 range 105.8-241.3 us) and a Hyper-client+netz-server median of
 78.4 us/roundtrip (99.6 MiB/s, range 69.5-79.5 us). All runs verified
-4,096,000 bytes, checksum 522,240,000 and completion in both directions. The
-harness has no same-implementation controls and macOS runs unpinned, so this
-is a cross-pair observation rather than a netz-versus-Hyper attribution. See
+4,096,000 bytes, checksum 522,240,000 and completion in both directions. See
 `docs/evidence/websocket_hyper_h2_bench/2026-12-08.json`.
+
+The harness now accepts an explicit `--role-pair` override and an `--only`
+selector, so the cross pairs and same-implementation controls share one
+record format. A balanced Latin-square run (three repeats of four pair
+rotations, twelve samples per pair) removed the fixed-order position
+confound. The netz-net control measured 114.0 us and the Hyper-Hyper control
+143.4 us; grouped medians place the Hyper-server pairs 29.5 us above the
+netz-server pairs (144.2 vs 114.7 us) and the netz-client pairs 10.8 us below
+the Hyper-client pairs (130.3 vs 141.1 us). The factorial client estimate is
+-3.9 us (netz client faster) and the server estimate +11.7 us (Hyper server
+slower), with a large interaction, so the earlier 110.3-vs-78.4 cross-pair
+difference is host-state and pairing dependent, not a demonstrated
+netz-client deficit. macOS still runs unpinned, and host load was 14.8-17.9
+during the balanced run. All 48 checked pair runs verified 4,096,000 bytes
+and checksum 522,240,000. See
+`docs/evidence/websocket_hyper_h2_bench/2026-12-08-controls.json`.
 RFC 8441 server application frames now keep their RFC 6455 header on the stack
 and pass it with the borrowed payload to `Tunnel.writeParts`. HTTP/2 applies
 DATA frame sizing and connection/stream flow control across that logical join,

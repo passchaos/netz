@@ -11,24 +11,28 @@ pub fn main(init: std.process.Init) !void {
     }
     const port = try std.fmt.parseInt(u16, args[2], 10);
     var stats = false;
+    var role_pair: []const u8 = "hyper-client+netz-server";
     var config_args: std.ArrayList([]const u8) = .empty;
     defer config_args.deinit(std.heap.c_allocator);
     for (args[3..]) |arg| {
         if (std.mem.eql(u8, arg, "--stats") and !stats) {
             stats = true;
+        } else if (std.mem.startsWith(u8, arg, "--role-pair=")) {
+            role_pair = arg["--role-pair=".len..];
         } else {
             try config_args.append(std.heap.c_allocator, arg);
         }
     }
+    if (!benchmark.validRolePair(role_pair, "server")) return error.InvalidArgument;
     const expected_config = try benchmark.Config.parse(config_args.items);
     var counting = CountingAllocator.init(std.heap.c_allocator);
     const allocator = if (stats) counting.allocator() else std.heap.c_allocator;
-    try runBenchmarkWithAllocator(allocator, port, expected_config);
+    try runBenchmarkWithAllocator(allocator, port, expected_config, role_pair);
     if (stats) {
         const snapshot = counting.snapshot();
         if (snapshot.current_bytes != 0) return error.MemoryLeak;
         benchmark.printNetzMemory(
-            "hyper-client+netz-server",
+            role_pair,
             "server",
             expected_config,
             snapshot,
@@ -40,6 +44,7 @@ fn runBenchmarkWithAllocator(
     allocator: std.mem.Allocator,
     port: u16,
     expected_config: benchmark.Config,
+    role_pair: []const u8,
 ) !void {
     // Keep zio's executor bookkeeping outside the explicit protocol allocator
     // so --stats remains comparable with the historical workload scope.
@@ -81,7 +86,7 @@ fn runBenchmarkWithAllocator(
     pending_owned = false;
     defer ws.close();
     try ws.sendBinary(benchmark.ready);
-    benchmark.printConfig("hyper-client+netz-server", config);
+    benchmark.printConfig(role_pair, "server", config);
     const storage = try allocator.alloc(u8, config.payload_bytes);
     defer allocator.free(storage);
     var checksum: u64 = 0;
@@ -106,13 +111,16 @@ fn runBenchmarkWithAllocator(
     }
     std.debug.print(
         "record=server-complete implementation=netz protocol=websocket-h2 " ++
-            "transport=h2c mode=binary-echo role_pair=hyper-client+netz-server " ++
-            "endpoint_role=server client_io=hyper-tokio server_io=zio-std-io " ++
+            "transport=h2c mode=binary-echo role_pair={s} " ++
+            "endpoint_role=server client_io={s} server_io={s} " ++
             "connection_scope=persistent benchmark_scope=same-application-shape " ++
             "warmup={d} " ++
             "iterations={d} payload_bytes={d} timeout_ms={d} sent_bytes={d} " ++
             "received_bytes={d} checksum={d} server_complete=true\n",
         .{
+            role_pair,
+            benchmark.clientIo(role_pair),
+            benchmark.serverIo(role_pair),
             config.warmup,
             config.iterations,
             config.payload_bytes,

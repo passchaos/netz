@@ -77,14 +77,31 @@ fn main() {
     let port: u16 = args.next().expect("port").parse().expect("valid port");
     assert_ne!(port, 0);
     let mut stats = false;
+    let mut role_pair = match role.as_str() {
+        "client" => "hyper-client+netz-server".to_string(),
+        "server" => "netz-client+hyper-server".to_string(),
+        _ => panic!("invalid role"),
+    };
     let mut config_args = Vec::new();
     for arg in args {
         if arg == "--stats" && !stats {
             stats = true;
+        } else if let Some(value) = arg.strip_prefix("--role-pair=") {
+            role_pair = value.to_string();
         } else {
             config_args.push(arg);
         }
     }
+    let role_component = if role == "client" {
+        role_pair.split('+').next().expect("role pair component")
+    } else {
+        role_pair.split('+').nth(1).expect("role pair component")
+    };
+    assert_eq!(
+        role_component,
+        if role == "client" { "hyper-client" } else { "hyper-server" },
+        "role pair must place the Hyper fixture on its {role} side"
+    );
     if stats && !cfg!(feature = "allocation-stats") {
         panic!("--stats requires the allocation-stats Cargo feature");
     }
@@ -94,21 +111,21 @@ fn main() {
         .build()
         .expect("Tokio runtime");
     match role.as_str() {
-        "server" => runtime.block_on(run_server(port, config)),
-        "client" => runtime.block_on(run_client(port, config)),
+        "server" => runtime.block_on(run_server(port, config, &role_pair)),
+        "client" => runtime.block_on(run_client(port, config, &role_pair)),
         _ => panic!("invalid role"),
     }
     drop(runtime);
     if stats {
         #[cfg(feature = "allocation-stats")]
-        print_memory(&role, config, COUNTING_ALLOCATOR.snapshot());
+        print_memory(&role_pair, &role, config, COUNTING_ALLOCATOR.snapshot());
     }
 }
 
-async fn run_server(port: u16, config: Config) {
+async fn run_server(port: u16, config: Config, role_pair: &str) {
     let listener = TcpListener::bind(("127.0.0.1", port)).await.expect("bind");
     println!("HYPER_WEBSOCKET_H2_BENCH_PORT={port}");
-    print_config("netz-client+hyper-server", config);
+    print_config(role_pair, "server", config);
     io::stdout().flush().unwrap();
     let (stream, _) = listener.accept().await.expect("accept");
     stream.set_nodelay(true).unwrap();
@@ -132,13 +149,14 @@ async fn run_server(port: u16, config: Config) {
         .await
         .expect("serve benchmark connection");
     let task = echo_task.lock().unwrap().take().expect("missing echo task");
-    task.await.expect("echo task");
+    let checksum = task.await.expect("echo task");
+    print_server_complete(role_pair, config, checksum);
 }
 
 async fn handle_server(
     mut request: Request<hyper::body::Incoming>,
     config: Config,
-    echo_task: Arc<Mutex<Option<tokio::task::JoinHandle<()>>>>,
+    echo_task: Arc<Mutex<Option<tokio::task::JoinHandle<u64>>>>,
 ) -> Result<Response<Empty<Bytes>>, Infallible> {
     assert_eq!(request.method(), Method::CONNECT);
     assert_eq!(request.version(), Version::HTTP_2);
@@ -162,7 +180,7 @@ async fn handle_server(
             .expect("upgrade timeout")
             .expect("upgrade");
         let mut stream = TokioIo::new(upgraded);
-        run_echo_server(&mut stream, config, true).await;
+        run_echo_server(&mut stream, config, true).await
     });
     assert!(echo_task.lock().unwrap().replace(task).is_none());
     let mut response = Response::new(Empty::new());
@@ -173,7 +191,7 @@ async fn handle_server(
     Ok(response)
 }
 
-async fn run_client(port: u16, config: Config) {
+async fn run_client(port: u16, config: Config, role_pair: &str) {
     let stream = timeout(config.timeout, TcpStream::connect(("127.0.0.1", port)))
         .await
         .expect("connect timeout")
@@ -225,9 +243,9 @@ async fn run_client(port: u16, config: Config) {
     let ready = read_frame_into(&mut websocket, false, &mut ready_storage).await;
     assert_eq!(ready.opcode, 2);
     assert_eq!(ready.payload, READY);
-    print_config("hyper-client+netz-server", config);
+    print_config(role_pair, "client", config);
     let (elapsed, checksum) = run_echo_client(&mut websocket, config, true).await;
-    print_result("hyper-client+netz-server", config, elapsed, checksum);
+    print_result(role_pair, config, elapsed, checksum);
     drop(sender);
     timeout(config.timeout, driver)
         .await
@@ -240,7 +258,7 @@ async fn run_echo_server(
     stream: &mut (impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin),
     config: Config,
     expect_masked: bool,
-) {
+) -> u64 {
     let mut wire = vec![0u8; config.payload_bytes.max(READY.len())];
     timeout(
         config.timeout,
@@ -287,7 +305,7 @@ async fn run_echo_server(
     .await
     .expect("close write timeout");
     stream.shutdown().await.expect("shutdown");
-    println!("record=server-complete implementation=hyper protocol=websocket-h2 transport=h2c mode=binary-echo role_pair=netz-client+hyper-server endpoint_role=server client_io=zio-std-io server_io=hyper-tokio connection_scope=persistent benchmark_scope=same-application-shape warmup={} iterations={} payload_bytes={} timeout_ms={} sent_bytes={} received_bytes={} checksum={} server_complete=true", config.warmup, config.iterations, config.payload_bytes, config.timeout.as_millis(), u64::from(config.iterations) * config.payload_bytes as u64, u64::from(config.iterations) * config.payload_bytes as u64, checksum);
+    checksum
 }
 
 async fn run_echo_client(
@@ -506,13 +524,11 @@ fn verify_payload(payload: &[u8], round: u32) -> u64 {
     }
     c
 }
-fn print_config(role: &str, c: Config) {
-    let endpoint_role = if role.starts_with("hyper-client") {
-        "client"
-    } else {
-        "server"
-    };
-    println!("record=config implementation=hyper protocol=websocket-h2 transport=h2c mode=binary-echo role_pair={role} endpoint_role={endpoint_role} client_io={} server_io={} connection_scope=persistent benchmark_scope=same-application-shape warmup={} iterations={} payload_bytes={} timeout_ms={} stream_window=1048576 connection_window=8388608 max_frame_size=16384 tcp_nodelay=true compression=false",client_io(role),server_io(role),c.warmup,c.iterations,c.payload_bytes,c.timeout.as_millis());
+fn print_config(role_pair: &str, endpoint_role: &str, c: Config) {
+    println!("record=config implementation=hyper protocol=websocket-h2 transport=h2c mode=binary-echo role_pair={role_pair} endpoint_role={endpoint_role} client_io={} server_io={} connection_scope=persistent benchmark_scope=same-application-shape warmup={} iterations={} payload_bytes={} timeout_ms={} stream_window=1048576 connection_window=8388608 max_frame_size=16384 tcp_nodelay=true compression=false",client_io(role_pair),server_io(role_pair),c.warmup,c.iterations,c.payload_bytes,c.timeout.as_millis());
+}
+fn print_server_complete(role_pair: &str, c: Config, checksum: u64) {
+    println!("record=server-complete implementation=hyper protocol=websocket-h2 transport=h2c mode=binary-echo role_pair={role_pair} endpoint_role=server client_io={} server_io={} connection_scope=persistent benchmark_scope=same-application-shape warmup={} iterations={} payload_bytes={} timeout_ms={} sent_bytes={} received_bytes={} checksum={} server_complete=true", client_io(role_pair), server_io(role_pair), c.warmup, c.iterations, c.payload_bytes, c.timeout.as_millis(), u64::from(c.iterations) * c.payload_bytes as u64, u64::from(c.iterations) * c.payload_bytes as u64, checksum);
 }
 fn print_result(role: &str, c: Config, e: Duration, checksum: u64) {
     let r = c.iterations as f64 / e.as_secs_f64();
@@ -520,13 +536,13 @@ fn print_result(role: &str, c: Config, e: Duration, checksum: u64) {
 }
 
 #[cfg(feature = "allocation-stats")]
-fn print_memory(role: &str, c: Config, stats: counting_allocator::Snapshot) {
-    let role_pair = if role == "client" {
-        "hyper-client+netz-server"
-    } else {
-        "netz-client+hyper-server"
-    };
-    println!("record=memory implementation=hyper protocol=websocket-h2 transport=h2c mode=binary-echo role_pair={role_pair} endpoint_role={role} client_io={} server_io={} connection_scope=persistent warmup={} iterations={} payload_bytes={} timeout_ms={} memory_scope=process-start-through-runtime-teardown allocator_scope=rust-system-requested alloc_count={} free_count={} realloc_count={} total_allocated_bytes={} total_freed_bytes={} live_bytes_end={} peak_live_bytes={} complete=true", client_io(role_pair), server_io(role_pair), c.warmup, c.iterations, c.payload_bytes, c.timeout.as_millis(), stats.alloc_count, stats.free_count, stats.realloc_count, stats.total_allocated, stats.total_freed, stats.current_bytes, stats.peak_bytes);
+fn print_memory(
+    role_pair: &str,
+    endpoint_role: &str,
+    c: Config,
+    stats: counting_allocator::Snapshot,
+) {
+    println!("record=memory implementation=hyper protocol=websocket-h2 transport=h2c mode=binary-echo role_pair={role_pair} endpoint_role={endpoint_role} client_io={} server_io={} connection_scope=persistent warmup={} iterations={} payload_bytes={} timeout_ms={} memory_scope=process-start-through-runtime-teardown allocator_scope=rust-system-requested alloc_count={} free_count={} realloc_count={} total_allocated_bytes={} total_freed_bytes={} live_bytes_end={} peak_live_bytes={} complete=true", client_io(role_pair), server_io(role_pair), c.warmup, c.iterations, c.payload_bytes, c.timeout.as_millis(), stats.alloc_count, stats.free_count, stats.realloc_count, stats.total_allocated, stats.total_freed, stats.current_bytes, stats.peak_bytes);
 }
 
 fn client_io(role_pair: &str) -> &'static str {

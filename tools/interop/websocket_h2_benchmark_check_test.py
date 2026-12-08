@@ -25,11 +25,12 @@ class WebSocketH2BenchmarkCheckTests(unittest.TestCase):
         checksum: int | None = None,
         with_memory: bool = False,
     ) -> tuple[pathlib.Path, pathlib.Path]:
-        implementations = (
-            {"client": "netz", "server": "hyper"}
-            if role_pair == "netz-client+hyper-server"
-            else {"client": "hyper", "server": "netz"}
-        )
+        implementations = {
+            "netz-client+hyper-server": {"client": "netz", "server": "hyper"},
+            "hyper-client+netz-server": {"client": "hyper", "server": "netz"},
+            "netz-client+netz-server": {"client": "netz", "server": "netz"},
+            "hyper-client+hyper-server": {"client": "hyper", "server": "hyper"},
+        }[role_pair]
         endpoint_io = {
             role: "zio-std-io" if implementation == "netz" else "hyper-tokio"
             for role, implementation in implementations.items()
@@ -124,10 +125,12 @@ class WebSocketH2BenchmarkCheckTests(unittest.TestCase):
             **kwargs,
         )
 
-    def test_complete_both_role_pairs_are_accepted(self) -> None:
+    def test_complete_all_role_pairs_are_accepted(self) -> None:
         for role_pair in (
             "netz-client+hyper-server",
             "hyper-client+netz-server",
+            "netz-client+netz-server",
+            "hyper-client+hyper-server",
         ):
             with (
                 self.subTest(role_pair=role_pair),

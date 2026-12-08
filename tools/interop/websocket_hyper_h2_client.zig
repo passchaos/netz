@@ -218,24 +218,28 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
     const port = try std.fmt.parseInt(u16, args[0], 10);
     if (port == 0) return error.InvalidArgument;
     var stats = false;
+    var role_pair: []const u8 = "netz-client+hyper-server";
     var config_args: std.ArrayList([]const u8) = .empty;
     defer config_args.deinit(std.heap.c_allocator);
     for (args[1..]) |arg| {
         if (std.mem.eql(u8, arg, "--stats") and !stats) {
             stats = true;
+        } else if (std.mem.startsWith(u8, arg, "--role-pair=")) {
+            role_pair = arg["--role-pair=".len..];
         } else {
             try config_args.append(std.heap.c_allocator, arg);
         }
     }
+    if (!benchmark.validRolePair(role_pair, "client")) return error.InvalidArgument;
     const config = try benchmark.Config.parse(config_args.items);
     var counting = CountingAllocator.init(std.heap.c_allocator);
     const allocator = if (stats) counting.allocator() else std.heap.c_allocator;
-    try runBenchmarkWithAllocator(allocator, port, config);
+    try runBenchmarkWithAllocator(allocator, port, config, role_pair);
     if (stats) {
         const snapshot = counting.snapshot();
         if (snapshot.current_bytes != 0) return error.MemoryLeak;
         benchmark.printNetzMemory(
-            "netz-client+hyper-server",
+            role_pair,
             "client",
             config,
             snapshot,
@@ -247,6 +251,7 @@ fn runBenchmarkWithAllocator(
     allocator: std.mem.Allocator,
     port: u16,
     config: benchmark.Config,
+    role_pair: []const u8,
 ) !void {
     // Keep zio's executor bookkeeping outside the explicit protocol allocator
     // so --stats remains comparable with the historical workload scope.
@@ -297,7 +302,7 @@ fn runBenchmarkWithAllocator(
     {
         return error.InvalidBenchmarkControl;
     }
-    benchmark.printConfig("netz-client+hyper-server", config);
+    benchmark.printConfig(role_pair, "client", config);
     const payload = try allocator.alloc(u8, config.payload_bytes);
     defer allocator.free(payload);
     const response = try allocator.alloc(u8, config.payload_bytes);
@@ -322,7 +327,7 @@ fn runBenchmarkWithAllocator(
     if (close.code != .normal_closure or !std.mem.eql(u8, close.reason, "done")) {
         return error.UnexpectedClose;
     }
-    benchmark.printResult("netz-client+hyper-server", config, elapsed, checksum);
+    benchmark.printResult(role_pair, config, elapsed, checksum);
 }
 
 fn benchmarkRound(

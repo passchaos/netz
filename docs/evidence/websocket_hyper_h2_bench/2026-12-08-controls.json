@@ -1,0 +1,180 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "gate": "bench-websocket-hyper-h2",
+ "status": "passed",
+ "library_revision": "7e265983",
+ "harness": "tools/interop/websocket_hyper_h2_bench.sh --only=<pair>; balanced Latin-square driver over 3 repeats x 4 pair rotations",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "peer": "Hyper 1.11.0 fixture at 67ace6484db5d4a15367013847768f5f94f4b97d",
+ "command": "tools/interop/websocket_hyper_h2_bench.sh <netz-client> <netz-server> --only=<pair> (12 batches: 3 repeats x 4 rotations)",
+ "workload": {
+  "transport": "h2c RFC 8441 Extended CONNECT",
+  "mode": "binary-echo",
+  "payload_bytes": 4096,
+  "warmup": 20,
+  "iterations": 1000,
+  "connection_scope": "persistent",
+  "compression": false,
+  "stream_window": 1048576,
+  "connection_window": 8388608,
+  "max_frame_size": 16384,
+  "tcp_nodelay": true,
+  "cpu_layout": "client:0,server:1 (advisory only; macOS has no taskset, so the processes were not pinned)"
+ },
+ "design": {
+  "role_pairs": [
+   "netz-client+hyper-server",
+   "hyper-client+netz-server",
+   "netz-client+netz-server",
+   "hyper-client+hyper-server"
+  ],
+  "batches": 12,
+  "samples_per_pair": 12,
+  "position_balance": "each pair appears three times at each of the four positions",
+  "checked_pair_runs": 48
+ },
+ "host_load": {
+  "before_balanced_batches": "17.49 14.63 13.27",
+  "after_balanced_batches": "14.78 15.64 13.97",
+  "pilot_start": "17.89 14.47 13.18",
+  "note": "The shared host ran other Zig builds and desktop workloads throughout; absolute values are not comparable with quieter-host recordings."
+ },
+ "binaries": {
+  "netz_client_sha256": "ee85a0b7351d619d1c92f754bab4a1ee83099a948756f95c78106d032bb399e8",
+  "netz_server_sha256": "58595129032f8ca1acc32d222aca7787ce6af507cabaaa378c66a8c888a9cbc0",
+  "hyper_peer_sha256": "fc1a5eea5fd69e8d30c7551273041a79de041238754d0cf53fff03179dfc3366"
+ },
+ "results": {
+  "netz-client+hyper-server": {
+   "samples_ns_per_roundtrip": [
+    158244.333,
+    193552.708,
+    307244.916,
+    251847.833,
+    201096.959,
+    144152.791,
+    117149.417,
+    191418.666,
+    139751.458,
+    92668.875,
+    127394.083,
+    133214.541
+   ],
+   "median_ns_per_roundtrip": 151198.562,
+   "mean_ns_per_roundtrip": 171478.048,
+   "min_ns_per_roundtrip": 92668.875,
+   "max_ns_per_roundtrip": 307244.916,
+   "median_logical_MiB_s": 51.67
+  },
+  "hyper-client+netz-server": {
+   "samples_ns_per_roundtrip": [
+    157800.625,
+    111072.709,
+    164553.666,
+    107718.375,
+    148935.291,
+    135212.333,
+    127043.042,
+    105194.083,
+    113876.167,
+    197466.0,
+    132227.542,
+    93614.667
+   ],
+   "median_ns_per_roundtrip": 129635.29199999999,
+   "mean_ns_per_roundtrip": 132892.875,
+   "min_ns_per_roundtrip": 93614.667,
+   "max_ns_per_roundtrip": 197466.0,
+   "median_logical_MiB_s": 60.265
+  },
+  "netz-client+netz-server": {
+   "samples_ns_per_roundtrip": [
+    110957.708,
+    86106.917,
+    114378.25,
+    218134.583,
+    175549.416,
+    113717.625,
+    92121.0,
+    90648.459,
+    126855.75,
+    87308.417,
+    156572.25,
+    115106.083
+   ],
+   "median_ns_per_roundtrip": 114047.9375,
+   "mean_ns_per_roundtrip": 123954.705,
+   "min_ns_per_roundtrip": 86106.917,
+   "max_ns_per_roundtrip": 218134.583,
+   "median_logical_MiB_s": 68.502
+  },
+  "hyper-client+hyper-server": {
+   "samples_ns_per_roundtrip": [
+    220517.25,
+    157779.167,
+    155792.167,
+    142036.291,
+    144230.667,
+    140107.0,
+    172559.375,
+    117027.75,
+    126619.167,
+    211955.583,
+    142519.5,
+    99878.708
+   ],
+   "median_ns_per_roundtrip": 143375.0835,
+   "mean_ns_per_roundtrip": 152585.219,
+   "min_ns_per_roundtrip": 99878.708,
+   "max_ns_per_roundtrip": 220517.25,
+   "median_logical_MiB_s": 54.49
+  }
+ },
+ "grouped_medians_ns_per_roundtrip": {
+  "netz_server": 114742.16649999999,
+  "hyper_server": 144191.729,
+  "netz_client": 130304.312,
+  "hyper_client": 141071.64549999998
+ },
+ "position_medians_ns_per_roundtrip": {
+  "netz-client+hyper-server": {
+   "0": 158244.333,
+   "1": 191418.666,
+   "2": 127394.083,
+   "3": 144152.791
+  },
+  "hyper-client+netz-server": {
+   "0": 135212.333,
+   "1": 148935.291,
+   "2": 105194.083,
+   "3": 132227.542
+  },
+  "netz-client+netz-server": {
+   "0": 114378.25,
+   "1": 87308.417,
+   "2": 126855.75,
+   "3": 115106.083
+  },
+  "hyper-client+hyper-server": {
+   "0": 117027.75,
+   "1": 155792.167,
+   "2": 157779.167,
+   "3": 144230.667
+  }
+ },
+ "factorial_estimates_ns_per_roundtrip": {
+  "client_effect_netz_minus_hyper": -3881.938,
+  "server_effect_hyper_minus_netz": 11705.416,
+  "interaction_A_plus_D_minus_B_minus_C": 50890.416,
+  "model_note": "A positive client effect means the netz client was slower; a positive server effect means the Hyper server was slower. The large interaction means the matrix is not additive."
+ },
+ "attribution": "The same-implementation controls contradict the earlier inference that the netz client was the slow side of the 110.3 vs 78.4 us cross-pair observation. In this balanced run the netz-net control median was 114.0 us and the Hyper-Hyper control median was 143.4 us. Grouped medians place the Hyper-server pairs 29.5 us above the netz-server pairs (144.2 vs 114.7 us) and the netz-client pairs 10.8 us below the Hyper-client pairs (130.3 vs 141.1 us). The factorial client estimate is -3.9 us (netz client faster) and the server estimate +11.7 us (Hyper server slower), with a +50.9 us interaction, so the earlier cross-pair gap is host-state and pairing dependent, not a demonstrated netz-versus-Hyper client deficit. All 48 checked pair runs verified 4,096,000 bytes and checksum 522,240,000.",
+ "pilot": {
+  "path": "docs/evidence/websocket_hyper_h2_bench/2026-12-08-controls/pilot-fixed-order/",
+  "batches": 10,
+  "note": "Ten fixed-order batches (cross pairs first, controls last) were recorded before adding the --only selector. They are retained but not used for attribution because pair position was correlated with the server implementation."
+ },
+ "verification": "Every result record reported 4,096,000 sent and received bytes and checksum 522,240,000; websocket_h2_benchmark_check.py accepted every one of the 48 pair runs with matching client/server config, result and server-complete records; the checker independently recomputed ns_per_roundtrip, roundtrips_per_s and logical_MiB_s from elapsed_ns."
+}

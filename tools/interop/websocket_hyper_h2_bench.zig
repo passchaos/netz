@@ -152,7 +152,30 @@ pub fn nowNs(io: std.Io) u64 {
     if (value <= 0) return 0;
     return std.math.cast(u64, value) orelse std.math.maxInt(u64);
 }
-pub fn printConfig(role_pair: []const u8, config: Config) void {
+/// The harness runs a 2x2 matrix of client and server implementations. Every
+/// endpoint accepts an explicit role pair so cross pairs and same-implementation
+/// controls share one record format; the endpoint role must be the component it
+/// actually occupies.
+pub fn validRolePair(role_pair: []const u8, endpoint_role: []const u8) bool {
+    const separator = std.mem.indexOfScalar(u8, role_pair, '+') orelse return false;
+    const component = if (std.mem.eql(u8, endpoint_role, "client"))
+        role_pair[0..separator]
+    else if (std.mem.eql(u8, endpoint_role, "server"))
+        role_pair[separator + 1 ..]
+    else
+        return false;
+    if (std.mem.eql(u8, endpoint_role, "client")) {
+        return std.mem.eql(u8, component, "netz-client") or
+            std.mem.eql(u8, component, "hyper-client");
+    }
+    return std.mem.eql(u8, component, "netz-server") or
+        std.mem.eql(u8, component, "hyper-server");
+}
+pub fn printConfig(
+    role_pair: []const u8,
+    endpoint_role: []const u8,
+    config: Config,
+) void {
     std.debug.print(
         "record=config implementation=netz protocol=websocket-h2 transport=h2c " ++
             "mode=binary-echo role_pair={s} endpoint_role={s} " ++
@@ -162,7 +185,7 @@ pub fn printConfig(role_pair: []const u8, config: Config) void {
             "stream_window=1048576 connection_window=8388608 " ++
             "max_frame_size=16384 tcp_nodelay=true compression=false\n",
         .{
-            role_pair,            if (std.mem.startsWith(u8, role_pair, "netz-client")) "client" else "server",
+            role_pair,            endpoint_role,
             clientIo(role_pair),  serverIo(role_pair),
             config.warmup,        config.iterations,
             config.payload_bytes, config.timeout_ms,
