@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "gate": "bench-http1-parse",
+ "status": "rejected",
+ "base_revision": "7976eaf4",
+ "candidate_change": "src/http1/mod.zig: fuse the Content-Length digit validation and decimal conversion into one pass instead of validating every byte and then calling std.fmt.parseInt",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "command": "netz-bench-http1-parse --scenario=borrowed --iterations=5000000 --samples=1 --warmup=0 (eight interleaved fixed-binary pairs)",
+ "workload": "two pipelined HTTP/1.1 requests, borrowed head parse plus messageLength; 5,000,000 iterations per run",
+ "results_ns_per_op": {
+  "baseline_samples": [
+   133,
+   125,
+   112,
+   107,
+   101,
+   125,
+   117,
+   113
+  ],
+  "candidate_samples": [
+   109,
+   115,
+   110,
+   109,
+   114,
+   104,
+   116,
+   111
+  ],
+  "baseline_median": 115.0,
+  "candidate_median": 110.5,
+  "median_ratio": 1.0407,
+  "median_reduction_percent": 3.91,
+  "candidate_wins": 6,
+  "pairs": 8,
+  "best_baseline": 101,
+  "worst_candidate": 116
+ },
+ "decision": "Reverted. The candidate was correct (HTTP/1 root 511/511 passed) but won only 6/8 pairs with overlapping ranges: the best baseline 101 ns was faster than the worst candidate 116 ns, so it did not meet the every-candidate-run adoption rule.",
+ "host_load": {
+  "note": "Shared host under load from other builds; the A/B was interleaved so both arms saw the same conditions."
+ }
+}
