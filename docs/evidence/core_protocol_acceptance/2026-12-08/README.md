@@ -53,17 +53,19 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   [wtransport](../../webtransport_wtransport/2026-12-07.json),
   [churn](../../webtransport_wtransport_churn/2026-12-07.json),
   [H2 draft](../../webtransport_h2_python/2026-12-08.json)).
-- Public HTTP/3: ByteDance passed with the production default; Meta and
-  Cloudflare passed in an X25519-only full run, but Cloudflare is currently
-  network-flaky from this host ([2026-12-08](../../http3_public/2026-12-08.json)).
+- Public HTTP/3: all four endpoints passed with the production default at
+  `3b091aad` (ByteDance 200, Cloudflare 200, quic.tech 200, Meta 302; two
+  consecutive full runs on 2026-12-09;
+  [2026-12-09](../../http3_public/2026-12-09.json)).
 
 ## Open acceptance work
 
-- Public HTTP/3: the four-endpoint gate passed at `f9c9120b` (ByteDance 200,
-  Cloudflare 200, quic.tech 200, Meta 302) after the fetch tool fell back to
-  X25519-only key shares for Cloudflare and quic.tech, which timed out on the
-  first hybrid-share attempt. Keep watching peer key-share sensitivity; the
-  library default remains X25519MLKEM768+X25519.
+- Public HTTP/3: the four-endpoint gate passed at `f9c9120b` with the
+  X25519-only fallback and again at `3b091aad` with the default
+  X25519MLKEM768 + X25519 key shares (ByteDance 200, Cloudflare 200,
+  quic.tech 200, Meta 302; two consecutive full runs on 2026-12-09). The
+  2026-12-08 Cloudflare/quic.tech failures were network/key-share flakiness
+  that no longer reproduces on this host. Keep watching on other networks.
 - Active QUIC IP migration across distinct loopback aliases; this host does not
   assign 127.0.0.2/3. NAT rebinding and the in-repo path fuzz remain covered.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both

@@ -173,7 +173,9 @@ MTU at 1280 for comparability. Evidence:
 ## Open functional work
 
 See `docs/evidence/core_protocol_acceptance/2026-12-08/README.md` for the
-current acceptance ledger. Remaining items are public HTTP/3 key-share
-sensitivity, active QUIC IP migration (this host lacks 127.0.0.2/3), browser
-HTTP/2 WebTransport deployment and complete draft conformance, and native runs
-beyond macOS aarch64.
+current acceptance ledger. Remaining items are active QUIC IP migration (this
+host lacks 127.0.0.2/3), browser HTTP/2 WebTransport deployment and complete
+draft conformance, and native runs beyond macOS aarch64. Public HTTP/3
+key-share sensitivity was rechecked at `3b091aad`: all four endpoints pass
+with the default X25519MLKEM768 + X25519 shares
+(`docs/evidence/http3_public/2026-12-09.json`).

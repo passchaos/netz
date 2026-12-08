@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-09",
+  "status": "passed",
+  "gate": "interop-http3-public",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "base_revision": "3b091aad",
+  "finding": "The current client default key-share set (X25519MLKEM768 + X25519) passed all four public HTTP/3 endpoints with the default 45-second per-attempt timeout. Cloudflare and quic.tech/quiche, which were network-flaky or key-share sensitive on 2026-12-08, both returned HTTP/3 200 on the first full gate run of 2026-12-09; a second consecutive full run also passed.",
+  "observations": [
+    {
+      "endpoint": "ByteDance/Tengine",
+      "result": "HTTP/3 200",
+      "log": "2026-12-09/default-gate.log"
+    },
+    {
+      "endpoint": "Cloudflare",
+      "result": "HTTP/3 200 with the default X25519MLKEM768 + X25519 shares",
+      "log": "2026-12-09/default-gate.log"
+    },
+    {
+      "endpoint": "quic.tech/quiche UDP 8443",
+      "result": "HTTP/3 200 with the default X25519MLKEM768 + X25519 shares",
+      "log": "2026-12-09/default-gate.log"
+    },
+    {
+      "endpoint": "Meta",
+      "result": "HTTP/3 302 redirect",
+      "log": "2026-12-09/default-gate.log"
+    }
+  ],
+  "full_gate_attempts": [
+    "Two consecutive full gate runs on 2026-12-09 both passed all four endpoints (ByteDance 200, Cloudflare 200, quic.tech 200, Meta 302) with the default key shares and the default timeout."
+  ],
+  "source_sha256": {
+    "src/quic/handshake.zig": "f8cf2bea44688d2fac070a9c82ae116f2ecf6ba8e83a41247ae3d3b3bba90fdc",
+    "examples/http/http3_fetch.zig": "0f4ffab9dbe9555b14da8a00f9c50f2cbae079b94a39296725c1a39a595e2e78",
+    "tools/interop/http3_public.sh": "e900aaab0b54231260a5aed23fc253f0621fc7c898914c293a2e4d127cbfec15"
+  },
+  "open": "Keep watching peer key-share sensitivity on other networks; this host's path now passes with the compact default."
+}
