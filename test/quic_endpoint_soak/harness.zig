@@ -3,7 +3,7 @@ const netz = @import("netz");
 const counting_allocator = @import("counting_allocator.zig");
 
 const quic = netz.quic;
-const iterations = 64;
+const default_iterations = 64;
 const timeout = std.Io.Duration.fromSeconds(3);
 const versions = [_]u32{
     quic.Version.version_1.wireValue(),
@@ -20,6 +20,11 @@ pub const Summary = struct {
 };
 
 pub fn run() !Summary {
+    return runWithIterations(default_iterations);
+}
+
+pub fn runWithIterations(iterations: usize) !Summary {
+    std.debug.assert(iterations >= 4);
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{
         .async_limit = .unlimited,

@@ -90,8 +90,11 @@ current source and appropriate runtime evidence before being closed.
   loss/reorder DATAGRAM and stream fault cases, a server-forced Retry,
   UDP-proxy outbound loss/corruption/reorder in both directions, a Quinn client
   NAT rebind, and a 64-stream single-connection long-run now pass on aarch64
-  macOS; expand active IP migration and longer soak coverage.
-  See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
+  macOS. The shared-endpoint soak now runs a 256-connection generation and
+  reclamation pass alongside the original 64-connection baseline, with v1/v2
+  and AES-128/AES-256 coverage and zero retained allocator bytes at teardown.
+  Active IP migration remains environment-limited by the loopback alias
+  requirements. See [the Quinn evidence](evidence/quic_quinn/2026-12-07.json).
 - WebTransport: Chrome cancellation, DATAGRAM, stream, reuse and close coverage
   passed on aarch64 macOS in addition to the earlier Linux run; Firefox
   161.0.1 also passed the reset-only matrix on macOS, while its full
