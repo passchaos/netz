@@ -134,5 +134,11 @@
    "Add a dedicated socket drain thread/queue that keeps the UDP socket drained independently of the executor wait, and have the QUIC connection consume queued datagrams."
   ],
   "next_step": "Prototype the concurrent-receive option behind a fixed-binary A/B on the HTTP/3 download benchmark, then run the QUIC and HTTP/3 roots plus external interop before adopting it."
+ },
+ "receive_pump_design": {
+  "select_constraint": "Io.Select can spawn concurrent receiveTimeout tasks and await the first, but canceling the remaining in-flight recvmsg operations can discard datagrams the kernel already delivered; that turns the fix into avoidable QUIC loss.",
+  "timeout_constraint": "Io.Timeout.duration with a zero duration maps to an already-expired deadline, not a guaranteed MSG_DONTWAIT poll, so a drain loop cannot rely on it to read already-queued datagrams.",
+  "robust_option": "A zio-native receive pump task (or dedicated drain thread) that continuously receives datagrams and enqueues them in a bounded queue, with the QUIC connection consuming queued datagrams without a per-datagram executor wait.",
+  "prototype_plan": "Add the pump behind an opt-in endpoint config, use a bounded queue with the existing datagram size limit, preserve deadline/cancellation semantics on the consumer side, then run a fixed-binary A/B on the HTTP/3 download benchmark and the QUIC/HTTP3 roots plus external interop before enabling it by default."
  }
 }
