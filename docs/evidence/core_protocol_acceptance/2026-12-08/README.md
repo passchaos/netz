@@ -100,3 +100,29 @@ the failure is recorded as a timing flake, not a regression
 Logs: [HTTP/1](recheck-http1.log), [HTTP/2](recheck-http2.log),
 [HTTP/3](recheck-http3.log), [QUIC](recheck-quic.log),
 [WebSocket](recheck-websocket.log), [WebTransport](recheck-webtransport.log).
+
+## Recheck at `5e763463`
+
+After the QPACK dynamic-table tombstone rehash and the HPACK eviction-probe
+and cached-hash changes, all six roots pass again:
+
+| Suite | Result |
+| --- | --- |
+| HTTP/1.1 | 511 passed, 0 skipped, 0 failed |
+| HTTP/2 | 1014 passed, 0 skipped, 0 failed |
+| HTTP/3 | 1010 passed, 4 skipped, 0 failed |
+| QUIC | 1161 passed, 25 skipped, 0 failed |
+| WebSocket | 574 passed, 1 skipped, 0 failed |
+| WebTransport | 804 passed, 2 skipped, 0 failed |
+
+HTTP/3 is one higher than the `400a3c96` recheck because of the new QPACK
+dynamic-table churn regression test. The separate QUIC shared-endpoint soak
+step passes 2/2 with the new 256-connection run alongside the 64-connection
+baseline.
+
+Logs: [HTTP/1](recheck-5e763463-http1.log),
+[HTTP/2](recheck-5e763463-http2.log),
+[HTTP/3](recheck-5e763463-http3.log),
+[QUIC](recheck-5e763463-quic.log),
+[WebSocket](recheck-5e763463-websocket.log),
+[WebTransport](recheck-5e763463-webtransport.log).

@@ -1,0 +1,579 @@
+[traex-zig-guard 2026-12-08 12:46:00] waiting for the global TRAE Zig build slot
+[traex-zig-guard 2026-12-08 12:46:07] started Zig tree root=21906 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+1/575 test_scope.test_0...OK
+2/575 websocket.mod.test_0...OK
+3/575 websocket.mod.test_1...OK
+4/575 websocket.tests.test.WebSocket incremental UTF-8 validator rejects decisive bytes...OK
+5/575 websocket.tests.test.WebSocket incremental UTF-8 validator skips ASCII blocks safely...OK
+6/575 websocket.tests.test.WebSocket incremental UTF-8 validator handles masked offsets...OK
+7/575 websocket.tests.test.WebSocket masked UTF-8 copy validates in one pass...OK
+8/575 websocket.tests.test.WebSocket accept key matches RFC example...OK
+9/575 websocket.tests.test.WebSocket frame masked roundtrip...OK
+10/575 websocket.tests.test.WebSocket frame decodes masked payload into caller storage...OK
+11/575 websocket.tests.test.WebSocket predecoded frame rejects total length overflow...OK
+12/575 websocket.tests.test.WebSocket caller-buffer frame encoding matches allocating writer...OK
+13/575 websocket.tests.test.WebSocket predecoded header parsers match ordinary parsers...OK
+14/575 websocket.tests.test.WebSocket length-only frame header matches payload-based encoder...OK
+15/575 websocket.tests.test.WebSocket fixed frame encoder rejects short output transactionally...OK
+16/575 websocket.tests.test.WebSocket mask copy preserves input and supports stream offsets...OK
+17/575 websocket.tests.test.WebSocket handshake validation...OK
+18/575 websocket.tests.test.WebSocket strict frame validation...OK
+19/575 websocket.tests.test.WebSocket close payload validation...OK
+20/575 websocket.tests.test.WebSocket permessage-deflate helpers negotiate and roundtrip...OK
+21/575 websocket.tests.test.WebSocket message assembler enforces aggregate payload limit...OK
+22/575 websocket.tests.test.WebSocket message assembler owns a complete frame with one exact allocation...OK
+23/575 websocket.tests.test.WebSocket message assembler validates completed text fragments...OK
+24/575 websocket.tests.test.WebSocket handshake rejects malformed nonce...OK
+25/575 websocket.message.assembler.test.WebSocket message assembler header admission preserves the accepted prefix...OK
+26/575 websocket.message.assembler.test.WebSocket message assembler allocation failures preserve the accepted UTF8 prefix...OK
+27/575 websocket.message.assembler.test.WebSocket message assembler transfers an owned single-frame payload...OK
+28/575 websocket.message.assembler.test.WebSocket message assembler transfers a finishing continuation payload...OK
+29/575 websocket.message.assembler.test.WebSocket message assembler feedOwned needs no allocation for a complete frame...OK
+30/575 websocket.stream_connection.test_0...OK
+31/575 websocket.compression.negotiation_tests.test.WebSocket directional takeover binds mandatory server no-context offer...OK
+32/575 websocket.compression.negotiation_tests.test.WebSocket directional takeover offers and server selections cover all policies...OK
+33/575 websocket.compression.negotiation_tests.test.WebSocket directional takeover client policy remains effective without hint echo...OK
+34/575 websocket.runtime.test_0...OK
+35/575 websocket.stream_connection_tests.test.WebSocket stream adapter rejects data after the closing handshake...OK
+36/575 websocket.stream_connection_tests.test.WebSocket stream adapter retires a failed Close write without marking it sent...OK
+37/575 websocket.stream_connection_tests.test.WebSocket stream adapter reports and echoes peer close metadata...OK
+38/575 websocket.stream_connection_tests.test.WebSocket stream adapter rejects invalid close codes and replies 1002...OK
+39/575 websocket.stream_connection_tests.test.WebSocket stream adapter rejects an oversized close reason...OK
+40/575 websocket.stream_connection_tests.test.WebSocket stream adapter deadline forms require transport support...OK
+41/575 websocket.stream_connection_tests.test.WebSocket stream adapter deadline forms validate before I/O and reach the transport...OK
+42/575 websocket.stream_connection_tests.test.WebSocket stream adapter timeout forms validate before I/O and reach the transport...OK
+43/575 websocket.stream_connection_tests.test.WebSocket stream adapter bounded close validates before I/O and stays retryable...OK
+44/575 websocket.stream_connection_tests.test.WebSocket stream adapter bounded close reports transport deadline support...OK
+45/575 websocket.stream_connection_tests.test.WebSocket stream adapter buffers frames larger than one read chunk...OK
+46/575 websocket.stream_connection_tests.test.WebSocket stream adapter sends unmasked frames as header plus payload...OK
+47/575 websocket.stream_connection_tests.test.WebSocket stream adapter masks client frames instead of borrowing payloads...OK
+48/575 websocket.stream_connection_tests.test.WebSocket stream adapter sends unmasked frames from slices...OK
+49/575 websocket.stream_connection_tests.test.WebSocket stream adapter falls back to sequential slice writes...OK
+50/575 websocket.stream_connection_tests.test.WebSocket stream adapter masks sliced client frames...OK
+51/575 websocket.stream_connection_tests.test.WebSocket stream adapter validates text across slice boundaries...OK
+52/575 websocket.stream_connection_tests.test.WebSocket stream adapter uses the deadline slice callback...OK
+53/575 websocket.stream_connection_tests.test.WebSocket stream adapter rejects invalid UTF-8 text before I/O...OK
+54/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter retires a partially written slice frame...OK
+55/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter retires every invoked write callback error...OK
+56/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter preserves preflight failures for retry...OK
+57/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter preserves encoding allocation failure for retry...OK
+58/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter retires a frame when its budget expires after the header...OK
+59/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter retains peer Close metadata after a failed automatic reply...OK
+60/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter retires a failed automatic Pong write...OK
+61/575 websocket.stream_connection.failure_tests.test.WebSocket stream adapter hides buffered frames after a write failure...OK
+62/575 websocket.stream_connection.concurrency_tests.test.WebSocket stream adapter queued writers observe Close and transport failure...OK
+63/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter rejects outbound message limits before writing...OK
+64/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter receives a short frame with a split masked header...OK
+65/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter rejects aggregate message length at the continuation header...OK
+66/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter enforces send limits across callback shapes and roles...OK
+67/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter counts outbound masking and extended header bytes...OK
+68/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter excludes control traffic from the message limit...OK
+69/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter rejects oversized headers before payload allocation or reads...OK
+70/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter retries fragmented assembly allocation failures without losing input...OK
+71/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter reads all header widths without waiting for the next frame...OK
+72/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter rejects malformed headers before reading payload...OK
+73/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter preserves partial headers and assembly through receive timeouts...OK
+74/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter retries an automatic Pong rejected before writing...OK
+75/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter rejects receive capability before allocating...OK
+76/575 websocket.stream_connection.admission_tests.test.WebSocket stream adapter receives maximum control traffic with zero message budget...OK
+77/575 websocket.runtime.tests.test.WebSocket HTTP/1 connection keeps resumable writes compact...OK
+78/575 websocket.runtime.tests.test.WebSocket RFC 8441 connection keeps resumable writes compact...OK
+79/575 websocket.runtime.tests.test.WebSocket client handshake accepts split Connection and rejects duplicate critical headers...OK
+80/575 websocket.runtime.tests.test.WebSocket server negotiates split subprotocol request headers...OK
+81/575 websocket.runtime.tests.test.WebSocket over HTTP/2 handshake rejects duplicate critical headers...OK
+82/575 websocket.runtime.tests.test.WebSocket runtime client and server exchange over TCP...OK
+83/575 websocket.runtime.tests.test.WebSocket runtime streams large immutable payload without mutation...OK
+84/575 websocket.runtime.tests.test.WebSocket binary slices preserve one frame across length boundaries...OK
+85/575 websocket.runtime.tests.test.WebSocket text slices preserve one UTF-8 frame across slice boundaries...OK
+86/575 websocket.runtime.tests.test.WebSocket runtime negotiates subprotocol...OK
+87/575 websocket.runtime.tests.test.WebSocket server enforces the Origin allowlist before 101...OK
+88/575 websocket.runtime.tests.test.WebSocket client connects by host name...OK
+89/575 websocket.runtime.tests.test.WebSocket client connects by ws URI...OK
+90/575 websocket.runtime.tests.test.WebSocket client connects by bracketed IPv6 URI...OK
+91/575 websocket.runtime.tests.test.WebSocket runtime negotiates permessage-deflate...OK
+92/575 websocket.runtime.tests.test.WebSocket HTTP1 context takeover spans runtime API shapes...OK
+93/575 websocket.runtime.tests.test.WebSocket over HTTP/2 extended CONNECT exchanges messages...OK
+94/575 websocket.runtime.tests.test.WebSocket HTTP2 context takeover spans runtime API shapes...OK
+95/575 websocket.runtime.tests.test.WebSocket HTTP2 close abandons unfinished stream and permits reuse...OK
+96/575 websocket.runtime.tests.test.WebSocket HTTP2 abrupt END_STREAM aborts only its tunnel...OK
+97/575 websocket.runtime.tests.test.WebSocket HTTP2 handshake timeout bounds CONNECT response...OK
+98/575 websocket.runtime.tests.test.WebSocket HTTP2 server handshake resumes after idle timeout...OK
+99/575 websocket.runtime.tests.test.WebSocket HTTP2 timeout APIs reject non-positive budgets...OK
+100/575 websocket.runtime.tests.test.WebSocket client rejects unoffered subprotocol...OK
+101/575 websocket.runtime.tests.test.WebSocket client rejects HTTP/1.0 upgrade responses...OK
+102/575 websocket.runtime.tests.test.WebSocket server rejects data sent with HTTP upgrade request...OK
+103/575 websocket.runtime.tests.test.WebSocket over HTTP/2 receiveFrameAuto replies to ping...OK
+104/575 websocket.runtime.tests.test.WebSocket over HTTP/2 control sends do not retain frame scratch...OK
+105/575 websocket.runtime.tests.test.WebSocket over HTTP/2 application frames avoid retained send scratch...OK
+106/575 websocket.runtime.tests.test.WebSocket over HTTP/2 in-place binary send masks and roundtrips...OK
+107/575 websocket.runtime.tests.test.WebSocket over HTTP/2 compressed binary parts preserve one message...OK
+108/575 websocket.runtime.tests.test.WebSocket over HTTP/2 compressed fragments reuse bounded send storage...OK
+109/575 websocket.runtime.tests.test.WebSocket over HTTP/2 uncompressed fragments use bounded send storage...OK
+110/575 websocket.runtime.tests.test.WebSocket over HTTP/2 deadline spans control frames...OK
+111/575 websocket.runtime.tests.test.WebSocket receiveFrameAuto replies to ping...OK
+112/575 websocket.runtime.tests.test.WebSocket pingWithDeadline preserves an interleaved message...OK
+113/575 websocket.runtime.tests.test.WebSocket pingWithTimeout skips unsolicited Pong before its matching reply...OK
+114/575 websocket.runtime.tests.test.WebSocket pingWithTimeout reports peer Close...OK
+115/575 websocket.runtime.tests.test.WebSocket pingWithTimeout enforces one deadline...OK
+116/575 websocket.runtime.tests.test.WebSocket over HTTP2 pingWithTimeout validates Pong...OK
+117/575 websocket.runtime.tests.test.WebSocket receiveFrameAuto does not pong after sending close...OK
+118/575 websocket.runtime.tests.test.WebSocket runtime exposes typed close frames...OK
+119/575 websocket.runtime.tests.test.WebSocket receiveMessage assembles fragments and handles control frames...OK
+120/575 websocket.runtime.tests.test.WebSocket HTTP1 abrupt EOF releases receive state and blocks writes...OK
+121/575 websocket.runtime.tests.test.WebSocket receiveMessage enforces aggregate fragmented message limit...OK
+122/575 websocket.runtime.tests.test.WebSocket receiveMessage allows in-flight data after initiating close...OK
+123/575 websocket.runtime.tests.test.WebSocket runtimes validate outgoing text and close frames...OK
+124/575 websocket.runtime.tests.test.WebSocket caller-buffer receive rejects API mixing without failing connection...OK
+125/575 websocket.runtime.tests.test.WebSocket HTTP1 and HTTP2 sends enforce configured outbound limits...OK
+126/575 websocket.runtime.tests.test.WebSocket runtimes reject duplicate close sends...OK
+127/575 websocket.runtime.tests.test.WebSocket writers retain close-state guards inside send lock...OK
+128/575 websocket.runtime.tests.test.WebSocket HTTP2 pending tunnel data uses parent allocator...OK
+129/575 websocket.runtime.tests.test.WebSocket HTTP2 in-place send rejects unsupported modes...OK
+130/575 websocket.runtime.tests.test.WebSocket send state blocks data after receiving close...OK
+131/575 websocket.runtime.tests.test.WebSocket runtimes reject frames after received close...OK
+132/575 websocket.runtime.tests.test.WebSocket runtimes return closed after close handshake completes...OK
+133/575 websocket.runtime.tests.test.WebSocket async std.Io server handles concurrent clients...OK
+134/575 websocket.runtime.tests.test.WebSocket connection serializes concurrent sends...OK
+135/575 websocket.runtime.tests.test_0...OK
+136/575 websocket.runtime.client_endpoint_tests.test.WebSocket named endpoint formats IPv6 Upgrade authority...OK
+137/575 websocket.runtime.client_endpoint_tests.test.WSS common handshake budget is inherited by named address URI and adopted connects...OK
+138/575 websocket.runtime.client_endpoint_tests.test.WSS named endpoint preserves IPv6 authority and explicit handshake budgets...OK
+139/575 websocket.runtime.tls_transition_tests.test.WSS TLS ownership closes stream when deadline expires after TCP connect...OK
+140/575 websocket.runtime.client.tls_ownership_tests.test.WSS vail TLS rejection closes one socket across client entry points...OK
+141/575 websocket.runtime.client.tls_ownership_tests.test.WSS vail TLS helper failure closes its input stream...OK
+142/575 websocket.runtime.message.tests.close_ownership.test.WebSocket HTTP1 Close metadata takes frame ownership without post-consume allocation...OK
+143/575 websocket.runtime.message.tests.close_ownership.test.WebSocket HTTP2 Close metadata takes frame ownership without post-consume allocation...OK
+144/575 websocket.runtime.message.tests.close_ownership.test.WebSocket HTTP3 Close metadata takes frame ownership without post-consume allocation...OK
+145/575 websocket.runtime.message.tests.close_ownership.test.WebSocket real TCP Close diagnosis survives the connection owner...OK
+146/575 websocket.runtime.message.tests.close_ownership.test.WebSocket Close frame allocation failure preserves a typed diagnostic retry...OK
+147/575 websocket.runtime.message.tests.automatic_preparation.test.WebSocket HTTP1 automatic reply mask failure retains the received control frame...OK
+148/575 websocket.runtime.message.tests.automatic_preparation.test.WebSocket HTTP2 automatic reply mask failure retains the received control frame...OK
+149/575 websocket.runtime.message.tests.automatic_preparation.test.WebSocket HTTP3 automatic reply mask failure retains the received control frame...OK
+150/575 websocket.runtime.message.tests.automatic_preparation.test.WebSocket real TCP automatic reply resumes entropy and write failures with one mask...OK
+151/575 websocket.runtime.message.tests.automatic_preparation.test.WebSocket borrowed message control keeps input through automatic mask failure...OK
+152/575 websocket.runtime.control.ping_tests.test.WebSocket HTTP1 Ping wait accepts unsolicited Pong and preserves application order...OK
+153/575 websocket.runtime.control.ping_tests.test.WebSocket HTTP2 Ping wait accepts unsolicited Pong and preserves application order...OK
+154/575 websocket.runtime.control.ping_tests.test.WebSocket HTTP3 Ping wait accepts unsolicited Pong and preserves application order...OK
+155/575 websocket.runtime.control.ping_tests.test.WebSocket real TCP unsolicited Pong cannot renew Ping timeout or retransmit probe...OK
+156/575 websocket.runtime.control.ping_tests.test.WebSocket buffered unsolicited Pong stops at the original absolute deadline...OK
+157/575 websocket.runtime.h3.test_0...OK
+158/575 websocket.runtime.h3.test.WebSocket H3 declared rejection body retains one exact allocation...OK
+159/575 websocket.runtime.h3.test.WebSocket HTTP3 permits null subprotocol selection...OK
+160/575 websocket.runtime.h3.test.WebSocket RFC 9220 connections keep resumable writes compact...OK
+161/575 websocket.runtime.message.tests.buffer.test.WebSocket message buffer uses bounded slab growth...OK
+162/575 websocket.runtime.message.tests.buffer.test.WebSocket message buffer growth is allocation-failure safe...OK
+163/575 websocket.runtime.message.tests.buffer.test.WebSocket receive window amortizes coalesced frame consumption...OK
+164/575 websocket.runtime.message.tests.buffer.test.WebSocket receive window compacts before append reuses capacity...OK
+165/575 websocket.runtime.message.tests.buffer.test.WebSocket receive window supports direct transport fill...OK
+166/575 websocket.runtime.message.tests.buffer.test.WebSocket message buffer capacity rounding rejects overflow...OK
+167/575 websocket.runtime.message.tests.state.test.WebSocket message finalization owns failures and provenance...OK
+168/575 websocket.runtime.message.tests.state.test.WebSocket compressed fragment ranges are complete and balanced...OK
+169/575 websocket.runtime.message.tests.state.test.WebSocket send state permits only Close after peer Close...OK
+170/575 websocket.runtime.message.tests.state.test.WebSocket caller-buffer text validation spans fragments...OK
+171/575 websocket.runtime.handshake.capacity_tests.test.WebSocket HTTP1 carries 80 request and response headers...OK
+172/575 websocket.runtime.handshake.capacity_tests.test.WebSocket HTTP2 carries 80 request and response headers...OK
+173/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 connect attempt preserves rejection metadata and body...OK
+174/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 client maps advertised unsupported version...OK
+175/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 connect attempt skips bounded informational responses...OK
+176/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 connect attempt rejects excessive informational responses...OK
+177/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 connect attempt decodes chunked rejection trailers...OK
+178/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 legacy connect still maps rejection to InvalidResponse...OK
+179/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 connect attempt bounds rejection body...OK
+180/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 connect attempt preserves close-delimited rejection...OK
+181/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 accepted attempt skips informational and preserves coalesced frame bytes...OK
+182/575 websocket.runtime.handshake.h1_attempt_tests.test.WebSocket HTTP1 client rejects unoffered compression window...OK
+183/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 pending admission exposes metadata before 200...OK
+184/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 rejection preserves body trailers and shared H2 connection...OK
+185/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 rejection body limit resets only its stream...OK
+186/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 attempt collects split END_STREAM rejection...OK
+187/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 pending decision keeps the original deadline...OK
+188/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 pending deinit resets only its stream...OK
+189/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 advertises version 13 and reuses H2 connection...OK
+190/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 client maps advertised unsupported version...OK
+191/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 client rejects unoffered compression window...OK
+192/575 websocket.runtime.handshake.h2_admission_tests.test.WebSocket RFC 8441 rejection headers cannot negotiate or override framing...OK
+193/575 websocket.runtime.cookie_h2_tests.test_0...OK
+194/575 websocket.runtime.cookie_h2_tests.test.WebSocket HTTP2 CookieJar covers accepted and rejected attempts...OK
+195/575 websocket.runtime.cookie_h3_tests.test.WebSocket HTTP3 URI CookieJar stores accepted response...OK
+196/575 websocket.runtime.cookie_h3_tests.test.WebSocket HTTP3 CookieJar preflights and stores rejection...OK
+197/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 server deadline spans QUIC TLS and CONNECT...OK
+198/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 client deadline includes CONNECT response...OK
+199/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 pending decision keeps the original deadline...OK
+200/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 deadline APIs reject invalid budgets...OK
+201/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 URI derives authority path query and SNI...OK
+202/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 URI rejects non-HTTPS and userinfo before I/O...OK
+203/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 owning server drains unsupported version rejection...OK
+204/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 connect attempt preserves rejection metadata...OK
+205/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 caller session attempt restores after rejection...OK
+206/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 caller server session restores after rejection...OK
+207/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 caller-buffer rejects invalid UTF-8 before frame completion...OK
+208/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 owned message rejects invalid UTF-8 before frame completion...OK
+209/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 compressed owned text releases invalid UTF-8 once...OK
+210/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 fatal receive cancels pending stream transactions...OK
+211/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 frame rejects invalid UTF-8 before frame completion...OK
+212/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 frame validation spans fragmented receive calls...OK
+213/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 caller-buffer resumes a partially streamed frame...OK
+214/575 websocket.runtime.h3_tests.test.WebSocket over HTTP3 extended CONNECT exchanges frames...OK
+215/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 text slices roundtrip in both directions...OK
+216/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 compression defaults to no context takeover...OK
+217/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 client rejects unoffered compression window...OK
+218/575 websocket.runtime.h3_tests.test.WebSocket over HTTP3 rejects reserved handshake metadata before IO...OK
+219/575 websocket.runtime.h3_tests.test.WebSocket over HTTP3 rejects peer without extended CONNECT...OK
+220/575 websocket.runtime.h3_tests.test.HTTP3 peer SETTINGS wait rejects an expired budget...OK
+221/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 control progress APIs reject expired budgets...OK
+222/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 in-place binary send rejects unsupported modes...OK
+223/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 sends enforce configured outbound limits before IO...OK
+224/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 failed unbounded compressed send clears transaction...OK
+225/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 failed ordinary Close does not commit close state...OK
+226/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 abrupt FIN aborts only its request stream...OK
+227/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 fragmented compression has no plaintext join...OK
+228/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 rejects a denied Origin before acceptance...OK
+229/575 websocket.runtime.h3_tests.test.WebSocket HTTP3 requires a selected subprotocol when configured...OK
+230/575 websocket.runtime.h3_tests.test_0...OK
+231/575 websocket.runtime.h3_recovery_tests.test.WebSocket HTTP3 recovery drain retransmits a dropped Close...OK
+232/575 websocket.runtime.h3_recovery_tests.test.WebSocket HTTP3 retained rejection retransmits a dropped response...OK
+233/575 websocket.runtime.unix_tests.test.WebSocket Unix sockets reject TCP-only socket policy...OK
+234/575 websocket.runtime.unix_tests.test.WebSocket client and server exchange over a Unix socket...OK
+235/575 websocket.runtime.unix_tests.test.WebSocket Unix server caller timeout bounds HTTP upgrade...OK
+236/575 websocket.runtime.unix_tests.test.WebSocket Unix listener accept deadline expires without a client...OK
+237/575 websocket.runtime.error_close_tests.test.WebSocket TCP receiver closes on protocol error...OK
+238/575 websocket.runtime.error_close_tests.test.WebSocket caller-buffer receiver closes on invalid UTF-8...OK
+239/575 websocket.runtime.error_close_tests.test.WebSocket receiver rejects invalid UTF-8 before a frame finishes...OK
+240/575 websocket.runtime.error_close_tests.test.WebSocket HTTP2 receiver closes on invalid UTF-8...OK
+241/575 websocket.runtime.error_close_tests.test.WebSocket fatal receive aborts pending HTTP1 frame transactions...OK
+242/575 websocket.runtime.error_close_tests.test.WebSocket HTTP1 unbounded write failure is terminal...OK
+243/575 websocket.runtime.error_close_tests.test.WebSocket fatal receive resets pending HTTP2 tunnel transactions...OK
+244/575 websocket.runtime.error_close_tests.test.WebSocket HTTP2 unbounded writes fail closed per tunnel...OK
+245/575 websocket.runtime.error_close_tests.test.WebSocket HTTP2 fatal Close obeys receive deadline...OK
+246/575 websocket.runtime.transport_end_tests.test.WSS unexpected EOF retires fragmented receive state...OK
+247/575 websocket.runtime.transport_end_tests.test.WSS fatal TLS input retires every receive API and both client backends...OK
+248/575 websocket.runtime.transport_end_tests.test.WSS server TLS truncation retires fragmented message ownership...OK
+249/575 websocket.runtime.transport_end_h2_tests.test.WebSocket HTTP2 TLS truncation retires allocating and caller-buffer messages...OK
+250/575 websocket.runtime.transport_end_h2_tests.test.WebSocket RFC 8441 rejects a denied Origin before acceptance...OK
+251/575 websocket.runtime.receive_failure_tests.test.WebSocket transport failure policy preserves caller retry conditions...OK
+252/575 websocket.runtime.receive_failure.deadline_tests.test.WebSocket fatal receive cleanup keeps its deadline while a sender owns the mutex...OK
+253/575 websocket.runtime.receive_failure.writer_lifetime_tests.test.WebSocket fatal receive cleanup retains active writer buffers until joined completion...OK
+254/575 websocket.runtime.receive_failure.multiplex_tests.test.WebSocket fatal receive cleanup defers HTTP2 reset without retiring a sibling...OK
+255/575 websocket.runtime.receive_failure.multiplex_tests.test.WebSocket fatal receive cleanup defers HTTP3 cancellation without resetting a sibling...OK
+256/575 websocket.runtime.receive_failure.cleanup_tests.test.WebSocket fatal receive cleanup keeps expired cancellation pending without renewing budget...OK
+257/575 websocket.runtime.receive_failure.diagnostic_tests.test.WebSocket fatal receive cleanup sends mapped Close when contention clears within budget...OK
+258/575 websocket.runtime.receive_failure.diagnostic_tests.test.WebSocket fatal receive cleanup aborts TCP when an error Close cannot obtain a mask...OK
+259/575 websocket.runtime.read_interruption_tests.test.WebSocket bounded read interruptions preserve fragmented frames and caller message ownership...OK
+260/575 websocket.runtime.read_interruption_transport_tests.test.WSS local read interruptions preserve TLS12 and both TLS13 caller-buffer backends...OK
+261/575 websocket.runtime.read_interruption_transport_tests.test.WebSocket HTTP2 local read interruptions preserve tunnel and caller-buffer messages...OK
+262/575 websocket.runtime.read_interruption_transport_tests.test.WebSocket HTTP3 local read interruptions preserve protected stream and caller-buffer messages...OK
+263/575 websocket.runtime.write_interruption_tests.test.WebSocket bounded write interruptions retain masks controls and compression over TCP and all WSS backends...OK
+264/575 websocket.runtime.mutex_deadline_tests.test_0...OK
+265/575 websocket.runtime.mutex_deadline_tests.test.WebSocket bounded send mutex admission covers HTTP1 operations and both roles...OK
+266/575 websocket.runtime.mutex_deadline_tests.test.WebSocket bounded send mutex admission covers HTTP2 operations and both roles...OK
+267/575 websocket.runtime.mutex_deadline_tests.test.WebSocket bounded send mutex admission covers HTTP3 operations and both roles...OK
+268/575 websocket.runtime.control.admission_tests.test.WebSocket fresh automatic control admission preserves HTTP1 receive modes and ownership...OK
+269/575 websocket.runtime.control.admission_tests.test.WebSocket fresh automatic control admission preserves HTTP2 receive modes and ownership...OK
+270/575 websocket.runtime.control.admission_tests.test.WebSocket fresh automatic control admission preserves HTTP3 receive modes and ownership...OK
+271/575 websocket.runtime.control.admission_tests.test.WebSocket fresh automatic control admission preserves real TCP reply order and aborted ownership...OK
+272/575 websocket.runtime.control.admission_tests.test.WebSocket fresh automatic control admission retains each receive mode on cancellation...OK
+273/575 websocket.runtime.close_timeout_tests.test.WebSocket close handshake times out on a silent peer...OK
+274/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded client frame keeps one mask across suffix chunks...OK
+275/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded Ping and Close retain one encoded frame...OK
+276/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded TCP Ping resumes exact retained suffix...OK
+277/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded TCP Close resumes exact retained suffix...OK
+278/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded WSS Ping and Close resume retained suffixes...OK
+279/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded send rejects stale deadline without starting frame...OK
+280/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded TCP send resumes exact suffix after backpressure...OK
+281/575 websocket.runtime.close_timeout_tests.test.HTTP1 context takeover commits only after bounded send completes...SKIP
+282/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded in-place send masks once and resumes exact suffix...OK
+283/575 websocket.runtime.close_timeout_tests.test.HTTP1 fragmented deadline resumes exact multi-frame suffix...OK
+284/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded WSS send resumes retained ciphertext record...OK
+285/575 websocket.runtime.close_timeout_tests.test.HTTP1 bounded vail WSS send resumes retained ciphertext record...OK
+286/575 websocket.runtime.close_timeout_tests.test.WebSocket close handshake validates timeout before writing...OK
+287/575 websocket.runtime.close_timeout_tests.test.WebSocket close handshake is absolute across control frames...OK
+288/575 websocket.runtime.close_timeout_tests.test.WebSocket typed close receive resumes a partial frame...OK
+289/575 websocket.runtime.close_timeout_tests.test.WebSocket close handshake returns in-flight data before peer close...OK
+290/575 websocket.runtime.close_timeout_tests.test.WebSocket close handshake returns peer close details...OK
+291/575 websocket.runtime.close_timeout_tests.test.WebSocket WSS close handshake is deadline bounded...OK
+292/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 close handshake is deadline bounded...OK
+293/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 close deadline resumes a partially sent frame...OK
+294/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 ping deadline resumes a partially sent frame...OK
+295/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 Pong deadline resumes a partially sent frame...OK
+296/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 bounded in-place send masks once...OK
+297/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 bounded auto Pong resumes and returns one Ping...OK
+298/575 websocket.runtime.close_timeout_tests.test.WebSocket HTTP1 bounded auto Pong retains Ping after timeout...OK
+299/575 websocket.runtime.close_timeout_tests.test.WebSocket HTTP1 message receive resumes pending auto Pong...OK
+300/575 websocket.runtime.close_timeout_tests.test.WebSocket HTTP1 queued auto Pong follows bounded message suffix...OK
+301/575 websocket.runtime.close_timeout_tests.test.WebSocket HTTP1 Pong deadline keeps one mask across suffixes...OK
+302/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 queued auto Pong follows bounded message suffix...OK
+303/575 websocket.runtime.close_timeout_tests.test.WebSocket HTTP1 bounded automatic Close retains peer frame...OK
+304/575 websocket.runtime.close_timeout_tests.test.WebSocket RFC 8441 message deadline resumes one masked frame...OK
+305/575 websocket.runtime.close_timeout_tests.test.WebSocket generic message timeout validates and commits one bounded frame...OK
+306/575 websocket.runtime.handshake_timeout_tests.test.WebSocket caller-connected timeouts own stream cleanup...OK
+307/575 websocket.runtime.handshake_timeout_tests.test.WebSocket server handshake timeout is absolute across trickled bytes...OK
+308/575 websocket.runtime.handshake_timeout_tests.test.WebSocket server caller timeout bounds the HTTP upgrade...OK
+309/575 websocket.runtime.handshake_timeout_tests.test.WebSocket TCP listener accept deadline expires without a client...OK
+310/575 websocket.runtime.handshake_timeout_tests.test.WebSocket listener timeout spans accept and HTTP upgrade...OK
+311/575 websocket.runtime.handshake_timeout_tests.test.WebSocket accepted HTTP connection timeout bounds Upgrade...OK
+312/575 websocket.runtime.handshake_timeout_tests.test.WebSocket client bounds an idle HTTP upgrade response...OK
+313/575 websocket.runtime.handshake_timeout_tests.test.WebSocket client connect timeout is independent from upgrade timeout...OK
+314/575 websocket.runtime.handshake_timeout_tests.test.WebSocket caller deadline spans TCP setup and HTTP upgrade...OK
+315/575 websocket.runtime.handshake_timeout_tests.test.WebSocket caller deadline retains shorter connect timeout...OK
+316/575 websocket.runtime.handshake_timeout_tests.test.WebSocket caller timeout rejects a non-positive budget...OK
+317/575 websocket.runtime.handshake_timeout_tests.test.WebSocket client rejects non-positive connect timeout before dialing...OK
+318/575 websocket.runtime.handshake_timeout_tests.test.WSS server bounds the decrypted HTTP upgrade request...OK
+319/575 websocket.runtime.handshake_timeout_tests.test.WSS listener bounds an idle TLS handshake...OK
+320/575 websocket.runtime.handshake_timeout_tests.test.WSS server caller timeout bounds TLS and HTTP upgrade...OK
+321/575 websocket.runtime.handshake_timeout_tests.test.WSS listener accept deadline expires without a client...OK
+322/575 websocket.runtime.handshake_timeout_tests.test.WSS accepted stream timeout bounds TLS handshake...OK
+323/575 websocket.runtime.handshake_timeout_tests.test.WSS vail client bounds an idle TLS handshake...OK
+324/575 websocket.runtime.handshake_timeout_tests.test.WSS standard client bounds an idle TLS handshake...OK
+325/575 websocket.runtime.handshake_timeout_tests.test.WSS caller deadline bounds TLS handshake...OK
+326/575 websocket.runtime.handshake_timeout_tests.test.WSS connect options forward TLS timeout to standard client...OK
+327/575 websocket.runtime.handshake.response_tests.test.WebSocket pending Upgrade deadline bounds 101 response writing...OK
+328/575 websocket.runtime.handshake.response_tests.test.WebSocket pending Upgrade rejection keeps one deadline through body...OK
+329/575 websocket.runtime.handshake.response_tests.test.WebSocket pending Upgrade partial write failure blocks another response...OK
+330/575 websocket.runtime.handshake.response_tests.test.WebSocket unsupported version response retains opening deadline...OK
+331/575 websocket.runtime.handshake.request_tests.test.WebSocket client HTTP phase timeout includes Upgrade request writing...OK
+332/575 websocket.runtime.handshake.request_tests.test.WebSocket client caller deadline cancels partial Upgrade request writing...OK
+333/575 websocket.runtime.handshake.request_tests.test.WebSocket caller stream Upgrade failure closes transferred transport...OK
+334/575 websocket.runtime.handshake.request_tests.test.WebSocket caller stream HTTP phase budget stays shorter than outer deadline...OK
+335/575 websocket.runtime.handshake.receive_tests.test.WebSocket rejected HTTP1 body uses HTTP phase deadline...OK
+336/575 websocket.runtime.handshake.receive_tests.test.WebSocket rejected HTTP1 body preserves earlier phase or caller deadline...OK
+337/575 websocket.runtime.handshake.receive_tests.test.WebSocket rejected HTTP1 trickled body does not renew opening deadline...OK
+338/575 websocket.runtime.handshake.receive_tests.test.WebSocket rejected HTTP1 complete body and trailers survive bounded receive...OK
+339/575 websocket.runtime.handshake.body_limit_tests.test.WebSocket rejected body limit precedes copying known excessive entities...OK
+340/575 websocket.runtime.handshake.body_limit_tests.test.WebSocket rejected body retention discards complete-response successors...OK
+341/575 websocket.runtime.handshake.body_limit_tests.test.WebSocket accepted 101 preserves coalesced frames with zero rejection limit...OK
+342/575 websocket.runtime.handshake.body_limit_tests.test.WebSocket EOF rejection preserves exact and zero body limits...OK
+343/575 websocket.runtime.handshake.head_budget_tests.test.WebSocket pending 101 head limit precedes descriptor and byte allocation...OK
+344/575 websocket.runtime.handshake.head_budget_tests.test.WebSocket pending rejection head limit precedes descriptor and byte allocation...OK
+345/575 websocket.runtime.handshake.acceptance.test.WebSocket acceptance exact head limit includes mandatory fields and delimiter...OK
+346/575 websocket.runtime.message_io_tests.test.WebSocket receiveMessageInto assembles fragments in caller storage...OK
+347/575 websocket.runtime.message_io_tests.test.WebSocket receiveMessageInto deadline spans control frames...OK
+348/575 websocket.runtime.message_io_tests.test.WebSocket deadlines reject a non-awake clock before state changes...OK
+349/575 websocket.runtime.message_io_tests.test.WebSocket receive timeout resumes a fragmented message...OK
+350/575 websocket.runtime.message_io_tests.test.WebSocket caller-buffer timeout resumes with identical storage...OK
+351/575 websocket.runtime.message_io_tests.test.WebSocket frame timeout preserves partial wire bytes...OK
+352/575 websocket.runtime.message_io_tests.test.WebSocket caller-buffer streams a partial frame directly...OK
+353/575 websocket.runtime.message_io_tests.test.WebSocket receiveMessageInto preserves full message space across ping...OK
+354/575 websocket.runtime.message_io_tests.test.WebSocket sendBinaryInPlace masks caller storage and roundtrips...OK
+355/575 websocket.runtime.message_io_tests.test.WebSocket permessage-deflate decodes into caller storage...OK
+356/575 websocket.runtime.message_io_tests.test.WebSocket permessage-deflate send scratch reuses output storage...OK
+357/575 websocket.runtime.message_io_tests.test.WebSocket retained Vort encoder needs no allocator after warmup...OK
+358/575 websocket.runtime.message_io_tests.test.WebSocket vort sync flush interoperates with std flate decoder...OK
+359/575 websocket.runtime.message_io_tests.test.WebSocket fragmented compression preserves split UTF-8 without plaintext scratch...OK
+360/575 websocket.runtime.message_io_tests.test.WebSocket compressed sender uses RSV1 only when wire payload shrinks...OK
+361/575 websocket.runtime.message_io_tests.test.WebSocket compressed binary parts reuse scratch without plaintext join...OK
+362/575 websocket.runtime.message_io_tests.test.WebSocket permessage-deflate reuses receive scratch...OK
+363/575 websocket.runtime.message_io_tests.test.WebSocket compressed caller receive copies first frame only once...OK
+364/575 websocket.runtime.message_io_tests.test.WebSocket compressed fragmented messages use caller storage...OK
+365/575 websocket.runtime.message_io_tests.test.WebSocket receiveMessageInto buffered fast path does not allocate...OK
+366/575 websocket.runtime.message_io_tests.test.WebSocket owning message avoids an intermediate frame allocation...OK
+367/575 websocket.runtime.message_io_tests.test.WebSocket HTTP2 caller-buffer receive reuses compression scratch...OK
+368/575 websocket.runtime.message_io_tests.test.WebSocket HTTP2 caller-buffer receive needs no message scratch...OK
+369/575 websocket.runtime.message_io_tests.test.WebSocket HTTP2 caller-buffer streams DATA into output...OK
+370/575 websocket.runtime.message_io_tests.test.WebSocket HTTP2 caller-buffer resumes after sibling response...OK
+371/575 websocket.runtime.message.tests.frame_allocation.test.WebSocket HTTP1 frame allocation failure preserves fragmented receive...OK
+372/575 websocket.runtime.message.tests.frame_allocation.test.WebSocket HTTP2 frame allocation failure preserves fragmented receive...OK
+373/575 websocket.runtime.message.tests.frame_allocation.test.WebSocket HTTP3 frame allocation failure preserves fragmented receive...OK
+374/575 websocket.runtime.message.tests.frame_allocation.test.WebSocket frame allocation failure preserves a previously timed out UTF8 prefix...OK
+375/575 websocket.runtime.message.tests.assembly_allocation.test.WebSocket HTTP1 message allocation failure preserves fragmented receive...OK
+376/575 websocket.runtime.message.tests.assembly_allocation.test.WebSocket HTTP2 message allocation failure preserves fragmented receive...OK
+377/575 websocket.runtime.message.tests.assembly_allocation.test.WebSocket HTTP3 message allocation failure preserves fragmented receive...OK
+378/575 websocket.runtime.message.tests.assembly_allocation.test.WebSocket message allocation failure preserves a timed out masked UTF8 prefix...OK
+379/575 websocket.runtime.message.tests.caller_completion.test.WebSocket HTTP1 caller completion allocation failure retains compressed input...OK
+380/575 websocket.runtime.message.tests.caller_completion.test.WebSocket HTTP2 caller completion allocation failure retains compressed input...OK
+381/575 websocket.runtime.message.tests.caller_completion.test.WebSocket HTTP3 caller completion allocation failure retains compressed input...OK
+382/575 websocket.runtime.message.tests.caller_completion.test.WebSocket caller completion recovery preserves an established dictionary...OK
+383/575 websocket.runtime.message.tests.caller_completion.test.WebSocket caller completion real TCP resumes timeout then OOM with new storage...OK
+384/575 websocket.runtime.message.tests.caller_completion.test.WebSocket caller completion recovery still closes invalid compressed messages...OK
+385/575 websocket.runtime.compression_scratch.test.runtime receive scratch needs one allocation without inflater window...OK
+386/575 websocket.runtime.compression_scratch.test.runtime send scratch commits and discards takeover previews...OK
+387/575 websocket.runtime.compression_scratch.test.runtime receive scratch observes fragmented takeover messages...OK
+388/575 websocket.runtime.compression_threshold_tests.test.WebSocket compression threshold skips compressor allocation...OK
+389/575 websocket.runtime.compression_threshold_tests.test.WebSocket server compression threshold is direction local...OK
+390/575 websocket.runtime.compression_threshold_tests.test.WebSocket fragmented compression threshold uses aggregate message size...OK
+391/575 websocket.runtime.compression_threshold_tests.test.RFC 8441 compression threshold propagates per direction...OK
+392/575 websocket.runtime.compression.directional_tests.test.WebSocket directional takeover HTTP1 uses selected histories from either endpoint...OK
+393/575 websocket.runtime.compression.directional_tests.test.WebSocket directional takeover HTTP2 uses selected histories from either endpoint...OK
+394/575 websocket.runtime.compression.directional_tests.test.WebSocket directional takeover HTTP3 URI uses selected histories from either endpoint...OK
+395/575 websocket.runtime.compression.client_hint_tests.test.WebSocket directional takeover HTTP1 accepts an ignored client hint and keeps stateless sends...OK
+396/575 websocket.runtime.wss_tests.test.WSS server advertises version 13 with HTTP 426...OK
+397/575 websocket.runtime.wss_tests.test.WSS server completes verified WebSocket echo...OK
+398/575 websocket.runtime.wss_tests.test.WSS negotiates TLS 1.2 and completes an echo...OK
+399/575 websocket.runtime.wss_tests.test.WSS client connects to resolved address with separate TLS host...OK
+400/575 websocket.runtime.wss_tests.test.WSS client attempt preserves rejected response metadata...OK
+401/575 websocket.runtime.wss_tests.test.ordinary vail WSS client exposes TLS state and KeyUpdate...OK
+402/575 websocket.runtime.wss_tests.test.WSS compression threshold and context takeover propagate through TLS endpoints...OK
+403/575 websocket.runtime.wss_tests.test.WSS public client identity completes mTLS echo...OK
+404/575 websocket.runtime.wss_tests.test.WebSocket client identity is rejected for cleartext URI...OK
+405/575 websocket.runtime.wss_tests.test.WSS vail TLS rejects a non-HTTP/1.1 negotiated ALPN...OK
+406/575 websocket.runtime.resolver_tests.test.WebSocket URI resolver falls back and bypasses IP literals...OK
+407/575 websocket.runtime.resolver_tests.test.WebSocket redirect chain retains resolver and caller deadline...OK
+408/575 websocket.runtime.resolver_tests.test.WebSocket URI resolver consumes the caller deadline...OK
+409/575 websocket.runtime.proxy_tests.test.WebSocket WS URI connects through HTTP CONNECT proxy...OK
+410/575 websocket.runtime.proxy_tests.test.WebSocket WSS URI authenticates origin through HTTP CONNECT proxy...OK
+411/575 websocket.runtime.proxy_tests.test.WebSocket proxy URI rejects zero timeout before I/O...OK
+412/575 websocket.runtime.redirect_tests.test.WebSocket redirect rejects competing proxy routes before I/O...OK
+413/575 websocket.runtime.redirect_tests.test.WebSocket URI follows relative redirect under one deadline...OK
+414/575 websocket.runtime.redirect_tests.test.WebSocket cross-origin redirect strips custom headers and Host override...OK
+415/575 websocket.runtime.redirect_tests.test.WebSocket WSS redirect authenticates every origin...OK
+416/575 websocket.runtime.redirect_tests.test.WebSocket redirect attempt preserves final rejection...OK
+417/575 websocket.runtime.redirect_tests.test.WebSocket redirects retain HTTP CONNECT proxy...OK
+418/575 websocket.runtime.redirect_tests.test.WebSocket redirect timeout rejects zero budget before I/O...OK
+419/575 websocket.runtime.server_lifecycle_tests.test.WebSocket serveUntil rejects invalid options for every listener...OK
+420/575 websocket.runtime.server_lifecycle_tests.test.WebSocket serveUntil isolates handshake errors and reuses its worker...OK
+421/575 websocket.runtime.server_lifecycle_tests.test.WebSocket serveUntil can stop on a handler error...OK
+422/575 websocket.runtime.server_lifecycle_tests.test.WebSocket TLS listener rejects non-HTTP/1.1 ALPN offers...OK
+423/575 websocket.runtime.finite_server_tests.test.WebSocket finite server joins an entered reader after later accept failure with zero async capacity...OK
+424/575 websocket.runtime.finite_server_tests.test.WebSocket finite server closes accepted socket when worker admission is unavailable...OK
+425/575 websocket.runtime.finite_server_tests.test.WebSocket finite server cancels prior readers when later worker admission fails...OK
+426/575 websocket.runtime.finite_server_tests.test.WebSocket finite server caller cancellation joins both blocked readers...OK
+427/575 websocket.runtime.handshake_header_tests.test.WebSocket server advertises version 13 with HTTP 426...OK
+428/575 websocket.runtime.handshake_header_tests.test.WebSocket client sends custom HTTP upgrade headers...OK
+429/575 websocket.runtime.handshake_header_tests.test.WebSocket server admits an inspected upgrade before sending 101...OK
+430/575 websocket.runtime.handshake_header_tests.test.WebSocket server sends inspected HTTP rejection without 101...OK
+431/575 websocket.runtime.handshake_header_tests.test.WebSocket pending upgrade rejects unsafe response fields transactionally...OK
+432/575 websocket.runtime.handshake_header_tests.test.WebSocket pending upgrade preserves one handshake deadline...OK
+433/575 websocket.runtime.handshake_header_tests.test.WebSocket pending listener closes an accepted stream after deadline...OK
+434/575 websocket.runtime.handshake_header_tests.test.WebSocket pending upgrade validates decisions before consuming ownership...OK
+435/575 websocket.runtime.handshake_header_tests.test.WebSocket client rejects unsafe custom HTTP upgrade headers...OK
+436/575 websocket.runtime.handshake_header_tests.test.WebSocket client bounds custom HTTP upgrade headers before writing...OK
+437/575 websocket.runtime.handshake_header_tests.test.WebSocket server enforces HTTP upgrade request header counts...OK
+438/575 websocket.runtime.handshake_header_tests.test.WebSocket client enforces HTTP upgrade response header counts...OK
+439/575 http1.mod.test_0...OK
+440/575 http1.mod.test_1...OK
+441/575 http1.mod.test_2...OK
+442/575 http1.runtime.test_0...OK
+443/575 internal.tcp_connect.test_0...OK
+444/575 tls.mod.test_0...OK
+445/575 tls.stream.mod.test_0...OK
+446/575 internal.stream_io.test_0...OK
+447/575 internal.stream_io.timed_read.test_0...OK
+448/575 tls.stream.record_stream.test_0...OK
+449/575 websocket.runtime.redirect.test.WebSocket redirect resolves relative Location and canonicalizes loops...OK
+450/575 websocket.runtime.redirect.test.WebSocket redirect policy rejects downgrade limit and callback denial...OK
+451/575 websocket.runtime.redirect.test.WebSocket redirect Location requires one non-empty field...OK
+452/575 http.cookies.mod.test_0...OK
+453/575 websocket.runtime.cookies.test.WebSocket Cookie scope is derived from request pseudo-headers...OK
+454/575 http2.mod.test_0...OK
+455/575 http2.mod.test_1...OK
+456/575 http2.runtime.test_0...OK
+457/575 websocket.runtime.common.test.WebSocket caller-buffer state retains output identity...OK
+458/575 websocket.runtime.common.test.WebSocket receive failures map to RFC 6455 Close codes...OK
+459/575 websocket.runtime.common.test.WebSocket outbound validation enforces frame and message limits...OK
+460/575 websocket.runtime.common.test.WebSocket outbound control validation honors configured frame limit...OK
+461/575 websocket.runtime.tls_client_identity.test.WSS vail TLS options preserve stapled OCSP policy...OK
+462/575 websocket.compression_context.test.context takeover round trips and resets transactionally...OK
+463/575 websocket.compression_context.test.context takeover decodes external zlib sequence...OK
+464/575 websocket.compression_context.test.context takeover preview commits or discards explicitly...OK
+465/575 websocket.compression_context.test.caller-buffer context decode failure does not advance history...OK
+466/575 websocket.runtime.handshake.headers.test.WebSocket subprotocol offer is stack-first and exact on overflow...OK
+467/575 websocket.runtime.handshake.headers.test.WebSocket client classifies version negotiation responses...OK
+468/575 websocket.runtime.handshake.storage.test.WebSocket handshake header storage is stack-first with exact fallback...OK
+469/575 http1.runtime.write.test_0...OK
+470/575 websocket.runtime.handshake.receive.test.WebSocket HTTP upgrade reader enforces header byte limit at delimiter...OK
+471/575 http.field_value.test_0...OK
+472/575 internal.stream_io.timed_write.test_0...OK
+473/575 websocket.handshake.server.test_0...OK
+474/575 websocket.runtime.origin_policy.test.Origin allowlist requires one exact HTTP/1 value...OK
+475/575 websocket.runtime.origin_policy.test.Origin allowlist applies to RFC 8441 headers...OK
+476/575 websocket.runtime.handshake.rejection.test.WebSocket unsupported version response is bounded and canonical...OK
+477/575 websocket.runtime.handshake.rejection.test.WebSocket unsupported version head limit precedes allocation...OK
+478/575 websocket.runtime.handshake.rejection.test.WebSocket rejection exact head budget preserves status and body framing...OK
+479/575 websocket.runtime.handshake.rejection.test.WebSocket rejection validation precedes allocation under a short head budget...OK
+480/575 websocket.handshake.server_tests.test.WebSocket server handshake grouped sizing includes all negotiated fields...OK
+481/575 websocket.handshake.server_tests.test.WebSocket server handshake writer validates generated response...OK
+482/575 websocket.handshake.server_tests.test.WebSocket server handshake write is transactional and exactly reserved...OK
+483/575 internal.priority.test_0...OK
+484/575 http.cookies.syntax.test_0...OK
+485/575 tls.stream.alpn_tests.test_0...OK
+486/575 tls.server_identity_file.test_0...OK
+487/575 http1.runtime.tests.test_0...OK
+488/575 http2.runtime.tests.test_0...OK
+489/575 http2.runtime.tests.test_1...OK
+490/575 http2.runtime.tests.test_2...OK
+491/575 http2.runtime.response.allocation_failure_tests.test_0...OK
+492/575 http2.runtime.response.forbidden_body_tests.test_0...OK
+493/575 http2.runtime.request.credit_failure_tests.test_0...OK
+494/575 http2.runtime.refusal_tests.test_0...OK
+495/575 http2.runtime.concurrent_tests.test_0...OK
+496/575 websocket.runtime.message.state.test.WebSocket incoming compressed invalid UTF-8 releases both buffers once...OK
+497/575 internal.socket_address.test_0...OK
+498/575 internal.socket_address.winsock.test_0...OK
+499/575 internal.owned_result_deadline.test_0...OK
+500/575 http.authority.host.test_0...OK
+501/575 http3.mod.test_0...OK
+502/575 http3.mod.test_1...OK
+503/575 http3.mod.test_2...OK
+504/575 http3.mod.test_3...OK
+505/575 http3.mod.test_4...OK
+506/575 http3.runtime.test_0...OK
+507/575 quic.mod.test_0...OK
+508/575 quic.mod.test_1...OK
+509/575 quic.mod.test_2...OK
+510/575 quic.runtime.test_0...OK
+511/575 quic.runtime.test_1...OK
+512/575 quic.handshake.test_0...OK
+513/575 quic.handshake.client_authentication.test_0...OK
+514/575 quic.protection.test_0...OK
+515/575 quic.tls_client_hello.test_0...OK
+516/575 quic.resumption.mod.test_0...OK
+517/575 quic.tls.mod.test_0...OK
+518/575 quic.one_rtt.test_0...OK
+519/575 quic.packet_space.test_0...OK
+520/575 quic.recovery.test_0...OK
+521/575 quic.congestion.test_0...OK
+522/575 quic.path_validation.test_0...OK
+523/575 quic.connection_id.test_0...OK
+524/575 quic.load_balancing.quic_lb.mod.test_0...OK
+525/575 quic.stream.test_0...OK
+526/575 quic.zero_rtt.mod.test_0...OK
+527/575 quic.resumption.ticket.mod.test_0...OK
+528/575 quic.address_validation_token.test_0...OK
+529/575 http3.settings.test_0...OK
+530/575 http3.runtime.datagram.test_0...OK
+531/575 http3.runtime.datagram.test_1...OK
+532/575 quic.pacing.test_0...OK
+533/575 http3.socks5_runtime.test_0...OK
+534/575 http3.runtime.qpack.encoder.test_0...OK
+535/575 quic.pmtu.test_0...OK
+536/575 quic.observability.qlog.mod.test_0...OK
+537/575 http3.runtime.body_batch.test_0...OK
+538/575 internal.progress_deadline.test_0...OK
+539/575 http.authority.mod.test_0...OK
+540/575 http.field_name.test_0...OK
+541/575 internal.secure_random.deadline.test_0...OK
+542/575 quic.client_trust.test_0...OK
+543/575 quic.initial_exchange.flight.test_0...OK
+544/575 http2.runtime.transport.output.test_0...OK
+545/575 quic.one_rtt.tests.mod.test_0...OK
+546/575 quic.one_rtt.tests.mod.test_1...OK
+547/575 quic.handshake.tests.test_0...OK
+548/575 quic.endpoint_dispatcher.test_0...OK
+549/575 quic.endpoint_server.test_0...OK
+550/575 quic.endpoint_server.tests.test_0...OK
+551/575 quic.endpoint_dispatcher.tests.test_0...OK
+552/575 http3.runtime.tests.test_0...OK
+553/575 http3.runtime.tests.test_1...OK
+554/575 http3.runtime.development.tests.send.test_0...OK
+555/575 http3.runtime.stream.reader_tests.test_0...OK
+556/575 http3.runtime.client.happy_eyeballs_tests.test_0...OK
+557/575 http3.runtime.client.complete_request.test_0...OK
+558/575 http3.runtime.shared_handshake_client_pool.stream_command.test_0...OK
+559/575 http3.runtime.concurrent_tests.test_0...OK
+560/575 http3.runtime.receive.field_value_tests.test_0...OK
+561/575 http3.origin_pool.test_0...OK
+562/575 websocket.close.owned.test.WebSocket owned Close transfers the payload allocation without copying...OK
+563/575 websocket.close.owned.test.WebSocket owned Close rejects invalid payloads without taking ownership...OK
+564/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 bounds paced admission with 80 headers at 1200 MTU...OK
+565/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 close deadline resumes a partially sent frame...OK
+566/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 ping deadline resumes a partially sent frame...OK
+567/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 bounded auto Pong resumes and returns one Ping...OK
+568/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 Pong deadline resumes a partially sent frame...OK
+569/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 bounded in-place send masks once...OK
+570/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 message deadline resumes one masked frame...OK
+571/575 websocket.runtime.h3.tests.deadline.test.WebSocket HTTP3 fragmented deadline resumes exact suffix...OK
+572/575 internal.testing.deadline_send_io.test_0...OK
+573/575 websocket.runtime.cookie_h2_authority_tests.test.WebSocket HTTP2 CookieJar follows Host over an implicit IP authority...OK
+574/575 websocket.runtime.handshake.trust_deadline_tests.test.WebSocket H3 trust startup deadline admits a timer before loading roots...OK
+575/575 websocket.runtime.handshake.trust_deadline_tests.test.WebSocket H3 startup entropy includes preparation in the configured connect timeout...OK
+574 passed; 1 skipped; 0 failed.
+[traex-zig-guard 2026-12-08 12:48:13] finished Zig tree root=21906 peak=4258MiB result=0
