@@ -79,6 +79,11 @@ current source and appropriate runtime evidence before being closed.
   DNS/connect/handshake deadline. Full HTTP/3 (1009 passed, 4 skipped) and
   QUIC (1161 passed, 25 skipped) roots pass. See
   [the public H3 evidence](evidence/http3_public/2026-12-08-fallback.json).
+  A 2026-12-08 recheck at `be93df31`, after the QPACK/HPACK changes, passed
+  ByteDance 200, Cloudflare 200 (after the X25519 fallback) and Meta 302;
+  quic.tech timed out at handshake on every attempt, including X25519, and is
+  recorded as endpoint/network unavailability rather than a QPACK regression.
+  See [the recheck](evidence/http3_public/2026-12-08-recheck.json).
 - HTTP/3 quic-go interop on macOS: the 2026-12-08 `interop-http3-quic-go` run
   passed both endpoint roles over QUIC v1 and v2 with Go 1.24.13, covering
   bodies/trailers, dropped STOP_SENDING cancellation with retransmission and a

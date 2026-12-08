@@ -1,0 +1,15 @@
+Alt-Svc override: h3 authority=:443 -> www.facebook.com:443 ma=86400
+HTTP/3 https://www.facebook.com/ -> 302
+:status: 302
+location: https://www.facebook.com/unsupportedbrowser
+strict-transport-security: max-age=15552000; preload
+content-type: text/html; charset="utf-8"
+x-fb-debug: c05ZgAFKuXKB7CXBz4hH9PuR7q8ppRGb6eiyAOHjnlQ2DzCtvS/nhsSNjqSnf3zxLPdm2fdDBNPsDi+ra8fshQ==
+content-length: 0
+date: Tue, 08 Dec 2026 04:59:32 GMT
+x-fb-connection-quality: GOOD; q=0.7, rtt=67, rtx=0, c=23, mss=1232, tbw=6613, tp=11, tpl=0, uplat=113, ullat=0
+alt-svc: h3=":443"; ma=86400
+server-timing: slb_crtt;dur=67,slb_srtt;dur=-1,slb_req_start;dur=1796705972640531,slb_srv_hdr_rcvd;dur=113937,slb_cli_body_rcvd_first;dur=-1,slb_cli_body_rcvd_last;dur=-1,slb_conn_lat;dur=0,slb_ssl;dur=215,slb_rule_lat;dur=0
+priority: u=3,i
+body-bytes: 0
+exit 0

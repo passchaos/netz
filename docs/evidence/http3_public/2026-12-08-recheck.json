@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "base_revision": "be93df31",
+ "gate": "interop-http3-public",
+ "command": "zig build interop-http3-public -Doptimize=ReleaseFast, plus targeted retries of quic.tech and Meta",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "status": "partial-environment",
+ "context": "Re-run after the QPACK dynamic-table tombstone rehash and HPACK index changes to exercise the HTTP/3 header path against public servers.",
+ "results": {
+  "ByteDance/Tengine verified HEAD": {
+   "status": 200,
+   "result": "passed"
+  },
+  "Cloudflare verified GET": {
+   "status": 200,
+   "result": "passed after attempt 1 timeout and X25519-only fallback; body 125,959 bytes"
+  },
+  "quic.tech verified GET on UDP/8443": {
+   "result": "failed",
+   "reason": "attempt 1 HandshakeTimeout, then all four remaining attempts Timeout, including the X25519-only fallback; repeated in a second independent run with the same result"
+  },
+  "Meta verified redirect": {
+   "status": 302,
+   "result": "passed"
+  }
+ },
+ "attribution": "quic.tech failed before any HTTP/3 or QPACK exchange (handshake timeout on every attempt, including X25519), while ByteDance, Cloudflare and Meta completed HTTP/3 requests. This is recorded as endpoint/network unavailability in this window, not a QPACK regression. The earlier 2026-12-08-fallback run passed all four endpoints at f9c9120b.",
+ "logs": [
+  "2026-12-08-recheck/public.log",
+  "2026-12-08-recheck/quic-tech.log",
+  "2026-12-08-recheck/meta.log"
+ ],
+ "verification": "ByteDance returned 200, Cloudflare returned 200 with a 125,959-byte body after the fallback, and Meta returned the expected 302. quic.tech timed out at handshake in both the scripted gate and a standalone retry."
+}

@@ -1,0 +1,9 @@
+Alt-Svc override: h3 authority=:8443 -> quic.tech:8443 ma=86400
+HTTP/3 fetch attempt 1/5 failed: HandshakeTimeout
+HTTP/3 fetch falling back to x25519-only key shares after attempt 1
+HTTP/3 fetch attempt 2/5 failed: Timeout
+HTTP/3 fetch attempt 3/5 failed: Timeout
+HTTP/3 fetch attempt 4/5 failed: Timeout
+HTTP/3 fetch attempt 5/5 failed: Timeout
+error: Timeout
+exit 1
