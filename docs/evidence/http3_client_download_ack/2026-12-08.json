@@ -323,7 +323,52 @@
    ],
    "cand_wins": "10/10 interleaved rounds; minimum candidate round median 50.56 exceeds the maximum baseline round median 49.54."
   },
-  "decision": "Adopted. The median rose 29.2% and every interleaved round's median improved. Individual samples overlap under host load, but the per-round medians separate cleanly and the change matches mature-peer bulk ACK decimation.",
+  "ab_upload_netz_client_mib_s": {
+   "base_median": 41.45,
+   "cand_median": 64.55,
+   "base_range": [
+    34.914,
+    52.99
+   ],
+   "cand_range": [
+    52.747,
+    69.356
+   ],
+   "per_round_medians": [
+    {
+     "round": 1,
+     "base": 41.109,
+     "cand": 64.552
+    },
+    {
+     "round": 2,
+     "base": 41.445,
+     "cand": 58.09
+    },
+    {
+     "round": 3,
+     "base": 51.62,
+     "cand": 64.931
+    }
+   ],
+   "note": "Upload improves 55.7% at the median and the candidate wins all three interleaved rounds; the only sample-level overlap is 0.24 MiB/s."
+  },
+  "post_decimation_cross_implementation_mib_s": {
+   "netz_client_quic_go_server": [
+    58.727,
+    69.449,
+    61.575
+   ],
+   "netz_client_quic_go_server_median": 61.575,
+   "quic_go_client_netz_server": [
+    54.172,
+    44.071,
+    57.675
+   ],
+   "quic_go_client_netz_server_median": 54.172,
+   "note": "Same window with the decimating binaries; the netz client now exceeds the quic-go client arm."
+  },
+  "decision": "Adopted. Download rose 29.2% and upload 55.7% at the median, and every interleaved round's median improved. Individual download samples overlap under host load, but the per-round medians separate cleanly and the change matches mature-peer bulk ACK decimation.",
   "logs": "2026-12-08/ack-decimation/"
  },
  "receive_batch_configuration": {
