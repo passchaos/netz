@@ -63,7 +63,7 @@
   "log": "2026-12-08/client-profile.txt",
   "observation": "A 3-second sample of the netz HTTP/3 client during a netz-net download spent about 69% of samples in http3.runtime.receive.routing.response.routePacket, dominated by ResponseStreamSet.insert for each DATA frame; I/O waits were secondary."
  },
- "conclusion": "ACK cadence is a secondary lever. The main remaining gap is the netz client HTTP/3 receive/DATA-insertion path. The next unit should isolate RecvState.insert and ResponseStreamSet.insert with an in-order 4-MiB microbenchmark before changing production code.",
+ "conclusion": "ACK cadence is a secondary lever. The receive path already batches 9-11 datagrams per call (receive_batch_measurement), so the remaining gap is per-datagram processing (routePacket/insert) or the sender's rate. The next unit should isolate RecvState.insert and ResponseStreamSet.insert with an in-order 4-MiB microbenchmark, then profile both roles under controlled load before changing production code.",
  "netz_net_download_long_run_mib_s": {
   "samples": 50,
   "median": 24.9925,
@@ -118,6 +118,67 @@
   "interpretation": "The per-frame credit flush is not the 1.4 s client cost. The client received about 43,859 datagrams for 48 MiB in the socket-traffic run; at the measured ~25 MiB/s this is roughly 23k datagrams/s, or about 20 us/datagram including the executor wait.",
   "next_step": "Measure the receive batch size and datagrams per executor round-trip in receiveManyBytesIntoTimeout, and compare with the quic-go client. If netz submits one datagram per executor wait, batch the reads or process a received batch without a per-datagram executor round-trip."
  },
+ "receive_batch_measurement": {
+  "method": "Temporary RXDIAG counters in Endpoint.receiveManyBytesIntoTimeout (reverted after the run); ReleaseFast client and server, HTTP/3 download, 4 streams x 4 MiB, 1 warmup + 3 samples, host load average about 14 on 18 cores.",
+  "netz_client_netz_server": {
+   "mib_s": [
+    27.237,
+    27.524,
+    23.902
+   ],
+   "histogram_at_5120_calls": [
+    0,
+    445,
+    484,
+    272,
+    197,
+    127,
+    109,
+    75,
+    64,
+    43,
+    40,
+    23,
+    28,
+    16,
+    12,
+    17,
+    3168
+   ],
+   "datagrams_per_call_avg": 11.336,
+   "note": "Bucket 0 is the empty tail; buckets 1..15 are exact counts; bucket 16 covers 16 or more (the HTTP/3 cursor requests 16)."
+  },
+  "netz_client_quic_go_server": {
+   "mib_s": [
+    30.605,
+    37.321
+   ],
+   "histogram_at_5120_calls": [
+    0,
+    805,
+    528,
+    351,
+    261,
+    182,
+    150,
+    119,
+    99,
+    82,
+    50,
+    53,
+    39,
+    30,
+    31,
+    31,
+    2309
+   ],
+   "datagrams_per_call_avg": 9.358,
+   "note": "The third sample failed with ConnectionClosed under host load; the first two samples completed and verified."
+  },
+  "observation": "Both role pairs already receive in large batches: the netz-net client averaged 11.3 datagrams per call with 62% of calls filling all 16 slots, and the quic-go-server client averaged 9.4 with 45% full. The single-datagram receive limitation does not apply to this call site.",
+  "conclusion": "The receive batch size and executor wait are not the remaining client limiter. The earlier 21.6 versus ~51 MiB/s control difference is not explained by batching; under load 14 the netz-net and quic-go-server medians were 27.2 and about 34 MiB/s. The next unit must profile CPU per role (client versus server) under controlled load before changing production code.",
+  "logs": "2026-12-08/rx-batch/"
+ },
  "receive_batch_configuration": {
   "max_raw_datagram_batch": 16,
   "raw_datagram_storage_limit_bytes": 65536,
@@ -129,7 +190,7 @@
   "source": "zio src/io.zig:437-491 (operateInner net_receive), 649-670 (single-operation batch fast path), 2587-2688 (netReceiveMmsg/netReceiveMore)",
   "observation": "The pinned zio already batches netz's receiveManyTimeout: operateTimeout creates a one-operation Io.Batch, batchAwaitConcurrentImpl takes the single-operation fast path into operateInner, and net_receive then uses recvmmsg on Linux or blocking recvmsg + MSG_DONTWAIT drain (netReceiveMore) elsewhere. A temporary probe on the pinned commit returned all three queued datagrams (n=3) in one macOS call.",
   "interpretation": "The earlier attribution to initBatchOperation's single-message binding was wrong for this call site: that binding applies only to multi-operation batches, which netz never submits. The client receive path is not limited to one datagram per call.",
-  "next_step": "Re-attribute the remaining client throughput gap by instrumenting the actual per-call return count and the executor wait during the download benchmark; do not patch the multi-operation batch path again."
+  "next_step": "The per-call count is measured in receive_batch_measurement (average 9-11 datagrams, 45-62% full batches); the remaining step is CPU profiling per role under controlled load. Do not patch the multi-operation batch path again."
  },
  "zio_batch_patch_rejected": {
   "zio_base_commit": "8f4ce3a97cc69eddb03409b01d1137c2f99ef42b",
@@ -260,7 +321,7 @@
   "implication": "The raw drain is unnecessary at the netz layer: zio's single-operation net_receive path already implements it internally (netReceiveMore), and the probe returned all queued datagrams in one call.",
   "decision": "Do not add a netz-level raw drain. The zio multi-operation batch patch was also reverted (see zio_batch_patch_rejected); the production code remains at the proven pre-pump state (QUIC root 1161 passed, 25 skipped).",
   "remaining_options": [
-   "Instrument the per-call return count and executor wait in the HTTP/3 download benchmark to find the real remaining client cost.",
+   "Profile client and server CPU per role under controlled load now that receive_batch_measurement has cleared the batching path.",
    "Accept the client receive gap and revisit only with direct evidence and a full interop budget."
   ]
  }
