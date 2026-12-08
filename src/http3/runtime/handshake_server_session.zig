@@ -258,7 +258,6 @@ pub const HandshakeServerSession = struct {
         options: HandshakeSessionOptions,
         transport: quic.handshake.PreconfiguredConnectionOptions,
     ) Error!HandshakeServerSession {
-        try validateHandshakeSessionOptions(options);
         var established = try quic.handshake.establishPreconfigured(
             endpoint,
             peer,
@@ -266,7 +265,14 @@ pub const HandshakeServerSession = struct {
             transport,
         );
         errdefer established.deinit();
-        return initEstablished(established, options);
+        const resolved_options = resolveMaxStreamFrameData(
+            options,
+            established.connection.currentSendDatagramSize(),
+            established.connection.config.enable_pmtud,
+            established.connection.config.pmtud_max_probe_size,
+        );
+        try validateHandshakeSessionOptions(resolved_options);
+        return initEstablished(established, resolved_options);
     }
 
     /// Reserve one server-initiated unidirectional stream ID.

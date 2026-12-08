@@ -287,6 +287,9 @@ fn batchRequestBodies(io: std.Io) !void {
                 .initial_one_rtt_config = .{
                     .max_datagram_size = 1400,
                     .enable_pacing = false,
+                    // This test scripts pacing events; DPLPMTUD probes would
+                    // interleave their own send events.
+                    .enable_pmtud = false,
                 },
                 .random = [_]u8{0xe1} ** 32,
                 .x25519_secret_key = [_]u8{0xe2} ** 32,
@@ -422,6 +425,9 @@ fn batchRequestBodies(io: std.Io) !void {
                 .initial_one_rtt_config = .{
                     .max_datagram_size = 1400,
                     .enable_pacing = true,
+                    // This test scripts pacing events; DPLPMTUD probes would
+                    // interleave their own send events.
+                    .enable_pmtud = false,
                 },
                 .random = [_]u8{0xe3} ** 32,
                 .x25519_secret_key = [_]u8{0xe4} ** 32,

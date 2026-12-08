@@ -1,0 +1,176 @@
+[traex-zig-guard 2026-12-09 05:51:36] started Zig tree root=37168 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+test-lib
++- run test 7499 pass, 51 skip, 7 fail (7557 total)
+automatic LRS peer source-limit/sotw/source-b: failed error=Canceled phase=accepting initial=0 reports=0 events=0 last=none closing=false counts=.{ .issued = 0, .successful = 0, .failed = 0, .dropped = 0 }
+automatic LRS peer source-limit/delta/source-b: failed error=Canceled phase=accepting initial=0 reports=0 events=0 last=none closing=false counts=.{ .issued = 0, .successful = 0, .failed = 0, .dropped = 0 }
+federated native mode=sotw phase=initial step=0 authority=A url=type.googleapis.com/envoy.config.listener.v3.Listener nonce=l1
+federated native mode=sotw phase=initial step=1 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r1
+federated native mode=sotw phase=initial step=2 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca1
+federated native mode=sotw phase=initial step=3 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb1
+federated native mode=sotw phase=initial step=4 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb1
+federated native mode=sotw phase=initial step=5 authority=A url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=ea1
+federated native mode=sotw phase=remove-a step=0 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca-empty
+federated native mode=sotw phase=replacement step=0 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r2
+federated native mode=sotw phase=replacement step=1 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb2
+federated native mode=sotw phase=finish-b2 step=0 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb2
+federated native mode=delta phase=initial step=0 authority=A url=type.googleapis.com/envoy.config.listener.v3.Listener nonce=l1
+federated native mode=delta phase=initial step=1 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r1
+federated native mode=delta phase=initial step=2 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca1
+federated native mode=delta phase=initial step=3 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb1
+federated native mode=delta phase=initial step=4 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb1
+federated native mode=delta phase=initial step=5 authority=A url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=ea1
+federated native mode=delta phase=remove-a step=0 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca-empty
+federated native mode=delta phase=replacement step=0 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r2
+federated native mode=delta phase=replacement step=1 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb2
+federated native mode=delta phase=finish-b2 step=0 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb2
+record=udp-idle-service associations=32 target_receive_calls=0 service_ns=6833 session_bytes=6000
+record=udp-idle-service associations=32 target_receive_calls=0 service_ns=6875 session_bytes=6000
+error: 'http3.runtime.body_streaming_tests.test.HTTP/3 handshake client batches request DATA across streams' failed:
+       race storage context_bytes=2992 candidates=1 small_bytes=0 large_bytes=0 allocations=0/0
+       race storage context_bytes=2992 candidates=8 small_bytes=0 large_bytes=0 allocations=0/0
+       race storage context_bytes=2992 candidates=9 small_bytes=0 large_bytes=0 allocations=0/0
+       race storage context_bytes=2992 candidates=64 small_bytes=0 large_bytes=0 allocations=0/0
+       race pool result_bytes=19760 candidates=1/64 max_in_flight=1 allocated_bytes=0/0 allocations=0/0
+       race pool result_bytes=19760 candidates=2/64 max_in_flight=2 allocated_bytes=0/0 allocations=0/0
+       race pool result_bytes=19760 candidates=8/64 max_in_flight=8 allocated_bytes=0/0 allocations=0/0
+       race pool result_bytes=19760 candidates=9/64 max_in_flight=9 allocated_bytes=178416/178416 allocations=1/1
+       race pool result_bytes=19760 candidates=64/64 max_in_flight=64 allocated_bytes=1269792/1269792 allocations=2/2
+       expected .pacing, found .pmtu_probe
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:118:17: 0x1013ad103 in expectEqualInner__anon_156117 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:83:5: 0x102e61caf in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /Users/USER/project-z/netz/src/http3/runtime/body_streaming_tests.zig:520:5: 0x102e61d7f in batchRequestBodies (test)
+           try std.testing.expectEqual(
+           ^
+       /Users/USER/project-z/netz/src/internal/testing/native_protocol_io.zig:22:9: 0x102e63487 in runImpl__anon_8578589 (test)
+               try test_case(threaded.io());
+               ^
+       /Users/USER/project-z/netz/src/internal/testing/native_protocol_io.zig:9:5: 0x102e6035f in run__anon_8578588 (test)
+           return runImpl(test_case, builtin.os.tag != .windows);
+           ^
+       /Users/USER/project-z/netz/src/http3/runtime/body_streaming_tests.zig:265:5: 0x102e6031b in test.HTTP/3 handshake client batches request DATA across streams (test)
+           try native_protocol_io.run(batchRequestBodies);
+           ^
+error: 'quic.runtime.tests.test.QUIC UDP endpoint batch preserves independent ECN control messages' failed:
+       expected 4, found 1
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:118:17: 0x10108dcaf in expectEqualInner__anon_38972 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/testing.zig:83:5: 0x1034aba3b in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /Users/USER/project-z/netz/src/quic/runtime/tests.zig:1263:5: 0x1034abacf in test.QUIC UDP endpoint batch preserves independent ECN control messages (test)
+           try std.testing.expectEqual(markings.len, count);
+           ^
+error: 'quic.endpoint_server.tests.test.QUIC endpoint server migrates to a distinct IPv6 preferred endpoint' failed:
+       webtransport.h2.endpoint_client.EndpointClient caller staging allocations: contiguous=2 sliced=2
+       webtransport.h2.endpoint_server.EndpointServer caller staging allocations: contiguous=2 sliced=2
+       race storage context_bytes=4096 candidates=1 small_bytes=0 large_bytes=0 allocations=0/0
+       race storage context_bytes=4096 candidates=8 small_bytes=0 large_bytes=0 allocations=0/0
+       race storage context_bytes=4096 candidates=9 small_bytes=0 large_bytes=0 allocations=0/0
+       race storage context_bytes=4096 candidates=64 small_bytes=0 large_bytes=0 allocations=0/0
+       race pool result_bytes=4096 candidates=1/64 max_in_flight=1 allocated_bytes=0/0 allocations=0/0
+       race pool result_bytes=4096 candidates=2/64 max_in_flight=2 allocated_bytes=0/0 allocations=0/0
+       race pool result_bytes=4096 candidates=8/64 max_in_flight=8 allocated_bytes=0/0 allocations=0/0
+       race pool result_bytes=4096 candidates=9/64 max_in_flight=9 allocated_bytes=37152/37152 allocations=1/1
+       race pool result_bytes=4096 candidates=64/64 max_in_flight=64 allocated_bytes=265248/265248 allocations=2/2
+       /Users/USER/project-z/netz/src/quic/endpoint_server/tests.zig:1781:27: 0x1066c4647 in testDistinctPreferredEndpoint__anon_12011835 (test)
+           if (shared.err) |err| return err;
+                                 ^
+       /Users/USER/project-z/netz/src/quic/endpoint_server/tests.zig:1310:5: 0x1066c4737 in test.QUIC endpoint server migrates to a distinct IPv6 preferred endpoint (test)
+           try testDistinctPreferredEndpoint(.ipv6, false);
+           ^
+error: 'quic.endpoint_server.tests.test.QUIC endpoint server validates dual-stack preferred IPv4 path' failed:
+       /Users/USER/project-z/netz/src/quic/endpoint_server/tests.zig:1781:27: 0x1066bfc53 in testDistinctPreferredEndpoint__anon_12011771 (test)
+           if (shared.err) |err| return err;
+                                 ^
+       /Users/USER/project-z/netz/src/quic/endpoint_server/tests.zig:1314:5: 0x1066bfd43 in test.QUIC endpoint server validates dual-stack preferred IPv4 path (test)
+           try testDistinctPreferredEndpoint(.ipv4, true);
+           ^
+error: 'quic.endpoint_server.tests.test.QUIC endpoint server validates dual-stack preferred IPv6 path' failed:
+       /Users/USER/project-z/netz/src/quic/endpoint_server/tests.zig:1781:27: 0x1066aff03 in testDistinctPreferredEndpoint__anon_12011488 (test)
+           if (shared.err) |err| return err;
+                                 ^
+       /Users/USER/project-z/netz/src/quic/endpoint_server/tests.zig:1318:5: 0x1066afff3 in test.QUIC endpoint server validates dual-stack preferred IPv6 path (test)
+           try testDistinctPreferredEndpoint(.ipv6, true);
+           ^
+error: 'grpc.xds.runtime.lrs_automatic_tests.test.gRPC automatic SotW and delta LRS enable disabled destination stats and drain retired calls' failed:
+       automatic LRS peer initial/delta/automatic: failed error=Timeout phase=reports initial=1 reports=1 events=2 last=messages closing=false counts=.{ .issued = 1, .successful = 1, .failed = 0, .dropped = 1 }
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:55:100: 0x106e37337 in runAutomatic__anon_12070079 (test)
+           try std.testing.expectEqual(Counts{ .issued = 2, .successful = 1, .failed = 1, .dropped = 1 }, try observed.awaitCounts(2, 1));
+                                                                                                          ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:340:9: 0x106e37963 in test.gRPC automatic SotW and delta LRS enable disabled destination stats and drain retired calls (test)
+               try runAutomatic(mode, false);
+               ^
+error: 'grpc.xds.runtime.lrs_automatic_tests.test.gRPC automatic LRS preserves accepted CDS provenance through rebind NACK and OOM' failed:
+       automatic LRS provenance mode=delta phase=await-final-a-counts error=Timeout oom_index=97 oom_result=OutOfMemory live=true
+       automatic LRS peer provenance/delta/source-a: await-final-a-counts error=Timeout phase=reports initial=1 reports=9 events=11 last=reset closing=false counts=.{ .issued = 4, .successful = 3, .failed = 0, .dropped = 3 }
+         observed failure=none metrics=.{ .in_progress = 1, .cpu_count = 0, .cpu_sum = 0 }
+       automatic LRS peer provenance/delta/source-b: await-final-a-counts error=Timeout phase=reports initial=1 reports=2 events=3 last=messages closing=false counts=.{ .issued = 1, .successful = 0, .failed = 1, .dropped = 1 }
+         observed failure=none metrics=.{ .in_progress = 0, .cpu_count = 0, .cpu_sum = 0 }
+         revision=6 cds_version=b-self ads_source=http://127.0.0.1:64364 accepted_cds_source=http://127.0.0.1:64364
+       automatic LRS peer provenance/delta/source-b: failed error=Timeout phase=reports initial=1 reports=2 events=3 last=messages closing=false counts=.{ .issued = 1, .successful = 0, .failed = 1, .dropped = 1 }
+       automatic LRS provenance mode=delta phase=await-final-a-counts error=Timeout
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x1012bf7a7 in allocBytesWithAlignment__anon_142493 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:286:5: 0x1049d3eff in allocWithSizeAndAlignment__anon_11730099 (test)
+           return self.allocBytesWithAlignment(alignment, byte_count, return_address);
+           ^
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x1049d3c57 in allocAdvancedWithRetAddr (test)
+           const ptr: [*]align(a.toByteUnits()) T = @ptrCast(try self.allocWithSizeAndAlignment(@sizeOf(T), a, n, return_address));
+                                                             ^
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:198:5: 0x1049d3ccb in alloc__anon_11729957 (test)
+           return self.allocAdvancedWithRetAddr(T, null, n, @returnAddress());
+           ^
+       /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:454:21: 0x1049d3fef in dupe__anon_11729955 (test)
+           const new_buf = try allocator.alloc(T, m.len);
+                           ^
+       /Users/USER/project-z/netz/src/grpc/channel/shared/update.zig:80:33: 0x1049c9a0f in snapshot (test)
+               .resolved => |resolved| try state.allocator.dupe(channel.Endpoint, resolved.endpoints),
+                                       ^
+       /Users/USER/project-z/netz/src/grpc/channel/shared/update.zig:40:20: 0x1049689b7 in apply (test)
+           var prepared = try snapshot(state, update, deadline);
+                          ^
+       /Users/USER/project-z/netz/src/grpc/channel/shared.zig:235:9: 0x104968513 in updateWithDeadline (test)
+               return @import("shared/update.zig").apply(self.state, change, deadline);
+               ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/target.zig:283:26: 0x106a9bf2b in publish (test)
+               const revision = try destination.updateWithDeadline(.{ .target = .{ .resolved = .{ .endpoints = self.endpoints } }, .target_lifetime = self.lifetime(), .service_config = .{ .replace = self.json }, .call_selector = .{ .replace = selector }, .lrs_selection = .{ .replace = self.lrs_selection }, .enable_lrs_stats = enable_lrs_stats }, deadline);
+                                ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/controller.zig:347:13: 0x106a9b003 in publishPlan (test)
+                   try target.publish(destination, view.projection.descriptor(), deadline, automatic and bindings.has_sources);
+                   ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/controller.zig:473:26: 0x106ad23ff in publishDelta (test)
+               const revision = try self.publishPlan(plan, projection, new_projection, destination, deadline);
+                                ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/apply_delta_cds.zig:169:9: 0x106b3926b in apply (test)
+               try self.publishDelta(client, &plan, self.latest.?, false, destination, deadline)
+               ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/controller.zig:594:13: 0x106aec093 in applyDeltaWithDeadline (test)
+                   try @import("apply_delta_cds.zig").apply(self, client, update, destination, deadline)
+                   ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/lrs_automatic/testing.zig:303:13: 0x106ddec57 in applyUntil (test)
+                   return if (mode == .sotw) self.controller.applyWithDeadline(&self.client, value, self.channel, until) else self.controller.applyDeltaWithDeadline(&self.client, value, self.channel, until);
+                   ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/lrs_automatic/testing.zig:300:13: 0x106dded1b in apply (test)
+                   return self.applyUntil(value, deadline(self.io));
+                   ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:194:87: 0x106e2dc83 in runProvenance__anon_12069541 (test)
+           try std.testing.expectEqual(Counts{ .issued = 4, .successful = 4, .dropped = 3 }, try a.awaitCounts(4, 3));
+                                                                                             ^
+       /Users/USER/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:346:5: 0x106e30edb in test.gRPC automatic LRS preserves accepted CDS provenance through rebind NACK and OOM (test)
+           try runProvenance(.delta);
+           ^
+failed command: ./.zig-cache/o/6c705095aa1bdb873e26c2d02184ebbf/test --cache-dir=./.zig-cache --seed=0x4540d5a0 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 7499/7557 tests passed (51 skipped, 7 failed)
+test-lib transitive failure
++- run test 7499 pass, 51 skip, 7 fail (7557 total)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/e17d7c58ca1720003ffa05bba6458889/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0x4540d5a0 -Zd85a2c85f503d9e3 test-lib
+[traex-zig-guard 2026-12-09 06:02:13] finished Zig tree root=37168 peak=12068MiB result=0

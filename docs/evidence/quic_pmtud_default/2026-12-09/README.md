@@ -37,6 +37,32 @@ The earlier 64-MiB upload A/B with the same binary measured 74.97 versus
 default on, that gain applies to normal HTTP/3 sessions rather than only to
 benchmark runs that opt in.
 
+## Regression found by the full library suite
+
+The first full `test-lib` run after the change reported 216 failures and 3
+crashes, concentrated in `webtransport.runtime.*`:
+
+- the derived `max_stream_frame_data = 0` default was not resolved by the
+  preconfigured session constructors, so preconfigured WebTransport
+  sessions framed with a zero limit and the CONNECT response never arrived;
+- PMTUD default-on also applied to preconfigured transports. Their external
+  negotiation owns the path and pre-seeds the peer parameters, and the
+  probe packets broke the scripted pacing test and changed the packet flow.
+
+Fixes:
+
+- both `initPreconfigured` paths resolve `max_stream_frame_data` through
+  `resolveMaxStreamFrameData` before validating and constructing;
+- `PreconfiguredConnectionOptions.enable_pmtud` defaults to false and
+  overrides `one_rtt.enable_pmtud`; handshake-established connections keep
+  the default-on behavior. Callers can still opt in explicitly;
+- the scripted pacing test disables PMTUD.
+
+After the fixes: 7499 pass, 51 skip, 7 fail (7557 total). The remaining
+failures are IPv6/dual-stack endpoint timeouts and a gRPC LRS timeout,
+unrelated to these changes. Logs: `lib-test-before-fix.log`,
+`lib-test-after-fix.log`, `lib-test-after-detail.log`.
+
 ## Remaining
 
 Active QUIC migration still needs `127.0.0.2`/`127.0.0.3` loopback aliases on

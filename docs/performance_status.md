@@ -89,7 +89,9 @@ DPLPMTUD is on by default (`OneRttConfig.enable_pmtud = true`). The full
 HTTP/3 quic-go interop, the four public HTTP/3 endpoints, the WebTransport
 wtransport interop, the WebSocket-over-H3 interop and the raw QUIC
 quic-go/quinn gates pass with the default on; the QUIC migration case is
-blocked only by the missing loopback aliases on this host. Evidence:
+blocked only by the missing loopback aliases on this host. Preconfigured
+(externally negotiated) transports keep PMTUD opt-in through
+`PreconfiguredConnectionOptions.enable_pmtud`. Evidence:
 `docs/evidence/quic_pmtud_default/2026-12-09/`.
 
 The high-level `writeBodyFragment` path now caps its first fragment at

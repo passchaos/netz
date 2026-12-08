@@ -1380,7 +1380,6 @@ pub const HandshakeClient = struct {
         options: HandshakeSessionOptions,
         transport: quic.handshake.PreconfiguredConnectionOptions,
     ) Error!HandshakeClient {
-        try validateHandshakeSessionOptions(options);
         const endpoint = try allocator.create(quic.runtime.Endpoint);
         errdefer allocator.destroy(endpoint);
         endpoint.* = try quic.runtime.Endpoint.bind(
@@ -1397,12 +1396,19 @@ pub const HandshakeClient = struct {
             transport,
         );
         errdefer established.deinit();
+        const resolved_options = resolveMaxStreamFrameData(
+            options,
+            established.connection.currentSendDatagramSize(),
+            established.connection.config.enable_pmtud,
+            established.connection.config.pmtud_max_probe_size,
+        );
+        try validateHandshakeSessionOptions(resolved_options);
         return initOwnedEstablished(
             allocator,
             endpoint,
             peer,
             established,
-            options,
+            resolved_options,
             null,
         );
     }

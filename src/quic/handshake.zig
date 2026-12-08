@@ -638,6 +638,13 @@ pub const PreconfiguredConnectionOptions = struct {
     peer_transport_parameters: quic.TransportParameters =
         quic.practical_transport_parameters,
     one_rtt: OneRttConfig = .{},
+    /// Opt in to DPLPMTUD on this externally negotiated connection.
+    ///
+    /// Preconfigured transports default it off: the caller owns the path and
+    /// the peer's transport parameters are pre-seeded, so probing is not part
+    /// of the negotiated handshake. The handshake path keeps PMTUD on by
+    /// default (`OneRttConfig.enable_pmtud`).
+    enable_pmtud: bool = false,
     alpn_protocol: []const u8 = "h3",
     /// Optional TLS resumption master secret retained by the external
     /// negotiator. Without it, post-handshake NewSessionTicket helpers fail
@@ -678,6 +685,8 @@ pub fn establishPreconfigured(
         options.peer_transport_parameters,
         peer_source,
     );
+    var one_rtt = options.one_rtt;
+    one_rtt.enable_pmtud = options.enable_pmtud;
     return establishedConnection(
         endpoint,
         options.version,
@@ -686,7 +695,7 @@ pub fn establishPreconfigured(
         options.send_keys,
         options.local_connection_id,
         options.peer_connection_id,
-        options.one_rtt,
+        one_rtt,
         local_endpoint,
         options.local_transport_parameters,
         options.peer_transport_parameters,
