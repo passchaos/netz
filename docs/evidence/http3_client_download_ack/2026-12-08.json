@@ -63,7 +63,7 @@
   "log": "2026-12-08/client-profile.txt",
   "observation": "A 3-second sample of the netz HTTP/3 client during a netz-net download spent about 69% of samples in http3.runtime.receive.routing.response.routePacket, dominated by ResponseStreamSet.insert for each DATA frame; I/O waits were secondary."
  },
- "conclusion": "ACK cadence is a secondary lever. The receive path already batches 9-11 datagrams per call (receive_batch_measurement), so the remaining gap is per-datagram processing (routePacket/insert) or the sender's rate. The next unit should isolate RecvState.insert and ResponseStreamSet.insert with an in-order 4-MiB microbenchmark, then profile both roles under controlled load before changing production code.",
+ "conclusion": "ACK cadence is a secondary lever. The receive path batches 9-11 datagrams per call (receive_batch_measurement), and the 69% routePacket cost was the per-packet blocked-budget scan walking the unread body (blocked_budget_scan); stopping at unread DATA raised the netz-net client median from 33.2 to 48.9 MiB/s, near the quic-go client. The next unit is the remaining per-frame insert/routing cost and the sender behavior under controlled load.",
  "netz_net_download_long_run_mib_s": {
   "samples": 50,
   "median": 24.9925,
@@ -176,8 +176,64 @@
    "note": "The third sample failed with ConnectionClosed under host load; the first two samples completed and verified."
   },
   "observation": "Both role pairs already receive in large batches: the netz-net client averaged 11.3 datagrams per call with 62% of calls filling all 16 slots, and the quic-go-server client averaged 9.4 with 45% full. The single-datagram receive limitation does not apply to this call site.",
-  "conclusion": "The receive batch size and executor wait are not the remaining client limiter. The earlier 21.6 versus ~51 MiB/s control difference is not explained by batching; under load 14 the netz-net and quic-go-server medians were 27.2 and about 34 MiB/s. The next unit must profile CPU per role (client versus server) under controlled load before changing production code.",
+  "conclusion": "The receive batch size and executor wait are not the remaining client limiter. The earlier 21.6 versus ~51 MiB/s control difference is not explained by batching; under load 14 the netz-net and quic-go-server medians were 27.2 and about 34 MiB/s. Profiling then identified the per-packet blocked-budget scan (blocked_budget_scan), whose DATA-stop fix raised the netz-net client median to 48.9 MiB/s.",
   "logs": "2026-12-08/rx-batch/"
+ },
+ "blocked_budget_scan": {
+  "source": "src/http3/runtime/stream/buffered/common.zig receiveBlockedByQpack",
+  "observation": "validateBlockedStreamBudget runs after every routed packet, and receiveBlockedByQpack scanned the entire contiguous unread body, including frames behind DATA. With a buffered 4-MiB response this rescanned up to the full unread prefix on every packet; the archived client profile attributed 69% of main-thread samples to routePacket.",
+  "fix": "Stop the scan at the first DATA frame: a stream parked on readable DATA can still make progress, so it is not QPACK-blocked; this matches Reader.blockedByQpack. Blocked trailers behind unread DATA are counted once the application consumes the DATA.",
+  "regression_test": "HTTP/3 buffered blocked budget stops at unread DATA: fails without the fix (2 blocked streams over limit 1) and passes with it.",
+  "verification": "test-http3: 1011 passed, 4 skipped, including the new test.",
+  "ab_method": "Fixed ReleaseFast binaries built from the pre-fix HEAD (base) and the fix (cand); interleaved netz-client+netz-server download runs, 4 streams x 4 MiB, 1 warmup + 3 samples, 5 rounds.",
+  "ab_download_netz_client_mib_s": {
+   "base": [
+    30.167,
+    30.328,
+    31.282,
+    31.839,
+    32.287,
+    32.878,
+    32.937,
+    33.201,
+    33.297,
+    33.38,
+    33.52,
+    33.974,
+    34.269,
+    34.461,
+    34.957
+   ],
+   "cand": [
+    43.572,
+    43.871,
+    44.426,
+    44.963,
+    47.653,
+    48.529,
+    48.759,
+    48.946,
+    49.014,
+    49.113,
+    49.963,
+    50.8,
+    51.164,
+    51.202,
+    51.608
+   ],
+   "base_median": 33.201,
+   "cand_median": 48.946,
+   "base_range": [
+    30.167,
+    34.957
+   ],
+   "cand_range": [
+    43.572,
+    51.608
+   ]
+  },
+  "decision": "Adopted. Every candidate sample beat every baseline sample; the median rose 47.4%, and the netz client is now near the quic-go client (~50 MiB/s) in the same harness.",
+  "logs": "2026-12-08/blocked-budget-ab/"
  },
  "receive_batch_configuration": {
   "max_raw_datagram_batch": 16,
