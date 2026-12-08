@@ -1,0 +1,88 @@
+{
+  "entries": [
+    {
+      "name": "bench-http3-qpack/encode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        76463125,
+        67488750,
+        61576542,
+        62136250,
+        61635417
+      ],
+      "summary": {
+        "count": 5,
+        "min": 61576542,
+        "max": 76463125,
+        "mean": 65860016.8,
+        "stddev": 5747008.166878952,
+        "median": 62136250,
+        "p90": 72873375,
+        "p99": 76104150
+      }
+    },
+    {
+      "name": "bench-http3-qpack/large",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        784838333,
+        848056959,
+        923352667,
+        788648791,
+        812801916
+      ],
+      "summary": {
+        "count": 5,
+        "min": 784838333,
+        "max": 923352667,
+        "mean": 831539733.2,
+        "stddev": 51135492.67965701,
+        "median": 812801916,
+        "p90": 893234383.8,
+        "p99": 920340838.68
+      }
+    },
+    {
+      "name": "bench-http3-qpack/churn",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        9568750,
+        9568292,
+        9660334,
+        9573583,
+        9317334
+      ],
+      "summary": {
+        "count": 5,
+        "min": 9317334,
+        "max": 9660334,
+        "mean": 9537658.6,
+        "stddev": 115574.93326426804,
+        "median": 9568750,
+        "p90": 9625633.6,
+        "p99": 9656863.96
+      }
+    },
+    {
+      "name": "bench-http3-qpack/decode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        30027167,
+        31028500,
+        31404416,
+        32358708,
+        35508375
+      ],
+      "summary": {
+        "count": 5,
+        "min": 30027167,
+        "max": 35508375,
+        "mean": 32065433.2,
+        "stddev": 1876516.0083795076,
+        "median": 31404416,
+        "p90": 34248508.2,
+        "p99": 35382388.32
+      }
+    }
+  ]
+}
