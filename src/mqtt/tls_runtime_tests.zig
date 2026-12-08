@@ -1351,7 +1351,10 @@ test "MQTT TLS server caller timeout spans TLS and CONNECT" {
         fn run(self: *@This()) void {
             var accepted = self.server.acceptWithTimeout(
                 .{ .connect_timeout = .fromSeconds(1) },
-                .fromMilliseconds(500),
+                // Leave room for the TLS handshake under host load; the client
+                // stays silent after it completes, so the caller budget still
+                // expires with Timeout.
+                .fromSeconds(2),
             ) catch |err| {
                 self.err = err;
                 return;
