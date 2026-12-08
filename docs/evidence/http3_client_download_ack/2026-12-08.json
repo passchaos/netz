@@ -146,5 +146,11 @@
   "observation": "The endpoint already owns pending_received: ArrayList(OwnedBytes), pending_receive_index, pending_receive_mutex, and the connection receive paths check takePendingReceived() before reading the socket. The queue is currently fed by GRO/SOCKS5 paths.",
   "implementation_path": "Reuse this queue for an opt-in pump thread/task that fills it with blocking socket.receiveTimeout results; the connection blocking/deadline paths wait on the queue instead of reading the socket directly; deinit closes the socket and joins the pump.",
   "remaining_risk": "All receive variants (blocking, deadline, batch, GRO, SOCKS5) must preserve ownership, from/ECN metadata, deadline/cancellation behavior and queue bounds; the QUIC and HTTP/3 roots plus external interop are required before enabling the pump by default."
+ },
+ "receive_pump_lifecycle_constraint": {
+  "observation": "Endpoint.bind returns the Endpoint by value, so a pump thread/task capturing *Endpoint cannot start inside bind: the address may change when the caller stores the result.",
+  "design": "Add an explicit Endpoint.startReceivePump()/stopReceivePump() pair called after the endpoint reaches its final storage, with a stable-address contract. The pump fills the existing pending_received queue under pending_receive_mutex and signals a std.Io.Condition; deinit stops and joins it before closing the socket.",
+  "remaining_risk": "Every receive variant must be audited for the pump path, and existing callers must not start the pump while also reading the socket directly.",
+  "next_step": "Implement the explicit start/stop API and the queue/condition wiring behind an opt-in flag, then A/B the HTTP/3 download benchmark and run the QUIC/HTTP3 roots plus external interop."
  }
 }
