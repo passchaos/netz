@@ -1,0 +1,24 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "base_revision": "b821a53b",
+ "command": "zig build interop-webtransport-wtransport -j1",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "peer": "wtransport 0.7.1 at d96cbb87c9127fcb453fb05bbb47ef93402daec2 (quinn/tokio)",
+ "status": "passed",
+ "log": "2026-12-08/interop.log",
+ "context": "Re-run after the QPACK dynamic-table tombstone rehash and the HPACK eviction/cached-hash changes, to confirm the HTTP/3/WebTransport header path against an independent peer.",
+ "transcripts": [
+  "wtransport client interop passed: CONNECT admission-headers=true DATAGRAM max_datagram_size=1287 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close client_io=wtransport-quinn-tokio server_io=zio-std-io",
+  "netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1170 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-connection-close=true close client_io=wtransport-quinn-tokio server_io=zio-std-io",
+  "netz WebTransport client interop passed: CONNECT uri=true rejection=404 admission-headers=true DATAGRAM max_datagram_size=1170 oversized_rejected=true bidi uni reset=73 stop=74 dropped_stop_sending=1 concurrent_sibling=true reuse=true peer-close client_io=zio-std-io server_io=wtransport-quinn-tokio",
+  "wtransport server rejected CONNECT with 404",
+  "wtransport server interop passed: CONNECT admission-headers=true DATAGRAM max_datagram_size=1350 oversized_rejected=true bidi uni reset=73 stop=74 reuse=true client_io=zio-std-io server_io=wtransport-quinn-tokio"
+ ],
+ "source_sha256": {
+  "tools/interop/webtransport_wtransport.sh": "cf7c2460429bc62db3908ae1b1608015e7a82c7727f23e72cb30d885a428ad9a",
+  "tools/interop/webtransport_wtransport/Cargo.toml": "6271db10aac55e501986ce8916e3d27fae09bfe2963951d4449660d3bfe29d4c"
+ },
+ "verification": "All four endpoint-role transcripts completed with exit=0: wtransport client against netz server, netz server against wtransport client, netz client against wtransport server (including 404 rejection, dropped STOP_SENDING and peer close), and wtransport server against netz client, each covering CONNECT, DATAGRAM, bidi/uni streams, reset/stop codes, reuse and drain."
+}

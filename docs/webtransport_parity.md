@@ -2545,7 +2545,11 @@ handle routing, both-session progress and payload isolation.
    wtransport-client half also skips a netz WT_DRAIN_SESSION and checks the
    immediately following detailed session-close capsule, while its
    wtransport-server half
-   checks netz's peer QUIC application-close code and reason handling. A fresh
+   checks netz's peer QUIC application-close code and reason handling. A
+   2026-12-08 re-run at `b821a53b`, after the QPACK dynamic-table rehash and
+   HPACK index changes, passed all four role transcripts with the same
+   CONNECT/DATAGRAM/stream/reset/stop/reuse/drain coverage; see
+   `docs/evidence/webtransport_wtransport/2026-12-08.json`. A fresh
    headless Chromium 149.0.7827.196 run on 2026-11-01 passed both directions
    with exact launcher/process-image SHA-256 and User-Agent binding, including
    DATAGRAM, both stream directions, RESET code 71, STOP code 72, concurrent
