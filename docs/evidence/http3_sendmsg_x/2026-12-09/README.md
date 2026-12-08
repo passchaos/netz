@@ -61,8 +61,13 @@ every-run-beats-every-baseline adoption rule.
 ## Interpretation
 
 Lowering the send syscall cost does not raise end-to-end throughput at this
-shape. The flow is not syscall-throughput-bound: the ACK clock and receive
-side remain the limit, and the four-datagram bursts may add receiver drops
-and retransmissions. The patch is rejected and zio remains at `8f4ce3a`.
-The profile evidence and the patch are kept for a future attempt with a
-receiver that can absorb larger bursts.
+four-datagram shape. The flow is not syscall-throughput-bound here: the ACK
+clock and receive side remain the limit, and the four-datagram bursts may
+add receiver drops and retransmissions. The patch was rejected for the
+HTTP/3 4-message shape and zio stayed at `8f4ce3a` at that point.
+
+Follow-up: the WebTransport stream sender batches up to 64 packets per call.
+The same patch was retested on that shape and adopted (+4.3%, clean sweep at
+ten samples per invocation) in zio `e1232d0`. See
+`docs/evidence/webtransport_sendmsg_x/2026-12-09/`. The HTTP/3 4-message
+result remains neutral.

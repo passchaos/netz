@@ -101,6 +101,12 @@ At a shared 1472-byte MTU (`--pmtud`, opt-in), wtransport/wtransport rises to
 sender is not MTU-bound, so PMTUD stays opt-in and the sender path is the next
 target. Evidence: `docs/evidence/webtransport_wtransport_pmtud/2026-12-09/`.
 
+The zio `sendmsg_x` batch (commit `e1232d0`) lifts the netz-net WT upload from
+64.77 to 67.55 MiB/s (+4.3%) in a ten-sample interleaved A/B where every
+candidate invocation beat every baseline invocation. The gain is specific to
+the WT multi-packet batch; the HTTP/3 4-message shape stays neutral. Evidence:
+`docs/evidence/webtransport_sendmsg_x/2026-12-09/`.
+
 ## QUIC
 
 Verified handshake at `7a08f16c` (`--mode=handshake`, 500 iterations): p50
@@ -128,19 +134,23 @@ with interleaved fixed-binary A/Bs:
 - 7-MiB `SO_SNDBUF`: 54.60 versus 61.39;
 - dedicated sender-thread pump with a bounded queue: 64.39 versus 64.40;
 - sender task on a worker executor with a bounded queue: 59.80 versus 61.52;
-- macOS batched `sendmsg_x` in zio: run-level medians 79.48 versus 81.31
-  (the candidate lost four of five rounds) although the syscall's CPU cost
-  fell from 11.0 to 7.3 us per datagram.
+- macOS batched `sendmsg_x` in zio: neutral on the HTTP/3 4-message batch
+  (run-level medians 79.48 versus 81.31; the candidate lost four of five
+  rounds) but adopted for the WebTransport multi-packet batch, which
+  improved from 64.77 to 67.55 MiB/s (+4.3%, clean sweep at ten samples per
+  invocation).
 
 The queue handoff, blocking send path and kernel syscall rate offset the
-attempted overlap, and batching the send syscall itself does not raise
-throughput: the sender is not syscall-throughput-bound. Larger datagrams are
+attempted overlap. Batching the send syscall helps only when the batch is
+large: the 4-message HTTP/3 shape stays ACK-limited, while the WebTransport
+sender's multi-packet batch gains 4.3%. Larger datagrams are
 now available through opt-in DPLPMTUD and recover most of the HTTP/3 upload
 gap on paths with MTU > 1200; the WebTransport sender does not benefit from
 the larger MTU (see its section). The non-PMTUD matrix keeps the benchmark
 MTU at 1280 for comparability. Evidence:
-`docs/evidence/http3_quic_go_matrix/2026-12-08/` and
-`docs/evidence/http3_sendmsg_x/2026-12-09/`.
+`docs/evidence/http3_quic_go_matrix/2026-12-08/`,
+`docs/evidence/http3_sendmsg_x/2026-12-09/` and
+`docs/evidence/webtransport_sendmsg_x/2026-12-09/`.
 
 ## Open functional work
 
