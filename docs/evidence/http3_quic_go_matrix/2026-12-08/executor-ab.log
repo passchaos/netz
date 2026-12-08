@@ -1,0 +1,8 @@
+record=executor_ab mode=upload streams=1 body_bytes=67108864 stream_window=16777216 warmup=1 iterations=5 rounds=3 schedule=alternating
+round=1 exec=1 median_MiB_s=47.822
+round=1 exec=2 median_MiB_s=55.593
+round=2 exec=2 median_MiB_s=55.938
+round=2 exec=1 median_MiB_s=61.849
+round=3 exec=1 median_MiB_s=61.561
+round=3 exec=2 median_MiB_s=54.935
+record=executor_ab_summary exec1_median=61.561 exec2_median=55.593 observation=two-executors-do-not-close-the-bulk-upload-sender-gap

@@ -83,7 +83,10 @@ matching the handshake-transfer benchmark, and the rerun passed.
 
 The receiver advantage persists (~11-17 MiB/s). On the bulk upload the
 quic-go sender is 5.9-8.6 MiB/s ahead, so the netz-net pair falls behind
-`quic-go-client+netz-server`. The bulk sender profile
+`quic-go-client+netz-server`. A three-round alternating A/B of
+`--executors=1` versus `--executors=2` on that netz-net shape measured
+medians of 61.6 versus 55.6 MiB/s (`executor-ab.log`), so extra executors do
+not close the sender gap; the single executor stays. The bulk sender profile
 (`upload-sender-bulk-profile.txt`) is still 1455 of 1693 samples inside
 `sendmsg`, and the 64-MiB socket-traffic counters match (116557 versus
 116544 datagrams), so the difference is send-path duty cycle rather than

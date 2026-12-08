@@ -35,6 +35,8 @@ pub const Config = struct {
     /// Local ACK cadence for the netz endpoints; two matches the production
     /// high-level default.
     netz_ack_every: u64 = 2,
+    /// Executor count for the netz endpoints; one is the production default.
+    executors: u8 = 1,
     capture: bool = false,
     socket_traffic: bool = false,
 
@@ -51,6 +53,7 @@ pub const Config = struct {
         config.timeout_ms = 30_000;
         config.max_pacing_rate_bytes_per_second = null;
         config.netz_ack_every = 2;
+        config.executors = 1;
         config.capture = false;
         config.socket_traffic = false;
         for (args) |arg| {
@@ -76,6 +79,8 @@ pub const Config = struct {
             } else if (option(arg, "--netz-ack-every=")) |value| {
                 config.netz_ack_every = try parsePositive(u64, value);
                 if (config.netz_ack_every > 64) return error.InvalidArgument;
+            } else if (option(arg, "--executors=")) |value| {
+                config.executors = try parsePositive(u8, value);
             } else if (option(
                 arg,
                 "--netz-max-pacing-rate-bytes-per-second=",
@@ -381,7 +386,7 @@ pub fn printConfig(
             "steady_state_mtu=1280 " ++
             "quic_version={d} cipher=negotiated-unexposed cert_verify=true " ++
             "gso=false gro=false pacing=true " ++
-            "netz_ack_every={d} " ++
+            "netz_ack_every={d} executors={d} " ++
             "netz_max_pacing_rate_bytes_per_second={d}\n",
         .{
             implementation,
@@ -404,6 +409,7 @@ pub fn printConfig(
             config.timeout_ms,
             if (config.version == .version_2) @as(u8, 2) else 1,
             config.netz_ack_every,
+            config.executors,
             config.max_pacing_rate_bytes_per_second orelse 0,
         },
     );

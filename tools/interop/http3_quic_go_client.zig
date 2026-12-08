@@ -337,7 +337,10 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
         config,
         counting.snapshot(),
     );
-    var backend = try netz.runtime.Backend.init(allocator);
+    var backend = try netz.runtime.Backend.initWithExecutors(
+        allocator,
+        config.executors,
+    );
     defer backend.deinit();
     const io = backend.io();
     var socket_traffic: netz.quic.runtime.SocketTrafficCounters = .{};

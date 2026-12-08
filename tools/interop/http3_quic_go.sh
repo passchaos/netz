@@ -513,8 +513,9 @@ PY
     if [[ $capture == true ]]; then mode_args+=(--capture); fi
     go_args=("-bench-mode=$benchmark_mode" ${go_version_args[@]+"${go_version_args[@]}"})
     for arg in ${common_args[@]+"${common_args[@]}"}; do
-      # The ACK cadence applies only to the netz endpoint.
+      # The ACK cadence and executor count apply only to netz endpoints.
       [[ $arg == --netz-ack-every=* ]] && continue
+      [[ $arg == --executors=* ]] && continue
       go_args+=("-${arg#--}")
     done
     if [[ $capture == true ]]; then go_args+=(-capture); fi
