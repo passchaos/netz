@@ -91,5 +91,27 @@
    "aggregate_MiB_s": 1374
   },
   "note": "The benchmark sets max_body_bytes to the configured body size for both endpoints, so 64 MiB is admitted without a separate limit change; both framing modes complete with verified bodies."
+ },
+ "client_tcp_nodelay": {
+  "change": "examples/benchmarks/bench_http1_pipeline.zig now calls netz.http1.runtime.setTcpNoDelay(client) after connect, matching the Hyper client and the accepted server side.",
+  "reason": "The earlier pipeline comparison had a Nagle-state asymmetry: the netz server set TCP_NODELAY on accept, but the raw std.Io.net client stream did not, while the Hyper client did.",
+  "recheck": {
+   "pipeline": {
+    "netz_median_ns": 4833,
+    "hyper_median_ns": 3836,
+    "netz_speedup": 0.794
+   },
+   "streaming_body_fixed": {
+    "netz_median_ns": 1257338,
+    "hyper_median_ns": 1375438,
+    "netz_speedup": 1.094
+   },
+   "streaming_body_chunked": {
+    "netz_median_ns": 1419290,
+    "hyper_median_ns": 1861287,
+    "netz_speedup": 1.311
+   }
+  },
+  "log": "2026-12-08/ab-tcp-nodelay.log"
  }
 }

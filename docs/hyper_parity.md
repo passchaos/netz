@@ -91,20 +91,23 @@ samples; raw records and the profile are in
 
 ```text
 workload                 netz            Hyper           netz speedup
-16-deep pipeline         4325 ns/req     3278 ns/req     0.758
-1-MiB fixed body         1141253 ns      1204827 ns      1.056
-1-MiB chunked body       1293919 ns      1600426 ns      1.237
+16-deep pipeline         4833 ns/req     3836 ns/req     0.794
+1-MiB fixed body         1257338 ns      1375438 ns      1.094
+1-MiB chunked body       1419290 ns      1861287 ns      1.311
 ```
 
-The body transfers remain ahead of Hyper. The pipeline is slower on this
-host. A profile attributes the pipeline time to `sendto`/`recvfrom` and
-`kevent` waits rather than HTTP/1 parsing, and the benchmark's default single
-zio executor runs the server task and the client on the calling thread while
-Hyper uses a synchronous client plus a Tokio worker pool. Interleaved
-`--executors=1` versus `--executors=2` runs moved the pipeline median from
-4765 to 4508 ns/request (5.4% faster with a tighter range), so the remaining
-gap is event-loop/syscall latency rather than the cooperative topology alone.
-This is a same-application-shape comparison, not an equal-runtime claim.
+The benchmark client now sets `TCP_NODELAY` after connect, matching the
+Hyper client and the accepted server side; the earlier 0.758 pipeline ratio
+included a Nagle-state asymmetry. The body transfers remain ahead of Hyper.
+The pipeline is still slower on this host. A profile attributes the pipeline
+time to `sendto`/`recvfrom` and `kevent` waits rather than HTTP/1 parsing, and
+the benchmark's default single zio executor runs the server task and the
+client on the calling thread while Hyper uses a synchronous client plus a
+Tokio worker pool. Interleaved `--executors=1` versus `--executors=2` runs
+moved the pipeline median from 4765 to 4508 ns/request (5.4% faster with a
+tighter range), so the remaining gap is event-loop/syscall latency rather
+than the cooperative topology alone. This is a same-application-shape
+comparison, not an equal-runtime claim.
 
 ## Implementation evidence
 

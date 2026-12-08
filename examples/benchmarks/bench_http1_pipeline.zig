@@ -113,6 +113,9 @@ pub fn main(init: std.process.Init) !void {
 
     var client = try server.address().connect(io, .{ .mode = .stream });
     defer client.close(io);
+    // Match the Hyper client and the accepted server side: the pipeline
+    // comparison must not differ by Nagle state.
+    try netz.http1.runtime.setTcpNoDelay(client);
     const batch = request ** pipelined_requests;
     var receive_buffer: [8192]u8 = undefined;
     const response_bytes_per_iteration = response_bytes *
