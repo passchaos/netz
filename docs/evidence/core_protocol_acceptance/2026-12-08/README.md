@@ -66,8 +66,13 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   library default remains X25519MLKEM768+X25519.
 - Active QUIC IP migration across distinct loopback aliases; this host does not
   assign 127.0.0.2/3. NAT rebinding and the in-repo path fuzz remain covered.
-- A second independent HTTP/2 WebTransport draft peer and broader draft
-  conformance.
+- HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
+  directions at `26a4ed45` (five client and four server CONNECT requests,
+  rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
+  reliable-size 6, STOP 4294967295, reuse-after-error, drain and close;
+  [gate log](../../webtransport_h2_python/2026-12-08/gate-26a4ed45.log)).
+  Browser HTTP/2 deployment coverage and complete draft conformance remain
+  open.
 - Repeatable native runs beyond macOS aarch64.
 - The performance phase, after functional acceptance.
 
