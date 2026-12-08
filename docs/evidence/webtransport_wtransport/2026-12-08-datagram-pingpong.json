@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "gate": "bench-webtransport-wtransport",
+ "status": "passed",
+ "netz_revision": "d9ff1482",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "peer": "wtransport/Quinn Rust fixture",
+ "command": "zig build bench-webtransport-wtransport -Doptimize=ReleaseFast -- --mode=datagram-pingpong --warmup=200 --iterations=5000 --payload-bytes=32 --timeout-ms=30000",
+ "workload": "32-byte WebTransport DATAGRAM ping-pong, one outstanding request, 200 warmup + 5000 measured round trips, persistent connection",
+ "results": {
+  "wtransport_client_netz_server_ns": {
+   "p50": 76584,
+   "p90": 101584,
+   "p99": 178667,
+   "p999": 287375,
+   "mean": 83017
+  },
+  "netz_client_wtransport_server_ns": {
+   "p50": 75000,
+   "p90": 101708,
+   "p99": 156542,
+   "p999": 290167,
+   "mean": 81216
+  }
+ },
+ "observation": "The two mixed role pairs are at parity: the netz client p50 is 2% lower and its p99 is 12% lower, while p999 is within noise. Both pairs verified 166400 sent and received bytes and checksum 15084056. The absolute latency is host-load dominated and is not comparable with the pre-zio Threaded numbers.",
+ "logs": "2026-12-08-datagram-pingpong.log"
+}
