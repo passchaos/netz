@@ -32,6 +32,9 @@ pub const Config = struct {
     timeout_ms: u32 = 30_000,
     /// Applied only to netz endpoints. Null preserves the production default.
     max_pacing_rate_bytes_per_second: ?u64 = null,
+    /// Local ACK cadence for the netz endpoints; two matches the production
+    /// high-level default.
+    netz_ack_every: u64 = 2,
     capture: bool = false,
     socket_traffic: bool = false,
 
@@ -47,6 +50,7 @@ pub const Config = struct {
         config.stream_window = 1024 * 1024;
         config.timeout_ms = 30_000;
         config.max_pacing_rate_bytes_per_second = null;
+        config.netz_ack_every = 2;
         config.capture = false;
         config.socket_traffic = false;
         for (args) |arg| {
@@ -69,6 +73,9 @@ pub const Config = struct {
                 config.stream_window = try parsePositive(u64, value);
             } else if (option(arg, "--timeout-ms=")) |value| {
                 config.timeout_ms = try parsePositive(u32, value);
+            } else if (option(arg, "--netz-ack-every=")) |value| {
+                config.netz_ack_every = try parsePositive(u64, value);
+                if (config.netz_ack_every > 64) return error.InvalidArgument;
             } else if (option(
                 arg,
                 "--netz-max-pacing-rate-bytes-per-second=",
@@ -174,6 +181,7 @@ pub const Config = struct {
             .max_stream_receive_window = self.stream_window,
             .max_datagram_size = mtu,
             .max_pacing_rate_bytes_per_second = self.max_pacing_rate_bytes_per_second,
+            .local_ack_eliciting_threshold = self.netz_ack_every,
         };
     }
 
@@ -369,6 +377,7 @@ pub fn printConfig(
             "steady_state_mtu=1280 " ++
             "quic_version={d} cipher=negotiated-unexposed cert_verify=true " ++
             "gso=false gro=false pacing=true " ++
+            "netz_ack_every={d} " ++
             "netz_max_pacing_rate_bytes_per_second={d}\n",
         .{
             implementation,
@@ -390,6 +399,7 @@ pub fn printConfig(
             try config.connectionWindow(),
             config.timeout_ms,
             if (config.version == .version_2) @as(u8, 2) else 1,
+            config.netz_ack_every,
             config.max_pacing_rate_bytes_per_second orelse 0,
         },
     );

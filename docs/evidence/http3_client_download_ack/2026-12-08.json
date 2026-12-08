@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "base_revision": "184cb753",
+ "gate": "bench-http3-quic-go",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "peer": "quic-go v0.59.0 from the repository-owned Go fixture",
+ "change": "tools/interop/http3_quic_go_bench.zig: add --netz-ack-every= (1..64), applied to the netz endpoints local_ack_eliciting_threshold and recorded as netz_ack_every in the config record; tools/interop/http3_quic_go.sh filters the netz-only option from the Go fixture arguments.",
+ "workload": "download, 4 streams, 4 MiB per stream, 1 warmup and 3 measured samples per invocation, fresh connection per sample",
+ "ack_sweep_mib_s": {
+  "ack_2": [
+   34.398,
+   34.37,
+   33.999,
+   35.858,
+   36.492,
+   35.727,
+   37.01,
+   26.032,
+   38.063
+  ],
+  "ack_4": [
+   37.283,
+   31.572,
+   29.598,
+   38.984,
+   35.471,
+   39.321,
+   31.309,
+   40.831,
+   34.884
+  ],
+  "ack_8": [
+   38.085,
+   33.525,
+   39.714,
+   40.003,
+   40.406,
+   40.32,
+   37.834,
+   41.456,
+   40.226
+  ],
+  "ack_2_median": 35.727,
+  "ack_4_median": 35.471,
+  "ack_8_median": 40.003,
+  "note": "Three interleaved rounds (2, 4, 8) on the netz-client+quic-go-server download arm. ACK 8 improves the median about 12% over ACK 2 but does not close the gap."
+ },
+ "netz_net_download_control_mib_s": {
+  "samples": [
+   25.162,
+   27.169,
+   18.074,
+   25.615,
+   14.129,
+   15.487
+  ],
+  "median": 21.618000000000002,
+  "note": "The netz client receiving from the netz server is much slower than the quic-go client receiving from the same netz server (about 51 MiB/s in the same window), so the bottleneck is the netz client receive path rather than the quic-go sender or ACK cadence alone."
+ },
+ "profile": {
+  "log": "2026-12-08/client-profile.txt",
+  "observation": "A 3-second sample of the netz HTTP/3 client during a netz-net download spent about 69% of samples in http3.runtime.receive.routing.response.routePacket, dominated by ResponseStreamSet.insert for each DATA frame; I/O waits were secondary."
+ },
+ "conclusion": "ACK cadence is a secondary lever. The main remaining gap is the netz client HTTP/3 receive/DATA-insertion path. The next unit should isolate RecvState.insert and ResponseStreamSet.insert with an in-order 4-MiB microbenchmark before changing production code."
+}
