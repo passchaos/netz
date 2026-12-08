@@ -86,6 +86,12 @@ pair combines the wtransport client with the netz server. Datagram ping-pong
 netz-net pair is 24% faster than the peer pair. Evidence:
 `docs/evidence/webtransport_wtransport_matrix/2026-12-08/`.
 
+At a shared 1472-byte MTU (`--pmtud`, opt-in), wtransport/wtransport rises to
+78.12 MiB/s (+24.5%) while netz-net stays at 65.78; a same-binary A/B measures
+66.73 off versus 65.84 MiB/s with PMTUD (off wins 4/5 rounds). The netz WT
+sender is not MTU-bound, so PMTUD stays opt-in and the sender path is the next
+target. Evidence: `docs/evidence/webtransport_wtransport_pmtud/2026-12-09/`.
+
 ## QUIC
 
 Verified handshake at `7a08f16c` (`--mode=handshake`, 500 iterations): p50
@@ -117,8 +123,9 @@ with interleaved fixed-binary A/Bs:
 The queue handoff, blocking send path and kernel syscall rate offset the
 attempted overlap, so further gains require a different I/O backend. Larger
 datagrams are now available through opt-in DPLPMTUD and recover most of the
-sender gap on paths with MTU > 1200; the non-PMTUD matrix keeps the benchmark
-MTU at 1280 for comparability. Evidence:
+HTTP/3 upload gap on paths with MTU > 1200; the WebTransport sender does not
+benefit from the larger MTU (see its section). The non-PMTUD matrix keeps the
+benchmark MTU at 1280 for comparability. Evidence:
 `docs/evidence/http3_quic_go_matrix/2026-12-08/`.
 
 ## Open functional work
