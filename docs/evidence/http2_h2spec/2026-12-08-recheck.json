@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "gate": "interop-http2-h2spec",
+ "status": "passed",
+ "base_revision": "6616dedd",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "h2spec_version": "2.6.0 (70ac2294010887f48b18e2d64f5cccd48421fad1)",
+ "h2spec_binary": "/tmp/h2spec/h2spec-1.24 (Go 1.24 build)",
+ "results": {
+  "h2c": "147 tests, 147 passed, 0 skipped, 0 failed",
+  "tls13": "147 tests, 147 passed, 0 skipped, 0 failed",
+  "tls12": "147 tests, 147 passed, 0 skipped, 0 failed"
+ },
+ "tooling_note": "The default h2spec binary on this host is an older Go build whose TLS ClientHello offers only TLS 1.2, so the tls13_only server correctly rejects it with NoSupportedProtocolVersion. The Go 1.24 build sends a TLS 1.3 ClientHello (supported_versions 0x0304, X25519 key share) and passes. This is a client-toolchain issue, not a netz TLS defect; OpenSSL s_client also negotiated TLS 1.3 against the same server.",
+ "logs": "2026-12-08/"
+}
