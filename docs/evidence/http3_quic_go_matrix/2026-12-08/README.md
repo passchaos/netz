@@ -43,8 +43,11 @@ Each cell has 24 samples. Factorial estimates from the additive model:
   netz receiver is again about 12 MiB/s ahead; the quic-go sender is about
   2.7 MiB/s ahead, inside the per-arm spread; the interaction is -0.2.
 
-The netz-net pair is first in both directions. The earlier cross-pair-only
-readings (59.6 netz sender versus 54.6 quic-go sender; 64.9 netz server sender
+The netz-net pair is first in both directions. A recheck at `00a971ee` with
+one repeat of four rotations (12 samples per cell) reproduced the ordering:
+download 68.17 / 65.76 / 57.37 / 56.89 and upload 65.15 / 51.25 / 67.57 /
+52.17 MiB/s (`recheck-download.log`, `recheck-upload.log`). The earlier
+cross-pair-only readings (59.6 netz sender versus 54.6 quic-go sender; 64.9 netz server sender
 versus 35.9 quic-go server sender) are consistent in direction but lacked the
 same-implementation controls this matrix adds.
 
