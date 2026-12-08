@@ -93,7 +93,8 @@
   "hpack_filtered_lib_tests": "324 passed, 0 failed",
   "http2_root": "1014 passed, 0 failed",
   "release_fast_state_size_test": "28 passed, 0 failed",
-  "http2_hyper_interop": "passed bidirectional TLS h2 interop after the host settled, including keep-alive reuse, concurrent handlers, flow-blocked cancellation and graceful drain; an earlier attempt was terminated by the host swap guard under external memory pressure."
+  "http2_hyper_interop": "passed bidirectional TLS h2 interop after the host settled, including keep-alive reuse, concurrent handlers, flow-blocked cancellation and graceful drain; an earlier attempt was terminated by the host swap guard under external memory pressure.",
+  "websocket_h2_hyper_interop": "passed RFC 8441 extended CONNECT against Hyper in direct h2c/TLS and Hyper CONNECT proxy modes after the change."
  },
  "host_load": {
   "recorded_after_runs": "13.19 16.21 17.07",

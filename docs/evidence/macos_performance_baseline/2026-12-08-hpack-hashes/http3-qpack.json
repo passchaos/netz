@@ -1,0 +1,88 @@
+{
+  "entries": [
+    {
+      "name": "bench-http3-qpack/encode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        68732541,
+        64040375,
+        58615209,
+        56855791,
+        63152250
+      ],
+      "summary": {
+        "count": 5,
+        "min": 56855791,
+        "max": 68732541,
+        "mean": 62279233.2,
+        "stddev": 4203516.598498375,
+        "median": 63152250,
+        "p90": 66855674.6,
+        "p99": 68544854.36
+      }
+    },
+    {
+      "name": "bench-http3-qpack/large",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        901317334,
+        961358375,
+        980474416,
+        963850125,
+        854053833
+      ],
+      "summary": {
+        "count": 5,
+        "min": 854053833,
+        "max": 980474416,
+        "mean": 932210816.6,
+        "stddev": 47419241.61426999,
+        "median": 961358375,
+        "p90": 973824699.6,
+        "p99": 979809444.36
+      }
+    },
+    {
+      "name": "bench-http3-qpack/churn",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        10530334,
+        10463291,
+        12624666,
+        11151250,
+        10432708
+      ],
+      "summary": {
+        "count": 5,
+        "min": 10432708,
+        "max": 12624666,
+        "mean": 11040449.8,
+        "stddev": 834829.1032249413,
+        "median": 10530334,
+        "p90": 12035299.6,
+        "p99": 12565729.36
+      }
+    },
+    {
+      "name": "bench-http3-qpack/decode",
+      "environment_fingerprint": "aarch64/macos/cpu18/ReleaseFast",
+      "samples_ns": [
+        60826417,
+        36574792,
+        33904417,
+        35263000,
+        38434708
+      ],
+      "summary": {
+        "count": 5,
+        "min": 33904417,
+        "max": 60826417,
+        "mean": 41000666.8,
+        "stddev": 10025073.21502636,
+        "median": 36574792,
+        "p90": 51869733.400000006,
+        "p99": 59930748.64
+      }
+    }
+  ]
+}
