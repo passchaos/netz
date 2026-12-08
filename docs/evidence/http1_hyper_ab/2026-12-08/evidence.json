@@ -79,5 +79,17 @@
   "exec2_median": 4508,
   "observation": "Two executors move the server task off the client thread and cut the median 5.4% with a tighter range. The remaining gap to Hyper is event-loop/syscall latency, not the cooperative topology alone.",
   "option": "examples/benchmarks/bench_http1_pipeline.zig now accepts --executors=N (default 1) and records it in the config line."
+ },
+ "large_body_64m": {
+  "command": "zig build bench-http1-body -Doptimize=ReleaseFast -- --mode=<fixed|chunked> --body-bytes=67108864 --chunk-bytes=16384 --warmup=1 --iterations=3",
+  "fixed": {
+   "ns_per_round_trip": 77618041,
+   "aggregate_MiB_s": 1649
+  },
+  "chunked": {
+   "ns_per_round_trip": 93121833,
+   "aggregate_MiB_s": 1374
+  },
+  "note": "The benchmark sets max_body_bytes to the configured body size for both endpoints, so 64 MiB is admitted without a separate limit change; both framing modes complete with verified bodies."
  }
 }
