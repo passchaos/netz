@@ -157,8 +157,8 @@ The only measured deficit is the single-connection stream sender in HTTP/3 and
 WebTransport (roughly 5-20% depending on shape and peer). CPU accounting attributes it
 to a saturated single thread: the netz upload client used 0.96-0.97 cores at
 61.6-63.7 MiB/s while the quic-go client used 1.67-1.81 cores at 63.7-67.1
-MiB/s against the same netz server. Six send-path candidates were rejected
-with interleaved fixed-binary A/Bs:
+MiB/s against the same netz server. Seven send-path and receiver-cadence
+candidates were rejected with interleaved fixed-binary A/Bs:
 
 - connected UDP send (omit the destination sockaddr): 60.85 versus 61.10;
 - inline nonblocking `sendmsg` before the event-loop op: 61.86 versus 61.60;
@@ -172,6 +172,9 @@ with interleaved fixed-binary A/Bs:
   wtransport server high mode disappeared (baseline reached 66.07 MiB/s;
   candidate maximum 34.44), so zio was reverted to `4099e6f` and the netz
   pin returned to `8f4ce3a`.
+- receiver ACK cadence 1 instead of the default 2: 77.90 versus 82.51 MiB/s
+  on the PMTUD 4-stream upload (the candidate lost four of five rounds); the
+  default stays at two.
 
 The queue handoff, blocking send path and kernel syscall rate offset the
 attempted overlap. Batching the send syscall helps large batches, but the
@@ -184,6 +187,7 @@ the larger MTU (see its section). The non-PMTUD matrix keeps the benchmark
 MTU at 1280 for comparability. Evidence:
 `docs/evidence/http3_quic_go_matrix/2026-12-08/`,
 `docs/evidence/http3_sendmsg_x/2026-12-09/`,
+`docs/evidence/http3_ack_cadence/2026-12-09/`,
 `docs/evidence/webtransport_sendmsg_x/2026-12-09/` and
 `docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
 
