@@ -37,6 +37,9 @@ pub const Config = struct {
     netz_ack_every: u64 = 2,
     /// Executor count for the netz endpoints; one is the production default.
     executors: u8 = 1,
+    /// Enable DPLPMTUD on both endpoints for this benchmark run.
+    pmtud: bool = false,
+    pmtud_max_probe_size: usize = 1472,
     capture: bool = false,
     socket_traffic: bool = false,
 
@@ -54,6 +57,8 @@ pub const Config = struct {
         config.max_pacing_rate_bytes_per_second = null;
         config.netz_ack_every = 2;
         config.executors = 1;
+        config.pmtud = false;
+        config.pmtud_max_probe_size = 1472;
         config.capture = false;
         config.socket_traffic = false;
         for (args) |arg| {
@@ -81,6 +86,12 @@ pub const Config = struct {
                 if (config.netz_ack_every > 64) return error.InvalidArgument;
             } else if (option(arg, "--executors=")) |value| {
                 config.executors = try parsePositive(u8, value);
+            } else if (std.mem.eql(u8, arg, "--pmtud") and
+                !config.pmtud)
+            {
+                config.pmtud = true;
+            } else if (option(arg, "--pmtud-max-probe-size=")) |value| {
+                config.pmtud_max_probe_size = try parsePositive(usize, value);
             } else if (option(
                 arg,
                 "--netz-max-pacing-rate-bytes-per-second=",
@@ -141,7 +152,11 @@ pub const Config = struct {
     }
 
     pub fn effectiveChunk(self: Config) usize {
-        return @min(@as(usize, self.chunk_bytes), mtu - 128);
+        const frame_limit = if (self.pmtud)
+            self.pmtud_max_probe_size - 128
+        else
+            mtu - 128;
+        return @min(@as(usize, self.chunk_bytes), frame_limit);
     }
 
     pub fn connectionWindow(self: Config) !u64 {
@@ -184,7 +199,9 @@ pub const Config = struct {
             .max_receive_window = try self.connectionWindow(),
             .stream_receive_window = self.stream_window,
             .max_stream_receive_window = self.stream_window,
-            .max_datagram_size = mtu,
+            .max_datagram_size = if (self.pmtud) self.pmtud_max_probe_size else mtu,
+            .enable_pmtud = self.pmtud,
+            .pmtud_max_probe_size = self.pmtud_max_probe_size,
             .max_pacing_rate_bytes_per_second = self.max_pacing_rate_bytes_per_second,
             .local_ack_eliciting_threshold = self.netz_ack_every,
         };
@@ -193,7 +210,10 @@ pub const Config = struct {
     pub fn sessionOptions(self: Config) !netz.http3.runtime.HandshakeSessionOptions {
         return .{
             .max_stream_buffer = try self.aggregateStreamBufferLimit(),
-            .max_stream_frame_data = mtu,
+            .max_stream_frame_data = if (self.pmtud)
+                @intCast(self.pmtud_max_probe_size - 128)
+            else
+                mtu,
             .paced_body_chunk_bytes = @intCast(self.effectiveChunk()),
             .enable_data_prefix_fast_path = true,
             // The production default is 16 MiB; a benchmark body larger than
@@ -208,7 +228,12 @@ pub const Config = struct {
     fn aggregateStreamBufferLimit(self: Config) !usize {
         const body = std.math.cast(usize, self.body_bytes) orelse
             return error.InvalidArgument;
-        const chunk = self.effectiveChunk();
+        // The receiver cannot know the peer's DATA frame chunking. In this
+        // benchmark the peers are netz (effectiveChunk) and quic-go, which
+        // always writes at most `mtu - 128` bytes per DATA frame even when
+        // PMTUD raises its datagram size. Size the frame-header overhead with
+        // the smaller frame so a quic-go sender cannot exceed the buffer.
+        const chunk = @min(self.effectiveChunk(), mtu - 128);
         const chunk_count = body / chunk + @intFromBool(body % chunk != 0);
         // The quic-go peer turns each application Write into one HTTP/3 DATA
         // frame. Account for every DATA type and length varint in addition to
@@ -227,7 +252,7 @@ pub const Config = struct {
         const aggregate_limit = std.math.add(
             usize,
             framed_body,
-            1024,
+            4096,
         ) catch return error.InvalidArgument;
         return @max(aggregate_limit, 64 * 1024);
     }
@@ -386,7 +411,7 @@ pub fn printConfig(
             "steady_state_mtu=1280 " ++
             "quic_version={d} cipher=negotiated-unexposed cert_verify=true " ++
             "gso=false gro=false pacing=true " ++
-            "netz_ack_every={d} executors={d} " ++
+            "netz_ack_every={d} executors={d} pmtud={} pmtud_max_probe_size={d} " ++
             "netz_max_pacing_rate_bytes_per_second={d}\n",
         .{
             implementation,
@@ -410,6 +435,8 @@ pub fn printConfig(
             if (config.version == .version_2) @as(u8, 2) else 1,
             config.netz_ack_every,
             config.executors,
+            config.pmtud,
+            config.pmtud_max_probe_size,
             config.max_pacing_rate_bytes_per_second orelse 0,
         },
     );

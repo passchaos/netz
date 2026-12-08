@@ -59,10 +59,20 @@ runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
 Balanced 2x2, 4-MiB streams (24 samples per cell): download medians 68.08
 (netz/netz), 69.48 (netz client), 56.67 (netz server) and 57.33
 (quic-go/quic-go) logical MiB/s; upload medians 64.16, 51.98, 66.92 and 54.56.
-The netz receiver is about 12 MiB/s ahead in both directions and netz-net is
-first on the standard shape. At 64 MiB the receiver lead persists (11-17
-MiB/s) while the quic-go sender is 5.9-8.6 MiB/s ahead on bulk upload.
-Evidence: `docs/evidence/http3_quic_go_matrix/2026-12-08/`.
+The netz receiver is about 12 MiB/s ahead in both directions and netz-net
+beats quic-go/quic-go on the standard shape. At 64 MiB the receiver lead
+persists (11-17 MiB/s) while the quic-go sender is 5.9-8.6 MiB/s ahead on bulk
+upload. Evidence: `docs/evidence/http3_quic_go_matrix/2026-12-08/`.
+
+With DPLPMTUD enabled on the netz endpoints (`--pmtud`, still opt-in), the
+same 4-MiB 2x2 (12 samples per cell) measures download medians 81.08
+(netz/netz), 88.09 (netz client), 71.68 (netz server) and 72.43
+(quic-go/quic-go) logical MiB/s, and upload medians 78.99, 65.04, 85.17 and
+68.39; that is +19-27% and +23-25% per cell against the non-PMTUD matrix. A
+fixed-binary interleaved A/B on 64-MiB upload swept all five rounds: PMTUD
+median 74.97 versus 65.04 MiB/s (+15.3%), and the slowest PMTUD sample
+(67.87) beat the fastest off sample (67.30). Evidence:
+`docs/evidence/http3_pmtu_probe/2026-12-09/`.
 
 ## WebTransport versus wtransport
 
@@ -101,11 +111,14 @@ with interleaved fixed-binary A/Bs:
 - connected UDP send (omit the destination sockaddr): 60.85 versus 61.10;
 - inline nonblocking `sendmsg` before the event-loop op: 61.86 versus 61.60;
 - 7-MiB `SO_SNDBUF`: 54.60 versus 61.39;
-- dedicated sender-thread pump with a bounded queue: 64.39 versus 64.40.
+- dedicated sender-thread pump with a bounded queue: 64.39 versus 64.40;
+- sender task on a worker executor with a bounded queue: 59.80 versus 61.52.
 
 The queue handoff, blocking send path and kernel syscall rate offset the
-attempted overlap, so further gains require a different I/O backend or larger
-datagrams; the benchmark MTU is fixed at 1280 for comparability. Evidence:
+attempted overlap, so further gains require a different I/O backend. Larger
+datagrams are now available through opt-in DPLPMTUD and recover most of the
+sender gap on paths with MTU > 1200; the non-PMTUD matrix keeps the benchmark
+MTU at 1280 for comparability. Evidence:
 `docs/evidence/http3_quic_go_matrix/2026-12-08/`.
 
 ## Open functional work

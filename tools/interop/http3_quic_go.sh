@@ -257,6 +257,8 @@ PY
   timeout_ms=30000
   netz_max_pacing_rate_bytes_per_second=0
   netz_max_pacing_rate_set=false
+  pmtud=false
+  pmtud_max_probe_size=1472
   for arg in "$@"; do
     if [[ $arg == --mode=* ]]; then
       requested_modes=("${arg#--mode=}")
@@ -274,6 +276,10 @@ PY
         --chunk-bytes=*) chunk_bytes=${arg#--chunk-bytes=} ;;
         --stream-window=*) stream_window=${arg#--stream-window=} ;;
         --timeout-ms=*) timeout_ms=${arg#--timeout-ms=} ;;
+        --pmtud) pmtud=true ;;
+        --pmtud-max-probe-size=*)
+          pmtud_max_probe_size=${arg#--pmtud-max-probe-size=}
+          ;;
         --netz-max-pacing-rate-bytes-per-second=*)
           if [[ $netz_max_pacing_rate_set == true ]]; then
             echo 'duplicate --netz-max-pacing-rate-bytes-per-second option' >&2
@@ -352,8 +358,13 @@ PY
     local capture_args=()
     if [[ $capture == true ]]; then capture_args+=(--capture); fi
     if [[ $socket_traffic == true ]]; then capture_args+=(--socket-traffic); fi
+    local pmtud_args=()
+    if [[ $pmtud == true ]]; then
+      pmtud_args=(--pmtud --pmtud-max-probe-size="$pmtud_max_probe_size")
+    fi
     python3 "$netz_root/tools/interop/http3_benchmark_check.py" \
-      ${capture_args[@]+"${capture_args[@]}"} "$@"
+      ${capture_args[@]+"${capture_args[@]}"} \
+      ${pmtud_args[@]+"${pmtud_args[@]}"} "$@"
   }
 
   check_socket_traffic() {

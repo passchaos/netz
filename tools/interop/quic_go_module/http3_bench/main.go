@@ -36,6 +36,7 @@ type benchConfig struct {
 	version       uint
 	capture       bool
 	socketTraffic bool
+	pmtud         bool
 	streams       uint
 	warmup        uint
 	iterations    uint
@@ -138,6 +139,7 @@ func main() {
 	stats := flag.Bool("stats", false, "report Go runtime heap telemetry")
 	capture := flag.Bool("capture", false, "require capture-safe UDP packetization")
 	socketTraffic := flag.Bool("socket-traffic", false, "report userspace UDP payload traffic")
+	pmtud := flag.Bool("pmtud", false, "enable DPLPMTUD on the Go endpoint")
 	flag.Parse()
 	benchRolePair = *rolePairFlag
 	if benchRolePair == "" {
@@ -149,6 +151,7 @@ func main() {
 	}
 	config := benchConfig{
 		mode: *mode, version: 1, capture: *capture, socketTraffic: *socketTraffic,
+		pmtud:   *pmtud,
 		streams: *streams, warmup: *warmup, iterations: *iterations,
 		bodyBytes: *bodyBytes, chunkBytes: *chunkBytes,
 		streamWindow:                    *streamWindow,
@@ -256,7 +259,7 @@ func (config benchConfig) quicConfig() *quic.Config {
 		MaxIncomingStreams:             int64(config.streams) + 8,
 		MaxIncomingUniStreams:          16,
 		InitialPacketSize:              mtu,
-		DisablePathMTUDiscovery:        true,
+		DisablePathMTUDiscovery:        !config.pmtud,
 	}
 }
 

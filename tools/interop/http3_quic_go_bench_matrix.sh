@@ -10,7 +10,8 @@ set -euo pipefail
 #
 # Usage:
 #   http3_quic_go_bench_matrix.sh <netz-client> <netz-server> <mode> <out-dir> \
-#     [repeats] [warmup] [iterations] [streams] [body-bytes] [stream-window]
+#     [repeats] [warmup] [iterations] [streams] [body-bytes] [stream-window] \
+#     [pmtud]
 #
 # Go must be on PATH (the harness builds and tests the quic-go fixture), and
 # Python 3.10+ must be the `python3` the harness sees.
@@ -25,6 +26,7 @@ iterations=${7:-3}
 streams=${8:-4}
 body_bytes=${9:-4194304}
 stream_window=${10:-1048576}
+pmtud=${11:-false}
 
 case $mode in
   upload | download) ;;
@@ -57,10 +59,13 @@ for repeat in $(seq 1 "$repeats"); do
     for offset in 0 1 2 3; do
       pair=${pairs[$(((offset + rotation) % 4))]}
       log="$out_dir/$mode-r$repeat-rot$rotation-$pair.log"
+      extra_args=()
+      if [[ $pmtud == true ]]; then extra_args+=(--pmtud); fi
       bash "$harness" "$client" "$server" --bench --only="$pair" \
         --mode="$mode" --warmup="$warmup" --iterations="$iterations" \
         --streams="$streams" --body-bytes="$body_bytes" \
-        --stream-window="$stream_window" >"$log" 2>&1
+        --stream-window="$stream_window" \
+        ${extra_args[@]+"${extra_args[@]}"} >"$log" 2>&1
       grep 'record=result' "$log" | sed -n \
         "s/.*role_pair=\([^ ]*\).*logical_MiB_s=\([0-9.]*\).*/record=matrix mode=$mode repeat=$repeat rotation=$rotation pairing=\1 logical_MiB_s=\2/p"
     done

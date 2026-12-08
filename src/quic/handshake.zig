@@ -281,6 +281,13 @@ pub const OneRttConfig = struct {
     max_datagram_queue_bytes: usize =
         quic.one_rtt.default_max_datagram_queue_bytes,
     max_datagram_size: usize = quic.congestion.default_max_datagram_size,
+    /// Enable DPLPMTUD on the established path. Probes start from QUIC's
+    /// guaranteed minimum and grow toward `pmtud_max_probe_size` or the
+    /// peer's advertised max_udp_payload_size. Enabling this raises the
+    /// send-buffer cap to that probe size while the first packets stay at
+    /// the minimum.
+    enable_pmtud: bool = false,
+    pmtud_max_probe_size: usize = quic.pmtu.max_ipv4_udp_payload_size,
     /// Select the 1-RTT key-update derivation for this connection. The default
     /// is RFC 9001/RFC 9369; the compatibility value exists only for pinned
     /// peers known to apply RFC 9001's update label to QUIC v2.
@@ -380,9 +387,14 @@ pub const OneRttConfig = struct {
             .stream_receive_window = self.stream_receive_window,
             .max_stream_receive_window = self.max_stream_receive_window,
             .max_datagram_size = @min(
-                self.max_datagram_size,
+                if (self.enable_pmtud)
+                    self.pmtud_max_probe_size
+                else
+                    self.max_datagram_size,
                 std.math.cast(usize, peer_transport_parameters.max_udp_payload_size) orelse std.math.maxInt(usize),
             ),
+            .enable_pmtud = self.enable_pmtud,
+            .pmtud_max_probe_size = self.pmtud_max_probe_size,
             .congestion_algorithm = self.congestion_algorithm,
             .enable_hystart = self.enable_hystart,
             .enable_pacing = self.enable_pacing,

@@ -599,8 +599,18 @@ fn runBenchmarkUpload(
     var offsets = [_]usize{0} ** benchmark.max_streams;
     var chunks: [benchmark.max_streams]netz.http3.runtime.BodyChunk = undefined;
     while (offsets[0] < config.body_bytes) {
+        // PMTUD grows the datagram size after the session starts; slice each
+        // write to the connection's current size so one chunk stays one frame
+        // in one packet.
+        const chunk_limit = @max(
+            @as(usize, 1),
+            @min(
+                config.effectiveChunk(),
+                client.currentSendDatagramSize() -| 128,
+            ),
+        );
         for (stream_ids[0..config.streams], 0..) |stream_id, index| {
-            const end = @min(payloads.streams[index].len, offsets[index] + config.effectiveChunk());
+            const end = @min(payloads.streams[index].len, offsets[index] + chunk_limit);
             chunks[index] = .{
                 .stream_id = stream_id,
                 .data = payloads.streams[index][offsets[index]..end],

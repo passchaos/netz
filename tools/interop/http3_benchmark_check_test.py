@@ -13,14 +13,25 @@ SPEC.loader.exec_module(CHECK)
 
 
 class Http3BenchmarkCheckTests(unittest.TestCase):
-    def write_pair(self, directory: str, *, checksum: int | None = None):
-        value = CHECK.aggregate_checksum(1024, 4) if checksum is None else checksum
+    def write_pair(
+        self,
+        directory: str,
+        *,
+        checksum: int | None = None,
+        body_bytes: int = 1024,
+    ):
+        value = (
+            CHECK.aggregate_checksum(body_bytes, 4)
+            if checksum is None
+            else checksum
+        )
+        total_bytes = body_bytes * 4
         common = (
             "protocol=http3 mode=download role_pair=quic-go-client+netz-server "
             "sender_role=server client_io=quic-go-netpoll server_io=zio-std-io "
             "connection_scope=fresh-per-sample body_deadline_scope=sample "
             "timing_usable=true "
-            "sample=1 streams=4 body_bytes=1024 "
+            f"sample=1 streams=4 body_bytes={body_bytes} "
             f"checksum={value} status=200 streams_finished=4 "
             "per_stream_verified=true quic_version=2 complete=true"
         )
@@ -33,7 +44,7 @@ class Http3BenchmarkCheckTests(unittest.TestCase):
             "connection_scope=fresh-per-sample "
             "benchmark_scope=same-application-shape timing_usable=true "
             "body_deadline_scope=sample "
-            "warmup=1 iterations=1 streams=4 body_bytes=1024 "
+            f"warmup=1 iterations=1 streams=4 body_bytes={body_bytes} "
             "application_chunk_requested=512 application_chunk_effective=512 "
             "stream_window=1048576 connection_window=8388608 timeout_ms=30000 "
             "steady_state_mtu=1280 quic_version=2 cipher=negotiated-unexposed "
@@ -45,13 +56,15 @@ class Http3BenchmarkCheckTests(unittest.TestCase):
             f"gro=implementation-default {config_shape}\n"
             "record=result implementation=netz result_owner=client endpoint_role=client "
             "benchmark_scope=same-application-shape "
-            f"{common} elapsed_ns=1000 logical_MiB_s=3906.250 "
-            "sent_bytes=4096 received_bytes=4096\n"
+            f"{common} elapsed_ns=1000 "
+            f"logical_MiB_s={total_bytes * 1_000_000 / 1_048_576:.3f} "
+            f"sent_bytes={total_bytes} received_bytes={total_bytes}\n"
         )
         server.write_text(
             f"implementation=netz endpoint_role=server gso=false gro=false {config_shape}\n"
             f"record=server-complete implementation=netz endpoint_role=server {common} "
-            "benchmark_scope=same-application-shape sent_bytes=4096 received_bytes=0\n"
+            f"benchmark_scope=same-application-shape sent_bytes={total_bytes} "
+            "received_bytes=0\n"
         )
         return client, server
 
@@ -174,6 +187,33 @@ class Http3BenchmarkCheckTests(unittest.TestCase):
                 iterations=1, streams=4, body_bytes=1024, quic_version=2,
                 warmup=1, chunk_bytes=512, stream_window=1048576,
                 timeout_ms=30000, client_log=client, server_log=server,
+            )
+
+    def test_pmtud_chunk_expectation_is_per_endpoint(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            client, server = self.write_pair(directory, body_bytes=16384)
+            client.write_text(
+                client.read_text().replace(
+                    "application_chunk_requested=512 "
+                    "application_chunk_effective=512",
+                    "application_chunk_requested=16384 "
+                    "application_chunk_effective=1152",
+                )
+            )
+            server.write_text(
+                server.read_text().replace(
+                    "application_chunk_requested=512 "
+                    "application_chunk_effective=512",
+                    "application_chunk_requested=16384 "
+                    "application_chunk_effective=1344",
+                )
+            )
+            CHECK.verify(
+                role_pair="quic-go-client+netz-server", mode="download",
+                iterations=1, streams=4, body_bytes=16384, quic_version=2,
+                warmup=1, chunk_bytes=16384, stream_window=1048576,
+                timeout_ms=30000, client_log=client, server_log=server,
+                pmtud=True, pmtud_max_probe_size=1472,
             )
 
     def test_duplicate_field_is_rejected(self) -> None:

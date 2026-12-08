@@ -355,6 +355,13 @@ pub const HandshakeClient = struct {
         }
     }
 
+    /// Current maximum UDP payload this connection may send, including any
+    /// DPLPMTUD growth. Applications that pace their own body chunks should
+    /// slice writes below this minus the HTTP/3 and QUIC framing overhead.
+    pub fn currentSendDatagramSize(self: *HandshakeClient) usize {
+        return self.established.connection.currentSendDatagramSize();
+    }
+
     pub fn connect(allocator: std.mem.Allocator, io: std.Io, local_address: net.IpAddress, server: net.IpAddress, limits: Limits, options: HandshakeClientOptions) Error!HandshakeClient {
         return connectBefore(
             allocator,

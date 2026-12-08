@@ -59,6 +59,8 @@ def verify(
     client_log: Path,
     server_log: Path,
     netz_max_pacing_rate_bytes_per_second: int = 0,
+    pmtud: bool = False,
+    pmtud_max_probe_size: int = 1472,
     capture: bool = False,
     socket_traffic: bool = False,
 ) -> None:
@@ -138,7 +140,14 @@ def verify(
             "streams": str(streams),
             "body_bytes": str(body_bytes),
             "application_chunk_requested": str(chunk_bytes),
-            "application_chunk_effective": str(min(chunk_bytes, 1152)),
+            "application_chunk_effective": str(
+                min(
+                    chunk_bytes,
+                    pmtud_max_probe_size - 128
+                    if pmtud and endpoints[role] == "netz"
+                    else 1152,
+                )
+            ),
             "stream_window": str(stream_window),
             "connection_window": str(stream_window * max(streams, 8)),
             "timeout_ms": str(timeout_ms),
@@ -257,6 +266,8 @@ def main() -> None:
         type=int,
         default=0,
     )
+    parser.add_argument("--pmtud", action="store_true")
+    parser.add_argument("--pmtud-max-probe-size", type=int, default=1472)
     parser.add_argument("--client-log", type=Path, required=True)
     parser.add_argument("--server-log", type=Path, required=True)
     parser.add_argument("--capture", action="store_true")
@@ -272,6 +283,8 @@ def main() -> None:
         netz_max_pacing_rate_bytes_per_second=(
             args.netz_max_pacing_rate_bytes_per_second
         ),
+        pmtud=args.pmtud,
+        pmtud_max_probe_size=args.pmtud_max_probe_size,
         capture=args.capture, socket_traffic=args.socket_traffic,
     )
 
