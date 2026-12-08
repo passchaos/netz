@@ -1,0 +1,13 @@
+record=send_pump_ab mode=upload streams=1 body_bytes=67108864 stream_window=16777216 warmup=1 iterations=5 rounds=5 schedule=alternating
+record=implementation candidate=quic-endpoint-dedicated-sender-thread-bounded-queue baseline=inline-event-loop-sends
+round=1 variant=off median_MiB_s=65.548
+round=1 variant=pump median_MiB_s=64.386
+round=2 variant=pump median_MiB_s=61.194
+round=2 variant=off median_MiB_s=64.402
+round=3 variant=off median_MiB_s=65.395
+round=3 variant=pump median_MiB_s=63.053
+round=4 variant=pump median_MiB_s=64.625
+round=4 variant=off median_MiB_s=64.134
+round=5 variant=off median_MiB_s=64.315
+round=5 variant=pump median_MiB_s=65.109
+record=send_pump_ab_summary off_median=64.402 pump_median=64.386 rounds_won=2/5 observation=rejected-queue-handoff-and-blocking-sender-offset-overlap

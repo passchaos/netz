@@ -109,6 +109,14 @@ A 7-MiB `SO_SNDBUF` (quic-go's desired send buffer) was also tested and
 rejected: 54.60 versus 61.39 MiB/s over five alternating rounds, so the
 default macOS send buffer is not the limiter (`send-buffer-ab.log`).
 
+A dedicated sender-thread pump (bounded queue, packet preparation on the
+caller overlapping socket writes on the pump) was implemented behind an
+opt-in endpoint flag and rejected: 64.39 versus 64.40 MiB/s over five
+alternating fixed-binary rounds, with the pump winning 2/5
+(`send-pump-ab.log`). The queue handoff and the pump thread's blocking send
+path offset the overlap, so the remaining gap is not recoverable by
+offloading the send syscalls alone.
+
 CPU accounting during the same netz-net upload supports the concurrency
 explanation: the netz client used 0.96-0.97 cores (about 0.86 s user and
 5.1 s sys per 5 x 64 MiB) at 61.6-63.7 MiB/s, while the quic-go client used
