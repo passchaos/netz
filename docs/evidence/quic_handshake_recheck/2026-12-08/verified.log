@@ -1,0 +1,12 @@
+[traex-zig-guard 2026-12-08 21:24:01] waiting for the global TRAE Zig build slot
+[traex-zig-guard 2026-12-08 21:24:08] started Zig tree root=73921 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+QUIC handshake/stream benchmark runtime: io_backend=zio-std-io
+QUIC real TLS 1.3 handshake benchmark
+  server verification: pinned P-256 CertificateVerify
+  iterations: 500
+  total elapsed ns: 205238666
+  connections/s: 2436.2
+  p50 ns: 289250
+  p99 ns: 579500
+  p99.9 ns: 978209
+[traex-zig-guard 2026-12-08 21:26:13] finished Zig tree root=73921 peak=3500MiB result=0

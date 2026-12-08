@@ -356,6 +356,16 @@ quicz runs put p50 at 800.3-811.9 us and median rate at 749.3 conn/s. The broad
 netz p99/rate ranges show host scheduling noise, so the result closes the
 verification-policy mismatch but does not support a universal handshake claim.
 
+An idle-host recheck at `7a08f16c` (`--mode=handshake --iterations=500`)
+measured the verified path at p50 289250 ns, p99 579500 ns and 2436.2
+connections/s; `--skip-server-verification` measured p50 241958 ns, p99
+438625 ns and 2846.0 connections/s. Verification now costs about 47 us at p50,
+and the earlier 1172-us verified figure does not reproduce outside the loaded
+scheduling conditions; logs and a 4000-iteration sample are in
+`docs/evidence/quic_handshake_recheck/2026-12-08/`. The sample attributes the
+verification delta to P-256 CertificateVerify table precompute and double
+scalar multiplication, not to certificate parsing.
+
 The echo rows use the same 1 KiB/5,000-round real-handshake workload. A fresh
 CPU-0-pinned three-run comparison measured netz at P50 10.44-10.57 us, P99
 15.22-15.53 us, and P99.9 31.89-47.02 us, versus quicz at P50 10.5-10.7 us,

@@ -1,0 +1,9 @@
+QUIC handshake/stream benchmark runtime: io_backend=zio-std-io
+QUIC real TLS 1.3 handshake benchmark
+  server verification: pinned P-256 CertificateVerify
+  iterations: 4000
+  total elapsed ns: 1790099625
+  connections/s: 2234.5
+  p50 ns: 282959
+  p99 ns: 504708
+  p99.9 ns: 1919709
