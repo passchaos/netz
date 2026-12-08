@@ -154,10 +154,11 @@
   "next_step": "Implement the explicit start/stop API and the queue/condition wiring behind an opt-in flag, then A/B the HTTP/3 download benchmark and run the QUIC/HTTP3 roots plus external interop."
  },
  "receive_pump_implementation": {
-  "status": "opt-in API and unit test landed",
+  "status": "opt-in API, receive-path branches and unit test landed",
   "api": "Endpoint.startReceivePump()/stopReceivePump(); deinit stops and joins the pump first.",
   "mechanism": "A std.Io.Group task loops on socket.receiveManyTimeout with a single message, copies each datagram into pending_received under pending_receive_mutex, signals receive_pump_condition, and bounds the FIFO at 256 datagrams. The endpoint must not move after start.",
-  "verification": "A std.Io.Threaded unit test sends one datagram, observes it in pendingReceivedCount, and consumes it through receiveBytesTimeout. The QUIC root passes 1162 tests with 25 skipped and 0 failed (one new test).",
-  "remaining_work": "Add a pump-active branch to the connection receive paths so they wait on the queue instead of reading the socket, then enable the pump in the HTTP/3 benchmark for a fixed-binary download A/B and external interop."
+  "verification": "The pump unit test covers single receive, batch receive and a short-deadline timeout path. The QUIC root passes 1162 tests with 25 skipped and 0 failed; the default path (pump inactive) is unchanged.",
+  "remaining_work": "Expose a config/option that starts the pump on the HTTP/3 benchmark client endpoint, run a fixed-binary download A/B, then the QUIC/HTTP3 roots and external interop before considering default enablement.",
+  "branches": "receiveBytesIntoTimeout, receiveManyBytesIntoTimeout, receiveBytesTimeout and receiveBytesBatchTimeout check receive_pump_active and consume/wait on the pending FIFO with a 1 ms poll that honors the caller deadline; the socket is not read while the pump is active."
  }
 }

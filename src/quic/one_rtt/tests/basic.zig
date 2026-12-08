@@ -5375,5 +5375,29 @@ test "QUIC endpoint receive pump queues datagrams for the pending FIFO" {
     } });
     defer pending.deinit(allocator);
     try std.testing.expectEqualStrings("pumped", pending.bytes);
+
+    try sender.sendBytes(receiver.address(), "batched");
+    attempts = 0;
+    while (receiver.pendingReceivedCount() == 0 and attempts < 1000) : (attempts += 1) {
+        try std.Io.sleep(io, .fromMilliseconds(1), .awake);
+    }
+    var storage: [4 * 4096]u8 = undefined;
+    var out: [4]quic.runtime.ReceivedBytesView = undefined;
+    const count = try receiver.receiveManyBytesIntoTimeout(
+        &storage,
+        &out,
+        .{ .duration = .{ .raw = .fromSeconds(1), .clock = .awake } },
+    );
+    try std.testing.expectEqual(@as(usize, 1), count);
+    try std.testing.expectEqualStrings("batched", out[0].bytes);
+
+    try std.testing.expectError(
+        error.Timeout,
+        receiver.receiveManyBytesIntoTimeout(
+            &storage,
+            &out,
+            .{ .duration = .{ .raw = .fromMilliseconds(5), .clock = .awake } },
+        ),
+    );
     receiver.stopReceivePump();
 }

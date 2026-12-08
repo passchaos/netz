@@ -1630,6 +1630,9 @@ pub const Endpoint = struct {
         if (self.gro_receive_enabled) {
             return error.CallerBufferReceiveWithGro;
         }
+        if (self.receive_pump_active) {
+            return self.receiveBytesIntoFromPump(buffer, absolute);
+        }
         var guard = try MutexGuard.initBefore(&self.socket_receive_mutex, self.io, absolute);
         defer guard.unlock();
         return self.receiveKernelBytesIntoTimeout(buffer, if (absolute) |until| .{ .deadline = until } else .none);
@@ -1677,6 +1680,9 @@ pub const Endpoint = struct {
     ) ReceiveTimeoutError!usize {
         const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
         try self.validateManyReceiveBuffers(buffer, out);
+        if (self.receive_pump_active) {
+            return self.receiveManyFromPumpIntoTimeout(buffer, out, timeout);
+        }
         var messages: [max_receive_batch_messages]net.IncomingMessage =
             undefined;
         var controls: [max_receive_batch_messages][
@@ -1776,6 +1782,7 @@ pub const Endpoint = struct {
         timeout: std.Io.Timeout,
     ) ReceiveTimeoutError!OwnedBytes {
         const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
+        if (self.receive_pump_active) return self.receiveBytesFromPump(absolute);
         if (self.takePendingReceived()) |pending| return pending;
         var guard = try MutexGuard.initBefore(&self.socket_receive_mutex, self.io, absolute);
         defer guard.unlock();
@@ -1821,6 +1828,9 @@ pub const Endpoint = struct {
         timeout: std.Io.Timeout,
     ) ReceiveTimeoutError!OwnedBytesBatch {
         const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
+        if (self.receive_pump_active) {
+            return ownedBytesAsBatch(try self.receiveBytesFromPump(absolute));
+        }
         if (self.takePendingReceived()) |pending| {
             return ownedBytesAsBatch(pending);
         }
@@ -2448,6 +2458,73 @@ pub const Endpoint = struct {
         self.pending_receive_index += 1;
         self.compactPendingReceivedIfSparse();
         return pending;
+    }
+
+    fn receiveBytesFromPump(
+        self: *Endpoint,
+        absolute: ?std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!OwnedBytes {
+        while (true) {
+            if (self.takePendingReceived()) |pending| return pending;
+            if (absolute) |until| _ = try deadline_policy.usableAwake(self.io, until);
+            try std.Io.sleep(self.io, .fromMilliseconds(1), .awake);
+        }
+    }
+
+    fn receiveBytesIntoFromPump(
+        self: *Endpoint,
+        buffer: []u8,
+        absolute: ?std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!ReceivedBytesView {
+        var pending = try self.receiveBytesFromPump(absolute);
+        defer pending.deinit(self.allocator);
+        if (pending.bytes.len > buffer.len) return error.BufferTooShort;
+        @memcpy(buffer[0..pending.bytes.len], pending.bytes);
+        return .{
+            .from = pending.from,
+            .received_on = pending.received_on,
+            .bytes = buffer[0..pending.bytes.len],
+            .ecn = pending.ecn,
+        };
+    }
+
+    fn receiveManyFromPumpIntoTimeout(
+        self: *Endpoint,
+        buffer: []u8,
+        out: []ReceivedBytesView,
+        timeout: std.Io.Timeout,
+    ) ReceiveTimeoutError!usize {
+        const absolute = try deadline_policy.fromIoTimeout(self.io, timeout);
+        const capacity = self.receiveBufferCapacity();
+        while (true) {
+            self.pending_receive_mutex.lockUncancelable(self.io);
+            var count: usize = 0;
+            while (count < out.len and
+                self.pending_receive_index < self.pending_received.items.len)
+            {
+                var pending = self.pending_received.items[self.pending_receive_index];
+                self.pending_receive_index += 1;
+                if (pending.bytes.len > capacity) {
+                    pending.deinit(self.allocator);
+                    continue;
+                }
+                const slot = buffer[count * capacity ..][0..capacity];
+                @memcpy(slot[0..pending.bytes.len], pending.bytes);
+                out[count] = .{
+                    .from = pending.from,
+                    .received_on = pending.received_on,
+                    .bytes = slot[0..pending.bytes.len],
+                    .ecn = pending.ecn,
+                };
+                pending.deinit(self.allocator);
+                count += 1;
+            }
+            self.compactPendingReceivedIfSparse();
+            self.pending_receive_mutex.unlock(self.io);
+            if (count != 0) return count;
+            if (absolute) |until| _ = try deadline_policy.usableAwake(self.io, until);
+            try std.Io.sleep(self.io, .fromMilliseconds(1), .awake);
+        }
     }
 
     /// Start an opt-in background receive pump. The endpoint must not move
