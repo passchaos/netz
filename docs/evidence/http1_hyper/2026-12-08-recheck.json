@@ -1,0 +1,12 @@
+{
+ "command": "zig build interop-http1-hyper -Doptimize=ReleaseFast",
+ "date": "2026-12-08",
+ "base_revision": "c3dbc6ab",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "peer": "Hyper 1.11.0 at 67ace6484db5d4a15367013847768f5f94f4b97d",
+ "status": "passed",
+ "scope": "Both endpoint roles over cleartext and TLS: bodies/trailers, extension methods, Expect/100-continue, graceful drain, CONNECT tunnel, generic Upgrade, and rejection of connection-control and unnegotiated response trailers.",
+ "log": "2026-12-08/recheck-c3dbc6ab.log",
+ "note": "Recheck at the current revision after the HTTP/3/QUIC ACK decimation, the WebTransport test synchronization and the Hyper pin update; no HTTP/1 protocol code changed."
+}
