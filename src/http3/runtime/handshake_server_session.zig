@@ -81,6 +81,7 @@ const requestPriority = runtime.requestPriority;
 const requestResetError = runtime.requestResetError;
 const request_failure = runtime.request_failure;
 const resolvePacedBodyChunkBytes = runtime.resolvePacedBodyChunkBytes;
+const resolveMaxStreamFrameData = runtime.resolveMaxStreamFrameData;
 const responseBodySendCapacity = runtime.responseBodySendCapacity;
 const responseResetError = runtime.responseResetError;
 const response_scheduler = runtime.response_scheduler;
@@ -180,9 +181,14 @@ pub const HandshakeServerSession = struct {
         established: quic.handshake.EstablishedConnection,
         options: HandshakeSessionOptions,
     ) Error!HandshakeServerSession {
-        const resolved_options = resolvePacedBodyChunkBytes(
-            options,
-            default_paced_response_body_chunk_bytes,
+        const resolved_options = resolveMaxStreamFrameData(
+            resolvePacedBodyChunkBytes(
+                options,
+                default_paced_response_body_chunk_bytes,
+            ),
+            established.connection.currentSendDatagramSize(),
+            established.connection.config.enable_pmtud,
+            established.connection.config.pmtud_max_probe_size,
         );
         try validateHandshakeSessionOptions(resolved_options);
         if (!http3.isHttp3Alpn(established.alpn)) return error.InvalidAlpn;

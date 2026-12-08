@@ -1408,7 +1408,13 @@ pub const HandshakeSessionOptions = struct {
     /// Opt-in connection-wide retention before CONNECT registration. The
     /// default drops unknown associations; WebTransport enables this policy.
     early_connect_datagrams: EarlyConnectDatagramLimits = .{},
-    max_stream_frame_data: usize = 1200,
+    /// Maximum HTTP/3 DATA bytes per STREAM frame.
+    ///
+    /// Zero derives the limit from the established connection: the live
+    /// datagram size minus 128 bytes of STREAM/DATA/packet framing, or the
+    /// DPLPMTUD probe size minus 128 when PMTUD is enabled. A non-zero value
+    /// overrides the derived limit.
+    max_stream_frame_data: usize = 0,
     max_informational_responses: usize =
         http3.default_max_informational_responses,
     /// Add a current IMF-fixdate `date` field to final server responses that

@@ -20,6 +20,13 @@ datagrams for the same payload than quic-go on the same path.
 - `http3.runtime.HandshakeClient.currentSendDatagramSize()` exposes the live
   datagram size (including PMTUD growth) so applications that pace their own
   body chunks can slice writes below it.
+- `HandshakeSessionOptions.max_stream_frame_data` now defaults to 0, which
+  derives the DATA frame limit from the established connection: the live
+  datagram minus 128 bytes, or the DPLPMTUD probe size minus 128 when PMTUD is
+  enabled. Applications that enable PMTUD no longer need to raise the frame
+  cap themselves; explicit non-zero values still override the derived limit.
+  `runtime.resolveMaxStreamFrameData` implements the derivation and has a
+  unit test.
 - The HTTP/3 benchmark gains `--pmtud` and `--pmtud-max-probe-size=`, the Go
   fixture gains `-pmtud` (`DisablePathMTUDiscovery: !config.pmtud`), and the
   checker, harness and 2x2 matrix driver forward the flag. With PMTUD the netz

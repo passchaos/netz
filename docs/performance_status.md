@@ -74,6 +74,12 @@ median 74.97 versus 65.04 MiB/s (+15.3%), and the slowest PMTUD sample
 (67.87) beat the fastest off sample (67.30). Evidence:
 `docs/evidence/http3_pmtu_probe/2026-12-09/`.
 
+`HandshakeSessionOptions.max_stream_frame_data` now defaults to 0, which
+derives the DATA frame limit from the connection: the live datagram minus
+128 bytes, or the DPLPMTUD probe size minus 128 when PMTUD is enabled.
+Applications that enable PMTUD get the larger frames without tuning the
+session options; explicit non-zero values still override the derivation.
+
 The high-level `writeBodyFragment` path now caps its first fragment at
 `currentSendDatagramSize() - 128`, so a 1200-byte datagram carries a
 ~1072-byte STREAM frame instead of the ~600-byte frame produced by the old

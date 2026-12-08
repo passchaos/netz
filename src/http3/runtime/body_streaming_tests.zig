@@ -47,6 +47,7 @@ const push_aggregate = runtime.push_aggregate;
 const quic = runtime.quic;
 const receiveRuntimeStreamBytes = runtime.receiveRuntimeStreamBytes;
 const resolvePacedBodyChunkBytes = runtime.resolvePacedBodyChunkBytes;
+const resolveMaxStreamFrameData = runtime.resolveMaxStreamFrameData;
 const responseHeadErrorAtFin = runtime.responseHeadErrorAtFin;
 const response_scheduler = runtime.response_scheduler;
 const routeConnectDatagramsFromPacket = runtime.routeConnectDatagramsFromPacket;
@@ -1620,5 +1621,22 @@ test "HTTP/3 handshake client streams dynamic response through small window" {
     try std.testing.expectEqual(
         @as(usize, 0),
         client.request_lifecycle.count(),
+    );
+}
+
+test "HTTP/3 default stream frame data derives from the connection datagram" {
+    const defaults: HandshakeSessionOptions = .{};
+    try std.testing.expectEqual(
+        @as(usize, 1072),
+        resolveMaxStreamFrameData(defaults, 1200, false, 1472).max_stream_frame_data,
+    );
+    try std.testing.expectEqual(
+        @as(usize, 1344),
+        resolveMaxStreamFrameData(defaults, 1200, true, 1472).max_stream_frame_data,
+    );
+    const explicit: HandshakeSessionOptions = .{ .max_stream_frame_data = 900 };
+    try std.testing.expectEqual(
+        @as(usize, 900),
+        resolveMaxStreamFrameData(explicit, 1200, true, 1472).max_stream_frame_data,
     );
 }

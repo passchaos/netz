@@ -3520,6 +3520,27 @@ pub fn resolvePacedBodyChunkBytes(
     return resolved;
 }
 
+/// Resolve the zero `max_stream_frame_data` sentinel against the established
+/// connection. Without PMTUD the live datagram size is the fixed path MTU;
+/// with PMTUD the probe size is the steady-state target, while the fragment
+/// path still caps each frame by the live datagram size during growth.
+pub fn resolveMaxStreamFrameData(
+    options: HandshakeSessionOptions,
+    live_datagram_size: usize,
+    pmtud_enabled: bool,
+    pmtud_max_probe_size: usize,
+) HandshakeSessionOptions {
+    var resolved = options;
+    if (resolved.max_stream_frame_data == 0) {
+        const datagram = if (pmtud_enabled)
+            pmtud_max_probe_size
+        else
+            live_datagram_size;
+        resolved.max_stream_frame_data = datagram -| 128;
+    }
+    return resolved;
+}
+
 pub fn applyResponseReaderSemantics(
     lifecycle: ClientRequestLifecycle,
     stream_id: u62,

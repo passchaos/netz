@@ -114,6 +114,7 @@ const requestHasProtocol = runtime.requestHasProtocol;
 const resolveEndpointWithResolverBefore = runtime.resolveEndpointWithResolverBefore;
 const resolveHostPortWithResolverBefore = runtime.resolveHostPortWithResolverBefore;
 const resolvePacedBodyChunkBytes = runtime.resolvePacedBodyChunkBytes;
+const resolveMaxStreamFrameData = runtime.resolveMaxStreamFrameData;
 const responseFieldSectionCount = runtime.responseFieldSectionCount;
 const responseHeadErrorAtFin = runtime.responseHeadErrorAtFin;
 const responseResetError = runtime.responseResetError;
@@ -1260,9 +1261,14 @@ pub const HandshakeClient = struct {
         options: HandshakeSessionOptions,
         accepted_early_request: ?*const PreparedEarlyRequest,
     ) Error!HandshakeClient {
-        const resolved_options = resolvePacedBodyChunkBytes(
-            options,
-            default_paced_request_body_chunk_bytes,
+        const resolved_options = resolveMaxStreamFrameData(
+            resolvePacedBodyChunkBytes(
+                options,
+                default_paced_request_body_chunk_bytes,
+            ),
+            established.connection.currentSendDatagramSize(),
+            established.connection.config.enable_pmtud,
+            established.connection.config.pmtud_max_probe_size,
         );
         try validateHandshakeSessionOptions(resolved_options);
         if (!http3.isHttp3Alpn(established.alpn)) return error.InvalidAlpn;
