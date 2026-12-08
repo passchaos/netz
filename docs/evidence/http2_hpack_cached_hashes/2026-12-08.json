@@ -93,11 +93,11 @@
   "hpack_filtered_lib_tests": "324 passed, 0 failed",
   "http2_root": "1014 passed, 0 failed",
   "release_fast_state_size_test": "28 passed, 0 failed",
-  "http2_hyper_interop": "not re-run in this window; the host swap guard terminated the build twice under external memory pressure. The gate passed at 306a8440, and the change keeps exact string eql semantics."
+  "http2_hyper_interop": "passed bidirectional TLS h2 interop after the host settled, including keep-alive reuse, concurrent handlers, flow-blocked cancellation and graceful drain; an earlier attempt was terminated by the host swap guard under external memory pressure."
  },
  "host_load": {
   "recorded_after_runs": "13.19 16.21 17.07",
   "note": "The shared host was busy; the A/B was interleaved so both arms saw the same load."
  },
- "verification": "Every benchmark run printed its own ns/insert and exited successfully. The map eql compares the actual strings, so cached hashes only avoid recomputation and cannot change lookup results. HTTP/2 root and the ReleaseFast state-size test passed after the change."
+ "verification": "Every benchmark run printed its own ns/insert and exited successfully. The map eql compares the actual strings, so cached hashes only avoid recomputation and cannot change lookup results. HTTP/2 root, the ReleaseFast state-size test and the bidirectional Hyper TLS interop gate passed after the change."
 }
