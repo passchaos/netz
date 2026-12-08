@@ -6,6 +6,7 @@
  "zio_base_commit": "8f4ce3a97cc69eddb03409b01d1137c2f99ef42b",
  "patch": "zio src/io.zig: Darwin sendmsg_x fast path for multi-message netSend batches (up to 64 msghdr_x per syscall), falling back to the per-message wait path on refusal or partial submission.",
  "zio_tests": "755 of 755 passed with the patch.",
+ "portability": "sendmsg_x has no declaration in the public macOS SDK headers and no man page; sys/syscall.h exposes only SYS_sendmsg_x = 481. The candidate therefore relied on an undocumented interface, which is consistent with the unstable sender regression.",
  "motivation": "The netz WebTransport client sender profile spent 2200 of 2249 main-thread samples in __sendmsg inside sendManyProgressAt; the batch send still issued one syscall per datagram. Darwin sendmsg_x can submit several datagrams per syscall.",
  "ab_method": "Fixed ReleaseFast WebTransport binaries built from the pinned zio (base) and the local patched zio (cand); interleaved wtransport-client+netz-server and netz-client+wtransport-server stream-upload runs, 1 stream x 4 MiB, 20 warmup + 5 samples, 5 rounds.",
  "ab_netz_client_sender_mib_s": {
@@ -67,6 +68,6 @@
   "cand_median": 76.68,
   "note": "The receiver arm improved slightly, but the sender arm dominates the decision."
  },
- "decision": "Rejected and reverted; the zio worktree is clean at the pinned commit. The candidate did not beat the baseline and showed an unstable two-times regression in the netz sender, so the strict fixed-binary rule rejects it. Any future Darwin batched-send attempt needs a minimal syscall-semantics test and a stable interleaved win.",
+ "decision": "Rejected and reverted; the zio worktree is clean at the pinned commit. The candidate did not beat the baseline and showed an unstable two-times regression in the netz sender, so the strict fixed-binary rule rejects it. The interface is also undocumented, so it should not be retried without a public macOS API and a stable interleaved win.",
  "logs": "2026-12-08/"
 }
