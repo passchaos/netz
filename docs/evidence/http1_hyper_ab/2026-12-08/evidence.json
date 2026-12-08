@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "gate": "bench-http1-hyper",
+ "status": "passed",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "peer": "Hyper 1.11.0 at 67ace6484db5d4a15367013847768f5f94f4b97d",
+ "command": "zig build bench-http1-hyper -Doptimize=ReleaseFast",
+ "workloads": {
+  "pipeline": "16-deep pipelined GET, 200 warmup + 2000 measured batches, 32000 requests",
+  "streaming_body_fixed": "1 MiB POST body, 16384-byte chunks",
+  "streaming_body_chunked": "1 MiB chunked body, 16384-byte chunks"
+ },
+ "results": {
+  "pipeline": {
+   "netz_median_ns": 5604,
+   "hyper_median_ns": 4094,
+   "netz_speedup": 0.731
+  },
+  "streaming_body_fixed": {
+   "netz_median_ns": 1284003,
+   "hyper_median_ns": 1365301,
+   "netz_speedup": 1.063
+  },
+  "streaming_body_chunked": {
+   "netz_median_ns": 1396671,
+   "hyper_median_ns": 1996287,
+   "netz_speedup": 1.429
+  }
+ },
+ "observation": "Body transfers are ahead of Hyper, but the 16-deep pipeline is 27% slower. A profile of the pipeline run attributes the time to sendto/recvfrom and kevent waits (I/O latency), not HTTP/1 parsing or formatting; parseRequestHead and writeHeaderLines together account for a negligible share. The write-strategy sweep on the same binary measured auto 5049 ns/request, vectored 6233 and flatten 6183, so the auto strategy is already the best local choice.",
+ "portability_changes": [
+  "tools/interop/http1_hyper_benchmark.sh defines run_with_timeout and run_pinned_with_timeout instead of requiring GNU timeout and taskset; macOS runs unpinned.",
+  "The expected Hyper revision is updated from 084473f to v1.11.0 (67ace648) in both the shell gate and the Python checker, matching the fixture lock and the HTTP/2/WebSocket Hyper gates."
+ ],
+ "next_unit": "The pipeline gap points at per-operation zio I/O latency for small batched reads/writes on macOS; any change there must be A/B verified across HTTP/1, HTTP/2 and WebSocket and must keep the body-transfer wins.",
+ "logs": "2026-12-08/"
+}

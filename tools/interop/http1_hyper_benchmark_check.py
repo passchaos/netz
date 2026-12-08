@@ -10,7 +10,7 @@ import re
 import statistics
 
 
-HYPER_REVISION = "084473f728f9d07b3be5845475aa2f62ed9ff579"
+HYPER_REVISION = "67ace6484db5d4a15367013847768f5f94f4b97d"
 SHA256 = re.compile(r"[0-9a-f]{64}")
 
 

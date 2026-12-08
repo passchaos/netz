@@ -1,6 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout. The Python fallback waits on the child
+# directly so no watchdog process outlives the gate.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
+# macOS has no taskset. The benchmark still runs without CPU pinning; Linux
+# keeps the distinct client/server CPUs the comparison was designed around.
+run_pinned_with_timeout() {
+  local seconds=$1
+  local cpu=$2
+  shift 2
+  if command -v taskset >/dev/null 2>&1; then
+    run_with_timeout "$seconds" taskset -c "$cpu" "$@"
+  else
+    run_with_timeout "$seconds" "$@"
+  fi
+}
+
 netz_pipeline=${1:?netz pipeline executable path}
 netz_body=${2:?netz body executable path}
 build_mode=${3:?netz build mode}
@@ -51,7 +89,7 @@ fi
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 hyper_root=${HYPER_ROOT:-$HOME/Work/hyper}
-expected_hyper_revision=084473f728f9d07b3be5845475aa2f62ed9ff579
+expected_hyper_revision=67ace6484db5d4a15367013847768f5f94f4b97d
 actual_hyper_revision=$(git -C "$hyper_root" rev-parse HEAD)
 if [[ $actual_hyper_revision != "$expected_hyper_revision" ]]; then
   echo "expected Hyper $expected_hyper_revision, found $actual_hyper_revision" >&2
@@ -61,9 +99,11 @@ if [[ -n $(git -C "$hyper_root" status --short) ]]; then
   echo "Hyper checkout must be clean" >&2
   exit 1
 fi
-if ! taskset -c "$cpu" true; then
-  echo "cannot pin benchmark to CPU $cpu" >&2
-  exit 1
+if command -v taskset >/dev/null 2>&1; then
+  if ! taskset -c "$cpu" true; then
+    echo "cannot pin benchmark to CPU $cpu" >&2
+    exit 1
+  fi
 fi
 
 manifest=$repo_root/tools/hyper_http1_body/Cargo.toml
@@ -112,9 +152,9 @@ run_pair() {
     printf 'record=run protocol=http1 workload=%s sample=%d implementation=%s schedule=abba cpu=%d\n' \
       "$workload" "$sample" "$implementation" "$cpu" >>"$log"
     if [[ $implementation == netz ]]; then
-      timeout 120s taskset -c "$cpu" "$netz_binary" "$@" >>"$log" 2>&1
+      run_pinned_with_timeout 120 "$cpu" "$netz_binary" "$@" >>"$log" 2>&1
     else
-      timeout 120s taskset -c "$cpu" "$hyper_binary" "$@" >>"$log" 2>&1
+      run_pinned_with_timeout 120 "$cpu" "$hyper_binary" "$@" >>"$log" 2>&1
     fi
   done
 }
