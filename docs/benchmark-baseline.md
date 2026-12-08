@@ -2,7 +2,9 @@
 
 This file records reproducible local baselines used while working toward the
 long-running goal of comparing and improving netz against the HTTP/QUIC
-implementations under `~/Work`.
+implementations under `~/Work`. The cross-protocol current status, including
+the balanced 2x2 matrices and the remaining sender gap, is summarized in
+[performance_status.md](performance_status.md).
 
 The numbers below are **not** a completion claim.  They are a starting point for
 repeatable comparisons: same host, same compiler, explicit commands, and raw

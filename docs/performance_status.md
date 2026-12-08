@@ -1,0 +1,117 @@
+# netz performance status
+
+This page is the cross-protocol status for the long-running goal of bringing
+HTTP/1, HTTP/2, HTTP/3, QUIC, WebSocket and WebTransport to the best measured
+performance. It is not a completion claim; each row links to the evidence
+directory with raw logs, commands and the exact revisions.
+
+Method rules used throughout:
+
+- comparisons are same-application-shape, with both implementations on the
+  same host, compiler/build mode and workload;
+- protocol matrices use balanced 2x2 controls (netz/netz, both cross pairs,
+  peer/peer) in rotated order, so a receiver or sender effect can be attributed
+  rather than inferred from cross pairs;
+- a performance change is adopted only when every candidate run beats every
+  baseline run in an interleaved fixed-binary A/B; rejected candidates and
+  their numbers are kept in the evidence directories.
+
+## HTTP/1 versus Hyper 1.11.0
+
+| workload | netz | Hyper | netz speedup |
+| --- | --- | --- | --- |
+| 16-deep pipeline | 3342 ns/req | 3346 ns/req | 1.001 |
+| 1-MiB fixed body | 1,080,169 ns | 1,154,117 ns | 1.068 |
+| 1-MiB chunked body | 1,208,508 ns | 1,521,608 ns | 1.259 |
+
+The pipeline gate runs a blocking client on the calling thread and the server
+on a dedicated background executor, matching Hyper's shape; the earlier
+cooperative single-executor shape measured 0.72-0.75 and was an embedding
+artifact. Evidence: `docs/evidence/http1_hyper_ab/2026-12-08/`.
+
+## HTTP/2 versus Hyper 1.11.0
+
+Single-stream body A/B: 16-KiB round trips 79,474 ns versus 141,743 ns (1.78x),
+1-MiB round trips 2,815,119 ns versus 4,170,493 ns (1.49x). Evidence:
+`docs/evidence/http2_body_hyper_ab/2026-12-08/`.
+
+h2c end-to-end shapes at `cffe06b0` (netz medians versus Hyper criterion
+runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
+81.7 us (1.85x), 100-KiB POST 91.5 versus 187.5 us (2.05x), parallel x10 empty
+51.9 versus 75.5 us (1.46x), parallel 10-KiB x100 chunks 6.81 versus 12.46 ms
+(1.83x), parallel 1-MiB responses 5.30 versus 8.08 ms (1.53x). Evidence:
+`docs/evidence/http2_h2c_zio/2026-12-08/`.
+
+## WebSocket
+
+- RFC 8441 over H2 versus Hyper, balanced controls: netz/netz 114.0 us per
+  round trip versus Hyper/Hyper 143.4 us; grouped medians put the netz server
+  and client ahead. Evidence:
+  `docs/evidence/websocket_hyper_h2_bench/2026-12-08-controls.json`.
+- RFC 9220 over H3 versus quic-go, balanced 2x2 at `4bc3bc3d`: netz/netz 41.96,
+  netz client + quic-go server 34.87, quic-go client + netz server 34.43,
+  quic-go/quic-go 31.08 logical MiB/s; the netz client is 3-7 MiB/s ahead and
+  the netz server 4-8 MiB/s ahead. Evidence:
+  `docs/evidence/websocket_h3_quic_go_matrix/2026-12-08/`.
+
+## HTTP/3 versus quic-go
+
+Balanced 2x2, 4-MiB streams (24 samples per cell): download medians 68.08
+(netz/netz), 69.48 (netz client), 56.67 (netz server) and 57.33
+(quic-go/quic-go) logical MiB/s; upload medians 64.16, 51.98, 66.92 and 54.56.
+The netz receiver is about 12 MiB/s ahead in both directions and netz-net is
+first on the standard shape. At 64 MiB the receiver lead persists (11-17
+MiB/s) while the quic-go sender is 5.9-8.6 MiB/s ahead on bulk upload.
+Evidence: `docs/evidence/http3_quic_go_matrix/2026-12-08/`.
+
+## WebTransport versus wtransport
+
+Stream upload, balanced 2x2 (40 samples per cell): netz/netz 64.41, netz client
++ wtransport server 45.78, wtransport client + netz server 75.30,
+wtransport/wtransport 62.74 logical MiB/s. The wtransport client sender is
+11-17 MiB/s ahead and the netz server receiver 13-19 MiB/s ahead; the fastest
+pair combines the wtransport client with the netz server. Datagram ping-pong
+(32-byte payload, 8 samples per cell) p50 medians: 70.3 us (netz/netz), 74.7
+(netz client), 75.1 (netz server) and 92.5 us (wtransport/wtransport); the
+netz-net pair is 24% faster than the peer pair. Evidence:
+`docs/evidence/webtransport_wtransport_matrix/2026-12-08/`.
+
+## QUIC
+
+Verified handshake at `7a08f16c` (`--mode=handshake`, 500 iterations): p50
+289,250 ns, p99 579,500 ns, 2436.2 connections/s; with
+`--skip-server-verification`: p50 241,958 ns, 2846.0 connections/s. The ~47 us
+delta is P-256 CertificateVerify table precompute and double scalar
+multiplication. Evidence: `docs/evidence/quic_handshake_recheck/2026-12-08/`.
+
+Bulk QUIC versus the historical quicz reference: stream upload 311.69 versus
+228.77 MB/s, multi-stream 314.68 versus 244.85 MB/s, aggregate 730-901 versus
+503-533 MB/s, DATAGRAM 297.06 versus 228.01 MB/s. See
+`docs/quicz_parity.md` for the full table and its security/scheduling caveats.
+
+## Known gap: single-connection stream sender
+
+The only measured deficit is the single-connection stream sender in HTTP/3 and
+WebTransport (roughly 5-20% depending on shape and peer). CPU accounting attributes it
+to a saturated single thread: the netz upload client used 0.96-0.97 cores at
+61.6-63.7 MiB/s while the quic-go client used 1.67-1.81 cores at 63.7-67.1
+MiB/s against the same netz server. Four send-path candidates were rejected
+with interleaved fixed-binary A/Bs:
+
+- connected UDP send (omit the destination sockaddr): 60.85 versus 61.10;
+- inline nonblocking `sendmsg` before the event-loop op: 61.86 versus 61.60;
+- 7-MiB `SO_SNDBUF`: 54.60 versus 61.39;
+- dedicated sender-thread pump with a bounded queue: 64.39 versus 64.40.
+
+The queue handoff, blocking send path and kernel syscall rate offset the
+attempted overlap, so further gains require a different I/O backend or larger
+datagrams; the benchmark MTU is fixed at 1280 for comparability. Evidence:
+`docs/evidence/http3_quic_go_matrix/2026-12-08/`.
+
+## Open functional work
+
+See `docs/evidence/core_protocol_acceptance/2026-12-08/README.md` for the
+current acceptance ledger. Remaining items are public HTTP/3 key-share
+sensitivity, active QUIC IP migration (this host lacks 127.0.0.2/3), browser
+HTTP/2 WebTransport deployment and complete draft conformance, and native runs
+beyond macOS aarch64.
