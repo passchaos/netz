@@ -151,10 +151,14 @@ were 64.2, 52.0, 66.9 and 54.6. Factorial estimates put the netz receiver about
 12 MiB/s ahead in both directions, the senders within about 3 MiB/s, and the
 netz-net pair first in both directions. Profiles show the download receiver
 parked in `kevent` and the download sender in the pacer, while the upload
-sender spends 89% of its samples inside `sendmsg`; the constrained-window
-workload is pacing/syscall-bound, not CPU-bound, and the 1-MiB socket-traffic
-counters show matching datagrams per transfer (1846-1863 netz versus 1842
-quic-go). See `docs/evidence/http3_quic_go_matrix/2026-12-08/README.md`.
+sender spends 89% of its samples inside `sendmsg`; the short-flow workload is
+pacing/syscall-bound, not CPU-bound, and the 1-MiB socket-traffic counters
+show matching datagrams per transfer (1846-1863 netz versus 1842 quic-go). A
+64-MiB follow-up keeps the receiver lead but shows the quic-go sender 5.9-8.6
+MiB/s ahead on bulk upload, with a 14.3-us `sendmsg` versus 11.8-us connected
+`send` microbenchmark recorded as a candidate mechanism; one netz-net bulk
+download sample timed out and did not reproduce in 100 focused runs. See
+`docs/evidence/http3_quic_go_matrix/2026-12-08/README.md`.
 
 `fuzz-quic-wire` provides a dedicated 64 KiB-bounded corpus for QUIC long
 headers, Version Negotiation, Retry parsing and integrity verification, typed

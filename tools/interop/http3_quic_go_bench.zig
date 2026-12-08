@@ -191,6 +191,10 @@ pub const Config = struct {
             .max_stream_frame_data = mtu,
             .paced_body_chunk_bytes = @intCast(self.effectiveChunk()),
             .enable_data_prefix_fast_path = true,
+            // The production default is 16 MiB; a benchmark body larger than
+            // that is an admitted workload, not an over-limit request.
+            .max_body_bytes = std.math.cast(usize, self.body_bytes) orelse
+                return error.InvalidArgument,
             .max_concurrent_request_streams = std.math.cast(usize, @as(u64, self.streams) + 8) orelse
                 return error.InvalidArgument,
         };

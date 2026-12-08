@@ -1,0 +1,17 @@
+record=matrix_config mode=upload repeats=1 warmup=1 iterations=1 streams=1 body_bytes=67108864 stream_window=16777216 pairs=netz-client+netz-server,netz-client+quic-go-server,quic-go-client+netz-server,quic-go-client+quic-go-server
+record=matrix mode=upload repeat=1 rotation=0 pairing=netz-client+netz-server logical_MiB_s=63.809
+record=matrix mode=upload repeat=1 rotation=0 pairing=netz-client+quic-go-server logical_MiB_s=45.392
+record=matrix mode=upload repeat=1 rotation=0 pairing=quic-go-client+netz-server logical_MiB_s=69.689
+record=matrix mode=upload repeat=1 rotation=0 pairing=quic-go-client+quic-go-server logical_MiB_s=52.131
+record=matrix mode=upload repeat=1 rotation=1 pairing=netz-client+quic-go-server logical_MiB_s=44.092
+record=matrix mode=upload repeat=1 rotation=1 pairing=quic-go-client+netz-server logical_MiB_s=69.215
+record=matrix mode=upload repeat=1 rotation=1 pairing=quic-go-client+quic-go-server logical_MiB_s=49.965
+record=matrix mode=upload repeat=1 rotation=1 pairing=netz-client+netz-server logical_MiB_s=60.217
+record=matrix mode=upload repeat=1 rotation=2 pairing=quic-go-client+netz-server logical_MiB_s=69.314
+record=matrix mode=upload repeat=1 rotation=2 pairing=quic-go-client+quic-go-server logical_MiB_s=55.333
+record=matrix mode=upload repeat=1 rotation=2 pairing=netz-client+netz-server logical_MiB_s=61.200
+record=matrix mode=upload repeat=1 rotation=2 pairing=netz-client+quic-go-server logical_MiB_s=48.371
+record=matrix mode=upload repeat=1 rotation=3 pairing=quic-go-client+quic-go-server logical_MiB_s=52.727
+record=matrix mode=upload repeat=1 rotation=3 pairing=netz-client+netz-server logical_MiB_s=51.050
+record=matrix mode=upload repeat=1 rotation=3 pairing=netz-client+quic-go-server logical_MiB_s=47.726
+record=matrix mode=upload repeat=1 rotation=3 pairing=quic-go-client+netz-server logical_MiB_s=67.614

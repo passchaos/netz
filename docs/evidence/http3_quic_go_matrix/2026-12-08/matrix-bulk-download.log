@@ -1,0 +1,17 @@
+record=matrix_config mode=download repeats=1 warmup=1 iterations=1 streams=1 body_bytes=67108864 stream_window=16777216 pairs=netz-client+netz-server,netz-client+quic-go-server,quic-go-client+netz-server,quic-go-client+quic-go-server
+record=matrix mode=download repeat=1 rotation=0 pairing=netz-client+netz-server logical_MiB_s=62.982
+record=matrix mode=download repeat=1 rotation=0 pairing=netz-client+quic-go-server logical_MiB_s=67.487
+record=matrix mode=download repeat=1 rotation=0 pairing=quic-go-client+netz-server logical_MiB_s=55.859
+record=matrix mode=download repeat=1 rotation=0 pairing=quic-go-client+quic-go-server logical_MiB_s=60.362
+record=matrix mode=download repeat=1 rotation=1 pairing=netz-client+quic-go-server logical_MiB_s=73.148
+record=matrix mode=download repeat=1 rotation=1 pairing=quic-go-client+netz-server logical_MiB_s=55.869
+record=matrix mode=download repeat=1 rotation=1 pairing=quic-go-client+quic-go-server logical_MiB_s=59.000
+record=matrix mode=download repeat=1 rotation=1 pairing=netz-client+netz-server logical_MiB_s=65.869
+record=matrix mode=download repeat=1 rotation=2 pairing=quic-go-client+netz-server logical_MiB_s=53.388
+record=matrix mode=download repeat=1 rotation=2 pairing=quic-go-client+quic-go-server logical_MiB_s=59.379
+record=matrix mode=download repeat=1 rotation=2 pairing=netz-client+netz-server logical_MiB_s=67.125
+record=matrix mode=download repeat=1 rotation=2 pairing=netz-client+quic-go-server logical_MiB_s=73.236
+record=matrix mode=download repeat=1 rotation=3 pairing=quic-go-client+quic-go-server logical_MiB_s=61.356
+record=matrix mode=download repeat=1 rotation=3 pairing=netz-client+netz-server logical_MiB_s=68.121
+record=matrix mode=download repeat=1 rotation=3 pairing=netz-client+quic-go-server logical_MiB_s=67.585
+record=matrix mode=download repeat=1 rotation=3 pairing=quic-go-client+netz-server logical_MiB_s=48.174

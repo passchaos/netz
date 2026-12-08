@@ -1,9 +1,13 @@
 # HTTP/3 quic-go balanced 2x2 matrix
 
 Library revision: `50a819b9` (the harness and Go fixture changes are in the
-same commit batch). Host: aarch64 macOS, Zig 0.16.0, ReleaseFast, Go 1.24.13,
-quic-go v0.59.0. The fixture's constrained flow-control windows are used
-unchanged: 8 KiB per stream and 24 KiB per connection.
+same commit batch; the 64-MiB upload fix is in the follow-up commit). Host:
+aarch64 macOS, Zig 0.16.0, ReleaseFast, Go 1.24.13, quic-go v0.59.0.
+
+The benchmark uses the harness defaults: a 1-MiB stream receive window and an
+8-MiB connection window (`stream_window * max(streams, 8)`), with a 1280-byte
+steady-state MTU. The 8/24-KiB constants in the binaries belong to the interop
+path, not the benchmark.
 
 ## Method
 
@@ -49,11 +53,11 @@ same-implementation controls this matrix adds.
 `download-client-profile.txt`: the netz receiver spends 1259 of 1292
 main-thread samples parked in `kevent` inside
 `receiveManyBytesIntoTimeout`; routing and ACK work is under 2%. The receive
-side is waiting on the window/pacing-limited sender, not CPU-bound.
+side is waiting on the sender, not CPU-bound.
 
 `download-server-profile.txt`: the netz sender spends 62 of 83 tracked
 samples in `waitForPacingAvailabilityWithDeadline`; 18 are inside `sendmsg`.
-The constrained-window download is pacer-limited.
+The short-flow download is pacer-limited.
 
 `upload-client-profile.txt`: the netz sender spends 1508 of 1697 samples
 inside `sendmsg`; packet protection and framing are about 3.5%. The upload is
@@ -61,9 +65,45 @@ syscall-bound, and the 1-MiB socket-traffic counters agree with quic-go on
 datagrams per transfer (1846-1863 versus 1842), so datagram size does not
 explain the small sender difference.
 
-These absolute values measure the constrained-window regime. The bulk
-single-stream download shape remains the separate 64-MiB measurement
-(258.5 MiB/s) in `docs/evidence/http3_client_download_ack/2026-12-08.json`.
+## 64-MiB shape
+
+A secondary matrix uses one 64-MiB stream, a 16-MiB stream window and one
+repeat of four rotations (4 samples per cell). The first attempt exposed a
+benchmark configuration gap: the netz upload server kept the production
+16-MiB `max_body_bytes` and rejected the body with `PayloadTooLarge`.
+`Config.sessionOptions()` now sets `max_body_bytes` to the configured body,
+matching the handshake-transfer benchmark, and the rerun passed.
+
+| role pair | download median | upload median |
+| --- | --- | --- |
+| netz-client+netz-server | 66.50 | 60.71 |
+| netz-client+quic-go-server | 70.37 | 46.56 |
+| quic-go-client+netz-server | 54.62 | 69.26 |
+| quic-go-client+quic-go-server | 59.87 | 52.43 |
+
+The receiver advantage persists (~11-17 MiB/s). On the bulk upload the
+quic-go sender is 5.9-8.6 MiB/s ahead, so the netz-net pair falls behind
+`quic-go-client+netz-server`. The bulk sender profile
+(`upload-sender-bulk-profile.txt`) is still 1455 of 1693 samples inside
+`sendmsg`, and the 64-MiB socket-traffic counters match (116557 versus
+116544 datagrams), so the difference is send-path duty cycle rather than
+datagram size. A local microbenchmark on this host measures 1280-byte
+loopback sends at about 14.3 us with `sendmsg`, 14.5 us with `sendto`, and
+11.8 us with `send` on a connected socket; that gap is a candidate mechanism
+but not yet attributed to the benchmark difference.
+
+One exploratory netz-net 64-MiB download sample in the first bulk matrix
+timed out on the client and then reported `StreamStateError` on the server
+(`bulk-download-flake.log`). It did not reproduce in a 100-sample focused
+stress run (median 65.76 MiB/s, range 57.88-68.96, `bulk-download-stress.log`)
+or in a second 16-invocation matrix, so it is recorded as an unreproduced
+flake rather than a characterized regression.
+
+These absolute values measure the short-flow regime. The bulk single-stream
+download shape remains the separate 64-MiB measurement (258.5 MiB/s) in
+`docs/evidence/http3_client_download_ack/2026-12-08.json`; that shape uses a
+larger datagram size, which is why it is not comparable with the 1280-byte
+matrix.
 
 ## Limitations
 
