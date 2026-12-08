@@ -33,9 +33,10 @@
  "portability_changes": [
   "tools/interop/http1_hyper_benchmark.sh defines run_with_timeout and run_pinned_with_timeout instead of requiring GNU timeout and taskset; macOS runs unpinned.",
   "The expected Hyper revision is updated from 084473f to v1.11.0 (67ace648) in both the shell gate and the Python checker, matching the fixture lock and the HTTP/2/WebSocket Hyper gates.",
-  "The gate accepts --pipeline-executors (netz pipeline only) and --keep-logs=DIR for raw per-sample records; the checker now verifies the netz pipeline config executors field matches the environment record."
+  "The gate accepts --pipeline-executors (netz pipeline only) and --keep-logs=DIR for raw per-sample records; the checker now verifies the netz pipeline config executors field matches the environment record.",
+  "The HTTP/1 pipeline benchmark accepts --role=both|server|client and --port=N for cross-pair attribution, and --executor-layout=main|background; the gate defaults to the background layout and records pipeline_executor_layout in the environment record."
  ],
- "next_unit": "The pipeline gap points at per-operation zio I/O latency for small batched reads/writes on macOS; any change there must be A/B verified across HTTP/1, HTTP/2 and WebSocket and must keep the body-transfer wins.",
+ "next_unit": "The pipeline gap was the benchmark's cooperative single-thread embedding, not zio I/O: with the client on the calling thread and the server on a background executor, netz matches Hyper. The gate now defaults to that layout. Next: audit the HTTP/2 and WebSocket gates for the same cooperative embedding before drawing performance conclusions there.",
  "logs": "2026-12-08/",
  "recheck_after_executor_option": {
   "command": "zig build bench-http1-hyper -Doptimize=ReleaseFast",
@@ -187,5 +188,58 @@
   },
   "note": "Idle-host medians. The earlier 0.794 pipeline recheck ran while background benchmarks were active, so ratios should only be compared within one ABBA run.",
   "log": "2026-12-08/ab-exec1-idle.log"
+ },
+ "crosspair_attribution": {
+  "method": "Six pairings, 10 rounds, 1000 warmup + 20000 iterations, rotated order; split pairings run the server and client as separate processes. Values are client-side ns/request medians.",
+  "medians_ns_per_request": {
+   "netz_client+netz_server_same_process": 4406,
+   "netz_client+netz_server_split": 3146,
+   "netz_client+hyper_server": 3217,
+   "hyper_client+netz_server": 3011,
+   "hyper_client+hyper_server_split": 3248,
+   "hyper_client+hyper_server_same_process": 3214
+  },
+  "observation": "The netz client and server each match or beat Hyper when paired across processes. The gate's single-process cooperative shape (server task on the client thread) is the entire pipeline gap; splitting the pair removes it.",
+  "log": "2026-12-08/crosspair-long.log"
+ },
+ "background_executor_layout": {
+  "change": "netz.runtime.Backend.initWithBackgroundExecutors keeps the calling thread out of the executor set; the HTTP/1 gate defaults to --pipeline-executor-layout=background with one worker, matching Hyper's blocking client plus dedicated server thread.",
+  "gate_s7": {
+   "pipeline": {
+    "netz_median_ns": 3342,
+    "hyper_median_ns": 3346,
+    "netz_speedup": 1.001
+   },
+   "streaming_body_fixed": {
+    "netz_median_ns": 1080169,
+    "hyper_median_ns": 1154117,
+    "netz_speedup": 1.068
+   },
+   "streaming_body_chunked": {
+    "netz_median_ns": 1208508,
+    "hyper_median_ns": 1521608,
+    "netz_speedup": 1.259
+   },
+   "log": "2026-12-08/ab-background-layout-s7.log"
+  },
+  "gate_s9": {
+   "pipeline": {
+    "netz_median_ns": 3501,
+    "hyper_median_ns": 3419,
+    "netz_speedup": 0.977
+   },
+   "streaming_body_fixed": {
+    "netz_median_ns": 1210838,
+    "hyper_median_ns": 1216735,
+    "netz_speedup": 1.005
+   },
+   "streaming_body_chunked": {
+    "netz_median_ns": 1196001,
+    "hyper_median_ns": 1621483,
+    "netz_speedup": 1.356
+   },
+   "log": "2026-12-08/ab-background-layout-s9.log"
+  },
+  "observation": "On the fair topology the pipeline is at parity (1.001 and 0.977 across two runs) instead of 0.717-0.751, and both body shapes stay ahead."
  }
 }

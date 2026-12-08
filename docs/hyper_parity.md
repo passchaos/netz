@@ -85,28 +85,28 @@ runtime-generated Date measured netz at 0.733-0.750 us/request
 
 The current zio backend was compared against Hyper 1.11.0 on aarch64 macOS
 with `zig build bench-http1-hyper -Doptimize=ReleaseFast`. The gate runs a
-16-deep pipeline and 1-MiB fixed/chunked bodies with interleaved ABBA
-samples; raw records and the profile are in
+16-deep pipeline and 1-MiB fixed/chunked bodies with seven interleaved ABBA
+samples; raw records, the cross-pair attribution, and the profile are in
 [the HTTP/1 A/B evidence](evidence/http1_hyper_ab/2026-12-08/evidence.json).
 
 ```text
 workload                 netz            Hyper           netz speedup
-16-deep pipeline         4508 ns/req     3232 ns/req     0.717
-1-MiB fixed body         1091291 ns      1122873 ns      1.029
-1-MiB chunked body       1202764 ns      1376035 ns      1.144
+16-deep pipeline         3342 ns/req     3346 ns/req     1.001
+1-MiB fixed body         1080169 ns      1154117 ns      1.068
+1-MiB chunked body       1208508 ns      1521608 ns      1.259
 ```
 
-These are seven-sample idle-host medians. An earlier five-sample run on a
-loaded host measured 4833/3836 (0.794), so compare ratios within one ABBA run
-rather than across runs. The benchmark client sets `TCP_NODELAY` after
-connect, matching the Hyper client and the accepted server side. The body
-transfers remain ahead of Hyper. The pipeline is still slower. A profile
-attributes the pipeline time to `sendto`/`recvfrom` and `kevent` waits rather
-than HTTP/1 parsing. Interleaved `--executors=1` versus `--executors=2` runs
-after the NODELAY fix show no gain (4508 versus 4639 ns/request with
-overlapping ranges; a direct interleaved loop measured 4433 versus 4539), so
-the default single executor stays and the remaining gap is event-loop/syscall
-latency rather than cooperative topology alone. This is a
+The pipeline comparison runs the same application shape on both sides: a
+blocking client on the calling thread and the server on a dedicated thread
+(`Backend.initWithBackgroundExecutors`). With both endpoints embedded in one
+single-thread executor the pipeline was 0.717-0.751; a six-way cross-pair
+attribution showed that embedding, not zio I/O, was the entire gap. A netz
+client against a Hyper server and a Hyper client against a netz server both
+run at Hyper-to-Hyper speed (3217 and 3011 ns/request versus 3214/3248),
+while the same-process netz pair costs 4406. The benchmark client also sets
+`TCP_NODELAY` after connect, matching Hyper. A profile of the cooperative
+shape attributes its time to `sendto`/`recvfrom` and `kevent` waits rather
+than HTTP/1 parsing. The body transfers remain ahead of Hyper. This is a
 same-application-shape comparison, not an equal-runtime claim.
 
 ## Implementation evidence

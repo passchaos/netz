@@ -113,6 +113,7 @@ def validate_pipeline(
     warmup: int,
     iterations: int,
     executors: int,
+    executor_layout: str,
 ) -> int:
     for record in (config, result):
         validate_common(record, implementation, "pipeline")
@@ -138,6 +139,14 @@ def validate_pipeline(
     if implementation == "netz" and config.get("executors") != str(executors):
         raise ValueError(
             f"pipeline executors mismatch: expected {executors}, {config}"
+        )
+    if (
+        implementation == "netz"
+        and config.get("executor_layout") != executor_layout
+    ):
+        raise ValueError(
+            "pipeline executor_layout mismatch: "
+            f"expected {executor_layout}, {config}"
         )
     requests = iterations * 16
     expected_result = {
@@ -208,6 +217,7 @@ def summarize(
     body_bytes: int = 1024 * 1024,
     chunk_bytes: int = 16 * 1024,
     pipeline_executors: int = 1,
+    pipeline_executor_layout: str = "main",
 ) -> list[str]:
     order = expected_order(samples)
     if cpu < 0 or warmup < 0 or iterations <= 0:
@@ -232,10 +242,13 @@ def summarize(
     validate_environment(environments[0], workload, samples, cpu)
     if workload == "pipeline" and (
         environments[0].get("pipeline_executors") != str(pipeline_executors)
+        or environments[0].get("pipeline_executor_layout")
+        != pipeline_executor_layout
     ):
         raise ValueError(
-            "environment pipeline_executors mismatch: "
-            f"expected {pipeline_executors}, {environments[0]}"
+            "environment pipeline executor mismatch: "
+            f"expected {pipeline_executors}/{pipeline_executor_layout}, "
+            f"{environments[0]}"
         )
     runs = [record for record in parsed if record["record"] != "environment"]
     if len(runs) != samples * 6:
@@ -268,7 +281,7 @@ def summarize(
         if workload == "pipeline":
             value = validate_pipeline(
                 config, result, implementation, warmup, iterations,
-                pipeline_executors,
+                pipeline_executors, pipeline_executor_layout,
             )
         elif workload == "streaming-body":
             assert mode is not None
@@ -288,6 +301,7 @@ def summarize(
     environment = environments[0]
     executors_field = (
         f" pipeline_executors={pipeline_executors}"
+        f" pipeline_executor_layout={pipeline_executor_layout}"
         if workload == "pipeline"
         else ""
     )
@@ -346,11 +360,12 @@ def main() -> None:
     parser.add_argument("--body-bytes", type=int, default=1024 * 1024)
     parser.add_argument("--chunk-bytes", type=int, default=16 * 1024)
     parser.add_argument("--pipeline-executors", type=int, default=1)
+    parser.add_argument("--pipeline-executor-layout", default="main")
     args = parser.parse_args()
     for line in summarize(
         args.log, args.workload, args.samples, args.cpu, args.warmup,
         args.iterations, args.mode, args.body_bytes, args.chunk_bytes,
-        args.pipeline_executors,
+        args.pipeline_executors, args.pipeline_executor_layout,
     ):
         print(line)
 

@@ -33,24 +33,35 @@ pub fn main(init: std.process.Init) !void {
         "\r\n".len +
         "\r\n".len +
         response_body.len;
-    var backend = try netz.runtime.Backend.initWithExecutors(
-        allocator,
-        config.executors,
-    );
+    var backend = switch (config.executor_layout) {
+        .main => try netz.runtime.Backend.initWithExecutors(
+            allocator,
+            config.executors,
+        ),
+        .background => try netz.runtime.Backend.initWithBackgroundExecutors(
+            allocator,
+            config.executors,
+        ),
+    };
     defer backend.deinit();
     const io = backend.io();
 
-    var server = try netz.http1.runtime.Server.listen(
-        allocator,
-        io,
-        .{ .ip4 = .loopback(0) },
-        .{
-            .max_head_bytes = 4096,
-            .max_body_bytes = 0,
-            .write_strategy = config.write_strategy,
-        },
-    );
-    defer server.deinit();
+    var server: netz.http1.runtime.Server = undefined;
+    var have_server = false;
+    if (config.role != .client) {
+        server = try netz.http1.runtime.Server.listen(
+            allocator,
+            io,
+            .{ .ip4 = .loopback(config.port) },
+            .{
+                .max_head_bytes = 4096,
+                .max_body_bytes = 0,
+                .write_strategy = config.write_strategy,
+            },
+        );
+        have_server = true;
+    }
+    defer if (have_server) server.deinit();
 
     const Shared = struct {
         server: *netz.http1.runtime.Server,
@@ -108,10 +119,39 @@ pub fn main(init: std.process.Init) !void {
         .response_body = response_body,
         .total_batches = config.warmup_iterations + config.iterations,
     };
-    var server_task = io.async(Shared.run, .{&shared});
-    defer server_task.cancel(io);
 
-    var client = try server.address().connect(io, .{ .mode = .stream });
+    if (config.role == .server) {
+        // Cross-pair runs start the peer separately: announce the bound port
+        // before accepting so the client process can connect.
+        std.debug.print(
+            "record=server_listening implementation=netz protocol=http1 " ++
+                "workload=pipeline port={d}\n",
+            .{server.address().getPort()},
+        );
+        Shared.run(&shared);
+        if (shared.err) |err| return err;
+        std.debug.print(
+            "record=server_complete implementation=netz protocol=http1 " ++
+                "workload=pipeline served_requests={d} complete=true\n",
+            .{shared.served_requests},
+        );
+        return;
+    }
+
+    var server_task: ?@TypeOf(io.async(Shared.run, .{&shared})) = null;
+    if (config.role == .both) {
+        server_task = io.async(Shared.run, .{&shared});
+    }
+    defer if (server_task) |*task| task.cancel(io);
+
+    var client = if (config.role == .both)
+        try server.address().connect(io, .{ .mode = .stream })
+    else blk: {
+        const address: std.Io.net.IpAddress = .{
+            .ip4 = .loopback(config.port),
+        };
+        break :blk try address.connect(io, .{ .mode = .stream });
+    };
     defer client.close(io);
     // Match the Hyper client and the accepted server side: the pipeline
     // comparison must not differ by Nagle state.
@@ -147,14 +187,20 @@ pub fn main(init: std.process.Init) !void {
     }
     const elapsed = nowNs(io) -| started;
 
-    server_task.await(io);
+    if (server_task) |*task| task.await(io);
     if (shared.err) |err| return err;
     const request_count = config.iterations * pipelined_requests;
     const expected_served_requests =
         (config.warmup_iterations + config.iterations) * pipelined_requests;
-    if (shared.served_requests != expected_served_requests) {
+    if (config.role == .both and
+        shared.served_requests != expected_served_requests)
+    {
         return error.UnexpectedServerRequestCount;
     }
+    const reported_server_requests = if (config.role == .both)
+        expected_served_requests
+    else
+        0;
     const requests_per_second = if (elapsed == 0)
         0
     else
@@ -190,7 +236,7 @@ pub fn main(init: std.process.Init) !void {
             "connection_scope=persistent pipeline_depth={d} warmup={d} " ++
             "iterations={d} request_wire_bytes={d} " ++
             "response_wire_bytes={d} pipeline_flush=true " ++
-            "write_strategy={s} executors={d}\n",
+            "write_strategy={s} executors={d} executor_layout={s}\n",
         .{
             pipelined_requests,
             config.warmup_iterations,
@@ -199,6 +245,7 @@ pub fn main(init: std.process.Init) !void {
             response_bytes,
             @tagName(config.write_strategy),
             config.executors,
+            @tagName(config.executor_layout),
         },
     );
     std.debug.print(
@@ -215,7 +262,7 @@ pub fn main(init: std.process.Init) !void {
             config.iterations,
             request_count,
             checksum,
-            expected_served_requests,
+            reported_server_requests,
             elapsed,
             elapsed / request_count,
             requests_per_second,
@@ -223,15 +270,24 @@ pub fn main(init: std.process.Init) !void {
     );
 }
 
+const Role = enum { both, server, client };
+const ExecutorLayout = enum { main, background };
+
 const Config = struct {
     response_body_bytes: usize = default_response_body_bytes,
     write_strategy: netz.http1.runtime.WriteStrategy = .auto,
     warmup_iterations: usize = default_warmup_iterations,
     iterations: usize = default_iterations,
-    /// Runtime executors. The default single executor runs the benchmark
-    /// server task and the client on the calling thread; larger values place
-    /// the server task on a background thread for a multi-threaded peer.
+    /// Runtime executors. With the `main` layout the calling thread is
+    /// executor 0 and the server task shares it with the client; with
+    /// `background` the calling thread is not an executor.
     executors: u8 = 1,
+    /// `background` keeps the calling thread out of the executor set, matching
+    /// a synchronous client plus a dedicated server worker pool.
+    executor_layout: ExecutorLayout = .main,
+    /// Cross-pair attribution: `server` and `client` run one side per process.
+    role: Role = .both,
+    port: u16 = 0,
 };
 
 fn parseConfig(init: std.process.Init) !Config {
@@ -269,10 +325,27 @@ fn parseConfig(init: std.process.Init) !Config {
                 arg["--executors=".len..],
                 10,
             );
+        } else if (std.mem.startsWith(u8, arg, "--executor-layout=")) {
+            config.executor_layout = std.meta.stringToEnum(
+                ExecutorLayout,
+                arg["--executor-layout=".len..],
+            ) orelse return error.InvalidArgument;
+        } else if (std.mem.startsWith(u8, arg, "--role=")) {
+            config.role = std.meta.stringToEnum(
+                Role,
+                arg["--role=".len..],
+            ) orelse return error.InvalidArgument;
+        } else if (std.mem.startsWith(u8, arg, "--port=")) {
+            config.port = try std.fmt.parseInt(
+                u16,
+                arg["--port=".len..],
+                10,
+            );
         } else return error.InvalidArgument;
     }
     if (config.response_body_bytes == 0 or config.iterations == 0 or
-        config.executors == 0)
+        config.executors == 0 or
+        (config.role == .client and config.port == 0))
     {
         return error.InvalidArgument;
     }

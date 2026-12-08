@@ -49,6 +49,7 @@ cpu=0
 pipeline_warmup=200
 pipeline_iterations=2000
 pipeline_executors=1
+pipeline_executor_layout=background
 keep_logs=
 body_warmup=20
 body_iterations=200
@@ -61,6 +62,7 @@ for argument in "$@"; do
     --pipeline-warmup=*) pipeline_warmup=${argument#*=} ;;
     --pipeline-iterations=*) pipeline_iterations=${argument#*=} ;;
     --pipeline-executors=*) pipeline_executors=${argument#*=} ;;
+    --pipeline-executor-layout=*) pipeline_executor_layout=${argument#*=} ;;
     --keep-logs=*) keep_logs=${argument#*=} ;;
     --body-warmup=*) body_warmup=${argument#*=} ;;
     --body-iterations=*) body_iterations=${argument#*=} ;;
@@ -92,6 +94,10 @@ if (( pipeline_iterations == 0 || pipeline_executors == 0 || \
   echo "invalid HTTP/1 benchmark workload" >&2
   exit 2
 fi
+case $pipeline_executor_layout in
+  main | background) ;;
+  *) echo "--pipeline-executor-layout must be main or background" >&2; exit 2 ;;
+esac
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 hyper_root=${HYPER_ROOT:-$HOME/Work/hyper}
@@ -174,7 +180,7 @@ run_workload() {
   shift 4
   local workload_env=
   if [[ $workload == pipeline ]]; then
-    workload_env=" pipeline_executors=$pipeline_executors"
+    workload_env=" pipeline_executors=$pipeline_executors pipeline_executor_layout=$pipeline_executor_layout"
   fi
   printf '%s\n' \
     "record=environment protocol=http1 workload=$workload samples=$samples schedule=abba cpu=$cpu host=$host arch=$arch kernel=$kernel zig=$zig_version rustc=$rustc_version netz_build_mode=$build_mode$workload_env hyper_revision=$actual_hyper_revision netz_binary_sha256=$(sha256 "$netz_binary") hyper_binary_sha256=$(sha256 "$hyper_binary") hyper_lock_sha256=$(sha256 "$repo_root/tools/hyper_http1_body/Cargo.lock") complete=true" \
@@ -184,7 +190,7 @@ run_workload() {
   done
 }
 
-netz_extra_args=(--executors="$pipeline_executors")
+netz_extra_args=(--executors="$pipeline_executors" --executor-layout="$pipeline_executor_layout")
 run_workload pipeline "$work/pipeline.log" \
   "$netz_pipeline" "$hyper_pipeline" \
   --warmup="$pipeline_warmup" --iterations="$pipeline_iterations"
@@ -193,7 +199,8 @@ python3 "$checker" \
   --log "$work/pipeline.log" --workload pipeline --samples "$samples" \
   --cpu "$cpu" --warmup "$pipeline_warmup" \
   --iterations "$pipeline_iterations" \
-  --pipeline-executors "$pipeline_executors"
+  --pipeline-executors "$pipeline_executors" \
+  --pipeline-executor-layout "$pipeline_executor_layout"
 
 for mode in fixed chunked; do
   run_workload streaming-body "$work/body-$mode.log" \

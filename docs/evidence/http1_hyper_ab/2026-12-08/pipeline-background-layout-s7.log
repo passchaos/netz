@@ -1,0 +1,176 @@
+record=environment protocol=http1 workload=pipeline samples=7 schedule=abba cpu=0 host=CQQFM2DXMQ arch=arm64 kernel=25.6.0 zig=0.16.0 rustc=1.99.0 netz_build_mode=ReleaseFast pipeline_executors=1 pipeline_executor_layout=background hyper_revision=67ace6484db5d4a15367013847768f5f94f4b97d netz_binary_sha256=f13d7c748c7ba38c3372d3f39bc9273aaee2ca13637d5826b129c80cb5a4e12d hyper_binary_sha256=da1791140fdc010433c93522b0fe71c3f850179e05e5312e92b03a72f2b5df29 hyper_lock_sha256=db336fa1c2df67362ee6cc7209176e082e14b7ae428cbc32ebb0c552d4936b9d complete=true
+record=run protocol=http1 workload=pipeline sample=1 implementation=netz schedule=abba cpu=0
+HTTP/1 pipeline runtime benchmark
+  io backend: zio-std-io
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  response body bytes: 13
+  write strategy: auto
+  requests: 32000
+  ns/request: 5756
+  requests/s: 173730
+  checksum: 2848000
+record=config implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=auto executors=1 executor_layout=background
+record=result implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=184192875 ns_per_request=5756 requests_per_s=173730 complete=true
+record=run protocol=http1 workload=pipeline sample=1 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 pipeline runtime benchmark
+  io backend: hyper-tokio
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  requests: 32000
+  ns/request: 3427
+  requests/s: 291724
+record=config implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=hyper-pipeline-flush
+record=result implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=109692542 ns_per_request=3427 requests_per_s=291724 complete=true
+record=run protocol=http1 workload=pipeline sample=2 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 pipeline runtime benchmark
+  io backend: hyper-tokio
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  requests: 32000
+  ns/request: 3193
+  requests/s: 313102
+record=config implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=hyper-pipeline-flush
+record=result implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=102202917 ns_per_request=3193 requests_per_s=313102 complete=true
+record=run protocol=http1 workload=pipeline sample=2 implementation=netz schedule=abba cpu=0
+HTTP/1 pipeline runtime benchmark
+  io backend: zio-std-io
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  response body bytes: 13
+  write strategy: auto
+  requests: 32000
+  ns/request: 3965
+  requests/s: 252205
+  checksum: 2848000
+record=config implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=auto executors=1 executor_layout=background
+record=result implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=126880666 ns_per_request=3965 requests_per_s=252205 complete=true
+record=run protocol=http1 workload=pipeline sample=3 implementation=netz schedule=abba cpu=0
+HTTP/1 pipeline runtime benchmark
+  io backend: zio-std-io
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  response body bytes: 13
+  write strategy: auto
+  requests: 32000
+  ns/request: 3313
+  requests/s: 301750
+  checksum: 2848000
+record=config implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=auto executors=1 executor_layout=background
+record=result implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=106047917 ns_per_request=3313 requests_per_s=301750 complete=true
+record=run protocol=http1 workload=pipeline sample=3 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 pipeline runtime benchmark
+  io backend: hyper-tokio
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  requests: 32000
+  ns/request: 3346
+  requests/s: 298833
+record=config implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=hyper-pipeline-flush
+record=result implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=107082917 ns_per_request=3346 requests_per_s=298833 complete=true
+record=run protocol=http1 workload=pipeline sample=4 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 pipeline runtime benchmark
+  io backend: hyper-tokio
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  requests: 32000
+  ns/request: 3295
+  requests/s: 303464
+record=config implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=hyper-pipeline-flush
+record=result implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=105448792 ns_per_request=3295 requests_per_s=303464 complete=true
+record=run protocol=http1 workload=pipeline sample=4 implementation=netz schedule=abba cpu=0
+HTTP/1 pipeline runtime benchmark
+  io backend: zio-std-io
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  response body bytes: 13
+  write strategy: auto
+  requests: 32000
+  ns/request: 3186
+  requests/s: 313871
+  checksum: 2848000
+record=config implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=auto executors=1 executor_layout=background
+record=result implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=101952458 ns_per_request=3186 requests_per_s=313871 complete=true
+record=run protocol=http1 workload=pipeline sample=5 implementation=netz schedule=abba cpu=0
+HTTP/1 pipeline runtime benchmark
+  io backend: zio-std-io
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  response body bytes: 13
+  write strategy: auto
+  requests: 32000
+  ns/request: 3726
+  requests/s: 268370
+  checksum: 2848000
+record=config implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=auto executors=1 executor_layout=background
+record=result implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=119238333 ns_per_request=3726 requests_per_s=268370 complete=true
+record=run protocol=http1 workload=pipeline sample=5 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 pipeline runtime benchmark
+  io backend: hyper-tokio
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  requests: 32000
+  ns/request: 3295
+  requests/s: 303458
+record=config implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=hyper-pipeline-flush
+record=result implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=105450917 ns_per_request=3295 requests_per_s=303458 complete=true
+record=run protocol=http1 workload=pipeline sample=6 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 pipeline runtime benchmark
+  io backend: hyper-tokio
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  requests: 32000
+  ns/request: 3555
+  requests/s: 281250
+record=config implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=hyper-pipeline-flush
+record=result implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=113777500 ns_per_request=3555 requests_per_s=281250 complete=true
+record=run protocol=http1 workload=pipeline sample=6 implementation=netz schedule=abba cpu=0
+HTTP/1 pipeline runtime benchmark
+  io backend: zio-std-io
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  response body bytes: 13
+  write strategy: auto
+  requests: 32000
+  ns/request: 3130
+  requests/s: 319485
+  checksum: 2848000
+record=config implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=auto executors=1 executor_layout=background
+record=result implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=100161000 ns_per_request=3130 requests_per_s=319485 complete=true
+record=run protocol=http1 workload=pipeline sample=7 implementation=netz schedule=abba cpu=0
+HTTP/1 pipeline runtime benchmark
+  io backend: zio-std-io
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  response body bytes: 13
+  write strategy: auto
+  requests: 32000
+  ns/request: 3342
+  requests/s: 299136
+  checksum: 2848000
+record=config implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=auto executors=1 executor_layout=background
+record=result implementation=netz protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=106974458 ns_per_request=3342 requests_per_s=299136 complete=true
+record=run protocol=http1 workload=pipeline sample=7 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 pipeline runtime benchmark
+  io backend: hyper-tokio
+  pipeline depth: 16
+  warmup iterations: 200
+  iterations: 2000
+  requests: 32000
+  ns/request: 4078
+  requests/s: 245164
+record=config implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 request_wire_bytes=35 response_wire_bytes=89 pipeline_flush=true write_strategy=hyper-pipeline-flush
+record=result implementation=hyper protocol=http1 transport=tcp workload=pipeline benchmark_scope=same-application-shape client_io=rust-std-sync server_io=hyper-tokio connection_scope=persistent pipeline_depth=16 warmup=200 iterations=2000 requests=32000 received_bytes=2848000 server_requests=35200 elapsed_ns=130524541 ns_per_request=4078 requests_per_s=245164 complete=true

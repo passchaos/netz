@@ -119,6 +119,25 @@ pub const Backend = struct {
         };
     }
 
+    /// Initialize executors that all run as background worker threads. The
+    /// calling thread stays free for synchronous work and is not an executor,
+    /// so a blocking application loop cannot run or steal scheduled tasks.
+    pub fn initWithBackgroundExecutors(
+        allocator: std.mem.Allocator,
+        executors: u8,
+    ) !Backend {
+        if (executors == 0) return error.InvalidExecutorCount;
+        const runtime = try zio.Runtime.init(allocator, .{
+            .executors = @enumFromInt(executors),
+            .enable_main_executor = false,
+        });
+        return .{
+            .allocator = allocator,
+            .backing_allocator = allocator,
+            .runtime = @ptrCast(runtime),
+        };
+    }
+
     /// Explicit spelling for applications that want to document the backend.
     pub fn initZio(allocator: std.mem.Allocator) !Backend {
         const runtime = try zio.Runtime.init(allocator, .{});
@@ -331,4 +350,24 @@ test "runtime backend accepts an explicit executor count" {
     }.run, .{io});
     try task.await(io);
     try std.testing.expectError(error.InvalidExecutorCount, Backend.initWithExecutors(std.testing.allocator, 0));
+}
+
+test "runtime backend runs executors off the calling thread" {
+    var backend = try Backend.initWithBackgroundExecutors(
+        std.testing.allocator,
+        1,
+    );
+    defer backend.deinit();
+    const io = backend.io();
+    try std.testing.expect(io.userdata != null);
+    var task = try io.concurrent(struct {
+        fn run(value: std.Io) !void {
+            try std.Io.sleep(value, .fromMilliseconds(10), .awake);
+        }
+    }.run, .{io});
+    try task.await(io);
+    try std.testing.expectError(
+        error.InvalidExecutorCount,
+        Backend.initWithBackgroundExecutors(std.testing.allocator, 0),
+    );
 }
