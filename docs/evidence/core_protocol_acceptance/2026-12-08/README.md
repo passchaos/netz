@@ -126,3 +126,19 @@ Logs: [HTTP/1](recheck-5e763463-http1.log),
 [QUIC](recheck-5e763463-quic.log),
 [WebSocket](recheck-5e763463-websocket.log),
 [WebTransport](recheck-5e763463-webtransport.log).
+
+## Revert verification at `32c4af95`
+
+The opt-in receive-pump experiment measured a regression (32.78 vs 45.12 MiB/s
+on the HTTP/3 download arm) and was reverted. Production code is back to the
+`5e763463` state; only documentation and evidence changed afterwards. The
+affected roots were re-run:
+
+| Suite | Result |
+| --- | --- |
+| HTTP/3 | 1010 passed, 4 skipped, 0 failed |
+| QUIC | 1161 passed, 25 skipped, 0 failed |
+
+HTTP/1, HTTP/2, WebSocket and WebTransport are unchanged from the `5e763463`
+recheck. Logs: [HTTP/3](revert-32c4af95-http3.log),
+[QUIC](revert-32668c43-quic.log).
