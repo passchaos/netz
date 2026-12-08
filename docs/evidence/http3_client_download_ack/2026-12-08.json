@@ -251,6 +251,17 @@
   },
   "logs": "2026-12-08/blocked-budget-ab/"
  },
+ "large_transfer_shapes": {
+  "benchmark": "zig build bench-http3-handshake-transfer -Doptimize=ReleaseFast -- --iterations=1 --body-bytes=67108864 --mode=<upload|download> --streams=<1|4> --verbose",
+  "results_mib_s": {
+   "upload_1_stream": 152.13,
+   "upload_4_streams": 173.14,
+   "download_1_stream": 258.53
+  },
+  "finding": "A single-stream upload above 16 MiB failed with the streaming request reader's PayloadTooLarge after exactly 16,777,216 bytes; the server task errored, the client waited for a response, and the 30 s transfer deadline surfaced as Timeout. The 16 MiB cap is the documented session default max_body_bytes; the benchmark had not configured it. The 4-stream 64 MiB shape passed because each stream carried exactly 16 MiB.",
+  "fix": "examples/benchmarks/bench_http3_handshake_transfer.zig now sets max_body_bytes to the configured workload body for both endpoints. The library default remains the 16 MiB safety bound.",
+  "verification": "All three large-transfer shapes complete with exact bodies after the fix; the pre-fix 64 MiB single-stream upload reproduced the hang at 03a14f67 and again with the ACK decimation reverted, so the decimation is not implicated."
+ },
  "ack_decimation": {
   "source": "src/quic/one_rtt/connection.zig effectiveAckElicitingThreshold, src/quic/handshake.zig OneRttConfig",
   "observation": "After the blocked-budget fix the client profile was dominated by per-packet ACK sends: 1622 of 3237 main-thread samples in trySendAckForPacketIfNeeded, versus 87 in the batch flush. ACK cadence 8 already measured 62.9 MiB/s against 46.7 for cadence 2.",
