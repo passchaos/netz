@@ -63,6 +63,10 @@ failures are IPv6/dual-stack endpoint timeouts and a gRPC LRS timeout,
 unrelated to these changes. Logs: `lib-test-before-fix.log`,
 `lib-test-after-fix.log`, `lib-test-after-detail.log`.
 
+A focused rerun of the affected module (`-Dtest-filter="WebTransport"`)
+reports 926 passed, 2 skipped, 0 failed, confirming the regression scope is
+closed.
+
 The preferred-address migration tests script a specific packet sequence;
 DPLPMTUD probes interleave their own send events, so those tests disable
 PMTUD explicitly (the production QUIC NAT-rebinding and interop gates run
