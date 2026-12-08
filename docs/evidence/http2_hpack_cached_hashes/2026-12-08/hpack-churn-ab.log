@@ -1,0 +1,8 @@
+pair 1 enc_baseline=151 enc_candidate=102 dec_baseline=28 dec_candidate=29
+pair 2 enc_baseline=152 enc_candidate=105 dec_baseline=28 dec_candidate=29
+pair 3 enc_baseline=148 enc_candidate=99 dec_baseline=28 dec_candidate=28
+pair 4 enc_baseline=153 enc_candidate=118 dec_baseline=32 dec_candidate=31
+pair 5 enc_baseline=162 enc_candidate=126 dec_baseline=29 dec_candidate=31
+pair 6 enc_baseline=142 enc_candidate=105 dec_baseline=29 dec_candidate=28
+pair 7 enc_baseline=149 enc_candidate=111 dec_baseline=30 dec_candidate=31
+pair 8 enc_baseline=161 enc_candidate=118 dec_baseline=38 dec_candidate=37

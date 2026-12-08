@@ -2616,6 +2616,20 @@ not maintain the indexes. The same change on the QPACK indexes measured
 so it was reverted and retained as negative evidence. The HTTP/2 root passed
 1,014 tests and the bidirectional Hyper TLS interop gate passed. See
 `docs/evidence/http2_hpack_eviction_probe_reuse/2026-12-08.json`.
+Both encoder indexes now also cache the insertion-time name and exact hash in
+the key struct and a parallel per-entry array; `hash()` returns the cached
+value while `eql` still compares the borrowed bytes, so collisions cannot
+change results. Eviction and compaction no longer rehash strings. Eight
+interleaved fixed-binary pairs measured 151.5 ns/insert at `306a8440` versus
+108.0 ns/insert, a 1.40x improvement with the candidate winning every pair;
+the decoder-only control stayed at 29.0 versus 30.0 ns/insert. Combined with
+the probe reuse, encoder churn fell from 184.0 to 108.0 ns/insert (1.70x). The
+two embedded dynamic tables add 48 bytes to the connection owner budget
+(1,696 to 1,744 in Debug/ReleaseSafe and 1,616 to 1,664 in ReleaseFast), now
+documented by the runtime state test. The HTTP/2 root passed 1,014 tests. The
+Hyper interop gate was not re-run in this window because the host swap guard
+terminated the build under external memory pressure; it passed at `306a8440`.
+See `docs/evidence/http2_hpack_cached_hashes/2026-12-08.json`.
 HPACK and QPACK now also share one canonical Huffman codec module. HPACK's
 encoder writes compressed string bytes directly into its already-reserved
 header-block output instead of allocating a temporary encoded slice and then

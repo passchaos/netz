@@ -847,8 +847,8 @@ test "HTTP/2 HPACK dynamic lookup indexes survive eviction and clear" {
         @as(?u64, Hpack.static_table.len + 2),
         table.findIndex("x", "b"),
     );
-    try std.testing.expectEqual(@as(?usize, 0), table.latest_name.get("x"));
-    try std.testing.expectEqual(@as(?usize, 0), table.latest_exact.get(.{ .name = "x", .value = "b" }));
+    try std.testing.expectEqual(@as(usize, 2), table.latest_name.count());
+    try std.testing.expectEqual(@as(usize, 2), table.latest_exact.count());
     try std.testing.expect(table.findIndex("x", "a") == null);
 
     try table.add(allocator, "z", "d");

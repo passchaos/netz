@@ -1,0 +1,103 @@
+{
+ "schema": 1,
+ "date": "2026-12-08",
+ "gate": "bench-http2-hpack",
+ "status": "passed",
+ "base_revision": "306a8440",
+ "change": "src/http2/mod.zig: HPACK dynamic-table name/exact indexes now cache each entry's name and exact hash in a parallel array and in the map key structs; hash() returns the cached value and eql still compares the borrowed strings, so collisions cannot change results. Eviction and compaction reuse insertion-time hashes instead of rehashing strings.",
+ "host": "aarch64-macos",
+ "zig_version": "0.16.0",
+ "command": "netz-bench-http2-hpack --iterations=1 --churn-iterations=200000 --samples=1 --warmup=0 (eight interleaved fixed-binary pairs)",
+ "workload": {
+  "scenario": "encoder table churn",
+  "table_size_limit_bytes": 4096,
+  "insertions_per_run": 200000,
+  "entries": "unique 19-byte names and 14-byte values, oldest-first eviction"
+ },
+ "binaries": {
+  "baseline_sha256": "92c6441510e0f03a4930dcb479f5af5f04e6e6739b107b9e32dc61f282417838",
+  "candidate_sha256": "5583ccf5f1510e13992cb82292cf60f8d954aac18747c996e2d5cdb37262bfe1",
+  "note": "Baseline built from a detached 306a8440 worktree; candidate from the working tree, both Zig 0.16.0 -Doptimize=ReleaseFast."
+ },
+ "hpack_encoder_churn_ns_per_insert": {
+  "baseline_samples": [
+   151,
+   152,
+   148,
+   153,
+   162,
+   142,
+   149,
+   161
+  ],
+  "candidate_samples": [
+   102,
+   105,
+   99,
+   118,
+   126,
+   105,
+   111,
+   118
+  ],
+  "baseline_median": 151.5,
+  "candidate_median": 108.0,
+  "median_ratio": 1.4027777777777777,
+  "median_reduction_percent": 28.71,
+  "candidate_wins": 8,
+  "pairs": 8,
+  "best_baseline": 142,
+  "worst_candidate": 126
+ },
+ "hpack_decoder_churn_control_ns_per_insert": {
+  "baseline_samples": [
+   28,
+   28,
+   28,
+   32,
+   29,
+   29,
+   30,
+   38
+  ],
+  "candidate_samples": [
+   29,
+   29,
+   28,
+   31,
+   31,
+   28,
+   31,
+   37
+  ],
+  "baseline_median": 29.0,
+  "candidate_median": 30.0,
+  "note": "Decoder tables do not maintain the encoder-only lookup indexes, so this control should not move."
+ },
+ "combined_hpack_encoder_churn": {
+  "before_removebyptr_at_b4a29fd4_ns_per_insert": 184.0,
+  "after_removebyptr_at_306a8440_ns_per_insert": 151.5,
+  "after_cached_hashes_ns_per_insert": 108.0,
+  "total_ratio": 1.7037037037037037,
+  "note": "The removeByPtr step was measured in docs/evidence/http2_hpack_eviction_probe_reuse/2026-12-08.json; this run isolates the cached-hash step against 306a8440."
+ },
+ "connection_state_budget": {
+  "debug_release_safe_before": 1696,
+  "debug_release_safe_after": 1744,
+  "release_fast_before": 1616,
+  "release_fast_after": 1664,
+  "delta_bytes": 48,
+  "reason": "Two embedded HPACK dynamic tables each gain a 24-byte parallel hash cache. The runtime state test documents the new deliberate budget."
+ },
+ "correctness": {
+  "hpack_filtered_lib_tests": "324 passed, 0 failed",
+  "http2_root": "1014 passed, 0 failed",
+  "release_fast_state_size_test": "28 passed, 0 failed",
+  "http2_hyper_interop": "not re-run in this window; the host swap guard terminated the build twice under external memory pressure. The gate passed at 306a8440, and the change keeps exact string eql semantics."
+ },
+ "host_load": {
+  "recorded_after_runs": "13.19 16.21 17.07",
+  "note": "The shared host was busy; the A/B was interleaved so both arms saw the same load."
+ },
+ "verification": "Every benchmark run printed its own ns/insert and exited successfully. The map eql compares the actual strings, so cached hashes only avoid recomputation and cannot change lookup results. HTTP/2 root and the ReleaseFast state-size test passed after the change."
+}

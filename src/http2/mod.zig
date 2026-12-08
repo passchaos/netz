@@ -1022,23 +1022,54 @@ pub const Hpack = struct {
         return std.hash.Wyhash.hash(0, bytes);
     }
 
+    fn dynamicExactHash(name: []const u8, value: []const u8) u64 {
+        var hasher = std.hash.Wyhash.init(0);
+        std.hash.autoHash(&hasher, name.len);
+        hasher.update(name);
+        std.hash.autoHash(&hasher, value.len);
+        hasher.update(value);
+        return hasher.final();
+    }
+
+    /// The hash is cached in the key so probes and compaction never rehash
+    /// borrowed strings; eql still compares the bytes, so collisions cannot
+    /// change lookup results.
+    const DynamicNameKey = struct {
+        hash: u64,
+        name: []const u8,
+    };
+
+    const DynamicNameContext = struct {
+        pub fn hash(_: @This(), key: DynamicNameKey) u64 {
+            return key.hash;
+        }
+
+        pub fn eql(_: @This(), lhs: DynamicNameKey, rhs: DynamicNameKey) bool {
+            return lhs.hash == rhs.hash and std.mem.eql(u8, lhs.name, rhs.name);
+        }
+    };
+
+    const DynamicNameIndex = std.HashMapUnmanaged(
+        DynamicNameKey,
+        usize,
+        DynamicNameContext,
+        std.hash_map.default_max_load_percentage,
+    );
+
     const DynamicExactKey = struct {
+        hash: u64,
         name: []const u8,
         value: []const u8,
     };
 
     const DynamicExactContext = struct {
         pub fn hash(_: @This(), key: DynamicExactKey) u64 {
-            var hasher = std.hash.Wyhash.init(0);
-            std.hash.autoHash(&hasher, key.name.len);
-            hasher.update(key.name);
-            std.hash.autoHash(&hasher, key.value.len);
-            hasher.update(key.value);
-            return hasher.final();
+            return key.hash;
         }
 
         pub fn eql(_: @This(), lhs: DynamicExactKey, rhs: DynamicExactKey) bool {
-            return std.mem.eql(u8, lhs.name, rhs.name) and
+            return lhs.hash == rhs.hash and
+                std.mem.eql(u8, lhs.name, rhs.name) and
                 std.mem.eql(u8, lhs.value, rhs.value);
         }
     };
@@ -1049,6 +1080,11 @@ pub const Hpack = struct {
         DynamicExactContext,
         std.hash_map.default_max_load_percentage,
     );
+
+    const EntryHashes = struct {
+        name: u64,
+        exact: u64,
+    };
 
     pub const HeaderField = struct {
         name: []const u8,
@@ -1077,8 +1113,11 @@ pub const Hpack = struct {
         /// Exact indexes point at the latest physical entry for a name or
         /// name/value pair. Keys borrow entry-owned strings and are rebuilt
         /// after compaction or redirected when evicting the current latest.
-        latest_name: std.StringHashMapUnmanaged(usize) = .empty,
+        latest_name: DynamicNameIndex = .empty,
         latest_exact: DynamicExactIndex = .empty,
+        /// Parallel to `entries` when `maintain_lookup_indexes` is set, so
+        /// eviction and compaction reuse the insertion-time hashes.
+        entry_hashes: std.ArrayList(EntryHashes) = .empty,
         size_limit: usize = default_dynamic_table_size,
         used: usize = 0,
         head: usize = 0,
@@ -1086,6 +1125,7 @@ pub const Hpack = struct {
         pub fn deinit(self: *DynamicTable, allocator: std.mem.Allocator) void {
             self.clear(allocator);
             self.entries.deinit(allocator);
+            self.entry_hashes.deinit(allocator);
             self.latest_name.deinit(allocator);
             self.latest_exact.deinit(allocator);
             self.* = undefined;
@@ -1096,6 +1136,7 @@ pub const Hpack = struct {
                 allocator.free(item.block_storage.?);
             }
             self.entries.clearRetainingCapacity();
+            self.entry_hashes.clearRetainingCapacity();
             self.latest_name.clearRetainingCapacity();
             self.latest_exact.clearRetainingCapacity();
             self.used = 0;
@@ -1150,6 +1191,10 @@ pub const Hpack = struct {
                     allocator,
                     index_count,
                 );
+                try self.entry_hashes.ensureTotalCapacity(
+                    allocator,
+                    index_count,
+                );
             }
 
             if (self.head != 0) {
@@ -1159,6 +1204,15 @@ pub const Hpack = struct {
                     retained,
                 );
                 self.entries.items.len = retained.len;
+                if (self.maintain_lookup_indexes) {
+                    const retained_hashes =
+                        self.entry_hashes.items[self.head..];
+                    @memmove(
+                        self.entry_hashes.items[0..retained_hashes.len],
+                        retained_hashes,
+                    );
+                    self.entry_hashes.items.len = retained_hashes.len;
+                }
                 self.head = 0;
             }
             self.latest_name.clearRetainingCapacity();
@@ -1196,11 +1250,23 @@ pub const Hpack = struct {
                 } else {
                     self.entries.appendAssumeCapacity(target);
                 }
+                if (self.maintain_lookup_indexes) {
+                    const hashes = EntryHashes{
+                        .name = dynamicStringHash(name),
+                        .exact = dynamicExactHash(name, value),
+                    };
+                    if (copied < self.entry_hashes.items.len) {
+                        self.entry_hashes.items[copied] = hashes;
+                    } else {
+                        self.entry_hashes.appendAssumeCapacity(hashes);
+                    }
+                }
             }
             for (self.entries.items[copied..]) |entry| {
                 allocator.free(entry.block_storage.?);
             }
             self.entries.items.len = copied;
+            if (self.maintain_lookup_indexes) self.entry_hashes.items.len = copied;
             self.size_limit = source.size_limit;
             self.used = source.used;
             if (self.maintain_lookup_indexes) self.rebuildIndexes();
@@ -1223,6 +1289,9 @@ pub const Hpack = struct {
 
             self.compactIfNeeded();
             try self.entries.ensureUnusedCapacity(allocator, 1);
+            if (self.maintain_lookup_indexes) {
+                try self.entry_hashes.ensureUnusedCapacity(allocator, 1);
+            }
             const owned = try ownedHeaderField(
                 allocator,
                 name,
@@ -1237,14 +1306,23 @@ pub const Hpack = struct {
                 // keys never transiently borrow the caller while later map
                 // growth can still fail. The errdefers restore both indexes
                 // and the single string allocation transactionally.
+                const hashes = EntryHashes{
+                    .name = dynamicStringHash(owned.name),
+                    .exact = dynamicExactHash(owned.name, owned.value),
+                };
+                const name_key = DynamicNameKey{
+                    .hash = hashes.name,
+                    .name = owned.name,
+                };
                 const name_slot = try self.latest_name.getOrPut(
                     allocator,
-                    owned.name,
+                    name_key,
                 );
                 errdefer if (!name_slot.found_existing) {
-                    _ = self.latest_name.remove(owned.name);
+                    _ = self.latest_name.remove(name_key);
                 };
                 const exact_key = DynamicExactKey{
+                    .hash = hashes.exact,
                     .name = owned.name,
                     .value = owned.value,
                 };
@@ -1255,10 +1333,11 @@ pub const Hpack = struct {
                 errdefer if (!exact_slot.found_existing) {
                     _ = self.latest_exact.remove(exact_key);
                 };
-                name_slot.key_ptr.* = owned.name;
+                name_slot.key_ptr.* = name_key;
                 name_slot.value_ptr.* = physical_index;
                 exact_slot.key_ptr.* = exact_key;
                 exact_slot.value_ptr.* = physical_index;
+                self.entry_hashes.appendAssumeCapacity(hashes);
             }
             self.entries.appendAssumeCapacity(owned);
             self.used += size;
@@ -1273,14 +1352,23 @@ pub const Hpack = struct {
         pub fn findIndex(self: DynamicTable, name: []const u8, value: []const u8) ?u64 {
             std.debug.assert(self.maintain_lookup_indexes);
             if (self.entryCount() == 0) return null;
-            const physical_index = self.latest_exact.get(.{ .name = name, .value = value }) orelse return null;
+            const key = DynamicExactKey{
+                .hash = dynamicExactHash(name, value),
+                .name = name,
+                .value = value,
+            };
+            const physical_index = self.latest_exact.get(key) orelse return null;
             if (!self.validPhysicalIndex(physical_index)) return null;
             return self.wireIndexForPhysical(physical_index);
         }
         pub fn findNameIndex(self: DynamicTable, name: []const u8) ?u64 {
             std.debug.assert(self.maintain_lookup_indexes);
             if (self.entryCount() == 0) return null;
-            const physical_index = self.latest_name.get(name) orelse return null;
+            const key = DynamicNameKey{
+                .hash = dynamicStringHash(name),
+                .name = name,
+            };
+            const physical_index = self.latest_name.get(key) orelse return null;
             if (!self.validPhysicalIndex(physical_index)) return null;
             return self.wireIndexForPhysical(physical_index);
         }
@@ -1290,7 +1378,11 @@ pub const Hpack = struct {
                 const removed = &self.entries.items[self.head];
                 self.used -= entrySize(removed.name, removed.value);
                 if (self.maintain_lookup_indexes) {
-                    self.removeLatestIndexes(removed.*, self.head);
+                    self.removeLatestIndexes(
+                        removed.*,
+                        self.head,
+                        self.entry_hashes.items[self.head],
+                    );
                 }
                 allocator.free(removed.block_storage.?);
                 self.head += 1;
@@ -1318,8 +1410,13 @@ pub const Hpack = struct {
             self: *DynamicTable,
             entry: HeaderField,
             physical_index: usize,
+            hashes: EntryHashes,
         ) void {
-            if (self.latest_name.getEntry(entry.name)) |index_entry| {
+            const name_key = DynamicNameKey{
+                .hash = hashes.name,
+                .name = entry.name,
+            };
+            if (self.latest_name.getEntry(name_key)) |index_entry| {
                 // The dynamic table evicts strictly from oldest to newest. If
                 // the latest name entry still points at the removed physical
                 // slot, no newer live entry with this name exists; removing
@@ -1332,6 +1429,7 @@ pub const Hpack = struct {
             }
 
             const exact_key = DynamicExactKey{
+                .hash = hashes.exact,
                 .name = entry.name,
                 .value = entry.value,
             };
@@ -1349,6 +1447,13 @@ pub const Hpack = struct {
             const remaining = self.entryCount();
             @memmove(self.entries.items[0..remaining], self.entries.items[self.head..]);
             self.entries.items.len = remaining;
+            if (self.maintain_lookup_indexes) {
+                @memmove(
+                    self.entry_hashes.items[0..remaining],
+                    self.entry_hashes.items[self.head..],
+                );
+                self.entry_hashes.items.len = remaining;
+            }
             self.head = 0;
             if (self.maintain_lookup_indexes) self.rebuildIndexes();
         }
@@ -1360,12 +1465,18 @@ pub const Hpack = struct {
                 // Hash-map replacement updates only the value. Rebind keys as
                 // well: they borrow entry storage, and a later eviction may
                 // free an older duplicate while this slot names a newer one.
+                const hashes = self.entry_hashes.items[index];
+                const name_key = DynamicNameKey{
+                    .hash = hashes.name,
+                    .name = entry.name,
+                };
                 const name_slot = self.latest_name.getOrPutAssumeCapacity(
-                    entry.name,
+                    name_key,
                 );
-                name_slot.key_ptr.* = entry.name;
+                name_slot.key_ptr.* = name_key;
                 name_slot.value_ptr.* = index;
                 const exact_key = DynamicExactKey{
+                    .hash = hashes.exact,
                     .name = entry.name,
                     .value = entry.value,
                 };

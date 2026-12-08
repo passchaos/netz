@@ -114,11 +114,15 @@ test "HTTP/2 TLS options forward bundled root selection" {
 
 test "HTTP/2 connection keeps optional state compact" {
     if (@sizeOf(usize) == 8) {
-        // Keep the original mutable owner budget independent of source,
-        // interface and resolver policy stored in Limits.
+        // Keep the mutable owner budget independent of source, interface and
+        // resolver policy stored in Limits. The +48 over the earlier
+        // 1696/1616 budget is the 24-byte parallel hash cache in each of the
+        // two embedded HPACK dynamic tables; it lets encoder eviction and
+        // compaction reuse insertion-time hashes instead of rehashing
+        // borrowed strings.
         const connection_owner_size: usize = switch (builtin.mode) {
-            .Debug, .ReleaseSafe => 1_696,
-            .ReleaseFast, .ReleaseSmall => 1_616,
+            .Debug, .ReleaseSafe => 1_744,
+            .ReleaseFast, .ReleaseSmall => 1_664,
         };
         try std.testing.expectEqual(connection_owner_size, @sizeOf(Connection) - @sizeOf(Limits));
         try std.testing.expectEqual(@as(usize, 48), @sizeOf(OwnedFrameSlot));
