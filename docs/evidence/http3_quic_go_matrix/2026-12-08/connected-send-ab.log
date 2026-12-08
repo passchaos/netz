@@ -1,0 +1,13 @@
+record=connected_send_ab mode=upload streams=1 body_bytes=67108864 stream_window=16777216 warmup=1 iterations=5 rounds=5 schedule=alternating
+record=implementation candidate=zio-omits-destination-sockaddr-on-connected-udp baseline=explicit-destination-sockaddr
+round=1 variant=unconnected median_MiB_s=51.462
+round=1 variant=connected median_MiB_s=61.066
+round=2 variant=connected median_MiB_s=57.961
+round=2 variant=unconnected median_MiB_s=58.839
+round=3 variant=unconnected median_MiB_s=61.095
+round=3 variant=connected median_MiB_s=54.822
+round=4 variant=connected median_MiB_s=63.059
+round=4 variant=unconnected median_MiB_s=64.022
+round=5 variant=unconnected median_MiB_s=64.506
+round=5 variant=connected median_MiB_s=60.849
+record=connected_send_ab_summary unconnected_median=61.095 connected_median=60.849 rounds_won=1/5 observation=rejected-no-throughput-gain

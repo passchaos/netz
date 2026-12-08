@@ -92,8 +92,12 @@ not close the sender gap; the single executor stays. The bulk sender profile
 116544 datagrams), so the difference is send-path duty cycle rather than
 datagram size. A local microbenchmark on this host measures 1280-byte
 loopback sends at about 14.3 us with `sendmsg`, 14.5 us with `sendto`, and
-11.8 us with `send` on a connected socket; that gap is a candidate mechanism
-but not yet attributed to the benchmark difference.
+11.8 us with `send` on a connected socket. That gap did not translate to the
+QUIC sender: a fixed candidate/baseline pair where zio omits the destination
+sockaddr on a connected single-peer client socket measured 60.85 versus
+61.10 MiB/s over five alternating rounds (the candidate won one round), so
+the connected-send fast path was rejected and reverted
+(`connected-send-ab.log`).
 
 One exploratory netz-net 64-MiB download sample in the first bulk matrix
 timed out on the client and then reported `StreamStateError` on the server
