@@ -74,6 +74,14 @@ median 74.97 versus 65.04 MiB/s (+15.3%), and the slowest PMTUD sample
 (67.87) beat the fastest off sample (67.30). Evidence:
 `docs/evidence/http3_pmtu_probe/2026-12-09/`.
 
+The high-level `writeBodyFragment` path caps its first fragment at
+`max_stream_frame_data` and the live datagram size. With the default
+1200-byte frame cap on a 1200-byte datagram the packet-length preflight
+rejects that fragment and halves it, so the path emits roughly 600-byte
+STREAM frames until PMTUD raises the datagram. No throughput benchmark
+exercises this API yet; a dedicated fragment-path shape is needed before
+changing the cap or the default.
+
 ## WebTransport versus wtransport
 
 Stream upload, balanced 2x2 (40 samples per cell): netz/netz 64.41, netz client
@@ -111,22 +119,27 @@ The only measured deficit is the single-connection stream sender in HTTP/3 and
 WebTransport (roughly 5-20% depending on shape and peer). CPU accounting attributes it
 to a saturated single thread: the netz upload client used 0.96-0.97 cores at
 61.6-63.7 MiB/s while the quic-go client used 1.67-1.81 cores at 63.7-67.1
-MiB/s against the same netz server. Four send-path candidates were rejected
+MiB/s against the same netz server. Six send-path candidates were rejected
 with interleaved fixed-binary A/Bs:
 
 - connected UDP send (omit the destination sockaddr): 60.85 versus 61.10;
 - inline nonblocking `sendmsg` before the event-loop op: 61.86 versus 61.60;
 - 7-MiB `SO_SNDBUF`: 54.60 versus 61.39;
 - dedicated sender-thread pump with a bounded queue: 64.39 versus 64.40;
-- sender task on a worker executor with a bounded queue: 59.80 versus 61.52.
+- sender task on a worker executor with a bounded queue: 59.80 versus 61.52;
+- macOS batched `sendmsg_x` in zio: run-level medians 79.48 versus 81.31
+  (the candidate lost four of five rounds) although the syscall's CPU cost
+  fell from 11.0 to 7.3 us per datagram.
 
 The queue handoff, blocking send path and kernel syscall rate offset the
-attempted overlap, so further gains require a different I/O backend. Larger
-datagrams are now available through opt-in DPLPMTUD and recover most of the
-HTTP/3 upload gap on paths with MTU > 1200; the WebTransport sender does not
-benefit from the larger MTU (see its section). The non-PMTUD matrix keeps the
-benchmark MTU at 1280 for comparability. Evidence:
-`docs/evidence/http3_quic_go_matrix/2026-12-08/`.
+attempted overlap, and batching the send syscall itself does not raise
+throughput: the sender is not syscall-throughput-bound. Larger datagrams are
+now available through opt-in DPLPMTUD and recover most of the HTTP/3 upload
+gap on paths with MTU > 1200; the WebTransport sender does not benefit from
+the larger MTU (see its section). The non-PMTUD matrix keeps the benchmark
+MTU at 1280 for comparability. Evidence:
+`docs/evidence/http3_quic_go_matrix/2026-12-08/` and
+`docs/evidence/http3_sendmsg_x/2026-12-09/`.
 
 ## Open functional work
 
