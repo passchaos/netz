@@ -63,7 +63,7 @@
   "log": "2026-12-08/client-profile.txt",
   "observation": "A 3-second sample of the netz HTTP/3 client during a netz-net download spent about 69% of samples in http3.runtime.receive.routing.response.routePacket, dominated by ResponseStreamSet.insert for each DATA frame; I/O waits were secondary."
  },
- "conclusion": "ACK cadence is a secondary lever. The receive path batches 9-11 datagrams per call (receive_batch_measurement), and the 69% routePacket cost was the per-packet blocked-budget scan walking the unread body (blocked_budget_scan); stopping at unread DATA raised the netz-net client median from 33.2 to 48.9 MiB/s, near the quic-go client. The next unit is the remaining per-frame insert/routing cost and the sender behavior under controlled load.",
+ "conclusion": "The receive path batches 9-11 datagrams per call (receive_batch_measurement), and the 69% routePacket cost was the per-packet blocked-budget scan walking the unread body (blocked_budget_scan); stopping at unread DATA raised the netz-net client median from 33.2 to 48.9 MiB/s. ACK sends then dominated the client profile, and bulk ACK decimation (ack_decimation) raised the median further to 60.1 MiB/s. The next unit is the remaining per-frame insert/routing cost and the sender behavior under controlled load.",
  "netz_net_download_long_run_mib_s": {
   "samples": 50,
   "median": 24.9925,
@@ -250,6 +250,81 @@
    "note": "Same window with the fixed binaries and load about 14: the netz client is within about 7% of the quic-go client, and the netz-net pair is at the same level."
   },
   "logs": "2026-12-08/blocked-budget-ab/"
+ },
+ "ack_decimation": {
+  "source": "src/quic/one_rtt/connection.zig effectiveAckElicitingThreshold, src/quic/handshake.zig OneRttConfig",
+  "observation": "After the blocked-budget fix the client profile was dominated by per-packet ACK sends: 1622 of 3237 main-thread samples in trySendAckForPacketIfNeeded, versus 87 in the batch flush. ACK cadence 8 already measured 62.9 MiB/s against 46.7 for cadence 2.",
+  "change": "Handshake-established 1-RTT connections keep the RFC-recommended two-packet cadence for the first 100 received ack-eliciting packets, then acknowledge every eighth packet. Reordering, immediate-ACK requests and the 25 ms delayed-ACK cap still force an ACK. A received ACK_FREQUENCY request owns the cadence and disables decimation; low-level one-RTT connections keep decimation off by default.",
+  "regression_test": "ACK decimation raises the bulk threshold after the configured count: two-packet ACKs before the start, then four-packet ACKs in the test configuration.",
+  "verification": "test-quic: 1162 passed, 25 skipped. test-http3: 1011 passed, 4 skipped.",
+  "ab_method": "Fixed ReleaseFast binaries: base is the blocked-budget fix at ACK cadence 2; cand adds decimation. Interleaved netz-client+netz-server download runs, 4 streams x 4 MiB, 1 warmup + 3 samples, 10 rounds.",
+  "ab_download_netz_client_mib_s": {
+   "base_median": 46.5,
+   "cand_median": 60.1,
+   "base_range": [
+    29.9,
+    50.9
+   ],
+   "cand_range": [
+    43.5,
+    67.9
+   ],
+   "per_round_medians": [
+    {
+     "round": 1,
+     "base": 44.47,
+     "cand": 62.95
+    },
+    {
+     "round": 2,
+     "base": 48.49,
+     "cand": 53.91
+    },
+    {
+     "round": 3,
+     "base": 47.74,
+     "cand": 61.67
+    },
+    {
+     "round": 4,
+     "base": 48.84,
+     "cand": 60.37
+    },
+    {
+     "round": 5,
+     "base": 41.83,
+     "cand": 52.58
+    },
+    {
+     "round": 6,
+     "base": 46.56,
+     "cand": 59.84
+    },
+    {
+     "round": 7,
+     "base": 47.22,
+     "cand": 56.17
+    },
+    {
+     "round": 8,
+     "base": 46.44,
+     "cand": 65.34
+    },
+    {
+     "round": 9,
+     "base": 49.54,
+     "cand": 63.83
+    },
+    {
+     "round": 10,
+     "base": 44.64,
+     "cand": 50.56
+    }
+   ],
+   "cand_wins": "10/10 interleaved rounds; minimum candidate round median 50.56 exceeds the maximum baseline round median 49.54."
+  },
+  "decision": "Adopted. The median rose 29.2% and every interleaved round's median improved. Individual samples overlap under host load, but the per-round medians separate cleanly and the change matches mature-peer bulk ACK decimation.",
+  "logs": "2026-12-08/ack-decimation/"
  },
  "receive_batch_configuration": {
   "max_raw_datagram_batch": 16,
