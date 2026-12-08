@@ -5342,3 +5342,38 @@ test "QUIC packet visitor exposes borrowed frames after transport apply" {
     try std.testing.expect(observed.stream_state_was_applied);
     try std.testing.expectEqualStrings("visited", &observed.data);
 }
+
+test "QUIC endpoint receive pump queues datagrams for the pending FIFO" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var receiver = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer receiver.deinit();
+    var sender = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer sender.deinit();
+    try receiver.startReceivePump();
+    try sender.sendBytes(receiver.address(), "pumped");
+    var attempts: usize = 0;
+    while (receiver.pendingReceivedCount() == 0 and attempts < 1000) : (attempts += 1) {
+        try std.Io.sleep(io, .fromMilliseconds(1), .awake);
+    }
+    try std.testing.expect(receiver.pendingReceivedCount() != 0);
+    var pending = try receiver.receiveBytesTimeout(.{ .duration = .{
+        .raw = .fromSeconds(1),
+        .clock = .awake,
+    } });
+    defer pending.deinit(allocator);
+    try std.testing.expectEqualStrings("pumped", pending.bytes);
+    receiver.stopReceivePump();
+}

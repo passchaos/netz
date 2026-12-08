@@ -152,5 +152,12 @@
   "design": "Add an explicit Endpoint.startReceivePump()/stopReceivePump() pair called after the endpoint reaches its final storage, with a stable-address contract. The pump fills the existing pending_received queue under pending_receive_mutex and signals a std.Io.Condition; deinit stops and joins it before closing the socket.",
   "remaining_risk": "Every receive variant must be audited for the pump path, and existing callers must not start the pump while also reading the socket directly.",
   "next_step": "Implement the explicit start/stop API and the queue/condition wiring behind an opt-in flag, then A/B the HTTP/3 download benchmark and run the QUIC/HTTP3 roots plus external interop."
+ },
+ "receive_pump_implementation": {
+  "status": "opt-in API and unit test landed",
+  "api": "Endpoint.startReceivePump()/stopReceivePump(); deinit stops and joins the pump first.",
+  "mechanism": "A std.Io.Group task loops on socket.receiveManyTimeout with a single message, copies each datagram into pending_received under pending_receive_mutex, signals receive_pump_condition, and bounds the FIFO at 256 datagrams. The endpoint must not move after start.",
+  "verification": "A std.Io.Threaded unit test sends one datagram, observes it in pendingReceivedCount, and consumes it through receiveBytesTimeout. The QUIC root passes 1162 tests with 25 skipped and 0 failed (one new test).",
+  "remaining_work": "Add a pump-active branch to the connection receive paths so they wait on the queue instead of reading the socket, then enable the pump in the HTTP/3 benchmark for a fixed-binary download A/B and external interop."
  }
 }
