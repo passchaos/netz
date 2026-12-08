@@ -546,3 +546,20 @@ Default benchmark runs do not enable either runtime's allocation telemetry or
 GNU time. These observations retain the same `same-application-shape` boundary
 as the timing results above.
 
+## quic-go 2x2 control matrix, 2026-12-08
+
+The harness now accepts `--only=<role pair>` and the Go fixture and netz
+endpoints accept a role-pair label, so netz/netz and quic-go/quic-go run
+through the same checker as the cross pairs. Two repeats of four rotated
+orders (8 samples per cell) with 20 warmup and 1000 measured 4-KiB binary-echo
+round trips measured, in logical MiB/s: netz/netz 41.96, netz client with a
+quic-go server 34.87, a quic-go client with a netz server 34.43, and
+quic-go/quic-go 31.08. Factorial estimates put the netz client 3-7 MiB/s
+ahead and the netz server 4-8 MiB/s ahead; the netz-net pair is first. The
+earlier cross-pair-only readings (32.8 versus 35.1 MiB/s) were within 1-3%
+and could not attribute the difference. This remains same-application-shape,
+not equal-wire: netz disables GSO/GRO while quic-go uses implementation
+defaults. See
+[the matrix evidence](../evidence/websocket_h3_quic_go_matrix/2026-12-08/README.md).
+
+

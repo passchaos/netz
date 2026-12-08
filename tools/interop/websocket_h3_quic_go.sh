@@ -134,12 +134,23 @@ PY
   iterations=1000
   payload_bytes=4096
   timeout_ms=30000
+  only_pair=
+  bench_args=()
   go_args=(${go_version_args[@]+"${go_version_args[@]}"})
   for arg in "$@"; do
     if [[ $arg == --version=* || $arg == --v2-only ]]; then
       echo 'select benchmark QUIC version with NETZ_WEBSOCKET_H3_INTEROP_VERSION=1|2' >&2
       exit 2
     fi
+    if [[ $arg == --only=* ]]; then
+      if [[ -n $only_pair ]]; then
+        echo 'duplicate --only option' >&2
+        exit 2
+      fi
+      only_pair=${arg#--only=}
+      continue
+    fi
+    bench_args+=("$arg")
     go_args+=("-${arg#--}")
     case "$arg" in
       --stats) stats=true ;;
@@ -149,7 +160,30 @@ PY
       --timeout-ms=*) timeout_ms=${arg#--timeout-ms=} ;;
     esac
   done
-  netz_args=(${netz_version_args[@]+"${netz_version_args[@]}"} "$@")
+  case $only_pair in
+    "" | netz-client+netz-server | netz-client+quic-go-server | \
+      quic-go-client+netz-server | quic-go-client+quic-go-server) ;;
+    *)
+      echo "unsupported --only role pair: $only_pair" >&2
+      exit 2
+      ;;
+  esac
+  run_nn=false
+  run_nc_gs=false
+  run_gc_ns=false
+  run_gc_gs=false
+  if [[ -z $only_pair ]]; then
+    run_nc_gs=true
+    run_gc_ns=true
+  else
+    case $only_pair in
+      netz-client+netz-server) run_nn=true ;;
+      netz-client+quic-go-server) run_nc_gs=true ;;
+      quic-go-client+netz-server) run_gc_ns=true ;;
+      quic-go-client+quic-go-server) run_gc_gs=true ;;
+    esac
+  fi
+  netz_args=(${netz_version_args[@]+"${netz_version_args[@]}"} ${bench_args[@]+"${bench_args[@]}"})
   time_command=()
   rss_source=gnu-time-maxrss
   if [[ -n ${TIME_BIN:-} ]]; then
@@ -202,88 +236,154 @@ PY
 MIIBMDCB1qADAgECAgISNDAKBggqhkjOPQQDAjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwHhcNMjYwMTAxMDAwMDAwWhcNMzYwMTAxMDAwMDAwWjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARawLjuCeZXZ7tsfTRAu+FcuRLUr+ELbhoX/6Hs0fLlSZe0NNZYPUqZa65oYGMMs9Ud19Qc/RZMzn4vZv5+EakUoxgwFjAUBgNVHREEDTALgglsb2NhbGhvc3QwCgYIKoZIzj0EAwIDSQAwRgIhAJFAj+UlV/FOGaVRnB/9l7wXgSet0zn4CdgFIckqC1hEAiEApPR1fJT2M9PVNn3fwdZBboKEoWrUYLVy6sMvbrhNjKU=
 -----END CERTIFICATE-----
 EOF
-  port=$(free_udp_port)
-  if [[ $stats == true ]]; then
-    run_pinned_with_timeout 180 "$server_cpu" \
-      "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-server.rss" \
-      "$work/quic-go-rfc9220-peer" \
-      -mode bench-server -addr "127.0.0.1:$port" \
-      -ca-out "$work/quic-go-bench-ca.pem" "${go_args[@]}" \
-      >"$work/quic-go-bench-server.log" 2>&1 &
-  else
-    run_pinned_with_timeout 180 "$server_cpu" "$work/quic-go-rfc9220-peer" \
-      -mode bench-server -addr "127.0.0.1:$port" \
-      -ca-out "$work/quic-go-bench-ca.pem" "${go_args[@]}" \
-      >"$work/quic-go-bench-server.log" 2>&1 &
+  if [[ $run_nc_gs == true ]]; then
+    port=$(free_udp_port)
+    if [[ $stats == true ]]; then
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-server.rss" \
+        "$work/quic-go-rfc9220-peer" \
+        -mode bench-server -addr "127.0.0.1:$port" \
+        -ca-out "$work/quic-go-bench-ca.pem" "${go_args[@]}" \
+        >"$work/quic-go-bench-server.log" 2>&1 &
+    else
+      run_pinned_with_timeout 180 "$server_cpu" "$work/quic-go-rfc9220-peer" \
+        -mode bench-server -addr "127.0.0.1:$port" \
+        -ca-out "$work/quic-go-bench-ca.pem" "${go_args[@]}" \
+        >"$work/quic-go-bench-server.log" 2>&1 &
+    fi
+    server_pid=$!
+    wait_for_line "$server_pid" "$work/quic-go-bench-server.log" \
+      QUIC_GO_WEBSOCKET_H3_BENCH_ADDR >/dev/null
+    sleep 0.05
+    if [[ $stats == true ]]; then
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "${time_command[@]}" -f '%M' -o "$work/netz-bench-client.rss" \
+        "$client" \
+        bench-client "$port" "$work/quic-go-bench-ca.pem" \
+        "${netz_args[@]}" \
+        >"$work/netz-bench-client.log" 2>&1
+    else
+      run_pinned_with_timeout 180 "$client_cpu" "$client" \
+        bench-client "$port" "$work/quic-go-bench-ca.pem" \
+        "${netz_args[@]}" \
+        >"$work/netz-bench-client.log" 2>&1
+    fi
+    wait "$server_pid"
+    server_pid=
+    if [[ $stats == true ]]; then
+      check_result netz-client+quic-go-server "$work/netz-bench-client.log" \
+        "$work/quic-go-bench-server.log" "$work/netz-bench-client.rss" \
+        "$work/quic-go-bench-server.rss"
+    else
+      check_result netz-client+quic-go-server "$work/netz-bench-client.log" \
+        "$work/quic-go-bench-server.log"
+    fi
+    cat "$work/quic-go-bench-server.log"
+    cat "$work/netz-bench-client.log"
   fi
-  server_pid=$!
-  wait_for_line "$server_pid" "$work/quic-go-bench-server.log" \
-    QUIC_GO_WEBSOCKET_H3_BENCH_ADDR >/dev/null
-  sleep 0.05
-  if [[ $stats == true ]]; then
-    run_pinned_with_timeout 180 "$client_cpu" \
-      "${time_command[@]}" -f '%M' -o "$work/netz-bench-client.rss" \
-      "$client" \
-      bench-client "$port" "$work/quic-go-bench-ca.pem" \
-      "${netz_args[@]}" \
-      >"$work/netz-bench-client.log" 2>&1
-  else
-    run_pinned_with_timeout 180 "$client_cpu" "$client" \
-      bench-client "$port" "$work/quic-go-bench-ca.pem" \
-      "${netz_args[@]}" \
-      >"$work/netz-bench-client.log" 2>&1
-  fi
-  wait "$server_pid"
-  server_pid=
-  if [[ $stats == true ]]; then
-    check_result netz-client+quic-go-server "$work/netz-bench-client.log" \
-      "$work/quic-go-bench-server.log" "$work/netz-bench-client.rss" \
-      "$work/quic-go-bench-server.rss"
-  else
-    check_result netz-client+quic-go-server "$work/netz-bench-client.log" \
-      "$work/quic-go-bench-server.log"
-  fi
-  cat "$work/quic-go-bench-server.log"
-  cat "$work/netz-bench-client.log"
 
-  port=$(free_udp_port)
-  if [[ $stats == true ]]; then
-    run_pinned_with_timeout 180 "$server_cpu" \
-      "${time_command[@]}" -f '%M' -o "$work/netz-bench-server.rss" \
-      "$server" bench-server "$port" \
-      "${netz_args[@]}" \
-      >"$work/netz-bench-server.log" 2>&1 &
-  else
-    run_pinned_with_timeout 180 "$server_cpu" "$server" \
-      bench-server "$port" "${netz_args[@]}" \
-      >"$work/netz-bench-server.log" 2>&1 &
+  if [[ $run_gc_ns == true ]]; then
+    port=$(free_udp_port)
+    if [[ $stats == true ]]; then
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "${time_command[@]}" -f '%M' -o "$work/netz-bench-server.rss" \
+        "$server" bench-server "$port" \
+        "${netz_args[@]}" \
+        >"$work/netz-bench-server.log" 2>&1 &
+    else
+      run_pinned_with_timeout 180 "$server_cpu" "$server" \
+        bench-server "$port" "${netz_args[@]}" \
+        >"$work/netz-bench-server.log" 2>&1 &
+    fi
+    server_pid=$!
+    wait_for_line "$server_pid" "$work/netz-bench-server.log" \
+      NETZ_WEBSOCKET_H3_BENCH_PORT >/dev/null
+    if [[ $stats == true ]]; then
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-client.rss" \
+        "$work/quic-go-rfc9220-peer" \
+        -mode bench-client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
+        "${go_args[@]}" >"$work/quic-go-bench-client.log" 2>&1
+    else
+      run_pinned_with_timeout 180 "$client_cpu" "$work/quic-go-rfc9220-peer" \
+        -mode bench-client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
+        "${go_args[@]}" >"$work/quic-go-bench-client.log" 2>&1
+    fi
+    wait "$server_pid"
+    server_pid=
+    if [[ $stats == true ]]; then
+      check_result quic-go-client+netz-server "$work/quic-go-bench-client.log" \
+        "$work/netz-bench-server.log" "$work/quic-go-bench-client.rss" \
+        "$work/netz-bench-server.rss"
+    else
+      check_result quic-go-client+netz-server "$work/quic-go-bench-client.log" \
+        "$work/netz-bench-server.log"
+    fi
+    cat "$work/netz-bench-server.log"
+    cat "$work/quic-go-bench-client.log"
   fi
-  server_pid=$!
-  wait_for_line "$server_pid" "$work/netz-bench-server.log" \
-    NETZ_WEBSOCKET_H3_BENCH_PORT >/dev/null
-  if [[ $stats == true ]]; then
-    run_pinned_with_timeout 180 "$client_cpu" \
-      "${time_command[@]}" -f '%M' -o "$work/quic-go-bench-client.rss" \
-      "$work/quic-go-rfc9220-peer" \
-      -mode bench-client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
-      "${go_args[@]}" >"$work/quic-go-bench-client.log" 2>&1
-  else
-    run_pinned_with_timeout 180 "$client_cpu" "$work/quic-go-rfc9220-peer" \
-      -mode bench-client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
-      "${go_args[@]}" >"$work/quic-go-bench-client.log" 2>&1
+  if [[ $run_nn == true ]]; then
+    port=$(free_udp_port)
+    if [[ $stats == true ]]; then
+      run_pinned_with_timeout 180 "$server_cpu" \
+        "${time_command[@]}" -f '%M' -o "$work/netz-bench-server.rss" \
+        "$server" bench-server "$port" \
+        --role-pair=netz-client+netz-server "${netz_args[@]}" \
+        >"$work/netz-bench-server.log" 2>&1 &
+    else
+      run_pinned_with_timeout 180 "$server_cpu" "$server" \
+        bench-server "$port" --role-pair=netz-client+netz-server \
+        "${netz_args[@]}" >"$work/netz-bench-server.log" 2>&1 &
+    fi
+    server_pid=$!
+    wait_for_line "$server_pid" "$work/netz-bench-server.log" \
+      NETZ_WEBSOCKET_H3_BENCH_PORT >/dev/null
+    if [[ $stats == true ]]; then
+      run_pinned_with_timeout 180 "$client_cpu" \
+        "${time_command[@]}" -f '%M' -o "$work/netz-bench-client.rss" \
+        "$client" bench-client "$port" "$work/netz-ca.pem" \
+        --role-pair=netz-client+netz-server "${netz_args[@]}" \
+        >"$work/netz-bench-client.log" 2>&1
+    else
+      run_pinned_with_timeout 180 "$client_cpu" "$client" \
+        bench-client "$port" "$work/netz-ca.pem" \
+        --role-pair=netz-client+netz-server "${netz_args[@]}" \
+        >"$work/netz-bench-client.log" 2>&1
+    fi
+    wait "$server_pid"
+    server_pid=
+    if [[ $stats == true ]]; then
+      check_result netz-client+netz-server "$work/netz-bench-client.log" \
+        "$work/netz-bench-server.log" "$work/netz-bench-client.rss" \
+        "$work/netz-bench-server.rss"
+    else
+      check_result netz-client+netz-server "$work/netz-bench-client.log" \
+        "$work/netz-bench-server.log"
+    fi
+    cat "$work/netz-bench-server.log"
+    cat "$work/netz-bench-client.log"
   fi
-  wait "$server_pid"
-  server_pid=
-  if [[ $stats == true ]]; then
-    check_result quic-go-client+netz-server "$work/quic-go-bench-client.log" \
-      "$work/netz-bench-server.log" "$work/quic-go-bench-client.rss" \
-      "$work/netz-bench-server.rss"
-  else
-    check_result quic-go-client+netz-server "$work/quic-go-bench-client.log" \
-      "$work/netz-bench-server.log"
+  if [[ $run_gc_gs == true ]]; then
+    port=$(free_udp_port)
+    "$work/quic-go-rfc9220-peer" -mode bench-server \
+      -addr "127.0.0.1:$port" -ca-out "$work/quic-go-gg-ca.pem" \
+      -role-pair=quic-go-client+quic-go-server "${go_args[@]}" \
+      >"$work/quic-go-gg-server.log" 2>&1 &
+    server_pid=$!
+    wait_for_line "$server_pid" "$work/quic-go-gg-server.log" \
+      QUIC_GO_WEBSOCKET_H3_BENCH_ADDR >/dev/null
+    sleep 0.05
+    "$work/quic-go-rfc9220-peer" -mode bench-client \
+      -addr "127.0.0.1:$port" -ca "$work/quic-go-gg-ca.pem" \
+      -role-pair=quic-go-client+quic-go-server "${go_args[@]}" \
+      >"$work/quic-go-gg-client.log" 2>&1
+    wait "$server_pid"
+    server_pid=
+    check_result quic-go-client+quic-go-server \
+      "$work/quic-go-gg-client.log" "$work/quic-go-gg-server.log"
+    cat "$work/quic-go-gg-server.log"
+    cat "$work/quic-go-gg-client.log"
   fi
-  cat "$work/netz-bench-server.log"
-  cat "$work/quic-go-bench-client.log"
   exit 0
 fi
 

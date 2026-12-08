@@ -65,6 +65,11 @@ def endpoint_shape(role_pair: str) -> tuple[dict[str, str], dict[str, str]]:
     implementations = {
         "netz-client+quic-go-server": {"client": "netz", "server": "quic-go"},
         "quic-go-client+netz-server": {"client": "quic-go", "server": "netz"},
+        "netz-client+netz-server": {"client": "netz", "server": "netz"},
+        "quic-go-client+quic-go-server": {
+            "client": "quic-go",
+            "server": "quic-go",
+        },
     }.get(role_pair)
     if implementations is None:
         raise ValueError("invalid WebSocket H3 role pair")

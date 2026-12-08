@@ -127,6 +127,8 @@ type deadlineReadWriter interface {
 	SetDeadline(time.Time) error
 }
 
+var benchRolePair string
+
 func main() {
 	mode := flag.String("mode", "server", "server or client")
 	address := flag.String("addr", "127.0.0.1:4433", "peer UDP address")
@@ -138,7 +140,16 @@ func main() {
 	payloadBytes := flag.Uint("payload-bytes", 4096, "benchmark binary payload bytes")
 	timeoutMS := flag.Uint("timeout-ms", 30000, "benchmark per-operation timeout milliseconds")
 	stats := flag.Bool("stats", false, "report Go runtime heap telemetry")
+	rolePairFlag := flag.String("role-pair", "", "role pair label for benchmark records (defaults by mode)")
 	flag.Parse()
+	benchRolePair = *rolePairFlag
+	if benchRolePair == "" {
+		if *mode == "bench-server" || *mode == "server" {
+			benchRolePair = "netz-client+quic-go-server"
+		} else {
+			benchRolePair = "quic-go-client+netz-server"
+		}
+	}
 	if *warmup > math.MaxUint32 || *iterations > math.MaxUint32 ||
 		*payloadBytes > math.MaxUint32 || *timeoutMS > math.MaxUint32 {
 		log.Fatal("WebSocket benchmark option exceeds uint32")
@@ -164,7 +175,7 @@ func main() {
 		}
 		runBenchmarkServer(*address, *caOut, benchmark)
 		if *stats {
-			printMemory("netz-client+quic-go-server", "server", benchmark, before, readMemory())
+			printMemory(benchRolePair, "server", benchmark, before, readMemory())
 		}
 	case "bench-client":
 		if err := benchmark.validate(); err != nil {
@@ -176,7 +187,7 @@ func main() {
 		}
 		runBenchmarkClient(*address, *caPath, benchmark)
 		if *stats {
-			printMemory("quic-go-client+netz-server", "client", benchmark, before, readMemory())
+			printMemory(benchRolePair, "client", benchmark, before, readMemory())
 		}
 	default:
 		log.Fatalf("unknown mode %q", *mode)
@@ -301,7 +312,7 @@ func runBenchmarkServer(address, caOut string, config benchmarkConfig) {
 	errChan := make(chan error, 1)
 	go func() { errChan <- server.ListenAndServe() }()
 	fmt.Printf("QUIC_GO_WEBSOCKET_H3_BENCH_ADDR=%s\n", address)
-	printBenchmarkConfig("netz-client+quic-go-server", "server", config)
+	printBenchmarkConfig(benchRolePair, "server", config)
 	select {
 	case err := <-served:
 		if err != nil {
@@ -411,12 +422,12 @@ func runBenchmarkClient(address, caPath string, config benchmarkConfig) {
 		response.Header.Get("Sec-WebSocket-Extensions") != "" {
 		log.Fatalf("unexpected benchmark RFC 9220 response: status=%d headers=%v", response.StatusCode, response.Header)
 	}
-	printBenchmarkConfig("quic-go-client+netz-server", "client", config)
+	printBenchmarkConfig(benchRolePair, "client", config)
 	elapsed, checksum, err := runBenchmarkEchoClient(stream, config, true)
 	if err != nil {
 		log.Fatal(err)
 	}
-	printBenchmarkResult("quic-go-client+netz-server", config, elapsed, checksum)
+	printBenchmarkResult(benchRolePair, config, elapsed, checksum)
 }
 
 func runBenchmarkEchoServer(stream deadlineReadWriter, config benchmarkConfig, expectMasked bool) error {
@@ -462,7 +473,7 @@ func runBenchmarkEchoServer(stream deadlineReadWriter, config benchmarkConfig, e
 	if err := writeFrameReusable(stream, opClose, closeFrame.payload, frameWriteOptions{fin: true}, nil); err != nil {
 		return err
 	}
-	printBenchmarkServerComplete("quic-go", "netz-client+quic-go-server", config, checksum)
+	printBenchmarkServerComplete("quic-go", benchRolePair, config, checksum)
 	return nil
 }
 

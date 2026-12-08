@@ -253,24 +253,36 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
         return error.InvalidArgument;
     }
     var stats = false;
+    var role_pair: []const u8 = "netz-client+quic-go-server";
+    var role_pair_set = false;
     var config_args: std.ArrayList([]const u8) = .empty;
     defer config_args.deinit(std.heap.c_allocator);
     for (args[2..]) |arg| {
         if (std.mem.eql(u8, arg, "--stats") and !stats) {
             stats = true;
+        } else if (std.mem.startsWith(u8, arg, "--role-pair=") and
+            !role_pair_set)
+        {
+            role_pair = arg["--role-pair=".len..];
+            role_pair_set = true;
         } else {
             try config_args.append(std.heap.c_allocator, arg);
         }
     }
+    if (!std.mem.eql(u8, role_pair, "netz-client+quic-go-server") and
+        !std.mem.eql(u8, role_pair, "netz-client+netz-server"))
+    {
+        return error.InvalidArgument;
+    }
     const config = try benchmark.Config.parse(config_args.items);
     var counting = CountingAllocator.init(std.heap.c_allocator);
     const allocator = if (stats) counting.allocator() else std.heap.c_allocator;
-    try runBenchmarkWithAllocator(allocator, port, args[1], config);
+    try runBenchmarkWithAllocator(allocator, port, args[1], config, role_pair);
     if (stats) {
         const snapshot = counting.snapshot();
         if (snapshot.current_bytes != 0) return error.MemoryLeak;
         benchmark.printNetzMemory(
-            "netz-client+quic-go-server",
+            role_pair,
             "client",
             config,
             snapshot,
@@ -283,6 +295,7 @@ fn runBenchmarkWithAllocator(
     port: u16,
     ca_path: []const u8,
     config: benchmark.Config,
+    role_pair: []const u8,
 ) !void {
     var backend = try netz.runtime.Backend.init(allocator);
     defer backend.deinit();
@@ -367,7 +380,7 @@ fn runBenchmarkWithAllocator(
     {
         return error.InvalidBenchmarkControl;
     }
-    benchmark.printConfig("netz-client+quic-go-server", "client", config);
+    benchmark.printConfig(role_pair, "client", config);
     const payload = try allocator.alloc(u8, config.payload_bytes);
     defer allocator.free(payload);
     const response_storage = try allocator.alloc(u8, config.payload_bytes);
@@ -407,7 +420,7 @@ fn runBenchmarkWithAllocator(
         return error.UnexpectedClose;
     }
     benchmark.printResult(
-        "netz-client+quic-go-server",
+        role_pair,
         config,
         elapsed,
         checksum,

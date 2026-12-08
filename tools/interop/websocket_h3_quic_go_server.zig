@@ -186,24 +186,36 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
     const port = try std.fmt.parseInt(u16, args[0], 10);
     if (port == 0) return error.InvalidArgument;
     var stats = false;
+    var role_pair: []const u8 = "quic-go-client+netz-server";
+    var role_pair_set = false;
     var config_args: std.ArrayList([]const u8) = .empty;
     defer config_args.deinit(std.heap.c_allocator);
     for (args[1..]) |arg| {
         if (std.mem.eql(u8, arg, "--stats") and !stats) {
             stats = true;
+        } else if (std.mem.startsWith(u8, arg, "--role-pair=") and
+            !role_pair_set)
+        {
+            role_pair = arg["--role-pair=".len..];
+            role_pair_set = true;
         } else {
             try config_args.append(std.heap.c_allocator, arg);
         }
     }
+    if (!std.mem.eql(u8, role_pair, "quic-go-client+netz-server") and
+        !std.mem.eql(u8, role_pair, "netz-client+netz-server"))
+    {
+        return error.InvalidArgument;
+    }
     const config = try benchmark.Config.parse(config_args.items);
     var counting = CountingAllocator.init(std.heap.c_allocator);
     const allocator = if (stats) counting.allocator() else std.heap.c_allocator;
-    try runBenchmarkWithAllocator(allocator, port, config);
+    try runBenchmarkWithAllocator(allocator, port, config, role_pair);
     if (stats) {
         const snapshot = counting.snapshot();
         if (snapshot.current_bytes != 0) return error.MemoryLeak;
         benchmark.printNetzMemory(
-            "quic-go-client+netz-server",
+            role_pair,
             "server",
             config,
             snapshot,
@@ -215,6 +227,7 @@ fn runBenchmarkWithAllocator(
     allocator: std.mem.Allocator,
     port: u16,
     config: benchmark.Config,
+    role_pair: []const u8,
 ) !void {
     var backend = try netz.runtime.Backend.init(allocator);
     defer backend.deinit();
@@ -279,7 +292,7 @@ fn runBenchmarkWithAllocator(
     pending_owned = false;
     defer connection.deinit();
     try connection.sendBinary("NZWSREADY");
-    benchmark.printConfig("quic-go-client+netz-server", "server", config);
+    benchmark.printConfig(role_pair, "server", config);
     const storage = try allocator.alloc(u8, config.payload_bytes);
     defer allocator.free(storage);
     var checksum: u64 = 0;
@@ -311,7 +324,7 @@ fn runBenchmarkWithAllocator(
         return error.UnexpectedClose;
     }
     benchmark.printServerComplete(
-        "quic-go-client+netz-server",
+        role_pair,
         config,
         checksum,
     );
