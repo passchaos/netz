@@ -187,7 +187,8 @@ WebSocket 575/575, WebTransport 806/806 and QUIC 1190/1192 with 2 platform
 skips. HTTP/3, WebTransport and QUIC were re-run after the sent-packet
 retirement, exact stream packet reserve and CONNECT receive-batch drain; the
 TCP roots are unaffected. The macOS full library suite also passes after
-those changes.
+those changes, and the public package surface gate (`test-package`) passes
+28/28 on the Linux host.
 
 The Linux host can run the loopback-alias gates the macOS host cannot:
 `interop-quic-quic-go` exits 0 with IP migration across 127.0.0.1/2/3

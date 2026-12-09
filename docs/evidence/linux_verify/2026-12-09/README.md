@@ -53,6 +53,8 @@ The HTTP/3 (1016/1016), WebTransport (806/806) and QUIC (1190/1192, two
 platform skips) roots were re-run green after the sent-packet retirement,
 exact packet reserve and receive-batch drain changes; the TCP roots are
 unaffected and the full macOS library suite also passes after those changes.
+The public package surface gate (`test-package`) passes 28/28 on the same
+Linux host.
 
 ## Preliminary HTTP/3 upload
 
