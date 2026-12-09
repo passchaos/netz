@@ -90,12 +90,13 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   `sendOnPath` sends one packet on a registered path using that path's state
   and PPN nonce, and `processReceivedBytesOnPathAt` receives on a registered
   path with automatic `PATH_ACK` replies; received `PATH_ACK` frames
-  acknowledge the target path's packets, and PTO retransmits each path's
-  recovery candidates on that same path. CID-based receive routing, batched
-  per-path sends, per-path loss/PMTU/ECN and path-aware qlog remain future
-  milestones in `docs/rfc10069_multipath_plan.md`; netz currently provides
-  RFC 9000 migration/path validation and application-level multipath over
-  independent connections.
+  acknowledge the target path's packets, PTO retransmits each path's
+  recovery candidates on that same path, each path carries its own remote
+  address, and `sendManyOnPath` batches packets on a registered path.
+  CID-based receive routing, per-path loss/PMTU/ECN and path-aware qlog
+  remain future milestones in `docs/rfc10069_multipath_plan.md`; netz
+  currently provides RFC 9000 migration/path validation and application-level
+  multipath over independent connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
