@@ -40,6 +40,33 @@ Logs: [linux-http1.log](linux-http1.log), [linux-http2.log](linux-http2.log),
 [linux-websocket.log](linux-websocket.log),
 [linux-webtransport.log](linux-webtransport.log).
 
+## External peers at `a00bcad7`
+
+The independent-peer gates were rerun on the same tree (macOS aarch64):
+
+| Gate | Result | Command |
+| --- | --- | --- |
+| HTTP/3 quic-go | both roles, QUIC v1/v2, bodies/trailers, cancellation, redirect, 103/102 | `GO_BIN=<go> zig build interop-http3-quic-go -j1` |
+| QUIC Quinn | both roles, DATAGRAM, stream sibling, oversized rejection, fault reorder | `NETZ_QUINN_REGISTRY=1 zig build interop-quic-quinn -j1` |
+| WebTransport wtransport | both role pairs, DATAGRAM, bidi/uni, reset/stop, oversized rejection, reuse, drain/close | `zig build interop-webtransport-wtransport -j1` |
+| WebSocket Hyper H2 | direct and CONNECT-proxy TLS, fragmented text, ping/pong, bounded close, KeyUpdate | `zig build interop-websocket-hyper-h2 -j1` |
+| HTTP/2 Hyper | both roles over TLS, trailers, KeyUpdate, keep-alive, concurrency, flow-blocked cancellation, GOAWAY drain | `zig build interop-http2-hyper-client -j1` |
+| HTTP/1 Hyper | both roles over TLS, bodies, trailers, Expect, Upgrade/CONNECT, KeyUpdate | `zig build interop-http1-hyper -j1` |
+| Unified pool Hyper | h2 ALPN selection, seven-request shared batch, cancellation, late sibling, reuse | `zig build interop-http-unified-hyper -j1` |
+
+Logs: [external-http3-quic-go.log](external-http3-quic-go.log),
+[external-quic-quinn.log](external-quic-quinn.log),
+[external-webtransport-wtransport.log](external-webtransport-wtransport.log),
+[external-websocket-hyper-h2.log](external-websocket-hyper-h2.log),
+[external-http2-hyper.log](external-http2-hyper.log),
+[external-http1-hyper.log](external-http1-hyper.log),
+[external-http-unified-hyper.log](external-http-unified-hyper.log).
+
+h2spec and the curl/nghttp2 external-client gate were not rerun on this host
+because their binaries are absent; the 2026-12-09 records remain the latest
+for those. The Quinn gate used its published-crate fallback because the
+pinned checkout is not present on this host.
+
 The RFC 10069 multipath gates and cross-platform aggregation evidence are
 recorded in
 [the multipath acceptance](../rfc10069_multipath/2026-12-10/README.md).

@@ -1,0 +1,19 @@
+[traex-zig-guard 2026-12-10 06:17:24] started Zig tree root=5538 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+   Compiling netz-hyper-http2-flow v0.0.0 (/Users/bytedance/project-z/netz/tools/hyper_http2_flow)
+    Finished `release` profile [optimized] target(s) in 0.81s
+debug(zio): Spawning thread 0
+netz unified HTTP pool selected Hyper protocol=h1 alpn=http/1.1 requests=2 connections=1 reusable=true admission_timeout=isolated queued_timeout=isolated failed_retirement=isolated completed_return=isolated collector_timeout=retained setup_cache_timeout=retained close_deadline=complete client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper unified server listening protocol=h1 port=58013
+Hyper unified server completed protocol=h1 alpn=http/1.1 requests=2 connections=1 client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Spawning thread 0
+netz unified HTTP pool selected Hyper protocol=h2 alpn=h2 requests=2 connections=1 reusable=true admission_timeout=isolated queued_timeout=isolated failed_retirement=isolated completed_return=isolated collector_timeout=retained setup_cache_timeout=retained close_deadline=complete client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper unified server listening protocol=h2 port=58019
+Hyper unified server completed protocol=h2 alpn=h2 requests=2 connections=1 client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Spawning thread 0
+netz unified HTTP shared Hyper protocol=h2 alpn=h2 requests=7 connections=1 late_sibling=true canceled_first=true surviving_second=true later_reuse=true shared_budget=1 tls=pinned client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper unified server listening protocol=h2-shared port=58024
+Hyper unified shared server completed protocol=h2 alpn=h2 requests=7 connections=1 late_sibling=true cancellations=1 surviving_second=true later_reuse=true tls=pinned client_io=zio-std-io server_io=hyper-tokio
+[traex-zig-guard 2026-12-10 06:17:57] finished Zig tree root=5538 peak=3007MiB result=0

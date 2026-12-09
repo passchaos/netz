@@ -137,7 +137,12 @@ the focused logs are in
 [the recheck evidence](evidence/core_protocol_acceptance/2026-12-10/README.md).
 The same revision passes all six roots natively on the Linux x86_64 host
 (HTTP/1.1 511, HTTP/2 1023, HTTP/3 1016, QUIC 1224/1226 with 2 skipped,
-WebSocket 575, WebTransport 806). External RFC 10069 interop remains open
+WebSocket 575, WebTransport 806). The independent-peer gates were also rerun
+at `a00bcad7`: HTTP/3 quic-go (v1/v2, both roles), Quinn (both roles plus
+fault reorder), WebTransport wtransport (both role pairs), WebSocket Hyper H2
+(direct and CONNECT proxy), HTTP/2 Hyper (both roles, TLS), HTTP/1 Hyper and
+the unified Hyper pool all passed; h2spec and curl/nghttp2 were not rerun
+because their binaries are absent. External RFC 10069 interop remains open
 because no public peer implementing the published RFC was found.
 
 ## Recheck at `87a9a004` (2026-12-09)

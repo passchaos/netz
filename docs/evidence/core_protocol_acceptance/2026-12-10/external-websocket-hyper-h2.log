@@ -1,0 +1,84 @@
+[traex-zig-guard 2026-12-10 06:12:12] started Zig tree root=61394 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+   Compiling libc v0.2.189
+   Compiling find-msvc-tools v0.1.11
+   Compiling shlex v2.0.1
+   Compiling pkg-config v0.3.34
+   Compiling fs_extra v1.3.0
+   Compiling dunce v1.0.5
+   Compiling pin-project-lite v0.2.17
+   Compiling bytes v1.12.1
+   Compiling aws-lc-rs v1.18.0
+   Compiling proc-macro2 v1.0.107
+   Compiling futures-core v0.3.34
+   Compiling zeroize v1.9.0
+   Compiling once_cell v1.21.4
+   Compiling itoa v1.0.18
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.2
+   Compiling futures-sink v0.3.34
+   Compiling slab v0.4.12
+   Compiling httparse v1.10.1
+   Compiling rustls-pki-types v1.15.1
+   Compiling tracing-core v0.1.36
+   Compiling rustls v0.23.43
+   Compiling untrusted v0.9.0
+   Compiling fnv v1.0.7
+   Compiling atomic-waker v1.1.2
+   Compiling try-lock v0.2.5
+   Compiling subtle v2.6.1
+   Compiling futures-channel v0.3.34
+   Compiling smallvec v1.15.2
+   Compiling cfg-if v1.0.4
+   Compiling want v0.3.1
+   Compiling httpdate v1.0.3
+   Compiling futures-task v0.3.34
+   Compiling rustls-pemfile v2.2.0
+   Compiling http v1.5.0
+   Compiling tracing v0.1.44
+   Compiling indexmap v2.14.0
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling syn v3.0.3
+   Compiling jobserver v0.1.35
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.2
+   Compiling getrandom v0.2.17
+   Compiling cc v1.4.4
+   Compiling futures-macro v0.3.34
+   Compiling tokio v1.53.1
+   Compiling cmake v0.1.58
+   Compiling futures-util v0.3.34
+   Compiling aws-lc-sys v0.44.0
+   Compiling tokio-util v0.7.19
+   Compiling h2 v0.4.15
+   Compiling hyper v1.11.0 (/Users/bytedance/Work/hyper)
+   Compiling rustls-webpki v0.103.15
+   Compiling tokio-rustls v0.26.4
+   Compiling netz-hyper-http2-flow v0.0.0 (/Users/bytedance/project-z/netz/tools/hyper_http2_flow)
+    Finished `release` profile [optimized] target(s) in 16.81s
+debug(zio): Spawning thread 0
+netz RFC 8441 Ping tolerated unsolicited Pong and preserved interleaved data: transport=h2c
+netz RFC 8441 client interoperated with Hyper: transport=h2c fragmented-text ping pong bounded-close tls_metadata=n/a key_update=n/a client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper RFC 8441 server listening on 127.0.0.1:57346
+Hyper RFC 8441 Ping fixture sent unsolicited Pong and interleaved application data
+Hyper RFC 8441 server interoperated with netz: fragmented-text ping pong bounded-close client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Spawning thread 0
+netz RFC 8441 Ping tolerated unsolicited Pong and preserved interleaved data: transport=tls
+netz RFC 8441 client interoperated with Hyper: transport=tls fragmented-text ping pong bounded-close tls_metadata=verified key_update=verified client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper RFC 8441 server listening on 127.0.0.1:57349
+rustls RFC 8441 server sent TLS KeyUpdate request
+Hyper RFC 8441 Ping fixture sent unsolicited Pong and interleaved application data
+Hyper RFC 8441 server interoperated with netz: fragmented-text ping pong bounded-close client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Spawning thread 0
+netz RFC 8441 Ping tolerated unsolicited Pong and preserved interleaved data: transport=tls
+netz RFC 8441 client interoperated with Hyper: transport=tls fragmented-text ping pong bounded-close tls_metadata=verified key_update=verified client_io=zio-std-io server_io=hyper-tokio
+netz RFC 8441 client tunneled Hyper TLS through Hyper CONNECT proxy: origin=localhost:57354 scheme=https authority=exact proxy_authorization=isolated client_io=zio-std-io proxy_io=hyper-tokio server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper CONNECT proxy listening on 127.0.0.1:57355
+Hyper CONNECT proxy tunneled netz TLS HTTP/2: authority=localhost:57354 proxy_authorization=true client_io=zio-std-io proxy_io=hyper-tokio
+netz RFC 8441 -> Hyper CONNECT proxy -> Hyper TLS/h2 server interop passed
+[traex-zig-guard 2026-12-10 06:13:00] finished Zig tree root=61394 peak=2808MiB result=0
