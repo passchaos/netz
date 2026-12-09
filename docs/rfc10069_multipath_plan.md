@@ -147,8 +147,9 @@ negotiation gating) while per-path connection behavior remains future work.
    byte-for-byte; a failover test sends half the stream on path 1, abandons
    it, and finishes on path 0 with reassembly verified; and a path-bound
    local-endpoint test proves path 1 traffic uses its own socket while path 0
-   keeps the connection endpoint. The Linux loopback-alias gate and external
-   interop remain.
+   keeps the connection endpoint. The distinct-loopback-alias gate passes on
+   the Linux host (127.0.0.1/2/3, skipped on macOS); external RFC 10069
+   interop remains.
 6. **Performance and evidence.** Measure aggregation, backup failover and
    single-path regression against the current stack; capture-backed wire
    accounting per path; update `docs/performance_status.md` only after

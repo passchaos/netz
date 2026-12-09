@@ -368,13 +368,15 @@ loss, NAT rebinding and handshake fault recovery are verified on the Linux
 host (127.0.0.1/2/3), which the macOS host cannot run without those aliases;
 native Linux runs are recorded in
 `docs/evidence/linux_verify/2026-12-09/README.md`. RFC 10069 (QUIC multipath,
-formerly `draft-ietf-quic-multipath`) milestones 1-3 and most of 4-5 are
-implemented: the `initial_max_path_id` transport parameter (default
-disabled), all nine `PATH_*` frame codecs with qlog views, per-path packet
-number spaces and PPN nonces, per-path congestion/pacing/RTT/ECN/recovery/
-PMTU/PTO, CID-to-path binding, PATH_STATUS, PATH_ABANDON, and a round-robin
-scheduler helper. Path-0 abandonment, distinct loopback aliases and external
-RFC 10069 interop remain (`docs/rfc10069_multipath_plan.md`). netz provides
+formerly `draft-ietf-quic-multipath`) milestones 1-4 and the loopback part of
+milestone 5 are implemented: the `initial_max_path_id` transport parameter
+(default disabled), all nine `PATH_*` frame codecs with qlog views, per-path
+packet number spaces and PPN nonces, per-path congestion/pacing/RTT/ECN/
+recovery/PMTU/PTO, CID-to-path binding, PATH_STATUS, PATH_ABANDON including
+path 0, MAX_PATH_ID/PATHS_BLOCKED/PATH_CIDS_BLOCKED, per-path
+anti-amplification, path-bound local endpoints, distinct Linux loopback
+aliases, and a round-robin scheduler helper. External RFC 10069 interop
+remains (`docs/rfc10069_multipath_plan.md`). netz provides
 RFC 9000 migration/path validation and application-level multipath over
 independent connections (`docs/http3_multipath.md`).
 
