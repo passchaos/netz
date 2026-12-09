@@ -6803,4 +6803,24 @@ test "OneRttConfig.apply caps the datagram at the DPLPMTUD probe size" {
         quic.pmtu.max_ipv4_udp_payload_size,
         applied.max_datagram_size,
     );
+
+    // A ceiling at the guaranteed minimum cannot grow; active probing is
+    // disabled and the ordinary send size is retained.
+    const minimum_ceiling: quic.handshake.OneRttConfig = .{
+        .max_datagram_size = 1400,
+        .pmtud_max_probe_size = quic.pmtu.min_udp_payload_size,
+    };
+    const minimum_applied = minimum_ceiling.apply(
+        .version_1,
+        .{ .ip4 = .loopback(0) },
+        keys,
+        keys,
+        "test-local",
+        "test-peer",
+        .client,
+        quic.practical_transport_parameters,
+        peer_parameters,
+    );
+    try std.testing.expect(!minimum_applied.enable_pmtud);
+    try std.testing.expectEqual(@as(usize, 1400), minimum_applied.max_datagram_size);
 }

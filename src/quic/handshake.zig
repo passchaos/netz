@@ -285,7 +285,8 @@ pub const OneRttConfig = struct {
     /// guaranteed minimum and grow toward `pmtud_max_probe_size` or the
     /// peer's advertised max_udp_payload_size. Enabling this raises the
     /// send-buffer cap to that probe size while the first packets stay at
-    /// the minimum.
+    /// the minimum. A probe ceiling at or below the QUIC minimum disables
+    /// active probing.
     enable_pmtud: bool = true,
     pmtud_max_probe_size: usize = quic.pmtu.max_ipv4_udp_payload_size,
     /// Select the 1-RTT key-update derivation for this connection. The default
@@ -354,6 +355,11 @@ pub const OneRttConfig = struct {
         local_transport_parameters: quic.TransportParameters,
         peer_transport_parameters: quic.TransportParameters,
     ) quic.one_rtt.ConnectionConfig {
+        // A ceiling at the guaranteed minimum cannot grow; treat it as an
+        // explicit disable instead of letting pmtu.State substitute its
+        // default probe size.
+        const pmtud_enabled = self.enable_pmtud and
+            self.pmtud_max_probe_size > quic.pmtu.min_udp_payload_size;
         return .{
             .version = version,
             .key_update_profile = self.key_update_profile,
@@ -387,13 +393,13 @@ pub const OneRttConfig = struct {
             .stream_receive_window = self.stream_receive_window,
             .max_stream_receive_window = self.max_stream_receive_window,
             .max_datagram_size = @min(
-                if (self.enable_pmtud)
+                if (pmtud_enabled)
                     self.pmtud_max_probe_size
                 else
                     self.max_datagram_size,
                 std.math.cast(usize, peer_transport_parameters.max_udp_payload_size) orelse std.math.maxInt(usize),
             ),
-            .enable_pmtud = self.enable_pmtud,
+            .enable_pmtud = pmtud_enabled,
             .pmtud_max_probe_size = self.pmtud_max_probe_size,
             .congestion_algorithm = self.congestion_algorithm,
             .enable_hystart = self.enable_hystart,
