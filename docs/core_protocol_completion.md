@@ -225,8 +225,9 @@ current source and appropriate runtime evidence before being closed.
   engines now default to `std.Thread.SpawnConfig.default_stack_size`; the
   same host then passes HTTP/2 1023/1023 and HTTP/3 1016/1016. All six roots
   now pass natively on Linux, and the HTTP/3 quic-go, RFC 9220
-  WebSocket-over-H3 and WebTransport wtransport interop gates also pass
-  (exit 0). Evidence:
+  WebSocket-over-H3, WebTransport wtransport and strict h2spec
+  (147/147 over h2c/TLS 1.3/TLS 1.2) gates plus the Autobahn cleartext/TLS
+  smoke also pass (exit 0). Evidence:
   [the Linux run](evidence/linux_verify/2026-12-09/README.md).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).

@@ -116,3 +116,9 @@ With Go 1.24.13 under `$HOME/tools`:
   session reuse against wtransport/quinn/tokio. The Rust fixture emitted a
   non-fatal cargo cache-cleanup permission warning; the interop assertions
   passed.
+- Strict h2spec 2.6.0 (locked source commit, built with Go 1.24.13) passes
+  147/147 over h2c, TLS 1.3 and TLS 1.2 (exit 0) against the Linux netz
+  h2spec server.
+- The Autobahn adapter smoke passes cleartext and TLS (exit 0): eight
+  concurrent clients, fragmented control frames, compression with and
+  without context takeover, isolated protocol/UTF-8 errors and recovery.
