@@ -4536,6 +4536,15 @@ pub const Connection = struct {
                 .deadline_ns = deadline,
             });
         }
+        for (self.extra_paths.items) |*path| {
+            if (path.abandoned) continue;
+            if (path.ack_delay_deadline_ns) |deadline| {
+                considerTimerDeadline(&next, .{
+                    .kind = .path_ack,
+                    .deadline_ns = deadline,
+                });
+            }
+        }
         if (self.lossDetectionTimerDeadline()) |deadline| {
             considerTimerDeadline(&next, .{
                 .kind = switch (deadline.kind) {
@@ -4621,6 +4630,34 @@ pub const Connection = struct {
             .pacing => self.pacing_blocked_until_ns = null,
             .ack_delay => {
                 try self.serviceAckDelayTimerAt(now_ns);
+            },
+            .path_ack => {
+                for (self.extra_paths.items) |*path| {
+                    if (path.abandoned) continue;
+                    const due = path.ack_delay_deadline_ns orelse continue;
+                    if (now_ns < due) continue;
+                    path.ack_delay_deadline_ns = null;
+                    path.ack_delay_start_ns = null;
+                    self.sendPathAck(path.space.path_id, 0) catch |err| switch (err) {
+                        // Keep the pending counter so the next received packet
+                        // or a short retry emits the PATH_ACK.
+                        error.PacingLimited,
+                        error.MultipathControlPending,
+                        error.PathNotValidated,
+                        => {
+                            const retry_ns = std.math.add(
+                                u64,
+                                now_ns,
+                                1_000_000,
+                            ) catch std.math.maxInt(u64);
+                            path.ack_delay_deadline_ns = retry_ns;
+                        },
+                        error.PathAbandoned,
+                        error.InvalidPathId,
+                        => {},
+                        else => return err,
+                    };
+                }
             },
             .peer_stream_credit => {
                 self.stream_release_retry_deadline_ns = null;
@@ -7659,9 +7696,56 @@ pub const Connection = struct {
         if (path.abandoned) {
             const other = self.firstOpenPathId() orelse
                 return error.PathAbandoned;
-            return self.sendOnPath(other, &frames);
+            try self.sendOnPath(other, &frames);
+        } else {
+            try self.sendOnPath(path_id, &frames);
         }
-        try self.sendOnPath(path_id, &frames);
+        path.ack_eliciting_since_ack = 0;
+        path.ack_delay_deadline_ns = null;
+        path.ack_delay_start_ns = null;
+    }
+
+    /// Account one received extra-path packet and apply the opt-in PATH_ACK
+    /// coalescing policy. The default threshold one preserves the historical
+    /// immediate PATH_ACK per ack-eliciting packet.
+    fn acknowledgePathPacket(
+        self: *Connection,
+        path: *quic.path.State,
+        frames: []const quic.Frame,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
+        if (!frame_traits.ackEliciting(frames)) return;
+        if (path.abandoned) {
+            // RFC 10069 §3.4.3: in-flight packets on an abandoned path are
+            // still acknowledged, on another open path.
+            return self.sendPathAck(path.space.path_id, 0);
+        }
+        const immediate_requested = self.immediate_ack_requested;
+        if (immediate_requested) self.immediate_ack_requested = false;
+        errdefer if (immediate_requested) {
+            self.immediate_ack_requested = true;
+        };
+        path.ack_eliciting_since_ack +|= 1;
+        const threshold = self.config.local_path_ack_eliciting_threshold;
+        if (immediate_requested or threshold <= 1 or
+            path.ack_eliciting_since_ack >= threshold)
+        {
+            return self.sendPathAck(path.space.path_id, 0);
+        }
+        const delay_us = self.config.local_path_max_ack_delay_us;
+        if (delay_us != 0 and path.ack_delay_deadline_ns == null) {
+            const base = self.monotonicNowNs();
+            const delay_ns = std.math.mul(
+                u64,
+                delay_us,
+                1_000,
+            ) catch std.math.maxInt(u64);
+            path.ack_delay_start_ns = base;
+            path.ack_delay_deadline_ns = std.math.add(
+                u64,
+                base,
+                delay_ns,
+            ) catch std.math.maxInt(u64);
+        }
     }
 
     pub fn sendAckForDelayNs(self: *Connection, ack_delay_ns: u64) Error!void {
@@ -13166,8 +13250,8 @@ pub const Connection = struct {
             return err;
         };
         defer packet.deinit(self.endpoint.allocator);
-        if (!path.abandoned and frame_traits.ackEliciting(packet.frames)) {
-            self.sendPathAck(path.space.path_id, 0) catch |err| switch (err) {
+        if (!path.abandoned) {
+            self.acknowledgePathPacket(path, packet.frames) catch |err| switch (err) {
                 error.PacingLimited,
                 error.MultipathControlPending,
                 error.PathNotValidated,
@@ -13707,19 +13791,17 @@ pub const Connection = struct {
         );
         // RFC 10069 §3.4.3: packets that arrive on an abandoned path while its
         // state is retained are still acknowledged, on a different open path.
-        if (frame_traits.ackEliciting(packet.frames)) {
-            self.sendPathAck(path_id, 0) catch |err| switch (err) {
-                // A paced, control-deferred or not-yet-validated ACK is
-                // retried by the peer's retransmission or the next receive
-                // turn; it must not fail an authenticated packet.
-                error.PacingLimited,
-                error.MultipathControlPending,
-                error.PathNotValidated,
-                error.PathAbandoned,
-                => {},
-                else => return err,
-            };
-        }
+        self.acknowledgePathPacket(path, packet.frames) catch |err| switch (err) {
+            // A paced, control-deferred or not-yet-validated ACK is retried
+            // by the peer's retransmission or the next receive turn; it must
+            // not fail an authenticated packet.
+            error.PacingLimited,
+            error.MultipathControlPending,
+            error.PathNotValidated,
+            error.PathAbandoned,
+            => {},
+            else => return err,
+        };
         // Drain packet-threshold losses a PATH_ACK in this batch just marked.
         _ = self.retransmitPathPacketThresholdLosses(
             path_id,

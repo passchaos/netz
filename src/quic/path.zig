@@ -68,6 +68,11 @@ pub const State = struct {
     /// peer address. Path 0 keeps the connection-level migration counters.
     anti_amplification_received: usize = 0,
     anti_amplification_sent: usize = 0,
+    /// Ack-eliciting packets received on this path since its last PATH_ACK.
+    ack_eliciting_since_ack: u64 = 0,
+    /// Opt-in delayed PATH_ACK deadline and the receive time it started from.
+    ack_delay_deadline_ns: ?u64 = null,
+    ack_delay_start_ns: ?u64 = null,
     /// Outstanding path-validation challenge for this path.
     challenge: ?[8]u8 = null,
     /// RFC 10069 PATH_STATUS we most recently advertised for this path.
