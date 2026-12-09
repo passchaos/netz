@@ -2510,8 +2510,9 @@ test "QUIC 1-RTT RFC 10069 multipath frames require negotiation" {
         } }}),
     );
 
-    // Advertising initial_max_path_id opens the receive gate. The frame is
-    // parsed and accepted but stays inert until per-path state exists.
+    // Advertising initial_max_path_id opens the receive gate up to that path
+    // ID. The frame is parsed and accepted but stays inert until per-path
+    // state exists.
     var negotiated = try one_rtt.Connection.init(&endpoint, .{
         .peer = endpoint.address(),
         .receive_keys = keys,
@@ -2526,6 +2527,21 @@ test "QUIC 1-RTT RFC 10069 multipath frames require negotiation" {
     try one_rtt.testing.applyReceivedFrames(&negotiated, 0, &.{
         .{ .max_path_id = .{ .maximum_path_id = 0 } },
     }, null, .not_ect);
+
+    // Path IDs above the advertised limit and above the 32-bit PPN ceiling
+    // remain protocol violations.
+    try std.testing.expectError(
+        error.InvalidFrame,
+        one_rtt.testing.applyReceivedFrames(&negotiated, 1, &.{
+            .{ .path_abandon = .{ .path_id = 1, .error_code = 0 } },
+        }, null, .not_ect),
+    );
+    try std.testing.expectError(
+        error.InvalidFrame,
+        one_rtt.testing.applyReceivedFrames(&negotiated, 2, &.{
+            .{ .max_path_id = .{ .maximum_path_id = quic.max_path_id_value + 1 } },
+        }, null, .not_ect),
+    );
 }
 
 test "QUIC 1-RTT partial reset delivery preserves fair polling" {

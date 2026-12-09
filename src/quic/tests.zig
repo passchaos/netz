@@ -34,7 +34,9 @@ const frameDecodeTransportErrorCode = quic_root.frameDecodeTransportErrorCode;
 const inline_unknown_transport_parameters = quic_root.inline_unknown_transport_parameters;
 const isReservedTransportParameterId = quic_root.isReservedTransportParameterId;
 const max_stream_count = quic_root.max_stream_count;
+const max_path_id_value = quic_root.max_path_id_value;
 const multipathFrameType = quic_root.multipathFrameType;
+const multipathPathIdExceedsLimit = quic_root.multipathPathIdExceedsLimit;
 const parseFrame = quic_root.parseFrame;
 const parseFrameInto = quic_root.parseFrameInto;
 const parseFrameOwned = quic_root.parseFrameOwned;
@@ -824,6 +826,33 @@ test "QUIC RFC 10069 multipath frame codec round trips" {
         @as(?u64, null),
         multipathFrameType(.{ .ping = {} }),
     );
+
+    // RFC 10069 path IDs are 32-bit because the PPN nonce carries them in the
+    // high 32 bits; larger values are rejected before encoding.
+    try std.testing.expectEqual(@as(u64, std.math.maxInt(u32)), max_path_id_value);
+    try std.testing.expectError(
+        error.InvalidFrame,
+        (Frame{ .path_abandon = .{ .path_id = max_path_id_value + 1, .error_code = 0 } }).wireLen(),
+    );
+    try std.testing.expectError(
+        error.InvalidFrame,
+        (Frame{ .max_path_id = .{ .maximum_path_id = max_path_id_value + 1 } }).wireLen(),
+    );
+    try std.testing.expectError(
+        error.InvalidFrame,
+        (Frame{ .paths_blocked = .{ .maximum_path_id = max_path_id_value + 1 } }).wireLen(),
+    );
+    try std.testing.expectEqual(
+        @as(usize, 2 + 8), // two-byte 0x3e7a type plus an eight-byte varint
+        try (Frame{ .max_path_id = .{ .maximum_path_id = max_path_id_value } }).wireLen(),
+    );
+
+    // Receive-side limit checks compare against the locally advertised max.
+    try std.testing.expect(!multipathPathIdExceedsLimit(.{ .max_path_id = .{ .maximum_path_id = max_path_id_value } }, 0));
+    try std.testing.expect(multipathPathIdExceedsLimit(.{ .path_abandon = .{ .path_id = 1, .error_code = 0 } }, 0));
+    try std.testing.expect(!multipathPathIdExceedsLimit(.{ .path_abandon = .{ .path_id = 1, .error_code = 0 } }, 1));
+    try std.testing.expect(multipathPathIdExceedsLimit(.{ .paths_blocked = .{ .maximum_path_id = 2 } }, 1));
+    try std.testing.expect(!multipathPathIdExceedsLimit(.{ .ping = {} }, 0));
 }
 
 test "QUIC Version Information applies sender-specific available versions" {

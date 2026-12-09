@@ -14,6 +14,8 @@ negotiation gating) while per-path connection behavior remains future work.
   endpoint will maintain at handshake.
 - Path IDs: path 0 is the initial path; new IDs are monotonically increasing
   and never reused. Every connection ID is bound to exactly one path ID.
+  Path IDs are 32-bit because the PPN nonce carries them in its high 32 bits;
+  larger values are protocol violations.
 - One packet number space **per path**; each path's numbers start at 0. The
   AEAD nonce uses a 96-bit path-and-packet-number (PPN) field instead of the
   packet number alone, so nonces stay unique across paths.
@@ -37,7 +39,9 @@ negotiation gating) while per-path connection behavior remains future work.
    in the codec with encode/decode/wire-length coverage, qlog frame views
    exist, and every `PATH_*` frame is a protocol violation on receive unless
    `initial_max_path_id` was advertised (and cannot be sent unless the peer
-   advertised it). Unit tests: transport-parameter round trip, frame round
+   advertised it). Path identifiers are capped at the 32-bit PPN ceiling on
+   both encode and receive, and received path IDs must stay within the locally
+   advertised limit. Unit tests: transport-parameter round trip, frame round
    trips at varint boundaries, rejection without negotiation, and unknown-frame
    behavior unchanged.
 2. **Per-path packet number spaces.** — **in progress.** The RFC 10069 §2.4

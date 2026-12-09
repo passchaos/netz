@@ -1502,6 +1502,7 @@ pub const Frame = union(enum) {
     path_cids_blocked: PathCidsBlockedFrame,
 
     pub fn wireLen(self: Frame) Error!usize {
+        try validateMultipathFramePathIds(self);
         return switch (self) {
             .padding => |padding| padding.len,
             .ping => 1,
@@ -1643,6 +1644,7 @@ pub const Frame = union(enum) {
     /// validation as `write` but avoids a second capacity check and allocator
     /// dispatch for every individual frame.
     pub fn writeAssumeCapacity(self: Frame, list: *std.ArrayList(u8)) Error!void {
+        try validateMultipathFramePathIds(self);
         switch (self) {
             .padding => |padding| appendPaddingAssumeCapacity(list, padding.len),
             .ping => writeSingleByteFrameAssumeCapacity(list, @intFromEnum(FrameType.ping)),
@@ -2044,6 +2046,47 @@ pub fn multipathFrameType(frame: Frame) ?u64 {
         .paths_blocked => @intFromEnum(FrameType.paths_blocked),
         .path_cids_blocked => @intFromEnum(FrameType.path_cids_blocked),
         else => null,
+    };
+}
+
+/// RFC 10069 path IDs are 32-bit because the PPN nonce carries them in the
+/// 32 most significant bits.
+pub const max_path_id_value: u64 = std.math.maxInt(u32);
+
+/// Reject multipath frames whose path identifier cannot be represented in the
+/// RFC 10069 32-bit PPN field.
+fn validateMultipathFramePathIds(frame: Frame) Error!void {
+    switch (frame) {
+        .path_ack => |f| try validatePathIdValue(f.path_id),
+        .path_abandon => |f| try validatePathIdValue(f.path_id),
+        .path_status_backup, .path_status_available => |f| try validatePathIdValue(f.path_id),
+        .path_new_connection_id => |f| try validatePathIdValue(f.path_id),
+        .path_retire_connection_id => |f| try validatePathIdValue(f.path_id),
+        .max_path_id, .paths_blocked => |f| try validatePathIdValue(f.maximum_path_id),
+        .path_cids_blocked => |f| try validatePathIdValue(f.path_id),
+        else => {},
+    }
+}
+
+fn validatePathIdValue(path_id: u64) Error!void {
+    if (path_id > max_path_id_value) return error.InvalidFrame;
+}
+
+/// True when a received multipath frame carries a path identifier above the
+/// locally advertised limit. RFC 10069 treats this as a protocol violation;
+/// MAX_PATH_ID may raise the peer's view up to the 32-bit PPN ceiling but no
+/// further.
+pub fn multipathPathIdExceedsLimit(frame: Frame, local_max: u64) bool {
+    return switch (frame) {
+        .path_ack => |f| f.path_id > local_max,
+        .path_abandon => |f| f.path_id > local_max,
+        .path_status_backup, .path_status_available => |f| f.path_id > local_max,
+        .path_new_connection_id => |f| f.path_id > local_max,
+        .path_retire_connection_id => |f| f.path_id > local_max,
+        .max_path_id => |f| f.maximum_path_id > max_path_id_value,
+        .paths_blocked => |f| f.maximum_path_id > local_max,
+        .path_cids_blocked => |f| f.path_id > local_max,
+        else => false,
     };
 }
 

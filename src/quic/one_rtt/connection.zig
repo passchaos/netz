@@ -13483,8 +13483,10 @@ pub const Connection = struct {
                 .ack_frequency => |ack_frequency| try self.validateAckFrequencyForReceive(ack_frequency),
                 .immediate_ack => if (!self.ackFrequencyReceiveEnabled()) return error.AckFrequencyDisabled,
                 // RFC 10069 §3: PATH_* frames are a protocol violation unless
-                // this endpoint advertised initial_max_path_id. Per-path state
-                // arrives with the milestone-2 packet number spaces.
+                // this endpoint advertised initial_max_path_id, and every
+                // path identifier must stay within the advertised limit.
+                // Per-path state arrives with the milestone-2 packet number
+                // spaces.
                 .path_ack,
                 .path_abandon,
                 .path_status_backup,
@@ -13494,7 +13496,13 @@ pub const Connection = struct {
                 .max_path_id,
                 .paths_blocked,
                 .path_cids_blocked,
-                => if (self.config.local_initial_max_path_id == null) return error.InvalidFrame,
+                => {
+                    const local_max = self.config.local_initial_max_path_id orelse
+                        return error.InvalidFrame;
+                    if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
+                        return error.InvalidFrame;
+                    }
+                },
                 else => {},
             }
         }
