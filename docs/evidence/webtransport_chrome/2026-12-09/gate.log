@@ -1,0 +1,13 @@
+[traex-zig-guard 2026-12-09 16:02:11] waiting for the global TRAE Zig build slot
+[traex-zig-guard 2026-12-09 16:02:15] started Zig tree root=69179 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+Chrome WebTransport Origin policy passed: rejected=true browser_version=Chrome/152.0.7977.83 browser_launcher_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_process_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36
+netz WebTransport interop server listening on 127.0.0.1:55455
+netz WebTransport Origin policy passed: rejected=403 client_io=chromium-network-service server_io=zio-std-io
+Chrome WebTransport interop passed: CONNECT DATAGRAM max_datagram_size=1024 bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close=77/netz-done browser_version=Chrome/152.0.7977.83 browser_launcher_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_process_sha256=5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c browser_ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36
+netz WebTransport interop server listening on 127.0.0.1:58934
+netz WebTransport interop accepted CONNECT with admission metadata
+netz WebTransport interop received DATAGRAM
+netz WebTransport interop received bidi
+netz WebTransport interop received uni
+netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1450 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close client_io=chromium-network-service server_io=zio-std-io
+[traex-zig-guard 2026-12-09 16:02:37] finished Zig tree root=69179 peak=446MiB result=0

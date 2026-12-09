@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "date": "2026-12-09",
+  "feature": "WebTransport browser-facing interop on aarch64 macOS",
+  "decision": "Chrome gate re-passed after the QUIC sent-packet retirement, exact packet reserve and receive-batch drain changes",
+  "head": "7898b7cd",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "chrome": {
+    "version": "Google Chrome 152.0.7977.83 (headless)",
+    "launcher_sha256": "5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c",
+    "process_sha256": "5f3d43277ede0c2804c099e71f712d033a3351216f49ac34d9482cab00ec9d0c",
+    "command": "BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' zig build -Doptimize=ReleaseFast interop-webtransport-chrome",
+    "result": "success",
+    "coverage": "launched browser version/image hash/User-Agent, rejecting Origin 403, Extended CONNECT, DATAGRAM, bidirectional and unidirectional streams, mapped RESET_STREAM(71)/STOP_SENDING(72), sibling survival, session reuse, drain-before-close, and CLOSE_WEBTRANSPORT_SESSION code 77/reason 'netz done'"
+  },
+  "transcripts": [
+    "Chrome WebTransport Origin policy passed: rejected=true browser_version=Chrome/152.0.7977.83",
+    "netz WebTransport Origin policy passed: rejected=403 client_io=chromium-network-service server_io=zio-std-io",
+    "Chrome WebTransport interop passed: CONNECT DATAGRAM max_datagram_size=1024 bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close=77/netz-done",
+    "netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1450 oversized_rejected=true bidi uni reset=71 stop=72 concurrent_sibling=true reuse=true drain-before-close=true close client_io=chromium-network-service server_io=zio-std-io"
+  ],
+  "source_sha256": {
+    "tools/interop/webtransport_chrome.sh": "a09e4dd82055892fa0c7711fd41ff43ec6dc2d79d422d042f82537085372583f",
+    "tools/interop/webtransport_chrome/client.js": "e06718783dd639cfec395da2369f7b948ee7344e97f47bb4d4f669985326bed2",
+    "tools/interop/webtransport_wtransport_server.zig": "29fdf71e8f3b6b4d8071e3ea6eba73cb98f044d81d2ff8ed75297f326da64784"
+  },
+  "log": "2026-12-09/gate.log",
+  "open": "Firefox STOP_SENDING remains the separately documented browser gap; browser coverage beyond Chromium and capture-backed equal-wire throughput remain open",
+  "complete": true
+}
