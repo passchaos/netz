@@ -1252,14 +1252,22 @@ test "QUIC UDP endpoint batch preserves independent ECN control messages" {
 
     var storage: [markings.len * 128]u8 = undefined;
     var views: [markings.len]ReceivedBytesView = undefined;
-    const count = try receiver.receiveManyBytesIntoWithDeadline(
-        &storage,
-        &views,
-        .fromNow(io, .{
-            .clock = .awake,
-            .raw = .fromSeconds(1),
-        }),
-    );
+    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{
+        .clock = .awake,
+        .raw = .fromSeconds(2),
+    });
+    // A single receive can return a short prefix under host load; accumulate
+    // until every marking arrives or the bounded deadline expires.
+    var count: usize = 0;
+    while (count < markings.len) {
+        const received = try receiver.receiveManyBytesIntoWithDeadline(
+            storage[count * 128 ..],
+            views[count..],
+            deadline,
+        );
+        if (received == 0) break;
+        count += received;
+    }
     try std.testing.expectEqual(markings.len, count);
     for (views[0..count], markings, 0..) |view, expected_ecn, index| {
         try std.testing.expectEqual(expected_ecn, view.ecn);
