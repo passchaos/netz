@@ -188,7 +188,10 @@ skips. HTTP/3, WebTransport and QUIC were re-run after the sent-packet
 retirement, exact stream packet reserve and CONNECT receive-batch drain; the
 TCP roots are unaffected. The macOS full library suite also passes after
 those changes, and the public package surface gate (`test-package`) passes
-28/28 on the Linux host.
+28/28 on the Linux host. The HTTP/3 capture gate also passes with the
+Linux AF_PACKET tool: the checker validates the loopback pcap against the
+client/server logs for the 4-stream 4-MiB netz-net upload in the
+capture-backed shape.
 
 The Linux host can run the loopback-alias gates the macOS host cannot:
 `interop-quic-quic-go` exits 0 with IP migration across 127.0.0.1/2/3

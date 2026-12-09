@@ -161,6 +161,12 @@ With Go 1.24.13 under `$HOME/tools`:
   1 MiB), 200 sessions under loss and reorder in both roles. The verifier
   checks seeded result masks, byte counts, checksums, reset codes, sibling
   survival and peer close.
+- The HTTP/3 capture gate passed on Linux with the AF_PACKET capture tool
+  (`capture_capability=available`, `capture_source=linux-af-packet`): for the
+  4-stream 4-MiB netz-net upload the checker validated the loopback pcap
+  against the client/server logs in the capture-backed shape (timing marked
+  unusable, as designed); the captured samples reported 210.9-218.0 logical
+  MiB/s.
 - The Autobahn adapter smoke passes cleartext and TLS (exit 0): eight
   concurrent clients, fragmented control frames, compression with and
   without context takeover, isolated protocol/UTF-8 errors and recovery.
