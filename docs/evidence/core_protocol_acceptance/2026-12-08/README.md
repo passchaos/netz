@@ -105,11 +105,12 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   through PATH_NEW_CONNECTION_ID, PATH_RETIRE_CONNECTION_ID drops a local
   CID only when it is bound to the named path, PTO backoff is per path, and a
   loopback aggregation test splits one STREAM across two CID-routed paths and
-  reassembles it byte for byte. Per-path CID limits, path-0 abandonment,
-  per-path PMTU, distinct loopback aliases and external RFC 10069 interop
-  remain future milestones in `docs/rfc10069_multipath_plan.md`; netz
-  currently provides RFC 9000 migration/path validation and application-level
-  multipath over independent connections.
+  reassembles it byte for byte, and `active_connection_id_limit` is enforced
+  per path for issued CIDs. Path-0 abandonment, per-path PMTU, distinct
+  loopback aliases and external RFC 10069 interop remain future milestones in
+  `docs/rfc10069_multipath_plan.md`; netz currently provides RFC 9000
+  migration/path validation and application-level multipath over independent
+  connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
