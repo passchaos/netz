@@ -256,7 +256,10 @@ receiver-limited and the upload netz-client/quic-go-server cell is bimodal
 (85.79-234.66). These are shared-host cross-platform observations, not a
 same-host A/B against the macOS reference; the roughly 2.5-3x absolute
 increase over macOS confirms the platform I/O path dominates the macOS
-sender gap. Evidence:
+sender gap. After the sent-packet retirement fix, the same upload matrix
+measured 200.22/189.19/178.76/158.40; the quic-go/quic-go control dropped 6%
+on the shared host, so the netz-net lead over it stays at 1.26x and the netz
+client + quic-go server cell rises from 122.66 to 189.19. Evidence:
 `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 ## Open functional work

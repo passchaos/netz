@@ -98,6 +98,14 @@ cross-platform observations, not a same-host A/B against the macOS reference;
 the roughly 2.5-3x absolute increase over macOS confirms the platform I/O
 path dominates the macOS sender gap.
 
+After the sent-packet retirement fix, the same upload matrix (24 samples per
+cell) measures 200.22 (192.81-214.27), 189.19 (112.98-246.57), 178.76
+(103.00-185.37) and 158.40 (97.94-177.19) logical MiB/s. The quic-go/quic-go
+control dropped 6% on this shared host, so the netz-net lead over it stays at
+1.26x; the netz client + quic-go server cell rises from 122.66 to 189.19.
+The download direction is receiver-bound and does not exercise the fixed
+sender history.
+
 ## Linux interop
 
 With Go 1.24.13 under `$HOME/tools`:
