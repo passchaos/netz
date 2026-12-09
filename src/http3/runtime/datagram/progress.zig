@@ -32,7 +32,10 @@ pub fn Pump(comptime hooks: anytype) type {
                 // Once the packet has been visited, feedback backpressure must
                 // not hide a directly filled DATAGRAM target or Capsule bytes.
                 _ = try feedback(session, deadline);
-                return;
+                // The socket layer may have retained a batch of datagrams in
+                // one receive call. Drain it before returning so session
+                // maintenance runs once per batch instead of once per packet.
+                if (!hooks.buffered(session)) return;
             }
         }
 

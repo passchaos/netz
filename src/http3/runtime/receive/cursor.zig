@@ -369,6 +369,17 @@ pub const Connection = struct {
         return visitor(context, packetView(packet));
     }
 
+    /// Whether a received packet is already retained locally. Progress pumps
+    /// that process several packets per step use this to drain the current
+    /// batch before blocking for another socket read.
+    pub fn hasRetainedDatagrams(self: *const Connection) bool {
+        if (self.batch) |batch| {
+            if (batch.next_index < batch.packets.len) return true;
+        }
+        const raw_batch = self.raw_batch orelse return false;
+        return raw_batch.next_index < raw_batch.count;
+    }
+
     pub fn visitWithDeadline(
         self: *Connection,
         connection: *quic.one_rtt.Connection,

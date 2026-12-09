@@ -135,6 +135,7 @@ pub const HandshakeServerSession = struct {
         .receive = receiveDetachedRequestPacketInto,
         .receiveAttached = receiveAttachedConnectDatagramPacket,
         .feedback = flushRequestPacketFeedbackOnce,
+        .buffered = hasBufferedRequestDatagrams,
     });
     const ConnectDatagramSend = connect_datagram_send.Controller(.{
         .Error = ReceiveTimeoutError,
@@ -1707,6 +1708,12 @@ pub const HandshakeServerSession = struct {
                 visitDetachedServerRequestPacket,
             );
         }
+    }
+
+    /// Whether the packet cursor already holds datagrams from the last socket
+    /// read. The progress pump drains them before blocking again.
+    fn hasBufferedRequestDatagrams(self: *HandshakeServerSession) bool {
+        return self.receive_packets.hasRetainedDatagrams();
     }
 
     /// Apply a dispatcher-owned packet while preserving bytes on one detached

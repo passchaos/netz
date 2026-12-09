@@ -168,6 +168,7 @@ pub const HandshakeClient = struct {
         .receive = receiveDetachedResponsePacketInto,
         .receiveAttached = receiveAttachedConnectDatagramPacket,
         .feedback = flushResponsePacketFeedbackOnce,
+        .buffered = hasBufferedResponseDatagrams,
     });
     const ConnectDatagramSend = connect_datagram_send.Controller(.{
         .Error = ReceiveTimeoutError,
@@ -5788,6 +5789,12 @@ pub const HandshakeClient = struct {
                 visitConnectionResponsePacket,
             );
         }
+    }
+
+    /// Whether the packet cursor already holds datagrams from the last socket
+    /// read. The progress pump drains them before blocking again.
+    fn hasBufferedResponseDatagrams(self: *HandshakeClient) bool {
+        return self.receive_packets.hasRetainedDatagrams();
     }
 
     pub fn receiveDetachedResponseProgressInto(
