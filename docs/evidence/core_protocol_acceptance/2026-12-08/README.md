@@ -46,10 +46,11 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
 - WebSocket: Chrome `ws`/`wss` and RFC 8441 Hyper direct/CONNECT-proxy matrices
   ([browser](../../browser_interop/2026-12-07.json),
   [RFC 8441](../../websocket_hyper_h2/2026-12-08.json)).
-- WebTransport: Chrome 152, Firefox 161 reset-only, wtransport both roles,
-  wtransport churn, and the draft-15 HTTP/2 Python peer
+- WebTransport: Chrome 152, Firefox 161/162 reset-only, wtransport both
+  roles, wtransport churn, and the draft-15 HTTP/2 Python peer
   ([Chrome](../../webtransport_chrome/2026-12-07.json),
   [Firefox](../../webtransport_firefox/2026-12-07.json),
+  [Firefox Linux](../../webtransport_firefox/2026-12-09.json),
   [wtransport](../../webtransport_wtransport/2026-12-07.json),
   [churn](../../webtransport_wtransport_churn/2026-12-07.json),
   [H2 draft](../../webtransport_h2_python/2026-12-08.json)).

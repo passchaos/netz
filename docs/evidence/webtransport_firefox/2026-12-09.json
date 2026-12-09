@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-09",
+  "status": "passed-with-documented-browser-gap",
+  "gate": "interop-webtransport-firefox",
+  "host": "x86_64-linux",
+  "zig_version": "0.16.0",
+  "base_revision": "7898b7cd",
+  "firefox": {
+    "version": "Mozilla Firefox 162.0",
+    "reported_version": "firefox/162.0",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0",
+    "launcher_sha256": "fc49b1e88dea0c87947672010b8b4f2ddcb41771f7d8f9b974e98422bd661b8c",
+    "process_sha256": "9534071a9ea674221b5a88b5b905696a84a112af378763185dbd2ba291cfee76",
+    "install": "Official Mozilla 162.0 linux-x86_64 tarball extracted under $HOME/tools/firefox; the host's snap Firefox cannot use puppeteer temporary profiles.",
+    "note": "The checked-in runner and browser client are shared with the Chrome gate; only BROWSER_PRODUCT/BROWSER_EXECUTABLE and Firefox prefs differ."
+  },
+  "runs": [
+    {
+      "mode": "reset-only",
+      "command": "PATH=$HOME/tools/node/bin:$PATH FIREFOX=$HOME/tools/firefox/firefox zig build -Doptimize=ReleaseFast interop-webtransport-firefox",
+      "result": "passed",
+      "evidence": "rejecting Origin 403; CONNECT; DATAGRAM max_datagram_size=1224 (server 1175); bidi; uni; reset=71; reuse-after-reset=true; drain-before-close=true; close=77/netz-done",
+      "log": "2026-12-09/reset-only.log"
+    }
+  ],
+  "source_sha256": {
+    "tools/interop/webtransport_chrome.sh": "a09e4dd82055892fa0c7711fd41ff43ec6dc2d79d422d042f82537085372583f",
+    "tools/interop/webtransport_chrome/client.js": "e06718783dd639cfec395da2369f7b948ee7344e97f47bb4d4f669985326bed2",
+    "tools/interop/webtransport_wtransport_server.zig": "29fdf71e8f3b6b4d8071e3ea6eba73cb98f044d81d2ff8ed75297f326da64784"
+  },
+  "open": "Firefox STOP_SENDING remains a browser limitation; capture-backed equal-wire throughput remains open"
+}
