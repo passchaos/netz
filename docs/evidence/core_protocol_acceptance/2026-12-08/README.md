@@ -178,10 +178,11 @@ Raw log: [roots-272ff728.log](roots-272ff728.log).
 
 On the Ubuntu x86_64 host (kernel 6.8, glibc 2.39, Zig 0.16.0) the focused
 roots pass natively: HTTP/1 511/511, HTTP/2 1023/1023, HTTP/3 1016/1016,
-WebSocket 575/575, WebTransport 806/806 and QUIC 1187/1189 with 2 platform
-skips. HTTP/3 and WebTransport were re-run after the sent-packet retirement,
-exact stream packet reserve and CONNECT receive-batch drain; the TCP roots are
-unaffected. The macOS full library suite also passes after those changes.
+WebSocket 575/575, WebTransport 806/806 and QUIC 1190/1192 with 2 platform
+skips. HTTP/3, WebTransport and QUIC were re-run after the sent-packet
+retirement, exact stream packet reserve and CONNECT receive-batch drain; the
+TCP roots are unaffected. The macOS full library suite also passes after
+those changes.
 
 The Linux host can run the loopback-alias gates the macOS host cannot:
 `interop-quic-quic-go` exits 0 with IP migration across 127.0.0.1/2/3
