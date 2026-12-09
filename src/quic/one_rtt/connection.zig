@@ -762,6 +762,35 @@ pub const Connection = struct {
         try self.local_connection_ids.bindPath(sequence_number, path_id);
     }
 
+    /// Local UDP endpoint that carries a path's sends. Path 0 follows the
+    /// connection's migration-selected endpoint; an extra path may own its own
+    /// socket for a distinct 4-tuple.
+    fn pathSendEndpoint(
+        self: *Connection,
+        path: *const quic.path.State,
+    ) *quic.runtime.Endpoint {
+        return path.local_endpoint orelse self.send_endpoint;
+    }
+
+    /// Bind an RFC 10069 path to a local UDP endpoint. Sends on the path use
+    /// this socket and the peer must address that socket's local address.
+    /// Path 0 keeps the connection-level migration endpoint.
+    pub fn setPathLocalEndpoint(
+        self: *Connection,
+        path_id: u32,
+        endpoint: *quic.runtime.Endpoint,
+    ) (Error || error{InvalidPathId})!void {
+        if (path_id == 0) return error.InvalidPathId;
+        const path = self.pathState(path_id) orelse
+            return error.InvalidPathId;
+        if (endpoint.io.userdata != self.endpoint.io.userdata or
+            endpoint.io.vtable != self.endpoint.io.vtable)
+        {
+            return error.InvalidReceiveEndpoint;
+        }
+        path.local_endpoint = endpoint;
+    }
+
     /// Destination CID to address on a path: the peer's path-bound CID from
     /// PATH_NEW_CONNECTION_ID when known, otherwise the primary peer CID.
     fn pathDestinationCid(
@@ -2318,8 +2347,10 @@ pub const Connection = struct {
             packet_offset += sealed.len;
         }
 
-        const send_result = self.send_endpoint.sendManyBytesProgressWithEcn(
-            path.peer orelse self.config.peer,
+        const path_peer = path.peer orelse self.config.peer;
+        const path_endpoint = self.pathSendEndpoint(path);
+        const send_result = path_endpoint.sendManyBytesProgressWithEcn(
+            path_peer,
             datagrams[0..count],
             batch_ecn,
         ) catch |err| switch (err) {
@@ -2329,8 +2360,8 @@ pub const Connection = struct {
                         path.space.sent.rewritePacketEcn(packet.packet_number, .not_ect),
                     );
                 }
-                break :blk try self.send_endpoint.sendManyBytesProgressWithEcn(
-                    self.config.peer,
+                break :blk try path_endpoint.sendManyBytesProgressWithEcn(
+                    path_peer,
                     datagrams[0..count],
                     .not_ect,
                 );
@@ -5853,8 +5884,9 @@ pub const Connection = struct {
 
     fn validateReceiveEndpoint(self: *const Connection, received_on: ?*quic.runtime.Endpoint) Error!*quic.runtime.Endpoint {
         const endpoint = received_on orelse self.endpoint;
-        if ((endpoint != self.endpoint and endpoint != self.preferred_endpoint) or
-            endpoint.io.userdata != self.endpoint.io.userdata or
+        // RFC 10069 paths may own independent local sockets; require only
+        // that the endpoint belongs to the same runtime/io as the connection.
+        if (endpoint.io.userdata != self.endpoint.io.userdata or
             endpoint.io.vtable != self.endpoint.io.vtable)
         {
             return error.InvalidReceiveEndpoint;
@@ -5866,7 +5898,11 @@ pub const Connection = struct {
         self: *Connection,
         received_on: *quic.runtime.Endpoint,
         frames: []const quic.Frame,
+        path_id: u32,
     ) void {
+        // RFC 10069 extra paths never migrate the connection's send endpoint;
+        // each path owns its local socket (or shares the current one).
+        if (path_id != 0) return;
         if (received_on == self.send_endpoint or !hasNonProbingFrame(frames)) {
             return;
         }
@@ -6278,15 +6314,16 @@ pub const Connection = struct {
         // recovery, congestion, flow credit, and sent-map state on that error,
         // but the packet number itself must never be reused for new plaintext.
         errdefer path.space.next_packet_number = packet_number + 1;
-        self.send_endpoint.sendBytesWithEcn(peer, packet, ecn) catch |err| switch (err) {
+        const path_endpoint = self.pathSendEndpoint(path);
+        path_endpoint.sendBytesWithEcn(peer, packet, ecn) catch |err| switch (err) {
             error.EcnUnavailable => if (automatic_ecn and
                 self.handleAutomaticEcnUnavailable(ecn))
             blk: {
                 std.debug.assert(
                     path.space.sent.rewritePacketEcn(packet_number, .not_ect),
                 );
-                break :blk try self.send_endpoint.sendBytesWithEcn(
-                    self.config.peer,
+                break :blk try path_endpoint.sendBytesWithEcn(
+                    peer,
                     packet,
                     .not_ect,
                 );
@@ -13479,7 +13516,7 @@ pub const Connection = struct {
             self.config.peer_connection_id,
         );
         self.commitPeerAddressUpdate(&peer_address_update);
-        self.commitReceiveEndpoint(received_on, frames);
+        self.commitReceiveEndpoint(received_on, frames, 0);
         if (spin_connection_id_changed) {
             self.resetSpinValueForConnectionId();
             self.rememberCurrentValidatedPeerPath();
@@ -13612,9 +13649,40 @@ pub const Connection = struct {
         ecn: quic.packet_space.EcnCodepoint,
         now_ns: ?u64,
     ) (Error || error{ InvalidPathId, MultipathControlPending, PathNotValidated, PathAbandoned })!ReceivedPacket {
+        return self.processReceivedBytesOnPathOnEndpointAt(
+            path_id,
+            from,
+            bytes,
+            ecn,
+            now_ns,
+            self.endpoint,
+        );
+    }
+
+    /// Receive one datagram on an RFC 10069 path from a specific local
+    /// endpoint. A path bound with `setPathLocalEndpoint` must be fed through
+    /// this variant so its 4-tuple stays independent of the connection's
+    /// migration endpoint.
+    pub fn processReceivedBytesOnPathOnEndpointAt(
+        self: *Connection,
+        path_id: u32,
+        from: net.IpAddress,
+        bytes: []const u8,
+        ecn: quic.packet_space.EcnCodepoint,
+        now_ns: ?u64,
+        received_on: *quic.runtime.Endpoint,
+    ) (Error || error{ InvalidPathId, MultipathControlPending, PathNotValidated, PathAbandoned })!ReceivedPacket {
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         if (path_id == 0) {
-            return self.processReceivedBytesAt(from, bytes, ecn, now_ns);
+            return self.processReceivedBytesWithDestinationIdAt(
+                from,
+                bytes,
+                self.config.local_connection_id.len,
+                ecn,
+                now_ns,
+                received_on,
+                &self.path0,
+            );
         }
         const packet = try self.processReceivedBytesWithDestinationIdAt(
             from,
@@ -13622,7 +13690,7 @@ pub const Connection = struct {
             self.config.local_connection_id.len,
             ecn,
             now_ns,
-            self.endpoint,
+            received_on,
             path,
         );
         // RFC 10069 §3.4.3: packets that arrive on an abandoned path while its
@@ -13739,7 +13807,11 @@ pub const Connection = struct {
             now_ns,
         );
         self.commitPeerAddressUpdate(&peer_address_update);
-        self.commitReceiveEndpoint(received_on, packet.frames);
+        self.commitReceiveEndpoint(
+            received_on,
+            packet.frames,
+            path.space.path_id,
+        );
         if (!initial_path) {
             self.observePacketReceived(
                 now_ns,
@@ -14079,7 +14151,11 @@ pub const Connection = struct {
             now_ns,
         );
         self.commitPeerAddressUpdate(&peer_address_update);
-        self.commitReceiveEndpoint(received_on, packet.frames);
+        self.commitReceiveEndpoint(
+            received_on,
+            packet.frames,
+            path.space.path_id,
+        );
         if (spin_connection_id_changed) {
             self.resetSpinValueForConnectionId();
             self.rememberCurrentValidatedPeerPath();

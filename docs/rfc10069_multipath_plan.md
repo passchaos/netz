@@ -130,10 +130,14 @@ negotiation gating) while per-path connection behavior remains future work.
    `initial_max_path_id` (RFC 10069 §2).
 4. **Path lifecycle and status.** — **done.** The application-facing path API
    exists (`addPath`/`openPath`, `sendPathChallengeOnPath`, `abandonPath`,
-   `sendPathStatus`, `pathStatus`, `pathState`). Anti-amplification is per
-   path: a server sending on an unvalidated extra path is limited to three
-   times the bytes received on that path (RFC 9000 §8.1), while path 0 keeps
-   the connection-level migration accounting.
+   `sendPathStatus`, `pathStatus`, `pathState`). Each extra path can bind its
+   own local UDP endpoint (`setPathLocalEndpoint` plus
+   `processReceivedBytesOnPathOnEndpointAt`), so a path's 4-tuple may differ in
+   both addresses; extra-path traffic never migrates the connection's path-0
+   send socket. Anti-amplification is per path: a server sending on an
+   unvalidated extra path is limited to three times the bytes received on that
+   path (RFC 9000 §8.1), while path 0 keeps the connection-level migration
+   accounting.
 5. **Scheduler and interop.** Keep scheduling policy application-owned but
    provide a minimal round-robin/backup helper; run loopback multi-path
    aggregation and failover tests (127.0.0.1/2/3), then external interop if a
@@ -141,8 +145,10 @@ negotiation gating) while per-path connection behavior remains future work.
    round-robin helper and a loopback self-interop aggregation test exist: one
    STREAM is split across path 0 and a CID-routed path 1 and reassembled
    byte-for-byte; a failover test sends half the stream on path 1, abandons
-   it, and finishes on path 0 with reassembly verified. Distinct loopback
-   aliases and external interop remain.
+   it, and finishes on path 0 with reassembly verified; and a path-bound
+   local-endpoint test proves path 1 traffic uses its own socket while path 0
+   keeps the connection endpoint. The Linux loopback-alias gate and external
+   interop remain.
 6. **Performance and evidence.** Measure aggregation, backup failover and
    single-path regression against the current stack; capture-backed wire
    accounting per path; update `docs/performance_status.md` only after

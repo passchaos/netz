@@ -7,6 +7,7 @@
 //! controller, pacer and RTT estimator.
 
 const std = @import("std");
+const runtime = @import("runtime.zig");
 const packet_space = @import("packet_space.zig");
 const congestion = @import("congestion.zig");
 const pacing = @import("pacing.zig");
@@ -54,6 +55,10 @@ pub const State = struct {
     /// Remote address this path sends to. Null keeps the connection's primary
     /// peer address (path 0 and single-path connections).
     peer: ?std.Io.net.IpAddress = null,
+    /// Local UDP endpoint owned by this path. Null keeps the connection's
+    /// current send endpoint (path 0 and single-socket multipath). A path with
+    /// its own socket forms an independent 4-tuple.
+    local_endpoint: ?*runtime.Endpoint = null,
     /// RFC 9000 §8.1 path validation. Application frames must not be sent on
     /// an extra path until a PATH_CHALLENGE sent on that path is echoed back
     /// in a PATH_RESPONSE.

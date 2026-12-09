@@ -4920,6 +4920,126 @@ test "QUIC 1-RTT RFC 10069 per-path anti-amplification bounds unvalidated paths"
     );
 }
 
+test "QUIC 1-RTT RFC 10069 path-bound local endpoints keep 4-tuples separate" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint_a = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint_a.deinit();
+    var client_endpoint_b = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint_b.deinit();
+
+    const client_cid = [_]u8{ 0x78, 0x79, 0x7a, 0x7b };
+    const server_cid = [_]u8{ 0x88, 0x89, 0x8a, 0x8b };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x99} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x9a} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint_a, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint_a.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    // Path 1 uses the client's second socket and the server replies to that
+    // source address, forming an independent 4-tuple from path 0.
+    const path1 = try client.addPath(1, 1, server_endpoint.address());
+    path1.validated = true;
+    try client.setPathLocalEndpoint(1, &client_endpoint_b);
+    _ = try server.addPath(1, 1, client_endpoint_b.address());
+    server.pathState(1).?.validated = true;
+
+    const frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "path b",
+    } }};
+    try client.sendOnPath(1, &frames);
+
+    var datagram = try server_endpoint.receiveBytes();
+    defer datagram.deinit(allocator);
+    const client_b_address = client_endpoint_b.address();
+    try std.testing.expect(datagram.from.eql(&client_b_address));
+    var packet = try server.processReceivedBytesOnPathAt(
+        1,
+        datagram.from,
+        datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer packet.deinit(allocator);
+    const available = server.availableReceivedStream(0) orelse
+        return error.TestUnexpectedResult;
+    try std.testing.expectEqualStrings("path b", available);
+
+    // Server traffic for path 1 arrives on the bound socket only. The first
+    // datagram is the automatic PATH_ACK, then the PING.
+    try server.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
+    var saw_ping = false;
+    for (0..2) |_| {
+        var reply = try client_endpoint_b.receiveBytes();
+        defer reply.deinit(allocator);
+        var reply_packet = try client.processReceivedBytesOnPathOnEndpointAt(
+            1,
+            server_endpoint.address(),
+            reply.bytes,
+            .not_ect,
+            null,
+            &client_endpoint_b,
+        );
+        defer reply_packet.deinit(allocator);
+        for (reply_packet.frames) |frame| {
+            if (frame == .ping) saw_ping = true;
+        }
+    }
+    try std.testing.expect(saw_ping);
+    // Extra-path traffic never migrates the connection's path-0 send socket.
+    try std.testing.expect(client.sendEndpoint() == &client_endpoint_a);
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
