@@ -121,7 +121,9 @@ negotiation gating) while per-path connection behavior remains future work.
    peer with RFC 10069 support is available. — **partially done.** The
    round-robin helper and a loopback self-interop aggregation test exist: one
    STREAM is split across path 0 and a CID-routed path 1 and reassembled
-   byte-for-byte. Distinct loopback aliases and external interop remain.
+   byte-for-byte; a failover test sends half the stream on path 1, abandons
+   it, and finishes on path 0 with reassembly verified. Distinct loopback
+   aliases and external interop remain.
 6. **Performance and evidence.** Measure aggregation, backup failover and
    single-path regression against the current stack; capture-backed wire
    accounting per path; update `docs/performance_status.md` only after
