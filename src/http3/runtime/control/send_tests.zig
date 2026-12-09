@@ -384,7 +384,7 @@ test "HTTP/3 connection SETTINGS allocation failure rolls back state" {
     try std.testing.expectEqual(@as(u64, 0), decoder_send.next_offset);
     try std.testing.expect(!encoder_prefix_sent);
     try std.testing.expect(!decoder_prefix_sent);
-    try std.testing.expectEqual(@as(u64, 0), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.next_packet_number);
 
     try sendConnectionSettings(
         &connection,

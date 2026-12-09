@@ -428,7 +428,7 @@ test "QUIC client ignores reordered ACK below its first 1-RTT packet" {
     defer client.deinit();
 
     // Simulate packet-number consumption before 1-RTT keys become available.
-    client.next_packet_number = 4;
+    client.path0.next_packet_number = 4;
     try client.send(&.{.{ .ping = {} }});
     try std.testing.expectEqual(
         @as(?u64, 4),

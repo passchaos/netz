@@ -46,7 +46,7 @@ test "WebTransport closed extension routing ignores late local bidi after final 
         else
             .{ .stream = .{ .stream_id = id, .data = "reply", .fin = true } }};
         const keys = quic.protection.deriveAes128Keys([_]u8{0xb1} ** quic.protection.secret_len);
-        try http3.runtime.sendProtectedFrames(client.endpoint, server.endpoint.address(), keys, client.config.peer_connection_id, &client.next_packet_number, &frames, 8, &scratch);
+        try http3.runtime.sendProtectedFrames(client.endpoint, server.endpoint.address(), keys, client.config.peer_connection_id, &client.path0.next_packet_number, &frames, 8, &scratch);
         const request_id = try pair.client.h3.startRequest(.{ .method = "GET", .scheme = "https", .authority = "localhost", .path = "/after-extension" }, null);
         var event = try pair.server.h3.receiveRequestEventWithTimeout(.fromSeconds(1));
         defer event.deinit(std.testing.allocator);

@@ -69,12 +69,12 @@ test "WebTransport stream read buffer admission precedes facade lifecycle reject
             defer pair.deinit();
             const session = if (role == .client) &pair.client else &pair.server;
             session.streams.flow_violation = true;
-            const packet_number = pair.connection(role).next_packet_number;
+            const packet_number = pair.connection(role).path0.next_packet_number;
             var empty: [0]u8 = .{};
             const until: std.Io.Clock.Timestamp = .fromNow(backend.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
             try std.testing.expectError(error.BufferTooShort, callFacade(session, kind, &empty, until));
             try std.testing.expect(!session.control.flow_violation and !session.control.state.closed);
-            try std.testing.expectEqual(packet_number, pair.connection(role).next_packet_number);
+            try std.testing.expectEqual(packet_number, pair.connection(role).path0.next_packet_number);
         }
     }
 }

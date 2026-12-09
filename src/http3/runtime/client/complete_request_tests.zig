@@ -9,7 +9,7 @@ test "HTTP/3 complete request preflight rejects body and trailers before admissi
     try pair.init(threaded.io());
     defer pair.deinit();
     const client = &pair.client;
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     const count = client.request_lifecycle.count();
     const id = client.next_stream_id;
     const errors = [_]anyerror{ error.InvalidContentLength, error.InvalidHeader, error.InvalidContentLength };
@@ -22,7 +22,7 @@ test "HTTP/3 complete request preflight rejects body and trailers before admissi
         try std.testing.expectEqual(id, client.next_stream_id);
         try std.testing.expectEqual(@as(u64, id), client.established.connection.nextLocalBidirectionalStreamId());
         try std.testing.expectEqual(count, client.request_lifecycle.count());
-        try std.testing.expectEqual(packet_number, client.established.connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, client.established.connection.path0.next_packet_number);
     }
 }
 

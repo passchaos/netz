@@ -213,7 +213,7 @@ test "WebTransport flow cached STOP remains observable after QUIC send table is 
     try std.testing.expect((try pair.server.pollSessionEvent()) == null);
     try std.testing.expect(pair.server.streams.get(id).?.stopped != null);
     _ = try conn.requestCompletedLocalStreamRelease(id);
-    const sent = conn.next_packet_number;
+    const sent = conn.path0.next_packet_number;
     for (0..@as(usize, @intCast(sent))) |packet| _ = conn.markPacketAcknowledged(packet);
     try std.testing.expect(conn.localStreamClosed(id));
     try std.testing.expect(conn.sendStreamStats(id) == null);

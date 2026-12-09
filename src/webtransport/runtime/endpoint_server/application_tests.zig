@@ -46,12 +46,12 @@ test "WebTransport shared server application operations reject buffered CLOSE be
         var storage: [64]u8 = undefined;
         try buffer(&fixture, session, try control.writeCloseInto(&storage, 95, "done"));
         const connection = &fixture.connectionSession().established.connection;
-        const packet_number = connection.next_packet_number;
+        const packet_number = connection.path0.next_packet_number;
         const bidi = connection.nextLocalBidirectionalStreamId();
         const uni = connection.nextLocalUnidirectionalStreamId();
         var counts = [_]usize{99};
         try std.testing.expectError(error.InvalidSessionState, apply(session, id, operation, &counts));
-        try std.testing.expectEqual(packet_number, connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
         try std.testing.expectEqual(bidi, connection.nextLocalBidirectionalStreamId());
         try std.testing.expectEqual(uni, connection.nextLocalUnidirectionalStreamId());
         try std.testing.expectEqual(@as(u64, 0), session.streams.get(id).?.bytes_sent);

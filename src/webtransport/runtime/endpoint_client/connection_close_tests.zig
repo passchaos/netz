@@ -9,7 +9,7 @@ test "WebTransport endpoint client bounds connection close before state access" 
 }
 
 fn expectAllClosed(fixture: *Fixture, ids: []const u62) !void {
-    const packet_number = fixture.client.h3.established.connection.next_packet_number;
+    const packet_number = fixture.client.h3.established.connection.path0.next_packet_number;
     var buffer: [16]u8 = undefined;
     try std.testing.expectError(error.ConnectionClosed, fixture.client.pollAny(&buffer));
     for (ids) |id| {
@@ -26,7 +26,7 @@ fn expectAllClosed(fixture: *Fixture, ids: []const u62) !void {
     }));
     for (ids) |id| try std.testing.expect(try fixture.client.removeSession(.init(id)));
     try std.testing.expectEqual(@as(usize, 0), fixture.client.sessionCount());
-    try std.testing.expectEqual(packet_number, fixture.client.h3.established.connection.next_packet_number);
+    try std.testing.expectEqual(packet_number, fixture.client.h3.established.connection.path0.next_packet_number);
 }
 
 test "WebTransport endpoint client closes all sessions and queues on local QUIC close" {

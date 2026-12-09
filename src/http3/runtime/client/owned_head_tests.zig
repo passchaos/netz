@@ -10,7 +10,7 @@ test "HTTP/3 owned request head preflight leaves unallocated streams unowned" {
     defer fixture.deinit();
     const sibling = try fixture.addSession();
     const h3 = &fixture.client.h3;
-    const packet_number = h3.established.connection.next_packet_number;
+    const packet_number = h3.established.connection.path0.next_packet_number;
     const requests = h3.request_lifecycle.count();
     var owner: ?u62 = 123;
     try std.testing.expectError(error.Timeout, h3.startRequestOwnedWithDeadline(.{
@@ -32,7 +32,7 @@ test "HTTP/3 owned request head preflight leaves unallocated streams unowned" {
         .headers = &.{.{ .name = "Uppercase", .value = "invalid" }},
     }, 0, &owner));
     try std.testing.expect(owner == null);
-    try std.testing.expectEqual(packet_number, h3.established.connection.next_packet_number);
+    try std.testing.expectEqual(packet_number, h3.established.connection.path0.next_packet_number);
     for ([_][]const u8{ " leading", "trailing\t" }) |value| {
         var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = 0 });
         const original = h3.allocator;
@@ -47,7 +47,7 @@ test "HTTP/3 owned request head preflight leaves unallocated streams unowned" {
         }, 0, &owner));
         try std.testing.expect(!failing.has_induced_failure);
         try std.testing.expect(owner == null);
-        try std.testing.expectEqual(packet_number, h3.established.connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, h3.established.connection.path0.next_packet_number);
     }
     try std.testing.expectEqual(@as(u62, 4), h3.next_stream_id);
     try std.testing.expectEqual(@as(u64, 4), h3.established.connection.nextLocalBidirectionalStreamId());

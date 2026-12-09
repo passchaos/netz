@@ -126,7 +126,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
         .{ .padding = .{ .len = 1150 } },
     };
     try h3.established.connection.sendAt(&fill, 1_000_000);
-    const next_packet_number = h3.established.connection.next_packet_number;
+    const next_packet_number = h3.established.connection.path0.next_packet_number;
     try std.testing.expectError(
         error.PacingLimited,
         accepted.resetStream(reset_stream_id, 41),
@@ -135,7 +135,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 1), fixed_io.send_calls.load(.acquire));
     try std.testing.expectEqual(
         next_packet_number,
-        h3.established.connection.next_packet_number,
+        h3.established.connection.path0.next_packet_number,
     );
     try std.testing.expect(
         accepted.streams.get(reset_stream_id).?.send_reset == null,
@@ -164,7 +164,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
         accepted.streams.get(reset_stream_id).?.send_reset != null,
     );
 
-    const reset_packet_number = h3.established.connection.next_packet_number;
+    const reset_packet_number = h3.established.connection.path0.next_packet_number;
     try std.testing.expectError(
         error.PacingLimited,
         accepted.stopStream(stopped_stream_id, 42),
@@ -172,7 +172,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         reset_packet_number,
-        h3.established.connection.next_packet_number,
+        h3.established.connection.path0.next_packet_number,
     );
     try std.testing.expect(
         accepted.streams.get(stopped_stream_id).?.stop_sent == null,
@@ -206,7 +206,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
 
     const before_datagram = accepted.stats();
     const datagram_packet_number =
-        h3.established.connection.next_packet_number;
+        h3.established.connection.path0.next_packet_number;
     try std.testing.expectError(
         error.PacingLimited,
         accepted.sendDatagram("single-attempt"),
@@ -214,7 +214,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         datagram_packet_number,
-        h3.established.connection.next_packet_number,
+        h3.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(
         before_datagram.datagrams_sent,
@@ -424,7 +424,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
     // Each later invocation advances at most one stream-control packet. A
     // paced failure commits neither registry state nor a packet number.
     const cleanup_packet_number =
-        h3.established.connection.next_packet_number;
+        h3.established.connection.path0.next_packet_number;
     try std.testing.expectError(
         error.PacingLimited,
         accepted.close(71, "ignored after capsule commit"),
@@ -432,7 +432,7 @@ fn controlAndDatagramPacing(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         cleanup_packet_number,
-        h3.established.connection.next_packet_number,
+        h3.established.connection.path0.next_packet_number,
     );
     try std.testing.expect(
         accepted.streams.get(close_send_id).?.send_reset == null,

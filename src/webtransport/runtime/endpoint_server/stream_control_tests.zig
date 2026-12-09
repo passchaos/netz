@@ -50,9 +50,9 @@ test "WebTransport shared server cancellation preserves buffered CLOSE and sibli
         const connection = &fixture.connectionSession().established.connection;
         var bytes: [64]u8 = undefined;
         try buffer(&fixture, first, try control.writeCloseInto(&bytes, 91, "done"), false);
-        const before = connection.next_packet_number;
+        const before = connection.path0.next_packet_number;
         try std.testing.expectError(error.InvalidSessionState, cancel(first, id, operation));
-        try std.testing.expectEqual(before, connection.next_packet_number);
+        try std.testing.expectEqual(before, connection.path0.next_packet_number);
         try expectUncancelled(first, id);
         var output: [16]u8 = undefined;
         const event = (try runtime.EndpointServer.testing.pollAcceptedSessionEntry(first, &output)).?;

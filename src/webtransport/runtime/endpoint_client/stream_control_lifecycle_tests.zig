@@ -53,11 +53,11 @@ test "WebTransport shared cancellation observes peer connection close across eve
             try std.testing.expect(session.control.state.closed);
             try std.testing.expectEqual(@as(usize, 0), try fixture.client.h3.connect_datagrams.queuedCount(session.session_id.value));
         }
-        const before = connection.next_packet_number;
+        const before = connection.path0.next_packet_number;
         try std.testing.expect(first.streams.get(id).?.send_reset == null);
         try std.testing.expect(first.streams.get(id).?.stop_sent == null);
         try std.testing.expectError(error.ConnectionClosed, second.sendDatagram(&fixture.client, "late"));
-        try std.testing.expectEqual(before, connection.next_packet_number);
+        try std.testing.expectEqual(before, connection.path0.next_packet_number);
         const close = connection.peerCloseInfo().?;
         try std.testing.expect(close == .application);
         try std.testing.expectEqual(@as(u64, 99), close.application.error_code);
@@ -140,14 +140,14 @@ test "WebTransport shared cancellation preserves dispatcher and callback receive
         const session = try fixture.addSession();
         const id = try target(&fixture, session, operation);
         const connection = &fixture.client.h3.established.connection;
-        const before = connection.next_packet_number;
+        const before = connection.path0.next_packet_number;
         fixture.client.h3.dispatcher_bound = true;
         try std.testing.expectError(error.InvalidDispatcherState, cancel(&fixture, session, id, operation));
         fixture.client.h3.dispatcher_bound = false;
         fixture.client.h3.callback_reader_active = true;
         try std.testing.expectError(error.ConcurrentRead, cancel(&fixture, session, id, operation));
         fixture.client.h3.callback_reader_active = false;
-        try std.testing.expectEqual(before, connection.next_packet_number);
+        try std.testing.expectEqual(before, connection.path0.next_packet_number);
         try std.testing.expect(session.streams.get(id).?.send_reset == null);
         try std.testing.expect(session.streams.get(id).?.stop_sent == null);
         try cancel(&fixture, session, id, operation);

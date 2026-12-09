@@ -221,11 +221,11 @@ test "WebTransport connection termination retains pending malformed Capsule noti
         try std.testing.expect(!try @import("rejection.zig").finishOnce(ctrl, conn, streams));
         try std.testing.expect(ctrl.capsule_error_rejected and !ctrl.capsule_error_reported);
         conn.failClosedApplication(0x5151, "local failure");
-        const packet_number = conn.next_packet_number;
+        const packet_number = conn.path0.next_packet_number;
         try std.testing.expectError(error.InvalidCapsule, pair.receiveWithTimeout(role, .fromSeconds(1)));
         try std.testing.expect(ctrl.capsule_error_reported);
         try assertTerminated(&pair, role);
-        try std.testing.expectEqual(packet_number, conn.next_packet_number);
+        try std.testing.expectEqual(packet_number, conn.path0.next_packet_number);
     }
 }
 

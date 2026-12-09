@@ -2078,7 +2078,7 @@ pub const testing = struct {
         if (packet_count < 3) return error.InvalidPacketNumber;
         connection.rtt_stats.updateAt(100_000_000, 0, true, 0);
         for (0..packet_count) |packet_number| {
-            try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+            try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
                 @intCast(packet_number),
                 true,
                 1200,
@@ -2092,7 +2092,7 @@ pub const testing = struct {
             .gap = 0,
             .ack_range_length = @intCast(packet_count - 3),
         }};
-        _ = try connection.sent.applyAckDetailed(.{
+        _ = try connection.path0.sent.applyAckDetailed(.{
             .largest_acknowledged = @intCast(packet_count - 1),
             .ack_delay = 0,
             .first_ack_range = 0,
@@ -2154,18 +2154,18 @@ pub const testing = struct {
     }
 
     pub fn expectedPacketNumber(connection: *const Connection) u64 {
-        return connection.expected_packet_number;
+        return connection.path0.expected_packet_number;
     }
 
     pub fn nextPacketNumber(connection: *const Connection) u64 {
-        return connection.next_packet_number;
+        return connection.path0.next_packet_number;
     }
 
     pub fn setNextPacketNumber(
         connection: *Connection,
         packet_number: u64,
     ) void {
-        connection.next_packet_number = packet_number;
+        connection.path0.next_packet_number = packet_number;
     }
 
     pub fn ackFrequencyReceiveNextSequence(
@@ -2231,18 +2231,18 @@ pub const testing = struct {
     pub fn lastSentPacketEcn(
         connection: *const Connection,
     ) ?quic.packet_space.EcnCodepoint {
-        if (connection.sent.packets.items.len == 0) return null;
-        return connection.sent.packets.items[
-            connection.sent.packets.items.len - 1
+        if (connection.path0.sent.packets.items.len == 0) return null;
+        return connection.path0.sent.packets.items[
+            connection.path0.sent.packets.items.len - 1
         ].ecn;
     }
 
     pub fn lastSentPacketDatagramSize(
         connection: *const Connection,
     ) ?usize {
-        if (connection.sent.packets.items.len == 0) return null;
-        return connection.sent.packets.items[
-            connection.sent.packets.items.len - 1
+        if (connection.path0.sent.packets.items.len == 0) return null;
+        return connection.path0.sent.packets.items[
+            connection.path0.sent.packets.items.len - 1
         ].datagram_size;
     }
 

@@ -45,7 +45,7 @@ test "WebTransport stream reader admission rejects dispatcher before buffered in
             const session = if (role == .client) &pair.client else &pair.server;
             const connection = pair.connection(role);
             const before = connection.recvStreamStats(id).?.bytes_read;
-            const packet_number = connection.next_packet_number;
+            const packet_number = connection.path0.next_packet_number;
             const consumed = session.streams.flow.?.consumed_data;
             const registered = session.streams.registered().len;
             session.h3.dispatcher_bound = true;
@@ -57,7 +57,7 @@ test "WebTransport stream reader admission rejects dispatcher before buffered in
             try std.testing.expectEqual(before, connection.recvStreamStats(id).?.bytes_read);
             try std.testing.expectEqual(consumed, session.streams.flow.?.consumed_data);
             try std.testing.expectEqual(registered, session.streams.registered().len);
-            try std.testing.expectEqual(packet_number, connection.next_packet_number);
+            try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
             const event = (try session.pollStream(&output)).?;
             try std.testing.expect(event == .data and event.data.stream_id == id);
             try std.testing.expectEqualStrings("delivered", output[0..event.data.bytes]);
@@ -106,12 +106,12 @@ test "WebTransport stream reader admission rejects before facade flow cleanup" {
             session.streams.flow_violation = true;
             session.h3.dispatcher_bound = true;
             defer session.h3.dispatcher_bound = false;
-            const packet_number = pair.connection(role).next_packet_number;
+            const packet_number = pair.connection(role).path0.next_packet_number;
             var output: [32]u8 = @splat(0xaa);
             const until: std.Io.Clock.Timestamp = .fromNow(backend.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
             try std.testing.expectError(error.InvalidDispatcherState, read(session, kind, 100, &output, until));
             try std.testing.expect(!session.control.flow_violation and !session.control.state.closed);
-            try std.testing.expectEqual(packet_number, pair.connection(role).next_packet_number);
+            try std.testing.expectEqual(packet_number, pair.connection(role).path0.next_packet_number);
             try std.testing.expectEqualSlices(u8, &([_]u8{0xaa} ** 32), &output);
         }
     }

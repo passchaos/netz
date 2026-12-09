@@ -95,7 +95,7 @@ test "QUIC stream cancel deadline rejects expired budgets before state allocatio
     try std.testing.expectError(error.Timeout, fixture.connection.cancelStreamWithDeadline(0, 71, realtime));
     try std.testing.expect(fixture.connection.sendStreamStats(0) == null);
     try std.testing.expect(fixture.connection.recvStreamStats(0) == null);
-    try std.testing.expectEqual(@as(u64, 0), fixture.connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), fixture.connection.path0.next_packet_number);
 }
 
 test "QUIC stream cancel deadline commits both halves in one packet" {
@@ -110,9 +110,9 @@ test "QUIC stream cancel deadline commits both halves in one packet" {
     try std.testing.expectEqual(@as(u64, 71), fixture.connection.sendStreamStats(0).?.reset.?.application_error_code);
     try std.testing.expectEqual(@as(u64, 71), fixture.connection.recvStreamStats(0).?.stop_sending_sent.?.application_error_code);
     try std.testing.expectEqual(@as(usize, 0), fixture.connection.availableReceivedStream(0).?.len);
-    const packet_number = fixture.connection.next_packet_number;
+    const packet_number = fixture.connection.path0.next_packet_number;
     try fixture.connection.cancelStreamWithTimeout(0, 71, .fromSeconds(1));
-    try std.testing.expectEqual(packet_number, fixture.connection.next_packet_number);
+    try std.testing.expectEqual(packet_number, fixture.connection.path0.next_packet_number);
 }
 
 test "QUIC stream cancel deadline preserves both halves across pacing timeout" {
@@ -220,9 +220,9 @@ test "QUIC stream cancel preserves a committed reset while canceling the other h
         try std.testing.expectEqual(@as(u64, 19), fixture.connection.sendStreamStats(0).?.reset.?.application_error_code);
         try std.testing.expectEqual(@as(u64, 8), fixture.connection.sendStreamStats(0).?.reset.?.final_size);
         try std.testing.expectEqual(@as(usize, 0), fixture.connection.availableReceivedStream(0).?.len);
-        const packet_number = fixture.connection.next_packet_number;
+        const packet_number = fixture.connection.path0.next_packet_number;
         try fixture.connection.tryCancelStream(0, 71);
-        try std.testing.expectEqual(packet_number, fixture.connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, fixture.connection.path0.next_packet_number);
     }
 }
 
@@ -279,12 +279,12 @@ test "QUIC stream cancel after a committed reset preserves receive ownership on 
         } else {
             one_rtt.testing.clampCongestionWindowToBytesInFlight(&fixture.connection);
         }
-        const packet_number = fixture.connection.next_packet_number;
+        const packet_number = fixture.connection.path0.next_packet_number;
         if (paced) try std.testing.expectError(error.PacingLimited, fixture.connection.tryCancelStream(0, 71)) else try std.testing.expectError(error.CongestionLimited, fixture.connection.tryCancelStream(0, 71));
         try std.testing.expectEqual(@as(u64, 19), fixture.connection.sendStreamStats(0).?.reset.?.application_error_code);
         try std.testing.expect(fixture.connection.recvStreamStats(0).?.stop_sending_sent == null);
         try std.testing.expectEqualStrings("inbound", fixture.connection.availableReceivedStream(0).?);
-        try std.testing.expectEqual(packet_number, fixture.connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, fixture.connection.path0.next_packet_number);
         fixture.connection.pacer.enabled = false;
         fixture.connection.congestion.congestion_window = 64 * 1024;
         try fixture.connection.tryCancelStream(0, 71);

@@ -43,7 +43,7 @@ fn blocksNewStreams(reset: bool) !void {
                 .server => try pair.server.openBidirectionalStream(),
             };
             try peerTerminatesConnect(&pair, role, reset);
-            const before = pair.connection(role).next_packet_number;
+            const before = pair.connection(role).path0.next_packet_number;
             switch (role) {
                 .client => {
                     try std.testing.expectError(error.InvalidSessionState, pair.client.openBidirectionalStream());
@@ -58,7 +58,7 @@ fn blocksNewStreams(reset: bool) !void {
                     try std.testing.expectError(error.ConnectDatagramAssociationClosed, pair.server.pollDatagram());
                 },
             }
-            try std.testing.expectEqual(before, pair.connection(role).next_packet_number);
+            try std.testing.expectEqual(before, pair.connection(role).path0.next_packet_number);
             try std.testing.expect(!pair.control(role).terminal_reported);
             const event = try pair.receiveWithTimeout(role, .fromSeconds(1));
             if (reset) {

@@ -111,12 +111,12 @@ test "HTTP/3 complete response validates every field before output and retains z
     try pair.init(threaded.io());
     defer pair.deinit();
     try admit(&pair, 0);
-    const packet = pair.server.established.connection.next_packet_number;
+    const packet = pair.server.established.connection.path0.next_packet_number;
     try std.testing.expectError(error.InvalidHeader, pair.server.sendResponse(0, .{ .status = 200, .body = "abc", .trailers = &.{.{ .name = "content-length", .value = "3" }} }));
     try std.testing.expectError(error.InvalidContentLength, pair.server.sendResponse(0, .{ .status = 200, .body = "abc", .headers = &.{.{ .name = "content-length", .value = "4" }} }));
     try std.testing.expectError(error.InvalidStatus, pair.server.sendResponseWithInformational(0, &.{.{ .status = 200 }}, .{ .status = 200 }));
     try std.testing.expect(pair.server.request_lifecycle.contains(0));
-    try std.testing.expectEqual(packet, pair.server.established.connection.next_packet_number);
+    try std.testing.expectEqual(packet, pair.server.established.connection.path0.next_packet_number);
     try pair.server.sendResponse(0, .{ .status = 204 });
 }
 

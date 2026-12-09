@@ -92,13 +92,13 @@ fn acceptanceDeadline(io: std.Io) !void {
                     @intCast(fixed.now_ns.load(.acquire)),
                 );
                 const packet_number =
-                    allowed.h3.established.connection.next_packet_number;
+                    allowed.h3.established.connection.path0.next_packet_number;
                 try std.testing.expectError(error.Timeout, allowed.accept());
                 try std.testing.expectEqual(@as(usize, 0), fixed.send_calls.load(.acquire));
                 try std.testing.expectEqual(@as(usize, 0), fixed.duration_sleep_calls.load(.acquire));
                 try std.testing.expectEqual(
                     packet_number,
-                    allowed.h3.established.connection.next_packet_number,
+                    allowed.h3.established.connection.path0.next_packet_number,
                 );
                 try std.testing.expect(
                     allowed.h3.streaming_requests.find(

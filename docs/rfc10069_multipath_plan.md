@@ -49,9 +49,10 @@ negotiation gating) while per-path connection behavior remains future work.
    `pathAdjustedIv`), path-adjusted 1-RTT keys (`withPathIv` /
    `keyUpdateKeysWithPathIv`, path 0 byte-identical to RFC 9001), a
    `packet_space.PathPacketNumberSpace` container (per-path next/expected
-   numbers with independent received/sent trackers), and a connection path
-   registry (`addPath`/`findPath`/`pathCount`, path 0 implicit). Remaining:
-   route 1-RTT send/receive through the per-path spaces, ACK
+   numbers with independent received/sent trackers), a connection path
+   registry (`addPath`/`findPath`/`pathCount`), and path 0 itself now lives in
+   a `PathPacketNumberSpace` so the initial and extra paths share one shape.
+   Remaining: route 1-RTT send/receive through the per-path spaces, ACK
    generation/processing (`PATH_ACK`), RTT/loss/PTO and congestion state per
    path, and path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement

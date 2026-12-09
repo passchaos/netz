@@ -154,9 +154,9 @@ fn finishCancellation(fixture: *Fixture) !void {
             else => {},
         };
     }
-    const packet_number = fixture.client.h3.established.connection.next_packet_number;
+    const packet_number = fixture.client.h3.established.connection.path0.next_packet_number;
     _ = try fixture.client.pollAny(&buffer);
-    try std.testing.expectEqual(packet_number, fixture.client.h3.established.connection.next_packet_number);
+    try std.testing.expectEqual(packet_number, fixture.client.h3.established.connection.path0.next_packet_number);
     const sibling = fixture.client.session(.init(0)).?;
     try sibling.sendDatagram(&fixture.client, "alive");
     try std.testing.expect(!sibling.control.state.closed);

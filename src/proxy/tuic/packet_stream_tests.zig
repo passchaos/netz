@@ -59,8 +59,8 @@ fn largePacket(base: std.Io) !void {
     var fixture: Fixture = undefined;
     try fixture.init(base, 64 * 1024);
     defer fixture.deinit();
-    fixture.sender.next_packet_number = 127;
-    fixture.peer.expected_packet_number = 127;
+    fixture.sender.path0.next_packet_number = 127;
+    fixture.peer.path0.expected_packet_number = 127;
     var bytes: [4096]u8 = undefined;
     for (&bytes, 0..) |*byte, i| byte.* = @intCast(i % 251);
     var seen: usize = 0;
@@ -82,7 +82,7 @@ fn largePacket(base: std.Io) !void {
     }
     try std.testing.expectEqual(bytes.len, seen);
     try std.testing.expect(fixture.state.stream_id == null and fixture.state.cursor == 0 and fixture.state.payload.len == 0);
-    try std.testing.expect(fixture.sender.next_packet_number > 128);
+    try std.testing.expect(fixture.sender.path0.next_packet_number > 128);
     var progress: stream.Progress = .{};
     try fixture.state.send(&fixture.sender, "next", &progress);
     var packet = try fixture.receive();
@@ -105,10 +105,10 @@ fn refusalAndRetirement(base: std.Io) !void {
     const id = fixture.state.stream_id.?;
     try std.testing.expectEqual(@as(usize, 4), progress.committed_bytes);
     try std.testing.expect(!progress.fin_committed);
-    const number = fixture.sender.next_packet_number;
+    const number = fixture.sender.path0.next_packet_number;
     try std.testing.expectError(error.FlowControlBlocked, fixture.state.send(&fixture.sender, "abcdefgh", &progress));
     try std.testing.expectEqual(@as(usize, 4), fixture.state.cursor);
-    try std.testing.expectEqual(number, fixture.sender.next_packet_number);
+    try std.testing.expectEqual(number, fixture.sender.path0.next_packet_number);
     var packet = try fixture.receive();
     defer packet.deinit(allocator);
     try std.testing.expectEqualStrings("abcd", packet.frames[0].stream.data);

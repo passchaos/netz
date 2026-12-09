@@ -152,7 +152,7 @@ test "HTTP/3 handshake client sends priority update before request" {
     );
     defer client.deinit();
 
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     const control_offset = client.control_send.next_offset;
     try std.testing.expectError(
         error.Timeout,
@@ -164,7 +164,7 @@ test "HTTP/3 handshake client sends priority update before request" {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.next_packet_number,
+        client.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(control_offset, client.control_send.next_offset);
     try client.sendPriorityUpdateWithTimeout(0, .{
@@ -284,7 +284,7 @@ test "HTTP/3 handshake client advertises and cancels server push IDs" {
     );
     defer client.deinit();
 
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     const control_offset = client.control_send.next_offset;
     try std.testing.expectError(
         error.Timeout,
@@ -295,7 +295,7 @@ test "HTTP/3 handshake client advertises and cancels server push IDs" {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.next_packet_number,
+        client.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(control_offset, client.control_send.next_offset);
     try std.testing.expectEqual(@as(?u64, null), client.control.local_max_push_id);
@@ -400,7 +400,7 @@ test "HTTP/3 handshake client streams promised push response" {
                 },
             };
             const packet_number =
-                session.established.connection.next_packet_number;
+                session.established.connection.path0.next_packet_number;
             const control_offset = session.control_send.next_offset;
             const next_push_stream_id = session.next_push_stream_id;
             const pending_sections =
@@ -416,7 +416,7 @@ test "HTTP/3 handshake client streams promised push response" {
             );
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.next_packet_number,
+                session.established.connection.path0.next_packet_number,
             );
             try std.testing.expectEqual(
                 control_offset,
@@ -606,7 +606,7 @@ test "HTTP/3 handshake client sends priority update for promised push" {
     defer client.deinit();
     try client.sendMaxPushId(1);
     try client.push_streams.registerPromise(1, 0);
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     const control_offset = client.control_send.next_offset;
     try std.testing.expectError(
         error.Timeout,
@@ -618,7 +618,7 @@ test "HTTP/3 handshake client sends priority update for promised push" {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.next_packet_number,
+        client.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(control_offset, client.control_send.next_offset);
     try client.sendPushPriorityUpdateWithTimeout(1, .{

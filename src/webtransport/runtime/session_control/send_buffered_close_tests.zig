@@ -31,13 +31,13 @@ test "WebTransport shared DATAGRAM send observes buffered CLOSE without losing i
         try fixture.close(closing, &.{});
         try std.testing.expect(!closing.control.state.closed);
         const connection = &fixture.client.h3.established.connection;
-        const packet_number = connection.next_packet_number;
+        const packet_number = connection.path0.next_packet_number;
         if (bounded) {
             try std.testing.expectError(error.InvalidSessionState, closing.sendDatagramWithTimeout(&fixture.client, "too late", .fromSeconds(1)));
         } else {
             try std.testing.expectError(error.InvalidSessionState, closing.sendDatagram(&fixture.client, "too late"));
         }
-        try std.testing.expectEqual(packet_number, connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
         try fixture.expectClose(closing);
         try fixture.queueDatagram(sibling, "sibling");
         var event = (try fixture.poll(sibling)).?;
@@ -61,12 +61,12 @@ test "WebTransport DATAGRAM send observes buffered peer CLOSE on both endpoint r
             try pair.sendCapsules(role, try control_mod.writeCloseInto(&storage, 91, "done"));
             const session = if (role == .client) &pair.client else &pair.server;
             const connection = pair.connection(role);
-            const packet_number = connection.next_packet_number;
+            const packet_number = connection.path0.next_packet_number;
             var committed: usize = 99;
             const deadline: std.Io.Clock.Timestamp = .fromNow(threaded.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
             try std.testing.expectError(error.InvalidSessionState, send(session, kind, deadline, &committed));
             if (kind == .many or kind == .many_timeout or kind == .many_deadline) try std.testing.expectEqual(@as(usize, 0), committed);
-            try std.testing.expectEqual(packet_number, connection.next_packet_number);
+            try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
             const event = (try pair.poll(role)).?;
             try std.testing.expect(event == .closed);
             try std.testing.expectEqual(@as(u32, 91), event.closed.code);
@@ -89,13 +89,13 @@ test "WebTransport shared server DATAGRAM send observes CLOSE before application
         try fixture.client.sendRequestBodyPaced(closing.session_id.value, try control_mod.writeCloseInto(&storage, 91, "done"), false);
         const connection = &fixture.connectionSession().established.connection;
         while ((connection.availableReceivedStream(closing.session_id.value) orelse @as([]const u8, &.{})).len == 0) try fixture.routeTransport();
-        const packet_number = connection.next_packet_number;
+        const packet_number = connection.path0.next_packet_number;
         var committed: usize = 99;
         if (batch) {
             try std.testing.expectError(error.InvalidSessionState, closing.sendDatagrams(&.{ "too late", "also late" }, &committed));
             try std.testing.expectEqual(@as(usize, 0), committed);
         } else try std.testing.expectError(error.InvalidSessionState, closing.sendDatagram("too late"));
-        try std.testing.expectEqual(packet_number, connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
         var output: [16]u8 = undefined;
         const event = (try runtime.EndpointServer.testing.pollAcceptedSessionEntry(closing, &output)).?;
         try std.testing.expect(event == .session and event.session == .closed);
@@ -159,14 +159,14 @@ test "WebTransport DATAGRAM CLOSE preflight allocation failure retains parser in
         const session = if (role == .client) &pair.client else &pair.server;
         const connection = pair.connection(role);
         const before = connection.recvStreamStats(0).?.bytes_read;
-        const packet_number = connection.next_packet_number;
+        const packet_number = connection.path0.next_packet_number;
         var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = 0 });
         session.control.allocator = failing.allocator();
         defer session.control.allocator = std.testing.allocator;
         try std.testing.expectError(error.OutOfMemory, session.sendDatagram("late"));
         try std.testing.expect(failing.has_induced_failure);
         try std.testing.expectEqual(before, connection.recvStreamStats(0).?.bytes_read);
-        try std.testing.expectEqual(packet_number, connection.next_packet_number);
+        try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
         try std.testing.expect(!session.control.state.closed and !connection.closing());
         session.control.allocator = std.testing.allocator;
         try std.testing.expectError(error.InvalidSessionState, session.sendDatagram("late"));

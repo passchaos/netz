@@ -171,7 +171,7 @@ const ClientContext = struct {
             defer allocator.free(initial);
             @memcpy(initial[0..command.len], command);
             @memcpy(initial[command.len..], self.payload);
-            const packet_number = established.connection.next_packet_number;
+            const packet_number = established.connection.path0.next_packet_number;
             try established.connection.send(&.{.{ .stream = .{
                 .stream_id = stream_id,
                 .offset = 0,

@@ -186,7 +186,7 @@ test "QUIC mixed send encodes directly into protected scratch" {
         .enable_pacing = false,
     });
     defer connection.deinit();
-    try connection.sent.packets.ensureTotalCapacity(allocator, 2);
+    try connection.path0.sent.packets.ensureTotalCapacity(allocator, 2);
 
     const warm_frames = [_]quic.Frame{.{ .stream = .{
         .stream_id = 0,
@@ -211,7 +211,7 @@ test "QUIC mixed send encodes directly into protected scratch" {
         .first_ack_range = 0,
     };
     _ = try connection.recovery.applyAck(ack);
-    _ = try connection.sent.applyAck(ack);
+    _ = try connection.path0.sent.applyAck(ack);
 
     const frames = [_]quic.Frame{
         .{ .stream = .{
@@ -233,7 +233,7 @@ test "QUIC mixed send encodes directly into protected scratch" {
         @as(u64, 2),
         one_rtt.testing.nextPacketNumber(&connection),
     );
-    try std.testing.expectEqual(@as(usize, 2), connection.sent.packets.items.len);
+    try std.testing.expectEqual(@as(usize, 2), connection.path0.sent.packets.items.len);
     try std.testing.expect(connection.bytesInFlight() > 0);
     try std.testing.expectEqual(@as(?u64, 26), one_rtt.testing.sendStreamUsed(&connection, 0));
 
@@ -295,7 +295,7 @@ test "QUIC one-RTT connection reuses protected send scratch" {
         .max_datagram_size = 4096,
     });
     defer connection.deinit();
-    try connection.sent.packets.ensureTotalCapacity(connection_allocator, 2);
+    try connection.path0.sent.packets.ensureTotalCapacity(connection_allocator, 2);
 
     const payload = [_]quic.Frame{.{ .padding = .{ .len = 32 } }};
     try connection.sendAt(&payload, 100);
@@ -305,7 +305,7 @@ test "QUIC one-RTT connection reuses protected send scratch" {
     counting.resize_fail_index = counting.resize_index;
     try connection.sendAt(&payload, 200);
     try std.testing.expect(!counting.has_induced_failure);
-    try std.testing.expectEqual(@as(usize, 2), connection.sent.packets.items.len);
+    try std.testing.expectEqual(@as(usize, 2), connection.path0.sent.packets.items.len);
     try std.testing.expectEqual(packet_capacity, connection.scratch.send_packet.capacity);
     try std.testing.expectEqual(packet_ptr, connection.scratch.send_packet.allocatedSlice().ptr);
 }

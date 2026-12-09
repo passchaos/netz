@@ -2713,7 +2713,7 @@ test "QUIC automatic server Retry discards queued pre-Retry 0-RTT" {
         quic.zero_rtt.handshake.Status.rejected,
         shared.status,
     );
-    try std.testing.expect(established.connection.next_packet_number >= 1);
+    try std.testing.expect(established.connection.path0.next_packet_number >= 1);
     try std.testing.expectEqual(
         @as(usize, 0),
         established.connection.stats().sent_packet_stats.tracked_packets,

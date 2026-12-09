@@ -154,7 +154,7 @@ test "HTTP/3 stateful packetizer deadline preserves zero progress and closes aft
         ),
     );
     try std.testing.expectEqual(@as(usize, 0), fixed.send_calls.load(.acquire));
-    try std.testing.expectEqual(@as(u64, 0), zero_progress.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), zero_progress.path0.next_packet_number);
     try std.testing.expect(!zero_progress.closed());
 
     var partial = try quic.one_rtt.Connection.init(&sender, .{

@@ -65,11 +65,11 @@ fn isolation(role: Role, direction: webtransport.StreamDirection, reset_target: 
     try pair.init(threaded.io());
     defer pair.deinit();
     const connection = pair.connection(role);
-    const first = connection.next_packet_number;
+    const first = connection.path0.next_packet_number;
     const target = try open(&pair, role, direction);
     try send(&pair, role, target, "target", !reset_target);
     if (reset_target) try reset(&pair, role, target);
-    const end = connection.next_packet_number;
+    const end = connection.path0.next_packet_number;
     const sibling = try open(&pair, role, direction);
     try send(&pair, role, sibling, "sibling", true);
     const inbound = try open(&pair, opposite(role), .bidirectional);
@@ -99,10 +99,10 @@ test "WebTransport stream recovery timeout remains retryable for only that strea
         try pair.init(threaded.io());
         defer pair.deinit();
         const connection = pair.connection(role);
-        const first = connection.next_packet_number;
+        const first = connection.path0.next_packet_number;
         const target = try open(&pair, role, .bidirectional);
         try send(&pair, role, target, "retry", true);
-        const end = connection.next_packet_number;
+        const end = connection.path0.next_packet_number;
         try std.testing.expectError(error.Timeout, wait(&pair, role, target, .fromMilliseconds(10), false));
         try std.testing.expect(connection.pendingStreamDeliveryRecovery(target));
         try ack(&pair, role, first, end);
@@ -117,7 +117,7 @@ test "WebTransport stream recovery validates ownership clock and reader before p
     var pair: Pair = undefined;
     try pair.init(threaded.io());
     defer pair.deinit();
-    const before = pair.connection(.client).next_packet_number;
+    const before = pair.connection(.client).path0.next_packet_number;
     const deadline = std.Io.Clock.Timestamp.fromNow(threaded.io(), .{ .raw = .fromSeconds(1), .clock = .awake });
     try std.testing.expectError(error.UnknownStream, pair.client.waitForStreamRecoveryIdleWithDeadline(100, deadline));
     try std.testing.expectError(error.Timeout, pair.client.waitForStreamRecoveryIdleWithTimeout(100, .zero));
@@ -130,11 +130,11 @@ test "WebTransport stream recovery validates ownership clock and reader before p
     var output: [8]u8 = undefined;
     _ = try pair.client.readStreamWithDeadline(&output, deadline);
     try std.testing.expectError(error.InvalidStreamState, pair.client.waitForStreamRecoveryIdleWithDeadline(peer_uni, deadline));
-    const after = pair.connection(.client).next_packet_number;
+    const after = pair.connection(.client).path0.next_packet_number;
     pair.client.dispatcher = @ptrFromInt(@alignOf(quic.endpoint_dispatcher.Dispatcher));
     defer pair.client.dispatcher = null;
     try std.testing.expectError(error.InvalidDispatcherState, pair.client.waitForStreamRecoveryIdleWithDeadline(100, deadline));
-    try std.testing.expectEqual(after, pair.connection(.client).next_packet_number);
+    try std.testing.expectEqual(after, pair.connection(.client).path0.next_packet_number);
     try std.testing.expect(after >= before);
 }
 
@@ -168,7 +168,7 @@ test "WebTransport stream recovery wait drives PTO after target packet loss" {
         connection.endpoint.io = .{ .userdata = &drop, .vtable = &vtable };
         defer connection.endpoint.io = original_io;
         try send(&pair, role, target, "recover", true);
-        const sent_before_wait = connection.next_packet_number;
+        const sent_before_wait = connection.path0.next_packet_number;
         const Peer = struct {
             pair: *Pair,
             role: Role,
@@ -207,7 +207,7 @@ test "WebTransport stream recovery wait drives PTO after target packet loss" {
         joined = true;
         if (peer.err) |err| return err;
         try std.testing.expect(drop.dropped);
-        try std.testing.expect(connection.next_packet_number > sent_before_wait);
+        try std.testing.expect(connection.path0.next_packet_number > sent_before_wait);
         try std.testing.expect(!connection.pendingStreamDeliveryRecovery(target));
     }
 }
@@ -224,12 +224,12 @@ test "WebTransport stream recovery completion survives a failed sibling ACK" {
                 defer pair.deinit();
                 const connection = pair.connection(role);
                 const deadline = std.Io.Clock.Timestamp.fromNow(threaded.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
-                const first = connection.next_packet_number;
+                const first = connection.path0.next_packet_number;
                 const target = try open(&pair, role, .unidirectional);
                 if (kind != .unwritten) {
                     try send(&pair, role, target, "done", kind == .fin);
                     if (kind == .reset) try reset(&pair, role, target);
-                    const end = connection.next_packet_number;
+                    const end = connection.path0.next_packet_number;
                     try ack(&pair, role, first, end);
                     try pair.receiveProgress(role, deadline);
                 }
@@ -268,14 +268,14 @@ test "WebTransport stream recovery completion survives a failed sibling ACK" {
                 try std.testing.expect(event == .data and event.data.stream_id == inbound);
                 try std.testing.expectEqualStrings("unrelated", output[0..event.data.bytes]);
                 try std.testing.expect(connection.ack_eliciting_since_last_ack != 0);
-                const before_timer = connection.next_packet_number;
+                const before_timer = connection.path0.next_packet_number;
                 try connection.serviceAckDelayTimerAt(ack_deadline.?);
-                try std.testing.expect(connection.next_packet_number > before_timer);
+                try std.testing.expect(connection.path0.next_packet_number > before_timer);
                 try std.testing.expectEqual(@as(u64, 0), connection.ack_eliciting_since_last_ack);
                 try std.testing.expect(connection.ackDelayDeadline() == null);
-                const after_timer = connection.next_packet_number;
+                const after_timer = connection.path0.next_packet_number;
                 try connection.serviceAckDelayTimerAt(ack_deadline.?);
-                try std.testing.expectEqual(after_timer, connection.next_packet_number);
+                try std.testing.expectEqual(after_timer, connection.path0.next_packet_number);
             }
         }
     }

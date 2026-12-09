@@ -894,7 +894,7 @@ fn borrowedResponsePacketPreservesAnyResponseFinAcrossPacing(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     // Response routing copied and committed the complete stream before this
     // reader was activated. The terminal poll therefore owes only the delayed
     // ACK, which is neither in flight nor paced by QUIC. Publish FIN without
@@ -912,7 +912,7 @@ fn borrowedResponsePacketPreservesAnyResponseFinAcrossPacing(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number + 1,
-        client.established.connection.next_packet_number,
+        client.established.connection.path0.next_packet_number,
     );
     try std.testing.expect(
         quic.one_rtt.testing.pacingBlockedUntil(
@@ -1058,12 +1058,12 @@ fn pushOncePollPreservesFinAcrossPacing(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     try std.testing.expect((try client.pollPushEventOnce()) == null);
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.next_packet_number,
+        client.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(@as(usize, 1), client.push_streams.entryCount());
     try std.testing.expect(client.push_streams.readerForStream(
@@ -1155,7 +1155,7 @@ fn requestOnceSendPreservesItsStreamAcrossPacing(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     try std.testing.expectError(error.PacingLimited, client.trySendRequest(.{
         .method = "GET",
         .path = "/retry",
@@ -1172,7 +1172,7 @@ fn requestOnceSendPreservesItsStreamAcrossPacing(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.next_packet_number,
+        client.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
 
@@ -1284,7 +1284,7 @@ fn dispatcherShutdownRetriesGoawayTransactionally(io: std.Io) !void {
     );
     const initial_offset = server.control_send.next_offset;
     const initial_packet_number =
-        server.established.connection.next_packet_number;
+        server.established.connection.path0.next_packet_number;
     const sends_before_initial = fixed_io.send_calls.load(.acquire);
     try std.testing.expectError(
         error.PacingLimited,
@@ -1298,7 +1298,7 @@ fn dispatcherShutdownRetriesGoawayTransactionally(io: std.Io) !void {
     try std.testing.expectEqual(initial_offset, server.control_send.next_offset);
     try std.testing.expectEqual(
         initial_packet_number,
-        server.established.connection.next_packet_number,
+        server.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(sends_before_initial, fixed_io.send_calls.load(.acquire));
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
@@ -1331,7 +1331,7 @@ fn dispatcherShutdownRetriesGoawayTransactionally(io: std.Io) !void {
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
     const final_offset = server.control_send.next_offset;
-    const final_packet_number = server.established.connection.next_packet_number;
+    const final_packet_number = server.established.connection.path0.next_packet_number;
     const sends_before_final = fixed_io.send_calls.load(.acquire);
     try std.testing.expectError(
         error.PacingLimited,
@@ -1348,7 +1348,7 @@ fn dispatcherShutdownRetriesGoawayTransactionally(io: std.Io) !void {
     try std.testing.expectEqual(final_offset, server.control_send.next_offset);
     try std.testing.expectEqual(
         final_packet_number,
-        server.established.connection.next_packet_number,
+        server.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(sends_before_final, fixed_io.send_calls.load(.acquire));
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
@@ -1450,7 +1450,7 @@ fn dispatcherServerOriginRetriesTransactionally(io: std.Io) !void {
         &server.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    const packet_number = server.established.connection.next_packet_number;
+    const packet_number = server.established.connection.path0.next_packet_number;
     const control_offset = runtime.testing.serverControlSendOffset(&server);
     try std.testing.expectError(
         error.PacingLimited,
@@ -1463,7 +1463,7 @@ fn dispatcherServerOriginRetriesTransactionally(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        server.established.connection.next_packet_number,
+        server.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
 
@@ -1555,7 +1555,7 @@ fn trystartrequestStreamLimitIsTransactionalAndNonblocking(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    const packet_number = client.established.connection.next_packet_number;
+    const packet_number = client.established.connection.path0.next_packet_number;
     try std.testing.expectError(error.PacingLimited, client.tryStartRequest(.{
         .method = "POST",
         .path = "/stream-limit",
@@ -1569,7 +1569,7 @@ fn trystartrequestStreamLimitIsTransactionalAndNonblocking(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.next_packet_number,
+        client.established.connection.path0.next_packet_number,
     );
     try std.testing.expectEqual(
         @as(usize, 0),

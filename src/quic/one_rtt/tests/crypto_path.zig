@@ -476,7 +476,7 @@ test "QUIC 1-RTT automatically updates before the AEAD confidentiality limit" {
         @as(u64, @intFromEnum(quic.TransportErrorCode.aead_limit_reached)),
         client.close_info.?.error_code,
     );
-    try std.testing.expectEqual(@as(u64, 4), client.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 4), client.path0.next_packet_number);
 }
 
 test "QUIC 1-RTT closes at the AEAD integrity limit" {
@@ -528,7 +528,7 @@ test "QUIC 1-RTT closes at the AEAD integrity limit" {
         @as(u64, @intFromEnum(quic.TransportErrorCode.aead_limit_reached)),
         connection.close_info.?.error_code,
     );
-    try std.testing.expectEqual(@as(u64, 1), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
     try std.testing.expectError(error.ConnectionClosed, connection.send(&.{.{ .ping = {} }}));
 }
 
@@ -895,7 +895,7 @@ test "QUIC 1-RTT connection sends and validates PMTU probes" {
     try std.testing.expectEqual(probe_size, client.bytesInFlight());
     try std.testing.expectEqual(
         probe_size,
-        client.sent.packets.items[0].bytes,
+        client.path0.sent.packets.items[0].bytes,
     );
     try std.testing.expectEqual(
         quic.packet_space.EcnCodepoint.not_ect,
@@ -911,15 +911,15 @@ test "QUIC 1-RTT connection sends and validates PMTU probes" {
         raw.bytes,
         keys,
         server.config.local_connection_id.len,
-        server.expected_packet_number,
+        server.path0.expected_packet_number,
         server.config.max_frames_per_packet,
     );
     defer received.deinit(allocator);
     try one_rtt.testing.applyReceivedFrames(&server, received.packet.packet_number, received.frames, null, .not_ect);
     try std.testing.expectEqual(@as(u64, 0), received.packet.packet_number);
-    try std.testing.expectEqual(@as(usize, 1300), client.sent.packets.items[0].pmtu_probe_size.?);
+    try std.testing.expectEqual(@as(usize, 1300), client.path0.sent.packets.items[0].pmtu_probe_size.?);
 
-    const ack_frame = try server.received.ackFrame(allocator, 0);
+    const ack_frame = try server.path0.received.ackFrame(allocator, 0);
     defer allocator.free(ack_frame.ranges);
     const ack_frames = [_]quic.Frame{.{ .ack = ack_frame }};
     try one_rtt.testing.applyReceivedFrames(&client, 99, &ack_frames, null, .not_ect);
@@ -1047,7 +1047,7 @@ test "QUIC 1-RTT PMTU send oversize lowers the probe ceiling" {
     try std.testing.expectEqual(@as(usize, 1), rejecting.send_calls);
     try std.testing.expect(connection.pmtudShouldProbe());
     try std.testing.expectEqual(@as(usize, 0), connection.bytesInFlight());
-    try std.testing.expectEqual(@as(u64, 1), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
     try std.testing.expectEqual(@as(usize, 1350), connection.pmtud.failed_size);
 
     const retry = connection.nextTimerDeadline() orelse
@@ -1172,7 +1172,7 @@ test "QUIC 1-RTT PTO does not retransmit a PMTU probe as ordinary data" {
     // the larger size, so it must remain an independent one-shot probe.
     try std.testing.expectEqual(@as(usize, 0), try connection.retransmitPtoProbesAt(1_000, 1));
     try std.testing.expectEqual(@as(usize, 0), connection.pendingRecoveryCount());
-    try std.testing.expectEqual(@as(u64, 1), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
 }
 
 test "QUIC 1-RTT lone PMTU probe keeps a loss-time deadline" {
@@ -1239,8 +1239,8 @@ test "QUIC 1-RTT lone PMTU timer does not mark ordinary pre-ACK traffic lost" {
         return error.TestUnexpectedResult;
     _ = try connection.serviceLossDetectionTimer(deadline.deadline_ns);
 
-    try std.testing.expect(!connection.sent.packets.items[0].lost);
-    try std.testing.expect(connection.sent.packets.items[1].lost);
+    try std.testing.expect(!connection.path0.sent.packets.items[0].lost);
+    try std.testing.expect(connection.path0.sent.packets.items[1].lost);
     try std.testing.expect(connection.recovery.packetNumberCandidate(0) != null);
 }
 
@@ -1297,7 +1297,7 @@ test "QUIC PMTU probes reuse connection packet construction storage" {
         .first_ack_range = 0,
     };
     _ = try connection.recovery.applyAck(ack);
-    _ = try connection.sent.applyAck(ack);
+    _ = try connection.path0.sent.applyAck(ack);
     connection.pmtud.should_probe = true;
     counting.fail_index = counting.alloc_index;
     counting.resize_fail_index = counting.resize_index;
@@ -1338,7 +1338,7 @@ test "QUIC 1-RTT PMTUD gates ordinary sends until probe succeeds" {
     const initial_datagram_payload = connection.maxDatagramPayloadSize() orelse return error.TestUnexpectedResult;
     try std.testing.expect(initial_datagram_payload < 1250);
     try std.testing.expectError(error.DatagramTooLarge, connection.sendAt(&.{.{ .padding = .{ .len = 1250 } }}, 10));
-    try std.testing.expectEqual(@as(u64, 0), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.next_packet_number);
 
     connection.pmtud.onProbeSentWithIdentity(0, 1, 1300);
     connection.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1400, 20);
@@ -1348,7 +1348,7 @@ test "QUIC 1-RTT PMTUD gates ordinary sends until probe succeeds" {
     const raised_datagram_payload = connection.maxDatagramPayloadSize() orelse return error.TestUnexpectedResult;
     try std.testing.expect(raised_datagram_payload >= 1250);
     try connection.sendAt(&.{.{ .padding = .{ .len = 1250 } }}, 20);
-    try std.testing.expectEqual(@as(u64, 1), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
 }
 
 test "QUIC 1-RTT PMTUD gates retransmission after path reset" {
@@ -1415,7 +1415,7 @@ test "QUIC 1-RTT PMTUD gates retransmission after path reset" {
     const jitter_epoch = client.ptoJitterEpoch();
     try std.testing.expectError(error.DatagramTooLarge, client.retransmitTimeThresholdLoss(1_000_000, 1));
     try std.testing.expect(client.ptoJitterEpoch() > jitter_epoch);
-    try std.testing.expectEqual(@as(u64, 2), client.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 2), client.path0.next_packet_number);
 }
 
 test "QUIC 1-RTT PMTU probe loss lowers next probe size" {
@@ -1443,8 +1443,8 @@ test "QUIC 1-RTT PMTU probe loss lowers next probe size" {
     connection.pmtud.max_probe_failures = 2;
 
     const probe_size = (try connection.sendPmtuProbeAt(1400, 100)).?;
-    connection.sent.packets.items[0].lost = false;
-    const lost1 = connection.sent.detectTimeThresholdLossForProbe(
+    connection.path0.sent.packets.items[0].lost = false;
+    const lost1 = connection.path0.sent.detectTimeThresholdLossForProbe(
         1_000,
         1,
         0,
@@ -1502,7 +1502,7 @@ test "QUIC 1-RTT PMTU black-hole evidence evaluates complete loss bursts" {
 
     const mixed_packet_numbers = [_]u64{ 0, 1, 3, 4, 6, 7, 9, 10 };
     for (mixed_packet_numbers, 0..) |packet_number, index| {
-        try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+        try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             100,
@@ -1511,16 +1511,16 @@ test "QUIC 1-RTT PMTU black-hole evidence evaluates complete loss bursts" {
             packet_number + 1,
             path_epoch,
         );
-        connection.sent.packets.items[index].lost_generation = 1;
+        connection.path0.sent.packets.items[index].lost_generation = 1;
     }
     one_rtt.testing.reportLostPmtuEvidence(&connection, 1, 100);
     try std.testing.expectEqual(@as(usize, 1300), connection.pmtudCurrentSize());
     try std.testing.expectEqual(@as(u8, 0), connection.pmtud.black_hole_counter);
 
     const suspicious_packet_numbers = [_]u64{ 20, 22, 24, 26 };
-    const first_suspicious_index = connection.sent.packets.items.len;
+    const first_suspicious_index = connection.path0.sent.packets.items.len;
     for (suspicious_packet_numbers, 0..) |packet_number, index| {
-        try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+        try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             100,
@@ -1529,7 +1529,7 @@ test "QUIC 1-RTT PMTU black-hole evidence evaluates complete loss bursts" {
             packet_number + 1,
             path_epoch,
         );
-        connection.sent.packets.items[first_suspicious_index + index]
+        connection.path0.sent.packets.items[first_suspicious_index + index]
             .lost_generation = 2;
     }
     one_rtt.testing.reportLostPmtuEvidence(&connection, 2, 200);
@@ -1573,7 +1573,7 @@ test "QUIC 1-RTT PMTU ACK prunes smaller black-hole bursts" {
     const path_epoch = one_rtt.testing.currentPathEpoch(&connection);
 
     for ([_]u64{ 0, 2, 4, 6 }) |packet_number| {
-        try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+        try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             100,
@@ -1583,7 +1583,7 @@ test "QUIC 1-RTT PMTU ACK prunes smaller black-hole bursts" {
             path_epoch,
         );
     }
-    try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
         10,
         true,
         100,
@@ -1602,7 +1602,7 @@ test "QUIC 1-RTT PMTU ACK prunes smaller black-hole bursts" {
     try std.testing.expectEqual(@as(u8, 0), connection.pmtud.black_hole_counter);
 
     for ([_]u64{ 12, 14, 16, 18 }) |packet_number| {
-        try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+        try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             100,
@@ -1612,7 +1612,7 @@ test "QUIC 1-RTT PMTU ACK prunes smaller black-hole bursts" {
             path_epoch,
         );
     }
-    try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
         22,
         true,
         100,
@@ -1666,7 +1666,7 @@ test "QUIC 1-RTT passive black-hole recovery works without active PMTUD" {
     const path_epoch = one_rtt.testing.currentPathEpoch(&connection);
 
     for ([_]u64{ 0, 2, 4, 6 }) |packet_number| {
-        try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+        try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             100,
@@ -1676,7 +1676,7 @@ test "QUIC 1-RTT passive black-hole recovery works without active PMTUD" {
             path_epoch,
         );
     }
-    try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
         10,
         true,
         100,
@@ -2027,7 +2027,7 @@ test "QUIC PATH_CHALLENGE commits only after an anti-amplification-blocked send 
     try std.testing.expectEqual(@as(usize, 1), server.path_validation.pendingChallengeCount());
     try std.testing.expectEqual(@as(usize, 0), server.path_validation.outstandingChallengeCount());
     try std.testing.expectEqual(@as(?u64, null), server.pathValidationDeadline());
-    try std.testing.expectEqual(@as(u64, 0), server.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), server.path0.next_packet_number);
     try std.testing.expectEqual(@as(usize, 0), server.pendingRecoveryCount());
 
     server.recordPeerAddressBytesReceived(400);
@@ -2415,12 +2415,12 @@ test "QUIC 1-RTT connection enforces congestion send window" {
     client.congestion.congestion_window = 1;
     try std.testing.expectError(error.CongestionLimited, client.send(&ping));
     try std.testing.expectEqual(@as(usize, 0), client.congestion.bytes_in_flight);
-    try std.testing.expectEqual(@as(u64, 0), client.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), client.path0.next_packet_number);
 
     client.congestion.congestion_window = 0;
     try std.testing.expectError(error.CongestionLimited, client.send(&ping));
     try std.testing.expectEqual(@as(usize, 0), client.congestion.bytes_in_flight);
-    try std.testing.expectEqual(@as(u64, 0), client.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), client.path0.next_packet_number);
 }
 
 test "QUIC 1-RTT routed datagrams dispatch to separate connections" {
@@ -3147,7 +3147,7 @@ test "QUIC 1-RTT owning receive skips a new client IP when migration is disabled
     );
     try std.testing.expectEqual(@as(u64, 0), server.authenticationFailureCount());
     try std.testing.expectEqual(@as(usize, 1), server.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 1), server.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 1), server.path0.received.ranges.items.len);
 }
 
 test "QUIC client drops unknown server tuples before decrypting" {
@@ -3276,7 +3276,7 @@ test "QUIC client drops unknown server tuples before decrypting" {
     try std.testing.expect(!client.draining());
     try std.testing.expect(!client.peerOneRttKeyPhase());
     try std.testing.expectEqual(@as(u64, 0), client.peerOneRttKeyUpdateCount());
-    try std.testing.expectEqual(@as(usize, 0), client.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 0), client.path0.received.ranges.items.len);
     try std.testing.expectEqual(@as(usize, 0), client.stream_recv_flows.items.len);
     try std.testing.expectEqual(@as(usize, 0), client.pendingPathValidationCount());
     try std.testing.expectEqual(
@@ -3709,7 +3709,7 @@ test "QUIC 1-RTT late old-path ACK cannot mutate new-path recovery state" {
     defer connection.deinit();
 
     const old_epoch = one_rtt.testing.currentPathEpoch(&connection);
-    try connection.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
         0,
         true,
         true,
@@ -3733,7 +3733,7 @@ test "QUIC 1-RTT late old-path ACK cannot mutate new-path recovery state" {
     try std.testing.expect(new_epoch != old_epoch);
     try std.testing.expect(!connection.rtt_stats.has_measurement);
 
-    try connection.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
         1,
         true,
         true,
@@ -3761,7 +3761,7 @@ test "QUIC 1-RTT late old-path ACK cannot mutate new-path recovery state" {
         10_000,
         .not_ect,
     );
-    try std.testing.expect(connection.sent.packets.items[0].acknowledged);
+    try std.testing.expect(connection.path0.sent.packets.items[0].acknowledged);
     try std.testing.expect(!connection.rtt_stats.has_measurement);
     try std.testing.expectEqual(new_path_cwnd, connection.congestionWindow());
     try std.testing.expectEqual(new_path_flight, connection.bytesInFlight());
@@ -3825,7 +3825,7 @@ test "QUIC 1-RTT old-path loss does not reduce new-path congestion" {
 
     const old_epoch = one_rtt.testing.currentPathEpoch(&connection);
     for (0..2) |packet_number| {
-        try connection.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
+        try connection.path0.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             true,
@@ -3847,7 +3847,7 @@ test "QUIC 1-RTT old-path loss does not reduce new-path congestion" {
     );
     connection.setPeerAddressValidated(true);
     const new_epoch = one_rtt.testing.currentPathEpoch(&connection);
-    try connection.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
         4,
         true,
         true,
@@ -3871,9 +3871,9 @@ test "QUIC 1-RTT old-path loss does not reduce new-path congestion" {
         2_000,
         .not_ect,
     );
-    try std.testing.expect(connection.sent.packets.items[0].lost);
-    try std.testing.expect(connection.sent.packets.items[1].lost);
-    try std.testing.expect(connection.sent.packets.items[2].acknowledged);
+    try std.testing.expect(connection.path0.sent.packets.items[0].lost);
+    try std.testing.expect(connection.path0.sent.packets.items[1].lost);
+    try std.testing.expect(connection.path0.sent.packets.items[2].acknowledged);
     try std.testing.expectEqual(new_path_cwnd, connection.congestionWindow());
     try std.testing.expectEqual(@as(usize, 0), connection.bytesInFlight());
     try std.testing.expectEqual(@as(usize, 2), connection.pendingRecoveryCount());
@@ -3881,14 +3881,14 @@ test "QUIC 1-RTT old-path loss does not reduce new-path congestion" {
     // Loss still makes reliable old-path payloads eligible. Their fresh
     // packet-number copies are sent under the new epoch and consume only the
     // replacement path's congestion budget.
-    connection.next_packet_number = 5;
+    connection.path0.next_packet_number = 5;
     try std.testing.expectEqual(
         @as(usize, 2),
         try connection.retransmitPacketThresholdLosses(2),
     );
     try std.testing.expectEqual(@as(usize, 2), connection.pendingRecoveryCount());
     var retransmitted_bytes: usize = 0;
-    for (connection.sent.packets.items) |packet| {
+    for (connection.path0.sent.packets.items) |packet| {
         if (packet.packet_number < 5 or packet.acknowledged or packet.lost) {
             continue;
         }
@@ -4036,7 +4036,7 @@ test "QUIC 1-RTT late old-path ACK_ECN still advances baseline without validatin
         quic.ecn.ValidationState.testing,
         one_rtt.testing.ecnPathState(&connection),
     );
-    try std.testing.expectEqual(@as(u64, 1), connection.sent.latest_ecn_counts.ect0_count);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.sent.latest_ecn_counts.ect0_count);
 
     // Because the old-path-only ACK_ECN advanced the global baseline, the new-path
     // ACK_ECN must still account for packet 1 explicitly instead of reusing stale delta.
@@ -4050,7 +4050,7 @@ test "QUIC 1-RTT late old-path ACK_ECN still advances baseline without validatin
         quic.ecn.ValidationState.capable,
         one_rtt.testing.ecnPathState(&connection),
     );
-    try std.testing.expectEqual(@as(u64, 2), connection.sent.latest_ecn_counts.ect0_count);
+    try std.testing.expectEqual(@as(u64, 2), connection.path0.sent.latest_ecn_counts.ect0_count);
 }
 
 test "QUIC 1-RTT preferred address migration selects address and CID" {
@@ -4828,11 +4828,11 @@ test "QUIC 1-RTT connection exchanges PATH_CHALLENGE and PATH_RESPONSE" {
     defer challenge_packet.deinit(allocator);
     try std.testing.expectEqual(@as(usize, 1), server.path_validation.pendingResponseCount());
 
-    const saved_packet_number = server.next_packet_number;
-    server.next_packet_number = quic.protection.max_packet_number + 1;
+    const saved_packet_number = server.path0.next_packet_number;
+    server.path0.next_packet_number = quic.protection.max_packet_number + 1;
     try std.testing.expectError(error.InvalidPacketNumber, server.sendPendingPathResponse());
     try std.testing.expectEqual(@as(usize, 1), server.path_validation.pendingResponseCount());
-    server.next_packet_number = saved_packet_number;
+    server.path0.next_packet_number = saved_packet_number;
 
     try server.sendPendingPathResponse();
 
@@ -5073,7 +5073,7 @@ test "QUIC candidate PATH_RESPONSE waits for its own amplification credit" {
     ).?;
     try std.testing.expect(budget.received < 400);
     try std.testing.expectEqual(@as(usize, 0), budget.sent);
-    try std.testing.expectEqual(@as(u64, 0), server.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), server.path0.next_packet_number);
     try std.testing.expectError(
         error.Timeout,
         probing_endpoint.receiveBytesWithTimeout(.fromMilliseconds(1)),
@@ -6654,7 +6654,7 @@ test "QUIC 1-RTT preflights RETIRE_CONNECTION_ID for packet destination CID" {
 
     try std.testing.expectError(error.InvalidConnectionId, server.receiveRoutedDatagram(routed));
     try std.testing.expectEqual(@as(usize, 2), server.local_connection_ids.count());
-    try std.testing.expectEqual(@as(usize, 0), server.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 0), server.path0.received.ranges.items.len);
     try std.testing.expect(!one_rtt.testing.hasReceiveStream(&server, 0));
     try std.testing.expect(server.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.protocol_violation), server.close_info.?.error_code);

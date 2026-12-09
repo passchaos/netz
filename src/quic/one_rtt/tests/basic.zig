@@ -1442,7 +1442,7 @@ test "QUIC 1-RTT connection receives a UDP GRO packet batch" {
     try std.testing.expectEqual(@as(u64, 0), taken.packet.packet_number);
     try std.testing.expectEqual(@as(usize, 1), received.remaining());
 
-    const ack = try server.received.ackFrame(allocator, 0);
+    const ack = try server.path0.received.ackFrame(allocator, 0);
     defer allocator.free(ack.ranges);
     try std.testing.expectEqual(@as(u64, 1), ack.largest_acknowledged);
     try std.testing.expectEqual(@as(u64, 1), ack.first_ack_range);
@@ -1474,7 +1474,7 @@ test "QUIC 1-RTT connection receives a UDP GRO packet batch" {
         @as(usize, 1),
         try server.servicePacketBatchAt(30_000_000),
     );
-    const second_ack = try server.received.ackFrame(allocator, 0);
+    const second_ack = try server.path0.received.ackFrame(allocator, 0);
     defer allocator.free(second_ack.ranges);
     try std.testing.expectEqual(@as(u64, 3), second_ack.largest_acknowledged);
     try std.testing.expectEqual(@as(u64, 3), second_ack.first_ack_range);
@@ -1775,8 +1775,8 @@ test "QUIC 1-RTT connection sends ACK and marks sent packet acknowledged" {
 
     const frames = [_]quic.Frame{.{ .stream = .{ .stream_id = 0, .data = "ack me", .fin = true } }};
     try client.send(&frames);
-    try std.testing.expectEqual(@as(usize, 1), client.sent.packets.items.len);
-    try std.testing.expect(!client.sent.packets.items[0].acknowledged);
+    try std.testing.expectEqual(@as(usize, 1), client.path0.sent.packets.items.len);
+    try std.testing.expect(!client.path0.sent.packets.items[0].acknowledged);
     try std.testing.expect(client.congestion.bytes_in_flight > 0);
 
     var received = try server.receivePacket();
@@ -1789,7 +1789,7 @@ test "QUIC 1-RTT connection sends ACK and marks sent packet acknowledged" {
     defer ack_packet.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 0), ack_packet.frames[0].ack.largest_acknowledged);
     try std.testing.expectEqual(@as(u64, 25), ack_packet.frames[0].ack.ack_delay);
-    try std.testing.expect(client.sent.packets.items[0].acknowledged);
+    try std.testing.expect(client.path0.sent.packets.items[0].acknowledged);
     try std.testing.expectEqual(@as(usize, 0), client.pendingRecoveryCount());
     try std.testing.expectEqual(@as(usize, 0), client.congestion.bytes_in_flight);
 }
@@ -2835,13 +2835,13 @@ test "QUIC 1-RTT padding-only packets are in flight but non-eliciting" {
     defer server.deinit();
 
     try client.send(&[_]quic.Frame{.{ .padding = .{ .len = 16 } }});
-    try std.testing.expectEqual(@as(usize, 1), client.sent.packets.items.len);
-    try std.testing.expect(!client.sent.packets.items[0].ack_eliciting);
-    try std.testing.expect(client.sent.packets.items[0].in_flight);
-    const protected_packet_len = client.sent.packets.items[0].datagram_size;
+    try std.testing.expectEqual(@as(usize, 1), client.path0.sent.packets.items.len);
+    try std.testing.expect(!client.path0.sent.packets.items[0].ack_eliciting);
+    try std.testing.expect(client.path0.sent.packets.items[0].in_flight);
+    const protected_packet_len = client.path0.sent.packets.items[0].datagram_size;
     try std.testing.expectEqual(
         protected_packet_len,
-        client.sent.packets.items[0].bytes,
+        client.path0.sent.packets.items[0].bytes,
     );
     try std.testing.expectEqual(
         1 + server_cid.len + 1 + 16 + quic.protection.aead_tag_len,
@@ -2863,7 +2863,7 @@ test "QUIC 1-RTT padding-only packets are in flight but non-eliciting" {
     var ack_packet = try client.receivePacket();
     defer ack_packet.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 0), ack_packet.frames[0].ack.largest_acknowledged);
-    try std.testing.expect(client.sent.packets.items[0].acknowledged);
+    try std.testing.expect(client.path0.sent.packets.items[0].acknowledged);
     try std.testing.expectEqual(@as(usize, 0), client.congestion.bytes_in_flight);
 }
 
@@ -2922,7 +2922,7 @@ test "QUIC 1-RTT connection accounts only new overlapping stream bytes" {
     });
     try std.testing.expectError(error.ConflictingStreamData, server.receivePacket());
     try std.testing.expectEqual(@as(u64, 8), server.recv_data_total);
-    try std.testing.expectEqual(@as(usize, 1), server.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 1), server.path0.received.ranges.items.len);
     try std.testing.expect(server.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.protocol_violation), server.close_info.?.error_code);
     try std.testing.expectEqual(
@@ -3194,11 +3194,11 @@ test "QUIC 1-RTT connection drops duplicate packet numbers before frame effects"
     defer first.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 0), first.packet.packet_number);
     try std.testing.expectEqual(@as(u64, 4), server.recv_data_total);
-    try std.testing.expectEqual(@as(usize, 1), server.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 1), server.path0.received.ranges.items.len);
 
     try std.testing.expectError(error.DuplicatePacket, server.receivePacket());
     try std.testing.expectEqual(@as(u64, 4), server.recv_data_total);
-    try std.testing.expectEqual(@as(usize, 1), server.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 1), server.path0.received.ranges.items.len);
 
     const ping = [_]quic.Frame{.{ .ping = {} }};
     try one_rtt.sendFrames(&client_endpoint, server_endpoint.address(), client_keys, .{
@@ -3275,8 +3275,8 @@ test "QUIC 1-RTT connection preflights ACK frames before receive-side effects" {
     try std.testing.expectError(error.InvalidAckFrame, client.receivePacket());
     try std.testing.expectEqual(@as(u64, 0), client.recv_data_total);
     try std.testing.expectEqual(@as(usize, 0), client.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 0), client.received.ranges.items.len);
-    try std.testing.expectEqual(@as(u64, 0), client.expected_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), client.path0.received.ranges.items.len);
+    try std.testing.expectEqual(@as(u64, 0), client.path0.expected_packet_number);
     try std.testing.expect(client.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.protocol_violation), client.close_info.?.error_code);
     try std.testing.expectEqual(
@@ -3331,8 +3331,8 @@ test "QUIC 1-RTT connection preflights stream frames before receive-side effects
     try std.testing.expectError(error.StreamLimitExceeded, client.receivePacket());
     try std.testing.expectEqual(@as(u64, 0), client.recv_data_total);
     try std.testing.expectEqual(@as(usize, 0), client.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 0), client.received.ranges.items.len);
-    try std.testing.expectEqual(@as(u64, 0), client.expected_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), client.path0.received.ranges.items.len);
+    try std.testing.expectEqual(@as(u64, 0), client.path0.expected_packet_number);
     try std.testing.expect(client.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.stream_limit_error), client.close_info.?.error_code);
     try std.testing.expectEqual(
@@ -3389,7 +3389,7 @@ test "QUIC 1-RTT connection rejects invalid unidirectional stream controls befor
     try std.testing.expectError(error.StreamStateError, client.receivePacket());
     try std.testing.expectEqual(@as(u64, 0), client.recv_data_total);
     try std.testing.expectEqual(@as(usize, 0), client.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 0), client.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 0), client.path0.received.ranges.items.len);
     try std.testing.expect(client.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.stream_state_error), client.close_info.?.error_code);
     try std.testing.expectEqual(@as(u64, @intFromEnum(quic.FrameType.max_stream_data)), client.close_info.?.frame_type);
@@ -3419,7 +3419,7 @@ test "QUIC 1-RTT connection rejects invalid unidirectional stream controls befor
     try std.testing.expectError(error.StreamStateError, client2.receivePacket());
     try std.testing.expectEqual(@as(u64, 0), client2.recv_data_total);
     try std.testing.expectEqual(@as(usize, 0), client2.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 0), client2.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 0), client2.path0.received.ranges.items.len);
     try std.testing.expect(client2.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.stream_state_error), client2.close_info.?.error_code);
     try std.testing.expectEqual(@as(u64, @intFromEnum(quic.FrameType.stop_sending)), client2.close_info.?.frame_type);
@@ -3451,7 +3451,7 @@ test "QUIC 1-RTT connection rejects invalid unidirectional stream controls befor
     try std.testing.expectError(error.StreamStateError, server3.receivePacket());
     try std.testing.expectEqual(@as(u64, 0), server3.recv_data_total);
     try std.testing.expectEqual(@as(usize, 0), server3.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 0), server3.received.ranges.items.len);
+    try std.testing.expectEqual(@as(usize, 0), server3.path0.received.ranges.items.len);
     try std.testing.expect(server3.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.stream_state_error), server3.close_info.?.error_code);
     try std.testing.expectEqual(@as(u64, @intFromEnum(quic.FrameType.stream_data_blocked)), server3.close_info.?.frame_type);
@@ -3500,8 +3500,8 @@ test "QUIC 1-RTT connection preflights CID frames before receive-side effects" {
     try std.testing.expectError(error.DuplicateConnectionId, client.receivePacket());
     try std.testing.expectEqual(@as(u64, 0), client.recv_data_total);
     try std.testing.expectEqual(@as(usize, 0), client.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 0), client.received.ranges.items.len);
-    try std.testing.expectEqual(@as(u64, 0), client.expected_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), client.path0.received.ranges.items.len);
+    try std.testing.expectEqual(@as(u64, 0), client.path0.expected_packet_number);
     try std.testing.expectEqual(@as(usize, 1), client.peer_connection_ids.count());
 }
 
@@ -3543,8 +3543,8 @@ test "QUIC 1-RTT connection rejects role errors and ignores unmatched path respo
     try std.testing.expectError(error.InvalidFrame, server.receivePacket());
     try std.testing.expectEqual(@as(u64, 0), server.recv_data_total);
     try std.testing.expectEqual(@as(usize, 0), server.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 0), server.received.ranges.items.len);
-    try std.testing.expectEqual(@as(u64, 0), server.expected_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), server.path0.received.ranges.items.len);
+    try std.testing.expectEqual(@as(u64, 0), server.path0.expected_packet_number);
     try std.testing.expect(!server.handshakeConfirmed());
     try std.testing.expect(server.closing());
     try std.testing.expectEqual(@as(u64, @intFromEnum(quic.FrameType.handshake_done)), server.close_info.?.frame_type);
@@ -3575,8 +3575,8 @@ test "QUIC 1-RTT connection rejects role errors and ignores unmatched path respo
     ignored.deinit(allocator);
     try std.testing.expectEqual(@as(u64, "before-path-error".len), path_server.recv_data_total);
     try std.testing.expectEqual(@as(usize, 1), path_server.stream_recv_flows.items.len);
-    try std.testing.expectEqual(@as(usize, 1), path_server.received.ranges.items.len);
-    try std.testing.expectEqual(@as(u64, 1), path_server.expected_packet_number);
+    try std.testing.expectEqual(@as(usize, 1), path_server.path0.received.ranges.items.len);
+    try std.testing.expectEqual(@as(u64, 1), path_server.path0.expected_packet_number);
     try std.testing.expectEqual(@as(usize, 0), path_server.path_validation.outstandingChallengeCount());
     try std.testing.expect(!path_server.closing());
 }
@@ -3607,7 +3607,7 @@ test "QUIC 1-RTT receivePacketAt updates RTT from ACK" {
     });
     defer client.deinit();
 
-    try client.sent.sentAtWithDatagramSizeAndPathEpoch(
+    try client.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
         0,
         true,
         1200,
@@ -3630,7 +3630,7 @@ test "QUIC 1-RTT receivePacketAt updates RTT from ACK" {
     defer packet.deinit(allocator);
     try std.testing.expect(client.rtt_stats.has_measurement);
     try std.testing.expectEqual(@as(u64, 100_000_000), client.rtt_stats.latest_rtt);
-    try std.testing.expect(client.sent.packets.items[0].acknowledged);
+    try std.testing.expect(client.path0.sent.packets.items[0].acknowledged);
 }
 
 test "QUIC 1-RTT connection updates RTT from ACK samples" {
@@ -3655,7 +3655,7 @@ test "QUIC 1-RTT connection updates RTT from ACK samples" {
     });
     defer connection.deinit();
 
-    try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
         0,
         true,
         1200,
@@ -3669,13 +3669,13 @@ test "QUIC 1-RTT connection updates RTT from ACK samples" {
     try std.testing.expect(connection.rtt_stats.has_measurement);
     try std.testing.expectEqual(@as(u64, 100_000_000), connection.rtt_stats.latest_rtt);
     try std.testing.expectEqual(@as(u64, 10_000_000), connection.rtt_stats.max_ack_delay);
-    const acked = try connection.sent.applyAckDetailed(ack);
+    const acked = try connection.path0.sent.applyAckDetailed(ack);
     connection.congestion.onAcked(acked.bytes);
     try std.testing.expect(!(try connection.updateRttFromAck(ack, 102_000_000)));
     try std.testing.expectEqual(@as(u64, 100_000_000), connection.rtt_stats.latest_rtt);
 
     connection.markTlsHandshakeComplete();
-    try connection.sent.sentAtWithDatagramSizeAndPathEpoch(
+    try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
         1,
         true,
         1200,
@@ -3746,9 +3746,9 @@ test "QUIC 1-RTT closing state can retransmit close" {
         @as(?one_rtt.PeerCloseInfo, null),
         connection.peerCloseInfo(),
     );
-    const before = connection.next_packet_number;
+    const before = connection.path0.next_packet_number;
     try connection.resendClose();
-    try std.testing.expectEqual(before + 1, connection.next_packet_number);
+    try std.testing.expectEqual(before + 1, connection.path0.next_packet_number);
 
     try one_rtt.testing.applyReceivedFrames(&connection, 0, &.{.{ .connection_close = .{
         .error_code = 0,
@@ -4328,7 +4328,7 @@ test "QUIC 1-RTT connection selects and exposes CUBIC congestion control" {
     try connection.send(&[_]quic.Frame{.{ .ping = {} }});
     try std.testing.expect(connection.bytesInFlight() > 0);
     try std.testing.expect(connection.congestionAvailable() < connection.congestionWindow());
-    try std.testing.expect(connection.sent.packets.items[0].sent_time_ns != null);
+    try std.testing.expect(connection.path0.sent.packets.items[0].sent_time_ns != null);
 
     var reno = try one_rtt.Connection.init(&endpoint, .{
         .peer = endpoint.address(),
@@ -4378,7 +4378,7 @@ test "QUIC 1-RTT STREAM send keeps rollback credit on stack" {
         .stream_id = 0,
         .data = &.{},
     } }}, 50);
-    try connection.sent.packets.ensureTotalCapacity(counting.allocator(), 4);
+    try connection.path0.sent.packets.ensureTotalCapacity(counting.allocator(), 4);
     try connection.sendAt(&.{.{ .stream = .{
         .stream_id = 0,
         .data = &.{},
@@ -4427,13 +4427,13 @@ test "QUIC 1-RTT pacing gates in-flight packets transactionally" {
     const frames = [_]quic.Frame{.{ .padding = .{ .len = 1160 } }};
     try std.testing.expect(connection.pacingEnabled());
     try connection.sendAt(&frames, 1_000_000);
-    const packet_len = connection.sent.packets.items[0].bytes;
-    try std.testing.expectEqual(@as(u64, 1), connection.next_packet_number);
+    const packet_len = connection.path0.sent.packets.items[0].bytes;
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
     try std.testing.expect(connection.pacingBudgetAt(1_000_000) < packet_len);
 
     const deadline = connection.pacingDeadlineAt(1_000_000, packet_len) orelse return error.TestUnexpectedResult;
     try std.testing.expect(deadline > 1_000_000);
-    const sent_count = connection.sent.packets.items.len;
+    const sent_count = connection.path0.sent.packets.items.len;
     const in_flight = connection.bytesInFlight();
     const blocked_data = [_]u8{0xa5} ** 128;
     const blocked_stream = [_]quic.Frame{.{ .stream = .{
@@ -4442,15 +4442,15 @@ test "QUIC 1-RTT pacing gates in-flight packets transactionally" {
         .fin = false,
     } }};
     try std.testing.expectError(error.PacingLimited, connection.sendAt(&blocked_stream, 1_000_000));
-    try std.testing.expectEqual(@as(u64, 1), connection.next_packet_number);
-    try std.testing.expectEqual(sent_count, connection.sent.packets.items.len);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
+    try std.testing.expectEqual(sent_count, connection.path0.sent.packets.items.len);
     try std.testing.expectEqual(in_flight, connection.bytesInFlight());
     try std.testing.expectEqual(@as(usize, 0), connection.pendingRecoveryCount());
     try std.testing.expectEqual(@as(usize, 0), connection.stream_send_flows.items.len);
     try std.testing.expectEqual(@as(u64, 0), connection.send_flow.used);
 
     try connection.sendAt(&frames, deadline);
-    try std.testing.expectEqual(@as(u64, 2), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 2), connection.path0.next_packet_number);
 
     // Pure ACK packets are not in flight and must bypass pacing so a data burst
     // cannot delay feedback needed by the peer's recovery loop.
@@ -4460,7 +4460,7 @@ test "QUIC 1-RTT pacing gates in-flight packets transactionally" {
         .first_ack_range = 0,
     } }};
     try connection.sendAt(&ack, deadline);
-    try std.testing.expectEqual(@as(u64, 3), connection.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 3), connection.path0.next_packet_number);
 }
 
 test "QUIC 1-RTT trySend reports pacing without waiting" {
@@ -4504,8 +4504,8 @@ test "QUIC 1-RTT trySend reports pacing without waiting" {
         std.Io.Clock.awake.now(io).nanoseconds,
     ));
     try connection.sendAt(&first, now_ns);
-    const next_packet_number = connection.next_packet_number;
-    const sent_count = connection.sent.packets.items.len;
+    const next_packet_number = connection.path0.next_packet_number;
+    const sent_count = connection.path0.sent.packets.items.len;
     const in_flight = connection.bytesInFlight();
     const blocked = [_]quic.Frame{.{ .stream = .{
         .stream_id = 0,
@@ -4522,8 +4522,8 @@ test "QUIC 1-RTT trySend reports pacing without waiting" {
     )));
     try std.testing.expectError(error.PacingLimited, connection.trySend(&blocked));
     try std.testing.expect(connection.pacing_blocked_until_ns != null);
-    try std.testing.expectEqual(next_packet_number, connection.next_packet_number);
-    try std.testing.expectEqual(sent_count, connection.sent.packets.items.len);
+    try std.testing.expectEqual(next_packet_number, connection.path0.next_packet_number);
+    try std.testing.expectEqual(sent_count, connection.path0.sent.packets.items.len);
     try std.testing.expectEqual(in_flight, connection.bytesInFlight());
     try std.testing.expectEqual(@as(usize, 0), connection.pendingRecoveryCount());
     try std.testing.expectEqual(@as(usize, 0), connection.stream_send_flows.items.len);
@@ -4577,11 +4577,11 @@ test "QUIC 1-RTT send paths reject packet number exhaustion before mutation" {
     defer connection.deinit();
 
     const exhausted_packet_number = quic.protection.max_packet_number + 1;
-    connection.next_packet_number = exhausted_packet_number;
+    connection.path0.next_packet_number = exhausted_packet_number;
 
     try std.testing.expectError(error.InvalidPacketNumber, connection.send(&[_]quic.Frame{.{ .ping = {} }}));
-    try std.testing.expectEqual(exhausted_packet_number, connection.next_packet_number);
-    try std.testing.expectEqual(@as(usize, 0), connection.sent.packets.items.len);
+    try std.testing.expectEqual(exhausted_packet_number, connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), connection.path0.sent.packets.items.len);
     try std.testing.expectEqual(@as(usize, 0), connection.pendingRecoveryCount());
     try std.testing.expectEqual(@as(usize, 0), connection.congestion.bytes_in_flight);
 
@@ -4639,7 +4639,7 @@ test "QUIC 1-RTT connection rejects ACK for unsent packet numbers" {
     defer client.deinit();
 
     try client.send(&[_]quic.Frame{.{ .ping = {} }});
-    try std.testing.expectEqual(@as(usize, 1), client.sent.packets.items.len);
+    try std.testing.expectEqual(@as(usize, 1), client.path0.sent.packets.items.len);
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
     const in_flight = client.congestion.bytes_in_flight;
 
@@ -4654,12 +4654,12 @@ test "QUIC 1-RTT connection rejects ACK for unsent packet numbers" {
     });
 
     try std.testing.expectError(error.InvalidAckFrame, client.receivePacket());
-    try std.testing.expectEqual(@as(usize, 2), client.sent.packets.items.len);
-    try std.testing.expect(!client.sent.packets.items[0].acknowledged);
-    try std.testing.expect(!client.sent.packets.items[1].ack_eliciting);
+    try std.testing.expectEqual(@as(usize, 2), client.path0.sent.packets.items.len);
+    try std.testing.expect(!client.path0.sent.packets.items[0].acknowledged);
+    try std.testing.expect(!client.path0.sent.packets.items[1].ack_eliciting);
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
     try std.testing.expectEqual(in_flight, client.congestion.bytes_in_flight);
-    try std.testing.expectEqual(@as(?u64, null), client.sent.largestAcknowledged());
+    try std.testing.expectEqual(@as(?u64, null), client.path0.sent.largestAcknowledged());
     try std.testing.expect(client.closing());
     try std.testing.expectEqual(@intFromEnum(quic.TransportErrorCode.protocol_violation), client.close_info.?.error_code);
     try std.testing.expectEqual(@as(u64, @intFromEnum(quic.FrameType.ack)), client.close_info.?.frame_type);
@@ -4722,9 +4722,9 @@ test "QUIC 1-RTT connection sends ACK_ECN for received ECN-marked packets" {
         )).?;
         defer packet.deinit(allocator);
     }
-    try std.testing.expectEqual(@as(u64, 1), server.received.latestEcnCounts().?.ect0_count);
-    try std.testing.expectEqual(@as(u64, 1), server.received.latestEcnCounts().?.ect1_count);
-    try std.testing.expectEqual(@as(u64, 1), server.received.latestEcnCounts().?.ecn_ce_count);
+    try std.testing.expectEqual(@as(u64, 1), server.path0.received.latestEcnCounts().?.ect0_count);
+    try std.testing.expectEqual(@as(u64, 1), server.path0.received.latestEcnCounts().?.ect1_count);
+    try std.testing.expectEqual(@as(u64, 1), server.path0.received.latestEcnCounts().?.ecn_ce_count);
 
     try server.sendAck(0);
     var ack = try client.receivePacket();
@@ -4783,7 +4783,7 @@ test "QUIC 1-RTT receivePacket records socket ECN marks" {
     defer packet.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 0), packet.packet.packet_number);
 
-    const counts = server.received.latestEcnCounts() orelse return error.TestUnexpectedResult;
+    const counts = server.path0.received.latestEcnCounts() orelse return error.TestUnexpectedResult;
     try std.testing.expectEqual(@as(u64, 1), counts.ect0_count);
     try std.testing.expectEqual(@as(u64, 0), counts.ect1_count);
     try std.testing.expectEqual(@as(u64, 0), counts.ecn_ce_count);
@@ -4826,7 +4826,7 @@ test "QUIC 1-RTT send automatically marks eligible packets ECT(0)" {
         quic.packet_space.EcnCodepoint.ect0,
         one_rtt.testing.lastSentPacketEcn(&connection).?,
     );
-    try std.testing.expectEqual(@as(u64, 1), connection.sent.stats().sent_ect0_count);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.sent.stats().sent_ect0_count);
 
     try connection.send(&.{.{ .ack = .{
         .largest_acknowledged = 0,
@@ -4885,11 +4885,11 @@ test "QUIC 1-RTT automatic ECN batch marks only an all-eligible batch" {
     try std.testing.expectEqual(@as(usize, 2), sent.sent_count);
     try std.testing.expectEqual(
         quic.packet_space.EcnCodepoint.ect0,
-        connection.sent.packets.items[0].ecn,
+        connection.path0.sent.packets.items[0].ecn,
     );
     try std.testing.expectEqual(
         quic.packet_space.EcnCodepoint.ect0,
-        connection.sent.packets.items[1].ecn,
+        connection.path0.sent.packets.items[1].ecn,
     );
 
     const ack_only = [_]quic.Frame{.{ .ack = .{
@@ -4902,11 +4902,11 @@ test "QUIC 1-RTT automatic ECN batch marks only an all-eligible batch" {
     try std.testing.expectEqual(@as(usize, 2), mixed_sent.sent_count);
     try std.testing.expectEqual(
         quic.packet_space.EcnCodepoint.not_ect,
-        connection.sent.packets.items[2].ecn,
+        connection.path0.sent.packets.items[2].ecn,
     );
     try std.testing.expectEqual(
         quic.packet_space.EcnCodepoint.not_ect,
-        connection.sent.packets.items[3].ecn,
+        connection.path0.sent.packets.items[3].ecn,
     );
 }
 
@@ -4992,22 +4992,22 @@ test "QUIC 1-RTT automatic ECN unavailable falls back without changing explicit 
         quic.packet_space.EcnCodepoint.not_ect,
         one_rtt.testing.lastSentPacketEcn(&connection).?,
     );
-    try std.testing.expectEqual(@as(u64, 0), connection.sent.stats().sent_ect0_count);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.sent.stats().sent_ect0_count);
     var delivered = try receiver.receiveBytes();
     delivered.deinit(allocator);
 
     // Explicit ECN is a strict caller request: it reports platform failure,
     // does not emit a Not-ECT substitute, and rolls back tracker state.
-    const tracked_before = connection.sent.stats().tracked_packets;
+    const tracked_before = connection.path0.sent.stats().tracked_packets;
     try std.testing.expectError(
         error.EcnUnavailable,
         connection.sendWithEcn(&.{.{ .ping = {} }}, .ect1),
     );
     try std.testing.expectEqual(
         tracked_before,
-        connection.sent.stats().tracked_packets,
+        connection.path0.sent.stats().tracked_packets,
     );
-    try std.testing.expectEqual(@as(u64, 0), connection.sent.stats().sent_ect1_count);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.sent.stats().sent_ect1_count);
 }
 
 test "QUIC 1-RTT automatic ECN batch fallback rewrites every packet ledger" {
@@ -5052,8 +5052,8 @@ test "QUIC 1-RTT automatic ECN batch fallback rewrites every packet ledger" {
         quic.ecn.ValidationState.failed,
         one_rtt.testing.ecnPathState(&connection),
     );
-    try std.testing.expectEqual(@as(u64, 0), connection.sent.stats().sent_ect0_count);
-    for (connection.sent.packets.items) |packet| {
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.sent.stats().sent_ect0_count);
+    for (connection.path0.sent.packets.items) |packet| {
         try std.testing.expectEqual(
             quic.packet_space.EcnCodepoint.not_ect,
             packet.ecn,
@@ -5109,8 +5109,8 @@ test "QUIC 1-RTT connection validates ACK_ECN counters" {
 
     var valid = try client.receivePacket();
     defer valid.deinit(allocator);
-    try std.testing.expectEqual(@as(u64, 1), client.sent.latest_ecn_counts.ect0_count);
-    try std.testing.expect(client.sent.packets.items[0].acknowledged);
+    try std.testing.expectEqual(@as(u64, 1), client.path0.sent.latest_ecn_counts.ect0_count);
+    try std.testing.expect(client.path0.sent.packets.items[0].acknowledged);
     try std.testing.expectEqual(
         quic.ecn.ValidationState.capable,
         one_rtt.testing.ecnPathState(&client),
@@ -5131,9 +5131,9 @@ test "QUIC 1-RTT connection validates ACK_ECN counters" {
 
     var invalid_ecn_ack = try client.receivePacket();
     defer invalid_ecn_ack.deinit(allocator);
-    try std.testing.expect(client.sent.packets.items[1].acknowledged);
+    try std.testing.expect(client.path0.sent.packets.items[1].acknowledged);
     try std.testing.expect(client.congestion.bytes_in_flight < bytes_in_flight);
-    try std.testing.expectEqual(@as(u64, 0), client.sent.latest_ecn_counts.ect1_count);
+    try std.testing.expectEqual(@as(u64, 0), client.path0.sent.latest_ecn_counts.ect1_count);
     try std.testing.expectEqual(
         quic.ecn.ValidationState.failed,
         one_rtt.testing.ecnPathState(&client),
@@ -5221,9 +5221,9 @@ test "QUIC 1-RTT legacy ECN disable remains an explicit-send compatibility latch
     });
     defer connection.deinit();
 
-    connection.sent.disableEcnValidation();
-    try std.testing.expect(connection.sent.ecnDisabled());
-    try std.testing.expect(connection.sent.stats().ecn_validation_failed);
+    connection.path0.sent.disableEcnValidation();
+    try std.testing.expect(connection.path0.sent.ecnDisabled());
+    try std.testing.expect(connection.path0.sent.stats().ecn_validation_failed);
     try std.testing.expectError(
         error.EcnDisabled,
         connection.sendWithEcn(&.{.{ .ping = {} }}, .ect0),
@@ -5282,7 +5282,7 @@ test "QUIC 1-RTT ACK_ECN CE increase enters congestion recovery" {
     try std.testing.expectEqual(@max(initial_window * 7 / 10, quic.congestion.minimumWindow(client.config.max_datagram_size)), recovery_window);
     try std.testing.expectEqual(recovery_window, client.congestion.slow_start_threshold);
     try std.testing.expectEqual(@as(?u64, 1_000), client.congestion.congestion_recovery_start_time_ns);
-    try std.testing.expectEqual(@as(u64, 1), client.sent.latest_ecn_counts.ecn_ce_count);
+    try std.testing.expectEqual(@as(u64, 1), client.path0.sent.latest_ecn_counts.ecn_ce_count);
 }
 
 test "QUIC 1-RTT ACK_ECN CE increase respects congestion recovery" {
@@ -5341,7 +5341,7 @@ test "QUIC 1-RTT ACK_ECN CE increase respects congestion recovery" {
     var second_ack = try client.receivePacketAt(1_500);
     defer second_ack.deinit(allocator);
     try std.testing.expectEqual(recovery_window, client.congestion.congestion_window);
-    try std.testing.expectEqual(@as(u64, 2), client.sent.latest_ecn_counts.ecn_ce_count);
+    try std.testing.expectEqual(@as(u64, 2), client.path0.sent.latest_ecn_counts.ecn_ce_count);
 }
 
 test "QUIC single-packet service applies stream data without owned packet" {
@@ -5396,7 +5396,7 @@ test "QUIC single-packet service applies stream data without owned packet" {
         "serviced",
         server.availableReceivedStream(0).?,
     );
-    try std.testing.expectEqual(@as(u64, 1), server.expected_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), server.path0.expected_packet_number);
 }
 
 test "QUIC packet visitor exposes borrowed frames after transport apply" {
