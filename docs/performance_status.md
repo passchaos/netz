@@ -157,6 +157,20 @@ within noise, and the client's peak live bytes at 25 rounds drop from
 15.85 MB to 6.19 MB. Cross-platform observation, not a same-host A/B.
 Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
 
+The sender then replaced the fixed 128-byte packet reserve with
+`Connection.streamPacketReserve()`, which covers the short header, AEAD tag,
+a maximum-width STREAM frame header, and any HANDSHAKE_DONE/ACK_FREQUENCY
+control appended to the first 1-RTT packet. The same Linux matrix measures
+180.52 (169.33-192.14), 225.14 (203.71-245.21), 195.51 (117.12-207.88) and
+155.22 (141.46-320.81) logical MiB/s: the sender cells gain 4.7-5.7%, the
+netz-net sender emits 6.3% fewer UDP datagrams (96,520 versus 103,053 for
+100 MiB) and 37% fewer losses, and an interleaved fixed-binary A/B won 21 of
+24 runs with the losses inside the host's high-mode spread. The
+wtransport-client+netz-server cell is receiver-bound and its lower median
+comes from one uniformly slow 117-121 MiB/s run while the other seven
+measured 192-207; the pure-Rust control also moved from 157.63 to 155.22.
+Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
+
 At a shared 1472-byte MTU (`--pmtud`; the benchmark disables PMTUD unless
 asked), wtransport/wtransport rises to
 78.12 MiB/s (+24.5%) while netz-net stays at 65.78; a same-binary A/B measures
@@ -259,7 +273,10 @@ increase over macOS confirms the platform I/O path dominates the macOS
 sender gap. After the sent-packet retirement fix, the same upload matrix
 measured 200.22/189.19/178.76/158.40; the quic-go/quic-go control dropped 6%
 on the shared host, so the netz-net lead over it stays at 1.26x and the netz
-client + quic-go server cell rises from 122.66 to 189.19. Evidence:
+client + quic-go server cell rises from 122.66 to 189.19. With the exact
+stream packet reserve the matrix measured 198.81/215.90/171.68/156.06; the
+netz client + quic-go server cell reaches 215.90 while the quic-go/quic-go
+control logged a 14.5 MiB/s host outlier. Evidence:
 `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 ## Open functional work

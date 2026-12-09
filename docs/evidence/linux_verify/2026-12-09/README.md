@@ -103,8 +103,11 @@ cell) measures 200.22 (192.81-214.27), 189.19 (112.98-246.57), 178.76
 (103.00-185.37) and 158.40 (97.94-177.19) logical MiB/s. The quic-go/quic-go
 control dropped 6% on this shared host, so the netz-net lead over it stays at
 1.26x; the netz client + quic-go server cell rises from 122.66 to 189.19.
-The download direction is receiver-bound and does not exercise the fixed
-sender history.
+With the exact stream packet reserve the upload matrix measures 198.81
+(116.38-213.24), 215.90 (160.62-233.48), 171.68 (164.97-186.06) and 156.06
+(14.50-172.71): the netz client + quic-go server cell rises to 215.90 while
+the quic-go/quic-go control logged a 14.5 MiB/s host outlier. The download
+direction is receiver-bound and does not exercise the fixed sender history.
 
 ## Linux interop
 
@@ -191,3 +194,25 @@ matrix measures 172.33 (98.97-183.83) for netz-net, 7.0x the old median; the
 client's smoothed RTT returns to 0.67 ms, peak live bytes at 25 rounds drop
 from 15.85 MB to 6.19 MB, and the cross pairs stay within noise. This is a
 cross-platform observation, not a same-host A/B.
+
+After replacing the fixed 128-byte packet reserve with the exact
+`streamPacketReserve()`, the same matrix measures:
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | 180.52 | 169.33 | 192.14 |
+| netz-client+wtransport-server | **225.14** | 203.71 | 245.21 |
+| wtransport-client+netz-server | 195.51 | 117.12 | 207.88 |
+| wtransport-client+wtransport-server | 155.22 | 141.46 | 320.81 |
+
+The sender cells gain +4.7% (netz-net) and +5.7% (netz client) while the
+netz server now fills 1122-byte STREAM frames instead of 1042; the netz-net
+sender emits 6.3% fewer UDP datagrams for the same 100 MiB (96,520 versus
+103,053) and reports 37% fewer losses (307 versus 489). An interleaved
+fixed-binary A/B won 21 of 24 runs; the three losses were 1-6% and sat inside
+the baseline's high-mode spread (the host also produced uniform 100 MiB/s
+and 14.5 MiB/s control runs during these sessions). The
+wtransport-client+netz-server cell is receiver-bound: one run measured
+117-121 MiB/s uniformly while the other seven measured 192-207, and the
+pure-Rust control moved from 157.63 to 155.22, so that cell is host drift,
+not the reserve.
