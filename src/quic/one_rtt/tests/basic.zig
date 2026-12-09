@@ -3073,6 +3073,160 @@ test "QUIC 1-RTT RFC 10069 sendManyOnPath batches on the path peer" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 PATH_ACK marks and retransmits path losses" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0xb1, 0xb2, 0xb3, 0xb4 };
+    const server_cid = [_]u8{ 0xc1, 0xc2, 0xc3, 0xc4 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x7d} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x7e} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+
+    const payloads = [_][]const u8{ "a0", "a1", "a2", "a3", "a4" };
+    var frame_slots: [5][1]quic.Frame = undefined;
+    for (&frame_slots, 0..) |*slot, index| {
+        slot[0] = .{ .stream = .{
+            .stream_id = 0,
+            .offset = index * 2,
+            .data = payloads[index],
+        } };
+    }
+    var packets: [5][]const quic.Frame = undefined;
+    for (&packets, 0..) |*packet, index| packet.* = &frame_slots[index];
+    try client.sendManyOnPath(1, &packets);
+    try std.testing.expectEqual(@as(u64, 5), path1.space.next_packet_number);
+
+    // Drop packets 1-3: the server only sees 0 and 4 and ACKs both.
+    var datagrams: [5]quic.runtime.OwnedBytes = undefined;
+    var received_count: usize = 0;
+    defer for (datagrams[0..received_count]) |*datagram| {
+        datagram.deinit(allocator);
+    };
+    for (0..5) |index| {
+        datagrams[index] = try server_endpoint.receiveBytes();
+        received_count += 1;
+    }
+    var first = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        datagrams[0].bytes,
+        .not_ect,
+        null,
+    );
+    defer first.deinit(allocator);
+    var last = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        datagrams[4].bytes,
+        .not_ect,
+        null,
+    );
+    defer last.deinit(allocator);
+
+    // The client processes both PATH_ACKs; the second marks packet 1 lost and
+    // retransmits it on path 1.
+    var ack_zero_datagram = try client_endpoint.receiveBytes();
+    defer ack_zero_datagram.deinit(allocator);
+    var ack_zero = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        ack_zero_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer ack_zero.deinit(allocator);
+    var ack_four_datagram = try client_endpoint.receiveBytes();
+    defer ack_four_datagram.deinit(allocator);
+    var ack_four = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        ack_four_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer ack_four.deinit(allocator);
+
+    try std.testing.expect(path1.space.sent.packets.items[1].lost);
+    try std.testing.expectEqual(@as(u64, 6), path1.space.next_packet_number);
+    try std.testing.expectEqual(
+        @as(u64, 5),
+        path1.space.sent.packets.items[5].packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        client.path0.space.next_packet_number,
+    );
+
+    // The retransmission reaches the server on path 1 with a new packet
+    // number and the lost payload bytes.
+    var retransmission = try server_endpoint.receiveBytes();
+    defer retransmission.deinit(allocator);
+    var opened = try quic.protection.openShortPacket(
+        allocator,
+        quic.protection.withPathIv(client_keys, 1),
+        retransmission.bytes,
+        server_cid.len,
+        5,
+    );
+    defer opened.deinit(allocator);
+    try std.testing.expectEqual(@as(u64, 5), opened.packet_number);
+    try std.testing.expect(
+        std.mem.indexOf(u8, opened.payload, "a1") != null,
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

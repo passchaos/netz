@@ -6032,6 +6032,39 @@ pub const Connection = struct {
         return retransmitted;
     }
 
+    /// Retransmit packet-threshold losses already marked on an RFC 10069 path
+    /// above the initial path. Path 0 delegates to the existing API.
+    pub fn retransmitPathPacketThresholdLosses(
+        self: *Connection,
+        path_id: u32,
+        max_retransmissions: usize,
+    ) (Error || error{InvalidPathId})!usize {
+        if (path_id == 0) {
+            return self.retransmitPacketThresholdLosses(max_retransmissions);
+        }
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        var retransmitted: usize = 0;
+        while (retransmitted < max_retransmissions) {
+            const largest = path.space.sent.largestAcknowledged() orelse break;
+            const candidate = path.recovery.packetThresholdCandidate(
+                largest,
+                quic.packet_space.default_packet_threshold,
+            ) orelse break;
+            self.retransmitCandidateOnPath(
+                candidate,
+                .congestion_controlled,
+                null,
+                path,
+                0,
+            ) catch |err| switch (err) {
+                error.CongestionLimited, error.PacingLimited => break,
+                else => return err,
+            };
+            retransmitted += 1;
+        }
+        return retransmitted;
+    }
+
     fn retransmitSinglePacketThresholdLoss(
         self: *Connection,
     ) Error!bool {
@@ -9949,6 +9982,25 @@ pub const Connection = struct {
             target.congestion.isCongestionWindowUtilized(),
         );
         target.congestion.endAck();
+        // RFC 9002 packet-threshold loss detection is per path. PMTU probe
+        // bookkeeping stays on the initial path; extra paths have no probes.
+        const lost = target.space.sent.detectPacketThresholdLossForProbeAndPathEpoch(
+            path_ack.ack.largest_acknowledged,
+            quic.packet_space.default_packet_threshold,
+            self.pmtud.active_probe_packet_number,
+            self.pmtud.active_probe_epoch,
+            null,
+        );
+        if (lost.bytes > 0 or lost.probe_bytes > 0) {
+            self.recordPacketsLost(lost.packets);
+            self.observeLostPackets(now_ns, "packet_threshold");
+            target.congestion.onLostAt(
+                lost.current_path_bytes,
+                lost.current_path_largest_nonprobe_sent_time_ns,
+                now_ns orelse self.monotonicNowNs(),
+            );
+            target.congestion.discard(lost.current_path_probe_bytes);
+        }
         _ = try target.recovery.applyAck(path_ack.ack);
         if (acked.current_path_ack_eliciting_packets > 0) {
             self.pto_count = 0;
@@ -12814,6 +12866,14 @@ pub const Connection = struct {
                 else => return err,
             };
         }
+        // Drain packet-threshold losses a PATH_ACK in this batch just marked.
+        _ = self.retransmitPathPacketThresholdLosses(
+            path_id,
+            max_batch_packets,
+        ) catch |err| switch (err) {
+            error.PacingLimited, error.CongestionLimited => {},
+            else => return err,
+        };
         return packet;
     }
 

@@ -76,8 +76,10 @@ negotiation gating) while per-path connection behavior remains future work.
    counters validates the path (a plain PATH_ACK for ECT packets disables
    marking on it); CE deltas reduce that path's congestion window. qlog is
    path-aware: `packet_sent`/`packet_received` records carry the RFC 10069
-   `path_id`. Remaining: CID-based receive routing, and per-path loss/PTO
-   backoff and PMTU.
+   `path_id`. A received `PATH_ACK` also runs RFC 9002 packet-threshold loss
+   detection on its path, and `retransmitPathPacketThresholdLosses` (drained
+   after extra-path receives) resends those losses there. Remaining:
+   CID-based receive routing, and per-path PTO backoff and PMTU.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path
