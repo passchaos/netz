@@ -2574,6 +2574,41 @@ pub const Connection = struct {
         );
     }
 
+    /// Retire one of the peer's path-bound CIDs (the peer issued it with
+    /// PATH_NEW_CONNECTION_ID for this path). Sent on the initial path.
+    pub fn sendPathRetireConnectionId(
+        self: *Connection,
+        path_id: u32,
+        sequence_number: u64,
+    ) (Error || error{ MultipathControlPending, InvalidPathId })!void {
+        if (self.pathState(path_id) == null) return error.InvalidPathId;
+        const frames = [_]quic.Frame{.{ .path_retire_connection_id = .{
+            .path_id = path_id,
+            .sequence_number = sequence_number,
+        } }};
+        return self.send(&frames);
+    }
+
+    /// Retire a local CID the peer no longer uses on this path. The sequence
+    /// must be active and bound to the same path.
+    fn receivePathRetireConnectionId(
+        self: *Connection,
+        frame: quic.PathRetireConnectionIdFrame,
+    ) Error!void {
+        const id = std.math.cast(u32, frame.path_id) orelse return;
+        const target = self.pathState(id) orelse return;
+        if (target.abandoned) return;
+        if (self.local_connection_ids.pathIdForSequence(
+            frame.sequence_number,
+        )) |bound| {
+            if (bound != id) return error.InvalidFrame;
+        }
+        try self.local_connection_ids.retireExceptPacketDestination(
+            frame.sequence_number,
+            null,
+        );
+    }
+
     /// Abandon an RFC 10069 path above the initial path. Sends PATH_ABANDON on
     /// the initial path, then refuses further sends on the abandoned path.
     /// Path-0 abandonment (which implies closing the connection when no other
@@ -14118,6 +14153,7 @@ pub const Connection = struct {
                     .available,
                 ),
                 .path_new_connection_id => |new_cid| try self.receivePathNewConnectionId(new_cid),
+                .path_retire_connection_id => |retire| try self.receivePathRetireConnectionId(retire),
                 .path_abandon => |abandon| try self.receivePathAbandon(abandon),
                 .max_data => |max_data| self.send_flow.updateLimit(max_data.maximum_data),
                 .max_stream_data => |max_stream_data| {
@@ -14529,7 +14565,6 @@ pub const Connection = struct {
                 .path_abandon,
                 .path_status_backup,
                 .path_status_available,
-                .path_retire_connection_id,
                 .max_path_id,
                 .paths_blocked,
                 .path_cids_blocked,
@@ -14566,6 +14601,24 @@ pub const Connection = struct {
                         {
                             return error.DuplicateConnectionId;
                         }
+                    }
+                },
+                .path_retire_connection_id => |retire| {
+                    const local_max = self.config.local_initial_max_path_id orelse
+                        return error.InvalidFrame;
+                    if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
+                        return error.InvalidFrame;
+                    }
+                    const id = std.math.cast(u32, retire.path_id) orelse
+                        return error.InvalidFrame;
+                    if (self.local_connection_ids.pathIdForSequence(
+                        retire.sequence_number,
+                    )) |bound| {
+                        if (bound != id) return error.InvalidFrame;
+                    } else if (retire.sequence_number >=
+                        self.local_connection_ids.next_sequence_number)
+                    {
+                        return error.UnknownConnectionId;
                     }
                 },
                 else => {},
@@ -14726,6 +14779,8 @@ pub const Connection = struct {
             semanticClose(code, @intFromEnum(quic.FrameType.new_connection_id), reason)
         else if (frame == .path_new_connection_id)
             semanticClose(code, @intFromEnum(quic.FrameType.path_new_connection_id), reason)
+        else if (frame == .path_retire_connection_id)
+            semanticClose(code, @intFromEnum(quic.FrameType.path_retire_connection_id), reason)
         else
             null;
     }

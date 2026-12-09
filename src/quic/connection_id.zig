@@ -412,6 +412,20 @@ pub const LocalPool = struct {
         return null;
     }
 
+    /// Path bound to a local CID sequence, or null when the sequence is not
+    /// currently active. Used to validate PATH_RETIRE_CONNECTION_ID.
+    pub fn pathIdForSequence(
+        self: *const LocalPool,
+        sequence_number: u64,
+    ) ?u32 {
+        for (&self.entries, 0..) |*entry, index| {
+            if (entry.occupied and entry.sequence_number == sequence_number) {
+                return self.path_ids[index];
+            }
+        }
+        return null;
+    }
+
     /// Issue a local CID bound to an RFC 10069 path and return its sequence
     /// number. The caller advertises it with PATH_NEW_CONNECTION_ID.
     pub fn issueForPath(

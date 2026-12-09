@@ -3741,6 +3741,121 @@ test "QUIC 1-RTT RFC 10069 path-bound CIDs carry path traffic" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 PATH_RETIRE_CONNECTION_ID drops the path CID" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0xf5, 0xf6, 0xf7, 0xf8 };
+    const server_cid = [_]u8{ 0xa9, 0xaa, 0xab, 0xac };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x88} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x89} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+
+    const token = [_]u8{0x5b} ** 16;
+    try server.sendPathNewConnectionId(1, "rcid", token);
+    var cid_datagram = try client_endpoint.receiveBytes();
+    defer cid_datagram.deinit(allocator);
+    var cid_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_packet.deinit(allocator);
+    try std.testing.expectEqualStrings(
+        "rcid",
+        client.pathState(1).?.peerConnectionId(),
+    );
+
+    // The client retires the server's path-1 CID (sequence 1: the initial
+    // local CID is sequence 0).
+    try client.sendPathRetireConnectionId(1, 1);
+
+    // The client's automatic PATH_ACK for the CID frame arrives first.
+    var ack_datagram = try server_endpoint.receiveBytes();
+    defer ack_datagram.deinit(allocator);
+    var ack_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        ack_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer ack_packet.deinit(allocator);
+    try std.testing.expect(ack_packet.frames[0] == .path_ack);
+
+    var retire_datagram = try server_endpoint.receiveBytes();
+    defer retire_datagram.deinit(allocator);
+    var retire_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        retire_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer retire_packet.deinit(allocator);
+    try std.testing.expect(retire_packet.frames.len == 1);
+    try std.testing.expect(retire_packet.frames[0] == .path_retire_connection_id);
+    try std.testing.expectEqual(
+        @as(?u32, null),
+        server.local_connection_ids.pathIdForSequence(1),
+    );
+    try std.testing.expectEqual(
+        @as(?u32, null),
+        server.local_connection_ids.findPathId("rcid"),
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
