@@ -154,7 +154,11 @@ Balanced 2x2 (2 repeats x 4 rotations, 8 samples per cell; 20 warmup and
 The netz-net pair leads; the same macOS matrix measures 43.12, 37.85, 39.08
 and 33.99 logical MiB/s. The Linux platform raises every cell, and the
 netz-net lead over quic-go/quic-go grows from 1.27x on macOS to 2.6x. This is
-a cross-platform observation, not a same-host A/B.
+a cross-platform observation, not a same-host A/B. A re-run after the QUIC
+sent-packet retirement, exact packet reserve and receive-batch drain
+measured 164.63/116.28/131.32/65.71 on a slower host state; the
+quic-go/quic-go control also fell 4%, so the netz-net lead is unchanged at
+2.5x and the WS-H3 path is not affected by the CONNECT-specific drain.
 
 ## Linux WebTransport stream 2x2
 
