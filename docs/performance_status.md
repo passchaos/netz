@@ -68,6 +68,13 @@ runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
   cell, and the netz-net lead over quic-go/quic-go grows from 1.27x on macOS
   to 2.6x. Cross-platform observation, not a same-host A/B. Evidence:
   `docs/evidence/linux_verify/2026-12-09/README.md`.
+- A Linux x86_64 RFC 8441 h2c binary-echo check (4-KiB payload, 1000
+  roundtrips) measured 17,040 ns/roundtrip for netz/netz, 19,284 for netz
+  client + Hyper server, 17,371 for Hyper client + netz server and 19,357
+  for Hyper/Hyper. The netz server is the faster receiver and netz-net is
+  6.7x faster than the macOS reference (114.0 us). Cross-platform
+  observation, not a same-host A/B. Evidence:
+  `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 ## HTTP/3 versus quic-go
 

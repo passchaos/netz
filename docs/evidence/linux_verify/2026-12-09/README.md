@@ -164,6 +164,23 @@ measured 164.63/116.28/131.32/65.71 on a slower host state; the
 quic-go/quic-go control also fell 4%, so the netz-net lead is unchanged at
 2.5x and the WS-H3 path is not affected by the CONNECT-specific drain.
 
+## Linux WebSocket-over-H2
+
+RFC 8441 h2c binary echo (4-KiB payload, 20 warmup and 1000 measured
+roundtrips, 1280-byte shape):
+
+| role pair | ns/roundtrip | logical MiB/s |
+| --- | --- | --- |
+| netz-client+netz-server | **17,040** | 458.48 |
+| netz-client+hyper-server | 19,284 | 405.13 |
+| hyper-client+netz-server | 17,371 | 449.74 |
+| hyper-client+hyper-server | 19,357 | 403.61 |
+
+The netz-net pair leads and is 6.7x faster than the macOS reference
+(114.0 us); the netz server is the faster receiver (17.4 versus 19.4 us) and
+the netz client matches Hyper when the peer server is Hyper. Cross-platform
+observation, not a same-host A/B.
+
 ## Linux WebTransport stream 2x2
 
 Balanced 2x2 (2 repeats x 4 rotations, 40 samples per cell; 4 MiB stream,
