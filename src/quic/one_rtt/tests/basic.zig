@@ -2470,6 +2470,64 @@ test "QUIC 1-RTT reset-first default hides buffered data from polling" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 multipath frames require negotiation" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{},
+    );
+    defer endpoint.deinit();
+    const keys = quic.protection.deriveAes128Keys([_]u8{0xa7} ** 32);
+    var connection = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "multipath-gate-local",
+        .peer_connection_id = "multipath-gate-peer",
+        .local_endpoint = .server,
+        .enable_pacing = false,
+    });
+    defer connection.deinit();
+
+    // Without initial_max_path_id on either side, receiving a PATH_* frame is
+    // a protocol violation and sending one is rejected before packetization.
+    try std.testing.expectError(
+        error.InvalidFrame,
+        one_rtt.testing.applyReceivedFrames(&connection, 0, &.{
+            .{ .max_path_id = .{ .maximum_path_id = 3 } },
+        }, null, .not_ect),
+    );
+    try std.testing.expectError(
+        error.InvalidFrame,
+        connection.send(&.{.{ .path_abandon = .{
+            .path_id = 1,
+            .error_code = 0,
+        } }}),
+    );
+
+    // Advertising initial_max_path_id opens the receive gate. The frame is
+    // parsed and accepted but stays inert until per-path state exists.
+    var negotiated = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "multipath-on-local",
+        .peer_connection_id = "multipath-on-peer",
+        .local_endpoint = .server,
+        .enable_pacing = false,
+        .local_initial_max_path_id = 0,
+    });
+    defer negotiated.deinit();
+    try one_rtt.testing.applyReceivedFrames(&negotiated, 0, &.{
+        .{ .max_path_id = .{ .maximum_path_id = 0 } },
+    }, null, .not_ect);
+}
+
 test "QUIC 1-RTT partial reset delivery preserves fair polling" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

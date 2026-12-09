@@ -157,6 +157,44 @@ pub const Frame = union(enum) {
         max_ack_delay: u64,
         reordering_threshold: u64,
     },
+    /// RFC 10069 multipath frames. `path_ack` reuses the ACK view because the
+    /// wire encoding is the standard ACK body preceded by a path identifier.
+    path_ack: struct {
+        path_id: u64,
+        ack: Ack,
+    },
+    path_abandon: struct {
+        path_id: u64,
+        error_code: u64,
+    },
+    path_status_backup: struct {
+        path_id: u64,
+        sequence_number: u64,
+    },
+    path_status_available: struct {
+        path_id: u64,
+        sequence_number: u64,
+    },
+    path_new_connection_id: struct {
+        path_id: u64,
+        sequence_number: u64,
+        retire_prior_to: u64,
+        connection_id_length: usize,
+    },
+    path_retire_connection_id: struct {
+        path_id: u64,
+        sequence_number: u64,
+    },
+    max_path_id: struct {
+        maximum_path_id: u64,
+    },
+    paths_blocked: struct {
+        maximum_path_id: u64,
+    },
+    path_cids_blocked: struct {
+        path_id: u64,
+        next_sequence_number: u64,
+    },
 };
 
 pub const Packet = struct {

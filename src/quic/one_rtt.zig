@@ -456,6 +456,13 @@ pub const ConnectionConfig = struct {
     peer_preferred_address: ?quic.PreferredAddress = null,
     local_max_datagram_frame_size: ?usize = null,
     peer_max_datagram_frame_size: ?usize = null,
+    /// RFC 10069 multipath: highest path ID advertised locally. Null leaves
+    /// the extension disabled, and any received PATH_* frame is a protocol
+    /// violation.
+    local_initial_max_path_id: ?u64 = null,
+    /// Peer's advertised initial_max_path_id. Null forbids sending PATH_*
+    /// frames to the peer.
+    peer_initial_max_path_id: ?u64 = null,
     /// Directional draft-ietf-quic-reliable-stream-reset negotiation state.
     reliable_reset: ReliableResetSupport = .{},
     /// Maximum application DATAGRAM payloads retained while no direct

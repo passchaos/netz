@@ -34,6 +34,7 @@ const frameDecodeTransportErrorCode = quic_root.frameDecodeTransportErrorCode;
 const inline_unknown_transport_parameters = quic_root.inline_unknown_transport_parameters;
 const isReservedTransportParameterId = quic_root.isReservedTransportParameterId;
 const max_stream_count = quic_root.max_stream_count;
+const multipathFrameType = quic_root.multipathFrameType;
 const parseFrame = quic_root.parseFrame;
 const parseFrameInto = quic_root.parseFrameInto;
 const parseFrameOwned = quic_root.parseFrameOwned;
@@ -624,6 +625,204 @@ test "QUIC integer transport parameters accept the full RFC 9000 range" {
         validateTransportParameters(.{
             .max_idle_timeout = @as(u64, varint.max_value) + 1,
         }, .client),
+    );
+}
+
+test "QUIC multipath initial_max_path_id round trips and validates" {
+    const allocator = std.testing.allocator;
+    const params = TransportParameters{ .initial_max_path_id = 7 };
+
+    var encoded: std.ArrayList(u8) = .empty;
+    defer encoded.deinit(allocator);
+    try encodeTransportParametersForSource(&encoded, allocator, params, .client);
+    const decoded = try parseTransportParametersTyped(
+        allocator,
+        encoded.items,
+        .client,
+    );
+    try std.testing.expectEqual(@as(?u64, 7), decoded.initial_max_path_id);
+
+    // Absence leaves the multipath extension disabled.
+    const absent = try parseTransportParametersTyped(allocator, &.{}, .client);
+    try std.testing.expectEqual(@as(?u64, null), absent.initial_max_path_id);
+
+    // Values above the QUIC varint ceiling are rejected.
+    try std.testing.expectError(
+        error.InvalidTransportParameter,
+        validateTransportParameters(.{
+            .initial_max_path_id = @as(u64, varint.max_value) + 1,
+        }, .client),
+    );
+
+    // Duplicate advertisement is rejected.
+    var duplicate: std.ArrayList(u8) = .empty;
+    defer duplicate.deinit(allocator);
+    try duplicate.appendSlice(allocator, encoded.items);
+    try duplicate.appendSlice(allocator, encoded.items);
+    try std.testing.expectError(
+        error.DuplicateTransportParameter,
+        parseTransportParametersTyped(allocator, duplicate.items, .client),
+    );
+}
+
+test "QUIC RFC 10069 multipath frame codec round trips" {
+    const allocator = std.testing.allocator;
+    var encoded: std.ArrayList(u8) = .empty;
+    defer encoded.deinit(allocator);
+
+    const ranges = [_]AckRange{.{ .gap = 0, .ack_range_length = 2 }};
+
+    // PATH_ACK uses the one-byte 0x3e type and reuses the ACK body.
+    try (Frame{ .path_ack = .{
+        .path_id = 3,
+        .ack = .{
+            .largest_acknowledged = 10,
+            .ack_delay = 1,
+            .first_ack_range = 1,
+            .ranges = &ranges,
+        },
+    } }).write(&encoded, allocator);
+    try std.testing.expectEqual(@as(u8, @intFromEnum(FrameType.path_ack)), encoded.items[0]);
+    var path_ack = try parseFrameOwned(allocator, encoded.items);
+    defer path_ack.deinitOwned(allocator);
+    try std.testing.expectEqual(@as(u64, 3), path_ack.frame.path_ack.path_id);
+    try std.testing.expectEqual(@as(u64, 10), path_ack.frame.path_ack.ack.largest_acknowledged);
+    try std.testing.expectEqual(@as(usize, 1), path_ack.frame.path_ack.ack.ranges.len);
+    try std.testing.expectEqual(@as(u64, 2), path_ack.frame.path_ack.ack.ranges[0].ack_range_length);
+    try std.testing.expect(path_ack.frame.path_ack.ack.ecn_counts == null);
+
+    // PATH_ACK ranges also fit caller storage on the allocation-free path.
+    var range_storage = [_]AckRange{.{ .gap = 0, .ack_range_length = 0 }};
+    const into = try parseFrameInto(encoded.items, &range_storage);
+    try std.testing.expectEqual(@as(u64, 3), into.frame.path_ack.path_id);
+    try std.testing.expectEqual(@as(usize, 1), into.frame.path_ack.ack.ranges.len);
+
+    // PATH_ACK with ECN switches to the 0x3f type and carries the counters.
+    encoded.clearRetainingCapacity();
+    try (Frame{ .path_ack = .{
+        .path_id = 1,
+        .ack = .{
+            .largest_acknowledged = 4,
+            .ack_delay = 0,
+            .first_ack_range = 3,
+            .ecn_counts = .{ .ect0_count = 2, .ect1_count = 1, .ecn_ce_count = 0 },
+        },
+    } }).write(&encoded, allocator);
+    try std.testing.expectEqual(@as(u8, @intFromEnum(FrameType.path_ack_ecn)), encoded.items[0]);
+    const path_ack_ecn = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 2), path_ack_ecn.frame.path_ack.ack.ecn_counts.?.ect0_count);
+
+    // The remaining multipath frames use two-byte 0x3e7x types.
+    encoded.clearRetainingCapacity();
+    try (Frame{ .path_abandon = .{ .path_id = 2, .error_code = 7 } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x75 }, encoded.items[0..2]);
+    const abandon = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 2), abandon.frame.path_abandon.path_id);
+    try std.testing.expectEqual(@as(u64, 7), abandon.frame.path_abandon.error_code);
+
+    encoded.clearRetainingCapacity();
+    try (Frame{ .path_status_backup = .{ .path_id = 4, .sequence_number = 9 } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x76 }, encoded.items[0..2]);
+    const backup = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 4), backup.frame.path_status_backup.path_id);
+    try std.testing.expectEqual(@as(u64, 9), backup.frame.path_status_backup.sequence_number);
+
+    encoded.clearRetainingCapacity();
+    try (Frame{ .path_status_available = .{ .path_id = 5, .sequence_number = 6 } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x77 }, encoded.items[0..2]);
+    const available = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 5), available.frame.path_status_available.path_id);
+    try std.testing.expectEqual(@as(u64, 6), available.frame.path_status_available.sequence_number);
+
+    const token = [_]u8{0xa5} ** 16;
+    encoded.clearRetainingCapacity();
+    try (Frame{ .path_new_connection_id = .{
+        .path_id = 1,
+        .sequence_number = 3,
+        .retire_prior_to = 2,
+        .connection_id = "pathcid",
+        .stateless_reset_token = token,
+    } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x78 }, encoded.items[0..2]);
+    const new_cid = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 1), new_cid.frame.path_new_connection_id.path_id);
+    try std.testing.expectEqual(@as(u64, 3), new_cid.frame.path_new_connection_id.sequence_number);
+    try std.testing.expectEqual(@as(u64, 2), new_cid.frame.path_new_connection_id.retire_prior_to);
+    try std.testing.expectEqualStrings("pathcid", new_cid.frame.path_new_connection_id.connection_id);
+    try std.testing.expectEqualSlices(u8, &token, &new_cid.frame.path_new_connection_id.stateless_reset_token);
+
+    encoded.clearRetainingCapacity();
+    try (Frame{ .path_retire_connection_id = .{ .path_id = 1, .sequence_number = 3 } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x79 }, encoded.items[0..2]);
+    const retire = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 3), retire.frame.path_retire_connection_id.sequence_number);
+
+    encoded.clearRetainingCapacity();
+    try (Frame{ .max_path_id = .{ .maximum_path_id = 8 } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x7a }, encoded.items[0..2]);
+    const max_path = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 8), max_path.frame.max_path_id.maximum_path_id);
+
+    encoded.clearRetainingCapacity();
+    try (Frame{ .paths_blocked = .{ .maximum_path_id = 8 } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x7b }, encoded.items[0..2]);
+    const blocked = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 8), blocked.frame.paths_blocked.maximum_path_id);
+
+    encoded.clearRetainingCapacity();
+    try (Frame{ .path_cids_blocked = .{ .path_id = 2, .next_sequence_number = 5 } }).write(&encoded, allocator);
+    try std.testing.expectEqualSlices(u8, &.{ 0x7e, 0x7c }, encoded.items[0..2]);
+    const cids_blocked = try parseFrame(encoded.items);
+    try std.testing.expectEqual(@as(u64, 2), cids_blocked.frame.path_cids_blocked.path_id);
+    try std.testing.expectEqual(@as(u64, 5), cids_blocked.frame.path_cids_blocked.next_sequence_number);
+
+    // PATH_NEW_CONNECTION_ID validates retire_prior_to and the CID length.
+    try std.testing.expectError(
+        error.InvalidFrame,
+        (Frame{ .path_new_connection_id = .{
+            .path_id = 1,
+            .sequence_number = 1,
+            .retire_prior_to = 2,
+            .connection_id = "cid",
+            .stateless_reset_token = token,
+        } }).wireLen(),
+    );
+    try std.testing.expectError(
+        error.InvalidConnectionIdLength,
+        (Frame{ .path_new_connection_id = .{
+            .path_id = 1,
+            .sequence_number = 1,
+            .retire_prior_to = 0,
+            .connection_id = "",
+            .stateless_reset_token = token,
+        } }).wireLen(),
+    );
+
+    // RFC 10069 multipath frames are 1-RTT only.
+    try std.testing.expect(frameAllowedInPacketType(.{ .path_abandon = .{ .path_id = 1, .error_code = 0 } }, .one_rtt));
+    try std.testing.expect(!frameAllowedInPacketType(.{ .path_abandon = .{ .path_id = 1, .error_code = 0 } }, .zero_rtt));
+    try std.testing.expect(!frameAllowedInPacketType(.{ .max_path_id = .{ .maximum_path_id = 1 } }, .initial));
+
+    // Frame-type mapping drives the negotiation close reason.
+    try std.testing.expectEqual(
+        @as(?u64, @intFromEnum(FrameType.path_ack_ecn)),
+        multipathFrameType(.{ .path_ack = .{
+            .path_id = 1,
+            .ack = .{
+                .largest_acknowledged = 1,
+                .ack_delay = 0,
+                .first_ack_range = 0,
+                .ecn_counts = .{ .ect0_count = 0, .ect1_count = 0, .ecn_ce_count = 0 },
+            },
+        } }),
+    );
+    try std.testing.expectEqual(
+        @as(?u64, @intFromEnum(FrameType.path_cids_blocked)),
+        multipathFrameType(.{ .path_cids_blocked = .{ .path_id = 1, .next_sequence_number = 2 } }),
+    );
+    try std.testing.expectEqual(
+        @as(?u64, null),
+        multipathFrameType(.{ .ping = {} }),
     );
 }
 
@@ -1390,6 +1589,34 @@ test "QUIC frame wire lengths match encoders for every variant" {
             .request_max_ack_delay = 3,
             .reordering_threshold = 4,
         } },
+        .{ .path_ack = .{
+            .path_id = 2,
+            .ack = .{ .largest_acknowledged = 5, .ack_delay = 2, .first_ack_range = 1, .ranges = &ranges },
+        } },
+        .{ .path_ack = .{
+            .path_id = 2,
+            .ack = .{
+                .largest_acknowledged = 5,
+                .ack_delay = 2,
+                .first_ack_range = 1,
+                .ranges = &ranges,
+                .ecn_counts = .{ .ect0_count = 3, .ect1_count = 2, .ecn_ce_count = 1 },
+            },
+        } },
+        .{ .path_abandon = .{ .path_id = 2, .error_code = 7 } },
+        .{ .path_status_backup = .{ .path_id = 2, .sequence_number = 3 } },
+        .{ .path_status_available = .{ .path_id = 2, .sequence_number = 3 } },
+        .{ .path_new_connection_id = .{
+            .path_id = 2,
+            .sequence_number = 3,
+            .retire_prior_to = 1,
+            .connection_id = "cid",
+            .stateless_reset_token = [_]u8{0xa5} ** 16,
+        } },
+        .{ .path_retire_connection_id = .{ .path_id = 2, .sequence_number = 3 } },
+        .{ .max_path_id = .{ .maximum_path_id = 4 } },
+        .{ .paths_blocked = .{ .maximum_path_id = 4 } },
+        .{ .path_cids_blocked = .{ .path_id = 2, .next_sequence_number = 3 } },
     };
 
     for (frames) |frame| {

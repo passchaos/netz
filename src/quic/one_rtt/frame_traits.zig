@@ -83,6 +83,13 @@ pub fn classify(frame: quic.Frame) Traits {
             .has_non_retransmittable = true,
             .largest_acknowledged = ack.largest_acknowledged,
         },
+        // RFC 10069 PATH_ACK is non-ack-eliciting like ACK. Its
+        // largest-acknowledged field belongs to a per-path packet number
+        // space, so it must not feed the path-0 recovery tracker.
+        .path_ack => .{
+            .ack_or_close = true,
+            .has_non_retransmittable = true,
+        },
         .padding => .{
             .in_flight = true,
             .has_non_retransmittable = true,

@@ -78,11 +78,15 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   host (127.0.0.1/2/3; see the Linux recheck below). The macOS host cannot run
   it without those aliases; NAT rebinding and the in-repo path fuzz remain
   covered.
-- RFC 10069 (QUIC multipath, formerly `draft-ietf-quic-multipath`) is
-  published but not implemented. Scope, milestones, risks and acceptance
-  gates are in `docs/rfc10069_multipath_plan.md`; netz currently provides
-  RFC 9000 migration/path validation and application-level multipath over
-  independent connections.
+- RFC 10069 (QUIC multipath, formerly `draft-ietf-quic-multipath`) milestone 1
+  is implemented: `initial_max_path_id` transport parameter (default
+  disabled), all nine `PATH_*` frame codecs with qlog views, and negotiation
+  gating that treats `PATH_*` frames as protocol violations until
+  `initial_max_path_id` is advertised. Per-path packet number spaces, CID
+  binding, path lifecycle and scheduling remain future milestones in
+  `docs/rfc10069_multipath_plan.md`; netz currently provides RFC 9000
+  migration/path validation and application-level multipath over independent
+  connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,

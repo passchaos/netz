@@ -28,31 +28,10 @@ pub fn adapt(
         .padding => |padding| .{ .frame = .{ .padding = .{ .length = padding.len } } },
         .ping => .{ .frame = .{ .ping = {} } },
         .ack => |ack| blk: {
-            if (ack.ranges.len > ack_range_storage.len) {
-                return error.InsufficientAckRangeStorage;
-            }
-            for (ack.ranges, ack_range_storage[0..ack.ranges.len]) |source, *out| {
-                out.* = .{
-                    .gap = source.gap,
-                    .ack_range_length = source.ack_range_length,
-                };
-            }
+            const adapted = try adaptAck(ack, ack_range_storage, options);
             break :blk .{
-                .frame = .{ .ack = .{
-                    .largest_acknowledged = ack.largest_acknowledged,
-                    .ack_delay_ms = try decodeAckDelayMilliseconds(
-                        ack.ack_delay,
-                        options.ack_delay_exponent,
-                    ),
-                    .first_ack_range = ack.first_ack_range,
-                    .ranges = ack_range_storage[0..ack.ranges.len],
-                    .ecn_counts = if (ack.ecn_counts) |ecn| .{
-                        .ect0 = ecn.ect0_count,
-                        .ect1 = ecn.ect1_count,
-                        .ce = ecn.ecn_ce_count,
-                    } else null,
-                } },
-                .ack_ranges_used = ack.ranges.len,
+                .frame = .{ .ack = adapted.ack },
+                .ack_ranges_used = adapted.ranges_used,
             };
         },
         .reset_stream => |reset| .{ .frame = .{ .reset_stream = .{
@@ -143,6 +122,81 @@ pub fn adapt(
             .max_ack_delay = frequency.request_max_ack_delay,
             .reordering_threshold = frequency.reordering_threshold,
         } } },
+        .path_ack => |path_ack| blk: {
+            const adapted = try adaptAck(path_ack.ack, ack_range_storage, options);
+            break :blk .{
+                .frame = .{ .path_ack = .{
+                    .path_id = path_ack.path_id,
+                    .ack = adapted.ack,
+                } },
+                .ack_ranges_used = adapted.ranges_used,
+            };
+        },
+        .path_abandon => |abandon| .{ .frame = .{ .path_abandon = .{
+            .path_id = abandon.path_id,
+            .error_code = abandon.error_code,
+        } } },
+        .path_status_backup => |status| .{ .frame = .{ .path_status_backup = .{
+            .path_id = status.path_id,
+            .sequence_number = status.sequence_number,
+        } } },
+        .path_status_available => |status| .{ .frame = .{ .path_status_available = .{
+            .path_id = status.path_id,
+            .sequence_number = status.sequence_number,
+        } } },
+        .path_new_connection_id => |connection_id| .{ .frame = .{ .path_new_connection_id = .{
+            .path_id = connection_id.path_id,
+            .sequence_number = connection_id.sequence_number,
+            .retire_prior_to = connection_id.retire_prior_to,
+            .connection_id_length = connection_id.connection_id.len,
+        } } },
+        .path_retire_connection_id => |connection_id| .{ .frame = .{ .path_retire_connection_id = .{
+            .path_id = connection_id.path_id,
+            .sequence_number = connection_id.sequence_number,
+        } } },
+        .max_path_id => |max_path_id| .{ .frame = .{ .max_path_id = .{
+            .maximum_path_id = max_path_id.maximum_path_id,
+        } } },
+        .paths_blocked => |blocked| .{ .frame = .{ .paths_blocked = .{
+            .maximum_path_id = blocked.maximum_path_id,
+        } } },
+        .path_cids_blocked => |blocked| .{ .frame = .{ .path_cids_blocked = .{
+            .path_id = blocked.path_id,
+            .next_sequence_number = blocked.next_sequence_number,
+        } } },
+    };
+}
+
+fn adaptAck(
+    ack: quic.AckFrame,
+    ack_range_storage: []events.AckRange,
+    options: Options,
+) Error!struct { ack: events.Ack, ranges_used: usize } {
+    if (ack.ranges.len > ack_range_storage.len) {
+        return error.InsufficientAckRangeStorage;
+    }
+    for (ack.ranges, ack_range_storage[0..ack.ranges.len]) |source, *out| {
+        out.* = .{
+            .gap = source.gap,
+            .ack_range_length = source.ack_range_length,
+        };
+    }
+    return .{
+        .ack = .{
+            .largest_acknowledged = ack.largest_acknowledged,
+            .ack_delay_ms = try decodeAckDelayMilliseconds(
+                ack.ack_delay,
+                options.ack_delay_exponent,
+            ),
+            .first_ack_range = ack.first_ack_range,
+            .ranges = ack_range_storage[0..ack.ranges.len],
+            .ecn_counts = if (ack.ecn_counts) |ecn| .{
+                .ect0 = ecn.ect0_count,
+                .ect1 = ecn.ect1_count,
+                .ce = ecn.ecn_ce_count,
+            } else null,
+        },
+        .ranges_used = ack.ranges.len,
     };
 }
 

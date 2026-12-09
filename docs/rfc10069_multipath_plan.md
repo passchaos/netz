@@ -1,11 +1,12 @@
 # RFC 10069 QUIC multipath — implementation plan
 
-Status: **not implemented**. netz supports RFC 9000 connection migration and
-path validation (active migration, NAT rebinding, preferred address,
-`disable_active_migration`), and application-level multipath over independent
-connections (`docs/http3_multipath.md`). RFC 10069 (formerly
-`draft-ietf-quic-multipath`) is a published IETF QUIC extension and is the one
-remaining QUIC RFC capability with no netz implementation.
+Status: **milestone 1 implemented**. netz supports RFC 9000 connection
+migration and path validation (active migration, NAT rebinding, preferred
+address, `disable_active_migration`), and application-level multipath over
+independent connections (`docs/http3_multipath.md`). RFC 10069 (formerly
+`draft-ietf-quic-multipath`) is a published IETF QUIC extension; milestone 1
+now provides the wire foundation (transport parameter, frame codecs,
+negotiation gating) while per-path connection behavior remains future work.
 
 ## What the RFC adds
 
@@ -31,12 +32,14 @@ remaining QUIC RFC capability with no netz implementation.
 
 ## Milestones
 
-1. **Wire foundation (no behavior change).** Add `initial_max_path_id` to
-   transport parameters (default disabled), add the nine frame types to the
-   codec with encode/decode/wire-length coverage, and reject every `PATH_*`
-   frame as a protocol violation unless multipath was negotiated. Unit tests:
-   transport-parameter round trip, frame round trips at varint boundaries,
-   rejection without negotiation, and unknown-frame behavior unchanged.
+1. **Wire foundation (no behavior change).** — **done.** `initial_max_path_id`
+   is in the transport parameters (default disabled), the nine frame types are
+   in the codec with encode/decode/wire-length coverage, qlog frame views
+   exist, and every `PATH_*` frame is a protocol violation on receive unless
+   `initial_max_path_id` was advertised (and cannot be sent unless the peer
+   advertised it). Unit tests: transport-parameter round trip, frame round
+   trips at varint boundaries, rejection without negotiation, and unknown-frame
+   behavior unchanged.
 2. **Per-path packet number spaces.** Introduce path-ID plumbing into the
    connection: per-path packet number allocation, PPN nonce derivation,
    per-path sent/received trackers, ACK generation/processing (`PATH_ACK`),

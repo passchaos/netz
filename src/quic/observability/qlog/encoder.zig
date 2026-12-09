@@ -318,12 +318,61 @@ fn writeFrame(json: *std.json.Stringify, frame_view: events.Frame) Error!void {
             try field(json, "max_ack_delay", frequency.max_ack_delay);
             try field(json, "reordering_threshold", frequency.reordering_threshold);
         },
+        .path_ack => |path_ack| {
+            try field(json, "frame_type", "path_ack");
+            try field(json, "path_id", path_ack.path_id);
+            try writeAckFields(json, path_ack.ack);
+        },
+        .path_abandon => |abandon| {
+            try field(json, "frame_type", "path_abandon");
+            try field(json, "path_id", abandon.path_id);
+            try field(json, "error_code", abandon.error_code);
+        },
+        .path_status_backup => |status| {
+            try field(json, "frame_type", "path_status_backup");
+            try field(json, "path_id", status.path_id);
+            try field(json, "sequence_number", status.sequence_number);
+        },
+        .path_status_available => |status| {
+            try field(json, "frame_type", "path_status_available");
+            try field(json, "path_id", status.path_id);
+            try field(json, "sequence_number", status.sequence_number);
+        },
+        .path_new_connection_id => |connection_id| {
+            try field(json, "frame_type", "path_new_connection_id");
+            try field(json, "path_id", connection_id.path_id);
+            try field(json, "sequence_number", connection_id.sequence_number);
+            try field(json, "retire_prior_to", connection_id.retire_prior_to);
+            try field(json, "connection_id_length", connection_id.connection_id_length);
+        },
+        .path_retire_connection_id => |connection_id| {
+            try field(json, "frame_type", "path_retire_connection_id");
+            try field(json, "path_id", connection_id.path_id);
+            try field(json, "sequence_number", connection_id.sequence_number);
+        },
+        .max_path_id => |max_path_id| {
+            try field(json, "frame_type", "max_path_id");
+            try field(json, "maximum_path_id", max_path_id.maximum_path_id);
+        },
+        .paths_blocked => |blocked| {
+            try field(json, "frame_type", "paths_blocked");
+            try field(json, "maximum_path_id", blocked.maximum_path_id);
+        },
+        .path_cids_blocked => |blocked| {
+            try field(json, "frame_type", "path_cids_blocked");
+            try field(json, "path_id", blocked.path_id);
+            try field(json, "next_sequence_number", blocked.next_sequence_number);
+        },
     }
     try json.endObject();
 }
 
 fn writeAck(json: *std.json.Stringify, ack: events.Ack) Error!void {
     try field(json, "frame_type", "ack");
+    try writeAckFields(json, ack);
+}
+
+fn writeAckFields(json: *std.json.Stringify, ack: events.Ack) Error!void {
     try field(json, "ack_delay", ack.ack_delay_ms);
     try json.objectField("acked_ranges");
     try json.beginArray();
@@ -405,6 +454,7 @@ fn validateEvent(event: events.Event) error{ InvalidUtf8, InvalidAckRange }!void
 fn validatePacket(packet: events.Packet) error{ InvalidUtf8, InvalidAckRange }!void {
     for (packet.frames) |frame_view| switch (frame_view) {
         .ack => |ack| try validateAck(ack),
+        .path_ack => |path_ack| try validateAck(path_ack.ack),
         .connection_close => |close| try validateString(close.reason),
         else => {},
     };

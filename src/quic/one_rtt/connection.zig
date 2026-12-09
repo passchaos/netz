@@ -4645,6 +4645,18 @@ pub const Connection = struct {
             .immediate_ack => if (!self.ackFrequencySendEnabled()) {
                 return error.AckFrequencyDisabled;
             },
+            // RFC 10069 §3: an endpoint must not send PATH_* frames unless
+            // the peer advertised initial_max_path_id.
+            .path_ack,
+            .path_abandon,
+            .path_status_backup,
+            .path_status_available,
+            .path_new_connection_id,
+            .path_retire_connection_id,
+            .max_path_id,
+            .paths_blocked,
+            .path_cids_blocked,
+            => if (self.config.peer_initial_max_path_id == null) return error.InvalidFrame,
             else => {},
         }
         return traits.observeRetransmittable(frame);
@@ -13470,6 +13482,19 @@ pub const Connection = struct {
                 .datagram => |datagram| try self.validateDatagramFrame(datagram),
                 .ack_frequency => |ack_frequency| try self.validateAckFrequencyForReceive(ack_frequency),
                 .immediate_ack => if (!self.ackFrequencyReceiveEnabled()) return error.AckFrequencyDisabled,
+                // RFC 10069 §3: PATH_* frames are a protocol violation unless
+                // this endpoint advertised initial_max_path_id. Per-path state
+                // arrives with the milestone-2 packet number spaces.
+                .path_ack,
+                .path_abandon,
+                .path_status_backup,
+                .path_status_available,
+                .path_new_connection_id,
+                .path_retire_connection_id,
+                .max_path_id,
+                .paths_blocked,
+                .path_cids_blocked,
+                => if (self.config.local_initial_max_path_id == null) return error.InvalidFrame,
                 else => {},
             }
         }
@@ -13564,6 +13589,11 @@ pub const Connection = struct {
                     .protocol_violation,
                     @intFromEnum(quic.FrameType.reset_stream_at),
                     "reset stream at not negotiated",
+                );
+                if (quic.multipathFrameType(frame)) |frame_type| break :blk semanticClose(
+                    .protocol_violation,
+                    frame_type,
+                    "multipath not negotiated",
                 );
                 break :blk null;
             },

@@ -516,6 +516,8 @@ pub const TransportParameterId = enum(u64) {
     retry_source_connection_id = 0x10,
     version_information = 0x11,
     max_datagram_frame_size = 0x20,
+    /// RFC 10069 QUIC multipath: highest maintained path ID.
+    initial_max_path_id = 0x3e,
     grease_quic_bit = 0x2ab2,
     min_ack_delay = 0xff04de1b,
     /// draft-ietf-quic-reliable-stream-reset: support for RESET_STREAM_AT.
@@ -619,6 +621,9 @@ pub const TransportParameters = struct {
     reset_stream_at: bool = false,
     /// RFC 9287 support advertisement. Presence is encoded as an empty value.
     grease_quic_bit: bool = false,
+    /// RFC 10069 multipath support advertisement: the highest path ID the
+    /// endpoint will maintain. Absence disables the multipath extension.
+    initial_max_path_id: ?u64 = null,
     min_ack_delay: ?u64 = null,
 };
 
@@ -710,6 +715,14 @@ pub fn encodeTransportParametersForSource(
         );
     }
     if (params.min_ack_delay) |delay| try encodeIntegerTransportParameter(list, allocator, .min_ack_delay, delay);
+    if (params.initial_max_path_id) |path_id| {
+        try encodeIntegerTransportParameter(
+            list,
+            allocator,
+            .initial_max_path_id,
+            path_id,
+        );
+    }
 }
 
 /// Legacy source-agnostic encoder retained for callers that already assemble
@@ -774,6 +787,9 @@ pub fn validateTransportParameters(params: TransportParameters, source: Transpor
     try validateTransportInteger(.active_connection_id_limit, params.active_connection_id_limit);
     if (params.max_datagram_frame_size) |size| try validateTransportInteger(.max_datagram_frame_size, size);
     if (params.min_ack_delay) |delay| try validateTransportInteger(.min_ack_delay, delay);
+    if (params.initial_max_path_id) |path_id| {
+        try validateTransportInteger(.initial_max_path_id, path_id);
+    }
     try validateMinAckDelayBounds(params.max_ack_delay, params.min_ack_delay);
 }
 
@@ -849,6 +865,11 @@ pub fn parseTransportParametersTyped(
             params.grease_quic_bit = true;
         } else if (id == @intFromEnum(TransportParameterId.min_ack_delay)) {
             params.min_ack_delay = try parseTransportInteger(.min_ack_delay, value);
+        } else if (id == @intFromEnum(TransportParameterId.initial_max_path_id)) {
+            params.initial_max_path_id = try parseTransportInteger(
+                .initial_max_path_id,
+                value,
+            );
         } else {
             // Unknown parameters, including greasing identifiers of the form
             // 31*N+27, are intentionally ignored after duplicate detection as
@@ -910,6 +931,7 @@ fn knownTransportParameterBit(id: u64) ?u5 {
         @intFromEnum(TransportParameterId.max_datagram_frame_size) => 19,
         @intFromEnum(TransportParameterId.grease_quic_bit) => 20,
         @intFromEnum(TransportParameterId.min_ack_delay) => 21,
+        @intFromEnum(TransportParameterId.initial_max_path_id) => 22,
         else => null,
     };
 }
@@ -1215,6 +1237,18 @@ pub const FrameType = enum(u64) {
     reset_stream_at = 0x24,
     datagram = 0x30,
     datagram_len = 0x31,
+    /// RFC 10069 QUIC multipath. PATH_ACK shares the ACK field layout with an
+    /// explicit path identifier; the 0x3f variant carries ECN counts.
+    path_ack = 0x3e,
+    path_ack_ecn = 0x3f,
+    path_abandon = 0x3e75,
+    path_status_backup = 0x3e76,
+    path_status_available = 0x3e77,
+    path_new_connection_id = 0x3e78,
+    path_retire_connection_id = 0x3e79,
+    max_path_id = 0x3e7a,
+    paths_blocked = 0x3e7b,
+    path_cids_blocked = 0x3e7c,
     ack_frequency = 0xaf,
     _,
 
@@ -1248,6 +1282,16 @@ pub const FrameType = enum(u64) {
             @intFromEnum(FrameType.reset_stream_at),
             @intFromEnum(FrameType.datagram),
             @intFromEnum(FrameType.datagram_len),
+            @intFromEnum(FrameType.path_ack),
+            @intFromEnum(FrameType.path_ack_ecn),
+            @intFromEnum(FrameType.path_abandon),
+            @intFromEnum(FrameType.path_status_backup),
+            @intFromEnum(FrameType.path_status_available),
+            @intFromEnum(FrameType.path_new_connection_id),
+            @intFromEnum(FrameType.path_retire_connection_id),
+            @intFromEnum(FrameType.max_path_id),
+            @intFromEnum(FrameType.paths_blocked),
+            @intFromEnum(FrameType.path_cids_blocked),
             @intFromEnum(FrameType.ack_frequency),
             => true,
             else => false,
@@ -1380,6 +1424,45 @@ pub const AckFrequencyFrame = struct {
     reordering_threshold: u64,
 };
 
+/// RFC 10069 multipath frames. All of them are 1-RTT only and carry an
+/// explicit path identifier.
+pub const PathAckFrame = struct {
+    path_id: u64,
+    ack: AckFrame,
+};
+
+pub const PathAbandonFrame = struct {
+    path_id: u64,
+    error_code: u64,
+};
+
+pub const PathStatusFrame = struct {
+    path_id: u64,
+    sequence_number: u64,
+};
+
+pub const PathNewConnectionIdFrame = struct {
+    path_id: u64,
+    sequence_number: u64,
+    retire_prior_to: u64,
+    connection_id: []const u8,
+    stateless_reset_token: [16]u8,
+};
+
+pub const PathRetireConnectionIdFrame = struct {
+    path_id: u64,
+    sequence_number: u64,
+};
+
+pub const PathIdFrame = struct {
+    maximum_path_id: u64,
+};
+
+pub const PathCidsBlockedFrame = struct {
+    path_id: u64,
+    next_sequence_number: u64,
+};
+
 pub const Frame = union(enum) {
     padding: PaddingFrame,
     ping: void,
@@ -1408,6 +1491,15 @@ pub const Frame = union(enum) {
     immediate_ack: void,
     datagram: DatagramFrame,
     ack_frequency: AckFrequencyFrame,
+    path_ack: PathAckFrame,
+    path_abandon: PathAbandonFrame,
+    path_status_backup: PathStatusFrame,
+    path_status_available: PathStatusFrame,
+    path_new_connection_id: PathNewConnectionIdFrame,
+    path_retire_connection_id: PathRetireConnectionIdFrame,
+    max_path_id: PathIdFrame,
+    paths_blocked: PathIdFrame,
+    path_cids_blocked: PathCidsBlockedFrame,
 
     pub fn wireLen(self: Frame) Error!usize {
         return switch (self) {
@@ -1499,6 +1591,42 @@ pub const Frame = union(enum) {
             .ack_frequency => |frame| blk: {
                 break :blk try ackFrequencyFrameWireLen(frame);
             },
+            .path_ack => |frame| blk: {
+                break :blk try pathAckFrameWireLen(frame);
+            },
+            .path_abandon => |frame| try multiVarintFrameWireLen(
+                @intFromEnum(FrameType.path_abandon),
+                &.{ frame.path_id, frame.error_code },
+            ),
+            .path_status_backup => |frame| try multiVarintFrameWireLen(
+                @intFromEnum(FrameType.path_status_backup),
+                &.{ frame.path_id, frame.sequence_number },
+            ),
+            .path_status_available => |frame| try multiVarintFrameWireLen(
+                @intFromEnum(FrameType.path_status_available),
+                &.{ frame.path_id, frame.sequence_number },
+            ),
+            .path_new_connection_id => |frame| blk: {
+                try validateConnectionIdLen(frame.connection_id.len);
+                if (frame.retire_prior_to > frame.sequence_number) return error.InvalidFrame;
+                break :blk try pathNewConnectionIdFrameWireLen(frame);
+            },
+            .path_retire_connection_id => |frame| try multiVarintFrameWireLen(
+                @intFromEnum(FrameType.path_retire_connection_id),
+                &.{ frame.path_id, frame.sequence_number },
+            ),
+            .max_path_id => |frame| try multiVarintFrameWireLen(
+                @intFromEnum(FrameType.max_path_id),
+                &.{frame.maximum_path_id},
+            ),
+            .paths_blocked => |frame| try multiVarintFrameWireLen(
+                @intFromEnum(FrameType.paths_blocked),
+                &.{frame.maximum_path_id},
+            ),
+            .path_cids_blocked => |frame| try multiVarintFrameWireLen(
+                @intFromEnum(FrameType.path_cids_blocked),
+                &.{ frame.path_id, frame.next_sequence_number },
+            ),
         };
     }
 
@@ -1624,6 +1752,61 @@ pub const Frame = union(enum) {
             .ack_frequency => |ack_frequency| {
                 try writeAckFrequencyFrameAssumeCapacity(list, ack_frequency);
             },
+            .path_ack => |frame| {
+                try writePathAckFrameAssumeCapacity(list, frame);
+            },
+            .path_abandon => |frame| {
+                try writeMultiVarintFrameAssumeCapacity(
+                    list,
+                    @intFromEnum(FrameType.path_abandon),
+                    &.{ frame.path_id, frame.error_code },
+                );
+            },
+            .path_status_backup => |frame| {
+                try writeMultiVarintFrameAssumeCapacity(
+                    list,
+                    @intFromEnum(FrameType.path_status_backup),
+                    &.{ frame.path_id, frame.sequence_number },
+                );
+            },
+            .path_status_available => |frame| {
+                try writeMultiVarintFrameAssumeCapacity(
+                    list,
+                    @intFromEnum(FrameType.path_status_available),
+                    &.{ frame.path_id, frame.sequence_number },
+                );
+            },
+            .path_new_connection_id => |frame| {
+                try writePathNewConnectionIdFrameAssumeCapacity(list, frame);
+            },
+            .path_retire_connection_id => |frame| {
+                try writeMultiVarintFrameAssumeCapacity(
+                    list,
+                    @intFromEnum(FrameType.path_retire_connection_id),
+                    &.{ frame.path_id, frame.sequence_number },
+                );
+            },
+            .max_path_id => |frame| {
+                try writeMultiVarintFrameAssumeCapacity(
+                    list,
+                    @intFromEnum(FrameType.max_path_id),
+                    &.{frame.maximum_path_id},
+                );
+            },
+            .paths_blocked => |frame| {
+                try writeMultiVarintFrameAssumeCapacity(
+                    list,
+                    @intFromEnum(FrameType.paths_blocked),
+                    &.{frame.maximum_path_id},
+                );
+            },
+            .path_cids_blocked => |frame| {
+                try writeMultiVarintFrameAssumeCapacity(
+                    list,
+                    @intFromEnum(FrameType.path_cids_blocked),
+                    &.{ frame.path_id, frame.next_sequence_number },
+                );
+            },
         }
     }
 };
@@ -1634,6 +1817,7 @@ pub fn deinitOwnedFrame(frame: *Frame, allocator: std.mem.Allocator) void {
         // the wire can carry an arbitrary number of sparse ranges.  Other frame
         // payload slices still borrow from the containing packet/datagram bytes.
         .ack => |ack| if (ack.ranges.len != 0) allocator.free(ack.ranges),
+        .path_ack => |path_ack| if (path_ack.ack.ranges.len != 0) allocator.free(path_ack.ack.ranges),
         else => {},
     }
     frame.* = undefined;
@@ -1732,6 +1916,39 @@ fn ackFrequencyFrameWireLen(frame: AckFrequencyFrame) Error!usize {
     return addWireLen(len, try varint.length(frame.reordering_threshold));
 }
 
+/// RFC 10069 frames use multi-byte varint frame types followed by one or more
+/// varint fields.
+fn multiVarintFrameWireLen(frame_type: u64, values: []const u64) Error!usize {
+    var len: usize = try varint.length(frame_type);
+    for (values) |value| {
+        len = try addWireLen(len, try varint.length(value));
+    }
+    return len;
+}
+
+fn pathAckFrameWireLen(frame: PathAckFrame) Error!usize {
+    try validateAckFrame(frame.ack);
+    const frame_type = if (frame.ack.ecn_counts == null)
+        @intFromEnum(FrameType.path_ack)
+    else
+        @intFromEnum(FrameType.path_ack_ecn);
+    var len: usize = try varint.length(frame_type);
+    len = try addWireLen(len, try varint.length(frame.path_id));
+    // `ackFrameWireLen` includes the standard ACK type byte; PATH_ACK
+    // replaces it with the PATH_ACK type and the path identifier.
+    return addWireLen(len, (try ackFrameWireLen(frame.ack)) - 1);
+}
+
+fn pathNewConnectionIdFrameWireLen(frame: PathNewConnectionIdFrame) Error!usize {
+    var len: usize = try varint.length(@intFromEnum(FrameType.path_new_connection_id));
+    len = try addWireLen(len, try varint.length(frame.path_id));
+    len = try addWireLen(len, try varint.length(frame.sequence_number));
+    len = try addWireLen(len, try varint.length(frame.retire_prior_to));
+    len = try addWireLen(len, 1);
+    len = try addWireLen(len, frame.connection_id.len);
+    return addWireLen(len, frame.stateless_reset_token.len);
+}
+
 pub const FramePacketType = enum {
     initial,
     handshake,
@@ -1808,6 +2025,26 @@ pub fn frameAllowedInPacketType(frame: Frame, packet_type: FramePacketType) bool
 
 pub fn validateFrameForPacketType(frame: Frame, packet_type: FramePacketType) Error!void {
     if (!frameAllowedInPacketType(frame, packet_type)) return error.InvalidFrame;
+}
+
+/// Map an RFC 10069 multipath frame to its wire frame type. Returns null for
+/// every other frame so negotiation gates can share one check.
+pub fn multipathFrameType(frame: Frame) ?u64 {
+    return switch (frame) {
+        .path_ack => |path_ack| if (path_ack.ack.ecn_counts == null)
+            @intFromEnum(FrameType.path_ack)
+        else
+            @intFromEnum(FrameType.path_ack_ecn),
+        .path_abandon => @intFromEnum(FrameType.path_abandon),
+        .path_status_backup => @intFromEnum(FrameType.path_status_backup),
+        .path_status_available => @intFromEnum(FrameType.path_status_available),
+        .path_new_connection_id => @intFromEnum(FrameType.path_new_connection_id),
+        .path_retire_connection_id => @intFromEnum(FrameType.path_retire_connection_id),
+        .max_path_id => @intFromEnum(FrameType.max_path_id),
+        .paths_blocked => @intFromEnum(FrameType.paths_blocked),
+        .path_cids_blocked => @intFromEnum(FrameType.path_cids_blocked),
+        else => null,
+    };
 }
 
 pub fn classifyFramePayloadCloseError(
@@ -1914,9 +2151,9 @@ pub fn parseFrameOwned(allocator: std.mem.Allocator, bytes: []const u8) Error!Pa
 
 /// Parse one frame while placing ACK range pairs in caller storage.
 ///
-/// All other frame payloads borrow from `bytes`; only ACK's variable range
-/// list historically required ownership. The returned frame therefore stays
-/// valid until either input slice is reused and never needs `deinitOwned`.
+/// ACK and RFC 10069 PATH_ACK carry variable-length range lists. All other
+/// frame payloads borrow from `bytes`, so the returned frame stays valid until
+/// either input slice is reused and never needs `deinitOwned`.
 pub fn parseFrameInto(
     bytes: []const u8,
     ack_ranges: []AckRange,
@@ -1932,15 +2169,31 @@ pub fn parseFrameInto(
             .consumed = cursor.pos,
         };
     }
-    const frame = if (frame_type == @intFromEnum(FrameType.ack) or
-        frame_type == @intFromEnum(FrameType.ack_ecn))
-        Frame{ .ack = try parseAckFrameInto(
-            &cursor,
-            frame_type == @intFromEnum(FrameType.ack_ecn),
-            ack_ranges,
-        ) }
-    else
-        try parseFrameAfterType(null, frame_type, &cursor, bytes);
+    const frame = blk: {
+        if (frame_type == @intFromEnum(FrameType.ack) or
+            frame_type == @intFromEnum(FrameType.ack_ecn))
+        {
+            break :blk Frame{ .ack = try parseAckFrameInto(
+                &cursor,
+                frame_type == @intFromEnum(FrameType.ack_ecn),
+                ack_ranges,
+            ) };
+        }
+        if (frame_type == @intFromEnum(FrameType.path_ack) or
+            frame_type == @intFromEnum(FrameType.path_ack_ecn))
+        {
+            const path_id = try varint.decode(&cursor);
+            break :blk Frame{ .path_ack = .{
+                .path_id = path_id,
+                .ack = try parseAckFrameInto(
+                    &cursor,
+                    frame_type == @intFromEnum(FrameType.path_ack_ecn),
+                    ack_ranges,
+                ),
+            } };
+        }
+        break :blk try parseFrameAfterType(null, frame_type, &cursor, bytes);
+    };
     return .{ .frame = frame, .consumed = cursor.pos };
 }
 
@@ -2115,6 +2368,77 @@ fn parseFrameAfterType(allocator: ?std.mem.Allocator, frame_type: u64, cursor: *
         };
         try validateAckFrequencyFrame(ack_frequency);
         return .{ .ack_frequency = ack_frequency };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.path_ack) or
+        frame_type == @intFromEnum(FrameType.path_ack_ecn))
+    {
+        const path_id = try varint.decode(cursor);
+        const ack = try parseAckFrame(
+            allocator,
+            cursor,
+            frame_type == @intFromEnum(FrameType.path_ack_ecn),
+        );
+        return .{ .path_ack = .{ .path_id = path_id, .ack = ack } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.path_abandon)) {
+        return .{ .path_abandon = .{
+            .path_id = try varint.decode(cursor),
+            .error_code = try varint.decode(cursor),
+        } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.path_status_backup)) {
+        return .{ .path_status_backup = .{
+            .path_id = try varint.decode(cursor),
+            .sequence_number = try varint.decode(cursor),
+        } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.path_status_available)) {
+        return .{ .path_status_available = .{
+            .path_id = try varint.decode(cursor),
+            .sequence_number = try varint.decode(cursor),
+        } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.path_new_connection_id)) {
+        const path_id = try varint.decode(cursor);
+        const sequence_number = try varint.decode(cursor);
+        const retire_prior_to = try varint.decode(cursor);
+        if (retire_prior_to > sequence_number) return error.InvalidFrame;
+        const connection_id_len = try cursor.readByte();
+        try validateConnectionIdLen(connection_id_len);
+        return .{ .path_new_connection_id = .{
+            .path_id = path_id,
+            .sequence_number = sequence_number,
+            .retire_prior_to = retire_prior_to,
+            .connection_id = try cursor.readSlice(connection_id_len),
+            .stateless_reset_token = (try cursor.readSlice(16))[0..16].*,
+        } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.path_retire_connection_id)) {
+        return .{ .path_retire_connection_id = .{
+            .path_id = try varint.decode(cursor),
+            .sequence_number = try varint.decode(cursor),
+        } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.max_path_id)) {
+        return .{ .max_path_id = .{ .maximum_path_id = try varint.decode(cursor) } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.paths_blocked)) {
+        return .{ .paths_blocked = .{ .maximum_path_id = try varint.decode(cursor) } };
+    }
+
+    if (frame_type == @intFromEnum(FrameType.path_cids_blocked)) {
+        return .{ .path_cids_blocked = .{
+            .path_id = try varint.decode(cursor),
+            .next_sequence_number = try varint.decode(cursor),
+        } };
     }
 
     return error.UnsupportedFrameType;
@@ -2705,6 +3029,74 @@ fn writeAckFrequencyFrameAssumeCapacityWithLens(
         frame.reordering_threshold,
         reordering_len,
     );
+}
+
+fn writeMultiVarintFrameAssumeCapacity(
+    list: *std.ArrayList(u8),
+    frame_type: u64,
+    values: []const u64,
+) Error!void {
+    const type_len = try varint.length(frame_type);
+    varint.encodeWithLenAssumeCapacity(list, frame_type, type_len);
+    for (values) |value| {
+        varint.encodeWithLenAssumeCapacity(
+            list,
+            value,
+            try varint.length(value),
+        );
+    }
+}
+
+fn writePathAckFrameAssumeCapacity(
+    list: *std.ArrayList(u8),
+    frame: PathAckFrame,
+) Error!void {
+    _ = try pathAckFrameWireLen(frame);
+    const frame_type = if (frame.ack.ecn_counts == null)
+        @intFromEnum(FrameType.path_ack)
+    else
+        @intFromEnum(FrameType.path_ack_ecn);
+    varint.encodeWithLenAssumeCapacity(
+        list,
+        frame_type,
+        try varint.length(frame_type),
+    );
+    varint.encodeWithLenAssumeCapacity(
+        list,
+        frame.path_id,
+        try varint.length(frame.path_id),
+    );
+    try writeAckFieldsAssumeCapacity(list, frame.ack);
+}
+
+fn writePathNewConnectionIdFrameAssumeCapacity(
+    list: *std.ArrayList(u8),
+    frame: PathNewConnectionIdFrame,
+) Error!void {
+    const frame_type = @intFromEnum(FrameType.path_new_connection_id);
+    varint.encodeWithLenAssumeCapacity(
+        list,
+        frame_type,
+        try varint.length(frame_type),
+    );
+    varint.encodeWithLenAssumeCapacity(
+        list,
+        frame.path_id,
+        try varint.length(frame.path_id),
+    );
+    varint.encodeWithLenAssumeCapacity(
+        list,
+        frame.sequence_number,
+        try varint.length(frame.sequence_number),
+    );
+    varint.encodeWithLenAssumeCapacity(
+        list,
+        frame.retire_prior_to,
+        try varint.length(frame.retire_prior_to),
+    );
+    list.appendAssumeCapacity(@intCast(frame.connection_id.len));
+    list.appendSliceAssumeCapacity(frame.connection_id);
+    list.appendSliceAssumeCapacity(&frame.stateless_reset_token);
 }
 
 fn writeStreamFrame(list: *std.ArrayList(u8), allocator: std.mem.Allocator, stream: StreamFrame) Error!void {

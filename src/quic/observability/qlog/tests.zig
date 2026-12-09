@@ -225,6 +225,29 @@ test "qlog codec adapter covers every QUIC frame variant" {
             .request_max_ack_delay = 3,
             .reordering_threshold = 4,
         } },
+        .{ .path_ack = .{
+            .path_id = 1,
+            .ack = .{
+                .largest_acknowledged = 1,
+                .ack_delay = 0,
+                .first_ack_range = 0,
+                .ranges = &ranges,
+            },
+        } },
+        .{ .path_abandon = .{ .path_id = 1, .error_code = 2 } },
+        .{ .path_status_backup = .{ .path_id = 1, .sequence_number = 2 } },
+        .{ .path_status_available = .{ .path_id = 1, .sequence_number = 2 } },
+        .{ .path_new_connection_id = .{
+            .path_id = 1,
+            .sequence_number = 2,
+            .retire_prior_to = 1,
+            .connection_id = "cid",
+            .stateless_reset_token = [_]u8{0} ** 16,
+        } },
+        .{ .path_retire_connection_id = .{ .path_id = 1, .sequence_number = 2 } },
+        .{ .max_path_id = .{ .maximum_path_id = 3 } },
+        .{ .paths_blocked = .{ .maximum_path_id = 3 } },
+        .{ .path_cids_blocked = .{ .path_id = 1, .next_sequence_number = 2 } },
     };
 
     var range_storage: [1]qlog.events.AckRange = undefined;
@@ -401,6 +424,27 @@ test "qlog encoder covers every event and frame variant" {
             .max_ack_delay = 1000,
             .reordering_threshold = 2,
         } },
+        .{ .path_ack = .{
+            .path_id = 1,
+            .ack = .{
+                .largest_acknowledged = 5,
+                .ack_delay_ms = 1,
+                .first_ack_range = 0,
+            },
+        } },
+        .{ .path_abandon = .{ .path_id = 1, .error_code = 2 } },
+        .{ .path_status_backup = .{ .path_id = 1, .sequence_number = 2 } },
+        .{ .path_status_available = .{ .path_id = 1, .sequence_number = 2 } },
+        .{ .path_new_connection_id = .{
+            .path_id = 1,
+            .sequence_number = 2,
+            .retire_prior_to = 1,
+            .connection_id_length = 8,
+        } },
+        .{ .path_retire_connection_id = .{ .path_id = 1, .sequence_number = 2 } },
+        .{ .max_path_id = .{ .maximum_path_id = 3 } },
+        .{ .paths_blocked = .{ .maximum_path_id = 3 } },
+        .{ .path_cids_blocked = .{ .path_id = 1, .next_sequence_number = 2 } },
     };
     try trace.writeEvent(1, .{ .packet_sent = .{
         .packet_type = .one_rtt,
