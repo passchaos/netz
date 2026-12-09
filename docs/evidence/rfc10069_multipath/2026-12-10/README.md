@@ -39,31 +39,32 @@ macOS run reports one skip instead of running it.
   second stream delivers its path-1 tail before its path-0 head and still
   reassembles in order (`5542f9e6`).
 
-## Loopback aggregation A/B (`33646f3a`)
+## Loopback aggregation A/B (`bccc3fe4`)
 
 `zig build quic-multipath-bench -Doptimize=ReleaseFast`, 8 MiB per run,
-2048-byte chunks, pacing disabled, interleaved mode order. Per-packet API
-(`--batch 1`), 8 rounds: single mean 30.81 MiB/s, dual mean 34.02 MiB/s
-(ratio 1.104); every dual run (32.19-34.51) beat every single run
-(27.86-31.40). Batched API, 6 rounds per size: batch 4 ratio 0.990, batch 8
-ratio 1.003, batch 16 ratio 1.008, with both modes saturating at ~71 MiB/s.
-Batching raises absolute throughput but the batched send path is CPU-bound,
-so no batched aggregation gain is claimed.
+2048-byte chunks, pacing disabled, interleaved mode order. The harness was
+fixed first: the partial-send loop is iterative (`bf891ca6`), the duplicate
+extra-path PATH_ACK was removed (`84a6dbe6`), and the client drains ACK/PTO
+recovery until the server reports every byte (`bccc3fe4`). Earlier numbers in
+this record predate those fixes and are superseded.
 
-Linux x86_64 host, 32 MiB per run, 6 interleaved rounds at `bf891ca6`
-(per-packet dual won every round):
+macOS aarch64, per-packet API (`--batch 1`), 8 rounds: single mean 29.87
+MiB/s, dual mean 41.38 MiB/s (ratio 1.386); every dual run (39.85-42.63) beat
+every single run (26.22-31.35). Batched API, 6 rounds: single 66.78, dual
+67.27 MiB/s (ratio 1.007), mixed and CPU-bound, so no batched gain is claimed.
+
+Linux x86_64 host, 8 MiB per run, 8 interleaved rounds:
 
 | Mode | single mean MiB/s | dual mean MiB/s | ratio |
 | --- | --- | --- | --- |
-| batch 1 | 78.51 | 118.49 | 1.509 |
-| batch 8 | 269.73 | 243.38 | 0.902 |
-| batch 16 | 274.86 | 239.55 | 0.872 |
+| batch 1 | 68.21 | 123.37 | 1.809 |
+| batch 8 | 271.18 | 252.12 | 0.930 |
+| batch 16 | 185.53 | 155.76 | 0.840 |
 
+Per-packet dual won every Linux round (90.77-162.18 versus 62.17-76.90).
 UDP GSO lifts the batched absolute ceiling to ~270 MiB/s, but dual-path
 batching is neutral-to-worse with large run variance, so no batched
-aggregation gain is claimed. The benchmark's partial-send path was made
-iterative at `bf891ca6` after a 32-MiB batched run exhausted the stack. Full
-tables: `docs/performance_status.md`.
+aggregation gain is claimed. Full tables: `docs/performance_status.md`.
 
 ## Host-load flakes observed during full-library runs
 

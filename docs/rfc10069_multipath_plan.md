@@ -158,11 +158,13 @@ negotiation gating) while per-path connection behavior remains future work.
    accounting per path; update `docs/performance_status.md` only after
    fixed-binary interleaved A/Bs. — **mostly done.** The loopback benchmark
    (`tools/interop/quic_multipath_bench.zig`) now measures a strict-interleaved
-   per-packet aggregation gain at `33646f3a`: 8 rounds, every dual run ahead of
-   every single run, mean 34.02 vs 30.81 MiB/s (ratio 1.104). The new
-   `--batch` mode raises absolute throughput to ~71 MiB/s but is CPU-bound on
-   this host, so dual adds no further gain (ratios 0.990-1.008) and no batched
-   aggregation gain is claimed. Capture-backed per-path accounting remains.
+   per-packet aggregation gain at `bccc3fe4`: on macOS every dual run beats
+   every single run (mean 41.38 vs 29.87 MiB/s, ratio 1.386), and on Linux
+   every dual run beats every single run (mean 123.37 vs 68.21 MiB/s, ratio
+   1.809). The `--batch` mode raises absolute throughput to ~67 MiB/s on macOS
+   and ~270 MiB/s with UDP GSO on Linux, but is CPU-bound and dual adds no
+   further gain (ratios 0.840-1.007), so no batched aggregation gain is
+   claimed. Capture-backed per-path accounting remains.
 
 ## Risks
 

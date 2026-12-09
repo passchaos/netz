@@ -386,55 +386,44 @@ independent connections (`docs/http3_multipath.md`).
 -Doptimize=ReleaseFast`) runs a raw 1-RTT client/server pair over loopback,
 transfers a bulk STREAM, and interleaves single-path (path 0) and dual-path
 (path 0 + CID-routed path 1) rounds. ReleaseFast, 8 MiB per run, 2048-byte
-chunks, pacing disabled. Re-measured at `33646f3a` after the batch
-send-timestamp fix.
+chunks, pacing disabled. Re-measured at `bccc3fe4` after three harness fixes:
+the partial-send loop is iterative (`bf891ca6`), the duplicate extra-path
+PATH_ACK was removed (`84a6dbe6`; the visitor receive path already answers
+PATH_ACK), and the client drains ACK/PTO recovery until the server reports
+every byte (`bccc3fe4`). Earlier multipath numbers in this file predate those
+fixes and are superseded.
 
-Per-packet API (`--batch 1`), 8 interleaved rounds:
+macOS aarch64, per-packet API (`--batch 1`), 8 interleaved rounds:
 
 | Round | single MiB/s | dual MiB/s |
 | --- | --- | --- |
-| 0 | 27.86 | 34.18 |
-| 1 | 31.20 | 34.25 |
-| 2 | 31.09 | 34.08 |
-| 3 | 31.23 | 34.51 |
-| 4 | 31.14 | 32.19 |
-| 5 | 31.40 | 34.39 |
-| 6 | 31.23 | 34.29 |
-| 7 | 31.36 | 34.32 |
+| 0 | 29.18 | 41.00 |
+| 1 | 31.23 | 40.91 |
+| 2 | 30.64 | 42.63 |
+| 3 | 30.53 | 42.17 |
+| 4 | 26.22 | 42.01 |
+| 5 | 30.64 | 42.53 |
+| 6 | 29.15 | 39.85 |
+| 7 | 31.35 | 39.98 |
 
-Mean single 30.81 MiB/s, dual 34.02 MiB/s (ratio 1.104). Every dual run beats
-every single run, so the per-packet API shows a real aggregation gain on this
-host. The earlier 2026-12-10 record (mean 28.40 vs 28.70, rounds 4-5
-regressing) predates the batch send-timestamp fix and per-path ACK routing; it
-is superseded by this run.
+Mean single 29.87 MiB/s, dual 41.38 MiB/s (ratio 1.386). Every dual run beats
+every single run, so the per-packet API shows a real aggregation gain.
+Batched API (`sendManyProgressOnPath`), 6 interleaved rounds: single 66.78,
+dual 67.27 MiB/s (ratio 1.007), mixed — both modes hit the same client CPU
+ceiling, so no batched aggregation gain is claimed.
 
-Batched API (`sendManyProgressOnPath`), 6 interleaved rounds per size:
-
-| Batch | single mean MiB/s | dual mean MiB/s | ratio |
-| --- | --- | --- | --- |
-| 4 | 70.83 | 70.12 | 0.990 |
-| 8 | 70.95 | 71.19 | 1.003 |
-| 16 | 69.99 | 70.55 | 1.008 |
-
-Batching raises absolute throughput from ~31 to ~71 MiB/s, but both modes hit
-the same client CPU ceiling, so dual-path aggregation adds no further gain and
-some runs regress. The per-packet dual gain is congestion-bound aggregation;
-the batched path is CPU-bound on this host. No batched aggregation gain is
-claimed.
-
-On the Linux x86_64 host, 32 MiB per run, 2048-byte chunks, 6 interleaved
-rounds (`bf891ca6`; the bench's partial-send loop was made iterative after a
-32-MiB batched run overflowed the stack):
+Linux x86_64, 8 MiB per run, 8 interleaved rounds:
 
 | Mode | single mean MiB/s | dual mean MiB/s | ratio | strict wins |
 | --- | --- | --- | --- | --- |
-| batch 1 | 78.51 | 118.49 | 1.509 | every dual run ahead |
-| batch 8 | 269.73 | 243.38 | 0.902 | mixed, high variance |
-| batch 16 | 274.86 | 239.55 | 0.872 | mixed, high variance |
+| batch 1 | 68.21 | 123.37 | 1.809 | every dual run ahead |
+| batch 8 | 271.18 | 252.12 | 0.930 | mixed, high variance |
+| batch 16 | 185.53 | 155.76 | 0.840 | mixed, high variance |
 
-The Linux per-packet result confirms the macOS aggregation gain. UDP GSO
-raises the batched absolute ceiling to ~270 MiB/s, but dual-path batching is
-neutral-to-worse there and run variance is large, so no batched aggregation
-gain is claimed. Public HTTP/3 key-share sensitivity was rechecked at
-`3b091aad`: all four endpoints pass with the default X25519MLKEM768 + X25519
-shares (`docs/evidence/http3_public/2026-12-09.json`).
+The Linux per-packet result confirms the macOS aggregation gain (every dual
+run 90.77-162.18 versus every single run 62.17-76.90). UDP GSO raises the
+batched absolute ceiling to ~270 MiB/s, but dual-path batching is
+neutral-to-worse there with large variance, so no batched aggregation gain is
+claimed. Public HTTP/3 key-share sensitivity was rechecked at `3b091aad`: all
+four endpoints pass with the default X25519MLKEM768 + X25519 shares
+(`docs/evidence/http3_public/2026-12-09.json`).
