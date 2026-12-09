@@ -123,6 +123,21 @@ current source and appropriate runtime evidence before being closed.
 - Delivery: make required external peer and native platform gates repeatable
   for the source revision being accepted.
 
+## Recheck at `5e4989da` (2026-12-10)
+
+The six focused protocol roots pass on the current tree after the RFC 10069
+multipath completeness work (path-0 abandonment, MAX_PATH_ID ceilings,
+per-path anti-amplification, path-bound local endpoints, batch/PTO timestamp
+fixes, dual-path loss/reordering coverage): HTTP/1.1 511/511, HTTP/2
+1014/1014, HTTP/3 1012/1016 (4 skipped), QUIC 1199/1225 (26 skipped),
+WebSocket 574/575 (1 skipped) and WebTransport 804/806 (2 skipped). Multipath
+acceptance, Linux loopback-alias and cross-platform aggregation evidence are
+in [the multipath record](evidence/rfc10069_multipath/2026-12-10/README.md);
+the focused logs are in
+[the recheck evidence](evidence/core_protocol_acceptance/2026-12-10/README.md).
+External RFC 10069 interop remains open because no public peer implementing
+the published RFC was found.
+
 ## Recheck at `87a9a004` (2026-12-09)
 
 - Full `test-lib` at `062f2db1`, after the DPLPMTUD-default regression fixes:
