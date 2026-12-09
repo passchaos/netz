@@ -288,6 +288,13 @@ candidates were rejected with interleaved fixed-binary A/Bs:
 - receiver ACK cadence 1 instead of the default 2: 77.90 versus 82.51 MiB/s
   on the PMTUD 4-stream upload (the candidate lost four of five rounds); the
   default stays at two.
+- pacing burst 32 packets instead of the default 10 on the WebTransport
+  netz-net upload: 274.3 versus 243.9 MiB/s median with 6/8 interleaved wins,
+  but two candidate runs (248.2 and 249.0) lost to the baseline's high mode
+  (251.5 and 262.7), so the candidate was not adopted and the default burst
+  stays at 10. The finding shows the per-chunk pacing wake still costs
+  throughput on this shape; a future candidate must either keep the burst
+  bounded by cwnd or remove the wake cost without changing the burst policy.
 
 The queue handoff, blocking send path and kernel syscall rate offset the
 attempted overlap. Batching the send syscall helps large batches, but the
