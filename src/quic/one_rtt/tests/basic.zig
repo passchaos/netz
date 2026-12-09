@@ -2571,7 +2571,7 @@ test "QUIC 1-RTT RFC 10069 path registry gates negotiation and limits" {
     defer plain.deinit();
     try std.testing.expectError(
         error.MultipathNotNegotiated,
-        plain.addPath(1, 3),
+        plain.addPath(1, 3, null),
     );
     try std.testing.expectEqual(@as(usize, 1), plain.pathCount());
     try std.testing.expect(plain.findPath(1) == null);
@@ -2590,16 +2590,16 @@ test "QUIC 1-RTT RFC 10069 path registry gates negotiation and limits" {
         .max_extra_paths = 2,
     });
     defer multipath.deinit();
-    const path1 = try multipath.addPath(1, 3);
+    const path1 = try multipath.addPath(1, 3, null);
     try std.testing.expectEqual(@as(u32, 1), path1.space.path_id);
     try std.testing.expectEqual(@as(u64, 0), try path1.space.takePacketNumber());
-    _ = try multipath.addPath(2, 3);
+    _ = try multipath.addPath(2, 3, null);
     try std.testing.expectEqual(@as(usize, 3), multipath.pathCount());
     try std.testing.expect(multipath.findPath(2) != null);
-    try std.testing.expectError(error.InvalidPathId, multipath.addPath(0, 3));
-    try std.testing.expectError(error.PathAlreadyExists, multipath.addPath(1, 3));
-    try std.testing.expectError(error.PathLimitExceeded, multipath.addPath(4, 3));
-    try std.testing.expectError(error.TooManyPaths, multipath.addPath(3, 3));
+    try std.testing.expectError(error.InvalidPathId, multipath.addPath(0, 3, null));
+    try std.testing.expectError(error.PathAlreadyExists, multipath.addPath(1, 3, null));
+    try std.testing.expectError(error.PathLimitExceeded, multipath.addPath(4, 3, null));
+    try std.testing.expectError(error.TooManyPaths, multipath.addPath(3, 3, null));
 }
 
 test "QUIC 1-RTT RFC 10069 sendOnPath uses the path space and nonce" {
@@ -2645,7 +2645,7 @@ test "QUIC 1-RTT RFC 10069 sendOnPath uses the path space and nonce" {
     });
     defer client.deinit();
 
-    const path1 = try client.addPath(1, 1);
+    const path1 = try client.addPath(1, 1, null);
     try std.testing.expectEqual(@as(u64, 0), path1.space.next_packet_number);
 
     const frames = [_]quic.Frame{.{ .stream = .{
@@ -2766,8 +2766,8 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
     });
     defer server.deinit();
 
-    _ = try client.addPath(1, 1);
-    _ = try server.addPath(1, 1);
+    _ = try client.addPath(1, 1, null);
+    _ = try server.addPath(1, 1, null);
 
     const frames = [_]quic.Frame{.{ .stream = .{
         .stream_id = 0,
@@ -2890,7 +2890,7 @@ test "QUIC 1-RTT RFC 10069 per-path PTO retransmits on the same path" {
     });
     defer client.deinit();
 
-    const path1 = try client.addPath(1, 1);
+    const path1 = try client.addPath(1, 1, null);
     const frames = [_]quic.Frame{.{ .stream = .{
         .stream_id = 0,
         .data = "pto path one",
@@ -2948,6 +2948,116 @@ test "QUIC 1-RTT RFC 10069 per-path PTO retransmits on the same path" {
         u8,
         opened_original.payload,
         opened_probe.payload,
+    );
+}
+
+test "QUIC 1-RTT RFC 10069 sendManyOnPath batches on the path peer" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var alt_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer alt_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x71, 0x72, 0x73, 0x74 };
+    const server_cid = [_]u8{ 0x81, 0x82, 0x83, 0x84 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x79} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x7a} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+
+    // Path 1 has its own remote address; it must not reuse the primary peer.
+    const path1 = try client.addPath(1, 1, alt_endpoint.address());
+    const packets = [_][]const quic.Frame{
+        &.{.{ .stream = .{ .stream_id = 0, .data = "one" } }},
+        &.{.{ .stream = .{ .stream_id = 0, .data = "two" } }},
+    };
+    try client.sendManyOnPath(1, &packets);
+
+    try std.testing.expectEqual(@as(u64, 2), path1.space.next_packet_number);
+    try std.testing.expectEqual(
+        @as(usize, 2),
+        path1.space.sent.packets.items.len,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        path1.space.sent.packets.items[0].packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        path1.space.sent.packets.items[1].packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        client.path0.space.next_packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        client.path0.space.sent.packets.items.len,
+    );
+
+    var first = try alt_endpoint.receiveBytes();
+    defer first.deinit(allocator);
+    var second = try alt_endpoint.receiveBytes();
+    defer second.deinit(allocator);
+    var opened_first = try quic.protection.openShortPacket(
+        allocator,
+        quic.protection.withPathIv(client_keys, 1),
+        first.bytes,
+        server_cid.len,
+        0,
+    );
+    defer opened_first.deinit(allocator);
+    var opened_second = try quic.protection.openShortPacket(
+        allocator,
+        quic.protection.withPathIv(client_keys, 1),
+        second.bytes,
+        server_cid.len,
+        1,
+    );
+    defer opened_second.deinit(allocator);
+    try std.testing.expectEqual(@as(u64, 0), opened_first.packet_number);
+    try std.testing.expectEqual(@as(u64, 1), opened_second.packet_number);
+    try std.testing.expect(
+        std.mem.indexOf(u8, opened_first.payload, "one") != null,
+    );
+    try std.testing.expect(
+        std.mem.indexOf(u8, opened_second.payload, "two") != null,
     );
 }
 

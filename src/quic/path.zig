@@ -36,11 +36,15 @@ pub const State = struct {
     /// Retransmittable-frame state for this path. Packet numbers restart at
     /// zero on every path, so the recovery queue must never be shared.
     recovery: recovery.Queue,
+    /// Remote address this path sends to. Null keeps the connection's primary
+    /// peer address (path 0 and single-path connections).
+    peer: ?std.Io.net.IpAddress = null,
 
     pub fn init(
         allocator: std.mem.Allocator,
         path_id: u32,
         options: Options,
+        peer: ?std.Io.net.IpAddress,
     ) State {
         return .{
             .space = .init(allocator, path_id, options.max_ack_ranges),
@@ -58,6 +62,7 @@ pub const State = struct {
             .rtt_stats = .init(options.max_ack_delay_ns),
             .ecn_path = .init(options.ecn_policy),
             .recovery = .init(allocator),
+            .peer = peer,
         };
     }
 

@@ -500,6 +500,7 @@ pub const Connection = struct {
                 endpoint.allocator,
                 0,
                 pathStateOptions(config, send_buffer_capacity),
+                null,
             ),
             .pmtud = .init(.{
                 .enabled = config.enable_pmtud,
@@ -654,12 +655,14 @@ pub const Connection = struct {
     /// `maximum_path_id` is the applicable negotiated limit: the peer's
     /// initial_max_path_id (or the latest MAX_PATH_ID) for paths this endpoint
     /// initiates, or the locally advertised initial_max_path_id for paths the
-    /// peer opens. Path 0 is the initial path and always lives in the
-    /// connection's single-space fields.
+    /// peer opens. `peer` is the remote address this path sends to; null
+    /// reuses the connection's primary peer address. Path 0 is the initial
+    /// path and always lives in the connection's single-space fields.
     pub fn addPath(
         self: *Connection,
         path_id: u32,
         maximum_path_id: u64,
+        peer: ?net.IpAddress,
     ) PathRegistryError!*quic.path.State {
         if (path_id == 0) return error.InvalidPathId;
         if (self.config.local_initial_max_path_id == null and
@@ -682,6 +685,7 @@ pub const Connection = struct {
             self.endpoint.allocator,
             path_id,
             pathStateOptions(self.config, send_buffer_capacity),
+            peer,
         ));
         return &self.extra_paths.items[self.extra_paths.items.len - 1];
     }
@@ -1628,7 +1632,55 @@ pub const Connection = struct {
             packets,
             &.{},
             sent_time_ns,
-        );
+            &self.path0,
+            self.pmtu_path_epoch,
+        ) catch |err| switch (err) {
+            error.MultipathControlPending => unreachable,
+            else => |other| return other,
+        };
+    }
+
+    /// Submit one stateful batch on an RFC 10069 path above the initial path.
+    ///
+    /// The batch uses the path's packet number space, PPN nonce, congestion,
+    /// pacer, RTT, ECN, recovery queue and remote address. Path 0 keeps the
+    /// existing `sendMany` behavior.
+    pub fn sendManyOnPath(
+        self: *Connection,
+        path_id: u32,
+        packets: []const []const quic.Frame,
+    ) (Error || error{ MultipathControlPending, InvalidPathId })!void {
+        if (path_id == 0) return self.sendMany(packets);
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        var offset: usize = 0;
+        while (offset < packets.len) {
+            const now_ns = self.monotonicNowNs();
+            const result = self.sendManyProgressAtImpl(
+                false,
+                packets[offset..],
+                &.{},
+                now_ns,
+                path,
+                0,
+            ) catch |err| switch (err) {
+                error.PacingLimited => {
+                    try self.waitForPacing(now_ns);
+                    continue;
+                },
+                else => return err,
+            };
+            if (result.protected_count == 0) return error.MissingFrame;
+            offset += result.protected_count;
+            if (result.send_error) |err| return err;
+            if (result.sent_count != result.protected_count) {
+                return error.Unexpected;
+            }
+            if (offset < packets.len and
+                self.pacing_blocked_until_ns != null)
+            {
+                try self.waitForPacing(now_ns);
+            }
+        }
     }
 
     fn sendDatagramPacketsProgressAt(
@@ -1643,7 +1695,12 @@ pub const Connection = struct {
             packets,
             payload_lens,
             sent_time_ns,
-        );
+            &self.path0,
+            self.pmtu_path_epoch,
+        ) catch |err| switch (err) {
+            error.MultipathControlPending => unreachable,
+            else => |other| return other,
+        };
     }
 
     fn sendManyProgressAtImpl(
@@ -1652,7 +1709,9 @@ pub const Connection = struct {
         packets: []const []const quic.Frame,
         payload_lens: []const usize,
         sent_time_ns: ?u64,
-    ) Error!ConnectionBatchSendResult {
+        path: *quic.path.State,
+        path_epoch: u32,
+    ) (Error || error{MultipathControlPending})!ConnectionBatchSendResult {
         if (packets.len == 0) {
             return .{ .sent_count = 0, .protected_count = 0 };
         }
@@ -1664,10 +1723,12 @@ pub const Connection = struct {
         // Route the first application packet through the single-packet path
         // while HANDSHAKE_DONE is unsent. It appends the control frame after
         // the caller's frames, preserving application order, and later calls
-        // retain normal GSO/sendmmsg batching.
+        // retain normal GSO/sendmmsg batching. Extra paths defer instead:
+        // connection-wide control state stays on the initial path.
         if (self.handshake_status.needsHandshakeDone() or
             self.pending_ack_frequency_request != null)
         {
+            if (path.space.path_id != 0) return error.MultipathControlPending;
             try self.sendWithEcnAtImpl(
                 packets[0],
                 self.autoEcnForFrames(packets[0]),
@@ -1676,7 +1737,7 @@ pub const Connection = struct {
             );
             return .{ .sent_count = 1, .protected_count = 1 };
         }
-        try self.validateNextPacketNumber();
+        try self.validateNextPacketNumberFor(path);
 
         const batch_limit = @min(packets.len, max_batch_packets);
         const confidentiality_limit = self.aeadConfidentialityLimit();
@@ -1705,7 +1766,7 @@ pub const Connection = struct {
 
         const last_packet_number = std.math.add(
             u64,
-            self.path0.space.next_packet_number,
+            path.space.next_packet_number,
             encryptable - 1,
         ) catch return error.InvalidPacketNumber;
         if (last_packet_number > quic.protection.max_packet_number) {
@@ -1807,23 +1868,23 @@ pub const Connection = struct {
         defer planned_streams.clearRetainingCapacity();
         const packet_streams = &self.send_batch_packet_stream_scratch;
         defer packet_streams.clearRetainingCapacity();
-        var simulated_pacer = self.path0.pacer;
-        const smoothed_rtt = self.path0.rtt_stats.smoothedOrInitial();
+        var simulated_pacer = path.pacer;
+        const smoothed_rtt = path.rtt_stats.smoothedOrInitial();
         var next_pacing_deadline: ?u64 = null;
         var count: usize = 0;
         var total_stream_bytes: u64 = 0;
         var total_in_flight: usize = 0;
         var total_packet_len: usize = 0;
-        const largest_acknowledged = self.path0.space.sent.largestAcknowledged();
+        const largest_acknowledged = path.space.sent.largestAcknowledged();
         const send_datagram_size = self.currentSendDatagramSize();
-        const congestion_available = self.path0.congestion.available();
+        const congestion_available = path.congestion.available();
         const send_flow_available = self.send_flow.available();
 
         while (count < encryptable) {
             const frames = packets[count];
             const packet_preflight = preflight[count];
             const payload_len = packet_preflight.payload_len;
-            const packet_number = self.path0.space.next_packet_number + count;
+            const packet_number = path.space.next_packet_number + count;
             const packet_number_len =
                 quic.protection.packetNumberLenForPayload(
                     packet_number,
@@ -1852,7 +1913,7 @@ pub const Connection = struct {
                 if (simulated_pacer.deadlineAt(
                     now_ns,
                     packet_len,
-                    self.path0.congestion.congestion_window,
+                    path.congestion.congestion_window,
                     smoothed_rtt,
                 )) |deadline| {
                     self.pacing_blocked_until_ns = deadline;
@@ -1939,7 +2000,7 @@ pub const Connection = struct {
                 simulated_pacer.onPacketSentAt(
                     now_ns,
                     packet_len,
-                    self.path0.congestion.congestion_window,
+                    path.congestion.congestion_window,
                     smoothed_rtt,
                 );
             }
@@ -1956,7 +2017,7 @@ pub const Connection = struct {
                 packet.auto_ecn_eligible;
         }
         const batch_ecn: quic.packet_space.EcnCodepoint =
-            if (batch_auto_ecn_eligible and self.path0.ecn_path.mayMarkEct0())
+            if (batch_auto_ecn_eligible and path.ecn_path.mayMarkEct0())
                 .ect0
             else
                 .not_ect;
@@ -1993,21 +2054,21 @@ pub const Connection = struct {
 
         var congestion_reserved = false;
         errdefer if (congestion_reserved) {
-            self.path0.congestion.discard(total_in_flight);
+            path.congestion.discard(total_in_flight);
         };
         if (total_in_flight != 0) {
-            try self.path0.congestion.reserve(total_in_flight);
+            try path.congestion.reserve(total_in_flight);
         }
         congestion_reserved = true;
 
         var tracked_recovery_packets: [max_batch_packets]u64 = undefined;
         var tracked_recovery_count: usize = 0;
         errdefer for (tracked_recovery_packets[0..tracked_recovery_count]) |packet_number| {
-            _ = self.path0.recovery.forgetPacketNumber(packet_number);
+            _ = path.recovery.forgetPacketNumber(packet_number);
         };
         var tracked_sent_count: usize = 0;
         errdefer for (prepared[0..tracked_sent_count]) |packet| {
-            _ = self.path0.space.sent.forget(packet.packet_number);
+            _ = path.space.sent.forget(packet.packet_number);
         };
 
         try self.reserveAntiAmplification(total_packet_len);
@@ -2018,7 +2079,7 @@ pub const Connection = struct {
 
         if (needs_key_update) {
             try self.prepareAeadForEncryption(
-                self.path0.space.next_packet_number,
+                path.space.next_packet_number,
                 sent_time_ns,
             );
         }
@@ -2029,10 +2090,10 @@ pub const Connection = struct {
         var packet_offset: usize = 0;
         var protected_count: usize = 0;
         errdefer if (protected_count != 0) {
-            self.path0.space.next_packet_number += protected_count;
+            path.space.next_packet_number += protected_count;
             if (needs_key_update) {
                 self.pending_key_update_ack_threshold =
-                    self.path0.space.next_packet_number;
+                    path.space.next_packet_number;
             }
         };
         for (prepared[0..count], 0..) |packet, i| {
@@ -2047,7 +2108,7 @@ pub const Connection = struct {
                     // those bytes directly through AEAD when the full packet
                     // is retransmittable. RFC 9221 DATAGRAM bytes are omitted
                     // from this stable payload.
-                    const tracked = try self.path0.recovery
+                    const tracked = try path.recovery
                         .trackSentUninitializedWithFrames(
                         packet.packet_number,
                         packet.recovery_payload_len,
@@ -2081,7 +2142,7 @@ pub const Connection = struct {
                 }
                 std.debug.assert(payload_list.items.len == packet.payload_len);
             }
-            try self.path0.space.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
+            try path.space.sent.sentInFlightAtWithDatagramSizeAndPathEpoch(
                 packet.packet_number,
                 packet.ack_eliciting,
                 packet.in_flight,
@@ -2089,7 +2150,7 @@ pub const Connection = struct {
                 packet.packet_len,
                 batch_ecn,
                 sent_time_ns,
-                self.pmtu_path_epoch,
+                path_epoch,
             );
             tracked_sent_count += 1;
 
@@ -2111,13 +2172,13 @@ pub const Connection = struct {
                 try self.sealCurrentShortPacketInto(
                     packet_storage,
                     packet_options,
-                    0,
+                    path.space.path_id,
                 )
             else
                 try self.sealCurrentShortPacketInPlace(
                     packet_storage,
                     packet_options,
-                    0,
+                    path.space.path_id,
                 );
             self.recordPacketEncrypted();
             protected_count += 1;
@@ -2126,14 +2187,14 @@ pub const Connection = struct {
         }
 
         const send_result = self.send_endpoint.sendManyBytesProgressWithEcn(
-            self.config.peer,
+            path.peer orelse self.config.peer,
             datagrams[0..count],
             batch_ecn,
         ) catch |err| switch (err) {
             error.EcnUnavailable => if (self.handleAutomaticEcnUnavailable(batch_ecn)) blk: {
                 for (prepared[0..count]) |packet| {
                     std.debug.assert(
-                        self.path0.space.sent.rewritePacketEcn(packet.packet_number, .not_ect),
+                        path.space.sent.rewritePacketEcn(packet.packet_number, .not_ect),
                     );
                 }
                 break :blk try self.send_endpoint.sendManyBytesProgressWithEcn(
@@ -2179,13 +2240,13 @@ pub const Connection = struct {
             sent_stream_bytes += packet.stream_bytes;
             if (packet.in_flight) {
                 sent_in_flight += packet.packet_len;
-                self.path0.pacer.onPacketSentAt(
+                path.pacer.onPacketSentAt(
                     now_ns,
                     packet.packet_len,
-                    self.path0.congestion.congestion_window,
+                    path.congestion.congestion_window,
                     smoothed_rtt,
                 );
-                self.path0.congestion.onPacketSent(packet.packet_number);
+                path.congestion.onPacketSent(packet.packet_number);
             }
             if (comptime !pure_datagrams) {
                 self.noteSentStreams(packet.frames);
@@ -2193,7 +2254,7 @@ pub const Connection = struct {
                 self.noteAckFrequencySent(
                     packet.frames,
                     packet.packet_number,
-                    &self.path0,
+                    path,
                 );
             }
         }
@@ -2201,7 +2262,7 @@ pub const Connection = struct {
             total_packet_len - sent_packet_len,
         );
         anti_amplification_reserved = false;
-        self.path0.congestion.discard(total_in_flight - sent_in_flight);
+        path.congestion.discard(total_in_flight - sent_in_flight);
         congestion_reserved = false;
 
         self.send_flow.used -|= total_stream_bytes - sent_stream_bytes;
@@ -2211,8 +2272,8 @@ pub const Connection = struct {
             entry.flow.used -|= credit.bytes - credit.committed_bytes;
         }
         for (prepared[send_result.sent_count..count]) |packet| {
-            _ = self.path0.recovery.forgetPacketNumber(packet.packet_number);
-            _ = self.path0.space.sent.forget(packet.packet_number);
+            _ = path.recovery.forgetPacketNumber(packet.packet_number);
+            _ = path.space.sent.forget(packet.packet_number);
         }
         connection_flow_reserved = false;
         reserved_stream_count = 0;
@@ -2221,11 +2282,11 @@ pub const Connection = struct {
 
         // Protection itself consumes the nonce even if sendmmsg accepts only a
         // prefix. QUIC permits packet-number gaps, so skip the unsent suffix.
-        self.path0.space.next_packet_number += protected_count;
+        path.space.next_packet_number += protected_count;
         protected_count = 0;
         if (needs_key_update and send_result.sent_count == 0) {
             self.pending_key_update_ack_threshold =
-                self.path0.space.next_packet_number;
+                path.space.next_packet_number;
         }
         self.pacing_blocked_until_ns = next_pacing_deadline;
         return .{
@@ -2462,6 +2523,7 @@ pub const Connection = struct {
             automatic_ecn,
             &self.path0,
             self.pmtu_path_epoch,
+            self.config.peer,
         );
         self.observePacketSent(
             qlog_now_ns,
@@ -4560,6 +4622,7 @@ pub const Connection = struct {
             false,
             path,
             path_epoch,
+            path.peer orelse self.config.peer,
         );
         self.observePacketSent(
             qlog_now_ns,
@@ -4657,6 +4720,7 @@ pub const Connection = struct {
         automatic_ecn: bool,
         path: *quic.path.State,
         path_epoch: u32,
+        peer: net.IpAddress,
     ) Error!void {
         const packet_number = path.space.next_packet_number;
         std.debug.assert(
@@ -4746,6 +4810,7 @@ pub const Connection = struct {
             automatic_ecn,
             payload_in_packet_storage,
             path,
+            peer,
         );
         self.notePeerKeyUpdateAckSent(prepared.frames);
         if (prepared.contains_handshake_done) {
@@ -5122,6 +5187,7 @@ pub const Connection = struct {
             false,
             true,
             &self.path0,
+            self.config.peer,
         );
         self.path0.space.next_packet_number += 1;
         self.pmtud.onProbeSentWithIdentity(
@@ -5383,6 +5449,7 @@ pub const Connection = struct {
             false,
             payload_in_packet_storage,
             &self.path0,
+            self.config.peer,
         );
     }
 
@@ -5466,6 +5533,7 @@ pub const Connection = struct {
         automatic_ecn: bool,
         payload_in_packet_storage: bool,
         path: *quic.path.State,
+        peer: net.IpAddress,
     ) Error!void {
         const sizing_options: quic.protection.ShortPacketOptions = .{
             .destination_connection_id = self.config.peer_connection_id,
@@ -5536,7 +5604,7 @@ pub const Connection = struct {
         // recovery, congestion, flow credit, and sent-map state on that error,
         // but the packet number itself must never be reused for new plaintext.
         errdefer path.space.next_packet_number = packet_number + 1;
-        self.send_endpoint.sendBytesWithEcn(self.config.peer, packet, ecn) catch |err| switch (err) {
+        self.send_endpoint.sendBytesWithEcn(peer, packet, ecn) catch |err| switch (err) {
             error.EcnUnavailable => if (automatic_ecn and
                 self.handleAutomaticEcnUnavailable(ecn))
             blk: {
@@ -5868,6 +5936,7 @@ pub const Connection = struct {
             false,
             false,
             path,
+            path.peer orelse self.config.peer,
         );
         path.space.next_packet_number += 1;
     }
@@ -6550,6 +6619,7 @@ pub const Connection = struct {
             false,
             payload_in_packet_storage,
             path,
+            path.peer orelse self.config.peer,
         );
         path.space.next_packet_number += 1;
     }

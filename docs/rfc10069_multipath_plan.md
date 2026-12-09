@@ -65,9 +65,10 @@ negotiation gating) while per-path connection behavior remains future work.
    queue. PTO is per path: `ptoDeadline`/`lossDetectionTimerDeadline` take
    the earliest deadline across paths, and `retransmitPtoProbesAt` retransmits
    each path's recovery candidates on that same path with its own packet
-   numbers and state. Remaining: CID-based receive routing, batched per-path
-   sends, per-path loss/PTO backoff and PMTU, ECN validation per path, and
-   path-aware qlog.
+   numbers and state. Each path also carries its own remote address
+   (`quic.path.State.peer`), and `sendManyOnPath` batches packets on a
+   registered path. Remaining: CID-based receive routing, per-path loss/PTO
+   backoff and PMTU, ECN validation per path, and path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path
