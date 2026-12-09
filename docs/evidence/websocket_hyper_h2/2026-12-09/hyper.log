@@ -1,0 +1,26 @@
+[traex-zig-guard 2026-12-09 10:10:13] started Zig tree root=11279 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+    Finished `release` profile [optimized] target(s) in 0.18s
+debug(zio): Spawning thread 0
+netz RFC 8441 Ping tolerated unsolicited Pong and preserved interleaved data: transport=h2c
+netz RFC 8441 client interoperated with Hyper: transport=h2c fragmented-text ping pong bounded-close tls_metadata=n/a key_update=n/a client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper RFC 8441 server listening on 127.0.0.1:63681
+Hyper RFC 8441 Ping fixture sent unsolicited Pong and interleaved application data
+Hyper RFC 8441 server interoperated with netz: fragmented-text ping pong bounded-close client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Spawning thread 0
+netz RFC 8441 Ping tolerated unsolicited Pong and preserved interleaved data: transport=tls
+netz RFC 8441 client interoperated with Hyper: transport=tls fragmented-text ping pong bounded-close tls_metadata=verified key_update=verified client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper RFC 8441 server listening on 127.0.0.1:63686
+rustls RFC 8441 server sent TLS KeyUpdate request
+Hyper RFC 8441 Ping fixture sent unsolicited Pong and interleaved application data
+Hyper RFC 8441 server interoperated with netz: fragmented-text ping pong bounded-close client_io=zio-std-io server_io=hyper-tokio
+debug(zio): Spawning thread 0
+netz RFC 8441 Ping tolerated unsolicited Pong and preserved interleaved data: transport=tls
+netz RFC 8441 client interoperated with Hyper: transport=tls fragmented-text ping pong bounded-close tls_metadata=verified key_update=verified client_io=zio-std-io server_io=hyper-tokio
+netz RFC 8441 client tunneled Hyper TLS through Hyper CONNECT proxy: origin=localhost:63689 scheme=https authority=exact proxy_authorization=isolated client_io=zio-std-io proxy_io=hyper-tokio server_io=hyper-tokio
+debug(zio): Removing thread 0
+Hyper CONNECT proxy listening on 127.0.0.1:63691
+Hyper CONNECT proxy tunneled netz TLS HTTP/2: authority=localhost:63689 proxy_authorization=true client_io=zio-std-io proxy_io=hyper-tokio
+netz RFC 8441 -> Hyper CONNECT proxy -> Hyper TLS/h2 server interop passed
+[traex-zig-guard 2026-12-09 10:10:46] finished Zig tree root=11279 peak=2814MiB result=0

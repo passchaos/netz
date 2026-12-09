@@ -162,6 +162,10 @@ current source and appropriate runtime evidence before being closed.
   [the HTTP/2 Hyper gate](evidence/http2_hyper/2026-12-09.json),
   [the unified pool gate](evidence/http_unified_hyper/2026-12-09.json) and
   [the HTTP/1 Hyper gate](evidence/http1_hyper/2026-12-09.json).
+- The RFC 8441 WebSocket gate passes over h2c, TLS and a three-process Hyper
+  CONNECT-proxy route on the current tree, including fragmented text,
+  Ping/Pong, bounded close, unsolicited Pong and KeyUpdate. Evidence:
+  [the WebSocket gate](evidence/websocket_hyper_h2/2026-12-09.json).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
