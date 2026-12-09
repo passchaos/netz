@@ -1,0 +1,66 @@
+[traex-zig-guard 2026-12-09 10:39:46] started Zig tree root=40169 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+?   	netz-quic-go-interop	[no test files]
+ok  	netz-quic-go-interop/handshake	(cached)
+ok  	netz-quic-go-interop/http3_bench	(cached)
+ok  	netz-quic-go-interop/http3_digest	(cached)
+?   	netz-quic-go-interop/http3_informational	[no test files]
+ok  	netz-quic-go-interop/http3_peer	(cached)
+?   	netz-quic-go-interop/http3_socks5	[no test files]
+ok  	netz-quic-go-interop/internal/rawpeer	(cached)
+ok  	netz-quic-go-interop/internal/sockettraffic	(cached)
+ok  	netz-quic-go-interop/internal/testcert	(cached)
+?   	netz-quic-go-interop/lifecycle_client	[no test files]
+ok  	netz-quic-go-interop/raw	(cached)
+?   	netz-quic-go-interop/raw_echo_client	[no test files]
+?   	netz-quic-go-interop/raw_echo_server	[no test files]
+ok  	netz-quic-go-interop/websocket_h3	(cached)
+debug(zio): Spawning thread 0
+netz HTTP/3 client interoperated with quic-go: version=1 cancel=H3_REQUEST_CANCELLED dropped_stop_sending=1 concurrent_sibling=true stream_window=8192 read_before_cancel>=12288 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1
+debug(zio): Removing thread 0
+quic-go HTTP/3 interop server listening=127.0.0.1:57050 ca_out=/var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/quic-go-ca.pem
+quic-go HTTP/3 server interoperated with netz: version=1 cancel=H3_REQUEST_CANCELLED concurrent_sibling=true stream_window=8192 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1
+debug(zio): Spawning thread 0
+netz HTTP/3 client followed quic-go redirect: version=1 status=200 redirects=1 method=POST->GET credentials=same-origin connections=2
+netz HTTP/3 pool reused quic-go connection through redirect: version=1 requests=2 redirects=1 idle=1 total=1 client_io=zio-std-io server_io=quic-go-netpoll
+netz HTTP/3 shared pool routed quic-go redirect transaction: version=1 requests=2 redirects=1 idle=1 total=1 routes=1 unrelated_events_preserved=true client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Removing thread 0
+quic-go HTTP/3 interop server listening=127.0.0.1:65004 ca_out=/var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/quic-go-redirect-ca.pem
+quic-go HTTP/3 server verified netz redirects: version=1 requests=6 redirects=3 method=POST-to-GET credentials=same-origin connections=4 exclusive_pool_connections=1 shared_pool_connections=1
+2026/12/09 10:40:19 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+2026/12/09 10:40:19 invalid cancellation recovery: dials=1 dropped=1 stop_sending=1
+debug(zio): Spawning thread 0
+netz HTTP/3 quic-go interop server listening on 127.0.0.1:62500
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/netz-client.log =====
+debug(zio): Spawning thread 0
+netz HTTP/3 client interoperated with quic-go: version=1 cancel=H3_REQUEST_CANCELLED dropped_stop_sending=1 concurrent_sibling=true stream_window=8192 read_before_cancel>=12288 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1
+debug(zio): Removing thread 0
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/netz-redirect-client.log =====
+debug(zio): Spawning thread 0
+netz HTTP/3 client followed quic-go redirect: version=1 status=200 redirects=1 method=POST->GET credentials=same-origin connections=2
+netz HTTP/3 pool reused quic-go connection through redirect: version=1 requests=2 redirects=1 idle=1 total=1 client_io=zio-std-io server_io=quic-go-netpoll
+netz HTTP/3 shared pool routed quic-go redirect transaction: version=1 requests=2 redirects=1 idle=1 total=1 routes=1 unrelated_events_preserved=true client_io=zio-std-io server_io=quic-go-netpoll
+debug(zio): Removing thread 0
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/netz-server.log =====
+debug(zio): Spawning thread 0
+netz HTTP/3 quic-go interop server listening on 127.0.0.1:62500
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/quic-go-client.log =====
+2026/12/09 10:40:19 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+2026/12/09 10:40:19 invalid cancellation recovery: dials=1 dropped=1 stop_sending=1
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/quic-go-redirect-server.log =====
+quic-go HTTP/3 interop server listening=127.0.0.1:65004 ca_out=/var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/quic-go-redirect-ca.pem
+quic-go HTTP/3 server verified netz redirects: version=1 requests=6 redirects=3 method=POST-to-GET credentials=same-origin connections=4 exclusive_pool_connections=1 shared_pool_connections=1
+===== /var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/quic-go-server.log =====
+quic-go HTTP/3 interop server listening=127.0.0.1:57050 ca_out=/var/folders/3h/rw6tyryn6ps_mw9bcstc2lfm0000gn/T/tmp.rtmyvYRyYs/quic-go-ca.pem
+quic-go HTTP/3 server interoperated with netz: version=1 cancel=H3_REQUEST_CANCELLED concurrent_sibling=true stream_window=8192 large_response=131072 request_body=12 request_trailers=1 response_body=16 response_trailers=1
+interop-http3-quic-go
++- run tools/interop/http3_quic_go.sh failure
+error: process exited with error code 1
+failed command: tools/interop/http3_quic_go.sh ./.zig-cache/o/71d10a72ebffd96c8e7ec4984b76ad30/netz-http3-quic-go-client ./.zig-cache/o/3f9b1c26c5431669e3d4b55e59c5dc1c/netz-http3-quic-go-server
+
+Build Summary: 8/10 steps succeeded (1 failed)
+interop-http3-quic-go transitive failure
++- run tools/interop/http3_quic_go.sh failure
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/e17d7c58ca1720003ffa05bba6458889/build /Users/USER/Temp/zig-aarch64-macos-0.16.0/zig /Users/USER/Temp/zig-aarch64-macos-0.16.0/lib /Users/USER/project-z/netz .zig-cache /Users/USER/.cache/zig --seed 0x2fc1daca -Zfad0a65e7933d862 interop-http3-quic-go -j1 -- --pmtud
+[traex-zig-guard 2026-12-09 10:40:20] finished Zig tree root=40169 peak=118MiB result=0

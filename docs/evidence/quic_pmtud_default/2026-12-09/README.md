@@ -41,9 +41,13 @@ with PMTUD off and also pass:
   (`webtransport-interop.log`).
 
 The separate `--pmtud` HTTP/3 and WebTransport matrices in the performance
-ledger run the same harnesses with PMTUD on and pass. Later benchmark
-fidelity work pins `enable_pmtud = false` in fixed-datagram harnesses, so
-those gates no longer depend on the library default.
+ledger run the same harnesses with PMTUD on and pass. A current-tree HTTP/3
+`--pmtud` interop re-run passed on retry (`current-tree-h3-pmtud-pass.log`);
+the first attempt flaked in the quic-go cancellation-recovery check under a
+host load around 8 (`current-tree-h3-pmtud-flake.log`), while the same gate
+without `--pmtud` passed at the same revision. Later benchmark fidelity work
+pins `enable_pmtud = false` in fixed-datagram harnesses, so those gates no
+longer depend on the library default.
 
 ## Performance
 
