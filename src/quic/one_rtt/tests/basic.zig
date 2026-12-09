@@ -2602,6 +2602,114 @@ test "QUIC 1-RTT RFC 10069 path registry gates negotiation and limits" {
     try std.testing.expectError(error.TooManyPaths, multipath.addPath(3, 3));
 }
 
+test "QUIC 1-RTT RFC 10069 sendOnPath uses the path space and nonce" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x11, 0x12, 0x13, 0x14 };
+    const server_cid = [_]u8{ 0x21, 0x22, 0x23, 0x24 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x73} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x74} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+
+    const path1 = try client.addPath(1, 1);
+    try std.testing.expectEqual(@as(u64, 0), path1.space.next_packet_number);
+
+    const frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "path one",
+    } }};
+    try client.sendOnPath(1, &frames);
+
+    // Path 0 is untouched; path 1 owns the packet number, sent tracker,
+    // congestion and recovery state.
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        client.path0.space.next_packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        client.path0.space.sent.packets.items.len,
+    );
+    try std.testing.expectEqual(@as(usize, 0), client.path0.recovery.pendingCount());
+    try std.testing.expectEqual(@as(u64, 1), path1.space.next_packet_number);
+    try std.testing.expectEqual(
+        @as(usize, 1),
+        path1.space.sent.packets.items.len,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        path1.space.sent.packets.items[0].packet_number,
+    );
+    try std.testing.expect(path1.congestion.bytes_in_flight > 0);
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        client.path0.congestion.bytes_in_flight,
+    );
+    try std.testing.expectEqual(@as(usize, 1), path1.recovery.pendingCount());
+
+    // The wire packet carries path-1 packet number 0 and only opens with the
+    // RFC 10069 path-adjusted keys.
+    var datagram = try server_endpoint.receiveBytes();
+    defer datagram.deinit(allocator);
+    var opened = try quic.protection.openShortPacket(
+        allocator,
+        quic.protection.withPathIv(client_keys, 1),
+        datagram.bytes,
+        server_cid.len,
+        0,
+    );
+    defer opened.deinit(allocator);
+    try std.testing.expectEqual(@as(u64, 0), opened.packet_number);
+    try std.testing.expect(opened.payload.len != 0);
+
+    var wrong_storage: [4096]u8 = undefined;
+    @memcpy(wrong_storage[0..datagram.bytes.len], datagram.bytes);
+    try std.testing.expectError(
+        error.AuthenticationFailed,
+        quic.protection.openShortPacketInPlaceWithFixedBitPolicy(
+            client_keys,
+            wrong_storage[0..datagram.bytes.len],
+            server_cid.len,
+            0,
+            false,
+        ),
+    );
+}
+
 test "QUIC 1-RTT partial reset delivery preserves fair polling" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

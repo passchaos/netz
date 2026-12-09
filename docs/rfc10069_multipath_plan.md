@@ -54,9 +54,12 @@ negotiation gating) while per-path connection behavior remains future work.
    the recovery queue must never be shared).
    Path 0 is a `quic.path.State` and the connection path registry
    (`addPath`/`findPath`/`pathState`/`pathCount`) creates the same shape for
-   extra paths. Remaining: route 1-RTT send/receive through the per-path
-   state, ACK generation/processing (`PATH_ACK`), path-aware PTO/loss
-   bookkeeping, PMTU per path, and path-aware qlog.
+   extra paths. `Connection.sendOnPath(path_id, frames)` sends one packet on a
+   registered path using that path's packet number, PPN nonce, congestion,
+   pacer, RTT, ECN and recovery state while path 0 keeps the existing fast
+   path. Remaining: receive-side path selection (CID binding), batched
+   per-path sends, ACK generation/processing (`PATH_ACK`), path-aware
+   PTO/loss bookkeeping, PMTU per path, and path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path
