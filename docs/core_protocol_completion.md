@@ -135,8 +135,11 @@ current source and appropriate runtime evidence before being closed.
   through `PreconfiguredConnectionOptions.enable_pmtud`. The HTTP/3 quic-go
   v1/v2 gate, the four public HTTP/3 endpoints, the WebTransport wtransport
   gate, the WebSocket-over-H3 gate and the raw QUIC quic-go/Quinn gates pass
-  with the default on. Active IP migration remains environment-limited by the
-  missing loopback aliases.
+  with the default on. The HTTP/3 quic-go v1/v2 gate was re-run at
+  `39b44dfe`: both roles pass bodies/trailers, cancellation with a surviving
+  sibling, redirect pool reuse and 103/102 informational responses. Evidence:
+  [the H3 gate](evidence/http3_quic_go/2026-12-09.json). Active IP migration
+  remains environment-limited by the missing loopback aliases.
 - `HandshakeSessionOptions.max_stream_frame_data = 0` derives the DATA frame
   limit from the connection: the live send datagram minus 128 bytes, or the
   DPLPMTUD probe ceiling minus 128 when PMTUD is enabled. The high-level
