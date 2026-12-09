@@ -130,6 +130,11 @@ With Go 1.24.13 under `$HOME/tools`:
 - Strict h2spec 2.6.0 (locked source commit, built with Go 1.24.13) passes
   147/147 over h2c, TLS 1.3 and TLS 1.2 (exit 0) against the Linux netz
   h2spec server.
+- The three QUIC gates were re-run after the sent-packet retirement, exact
+  packet reserve and receive-batch drain changes: HTTP/3 quic-go, RFC 9220
+  WebSocket-over-H3 and WebTransport wtransport all exit 0 on the same host
+  (QUIC v1/v2, informational responses, extended CONNECT, compression, key
+  updates, DATAGRAM, streams, reset/STOP and reuse).
 - The Autobahn adapter smoke passes cleartext and TLS (exit 0): eight
   concurrent clients, fragmented control frames, compression with and
   without context takeover, isolated protocol/UTF-8 errors and recovery.
