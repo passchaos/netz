@@ -22,7 +22,9 @@ All gates were run with the new default on this tree:
   quic.tech 200, Meta 302 (`../http3_public/2026-12-09/pmtud-default-gate.log`).
 - WebTransport wtransport interop: pass (`webtransport-interop.log`).
 - WebSocket-over-H3 quic-go interop (RFC 9220, both versions): pass
-  (`websocket-h3-interop.log`).
+  (`websocket-h3-interop.log`). The RFC 9220 benchmark smoke with the
+  default on also completes both cross pairs (netz client and quic-go
+  client, one roundtrip each).
 - Raw QUIC quic-go: all non-migration cases pass (handshake, v2, forced
   Retry, key update, echo, reset, stop, flow control, stream limit,
   unidirectional, PTO, peer close). The migration case is blocked by the
