@@ -105,8 +105,9 @@ negotiation gating) while per-path connection behavior remains future work.
    receive path is CID-aware: `ReceivedPacketView` carries `path_id`,
    extra-path datagrams use the path's keys and packet numbers with an
    immediate PATH_ACK, and the HTTP/3 cursor skips its path-0 ACK
-   bookkeeping for those packets. Remaining: path-0 abandonment and
-   per-path PMTU.
+   bookkeeping for those packets. PMTU state is per path: each path owns a
+   `pmtud` state and sizes packets from it, while probe scheduling stays on
+   the initial path. Remaining: path-0 abandonment.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

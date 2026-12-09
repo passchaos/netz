@@ -4292,6 +4292,67 @@ test "QUIC 1-RTT RFC 10069 fails over to the initial path after abandon" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 PMTU state is per path" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer endpoint.deinit();
+    const keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x91} ** quic.protection.secret_len,
+    );
+    var connection = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "pmtu-local",
+        .peer_connection_id = "pmtu-peer",
+        .local_endpoint = .client,
+        .enable_pacing = false,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .max_datagram_size = 1200,
+    });
+    defer connection.deinit();
+    const path1 = try connection.addPath(1, 1, null);
+    path1.validated = true;
+
+    try std.testing.expectEqual(@as(usize, 1200), connection.path0.pmtud.currentSize());
+    try std.testing.expectEqual(@as(usize, 1200), path1.pmtud.currentSize());
+
+    // Shrinking the initial path's PMTU leaves path 1 at its own size, and
+    // packet sizing follows each path's state.
+    connection.path0.pmtud.current_size = 1000;
+    try std.testing.expectEqual(@as(usize, 1000), connection.path0.pmtud.currentSize());
+    try std.testing.expectEqual(@as(usize, 1200), path1.pmtud.currentSize());
+
+    var data: [1050]u8 = @splat(0);
+    const frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = &data,
+    } }};
+    try std.testing.expectError(
+        error.DatagramTooLarge,
+        connection.send(&frames),
+    );
+    try connection.sendOnPath(1, &frames);
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        path1.space.next_packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        connection.path0.space.next_packet_number,
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
@@ -6402,7 +6463,7 @@ test "QUIC 1-RTT send paths reject packet number exhaustion before mutation" {
     try std.testing.expect(connection.pmtudShouldProbe());
     try std.testing.expectError(error.InvalidPacketNumber, connection.sendPmtuProbeAt(1300, 100));
     try std.testing.expect(connection.pmtudShouldProbe());
-    try std.testing.expectEqual(@as(?usize, null), connection.pmtud.probe_size);
+    try std.testing.expectEqual(@as(?usize, null), connection.path0.pmtud.probe_size);
 
     const challenge = [_]u8{ 1, 2, 3, 4, 5, 6, 7, 8 };
     try connection.queuePathChallenge(challenge);

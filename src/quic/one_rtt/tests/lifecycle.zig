@@ -902,7 +902,7 @@ test "QUIC 1-RTT application close truncates reason within path MTU" {
             sender.currentSendDatagramSize(),
     );
 
-    sender.pmtud.current_size = quic.pmtu.min_udp_payload_size;
+    sender.path0.pmtud.current_size = quic.pmtu.min_udp_payload_size;
     try sender.resendClose();
     try std.testing.expectEqual(@as(usize, 2), sender.path0.space.sent.packets.items.len);
     const resent_datagram_size = sender.path0.space.sent.packets.items[1].datagram_size;

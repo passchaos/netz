@@ -269,7 +269,6 @@ pub const Connection = struct {
     /// allowing it to validate the replacement path. This prevents a delayed
     /// old-path mark from masking bleaching on the new path.
     ecn_path_baseline_pending: bool = false,
-    pmtud: quic.pmtu.State = .{},
     /// A ready DPLPMTUD probe is transport-owned transmission work. Temporary
     /// congestion, pacing, or anti-amplification limits defer it without
     /// dropping the readiness signal or keeping the endpoint in a zero-time
@@ -356,6 +355,12 @@ pub const Connection = struct {
                 1_000_000,
             ) catch quic.rtt.default_max_ack_delay_ns,
             .ecn_policy = config.automatic_ecn_policy,
+            .enable_pmtud = config.enable_pmtud,
+            .initial_pmtu_size = if (config.enable_pmtud)
+                quic.pmtu.min_udp_payload_size
+            else
+                config.max_datagram_size,
+            .max_pmtu_probe_size = config.pmtud_max_probe_size,
         };
     }
 
@@ -503,14 +508,6 @@ pub const Connection = struct {
                 pathStateOptions(config, send_buffer_capacity),
                 null,
             ),
-            .pmtud = .init(.{
-                .enabled = config.enable_pmtud,
-                .initial_size = if (config.enable_pmtud)
-                    quic.pmtu.min_udp_payload_size
-                else
-                    config.max_datagram_size,
-                .max_probe_size = config.pmtud_max_probe_size,
-            }),
             .path_validation = .initWithMaxPendingResponses(
                 endpoint.allocator,
                 config.max_pending_path_responses,
@@ -1938,7 +1935,7 @@ pub const Connection = struct {
         var total_in_flight: usize = 0;
         var total_packet_len: usize = 0;
         const largest_acknowledged = path.space.sent.largestAcknowledged();
-        const send_datagram_size = self.currentSendDatagramSize();
+        const send_datagram_size = self.sendDatagramSizeFor(path);
         const congestion_available = path.congestion.available();
         const send_flow_available = self.send_flow.available();
 
@@ -5005,7 +5002,7 @@ pub const Connection = struct {
             packet_number_len,
             payload_len,
         );
-        if (packet_len > self.currentSendDatagramSize()) return error.DatagramTooLarge;
+        if (packet_len > self.sendDatagramSizeFor(path)) return error.DatagramTooLarge;
         if (traits.in_flight) if (sent_time_ns) |now_ns| {
             if (self.pacingDeadlineFor(path, now_ns, packet_len)) |deadline| {
                 self.pacing_blocked_until_ns = deadline;
@@ -5224,11 +5221,11 @@ pub const Connection = struct {
     }
 
     pub fn pmtudCurrentSize(self: Connection) usize {
-        return self.pmtud.currentSize();
+        return self.path0.pmtud.currentSize();
     }
 
     pub fn pmtudShouldProbe(self: *const Connection) bool {
-        return self.pmtud.shouldProbe();
+        return self.path0.pmtud.shouldProbe();
     }
 
     pub fn currentSendDatagramSize(self: *const Connection) usize {
@@ -5236,7 +5233,20 @@ pub const Connection = struct {
             self.config.max_datagram_size,
             self.endpoint.limits.max_datagram_size,
         );
-        return @min(configured, self.pmtud.currentSize());
+        return @min(configured, self.path0.pmtud.currentSize());
+    }
+
+    /// RFC 9000 path MTU is per path: extra paths size packets from their own
+    /// PMTU state instead of inheriting the initial path's probes.
+    fn sendDatagramSizeFor(
+        self: *const Connection,
+        path: *const quic.path.State,
+    ) usize {
+        const configured = @min(
+            self.config.max_datagram_size,
+            self.endpoint.limits.max_datagram_size,
+        );
+        return @min(configured, path.pmtud.currentSize());
     }
 
     /// Worst-case bytes of one short packet that do not belong to STREAM data:
@@ -5285,7 +5295,7 @@ pub const Connection = struct {
             const peer_max_ack_delay_ns = self.path0.rtt_stats.max_ack_delay;
             self.path0.rtt_stats = .init(peer_max_ack_delay_ns);
         }
-        self.pmtud.resetForPath();
+        self.path0.pmtud.resetForPath();
         self.clearPmtuProbeRetry();
         self.pmtuProbeEpochBump();
         self.pmtuPathEpochBump();
@@ -5311,7 +5321,7 @@ pub const Connection = struct {
             return;
         const datagram_size = acked.largest_pmtu_acked_datagram_size orelse
             return;
-        self.pmtud.onMtuSizedPacketAcked(packet_number, datagram_size);
+        self.path0.pmtud.onMtuSizedPacketAcked(packet_number, datagram_size);
     }
 
     fn autoEcnForFrames(
@@ -5356,7 +5366,7 @@ pub const Connection = struct {
             else
                 true;
             previous_packet_number = packet.packet_number;
-            const result = self.pmtud.onPacketLost(
+            const result = self.path0.pmtud.onPacketLost(
                 packet.packet_number,
                 packet.datagram_size,
                 packet.pmtu_probe_size != null,
@@ -5369,18 +5379,18 @@ pub const Connection = struct {
                 return;
             }
         }
-        if (self.pmtud.finishLossBurst(now).mtu_dropped) {
+        if (self.path0.pmtud.finishLossBurst(now).mtu_dropped) {
             self.applyCurrentPmtuToPath();
             self.path0.pacer.reset();
         }
     }
 
     pub fn pmtuProbeDeadline(self: *const Connection) ?u64 {
-        return self.pmtud.probeDeadlineNs();
+        return self.path0.pmtud.probeDeadlineNs();
     }
 
     fn pmtuProbeTransmissionDeadline(self: *const Connection) ?u64 {
-        if (!self.pmtud.shouldProbe()) return null;
+        if (!self.path0.pmtud.shouldProbe()) return null;
         return self.pmtu_probe_retry_deadline_ns orelse 0;
     }
 
@@ -5394,7 +5404,7 @@ pub const Connection = struct {
         err: Error,
         now_ns: u64,
     ) void {
-        if (!self.pmtud.shouldProbe() or
+        if (!self.path0.pmtud.shouldProbe() or
             self.close_info != null or self.idle_timed_out)
         {
             self.clearPmtuProbeRetry();
@@ -5433,7 +5443,7 @@ pub const Connection = struct {
             now_ns,
         ) catch |err| switch (err) {
             error.DatagramTooLarge, error.MessageOversize => {
-                if (!self.pmtud.onProbeSendTooLarge(
+                if (!self.path0.pmtud.onProbeSendTooLarge(
                     self.config.max_datagram_size,
                     now_ns,
                 )) return err;
@@ -5453,14 +5463,14 @@ pub const Connection = struct {
     }
 
     pub fn servicePmtuTimerAt(self: *Connection, now_ns: u64) bool {
-        if (!self.pmtud.serviceRaiseTimer(now_ns, self.config.max_datagram_size)) return false;
+        if (!self.path0.pmtud.serviceRaiseTimer(now_ns, self.config.max_datagram_size)) return false;
         self.applyCurrentPmtuToPath();
         return true;
     }
 
     pub fn sendPmtuProbeAt(self: *Connection, peer_max_udp_payload: usize, sent_time_ns: ?u64) Error!?usize {
         try self.validateNextPacketNumber();
-        const probe_size = self.pmtud.probeSize(peer_max_udp_payload) orelse {
+        const probe_size = self.path0.pmtud.probeSize(peer_max_udp_payload) orelse {
             self.clearPmtuProbeRetry();
             return null;
         };
@@ -5515,7 +5525,7 @@ pub const Connection = struct {
             self.config.peer,
         );
         self.path0.space.next_packet_number += 1;
-        self.pmtud.onProbeSentWithIdentity(
+        self.path0.pmtud.onProbeSentWithIdentity(
             packet_number,
             self.pmtu_probe_epoch,
             probe_size,
@@ -6222,7 +6232,7 @@ pub const Connection = struct {
             .packet_number_len = packet_number_len,
             .payload = &payload,
         });
-        if (packet_len > self.currentSendDatagramSize() or
+        if (packet_len > self.sendDatagramSizeFor(path) or
             packet_len > self.endpoint.limits.max_datagram_size)
         {
             return error.DatagramTooLarge;
@@ -6352,15 +6362,15 @@ pub const Connection = struct {
                 self.pmtu_path_epoch,
             );
         const largest = self.path0.space.sent.largestAcknowledged();
-        if (largest == null and self.pmtud.active_probe_packet_number == null) {
+        if (largest == null and self.path0.pmtud.active_probe_packet_number == null) {
             return false;
         }
         const lost = self.path0.space.sent.detectTimeThresholdLossForProbeAndPathEpoch(
             now_ns,
             loss_delay_ns,
             largest,
-            self.pmtud.active_probe_packet_number,
-            self.pmtud.active_probe_epoch,
+            self.path0.pmtud.active_probe_packet_number,
+            self.path0.pmtud.active_probe_epoch,
             self.pmtu_path_epoch,
         );
         if (loss_delay_ns == self.path0.rtt_stats.lossDelay()) {
@@ -6379,7 +6389,7 @@ pub const Connection = struct {
             );
             self.path0.congestion.discard(lost.current_path_probe_bytes);
             if (lost.active_pmtu_probe_packet_number) |packet_number| {
-                self.pmtud.onProbeLostWithIdentity(
+                self.path0.pmtud.onProbeLostWithIdentity(
                     packet_number,
                     lost.active_pmtu_probe_epoch,
                     lost.active_pmtu_probe_size.?,
@@ -6426,14 +6436,14 @@ pub const Connection = struct {
         // retransmittable application data, but a lone probe still needs a
         // time-threshold deadline so its search state can be retried.
         const largest = self.path0.space.sent.largestAcknowledged();
-        if (largest == null and self.pmtud.active_probe_packet_number == null) {
+        if (largest == null and self.path0.pmtud.active_probe_packet_number == null) {
             return null;
         }
         return self.path0.space.sent.timeThresholdLossDeadlineForProbeAndPathEpoch(
             loss_delay_ns,
             largest,
-            self.pmtud.active_probe_packet_number,
-            self.pmtud.active_probe_epoch,
+            self.path0.pmtud.active_probe_packet_number,
+            self.path0.pmtud.active_probe_epoch,
             self.pmtu_path_epoch,
         );
     }
@@ -6571,7 +6581,7 @@ pub const Connection = struct {
             has_ack_eliciting_in_flight = has_ack_eliciting_in_flight or
                 path.space.sent.latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(0) != null;
         }
-        const has_active_pmtu_probe = self.pmtud.active_probe_packet_number != null;
+        const has_active_pmtu_probe = self.path0.pmtud.active_probe_packet_number != null;
         if (!has_recoverable_data and !has_ack_eliciting_in_flight and
             !has_active_pmtu_probe) return null;
 
@@ -6916,7 +6926,7 @@ pub const Connection = struct {
                     augmented_packet_number_len,
                     augmented_len,
                 );
-            if (augmented_packet_len <= self.currentSendDatagramSize() and
+            if (augmented_packet_len <= self.sendDatagramSizeFor(path) and
                 augmented_packet_len <= self.endpoint.limits.max_datagram_size)
             {
                 const payload_offset = 1 +
@@ -6946,7 +6956,7 @@ pub const Connection = struct {
             .packet_number_len = packet_number_len,
             .payload = payload,
         });
-        if (packet_len > self.currentSendDatagramSize() or
+        if (packet_len > self.sendDatagramSizeFor(path) or
             packet_len > self.endpoint.limits.max_datagram_size)
         {
             return error.DatagramTooLarge;
@@ -10266,8 +10276,8 @@ pub const Connection = struct {
         const lost = target.space.sent.detectPacketThresholdLossForProbeAndPathEpoch(
             path_ack.ack.largest_acknowledged,
             quic.packet_space.default_packet_threshold,
-            self.pmtud.active_probe_packet_number,
-            self.pmtud.active_probe_epoch,
+            self.path0.pmtud.active_probe_packet_number,
+            self.path0.pmtud.active_probe_epoch,
             null,
         );
         if (lost.bytes > 0 or lost.probe_bytes > 0) {
@@ -14073,9 +14083,9 @@ pub const Connection = struct {
                         null;
                     const acked = self.path0.space.sent.applyAckDetailedForProbeValidated(
                         frame.ack,
-                        self.pmtud.active_probe_packet_number,
-                        self.pmtud.active_probe_epoch,
-                        self.pmtud.ackedMtu(),
+                        self.path0.pmtud.active_probe_packet_number,
+                        self.path0.pmtud.active_probe_epoch,
+                        self.path0.pmtud.ackedMtu(),
                         self.pmtu_path_epoch,
                         validated_ack,
                     ) catch |err| switch (err) {
@@ -14100,7 +14110,7 @@ pub const Connection = struct {
                         self.path0.pto_count = 0;
                     }
                     if (acked.active_pmtu_probe_packet_number) |probe_packet_number| {
-                        self.pmtud.onProbeAckedWithIdentity(
+                        self.path0.pmtud.onProbeAckedWithIdentity(
                             probe_packet_number,
                             acked.active_pmtu_probe_epoch,
                             acked.active_pmtu_probe_size.?,
@@ -14163,8 +14173,8 @@ pub const Connection = struct {
                     const lost = self.path0.space.sent.detectPacketThresholdLossForProbeAndPathEpoch(
                         frame.ack.largest_acknowledged,
                         quic.packet_space.default_packet_threshold,
-                        self.pmtud.active_probe_packet_number,
-                        self.pmtud.active_probe_epoch,
+                        self.path0.pmtud.active_probe_packet_number,
+                        self.path0.pmtud.active_probe_epoch,
                         self.pmtu_path_epoch,
                     );
                     if (lost.bytes > 0 or lost.probe_bytes > 0) {
@@ -14180,7 +14190,7 @@ pub const Connection = struct {
                             lost.current_path_probe_bytes,
                         );
                         if (lost.active_pmtu_probe_packet_number) |probe_packet_number| {
-                            self.pmtud.onProbeLostWithIdentity(
+                            self.path0.pmtud.onProbeLostWithIdentity(
                                 probe_packet_number,
                                 lost.active_pmtu_probe_epoch,
                                 lost.active_pmtu_probe_size.?,
@@ -14199,8 +14209,8 @@ pub const Connection = struct {
                             now,
                             self.path0.rtt_stats.lossDelay(),
                             self.path0.space.sent.largestAcknowledged(),
-                            self.pmtud.active_probe_packet_number,
-                            self.pmtud.active_probe_epoch,
+                            self.path0.pmtud.active_probe_packet_number,
+                            self.path0.pmtud.active_probe_epoch,
                             self.pmtu_path_epoch,
                         );
                         self.loss_time_deadline_ns =
@@ -14219,7 +14229,7 @@ pub const Connection = struct {
                                 timed_lost.current_path_probe_bytes,
                             );
                             if (timed_lost.active_pmtu_probe_packet_number) |probe_packet_number| {
-                                self.pmtud.onProbeLostWithIdentity(
+                                self.path0.pmtud.onProbeLostWithIdentity(
                                     probe_packet_number,
                                     timed_lost.active_pmtu_probe_epoch,
                                     timed_lost.active_pmtu_probe_size.?,
@@ -16107,9 +16117,9 @@ pub const Connection = struct {
         }
         const result = try self.path0.space.sent.applyAckDetailedForProbeValidated(
             plain_ack,
-            self.pmtud.active_probe_packet_number,
-            self.pmtud.active_probe_epoch,
-            self.pmtud.ackedMtu(),
+            self.path0.pmtud.active_probe_packet_number,
+            self.path0.pmtud.active_probe_epoch,
+            self.path0.pmtud.ackedMtu(),
             self.pmtu_path_epoch,
             validated,
         );

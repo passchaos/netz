@@ -13,6 +13,7 @@ const pacing = @import("pacing.zig");
 const rtt = @import("rtt.zig");
 const ecn = @import("ecn.zig");
 const recovery = @import("recovery.zig");
+const pmtu = @import("pmtu.zig");
 const connection_id = @import("connection_id.zig");
 
 pub const Options = struct {
@@ -26,6 +27,9 @@ pub const Options = struct {
     pacing_max_rate_bytes_per_second: ?u64,
     max_ack_delay_ns: u64,
     ecn_policy: ecn.Policy,
+    enable_pmtud: bool,
+    initial_pmtu_size: usize,
+    max_pmtu_probe_size: usize,
 };
 
 /// RFC 10069 PATH_STATUS values. `backup` asks the peer to keep the path
@@ -44,6 +48,9 @@ pub const State = struct {
     /// Retransmittable-frame state for this path. Packet numbers restart at
     /// zero on every path, so the recovery queue must never be shared.
     recovery: recovery.Queue,
+    /// RFC 8899/9000 path MTU state. Probe scheduling stays on the initial
+    /// path; extra paths keep their own current send size.
+    pmtud: pmtu.State,
     /// Remote address this path sends to. Null keeps the connection's primary
     /// peer address (path 0 and single-path connections).
     peer: ?std.Io.net.IpAddress = null,
@@ -100,6 +107,11 @@ pub const State = struct {
             .rtt_stats = .init(options.max_ack_delay_ns),
             .ecn_path = .init(options.ecn_policy),
             .recovery = .init(allocator),
+            .pmtud = .init(.{
+                .enabled = options.enable_pmtud,
+                .initial_size = options.initial_pmtu_size,
+                .max_probe_size = options.max_pmtu_probe_size,
+            }),
             .peer = peer,
         };
     }

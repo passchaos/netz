@@ -1048,7 +1048,7 @@ test "QUIC 1-RTT PMTU send oversize lowers the probe ceiling" {
     try std.testing.expect(connection.pmtudShouldProbe());
     try std.testing.expectEqual(@as(usize, 0), connection.bytesInFlight());
     try std.testing.expectEqual(@as(u64, 1), connection.path0.space.next_packet_number);
-    try std.testing.expectEqual(@as(usize, 1350), connection.pmtud.failed_size);
+    try std.testing.expectEqual(@as(usize, 1350), connection.path0.pmtud.failed_size);
 
     const retry = connection.nextTimerDeadline() orelse
         return error.TestUnexpectedResult;
@@ -1103,10 +1103,10 @@ test "QUIC dispatcher raise timer automatically resumes PMTU probing" {
         .enable_pacing = false,
     });
     defer connection.deinit();
-    connection.pmtud.current_size = 1250;
-    connection.pmtud.should_probe = false;
-    connection.pmtud.failed_size = 1300;
-    connection.pmtud.raise_probe_after_ns = 100;
+    connection.path0.pmtud.current_size = 1250;
+    connection.path0.pmtud.should_probe = false;
+    connection.path0.pmtud.failed_size = 1300;
+    connection.path0.pmtud.raise_probe_after_ns = 100;
 
     var dispatcher = quic.endpoint_dispatcher.Dispatcher.init(
         allocator,
@@ -1298,7 +1298,7 @@ test "QUIC PMTU probes reuse connection packet construction storage" {
     };
     _ = try connection.path0.recovery.applyAck(ack);
     _ = try connection.path0.space.sent.applyAck(ack);
-    connection.pmtud.should_probe = true;
+    connection.path0.pmtud.should_probe = true;
     counting.fail_index = counting.alloc_index;
     counting.resize_fail_index = counting.resize_index;
     try std.testing.expectEqual(
@@ -1340,8 +1340,8 @@ test "QUIC 1-RTT PMTUD gates ordinary sends until probe succeeds" {
     try std.testing.expectError(error.DatagramTooLarge, connection.sendAt(&.{.{ .padding = .{ .len = 1250 } }}, 10));
     try std.testing.expectEqual(@as(u64, 0), connection.path0.space.next_packet_number);
 
-    connection.pmtud.onProbeSentWithIdentity(0, 1, 1300);
-    connection.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1400, 20);
+    connection.path0.pmtud.onProbeSentWithIdentity(0, 1, 1300);
+    connection.path0.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1400, 20);
     connection.path0.congestion.onMtuUpdate(connection.currentSendDatagramSize());
     connection.path0.pacer.onMtuUpdate(connection.currentSendDatagramSize());
     try std.testing.expectEqual(@as(usize, 1300), connection.currentSendDatagramSize());
@@ -1394,8 +1394,8 @@ test "QUIC 1-RTT PMTUD gates retransmission after path reset" {
 
     var body: [1250]u8 = .{0xaa} ** 1250;
 
-    client.pmtud.onProbeSentWithIdentity(99, 1, 1300);
-    client.pmtud.onProbeAckedWithIdentity(99, 1, 1300, 1400, 50);
+    client.path0.pmtud.onProbeSentWithIdentity(99, 1, 1300);
+    client.path0.pmtud.onProbeAckedWithIdentity(99, 1, 1300, 1400, 50);
     client.path0.congestion.onMtuUpdate(client.currentSendDatagramSize());
     client.path0.pacer.onMtuUpdate(client.currentSendDatagramSize());
     try client.sendAt(&.{.{ .stream = .{ .stream_id = 0, .data = &body } }}, 100); // packet 0, too large after reset.
@@ -1410,7 +1410,7 @@ test "QUIC 1-RTT PMTUD gates retransmission after path reset" {
     var ack = try client.receivePacket();
     defer ack.deinit(allocator);
 
-    client.pmtud.resetForPath();
+    client.path0.pmtud.resetForPath();
     try std.testing.expectEqual(quic.pmtu.min_udp_payload_size, client.currentSendDatagramSize());
     const jitter_epoch = client.ptoJitterEpoch();
     try std.testing.expectError(error.DatagramTooLarge, client.retransmitTimeThresholdLoss(1_000_000, 1));
@@ -1440,7 +1440,7 @@ test "QUIC 1-RTT PMTU probe loss lowers next probe size" {
         .max_datagram_size = 1500,
     });
     defer connection.deinit();
-    connection.pmtud.max_probe_failures = 2;
+    connection.path0.pmtud.max_probe_failures = 2;
 
     const probe_size = (try connection.sendPmtuProbeAt(1400, 100)).?;
     connection.path0.space.sent.packets.items[0].lost = false;
@@ -1448,11 +1448,11 @@ test "QUIC 1-RTT PMTU probe loss lowers next probe size" {
         1_000,
         1,
         0,
-        connection.pmtud.active_probe_packet_number,
-        connection.pmtud.active_probe_epoch,
+        connection.path0.pmtud.active_probe_packet_number,
+        connection.path0.pmtud.active_probe_epoch,
     );
     if (lost1.active_pmtu_probe_packet_number) |probe_packet_number| {
-        connection.pmtud.onProbeLostWithIdentity(
+        connection.path0.pmtud.onProbeLostWithIdentity(
             probe_packet_number,
             lost1.active_pmtu_probe_epoch,
             lost1.active_pmtu_probe_size.?,
@@ -1461,12 +1461,12 @@ test "QUIC 1-RTT PMTU probe loss lowers next probe size" {
         );
     }
     try std.testing.expect(connection.pmtudShouldProbe());
-    try std.testing.expectEqual(probe_size, connection.pmtud.probeSize(1400).?);
+    try std.testing.expectEqual(probe_size, connection.path0.pmtud.probeSize(1400).?);
 
-    connection.pmtud.onProbeSentWithIdentity(1, connection.pmtu_probe_epoch, probe_size);
-    connection.pmtud.onProbeLostWithIdentity(1, connection.pmtu_probe_epoch, probe_size, 1400, 2_000);
+    connection.path0.pmtud.onProbeSentWithIdentity(1, connection.pmtu_probe_epoch, probe_size);
+    connection.path0.pmtud.onProbeLostWithIdentity(1, connection.pmtu_probe_epoch, probe_size, 1400, 2_000);
     try std.testing.expect(connection.pmtudShouldProbe());
-    const next = connection.pmtud.probeSize(1400).?;
+    const next = connection.path0.pmtud.probeSize(1400).?;
     try std.testing.expect(next < probe_size);
     try std.testing.expect(next > quic.pmtu.min_udp_payload_size);
 }
@@ -1496,8 +1496,8 @@ test "QUIC 1-RTT PMTU black-hole evidence evaluates complete loss bursts" {
         .pmtud_max_probe_size = 1300,
     });
     defer connection.deinit();
-    connection.pmtud.current_size = 1300;
-    connection.pmtud.should_probe = false;
+    connection.path0.pmtud.current_size = 1300;
+    connection.path0.pmtud.should_probe = false;
     const path_epoch = one_rtt.testing.currentPathEpoch(&connection);
 
     const mixed_packet_numbers = [_]u64{ 0, 1, 3, 4, 6, 7, 9, 10 };
@@ -1515,7 +1515,7 @@ test "QUIC 1-RTT PMTU black-hole evidence evaluates complete loss bursts" {
     }
     one_rtt.testing.reportLostPmtuEvidence(&connection, 1, 100);
     try std.testing.expectEqual(@as(usize, 1300), connection.pmtudCurrentSize());
-    try std.testing.expectEqual(@as(u8, 0), connection.pmtud.black_hole_counter);
+    try std.testing.expectEqual(@as(u8, 0), connection.path0.pmtud.black_hole_counter);
 
     const suspicious_packet_numbers = [_]u64{ 20, 22, 24, 26 };
     const first_suspicious_index = connection.path0.space.sent.packets.items.len;
@@ -1568,8 +1568,8 @@ test "QUIC 1-RTT PMTU ACK prunes smaller black-hole bursts" {
         .pmtud_max_probe_size = 1400,
     });
     defer connection.deinit();
-    connection.pmtud.current_size = 1400;
-    connection.pmtud.should_probe = false;
+    connection.path0.pmtud.current_size = 1400;
+    connection.path0.pmtud.should_probe = false;
     const path_epoch = one_rtt.testing.currentPathEpoch(&connection);
 
     for ([_]u64{ 0, 2, 4, 6 }) |packet_number| {
@@ -1598,8 +1598,8 @@ test "QUIC 1-RTT PMTU ACK prunes smaller black-hole bursts" {
         .first_ack_range = 0,
     } }}, 100, .not_ect);
     try std.testing.expectEqual(@as(usize, 1400), connection.pmtudCurrentSize());
-    try std.testing.expectEqual(@as(usize, 1250), connection.pmtud.ackedMtu());
-    try std.testing.expectEqual(@as(u8, 0), connection.pmtud.black_hole_counter);
+    try std.testing.expectEqual(@as(usize, 1250), connection.path0.pmtud.ackedMtu());
+    try std.testing.expectEqual(@as(u8, 0), connection.path0.pmtud.black_hole_counter);
 
     for ([_]u64{ 12, 14, 16, 18 }) |packet_number| {
         try connection.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
@@ -1697,7 +1697,7 @@ test "QUIC 1-RTT passive black-hole recovery works without active PMTUD" {
     try std.testing.expectEqual(@as(?u64, null), connection.pmtuProbeDeadline());
     try std.testing.expect(!connection.pmtudShouldProbe());
 
-    connection.pmtud.resetForPath();
+    connection.path0.pmtud.resetForPath();
     try std.testing.expectEqual(@as(usize, 1400), connection.currentSendDatagramSize());
     try std.testing.expect(!connection.pmtudShouldProbe());
 }
@@ -1727,13 +1727,13 @@ test "QUIC 1-RTT ignores stale PMTU probe ACK after path reset" {
     defer connection.deinit();
 
     _ = try connection.sendPmtuProbeAt(1400, 100);
-    const stale_packet_number = connection.pmtud.active_probe_packet_number.?;
-    const stale_epoch = connection.pmtud.active_probe_epoch;
-    connection.pmtud.resetForPath();
+    const stale_packet_number = connection.path0.pmtud.active_probe_packet_number.?;
+    const stale_epoch = connection.path0.pmtud.active_probe_epoch;
+    connection.path0.pmtud.resetForPath();
     connection.pmtu_probe_epoch +|= 1;
     if (connection.pmtu_probe_epoch == 0) connection.pmtu_probe_epoch = 1;
 
-    connection.pmtud.onProbeAckedWithIdentity(
+    connection.path0.pmtud.onProbeAckedWithIdentity(
         stale_packet_number,
         stale_epoch,
         1300,
@@ -1864,7 +1864,7 @@ test "QUIC 1-RTT time-threshold probe loss API does not attempt oversized ordina
         .first_ack_range = 0,
     } }};
     try one_rtt.testing.applyReceivedFrames(&connection, 99, &ack_frames, 300, .not_ect);
-    connection.pmtud.resetForPath();
+    connection.path0.pmtud.resetForPath();
     connection.pmtu_probe_epoch +|= 1;
     if (connection.pmtu_probe_epoch == 0) connection.pmtu_probe_epoch = 1;
     try std.testing.expect(!try connection.retransmitTimeThresholdLoss(1_000, 1));
@@ -2676,8 +2676,8 @@ test "QUIC 1-RTT receive commits NAT rebinding after non-probing packet" {
         one_rtt.testing.ecnPathState(&server),
     );
     const old_path_epoch = one_rtt.testing.currentPathEpoch(&server);
-    server.pmtud.onProbeSentWithIdentity(0, 1, 1300);
-    server.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1300, 10);
+    server.path0.pmtud.onProbeSentWithIdentity(0, 1, 1300);
+    server.path0.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1300, 10);
     server.path0.congestion.onMtuUpdate(server.currentSendDatagramSize());
     server.path0.pacer.onMtuUpdate(server.currentSendDatagramSize());
     server.path0.rtt_stats.updateAt(37_000_000, 0, true, 1);
@@ -3037,8 +3037,8 @@ test "QUIC 1-RTT receive starts validation for new peer IP" {
         .pmtud_max_probe_size = 1300,
     });
     defer server.deinit();
-    server.pmtud.onProbeSentWithIdentity(0, 1, 1300);
-    server.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1300, 10);
+    server.path0.pmtud.onProbeSentWithIdentity(0, 1, 1300);
+    server.path0.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1300, 10);
     server.path0.congestion.onMtuUpdate(server.currentSendDatagramSize());
     server.path0.pacer.onMtuUpdate(server.currentSendDatagramSize());
     server.path0.pacer.onPacketSentAt(100, server.path0.pacer.maxBurstSize(), server.congestionWindow(), server.path0.rtt_stats.smoothedOrInitial());
@@ -3510,8 +3510,8 @@ test "QUIC 1-RTT migration resets path state and validates on PATH_RESPONSE" {
         one_rtt.testing.ecnPathState(&connection),
     );
     const old_path_epoch = one_rtt.testing.currentPathEpoch(&connection);
-    connection.pmtud.onProbeSentWithIdentity(0, 1, 1300);
-    connection.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1300, 10);
+    connection.path0.pmtud.onProbeSentWithIdentity(0, 1, 1300);
+    connection.path0.pmtud.onProbeAckedWithIdentity(0, 1, 1300, 1300, 10);
     connection.path0.congestion.onMtuUpdate(connection.currentSendDatagramSize());
     connection.path0.pacer.onMtuUpdate(connection.currentSendDatagramSize());
     connection.path0.congestion.congestion_window = 42_000;
