@@ -744,6 +744,96 @@ test "QUIC sent packet tracker compacts cumulative ACK metadata" {
     try std.testing.expectEqual(@as(usize, 1), next.packets);
 }
 
+test "QUIC sent packet tracker retires lost packets behind acknowledged history" {
+    const allocator = std.testing.allocator;
+    var sent = SentPacketTracker.init(allocator);
+    defer sent.deinit();
+
+    const count = SentPacketTracker.compact_acknowledged_threshold * 2 + 32;
+    for (0..count) |packet_number| {
+        try sent.sent(packet_number, true, 1200);
+    }
+
+    // Packet threshold loss declares packets 0 and 1 lost. The peer never
+    // acknowledges them again, so they must not pin the whole sent history.
+    _ = sent.detectPacketThresholdLossForProbeAndPathEpoch(
+        4,
+        3,
+        null,
+        0,
+        null,
+    );
+    try std.testing.expect(sent.packets.items[0].lost);
+    try std.testing.expect(!sent.packets.items[0].acknowledged);
+    try std.testing.expect(sent.packets.items[1].lost);
+
+    const acked = try sent.applyAckDetailed(.{
+        .largest_acknowledged = count - 1,
+        .ack_delay = 0,
+        .first_ack_range = count - 3,
+    });
+    try std.testing.expectEqual(count - 2, acked.packets);
+    try std.testing.expectEqual(@as(usize, 0), sent.packets.items.len);
+    try std.testing.expectEqual(@as(?u64, 0), sent.retired_acknowledged_start);
+    try std.testing.expectEqual(
+        @as(?u64, count - 1),
+        sent.retired_acknowledged_through,
+    );
+
+    // Late ACKs that only name the retired lost prefix remain valid.
+    const late = try sent.applyAckDetailed(.{
+        .largest_acknowledged = 1,
+        .ack_delay = 0,
+        .first_ack_range = 1,
+    });
+    try std.testing.expectEqual(@as(usize, 0), late.packets);
+}
+
+test "QUIC sent packet tracker retains a trailing lost run" {
+    const allocator = std.testing.allocator;
+    var sent = SentPacketTracker.init(allocator);
+    defer sent.deinit();
+
+    const count = SentPacketTracker.compact_acknowledged_threshold + 16;
+    for (0..count) |packet_number| {
+        try sent.sentAt(
+            packet_number,
+            true,
+            1200,
+            .not_ect,
+            packet_number * 1_000_000,
+        );
+    }
+
+    // Packet count-2 is declared lost while count-1 is still in flight, so the
+    // trailing lost run must stay in the tracker after the acknowledged prefix
+    // is retired; persistent-congestion accounting scans those records.
+    const now_ns = (count - 2) * 1_000_000 + 1_000_000;
+    _ = sent.detectTimeThresholdLoss(now_ns, 1_000_000, count - 1);
+    try std.testing.expect(sent.packets.items[count - 2].lost);
+    try std.testing.expect(!sent.packets.items[count - 1].lost);
+
+    const acked = try sent.applyAckDetailed(.{
+        .largest_acknowledged = count - 3,
+        .ack_delay = 0,
+        .first_ack_range = count - 3,
+    });
+    try std.testing.expectEqual(count - 2, acked.packets);
+    try std.testing.expectEqual(@as(?u64, count - 3), sent.retired_acknowledged_through);
+    try std.testing.expectEqual(@as(usize, 2), sent.packets.items.len);
+    try std.testing.expectEqual(
+        @as(u64, count - 2),
+        sent.packets.items[0].packet_number,
+    );
+    try std.testing.expect(sent.packets.items[0].lost);
+    try std.testing.expect(!sent.packets.items[0].acknowledged);
+    try std.testing.expectEqual(
+        @as(u64, count - 1),
+        sent.packets.items[1].packet_number,
+    );
+    try std.testing.expect(!sent.packets.items[1].acknowledged);
+}
+
 test "QUIC sent packet tracker preserves non-probe ACK PMTU evidence after compaction" {
     const allocator = std.testing.allocator;
     var sent = SentPacketTracker.init(allocator);

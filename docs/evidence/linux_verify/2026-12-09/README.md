@@ -143,7 +143,7 @@ a cross-platform observation, not a same-host A/B.
 ## Linux WebTransport stream 2x2
 
 Balanced 2x2 (2 repeats x 4 rotations, 40 samples per cell; 4 MiB stream,
-16-KiB chunks, 1-MiB stream window, PMTUD off):
+16-KiB chunks, 1-MiB stream window, PMTUD off). Before the sent-packet fix:
 
 | role pair | median | min | max |
 | --- | --- | --- | --- |
@@ -152,11 +152,34 @@ Balanced 2x2 (2 repeats x 4 rotations, 40 samples per cell; 4 MiB stream,
 | wtransport-client+netz-server | 197.47 | 190.14 | 212.51 |
 | wtransport-client+wtransport-server | 158.16 | 78.56 | 307.95 |
 
-The netz-net cell is an outlier: both netz endpoints are fast against
-wtransport peers, yet together they sustain only ~25 MiB/s. Forcing
-`--netz-ack-every=1` (22.5-26.9) or a 1-ms ACK delay (22.1-26.3) does not
-change it, so the interaction is not ACK cadence. The netz client send loop
-and the netz server's flow-control/control-capsule cadence are the prime
-suspects and the cell is under investigation; it is not a ledger reference.
-The cross pairs are the usable Linux data. This is a cross-platform
-observation, not a same-host A/B.
+After the fix, same host and shape:
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | 172.33 | 98.97 | 183.83 |
+| netz-client+wtransport-server | **213.10** | 126.04 | 233.87 |
+| wtransport-client+netz-server | 209.11 | 193.99 | 216.33 |
+| wtransport-client+wtransport-server | 157.63 | 150.38 | 363.04 |
+
+The first Linux run of this matrix measured netz-net at 24.59 (15.13-27.92)
+while both endpoints were fast against wtransport peers. The cause was not
+ACK cadence or decimation: `SentPacketTracker` kept every sent packet whose
+prefix was pinned by a lost packet that the peer never acknowledges again.
+The netz server's early loss pattern produced such packets, and from then on
+every ACK scanned the complete connection history. The netz client saturated
+one core (66% of CPU in the two loss-detection scans), its smoothed RTT
+estimate inflated from 84 us to 10.8 ms as delayed ACKs waited behind receive
+processing, and pacing collapsed from ~280 MB/s to ~51 MB/s; the per-round
+throughput decayed geometrically from ~185 to ~25 MiB/s within one
+connection. quinn peers did not leave a stuck lost prefix, which is why only
+the netz-net cell decayed.
+
+The fix retires lost and never-in-flight packets together with acknowledged
+ones, adds a `first_active_index` scan cursor that skips them, and truncates
+retirement at the last acknowledged packet so a trailing lost run stays
+available to persistent-congestion detection. New unit tests cover both the
+lost-prefix retirement and the retained trailing run. After the fix the same
+matrix measures 172.33 (98.97-183.83) for netz-net, 7.0x the old median; the
+client's smoothed RTT returns to 0.67 ms, peak live bytes at 25 rounds drop
+from 15.85 MB to 6.19 MB, and the cross pairs stay within noise. This is a
+cross-platform observation, not a same-host A/B.

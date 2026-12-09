@@ -139,15 +139,22 @@ pair combines the wtransport client with the netz server. Datagram ping-pong
 netz-net pair is 24% faster than the peer pair. Evidence:
 `docs/evidence/webtransport_wtransport_matrix/2026-12-08/`.
 
-A Linux x86_64 2x2 of the same stream shape (40 samples per cell) measured
-24.59 (netz/netz), 221.67 (netz client + wtransport server), 197.47
+A Linux x86_64 2x2 of the same stream shape (40 samples per cell) first
+measured 24.59 (netz/netz), 221.67 (netz client + wtransport server), 197.47
 (wtransport client + netz server) and 158.16 (wtransport/wtransport, bimodal
-78.56-307.95) logical MiB/s. The netz-net cell is an outlier: both endpoints
-are fast against wtransport peers, and forcing ACK-every=1 or a 1-ms ACK
-delay does not change it (22-27 MiB/s). The netz client send loop and the
-netz server flow-control/control-capsule cadence are the prime suspects; the
-cell is under investigation and is not a ledger reference. The cross pairs
-are the usable Linux data. Cross-platform observation, not a same-host A/B.
+78.56-307.95) logical MiB/s. The netz-net cell was an outlier because
+`SentPacketTracker` retained the complete sent history once a lost packet
+that the peer never acknowledges again pinned the acknowledged prefix; the
+netz server's early loss pattern produced such packets, loss detection then
+scanned the growing history on every ACK, the client saturated one core, its
+RTT estimate inflated to ~10.8 ms and pacing collapsed. The fix retires lost
+and never-in-flight packets with the acknowledged prefix, scans loss
+detection from a `first_active_index` cursor, and keeps a trailing lost run
+for persistent-congestion detection. The same matrix now measures 172.33
+(98.97-183.83), 213.10 (126.04-233.87), 209.11 (193.99-216.33) and 157.63
+(150.38-363.04) logical MiB/s: netz-net is 7.0x faster, the cross pairs stay
+within noise, and the client's peak live bytes at 25 rounds drop from
+15.85 MB to 6.19 MB. Cross-platform observation, not a same-host A/B.
 Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 At a shared 1472-byte MTU (`--pmtud`; the benchmark disables PMTUD unless

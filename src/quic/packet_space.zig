@@ -425,8 +425,17 @@ pub const SentPacketTracker = struct {
     /// connection lifetime. The packet array remains intact for duplicate ACK
     /// validation and diagnostics; hot ACK/loss scans start at this cursor.
     first_unacknowledged_index: usize = 0,
-    /// Contiguous sent packet-number prefix whose metadata was compacted after
-    /// acknowledgement. Retaining the exact inclusive bounds lets duplicate
+    /// First retained packet that is still a loss-detection candidate: not
+    /// acknowledged, not declared lost, and in flight. Lost packets can never
+    /// be acknowledged in practice (their retransmissions use fresh packet
+    /// numbers), so they must not pin this cursor the way they used to pin
+    /// `first_unacknowledged_index`; otherwise every ACK scans the complete
+    /// connection history and the sender becomes quadratic.
+    first_active_index: usize = 0,
+    /// Contiguous sent packet-number prefix whose metadata was compacted. The
+    /// prefix may contain lost packets, but it always ends at an acknowledged
+    /// packet so a trailing lost run stays available to persistent-congestion
+    /// detection. Retaining the exact inclusive bounds lets duplicate
     /// cumulative ACKs remain valid without keeping one record per packet.
     retired_acknowledged_start: ?u64 = null,
     retired_acknowledged_through: ?u64 = null,
@@ -687,6 +696,10 @@ pub const SentPacketTracker = struct {
                 self.first_unacknowledged_index,
                 self.packets.items.len,
             );
+            self.first_active_index = @min(
+                self.first_active_index,
+                self.packets.items.len,
+            );
             if (latest == tail_index) {
                 self.recomputeLatestAckElicitingInFlight();
             }
@@ -700,6 +713,9 @@ pub const SentPacketTracker = struct {
         if (index < self.first_unacknowledged_index) {
             self.first_unacknowledged_index -= 1;
         }
+        if (index < self.first_active_index) {
+            self.first_active_index -= 1;
+        }
         if (index < self.packets.items.len) {
             self.refreshPacketIndexFrom(index);
         }
@@ -709,6 +725,7 @@ pub const SentPacketTracker = struct {
             self.latest_ack_eliciting_in_flight_index = latest.? - 1;
         }
         self.advanceFirstUnacknowledged();
+        self.advanceFirstActive();
         return true;
     }
 
@@ -734,6 +751,7 @@ pub const SentPacketTracker = struct {
         }
         self.observeAcknowledged(packet_number);
         self.advanceFirstUnacknowledged();
+        self.advanceFirstActive();
         return true;
     }
 
@@ -1116,7 +1134,7 @@ pub const SentPacketTracker = struct {
                 acked.ecn_ce_delta = ecn_validation.ce_delta;
             }
         }
-        self.compactAcknowledgedPrefix();
+        self.compactRetiredPrefix();
         return acked;
     }
 
@@ -1489,7 +1507,7 @@ pub const SentPacketTracker = struct {
             return lost;
         }
         const scan_start = if (sorted_packets)
-            self.first_unacknowledged_index
+            self.first_active_index
         else
             0;
         for (self.packets.items[scan_start..], scan_start..) |*packet, index| {
@@ -1544,6 +1562,7 @@ pub const SentPacketTracker = struct {
             }
         }
         if (cached_latest_lost) self.recomputeLatestAckElicitingInFlight();
+        self.advanceFirstActive();
         return lost;
     }
 
@@ -1590,7 +1609,7 @@ pub const SentPacketTracker = struct {
         const sorted_packets = self.packetsSortedAscending();
         if (sorted_packets and self.largestBeforeFirstPacket(largest_acknowledged)) return lost;
         const scan_start = if (sorted_packets)
-            self.first_unacknowledged_index
+            self.first_active_index
         else
             0;
         for (self.packets.items[scan_start..], scan_start..) |*packet, index| {
@@ -1668,6 +1687,7 @@ pub const SentPacketTracker = struct {
             }
         }
         if (cached_latest_lost) self.recomputeLatestAckElicitingInFlight();
+        self.advanceFirstActive();
         return lost;
     }
 
@@ -1707,7 +1727,11 @@ pub const SentPacketTracker = struct {
         var deadline: ?u64 = null;
         const sorted_packets = self.packetsSortedAscending();
         if (sorted_packets and self.largestBeforeFirstPacket(largest_acknowledged)) return null;
-        for (self.packets.items) |packet| {
+        const scan_start = if (sorted_packets)
+            self.first_active_index
+        else
+            0;
+        for (self.packets.items[scan_start..]) |packet| {
             if (largest_acknowledged) |largest| {
                 if (packet.packet_number > largest) {
                     if (sorted_packets) break;
@@ -1792,7 +1816,7 @@ pub const SentPacketTracker = struct {
 
         var latest: ?u64 = null;
         const scan_start = if (self.packetsSortedAscending())
-            self.first_unacknowledged_index
+            self.first_active_index
         else
             0;
         for (self.packets.items[scan_start..]) |packet| {
@@ -2049,6 +2073,7 @@ pub const SentPacketTracker = struct {
                 self.recomputeLatestAckElicitingInFlight();
             }
             self.advanceFirstUnacknowledged();
+            self.advanceFirstActive();
             return result;
         }
         var result: AckResult = .{};
@@ -2076,6 +2101,7 @@ pub const SentPacketTracker = struct {
             }
             if (cached_latest_acked) self.recomputeLatestAckElicitingInFlight();
             self.advanceFirstUnacknowledged();
+            self.advanceFirstActive();
             return result;
         }
 
@@ -2093,6 +2119,7 @@ pub const SentPacketTracker = struct {
         }
         if (cached_latest_acked) self.recomputeLatestAckElicitingInFlight();
         self.advanceFirstUnacknowledged();
+        self.advanceFirstActive();
         return result;
     }
 
@@ -2290,7 +2317,7 @@ pub const SentPacketTracker = struct {
     fn recomputeLatestAckElicitingInFlight(self: *SentPacketTracker) void {
         self.latest_ack_eliciting_in_flight_index = null;
         const scan_start = if (self.packetsSortedAscending())
-            self.first_unacknowledged_index
+            self.first_active_index
         else
             0;
         for (self.packets.items[scan_start..], scan_start..) |packet, index| {
@@ -2302,7 +2329,7 @@ pub const SentPacketTracker = struct {
     fn scanLatestAckElicitingInFlightSentTime(self: SentPacketTracker) ?u64 {
         var latest: ?u64 = null;
         const scan_start = if (self.packetsSortedAscending())
-            self.first_unacknowledged_index
+            self.first_active_index
         else
             0;
         for (self.packets.items[scan_start..]) |packet| {
@@ -2320,7 +2347,7 @@ pub const SentPacketTracker = struct {
     ) ?u64 {
         var latest: ?u64 = null;
         const scan_start = if (self.packetsSortedAscending())
-            self.first_unacknowledged_index
+            self.first_active_index
         else
             0;
         for (self.packets.items[scan_start..]) |packet| {
@@ -2457,6 +2484,9 @@ pub const SentPacketTracker = struct {
         return packet_number >= start and packet_number <= end;
     }
 
+    /// Number of sent packet numbers covered by the retired range. The range
+    /// may contain lost packets, all of which were still sent, so it remains
+    /// the correct bound for ACK-frame validation.
     fn retiredAcknowledgedCount(self: SentPacketTracker) usize {
         const start = self.retired_acknowledged_start orelse return 0;
         const end = self.retired_acknowledged_through orelse return 0;
@@ -2476,10 +2506,15 @@ pub const SentPacketTracker = struct {
         return intersection_end - intersection_start + 1;
     }
 
-    fn compactAcknowledgedPrefix(self: *SentPacketTracker) void {
+    /// Retire a contiguous prefix of packets that no longer participate in
+    /// loss detection. Lost packets are included: their retransmissions use
+    /// fresh packet numbers, so the original numbers are never acknowledged
+    /// and would otherwise pin the complete connection history. The prefix is
+    /// truncated to the last acknowledged packet so a trailing lost run stays
+    /// available to persistent-congestion accounting.
+    fn compactRetiredPrefix(self: *SentPacketTracker) void {
         if (!self.packetsSortedAscending() or
-            self.first_unacknowledged_index <
-                compact_acknowledged_threshold)
+            self.first_active_index < compact_acknowledged_threshold)
         {
             return;
         }
@@ -2489,15 +2524,18 @@ pub const SentPacketTracker = struct {
         else
             self.packets.items[0].packet_number;
         var compact_count: usize = 0;
+        var last_acknowledged: ?usize = null;
         var expected = expected_start;
-        while (compact_count < self.first_unacknowledged_index) {
+        while (compact_count < self.first_active_index) {
             const packet = self.packets.items[compact_count];
-            if (!packet.acknowledged or packet.packet_number != expected) {
+            if (!retirablePacket(packet) or packet.packet_number != expected) {
                 break;
             }
+            if (packet.acknowledged) last_acknowledged = compact_count;
             compact_count += 1;
             expected +|= 1;
         }
+        compact_count = if (last_acknowledged) |index| index + 1 else return;
         if (compact_count < compact_acknowledged_threshold) return;
 
         const first = self.packets.items[0].packet_number;
@@ -2519,11 +2557,18 @@ pub const SentPacketTracker = struct {
             self.packets.items[compact_count..],
         );
         self.packets.items.len = remaining;
-        self.first_unacknowledged_index -= compact_count;
+        self.first_unacknowledged_index -|= compact_count;
+        self.first_active_index -|= compact_count;
         if (self.latest_ack_eliciting_in_flight_index) |index| {
             self.latest_ack_eliciting_in_flight_index =
                 if (index < compact_count) null else index - compact_count;
         }
+        self.advanceFirstUnacknowledged();
+        self.advanceFirstActive();
+    }
+
+    fn retirablePacket(packet: SentPacket) bool {
+        return packet.acknowledged or packet.lost or !packet.in_flight;
     }
 
     fn advanceFirstUnacknowledged(self: *SentPacketTracker) void {
@@ -2535,6 +2580,18 @@ pub const SentPacketTracker = struct {
             self.packets.items[self.first_unacknowledged_index].acknowledged)
         {
             self.first_unacknowledged_index += 1;
+        }
+    }
+
+    fn advanceFirstActive(self: *SentPacketTracker) void {
+        if (!self.packetsSortedAscending()) {
+            self.first_active_index = 0;
+            return;
+        }
+        while (self.first_active_index < self.packets.items.len and
+            retirablePacket(self.packets.items[self.first_active_index]))
+        {
+            self.first_active_index += 1;
         }
     }
 
