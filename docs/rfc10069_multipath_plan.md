@@ -84,9 +84,13 @@ negotiation gating) while per-path connection behavior remains future work.
    (long headers stay on the initial path). PATH_STATUS is tracked per path:
    `sendPathStatus` advertises backup/available with a per-path sequence, and
    received PATH_STATUS frames update `pathStatus` while stale sequences are
-   ignored. Remaining: PATH_NEW_CONNECTION_ID/PATH_RETIRE_CONNECTION_ID and
-   per-path CID limits, PATH_ABANDON lifecycle, CID-based routing for the
-   batch visitor path, and per-path PTO backoff and PMTU.
+   ignored. PATH_ABANDON is implemented for extra paths: `abandonPath` sends
+   the frame on the initial path and blocks further sends, a received
+   PATH_ABANDON marks the path and is answered on the initial path, and
+   PTO/loss/ACK servicing skips abandoned paths. Remaining:
+   PATH_NEW_CONNECTION_ID/PATH_RETIRE_CONNECTION_ID and per-path CID limits,
+   path-0 abandonment, CID-based routing for the batch visitor path, and
+   per-path PTO backoff and PMTU.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

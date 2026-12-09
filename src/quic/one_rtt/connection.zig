@@ -1691,9 +1691,10 @@ pub const Connection = struct {
         self: *Connection,
         path_id: u32,
         packets: []const []const quic.Frame,
-    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
         if (path_id == 0) return self.sendMany(packets);
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path.abandoned) return error.PathAbandoned;
         if (!path.validated) {
             for (packets) |frames| {
                 if (!framesArePathProbing(frames)) {
@@ -2388,9 +2389,10 @@ pub const Connection = struct {
         self: *Connection,
         path_id: u32,
         frames: []const quic.Frame,
-    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
         if (path_id == 0) return self.send(frames);
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path.abandoned) return error.PathAbandoned;
         if (!path.validated and !framesArePathProbing(frames)) {
             return error.PathNotValidated;
         }
@@ -2426,7 +2428,7 @@ pub const Connection = struct {
     pub fn sendPathChallengeOnPath(
         self: *Connection,
         path_id: u32,
-    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
         if (path_id == 0) return error.InvalidPathId;
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         var challenge: [8]u8 = undefined;
@@ -2446,7 +2448,7 @@ pub const Connection = struct {
         self: *Connection,
         path_id: u32,
         status: quic.path.Status,
-    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         path.local_status = status;
         path.local_status_sequence += 1;
@@ -2472,6 +2474,55 @@ pub const Connection = struct {
     ) ?quic.path.Status {
         const path = self.pathState(path_id) orelse return null;
         return path.peer_status;
+    }
+
+    /// Abandon an RFC 10069 path above the initial path. Sends PATH_ABANDON on
+    /// the initial path, then refuses further sends on the abandoned path.
+    /// Path-0 abandonment (which implies closing the connection when no other
+    /// path remains) is not supported yet.
+    pub fn abandonPath(
+        self: *Connection,
+        path_id: u32,
+        error_code: u64,
+    ) (Error || error{InvalidPathId})!void {
+        if (path_id == 0) return error.InvalidPathId;
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path.abandoned) return;
+        path.abandoned = true;
+        path.abandon_sent = true;
+        const frames = [_]quic.Frame{.{ .path_abandon = .{
+            .path_id = path_id,
+            .error_code = error_code,
+        } }};
+        try self.send(&frames);
+    }
+
+    /// Handle a received PATH_ABANDON. The path stops carrying packets; if we
+    /// have not abandoned it ourselves, answer with PATH_ABANDON on the
+    /// initial path. Unknown or already-abandoned paths are ignored.
+    fn receivePathAbandon(
+        self: *Connection,
+        frame: quic.PathAbandonFrame,
+    ) Error!void {
+        const id = std.math.cast(u32, frame.path_id) orelse return;
+        if (id == 0) return;
+        const target = self.pathState(id) orelse return;
+        // A peer PATH_ABANDON after we already abandoned the path is the
+        // peer's acknowledgement; record it without answering again.
+        if (target.abandoned) {
+            target.abandon_received = true;
+            return;
+        }
+        target.abandoned = true;
+        target.abandon_received = true;
+        if (!target.abandon_sent) {
+            target.abandon_sent = true;
+            const response = [_]quic.Frame{.{ .path_abandon = .{
+                .path_id = frame.path_id,
+                .error_code = frame.error_code,
+            } }};
+            try self.send(&response);
+        }
     }
 
     fn receivePathStatus(
@@ -5934,6 +5985,7 @@ pub const Connection = struct {
             max_probes,
         );
         for (self.extra_paths.items) |*path| {
+            if (path.abandoned) continue;
             if (total >= max_probes) break;
             total += try self.retransmitPtoProbesForPath(
                 path,
@@ -6124,6 +6176,7 @@ pub const Connection = struct {
             return self.retransmitPacketThresholdLosses(max_retransmissions);
         }
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path.abandoned) return 0;
         var retransmitted: usize = 0;
         while (retransmitted < max_retransmissions) {
             const largest = path.space.sent.largestAcknowledged() orelse break;
@@ -6322,6 +6375,7 @@ pub const Connection = struct {
         if (self.close_info != null or self.idle_timed_out) return null;
         var deadline = self.ptoDeadlineFor(&self.path0, self.pmtu_path_epoch);
         for (self.extra_paths.items) |*path| {
+            if (path.abandoned) continue;
             const candidate = self.ptoDeadlineFor(path, 0);
             if (candidate) |value| {
                 deadline = if (deadline) |current|
@@ -6373,6 +6427,7 @@ pub const Connection = struct {
             self.pmtu_path_epoch,
         ) != null;
         for (self.extra_paths.items) |*path| {
+            if (path.abandoned) continue;
             has_recoverable_data = has_recoverable_data or
                 path.recovery.pendingCount() != 0;
             has_ack_eliciting_in_flight = has_ack_eliciting_in_flight or
@@ -7023,7 +7078,7 @@ pub const Connection = struct {
         self: *Connection,
         path_id: u32,
         ack_delay: u64,
-    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
         if (path_id == 0) return self.sendAck(ack_delay);
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         var stack_ranges: [quic.packet_space.ReceivedPacketTracker.stack_ack_range_capacity]quic.AckRange = undefined;
@@ -12924,7 +12979,7 @@ pub const Connection = struct {
         bytes: []const u8,
         ecn: quic.packet_space.EcnCodepoint,
         now_ns: ?u64,
-    ) (Error || error{ InvalidPathId, MultipathControlPending, PathNotValidated })!ReceivedPacket {
+    ) (Error || error{ InvalidPathId, MultipathControlPending, PathNotValidated, PathAbandoned })!ReceivedPacket {
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         if (path_id == 0) {
             return self.processReceivedBytesAt(from, bytes, ecn, now_ns);
@@ -12938,7 +12993,7 @@ pub const Connection = struct {
             self.endpoint,
             path,
         );
-        if (frame_traits.ackEliciting(packet.frames)) {
+        if (!path.abandoned and frame_traits.ackEliciting(packet.frames)) {
             self.sendPathAck(path_id, 0) catch |err| switch (err) {
                 // A paced, control-deferred or not-yet-validated ACK is
                 // retried by the peer's retransmission or the next receive
@@ -12946,6 +13001,7 @@ pub const Connection = struct {
                 error.PacingLimited,
                 error.MultipathControlPending,
                 error.PathNotValidated,
+                error.PathAbandoned,
                 => {},
                 else => return err,
             };
@@ -13963,6 +14019,7 @@ pub const Connection = struct {
                     status.sequence_number,
                     .available,
                 ),
+                .path_abandon => |abandon| try self.receivePathAbandon(abandon),
                 .max_data => |max_data| self.send_flow.updateLimit(max_data.maximum_data),
                 .max_stream_data => |max_stream_data| {
                     if (self.isClosedStream(max_stream_data.stream_id) or

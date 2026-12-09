@@ -59,6 +59,11 @@ pub const State = struct {
     /// frames with an older sequence number are ignored.
     peer_status: Status = .available,
     peer_status_sequence: ?u64 = null,
+    /// RFC 10069 PATH_ABANDON lifecycle. An abandoned path must not carry
+    /// further packets; state is retained until the connection ends.
+    abandoned: bool = false,
+    abandon_sent: bool = false,
+    abandon_received: bool = false,
 
     pub fn init(
         allocator: std.mem.Allocator,
