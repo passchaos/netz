@@ -159,7 +159,8 @@ current source and appropriate runtime evidence before being closed.
   a disabled ceiling dormant (`87a9a004`). `OneRttConfig.apply` applies the same
   minimum-ceiling rule for direct configs, so `pmtu.State.init` cannot
   substitute its 1472-byte default and probe past the caller's ceiling
-  (`c5067b84`).
+  (`c5067b84`). The focused QUIC root passes on the current tree
+  (`zig build test-quic -j1`, exit 0).
 - Strict h2spec 2.6.0 passes 147/147 over h2c, TLS 1.3 and TLS 1.2, and the
   Hyper 1.11.0 gate passes both roles over h2c/TLS (bodies/trailers,
   keep-alive, concurrency, flow-blocked cancellation, GOAWAY drain, pooled
