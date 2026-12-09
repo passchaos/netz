@@ -438,6 +438,48 @@ test "QUIC packet number reconstruction validates bounds" {
     try std.testing.expectError(error.InvalidPacketNumber, protection.reconstructPacketNumber(protection.max_packet_number, &[_]u8{0}));
 }
 
+test "QUIC RFC 10069 PPN nonce composes path ID and packet number" {
+    const iv = [_]u8{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+
+    // Path 0 is bit-identical to the RFC 9001 nonce.
+    try std.testing.expectEqualSlices(
+        u8,
+        &protection.packetProtectionNonce(iv, 0x0102030405060708),
+        &protection.packetProtectionNonceForPath(iv, 0, 0x0102030405060708),
+    );
+    try std.testing.expectEqualSlices(
+        u8,
+        &iv,
+        &protection.pathAdjustedIv(iv, 0),
+    );
+
+    // PPN = path ID (32 bits, network order) || 62-bit packet number; the
+    // nonce is IV XOR PPN (RFC 10069 section 2.4).
+    try std.testing.expectEqualSlices(
+        u8,
+        &.{ 0x01, 0x03, 0x01, 0x07, 0x05, 0x07, 0x05, 0x03, 0x0d, 0x0f, 0x0d, 0x03 },
+        &protection.packetProtectionNonceForPath(iv, 0x01020304, 0x0102030405060708),
+    );
+
+    // The same packet number on different paths must never reuse a nonce.
+    try std.testing.expect(!std.mem.eql(
+        u8,
+        &protection.packetProtectionNonceForPath(iv, 1, 7),
+        &protection.packetProtectionNonceForPath(iv, 2, 7),
+    ));
+
+    // The maximum path ID and packet number remain well-defined.
+    try std.testing.expectEqualSlices(
+        u8,
+        &.{ 0xff, 0xfe, 0xfd, 0xfc, 0x3b, 0xfa, 0xf9, 0xf8, 0xf7, 0xf6, 0xf5, 0xf4 },
+        &protection.packetProtectionNonceForPath(
+            iv,
+            std.math.maxInt(u32),
+            protection.max_packet_number,
+        ),
+    );
+}
+
 test "QUIC Initial packet seal/open roundtrip" {
     const allocator = std.testing.allocator;
     const dcid = [_]u8{ 0x83, 0x94, 0xc8, 0xf0, 0x3e, 0x51, 0x57, 0x08 };

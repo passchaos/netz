@@ -784,6 +784,29 @@ pub fn packetProtectionNonce(iv: [iv_len]u8, packet_number: u64) [iv_len]u8 {
     return traffic_crypto.packetNonce(iv, packet_number);
 }
 
+/// RFC 10069 §2.4 path-and-packet-number nonce support.
+///
+/// The 96-bit PPN places the 32-bit path ID in network byte order ahead of
+/// the 62-bit packet number, so XORing the path ID into the IV prefix is
+/// equivalent to constructing the PPN explicitly. Path 0 leaves the IV
+/// untouched and therefore preserves the RFC 9001 nonce exactly.
+pub fn pathAdjustedIv(iv: [iv_len]u8, path_id: u32) [iv_len]u8 {
+    var adjusted = iv;
+    const encoded = std.mem.nativeToBig(u32, path_id);
+    const path_bytes: [4]u8 = @bitCast(encoded);
+    for (adjusted[0..4], path_bytes) |*byte, path| byte.* ^= path;
+    return adjusted;
+}
+
+pub fn packetProtectionNonceForPath(
+    iv: [iv_len]u8,
+    path_id: u32,
+    packet_number: u64,
+) [iv_len]u8 {
+    std.debug.assert(packet_number <= max_packet_number);
+    return packetProtectionNonce(pathAdjustedIv(iv, path_id), packet_number);
+}
+
 pub fn aes128HeaderProtectionMask(hp_key: [hp_key_len]u8, sample: [header_protection_sample_len]u8) [header_protection_mask_len]u8 {
     var extended = [_]u8{0} ** max_key_len;
     extended[0..hp_key_len].* = hp_key;

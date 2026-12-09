@@ -40,10 +40,14 @@ negotiation gating) while per-path connection behavior remains future work.
    advertised it). Unit tests: transport-parameter round trip, frame round
    trips at varint boundaries, rejection without negotiation, and unknown-frame
    behavior unchanged.
-2. **Per-path packet number spaces.** Introduce path-ID plumbing into the
-   connection: per-path packet number allocation, PPN nonce derivation,
-   per-path sent/received trackers, ACK generation/processing (`PATH_ACK`),
-   RTT/loss/PTO and congestion state per path, and path-aware qlog.
+2. **Per-path packet number spaces.** — **in progress.** The RFC 10069 §2.4
+   PPN nonce is implemented as `protection.packetProtectionNonceForPath` /
+   `protection.pathAdjustedIv` (path 0 is bit-identical to the RFC 9001
+   nonce, and XORing the path ID into the IV prefix keeps vail's existing
+   keyed seal/open usable per path). Remaining: path-ID plumbing into the
+   connection with per-path packet number allocation, per-path sent/received
+   trackers, ACK generation/processing (`PATH_ACK`), RTT/loss/PTO and
+   congestion state per path, and path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path
