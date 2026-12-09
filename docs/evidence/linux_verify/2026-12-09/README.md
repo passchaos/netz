@@ -297,3 +297,12 @@ pairs, up from 24.59 at the start of the day (9.9x). Unpinning the client
 while the server stays on one core raises the same upload to ~350 MiB/s, so
 the pinned matrix measures a single-core sender rather than a protocol
 ceiling.
+
+Capture-backed wire accounting on the same netz-net shape (25 rounds, 100 MiB
+logical): a loopback `tcpdump` counted 96,156 client-to-server datagrams and
+108,991,251 UDP-length bytes (108,222,003 payload) plus 11,007
+server-to-client datagrams and 544,731 bytes (456,675 payload). The userspace
+socket counters reported 96,205/108,269,699 and 11,019/457,379, agreeing
+within 0.05%. Total UDP payload is 108.68 MB for 104.86 MB of logical data, a
+3.6% framing/ACK overhead, so the measured throughput is not inflated by
+hidden retransmissions or ACK amplification.

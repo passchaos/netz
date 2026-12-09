@@ -314,8 +314,11 @@ datagrams and 37% fewer losses for the same 100 MiB, and netz-net now leads
 all four pairs. The pinned netz client still runs at ~100% CPU at 243 MiB/s
 while the same client reaches ~350 MiB/s unpinned, so the single-core sender
 remains the limiter: the netz client + wtransport server cell is 232 versus
-267 for the quinn client against the same netz server. Evidence:
-`docs/evidence/linux_verify/2026-12-09/README.md`.
+267 for the quinn client against the same netz server. A capture-backed check
+on the same shape counted 108.68 MB of UDP payload for 104.86 MB of logical
+data (3.6% framing/ACK overhead) and matched the userspace socket counters
+within 0.05%, so the throughput is not inflated by hidden retransmissions.
+Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 On a remote Ubuntu x86_64 host (32 vCPU, glibc 2.39, Zig 0.16.0, Go
 1.24.13; benchmark GSO/GRO disabled), a balanced 2x2 with 24 samples per
