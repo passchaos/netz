@@ -142,8 +142,10 @@ at `a00bcad7`: HTTP/3 quic-go (v1/v2, both roles), Quinn (both roles plus
 fault reorder), WebTransport wtransport (both role pairs), WebSocket Hyper H2
 (direct and CONNECT proxy), HTTP/2 Hyper (both roles, TLS), strict h2spec
 2.6.0 (147/147 over h2c, TLS 1.3 and TLS 1.2), HTTP/1 Hyper and the unified
-Hyper pool all passed; the curl/nghttp2 external-client gate was not rerun
-because `nghttpd` is absent. External RFC 10069 interop remains open
+Hyper pool all passed. The curl/nghttp2 external-client gate also passed on
+the Linux host (curl 8.5.0, nghttp/nghttpd 1.59.0, both roles, cleartext and
+TLS, H1 chunked and H2 multiplexed bodies/trailers). External RFC 10069
+interop remains open
 because no public peer implementing the published RFC was found.
 
 ## Recheck at `87a9a004` (2026-12-09)

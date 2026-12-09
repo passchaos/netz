@@ -54,6 +54,7 @@ The independent-peer gates were rerun on the same tree (macOS aarch64):
 | HTTP/2 Hyper | both roles over TLS, trailers, KeyUpdate, keep-alive, concurrency, flow-blocked cancellation, GOAWAY drain | `zig build interop-http2-hyper-client -j1` |
 | HTTP/1 Hyper | both roles over TLS, bodies, trailers, Expect, Upgrade/CONNECT, KeyUpdate | `zig build interop-http1-hyper -j1` |
 | Unified pool Hyper | h2 ALPN selection, seven-request shared batch, cancellation, late sibling, reuse | `zig build interop-http-unified-hyper -j1` |
+| curl/nghttp2 (Linux) | both roles, curl HTTP/1.1+h2, libcurl trailers, nghttp h2, netz h2 against nghttpd, cleartext+TLS | `zig build interop-http-external-clients -j1` |
 
 Logs: [external-http3-quic-go.log](external-http3-quic-go.log),
 [external-quic-quinn.log](external-quic-quinn.log),
@@ -64,13 +65,15 @@ Logs: [external-http3-quic-go.log](external-http3-quic-go.log),
 [external-http-unified-hyper.log](external-http-unified-hyper.log),
 [external-h2spec-h2c.log](external-h2spec-h2c.log),
 [external-h2spec-tls13.log](external-h2spec-tls13.log),
-[external-h2spec-tls12.log](external-h2spec-tls12.log).
+[external-h2spec-tls12.log](external-h2spec-tls12.log),
+[external-http-clients-linux.log](external-http-clients-linux.log).
 
-The curl/nghttp2 external-client gate was not rerun on this host because
-`nghttpd` is absent; the 2026-12-09 record remains the latest for it. The
-Quinn gate used its published-crate fallback because the pinned checkout is
-not present on this host. h2spec 2.6.0 was built from its v2.6.0 tag with the
-version ldflags the gate expects.
+The curl/nghttp2 gate ran on the Linux host with curl 8.5.0, nghttp 1.59.0
+and nghttpd 1.59.0; both endpoint roles, HTTP/1.1 chunked and HTTP/2
+multiplexed body/trailer traffic passed over cleartext and certificate-
+verified TLS. The Quinn gate used its published-crate fallback because the
+pinned checkout is not present on this host. h2spec 2.6.0 was built from its
+v2.6.0 tag with the version ldflags the gate expects.
 
 The RFC 10069 multipath gates and cross-platform aggregation evidence are
 recorded in
