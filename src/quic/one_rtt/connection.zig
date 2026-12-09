@@ -5722,25 +5722,60 @@ pub const Connection = struct {
 
     pub fn retransmitPtoProbesAt(self: *Connection, now_ns: ?u64, max_probes: usize) Error!usize {
         if (max_probes == 0) return 0;
-        if (self.path0.recovery.pendingCount() == 0) {
-            if (self.path0.space.sent
+        var total: usize = 0;
+        total += try self.retransmitPtoProbesForPath(
+            &self.path0,
+            self.pmtu_path_epoch,
+            now_ns,
+            max_probes,
+        );
+        for (self.extra_paths.items) |*path| {
+            if (total >= max_probes) break;
+            total += try self.retransmitPtoProbesForPath(
+                path,
+                0,
+                now_ns,
+                max_probes - total,
+            );
+        }
+        return total;
+    }
+
+    fn retransmitPtoProbesForPath(
+        self: *Connection,
+        path: *quic.path.State,
+        path_epoch: u32,
+        now_ns: ?u64,
+        max_probes: usize,
+    ) Error!usize {
+        if (max_probes == 0) return 0;
+        if (path.recovery.pendingCount() == 0) {
+            if (path.space.sent
                 .latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
-                self.pmtu_path_epoch,
+                path_epoch,
             ) == null) {
                 return 0;
             }
-            try self.sendPtoFallbackProbeAt(now_ns);
+            try self.sendPtoFallbackProbeOnPath(path, path_epoch, now_ns);
             self.incrementPtoCount();
             return 1;
         }
-        const limit = @min(max_probes, self.path0.recovery.pendingCount());
-        if (limit > 1) {
+        const limit = @min(max_probes, path.recovery.pendingCount());
+        // The GSO/sendmmsg probe batch is a path-0 fast path; extra paths use
+        // the single-candidate loop so their per-path state stays isolated.
+        if (path.space.path_id == 0 and limit > 1) {
             return try self.retransmitPtoProbeBatchesAt(now_ns, limit);
         }
         var sent_count: usize = 0;
         while (sent_count < limit) : (sent_count += 1) {
-            const candidate = self.path0.recovery.ptoCandidateAt(sent_count) orelse break;
-            try self.retransmitCandidateAt(candidate, .pto_probe, now_ns);
+            const candidate = path.recovery.ptoCandidateAt(sent_count) orelse break;
+            try self.retransmitCandidateOnPath(
+                candidate,
+                .pto_probe,
+                now_ns,
+                path,
+                path_epoch,
+            );
         }
         if (sent_count != 0) self.incrementPtoCount();
         return sent_count;
@@ -5762,8 +5797,21 @@ pub const Connection = struct {
         self: *Connection,
         sent_time_ns: ?u64,
     ) Error!void {
-        try self.validateNextPacketNumber();
-        const packet_number = self.path0.space.next_packet_number;
+        return self.sendPtoFallbackProbeOnPath(
+            &self.path0,
+            self.pmtu_path_epoch,
+            sent_time_ns,
+        );
+    }
+
+    fn sendPtoFallbackProbeOnPath(
+        self: *Connection,
+        path: *quic.path.State,
+        path_epoch: u32,
+        sent_time_ns: ?u64,
+    ) Error!void {
+        try self.validateNextPacketNumberFor(path);
+        const packet_number = path.space.next_packet_number;
         const request_immediate_ack = self.ptoProbeRequestsImmediateAck();
         const payload = [_]u8{if (request_immediate_ack)
             @intFromEnum(quic.FrameType.immediate_ack)
@@ -5771,7 +5819,7 @@ pub const Connection = struct {
             @intFromEnum(quic.FrameType.ping)};
         const packet_number_len = quic.protection.packetNumberLenForPayload(
             packet_number,
-            self.path0.space.sent.largestAcknowledged(),
+            path.space.sent.largestAcknowledged(),
             payload.len,
         );
         const packet_len = try quic.protection.shortPacketLen(.{
@@ -5787,36 +5835,41 @@ pub const Connection = struct {
         }
         std.debug.assert(self.scratch.send_packet.capacity >= packet_len);
 
-        self.path0.congestion.onPtoProbeSent(packet_len);
-        errdefer self.path0.congestion.discard(packet_len);
+        path.congestion.onPtoProbeSent(packet_len);
+        errdefer path.congestion.discard(packet_len);
         // IMMEDIATE_ACK is deliberately not retransmitted: every future PTO
         // creates a fresh request. Legacy PING retains recovery ownership.
         const tracked_recovery = !request_immediate_ack;
-        if (tracked_recovery) _ = try self.path0.recovery.trackSent(
+        if (tracked_recovery) _ = try path.recovery.trackSent(
             packet_number,
             &payload,
         );
         errdefer if (tracked_recovery) {
-            _ = self.path0.recovery.forgetPacketNumber(packet_number);
+            _ = path.recovery.forgetPacketNumber(packet_number);
         };
-        try self.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
+        try path.space.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             packet_len,
             packet_len,
             .not_ect,
             sent_time_ns,
-            self.pmtu_path_epoch,
+            path_epoch,
         );
-        errdefer _ = self.path0.space.sent.forget(packet_number);
-        try self.sendPayloadPacketAt(
+        errdefer _ = path.space.sent.forget(packet_number);
+        try self.sendPayloadPacketWithPacketNumberLenAt(
             packet_number,
             &payload,
+            packet_number_len,
+            .not_ect,
             sent_time_ns,
             true,
+            true,
             false,
+            false,
+            path,
         );
-        self.path0.space.next_packet_number += 1;
+        path.space.next_packet_number += 1;
     }
 
     pub fn retransmitPacketThresholdLoss(self: *Connection) Error!bool {
@@ -5988,7 +6041,14 @@ pub const Connection = struct {
     }
 
     fn basePtoNanos(self: Connection) u64 {
-        return self.path0.rtt_stats.ptoWithMaxAckDelay(
+        return self.basePtoNanosFor(&self.path0);
+    }
+
+    fn basePtoNanosFor(
+        self: Connection,
+        path: *const quic.path.State,
+    ) u64 {
+        return path.rtt_stats.ptoWithMaxAckDelay(
             self.peerMaxAckDelayForPtoNanos(),
         );
     }
@@ -6022,13 +6082,31 @@ pub const Connection = struct {
 
     pub fn ptoDeadline(self: *const Connection) ?u64 {
         if (self.close_info != null or self.idle_timed_out) return null;
-        const sent_time = if (self.path0.recovery.pendingCount() != 0)
-            self.path0.space.sent.latestAckElicitingInFlightSentTimeForPathEpoch(
-                self.pmtu_path_epoch,
+        var deadline = self.ptoDeadlineFor(&self.path0, self.pmtu_path_epoch);
+        for (self.extra_paths.items) |*path| {
+            const candidate = self.ptoDeadlineFor(path, 0);
+            if (candidate) |value| {
+                deadline = if (deadline) |current|
+                    @min(current, value)
+                else
+                    value;
+            }
+        }
+        return deadline;
+    }
+
+    fn ptoDeadlineFor(
+        self: *const Connection,
+        path: *const quic.path.State,
+        path_epoch: u32,
+    ) ?u64 {
+        const sent_time = if (path.recovery.pendingCount() != 0)
+            path.space.sent.latestAckElicitingInFlightSentTimeForPathEpoch(
+                path_epoch,
             )
         else
-            self.path0.space.sent.latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
-                self.pmtu_path_epoch,
+            path.space.sent.latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
+                path_epoch,
             );
         const anchor = sent_time orelse {
             // Recovery owns stable payload groups until any copy is ACKed. A
@@ -6037,19 +6115,31 @@ pub const Connection = struct {
             // leave such orphaned groups timerless; arm an immediate PTO so the
             // blocking/runtime pump can emit a fresh probe and re-establish a
             // normal in-flight deadline.
-            return if (self.path0.recovery.pendingCount() != 0) 0 else null;
+            return if (path.recovery.pendingCount() != 0) 0 else null;
         };
-        return std.math.add(u64, anchor, self.jitteredPtoPeriod()) catch
+        const period = self.pto_jitter_state.period(
+            self.basePtoNanosFor(path),
+            self.pto_count,
+            quic.rtt.timer_granularity_ns,
+            quic.rtt.max_pto_ns,
+        );
+        return std.math.add(u64, anchor, period) catch
             std.math.maxInt(u64);
     }
 
     pub fn lossDetectionTimerDeadline(self: *const Connection) ?LossDetectionTimerDeadline {
         if (self.close_info != null or self.idle_timed_out) return null;
-        const has_recoverable_data = self.path0.recovery.pendingCount() != 0;
-        const has_ack_eliciting_in_flight = self.path0.space.sent
+        var has_recoverable_data = self.path0.recovery.pendingCount() != 0;
+        var has_ack_eliciting_in_flight = self.path0.space.sent
             .latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
             self.pmtu_path_epoch,
         ) != null;
+        for (self.extra_paths.items) |*path| {
+            has_recoverable_data = has_recoverable_data or
+                path.recovery.pendingCount() != 0;
+            has_ack_eliciting_in_flight = has_ack_eliciting_in_flight or
+                path.space.sent.latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(0) != null;
+        }
         const has_active_pmtu_probe = self.pmtud.active_probe_packet_number != null;
         if (!has_recoverable_data and !has_ack_eliciting_in_flight and
             !has_active_pmtu_probe) return null;
@@ -6353,8 +6443,25 @@ pub const Connection = struct {
     }
 
     fn retransmitCandidateAt(self: *Connection, candidate: quic.recovery.Candidate, mode: RetransmitMode, sent_time_ns: ?u64) Error!void {
-        try self.validateNextPacketNumber();
-        const packet_number = self.path0.space.next_packet_number;
+        return self.retransmitCandidateOnPath(
+            candidate,
+            mode,
+            sent_time_ns,
+            &self.path0,
+            self.pmtu_path_epoch,
+        );
+    }
+
+    fn retransmitCandidateOnPath(
+        self: *Connection,
+        candidate: quic.recovery.Candidate,
+        mode: RetransmitMode,
+        sent_time_ns: ?u64,
+        path: *quic.path.State,
+        path_epoch: u32,
+    ) Error!void {
+        try self.validateNextPacketNumberFor(path);
+        const packet_number = path.space.next_packet_number;
         var payload = candidate.payload;
         var payload_in_packet_storage = false;
         var request_immediate_ack = mode == .pto_probe and
@@ -6368,7 +6475,7 @@ pub const Connection = struct {
             const augmented_packet_number_len =
                 quic.protection.packetNumberLenForPayload(
                     packet_number,
-                    self.path0.space.sent.largestAcknowledged(),
+                    path.space.sent.largestAcknowledged(),
                     augmented_len,
                 );
             const augmented_packet_len =
@@ -6399,7 +6506,7 @@ pub const Connection = struct {
         }
         const packet_number_len = quic.protection.packetNumberLenForPayload(
             packet_number,
-            self.path0.space.sent.largestAcknowledged(),
+            path.space.sent.largestAcknowledged(),
             payload.len,
         );
         const packet_len = try quic.protection.shortPacketLen(.{
@@ -6415,31 +6522,36 @@ pub const Connection = struct {
         }
         std.debug.assert(self.scratch.send_packet.capacity >= packet_len);
         switch (mode) {
-            .congestion_controlled => try self.path0.congestion.reserve(packet_len),
-            .pto_probe => self.path0.congestion.onPtoProbeSent(packet_len),
+            .congestion_controlled => try path.congestion.reserve(packet_len),
+            .pto_probe => path.congestion.onPtoProbeSent(packet_len),
         }
-        errdefer self.path0.congestion.discard(packet_len);
+        errdefer path.congestion.discard(packet_len);
 
-        try self.path0.recovery.recordRetransmission(candidate.group_index, packet_number);
-        errdefer _ = self.path0.recovery.forgetPacketNumber(packet_number);
-        try self.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
+        try path.recovery.recordRetransmission(candidate.group_index, packet_number);
+        errdefer _ = path.recovery.forgetPacketNumber(packet_number);
+        try path.space.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
             packet_len,
             packet_len,
             .not_ect,
             sent_time_ns,
-            self.pmtu_path_epoch,
+            path_epoch,
         );
-        errdefer _ = self.path0.space.sent.forget(packet_number);
-        try self.sendPayloadPacketAt(
+        errdefer _ = path.space.sent.forget(packet_number);
+        try self.sendPayloadPacketWithPacketNumberLenAt(
             packet_number,
             payload,
+            packet_number_len,
+            .not_ect,
             sent_time_ns,
             true,
+            true,
+            false,
             payload_in_packet_storage,
+            path,
         );
-        self.path0.space.next_packet_number += 1;
+        path.space.next_packet_number += 1;
     }
 
     fn incrementPtoCount(self: *Connection) void {

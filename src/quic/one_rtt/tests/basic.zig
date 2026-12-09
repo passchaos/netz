@@ -2847,6 +2847,110 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 per-path PTO retransmits on the same path" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x51, 0x52, 0x53, 0x54 };
+    const server_cid = [_]u8{ 0x61, 0x62, 0x63, 0x64 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x77} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x78} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+
+    const path1 = try client.addPath(1, 1);
+    const frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "pto path one",
+    } }};
+    try client.sendOnPath(1, &frames);
+    try std.testing.expect(client.ptoDeadline() != null);
+    try std.testing.expectEqual(@as(usize, 1), path1.recovery.pendingCount());
+
+    // Without an ACK, a PTO retransmits the path-1 frame on path 1 with a new
+    // path-1 packet number; path 0 stays untouched.
+    try std.testing.expectEqual(@as(usize, 1), try client.retransmitPtoProbesAt(null, 2));
+    try std.testing.expectEqual(@as(u64, 2), path1.space.next_packet_number);
+    try std.testing.expectEqual(
+        @as(usize, 2),
+        path1.space.sent.packets.items.len,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        path1.space.sent.packets.items[1].packet_number,
+    );
+    try std.testing.expectEqual(@as(usize, 1), path1.recovery.pendingCount());
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        client.path0.space.next_packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        client.path0.recovery.pendingCount(),
+    );
+
+    // The original and the probe both open with path-1 keys; the probe carries
+    // packet number 1 and the same retransmittable payload bytes.
+    var original = try server_endpoint.receiveBytes();
+    defer original.deinit(allocator);
+    var probe = try server_endpoint.receiveBytes();
+    defer probe.deinit(allocator);
+    var opened_original = try quic.protection.openShortPacket(
+        allocator,
+        quic.protection.withPathIv(client_keys, 1),
+        original.bytes,
+        server_cid.len,
+        0,
+    );
+    defer opened_original.deinit(allocator);
+    var opened_probe = try quic.protection.openShortPacket(
+        allocator,
+        quic.protection.withPathIv(client_keys, 1),
+        probe.bytes,
+        server_cid.len,
+        1,
+    );
+    defer opened_probe.deinit(allocator);
+    try std.testing.expectEqual(@as(u64, 1), opened_probe.packet_number);
+    try std.testing.expectEqualSlices(
+        u8,
+        opened_original.payload,
+        opened_probe.payload,
+    );
+}
+
 test "QUIC 1-RTT partial reset delivery preserves fair polling" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
