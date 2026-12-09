@@ -71,8 +71,12 @@ negotiation gating) while per-path connection behavior remains future work.
    sends a PATH_CHALLENGE on the path, the peer answers with PATH_RESPONSE on
    the same path, and application frames are rejected with
    `PathNotValidated` until validation succeeds (only probing frames may use
-   an unvalidated path). Remaining: CID-based receive routing, per-path
-   loss/PTO backoff and PMTU, ECN validation per path, and path-aware qlog.
+   an unvalidated path). ECN is per path: extra-path sends mark ECT0 only from
+   that path's own validation state, and a PATH_ACK carrying usable ECN
+   counters validates the path (a plain PATH_ACK for ECT packets disables
+   marking on it); CE deltas reduce that path's congestion window. Remaining:
+   CID-based receive routing, per-path loss/PTO backoff and PMTU, and
+   path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

@@ -2372,7 +2372,7 @@ pub const Connection = struct {
             const now_ns = self.monotonicNowNs();
             self.sendTrackedFramesEcnAtUncheckedWithTraits(
                 frames,
-                self.autoEcnForFrames(frames),
+                self.autoEcnForFramesOnPath(frames, path),
                 now_ns,
                 null,
                 path,
@@ -5046,9 +5046,20 @@ pub const Connection = struct {
         self: Connection,
         frames: []const quic.Frame,
     ) quic.packet_space.EcnCodepoint {
+        return self.autoEcnForFramesOnPath(frames, &self.path0);
+    }
+
+    /// RFC 9000 ECN marking is per path: an extra path must never inherit the
+    /// initial path's validation state.
+    fn autoEcnForFramesOnPath(
+        self: Connection,
+        frames: []const quic.Frame,
+        path: *const quic.path.State,
+    ) quic.packet_space.EcnCodepoint {
+        _ = self;
         if (!(frame_traits.analyze(frames) catch return .not_ect)
             .autoEcnEligible()) return .not_ect;
-        if (!self.path0.ecn_path.mayMarkEct0()) return .not_ect;
+        if (!path.ecn_path.mayMarkEct0()) return .not_ect;
         return .ect0;
     }
 
@@ -9903,6 +9914,29 @@ pub const Connection = struct {
             target.congestion.onRttSample(
                 sample.largest_acknowledged,
                 sample.latest_rtt_ns,
+            );
+        }
+        // RFC 9000 §13.4.2 ECN validation is per path. A PATH_ACK that carries
+        // usable ECN counters validates the path; a plain PATH_ACK for ECT
+        // packets disables further marking on it.
+        if (path_ack.ack.ecn_counts != null and
+            (acked.current_path_ect0_packets != 0 or
+                acked.current_path_ect1_packets != 0))
+        {
+            target.ecn_path.onValidatedAck();
+        } else if (path_ack.ack.ecn_counts == null and
+            (acked.ect0_packets != 0 or acked.ect1_packets != 0))
+        {
+            target.ecn_path.onValidationFailure();
+        }
+        if (acked.ecn_ce_delta > 0 and
+            (acked.current_path_ect0_packets != 0 or
+                acked.current_path_ect1_packets != 0) and
+            acked.current_path_ect0_packets == acked.ect0_packets and
+            acked.current_path_ect1_packets == acked.ect1_packets)
+        {
+            target.congestion.onExplicitCongestion(
+                now_ns orelse self.monotonicNowNs(),
             );
         }
         target.congestion.onAckedWithContextAndUtilization(

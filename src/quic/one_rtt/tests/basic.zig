@@ -2777,6 +2777,11 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
         .data = "multipath receive",
     } }};
     try client.sendOnPath(1, &frames);
+    // Path-1 ECN marking uses the path's own validation state.
+    try std.testing.expectEqual(
+        quic.packet_space.EcnCodepoint.ect0,
+        client.pathState(1).?.space.sent.packets.items[0].ecn,
+    );
 
     // Server receives the datagram on path 1 and tracks it in the path-1
     // space while leaving path 0 untouched.
@@ -2786,7 +2791,7 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
         1,
         client_endpoint.address(),
         client_datagram.bytes,
-        .not_ect,
+        .ect0,
         null,
     );
     defer received.deinit(allocator);
@@ -2827,10 +2832,12 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
         acked.frames[0].path_ack.ack.largest_acknowledged,
     );
 
-    // The client applied the PATH_ACK to the path-1 sent packet.
+    // The client applied the PATH_ACK to the path-1 sent packet. The ACK
+    // carried ECN counters, so path-1 ECN validation stays enabled.
     try std.testing.expect(
         client.pathState(1).?.space.sent.packets.items[0].acknowledged,
     );
+    try std.testing.expect(client.pathState(1).?.ecn_path.mayMarkEct0());
     try std.testing.expectEqual(
         @as(usize, 0),
         client.pathState(1).?.congestion.bytes_in_flight,
