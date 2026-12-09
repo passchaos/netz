@@ -245,4 +245,7 @@ fixed-binary A/B won 6/6 runs at 235-253 MiB/s against 170-178 for the
 reserve build. The single 145 and 100 MiB/s minima and the pure-Rust
 control's 82.57 minimum are shared-host stalls; the medians and the
 per-run A/B are the usable evidence. The netz-net cell now leads all four
-pairs, up from 24.59 at the start of the day (9.9x).
+pairs, up from 24.59 at the start of the day (9.9x). Unpinning the client
+while the server stays on one core raises the same upload to ~350 MiB/s, so
+the pinned matrix measures a single-core sender rather than a protocol
+ceiling.

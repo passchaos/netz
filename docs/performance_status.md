@@ -178,9 +178,12 @@ per datagram. The same Linux matrix measures 243.62 (145.01-256.71), 232.15
 (225.22-249.32), 266.86 (100.12-287.78) and 154.21 (82.57-185.41) logical
 MiB/s: the netz server receiver gains 35-36%, an interleaved fixed-binary
 A/B won 6/6 runs at 235-253 versus 170-178, and netz-net now leads all four
-pairs at 9.9x its morning median. The low minima and the pure-Rust control's
-82.57 are shared-host stalls; medians and per-run A/B are the usable
-evidence. Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
+pairs at 9.9x its morning median. Unpinning the client while the server
+stays on one core raises the same upload to ~350 MiB/s, so the pinned matrix
+measures a single-core sender rather than a protocol ceiling. The low minima
+and the pure-Rust control's 82.57 are shared-host stalls; medians and
+per-run A/B are the usable evidence. Evidence:
+`docs/evidence/linux_verify/2026-12-09/README.md`.
 
 At a shared 1472-byte MTU (`--pmtud`; the benchmark disables PMTUD unless
 asked), wtransport/wtransport rises to
