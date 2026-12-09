@@ -12707,6 +12707,65 @@ pub const Connection = struct {
         );
     }
 
+    /// Receive one extra-path datagram for a visitor callback. The general
+    /// receive path applies frames with the path's keys and packet numbers,
+    /// answers with PATH_ACK and drains that path's packet-threshold losses;
+    /// the callback only observes the result.
+    fn processExtraPathDatagramVisitingAt(
+        self: *Connection,
+        path: *quic.path.State,
+        from: net.IpAddress,
+        bytes: []u8,
+        destination_connection_id_len: usize,
+        ecn: quic.packet_space.EcnCodepoint,
+        now_ns: ?u64,
+        received_on: ?*quic.runtime.Endpoint,
+        context: anytype,
+        comptime visitor: anytype,
+    ) (Error ||
+        error{ MultipathControlPending, PathNotValidated, PathAbandoned, InvalidPathId } ||
+        callbackErrorSet(visitor))!bool {
+        var packet = self.processReceivedBytesWithDestinationIdAt(
+            from,
+            bytes,
+            destination_connection_id_len,
+            ecn,
+            now_ns,
+            received_on,
+            path,
+        ) catch |err| {
+            if (err == error.DuplicatePacket) return false;
+            if (runtime.isDiscardedShortPacketError(err)) return false;
+            return err;
+        };
+        defer packet.deinit(self.endpoint.allocator);
+        if (!path.abandoned and frame_traits.ackEliciting(packet.frames)) {
+            self.sendPathAck(path.space.path_id, 0) catch |err| switch (err) {
+                error.PacingLimited,
+                error.MultipathControlPending,
+                error.PathNotValidated,
+                error.PathAbandoned,
+                => {},
+                else => return err,
+            };
+        }
+        _ = self.retransmitPathPacketThresholdLosses(
+            path.space.path_id,
+            max_batch_packets,
+        ) catch |err| switch (err) {
+            error.PacingLimited, error.CongestionLimited => {},
+            else => return err,
+        };
+        try visitor(context, .{
+            .from = packet.from,
+            .packet_number = packet.packet.packet_number,
+            .frames = packet.frames,
+            .peer_initiated_key_update = packet.peer_initiated_key_update,
+            .path_id = path.space.path_id,
+        });
+        return true;
+    }
+
     fn processReceivedBytesVisitingWithDestinationIdAt(
         self: *Connection,
         from: net.IpAddress,
@@ -12718,6 +12777,30 @@ pub const Connection = struct {
         context: anytype,
         comptime visitor: anytype,
     ) (Error || callbackErrorSet(visitor))!bool {
+        const path = self.receivePathForPacket(
+            bytes,
+            destination_connection_id_len,
+        );
+        if (path.space.path_id != 0) {
+            return self.processExtraPathDatagramVisitingAt(
+                path,
+                from,
+                bytes,
+                destination_connection_id_len,
+                ecn,
+                now_ns,
+                received_on,
+                context,
+                visitor,
+            ) catch |err| switch (err) {
+                error.MultipathControlPending,
+                error.PathNotValidated,
+                error.PathAbandoned,
+                error.InvalidPathId,
+                => false,
+                else => |other| return @errorCast(other),
+            };
+        }
         const reset_candidate = quic.stateless_reset.tokenCandidate(bytes);
         const current = self.openCurrentShortPacketInPlaceForKeyPhase(
             self.receive_key_phase.currentKeyPhase(),
@@ -12765,7 +12848,7 @@ pub const Connection = struct {
             ecn,
             now_ns,
             received_on,
-            &self.path0,
+            path,
         ) catch |err| {
             // Raised by receive packet-number preflight before frame effects.
             if (err == error.DuplicatePacket) return false;
@@ -12778,6 +12861,7 @@ pub const Connection = struct {
             .packet_number = packet.packet.packet_number,
             .frames = packet.frames,
             .peer_initiated_key_update = packet.peer_initiated_key_update,
+            .path_id = path.space.path_id,
         });
         return true;
     }
@@ -12869,6 +12953,32 @@ pub const Connection = struct {
             const bytes = datagrams.datagramAtMutable(index) orelse
                 return error.InvalidPacket;
             if (isDiscardedLongHeaderPacket(bytes)) continue;
+            const path = self.receivePathForPacket(
+                bytes,
+                self.config.local_connection_id.len,
+            );
+            if (path.space.path_id != 0) {
+                const delivered = self.processExtraPathDatagramVisitingAt(
+                    path,
+                    datagrams.from,
+                    bytes,
+                    self.config.local_connection_id.len,
+                    datagrams.ecn,
+                    now_ns,
+                    datagrams.received_on,
+                    context,
+                    visitor,
+                ) catch |err| switch (err) {
+                    error.MultipathControlPending,
+                    error.PathNotValidated,
+                    error.PathAbandoned,
+                    error.InvalidPathId,
+                    => false,
+                    else => |other| return @errorCast(other),
+                };
+                if (delivered) completed += 1;
+                continue;
+            }
             const reset_candidate = quic.stateless_reset.tokenCandidate(bytes);
             const current = self.openCurrentShortPacketInPlaceForKeyPhase(
                 self.receive_key_phase.currentKeyPhase(),
@@ -12925,6 +13035,7 @@ pub const Connection = struct {
                     .packet_number = packet.packet.packet_number,
                     .frames = packet.frames,
                     .peer_initiated_key_update = packet.peer_initiated_key_update,
+                    .path_id = path.space.path_id,
                 });
             }
             completed += 1;

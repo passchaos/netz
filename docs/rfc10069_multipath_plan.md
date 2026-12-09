@@ -101,8 +101,12 @@ negotiation gating) while per-path connection behavior remains future work.
    path (RFC 9002 §6.2.1): each path's PTO deadline uses its own backoff
    count, probes increment that path's count, and a PATH_ACK resets it.
    `active_connection_id_limit` is enforced per path for issued local CIDs
-   (`countPathCids`), matching RFC 10069 §2.2. Remaining: path-0 abandonment,
-   CID-based routing for the batch visitor path, and per-path PMTU.
+   (`countPathCids`), matching RFC 10069 §2.2. The borrowed visitor/batch
+   receive path is CID-aware: `ReceivedPacketView` carries `path_id`,
+   extra-path datagrams use the path's keys and packet numbers with an
+   immediate PATH_ACK, and the HTTP/3 cursor skips its path-0 ACK
+   bookkeeping for those packets. Remaining: path-0 abandonment and
+   per-path PMTU.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

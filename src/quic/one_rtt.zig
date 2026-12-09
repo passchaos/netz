@@ -244,6 +244,8 @@ pub const ReceivedPacketView = struct {
     packet_number: u64,
     frames: []const quic.Frame,
     peer_initiated_key_update: bool = false,
+    /// RFC 10069 path that carried the packet (0 for the initial path).
+    path_id: u32 = 0,
 };
 
 pub const PendingDatagramObserver = struct {

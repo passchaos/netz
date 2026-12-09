@@ -106,34 +106,39 @@ pub const Connection = struct {
                 adapter: *AdapterContext,
                 packet: quic.one_rtt.ReceivedPacketView,
             ) Error!void {
-                _ = try adapter.connection.retransmitPacketThresholdLosses(
-                    quic.one_rtt.max_batch_packets,
-                );
-                if (adapter.cursor.batch_ack_active) {
-                    const before =
-                        adapter.cursor.batch_ack.ack_eliciting_count;
-                    try adapter.cursor.batch_ack.observe(packet);
-                    if (adapter.cursor.batch_ack.ack_eliciting_count !=
-                        before)
-                    {
-                        adapter.connection.noteAckElicitingPacket();
+                // Extra RFC 10069 paths already sent their PATH_ACK and
+                // drained path losses in the receive path; the cursor's ACK
+                // bookkeeping is path-0 state.
+                if (packet.path_id == 0) {
+                    _ = try adapter.connection.retransmitPacketThresholdLosses(
+                        quic.one_rtt.max_batch_packets,
+                    );
+                    if (adapter.cursor.batch_ack_active) {
+                        const before =
+                            adapter.cursor.batch_ack.ack_eliciting_count;
+                        try adapter.cursor.batch_ack.observe(packet);
+                        if (adapter.cursor.batch_ack.ack_eliciting_count !=
+                            before)
+                        {
+                            adapter.connection.noteAckElicitingPacket();
+                        }
+                    } else if (try_only) {
+                        _ = adapter.connection.trySendAckForPacketIfNeeded(
+                            packet.packet_number,
+                            packet.frames,
+                        ) catch |err| {
+                            cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
+                            adapter.cursor.ack_pending = true;
+                        };
+                    } else {
+                        _ = adapter.connection.sendAckForPacketIfNeeded(
+                            packet.packet_number,
+                            packet.frames,
+                        ) catch |err| {
+                            cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
+                            adapter.cursor.ack_pending = true;
+                        };
                     }
-                } else if (try_only) {
-                    _ = adapter.connection.trySendAckForPacketIfNeeded(
-                        packet.packet_number,
-                        packet.frames,
-                    ) catch |err| {
-                        cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
-                        adapter.cursor.ack_pending = true;
-                    };
-                } else {
-                    _ = adapter.connection.sendAckForPacketIfNeeded(
-                        packet.packet_number,
-                        packet.frames,
-                    ) catch |err| {
-                        cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
-                        adapter.cursor.ack_pending = true;
-                    };
                 }
                 try visitor(adapter.context, packet);
             }
@@ -173,22 +178,24 @@ pub const Connection = struct {
                 adapter: *AdapterContext,
                 packet: quic.one_rtt.ReceivedPacketView,
             ) Error!void {
-                if (try_only) {
-                    _ = adapter.connection.trySendAckForPacketIfNeeded(
-                        packet.packet_number,
-                        packet.frames,
-                    ) catch |err| {
-                        cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
-                        adapter.cursor.ack_pending = true;
-                    };
-                } else {
-                    _ = adapter.connection.sendAckForPacketIfNeeded(
-                        packet.packet_number,
-                        packet.frames,
-                    ) catch |err| {
-                        cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
-                        adapter.cursor.ack_pending = true;
-                    };
+                if (packet.path_id == 0) {
+                    if (try_only) {
+                        _ = adapter.connection.trySendAckForPacketIfNeeded(
+                            packet.packet_number,
+                            packet.frames,
+                        ) catch |err| {
+                            cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
+                            adapter.cursor.ack_pending = true;
+                        };
+                    } else {
+                        _ = adapter.connection.sendAckForPacketIfNeeded(
+                            packet.packet_number,
+                            packet.frames,
+                        ) catch |err| {
+                            cancellation.preserveIgnored(adapter.connection.endpoint.io, err);
+                            adapter.cursor.ack_pending = true;
+                        };
+                    }
                 }
                 try visitor(adapter.context, packet);
             }
