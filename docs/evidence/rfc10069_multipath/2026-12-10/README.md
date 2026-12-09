@@ -41,6 +41,10 @@ macOS run reports one skip instead of running it.
   rejected as `AuthenticationFailed` without touching receive state, and the
   pending path-1 recovery group is retransmitted there with a fresh packet
   number (`07ddf24e`).
+- Abandoning a path migrates its still-unacknowledged retransmittable frames
+  to another open path's recovery queue, whose PTO resends them there
+  (RFC 10069 §5.6); a lost path-1 STREAM that was never delivered still
+  reassembles after `abandonPath(1, ...)` on path 0.
 - Per-path wire statistics: `PathStats` reports cumulative packets/bytes sent
   and received per path plus validation/status, congestion, RTT, ECN and PTO
   state (`c6679d18`).

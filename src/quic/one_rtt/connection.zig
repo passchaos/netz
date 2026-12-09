@@ -2818,6 +2818,30 @@ pub const Connection = struct {
         );
     }
 
+    /// Move retransmittable frames still pending on an abandoned path to an
+    /// open path. The target's PTO retransmits the copied payload on its own
+    /// packet-number space, so failover does not strand unacknowledged stream
+    /// data (RFC 10069 §5.6 cross-path retransmission).
+    fn migrateAbandonedPathRecovery(
+        from: *quic.path.State,
+        to: *quic.path.State,
+    ) void {
+        if (from == to) return;
+        while (from.recovery.pendingCount() != 0) {
+            const packet_number = to.space.next_packet_number;
+            if (packet_number > quic.protection.max_packet_number) return;
+            const moved = from.recovery.migrateFirstTo(
+                &to.recovery,
+                packet_number,
+            ) catch return;
+            if (!moved) return;
+            // The synthetic number is never sealed; it only gives the target
+            // queue an in-flight identity until its PTO probe resends the
+            // payload under a real number.
+            to.space.next_packet_number = packet_number + 1;
+        }
+    }
+
     /// Abandon an RFC 10069 path, including the initial path.
     ///
     /// RFC 10069 §3.4 recommends sending PATH_ABANDON on another open path,
@@ -2842,6 +2866,11 @@ pub const Connection = struct {
             self.path0.abandoned = true;
             self.path0.abandon_sent = true;
             self.path0.peer_connection_id_len = 0;
+            if (self.firstUsablePathId()) |target_id| {
+                if (self.pathState(target_id)) |target| {
+                    migrateAbandonedPathRecovery(&self.path0, target);
+                }
+            }
             return;
         }
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
@@ -2852,6 +2881,11 @@ pub const Connection = struct {
         path.abandoned = true;
         path.abandon_sent = true;
         path.peer_connection_id_len = 0;
+        if (self.firstOpenPathId()) |target_id| {
+            if (self.pathState(target_id)) |target| {
+                migrateAbandonedPathRecovery(path, target);
+            }
+        }
     }
 
     /// Handle a received PATH_ABANDON. The path stops carrying packets; if we
@@ -2906,6 +2940,11 @@ pub const Connection = struct {
             self.path0.abandoned = true;
             self.path0.abandon_received = true;
             self.path0.peer_connection_id_len = 0;
+            if (self.firstUsablePathId()) |target_id| {
+                if (self.pathState(target_id)) |target| {
+                    migrateAbandonedPathRecovery(&self.path0, target);
+                }
+            }
             return;
         }
         const target = self.pathState(id) orelse return;
@@ -2931,6 +2970,11 @@ pub const Connection = struct {
         target.abandoned = true;
         target.abandon_received = true;
         target.peer_connection_id_len = 0;
+        if (self.firstOpenPathId()) |send_path| {
+            if (self.pathState(send_path)) |open| {
+                migrateAbandonedPathRecovery(target, open);
+            }
+        }
     }
 
     /// RFC 10069 §4.6: MAX_PATH_ID raises the ceiling for paths this endpoint

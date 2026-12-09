@@ -4336,6 +4336,146 @@ test "QUIC 1-RTT RFC 10069 corrupted path datagram recovers by PTO" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 abandon migrates unacknowledged path data" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x76, 0x77, 0x78, 0x79 };
+    const server_cid = [_]u8{ 0x86, 0x87, 0x88, 0x89 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x94} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x95} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+    const token = [_]u8{0x61} ** 16;
+    try server.sendPathNewConnectionId(1, "migr", token);
+    var cid_datagram = try client_endpoint.receiveBytes();
+    defer cid_datagram.deinit(allocator);
+    var cid_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_packet.deinit(allocator);
+    // Drain the client's automatic PATH_ACK for the CID frame.
+    var cid_ack_datagram = try server_endpoint.receiveBytes();
+    defer cid_ack_datagram.deinit(allocator);
+    var cid_ack_packet = try server.processReceivedBytesOnPathAt(
+        1,
+        cid_ack_datagram.from,
+        cid_ack_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_ack_packet.deinit(allocator);
+
+    // The path-1 STREAM datagram is lost, so its recovery group is still
+    // pending when the path is abandoned.
+    try client.sendOnPath(1, &[_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "migrate me",
+        .fin = true,
+    } }});
+    var lost_datagram = try server_endpoint.receiveBytes();
+    defer lost_datagram.deinit(allocator);
+    try std.testing.expectEqual(@as(usize, 1), path1.recovery.pendingCount());
+
+    try client.abandonPath(1, 0);
+    try std.testing.expect(path1.abandoned);
+    try std.testing.expectEqual(@as(usize, 0), path1.recovery.pendingCount());
+    // PATH_ABANDON and the migrated STREAM group wait on path 0.
+    try std.testing.expectEqual(
+        @as(usize, 2),
+        client.pathState(0).?.recovery.pendingCount(),
+    );
+
+    var abandon_datagram = try server_endpoint.receiveBytes();
+    defer abandon_datagram.deinit(allocator);
+    var abandon_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        abandon_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer abandon_packet.deinit(allocator);
+    try std.testing.expect(server.pathState(1).?.abandoned);
+
+    // The path-0 PTO sends the migrated frames; the peer reassembles the
+    // stream although the original path-1 packet was never delivered.
+    try std.testing.expectEqual(
+        @as(usize, 2),
+        try client.retransmitPtoProbesAt(null, 2),
+    );
+    for (0..2) |_| {
+        var probe = try server_endpoint.receiveBytes();
+        defer probe.deinit(allocator);
+        var probe_packet = try server.processReceivedBytesAt(
+            client_endpoint.address(),
+            probe.bytes,
+            .not_ect,
+            null,
+        );
+        defer probe_packet.deinit(allocator);
+    }
+    try std.testing.expectEqualStrings(
+        "migrate me",
+        server.availableReceivedStream(0).?,
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 PATH_ACK ECN bleaching disables marking" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
@@ -4736,12 +4876,15 @@ test "QUIC 1-RTT RFC 10069 fails over to the initial path after abandon" {
     try std.testing.expectEqualSlices(u8, &payload, available);
     try std.testing.expect(server.pathState(1).?.abandoned);
     try std.testing.expect(server.pathState(1).?.abandon_received);
+    // Abandoning path 1 migrated its unacknowledged first half to path 0,
+    // which reserved a synthetic packet number there. The later path-0 half
+    // therefore uses packet number 2, and the receiver accepts the gap.
     try std.testing.expectEqual(
-        @as(u64, 2),
+        @as(u64, 3),
         server.path0.space.expected_packet_number,
     );
     try std.testing.expectEqual(
-        @as(?u64, 1),
+        @as(?u64, 2),
         server.path0.space.received.largestReceived(),
     );
     try std.testing.expectEqual(

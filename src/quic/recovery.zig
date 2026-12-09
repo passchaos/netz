@@ -774,6 +774,24 @@ pub const Queue = struct {
         self.retransmission_copies += 1;
     }
 
+    /// Move the first pending group to another queue under `packet_number`.
+    /// Used when an abandoned RFC 10069 path can no longer carry the frames:
+    /// the target queue's PTO retransmits the copied payload on its own path.
+    pub fn migrateFirstTo(
+        self: *Queue,
+        target: *Queue,
+        packet_number: u64,
+    ) Error!bool {
+        if (self.pending.items.len == 0) return false;
+        _ = try target.trackSent(
+            packet_number,
+            self.pending.items[0].payload(),
+        );
+        var removed = self.removeGroupOrdered(0);
+        self.recycleEntry(&removed);
+        return true;
+    }
+
     pub fn acknowledgePacketNumber(self: *Queue, packet_number: u64) bool {
         const index = self.findPacketIndex(packet_number) orelse return false;
         var removed = self.removeGroupOrdered(index);

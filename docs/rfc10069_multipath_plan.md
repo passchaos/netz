@@ -95,8 +95,11 @@ negotiation gating) while per-path connection behavior remains future work.
    is silently ignored (§3.4.3), packets still arriving on an abandoned path
    are acknowledged on another open path, and PATH_STATUS/PATH_CHALLENGE/
    PATH_RESPONSE/PATH_NEW_CONNECTION_ID/PATH_RETIRE_CONNECTION_ID frames for
-   abandoned paths are ignored. PTO/loss/ACK servicing skips abandoned paths.
-   `Connection.nextSchedulablePath`
+   abandoned paths are ignored. PTO/loss/ACK servicing skips abandoned paths,
+   and retransmittable frames still pending on an abandoned path are migrated
+   to another open path's recovery queue so its PTO resends them there
+   (RFC 10069 §5.6 cross-path retransmission) instead of stranding stream
+   data. `Connection.nextSchedulablePath`
    provides the milestone-5 minimal round-robin helper: it cycles path 0 and
    registered paths while skipping unvalidated, abandoned and peer-requested
    backup paths. Path-bound CIDs are implemented: `sendPathNewConnectionId`
