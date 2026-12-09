@@ -102,12 +102,12 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   tracked and advertised per path, PATH_ABANDON stops an extra path on both
   sides, and `nextSchedulablePath` provides a round-robin helper that skips
   unvalidated/abandoned/backup paths, path-bound CIDs are issued and adopted
-  through PATH_NEW_CONNECTION_ID, and PATH_RETIRE_CONNECTION_ID drops a local
-  CID only when it is bound to the named path. Per-path CID limits, path-0
-  abandonment and per-path PTO backoff/PMTU remain future milestones in
-  `docs/rfc10069_multipath_plan.md`; netz currently provides RFC 9000
-  migration/path validation and application-level multipath over independent
-  connections.
+  through PATH_NEW_CONNECTION_ID, PATH_RETIRE_CONNECTION_ID drops a local
+  CID only when it is bound to the named path, and PTO backoff is per path.
+  Per-path CID limits, path-0 abandonment and per-path PMTU remain future
+  milestones in `docs/rfc10069_multipath_plan.md`; netz currently provides
+  RFC 9000 migration/path validation and application-level multipath over
+  independent connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
