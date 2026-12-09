@@ -424,6 +424,29 @@ The Linux per-packet result confirms the macOS aggregation gain (every dual
 run 90.77-162.18 versus every single run 62.17-76.90). UDP GSO raises the
 batched absolute ceiling to ~270 MiB/s, but dual-path batching is
 neutral-to-worse there with large variance, so no batched aggregation gain is
-claimed. Public HTTP/3 key-share sensitivity was rechecked at `3b091aad`: all
-four endpoints pass with the default X25519MLKEM768 + X25519 shares
+claimed.
+
+### Extra-path PATH_ACK coalescing (2026-12-10)
+
+An opt-in policy (`local_path_ack_eliciting_threshold`,
+`local_path_max_ack_delay_us`) coalesces extra-path PATH_ACKs and arms a
+per-path `path_ack` timer; the default remains one PATH_ACK per ack-eliciting
+packet. The policy exposed a real bug: a PATH_ACK whose ECN counts lag the
+newly acknowledged ECT0 packets (RFC 9000 §13.4.2.1 bleaching) was rejected as
+`InvalidAckFrame` and failed the connection. `applyPathAck` now retries the ACK
+without ECN feedback and disables marking on that path (`5ec4e141`), mirroring
+the initial-path fallback.
+
+Linux x86_64 loopback A/B, 8 MiB per run, 6 interleaved pairs per shape,
+default versus threshold 8 / 1 ms delay:
+
+| Shape | default single | coalesced single | default dual | coalesced dual |
+| --- | --- | --- | --- | --- |
+| batch 1 | 80.15 | 81.05 | 147.20 | 148.32 |
+| batch 8 | 348.91 | 347.16 | 305.51 | 301.87 |
+
+The policy is throughput-neutral on this loopback shape and stays opt-in; the
+ECN-bleaching fallback is a correctness fix regardless. Public HTTP/3 key-share
+sensitivity was rechecked at `3b091aad`: all four endpoints pass with the
+default X25519MLKEM768 + X25519 shares
 (`docs/evidence/http3_public/2026-12-09.json`).

@@ -38,6 +38,13 @@ macOS run reports one skip instead of running it.
   halves, the duplicate is ignored and the path-1 copy fills the gap; a
   second stream delivers its path-1 tail before its path-0 head and still
   reassembles in order (`5542f9e6`).
+- Extra-path PATH_ACKs can be coalesced with
+  `local_path_ack_eliciting_threshold` and a per-path delayed-PATH_ACK timer
+  (`a52c30d9`); the default remains one PATH_ACK per packet. The policy
+  exposed and now covers RFC 9000 §13.4.2.1 ECN bleaching: a PATH_ACK whose
+  ECN counts lag the newly acknowledged ECT0 packets disables marking instead
+  of failing the connection (`5ec4e141`). Loopback A/B is neutral, so the
+  policy stays opt-in.
 
 ## Loopback aggregation A/B (`bccc3fe4`)
 
