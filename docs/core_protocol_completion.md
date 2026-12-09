@@ -132,14 +132,16 @@ current source and appropriate runtime evidence before being closed.
   and [the regression/fix record](evidence/quic_pmtud_default/2026-12-09/README.md).
 - DPLPMTUD is on by default for handshake-established QUIC connections
   (`OneRttConfig.enable_pmtud = true`); preconfigured transports keep it opt-in
-  through `PreconfiguredConnectionOptions.enable_pmtud`. The HTTP/3 quic-go
-  v1/v2 gate, the four public HTTP/3 endpoints, the WebTransport wtransport
-  gate, the WebSocket-over-H3 gate and the raw QUIC quic-go/Quinn gates pass
-  with the default on. The HTTP/3 quic-go v1/v2 gate was re-run at
-  `39b44dfe`: both roles pass bodies/trailers, cancellation with a surviving
-  sibling, redirect pool reuse and 103/102 informational responses. The public
-  four-endpoint gate was re-run at `9205fc48` (ByteDance 200, Cloudflare 200,
-  quic.tech 200, Meta 302). Evidence:
+  through `PreconfiguredConnectionOptions.enable_pmtud`. The four public HTTP/3
+  endpoints, the WebSocket-over-H3 gate and the raw QUIC quic-go/Quinn gates
+  leave the setting unset and pass with the default on. The HTTP/3 and
+  WebTransport benchmark harnesses pin `enable_pmtud` per run; their standard
+  gates pass with it off and their `--pmtud` matrices pass with it on. The
+  HTTP/3 quic-go v1/v2 gate was re-run at `39b44dfe` with the harness flag off:
+  both roles pass bodies/trailers, cancellation with a surviving sibling,
+  redirect pool reuse and 103/102 informational responses. The public
+  four-endpoint gate was re-run at `9205fc48` with the default on (ByteDance
+  200, Cloudflare 200, quic.tech 200, Meta 302). Evidence:
   [the H3 gate](evidence/http3_quic_go/2026-12-09.json) and
   [the public gate](evidence/http3_public/2026-12-09-current-tree.json).
   Active IP migration remains environment-limited by the missing loopback

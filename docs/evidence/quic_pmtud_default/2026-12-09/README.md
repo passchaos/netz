@@ -14,13 +14,11 @@ fallback as the HTTP/3 harness, because macOS does not ship GNU `timeout`.
 
 ## Gates
 
-All gates were run with the new default on this tree:
+The default-on path is exercised by the gates whose harness leaves
+`enable_pmtud` unset:
 
-- Full HTTP/3 quic-go interop (QUIC v1 and v2; body, trailers, cancellation,
-  redirect, informational responses, both roles): pass (`h3-interop.log`).
 - Public HTTP/3 four endpoints with PMTUD on: ByteDance 200, Cloudflare 200,
   quic.tech 200, Meta 302 (`../http3_public/2026-12-09/pmtud-default-gate.log`).
-- WebTransport wtransport interop: pass (`webtransport-interop.log`).
 - WebSocket-over-H3 quic-go interop (RFC 9220, both versions): pass
   (`websocket-h3-interop.log`). The RFC 9220 benchmark smoke with the
   default on also completes both cross pairs (netz client and quic-go
@@ -31,6 +29,21 @@ All gates were run with the new default on this tree:
   missing 127.0.0.2 loopback alias on this host, unrelated to PMTUD
   (`quic-interop.log`).
 - Raw QUIC quinn (published registry fallback): pass (`quinn-interop.log`).
+
+The HTTP/3 and WebTransport benchmark harnesses set
+`enable_pmtud = self.pmtud` explicitly, so their standard interop gates ran
+with PMTUD off and also pass:
+
+- Full HTTP/3 quic-go interop (QUIC v1 and v2; body, trailers, cancellation,
+  redirect, informational responses, both roles): pass with the harness flag
+  off (`h3-interop.log`).
+- WebTransport wtransport interop: pass with the harness flag off
+  (`webtransport-interop.log`).
+
+The separate `--pmtud` HTTP/3 and WebTransport matrices in the performance
+ledger run the same harnesses with PMTUD on and pass. Later benchmark
+fidelity work pins `enable_pmtud = false` in fixed-datagram harnesses, so
+those gates no longer depend on the library default.
 
 ## Performance
 
