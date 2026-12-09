@@ -30,9 +30,14 @@ macOS run reports one skip instead of running it.
 - Path-bound local endpoints: an extra path can own its local UDP socket, so
   its 4-tuple may differ in both addresses, and extra-path traffic never
   migrates the connection's path-0 send endpoint.
-- Batch send timestamps are resolved before tracking (`647c14ff`), so a null
-  caller timestamp can no longer leave PTO without an anchor and livelock a
-  blocking receive on a zero deadline.
+- Batch send timestamps are resolved before tracking (`647c14ff`), and the
+  same resolution now covers PTO probes, PMTU fallback probes and
+  single-packet tracked sends (`1044e300`), so a null caller timestamp can no
+  longer leave PTO without an anchor and livelock a blocking receive.
+- A dual-path stream survives a dropped path-1 datagram: PTO retransmits both
+  halves, the duplicate is ignored and the path-1 copy fills the gap; a
+  second stream delivers its path-1 tail before its path-0 head and still
+  reassembles in order (`5542f9e6`).
 
 ## Loopback aggregation A/B (`33646f3a`)
 
