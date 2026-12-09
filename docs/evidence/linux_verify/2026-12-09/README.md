@@ -97,3 +97,16 @@ the additive factorial estimate is not stable. These are shared-host
 cross-platform observations, not a same-host A/B against the macOS reference;
 the roughly 2.5-3x absolute increase over macOS confirms the platform I/O
 path dominates the macOS sender gap.
+
+## Linux interop
+
+With Go 1.24.13 under `$HOME/tools`:
+
+- `zig build interop-http3-quic-go -j1` passed (exit 0) in both roles over
+  QUIC v1 and v2: bodies/trailers, dropped STOP_SENDING with retransmission
+  and a concurrent sibling, redirect pool reuse, and 103/102 informational
+  responses.
+- `zig build interop-websocket-h3-quic-go -j1` passed (exit 0) with eight
+  RFC 9220 transcripts over v1/v2: extended CONNECT, origin, subprotocol,
+  masked fragmented text, permessage-deflate, Ping/Pong, bounded close and
+  key updates.
