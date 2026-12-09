@@ -132,11 +132,12 @@ current source and appropriate runtime evidence before being closed.
   and [the regression/fix record](evidence/quic_pmtud_default/2026-12-09/README.md).
 - DPLPMTUD is on by default for handshake-established QUIC connections
   (`OneRttConfig.enable_pmtud = true`); preconfigured transports keep it opt-in
-  through `PreconfiguredConnectionOptions.enable_pmtud`. The four public HTTP/3
-  endpoints, the WebSocket-over-H3 gate and the raw QUIC quic-go/Quinn gates
-  leave the setting unset and pass with the default on. The HTTP/3 and
-  WebTransport benchmark harnesses pin `enable_pmtud` per run; their standard
-  gates pass with it off and their `--pmtud` matrices pass with it on. The
+  through `PreconfiguredConnectionOptions.enable_pmtud`. In the 2026-12-09
+  default-on run the four public HTTP/3 endpoints, the WebSocket-over-H3 gate
+  and the raw QUIC quic-go/Quinn gates left the setting unset and passed.
+  The HTTP/3 and WebTransport benchmark harnesses pin `enable_pmtud` per run;
+  their standard gates pass with it off and their `--pmtud` matrices pass with
+  it on, while fixed-datagram harnesses now pin it off explicitly. The
   HTTP/3 quic-go v1/v2 gate was re-run at `39b44dfe` with the harness flag off:
   both roles pass bodies/trailers, cancellation with a surviving sibling,
   redirect pool reuse and 103/102 informational responses. The public

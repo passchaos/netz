@@ -100,15 +100,17 @@ derives the DATA frame limit from the connection: the live datagram minus
 Applications that enable PMTUD get the larger frames without tuning the
 session options; explicit non-zero values still override the derivation.
 
-DPLPMTUD is on by default (`OneRttConfig.enable_pmtud = true`). The four
-public HTTP/3 endpoints, the WebSocket-over-H3 interop and the raw QUIC
-quic-go/quinn gates leave the setting unset and pass with the default on.
-The HTTP/3 and WebTransport benchmark harnesses pin `enable_pmtud` per run
-and pass in both their standard (off) and `--pmtud` (on) matrices. The QUIC
-migration case is blocked only by the missing loopback aliases on this
-host. Preconfigured (externally negotiated) transports keep PMTUD opt-in
-through `PreconfiguredConnectionOptions.enable_pmtud`. Evidence:
-`docs/evidence/quic_pmtud_default/2026-12-09/`.
+DPLPMTUD is on by default (`OneRttConfig.enable_pmtud = true`). The
+2026-12-09 default-on run exercised the unset field through the four public
+HTTP/3 endpoints, the WebSocket-over-H3 interop and the raw QUIC
+quic-go/quinn gates; all passed. The HTTP/3 and WebTransport benchmark
+harnesses select PMTUD from their own flag and pass in both the standard
+(off) and `--pmtud` (on) matrices. Fixed-datagram benchmark harnesses now
+pin `enable_pmtud = false` explicitly, so later runs cannot silently change
+shape. The QUIC migration case is blocked only by the missing loopback
+aliases on this host. Preconfigured (externally negotiated) transports keep
+PMTUD opt-in through `PreconfiguredConnectionOptions.enable_pmtud`.
+Evidence: `docs/evidence/quic_pmtud_default/2026-12-09/`.
 
 The high-level `writeBodyFragment` path now caps its first fragment at
 `currentSendDatagramSize() - 128`, so a 1200-byte datagram carries a
