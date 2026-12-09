@@ -19,8 +19,10 @@ const Shared = struct {
     target_bytes: u64,
     received_bytes: u64 = 0,
     error_value: ?anyerror = null,
+    done: std.atomic.Value(bool) = .init(false),
 
     fn run(self: *Shared) void {
+        defer self.done.store(true, .release);
         self.receive() catch |err| {
             self.error_value = err;
         };
@@ -346,6 +348,23 @@ fn runOnce(
             };
         }
         chunk_index += 1;
+    }
+    // Loopback bursts can drop datagrams. Keep servicing ACKs and PTO
+    // retransmissions until the server reports the full byte count; without
+    // this drain the client would stop sending and the server would time out.
+    const drain_deadline = std.Io.Clock.Timestamp.fromNow(
+        io,
+        .{ .raw = std.Io.Duration.fromSeconds(30), .clock = .awake },
+    );
+    while (!shared.done.load(.acquire)) {
+        client.servicePacketServicingTimersDeadline(drain_deadline) catch |err| switch (err) {
+            error.Timeout => {
+                if (shared.done.load(.acquire)) break;
+                std.debug.print("client drain timeout\n", .{});
+                return error.BenchTimeout;
+            },
+            else => return err,
+        };
     }
     thread.join();
     joined = true;
