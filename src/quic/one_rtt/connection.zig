@@ -2241,7 +2241,7 @@ pub const Connection = struct {
         if (needs_key_update) {
             try self.prepareAeadForEncryption(
                 path.space.next_packet_number,
-                sent_time_ns,
+                now_ns,
             );
         }
         self.scratch.send_packet.items.len =
@@ -2310,7 +2310,7 @@ pub const Connection = struct {
                 packet.packet_len,
                 packet.packet_len,
                 batch_ecn,
-                sent_time_ns,
+                now_ns,
                 path_epoch,
             );
             tracked_sent_count += 1;

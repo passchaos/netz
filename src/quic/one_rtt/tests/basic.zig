@@ -4470,6 +4470,13 @@ test "QUIC 1-RTT RFC 10069 sendManyProgressOnPath batches per path" {
         @as(u64, 0),
         connection.path0.space.next_packet_number,
     );
+    // A null caller timestamp must still be resolved before tracking, or the
+    // path's PTO loses its anchor and blocking receives livelock at deadline 0.
+    try std.testing.expect(
+        path1.space.sent.latestAckElicitingInFlightSentTimeForPathEpoch(0) !=
+            null,
+    );
+    try std.testing.expectEqual(@as(usize, 2), path1.recovery.pendingCount());
 
     try connection.abandonPath(1, 0);
     try std.testing.expectError(
