@@ -50,6 +50,7 @@ The independent-peer gates were rerun on the same tree (macOS aarch64):
 | QUIC Quinn | both roles, DATAGRAM, stream sibling, oversized rejection, fault reorder | `NETZ_QUINN_REGISTRY=1 zig build interop-quic-quinn -j1` |
 | WebTransport wtransport | both role pairs, DATAGRAM, bidi/uni, reset/stop, oversized rejection, reuse, drain/close | `zig build interop-webtransport-wtransport -j1` |
 | WebSocket Hyper H2 | direct and CONNECT-proxy TLS, fragmented text, ping/pong, bounded close, KeyUpdate | `zig build interop-websocket-hyper-h2 -j1` |
+| HTTP/2 h2spec | 147/147 over h2c, TLS 1.3 and TLS 1.2 | `H2SPEC=<h2spec-2.6.0> zig build interop-http2-h2spec -j1 [-- --tls\|--tls12]` |
 | HTTP/2 Hyper | both roles over TLS, trailers, KeyUpdate, keep-alive, concurrency, flow-blocked cancellation, GOAWAY drain | `zig build interop-http2-hyper-client -j1` |
 | HTTP/1 Hyper | both roles over TLS, bodies, trailers, Expect, Upgrade/CONNECT, KeyUpdate | `zig build interop-http1-hyper -j1` |
 | Unified pool Hyper | h2 ALPN selection, seven-request shared batch, cancellation, late sibling, reuse | `zig build interop-http-unified-hyper -j1` |
@@ -60,12 +61,16 @@ Logs: [external-http3-quic-go.log](external-http3-quic-go.log),
 [external-websocket-hyper-h2.log](external-websocket-hyper-h2.log),
 [external-http2-hyper.log](external-http2-hyper.log),
 [external-http1-hyper.log](external-http1-hyper.log),
-[external-http-unified-hyper.log](external-http-unified-hyper.log).
+[external-http-unified-hyper.log](external-http-unified-hyper.log),
+[external-h2spec-h2c.log](external-h2spec-h2c.log),
+[external-h2spec-tls13.log](external-h2spec-tls13.log),
+[external-h2spec-tls12.log](external-h2spec-tls12.log).
 
-h2spec and the curl/nghttp2 external-client gate were not rerun on this host
-because their binaries are absent; the 2026-12-09 records remain the latest
-for those. The Quinn gate used its published-crate fallback because the
-pinned checkout is not present on this host.
+The curl/nghttp2 external-client gate was not rerun on this host because
+`nghttpd` is absent; the 2026-12-09 record remains the latest for it. The
+Quinn gate used its published-crate fallback because the pinned checkout is
+not present on this host. h2spec 2.6.0 was built from its v2.6.0 tag with the
+version ldflags the gate expects.
 
 The RFC 10069 multipath gates and cross-platform aggregation evidence are
 recorded in
