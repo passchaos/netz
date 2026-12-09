@@ -1,0 +1,32 @@
+test-http3
++- run test w
+race storage context_bytes=3008 candidates=1 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=8 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=9 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=64 small_bytes=0 large_bytes=0 allocations=0/0
+race pool result_bytes=20096 candidates=1/64 max_in_flight=1 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20096 candidates=2/64 max_in_flight=2 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20096 candidates=8/64 max_in_flight=8 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20096 candidates=9/64 max_in_flight=9 allocated_bytes=181440/181440 allocations=1/1
+race pool result_bytes=20096 candidates=64/64 max_in_flight=64 allocated_bytes=1291296/1291296 allocations=2/2
+failed command: ./.zig-cache/o/d3026227c921ce0bded3d5f829ba38da/test --cache-dir=./.zig-cache --seed=0x5bab7671 --listen=-
+
+Build Summary: 13/13 steps succeeded; 1016/1016 tests passed
+test-http3 success
++- run test 1016 pass (1016 total) 16s MaxRSS:79M
+   +- compile test Debug native success 21s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-crc32-pclmul Debug x86_64-linux-gnu cached 4ms MaxRSS:39M
+      +- WriteFile cached
+      +- compile obj vort-crc32c-sse42 Debug x86_64-linux-gnu cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-crc32-pclmul Debug x86_64-linux-gnu (reused)
+      +- compile obj vort-crc32c-sse42 Debug x86_64-linux-gnu (reused)
+      +- options success
+      +- options cached
+

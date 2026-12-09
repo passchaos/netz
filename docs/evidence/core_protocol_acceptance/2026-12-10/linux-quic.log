@@ -1,0 +1,19 @@
+Build Summary: 13/13 steps succeeded; 1223/1225 tests passed (2 skipped)
+test-quic success
++- run test 1223 pass, 2 skip (1225 total) 41s MaxRSS:1G
+   +- compile test Debug native success 20s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:40M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 4ms MaxRSS:39M
+      +- WriteFile cached
+      +- compile obj vort-crc32-pclmul Debug x86_64-linux-gnu cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-crc32c-sse42 Debug x86_64-linux-gnu cached 4ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-crc32-pclmul Debug x86_64-linux-gnu (reused)
+      +- compile obj vort-crc32c-sse42 Debug x86_64-linux-gnu (reused)
+      +- options success
+      +- options cached
+

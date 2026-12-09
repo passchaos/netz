@@ -1,0 +1,25 @@
+test-webtransport
++- run test w
+webtransport.h2.endpoint_client.EndpointClient caller staging allocations: contiguous=2 sliced=2
+webtransport.h2.endpoint_server.EndpointServer caller staging allocations: contiguous=2 sliced=2
+failed command: ./.zig-cache/o/deb2fa4e2c06a3853ea8e8ac22a31514/test --cache-dir=./.zig-cache --seed=0x136d2c92 --listen=-
+
+Build Summary: 13/13 steps succeeded; 806/806 tests passed
+test-webtransport success
++- run test 806 pass (806 total) 11s MaxRSS:82M
+   +- compile test Debug native success 27s MaxRSS:2G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 4ms MaxRSS:39M
+      +- WriteFile cached
+      +- compile obj vort-crc32-pclmul Debug x86_64-linux-gnu cached 4ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-crc32c-sse42 Debug x86_64-linux-gnu cached 4ms MaxRSS:39M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-crc32-pclmul Debug x86_64-linux-gnu (reused)
+      +- compile obj vort-crc32c-sse42 Debug x86_64-linux-gnu (reused)
+      +- options success
+      +- options cached
+
