@@ -141,19 +141,23 @@ fn sendBatch(
     sent: *u64,
     deadline: std.Io.Clock.Timestamp,
 ) !void {
+    // One call submits exactly one batch so the caller can alternate paths.
+    // A partial socket send rebuilds only the remainder of this batch, and
+    // loops instead of recursing so a long transfer cannot exhaust the stack.
+    const batch_end = @min(
+        sent.* +| @as(u64, batch_len) *| chunk_size,
+        total_bytes,
+    );
     var frames_storage: [max_bench_batch]quic.Frame = undefined;
     var packets_storage: [max_bench_batch][]const quic.Frame = undefined;
     var lengths: [max_bench_batch]usize = undefined;
-    while (sent.* < total_bytes) {
-        // Rebuild the next prefix from the current stream offset. A partial
-        // socket send advances `sent` and loops here instead of recursing, so
-        // a long transfer cannot exhaust the stack.
+    while (sent.* < batch_end) {
         var start = sent.*;
         var count: usize = 0;
-        while (count < batch_len and start < total_bytes) : (count += 1) {
+        while (count < batch_len and start < batch_end) : (count += 1) {
             const this_len: usize = @intCast(@min(
                 @as(u64, chunk_size),
-                total_bytes - start,
+                batch_end - start,
             ));
             frames_storage[count] = .{ .stream = .{
                 .stream_id = 0,
