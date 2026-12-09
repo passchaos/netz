@@ -85,12 +85,14 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   `initial_max_path_id` is advertised, and the 32-bit path-ID ceiling.
   Milestone 2 foundations are in place: PPN nonce derivation, path-adjusted
   1-RTT keys, and `quic.path.State` holding an independent packet number
-  space, congestion controller, pacer, RTT estimator and ECN state per path
-  (path 0 included), with a connection path registry. Routing 1-RTT traffic
-  through per-path state, CID binding, path lifecycle and scheduling remain
-  future milestones in `docs/rfc10069_multipath_plan.md`; netz currently
-  provides RFC 9000 migration/path validation and application-level multipath
-  over independent connections.
+  space, congestion controller, pacer, RTT estimator, ECN state and recovery
+  queue per path (path 0 included), with a connection path registry.
+  `sendOnPath` sends one packet on a registered path using that path's state
+  and PPN nonce. Receive-side path selection, batched per-path sends, CID
+  binding, path lifecycle and scheduling remain future milestones in
+  `docs/rfc10069_multipath_plan.md`; netz currently provides RFC 9000
+  migration/path validation and application-level multipath over independent
+  connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
