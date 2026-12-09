@@ -44,7 +44,10 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
 - QUIC: Quinn 0.11.11 loss/reorder/corruption/Retry/NAT rebinding/long-run in
   both roles ([2026-12-07](../../quic_quinn/2026-12-07.json)); the client
   default now sends only X25519MLKEM768 and X25519 key shares to keep the
-  ClientHello compact ([public H3](../../http3_public/2026-12-08.json)).
+  ClientHello compact ([public H3](../../http3_public/2026-12-08.json)); the
+  Linux external handshake gate measured netz-net p50 276,494 ns versus
+  519,959 ns for quic-go/quic-go
+  ([2026-12-09](../linux_verify/2026-12-09/README.md)).
 - WebSocket: Chrome `ws`/`wss` and RFC 8441 Hyper direct/CONNECT-proxy matrices
   ([browser](../../browser_interop/2026-12-07.json),
   [RFC 8441](../../websocket_hyper_h2/2026-12-08.json)).

@@ -173,6 +173,24 @@ measured 164.63/116.28/131.32/65.71 on a slower host state; the
 quic-go/quic-go control also fell 4%, so the netz-net lead is unchanged at
 2.5x and the WS-H3 path is not affected by the CONNECT-specific drain.
 
+## Linux QUIC handshake
+
+Fresh certificate-verified QUIC v1 handshakes (X25519, AES-128-GCM, no
+resumption, 10 warmup and 100 measured connections, 5 ABBA samples):
+
+| role pair | p50 | p99 | connections/s |
+| --- | --- | --- | --- |
+| netz-client+netz-server | **276,494 ns** | 365,052 ns | **3,615.7** |
+| quic-go-client+netz-server | 313,780 ns | 724,737 ns | 3,074.1 |
+| netz-client+quic-go-server | 362,546 ns | 587,555 ns | 2,684.4 |
+| quic-go-client+quic-go-server | 519,959 ns | 833,973 ns | 1,844.6 |
+
+The netz-net pair is 1.88x faster than quic-go/quic-go at p50 and has the
+tightest p99; the netz server is the faster receiver (313.8 versus 519.9 us
+when paired with the quic-go client). The netz-net median handshake sends 3
+datagrams/1,332 bytes and receives 2/1,782 bytes with a fresh P-256
+certificate verify. Cross-platform observation, not a same-host A/B.
+
 ## Linux WebSocket-over-H2
 
 RFC 8441 h2c binary echo (4-KiB payload, 20 warmup and 1000 measured

@@ -245,6 +245,14 @@ Verified handshake at `7a08f16c` (`--mode=handshake`, 500 iterations): p50
 delta is P-256 CertificateVerify table precompute and double scalar
 multiplication. Evidence: `docs/evidence/quic_handshake_recheck/2026-12-08/`.
 
+On the Linux x86_64 host the external quic-go handshake gate (5 ABBA samples
+of 10 warmup + 100 measured connections) measured p50 276,494 ns / 3,615.7
+connections/s for netz/netz, 313,780 for quic-go client + netz server,
+362,546 for netz client + quic-go server and 519,959 for quic-go/quic-go.
+Netz-net is 1.88x faster than quic-go/quic-go at p50 and has the tightest
+p99; the netz server is the faster receiver. Evidence:
+`docs/evidence/linux_verify/2026-12-09/README.md`.
+
 Bulk QUIC versus the historical quicz reference: stream upload 311.69 versus
 228.77 MB/s, multi-stream 314.68 versus 244.85 MB/s, aggregate 730-901 versus
 503-533 MB/s, DATAGRAM 297.06 versus 228.01 MB/s. See
@@ -252,9 +260,10 @@ Bulk QUIC versus the historical quicz reference: stream upload 311.69 versus
 
 ## Known gap: single-connection stream sender
 
-The only measured deficit is the single-connection stream sender in HTTP/3 and
-WebTransport (roughly 5-20% depending on shape and peer). CPU accounting attributes it
-to a saturated single thread: the netz upload client used 0.96-0.97 cores at
+The single-connection stream sender was the main measured deficit in HTTP/3
+and WebTransport before the packet-reserve and receive-batch work (roughly
+5-20% depending on shape and peer). CPU accounting attributed it to a
+saturated single thread: the netz upload client used 0.96-0.97 cores at
 61.6-63.7 MiB/s while the quic-go client used 1.67-1.81 cores at 63.7-67.1
 MiB/s against the same netz server. Seven send-path and receiver-cadence
 candidates were rejected with interleaved fixed-binary A/Bs:
@@ -296,6 +305,17 @@ MTU at 1280 for comparability. Evidence:
 `docs/evidence/http3_sender_profile/2026-12-09/`,
 `docs/evidence/webtransport_sendmsg_x/2026-12-09/` and
 `docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
+
+After the exact stream packet reserve and the CONNECT receive-batch drain,
+the Linux WebTransport matrix measures 243.62 (netz/netz), 232.15 (netz
+client + wtransport server), 266.86 (wtransport client + netz server) and
+154.21 (wtransport/wtransport) logical MiB/s. The sender emits 6.3% fewer UDP
+datagrams and 37% fewer losses for the same 100 MiB, and netz-net now leads
+all four pairs. The pinned netz client still runs at ~100% CPU at 243 MiB/s
+while the same client reaches ~350 MiB/s unpinned, so the single-core sender
+remains the limiter: the netz client + wtransport server cell is 232 versus
+267 for the quinn client against the same netz server. Evidence:
+`docs/evidence/linux_verify/2026-12-09/README.md`.
 
 On a remote Ubuntu x86_64 host (32 vCPU, glibc 2.39, Zig 0.16.0, Go
 1.24.13; benchmark GSO/GRO disabled), a balanced 2x2 with 24 samples per
