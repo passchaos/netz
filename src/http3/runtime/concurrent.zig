@@ -46,10 +46,12 @@ pub const Options = struct {
     /// session's `max_stream_buffer`; the total body remains bounded by
     /// `max_body_bytes`.
     max_buffered_body_bytes: ?usize = null,
-    /// Stack size for handler workers. A per-connection pool grows lazily up
-    /// to `max_streams`, so this bounds virtual memory for connections that
-    /// actually multiplex. Raise it for handlers with deep native stacks.
-    worker_stack_size: usize = 1024 * 1024,
+    /// Stack size for handler workers. Defaults to the platform thread stack:
+    /// glibc rejects an explicit stack smaller than the binary's static TLS
+    /// block with `pthread_create` EINVAL. A per-connection pool grows lazily
+    /// up to `max_streams`, so this bounds virtual memory for connections that
+    /// actually multiplex. Lower it only when the binary's static TLS fits.
+    worker_stack_size: usize = std.Thread.SpawnConfig.default_stack_size,
     /// Optional cap on worker threads. Null keeps one worker per possible
     /// concurrent handler (`max_streams`). Lower values reduce thread
     /// scheduling contention for CPU-bound handlers; queued handlers wait in

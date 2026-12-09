@@ -26,10 +26,12 @@ pub const Options = struct {
     poll_interval: std.Io.Duration = .fromMilliseconds(5),
     /// Bound for control output after a read or command wake.
     output_timeout: std.Io.Duration = .fromMilliseconds(100),
-    /// Stack size for handler workers. A per-connection pool grows lazily up
-    /// to `max_streams`, so this bounds virtual memory for connections that
-    /// actually multiplex. Raise it for handlers with deep native stacks.
-    worker_stack_size: usize = 1024 * 1024,
+    /// Stack size for handler workers. Defaults to the platform thread stack:
+    /// glibc rejects an explicit stack smaller than the binary's static TLS
+    /// block with `pthread_create` EINVAL. A per-connection pool grows lazily
+    /// up to `max_streams`, so this bounds virtual memory for connections that
+    /// actually multiplex. Lower it only when the binary's static TLS fits.
+    worker_stack_size: usize = std.Thread.SpawnConfig.default_stack_size,
     /// Optional cap on worker threads. Null keeps one worker per possible
     /// concurrent handler (`max_streams`). Lower values reduce thread
     /// scheduling contention for CPU-bound handlers; queued handlers wait in

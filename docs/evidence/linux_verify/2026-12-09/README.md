@@ -28,18 +28,24 @@ zig build test-quic --summary all
 | WebTransport | 806/806 passed |
 | QUIC | 1187/1189 passed, 2 skipped |
 
-## Finding
+## Finding and fix
 
-Every HTTP/2 and HTTP/3 crash is in `runtime.concurrent_tests` and aborts
+Every HTTP/2 and HTTP/3 crash was in `runtime.concurrent_tests` and aborted
 inside `std.Thread.spawn` at `std/Thread.zig:779`, where `pthread_create`
-returns `EINVAL` and Zig maps that to `unreachable`. The same tests pass on
-macOS aarch64. Minimal reproductions on the same host spawn 512 nested
-threads successfully, with and without `std.Io.Threaded`; `ulimit -s
-unlimited` does not change the crash; the failing worker pool requests a
-1 MiB worker stack. The trigger is therefore specific to the concurrent test
-harness/runtime interaction on this host, not a protocol wire-behavior
-difference, and remains under investigation.
+returned `EINVAL` and Zig maps that to `unreachable`. The test binary's
+static TLS segment is 1.33 MiB (`readelf -lW`: TLS memsz `0x155760`), larger
+than the 1 MiB worker stack requested by the concurrent engine. Minimal
+reproductions without that large static TLS spawn 512 nested threads with
+1 MiB stacks successfully, and replacing the explicit stack with the
+platform default (16 MiB) makes the failing test pass. The HTTP/2 and HTTP/3
+engines now default to `std.Thread.SpawnConfig.default_stack_size`.
 
-The four passing roots and the QUIC root establish native Linux coverage for
-HTTP/1.1, WebSocket, WebTransport and QUIC. HTTP/2 and HTTP/3 remain open on
-this host until the worker-spawn crash is resolved.
+After the fix on the same host:
+
+| root | result |
+| --- | --- |
+| HTTP/2 | 1023/1023 passed, exit 0 |
+| HTTP/3 | 1016/1016 passed, exit 0 |
+
+All six roots now pass natively on Linux; the earlier 7/11 crashes were the
+static-TLS/stack-size interaction, not a protocol wire-behavior difference.

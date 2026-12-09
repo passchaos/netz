@@ -219,12 +219,13 @@ current source and appropriate runtime evidence before being closed.
 - Linux x86_64 native verification at `5786dbfa` (remote Ubuntu, kernel 6.8,
   32 vCPU, glibc 2.39, Zig 0.16.0): HTTP/1.1 511/511, WebSocket 575/575,
   WebTransport 806/806 and QUIC 1187/1189 (2 skipped) pass. HTTP/2
-  1016/1023 and HTTP/3 1005/1016 crash in `runtime.concurrent_tests` inside
-  `std.Thread.spawn` (`pthread_create` EINVAL); the same tests pass on macOS
-  and minimal nested thread-spawn reproductions on the host succeed, so the
-  trigger is under investigation. Evidence:
-  [the Linux run](evidence/linux_verify/2026-12-09/README.md). Native
-  verification beyond macOS is therefore partially complete.
+  1016/1023 and HTTP/3 1005/1016 initially crashed in
+  `runtime.concurrent_tests` because the 1 MiB worker stack was smaller than
+  the binary's 1.33 MiB static TLS block (`pthread_create` EINVAL). The H2/H3
+  engines now default to `std.Thread.SpawnConfig.default_stack_size`; the
+  same host then passes HTTP/2 1023/1023 and HTTP/3 1016/1016. All six roots
+  now pass natively on Linux. Evidence:
+  [the Linux run](evidence/linux_verify/2026-12-09/README.md).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
