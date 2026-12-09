@@ -94,12 +94,12 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   recovery candidates on that same path, each path carries its own remote
   address, `sendManyOnPath` batches packets on a registered path, and
   `sendPathChallengeOnPath` validates a path (PATH_CHALLENGE/PATH_RESPONSE on
-  the same path) before application frames are allowed, and ECN marking plus
-  PATH_ACK ECN validation are per path. CID-based receive routing, per-path
-  loss/PMTU and path-aware qlog remain future milestones in
-  `docs/rfc10069_multipath_plan.md`; netz currently provides RFC 9000
-  migration/path validation and application-level multipath over independent
-  connections.
+  the same path) before application frames are allowed, ECN marking plus
+  PATH_ACK ECN validation are per path, and qlog packet events carry the
+  path ID. CID-based receive routing and per-path loss/PMTU remain future
+  milestones in `docs/rfc10069_multipath_plan.md`; netz currently provides
+  RFC 9000 migration/path validation and application-level multipath over
+  independent connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
