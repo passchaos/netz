@@ -192,6 +192,16 @@ current source and appropriate runtime evidence before being closed.
   transcript, exercising the shared HPACK decoder against an independent h2
   implementation. Evidence:
   [the H2 draft gate](evidence/webtransport_h2_python/2026-12-09/README.md).
+- A draft-15 normative-requirement audit against the current source confirms
+  the core contract is implemented and covered by the gate plus unit tests:
+  SETTINGS_WT_ENABLED gating (values above 1 are PROTOCOL_ERROR and CONNECT
+  waits for the acknowledged setting), SETTINGS_ENABLE_CONNECT_PROTOCOL,
+  Origin verification (403), invalid `webtransport-init` rejection (400),
+  optimistic capsules ignored until acceptance, WT_MAX_DATA /
+  WT_MAX_STREAM_DATA / WT_MAX_STREAMS monotonicity and flow-control errors,
+  reset/stop state errors, PADDING tolerance, and UTF-8 CLOSE with
+  half-close. Browser/proxy deployment and independently implemented peer
+  breadth remain the open items, not the core draft contract.
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
