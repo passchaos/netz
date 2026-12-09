@@ -147,10 +147,14 @@ current source and appropriate runtime evidence before being closed.
   is not overridden by the default-on probe ceiling (`4edc82b8`). `Client.init`
   validates the active PMTUD ceiling against the endpoint socket cap and leaves
   a disabled ceiling dormant (`87a9a004`).
-- Strict h2spec 2.6.0 passes 147/147 over h2c, TLS 1.3 and TLS 1.2 on the
-  current tree, confirming that the shared HPACK Huffman decode optimization
-  kept HTTP/2 conformance. Evidence:
-  [the 2026-12-09 gate](evidence/http2_h2spec/2026-12-09.json).
+- Strict h2spec 2.6.0 passes 147/147 over h2c, TLS 1.3 and TLS 1.2, and the
+  Hyper 1.11.0 gate passes both roles over h2c/TLS (bodies/trailers,
+  keep-alive, concurrency, flow-blocked cancellation, GOAWAY drain, pooled
+  senders, redirects, CONNECT proxy and KeyUpdate) on the current tree. The
+  shared HPACK Huffman decode optimization therefore kept HTTP/2 conformance
+  and interoperability. Evidence:
+  [the h2spec gate](evidence/http2_h2spec/2026-12-09.json) and
+  [the Hyper gate](evidence/http2_hyper/2026-12-09.json).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
