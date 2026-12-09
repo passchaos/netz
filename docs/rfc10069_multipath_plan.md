@@ -1,6 +1,6 @@
 # RFC 10069 QUIC multipath — implementation plan
 
-Status: **milestones 1-3 implemented**. netz supports RFC 9000 connection
+Status: **milestones 1-4 implemented**. netz supports RFC 9000 connection
 migration and path validation (active migration, NAT rebinding, preferred
 address, `disable_active_migration`), and application-level multipath over
 independent connections (`docs/http3_multipath.md`). RFC 10069 (formerly
@@ -128,10 +128,12 @@ negotiation gating) while per-path connection behavior remains future work.
    `PATH_CIDS_BLOCKED` are validated and recorded for the application.
    Multipath frames require both endpoints to have advertised
    `initial_max_path_id` (RFC 10069 §2).
-4. **Path lifecycle and status.** — **partially done.** The application-facing
-   path API exists (`addPath`, `sendPathChallengeOnPath`, `abandonPath`,
-   `sendPathStatus`, `pathStatus`, `pathState`); per-path anti-amplification
-   remains.
+4. **Path lifecycle and status.** — **done.** The application-facing path API
+   exists (`addPath`/`openPath`, `sendPathChallengeOnPath`, `abandonPath`,
+   `sendPathStatus`, `pathStatus`, `pathState`). Anti-amplification is per
+   path: a server sending on an unvalidated extra path is limited to three
+   times the bytes received on that path (RFC 9000 §8.1), while path 0 keeps
+   the connection-level migration accounting.
 5. **Scheduler and interop.** Keep scheduling policy application-owned but
    provide a minimal round-robin/backup helper; run loopback multi-path
    aggregation and failover tests (127.0.0.1/2/3), then external interop if a

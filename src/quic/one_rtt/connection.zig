@@ -2203,10 +2203,10 @@ pub const Connection = struct {
             _ = path.space.sent.forget(packet.packet_number);
         };
 
-        try self.reserveAntiAmplification(total_packet_len);
+        try self.reserveAntiAmplificationFor(path, total_packet_len);
         var anti_amplification_reserved = true;
         errdefer if (anti_amplification_reserved) {
-            self.releaseAntiAmplification(total_packet_len);
+            self.releaseAntiAmplificationFor(path, total_packet_len);
         };
 
         if (needs_key_update) {
@@ -2390,7 +2390,8 @@ pub const Connection = struct {
                 );
             }
         }
-        self.releaseAntiAmplification(
+        self.releaseAntiAmplificationFor(
+            path,
             total_packet_len - sent_packet_len,
         );
         anti_amplification_reserved = false;
@@ -5970,6 +5971,64 @@ pub const Connection = struct {
         self.peer_address_bytes_sent -|= bytes;
     }
 
+    /// RFC 9000 §8.1 anti-amplification for one path. Path 0 keeps the
+    /// connection-level migration accounting; extra paths track their own
+    /// received/sent budget until validation succeeds.
+    fn antiAmplificationLimitRemainingFor(
+        self: *const Connection,
+        path: *const quic.path.State,
+    ) ?usize {
+        if (path.space.path_id == 0) {
+            return self.antiAmplificationLimitRemaining();
+        }
+        if (self.config.local_endpoint != .server or path.validated) {
+            return null;
+        }
+        const limit = std.math.mul(
+            usize,
+            path.anti_amplification_received,
+            anti_amplification_multiplier,
+        ) catch std.math.maxInt(usize);
+        if (path.anti_amplification_sent >= limit) return 0;
+        return limit - path.anti_amplification_sent;
+    }
+
+    fn reserveAntiAmplificationFor(
+        self: *Connection,
+        path: *quic.path.State,
+        bytes: usize,
+    ) Error!void {
+        const remaining = self.antiAmplificationLimitRemainingFor(path) orelse
+            return;
+        if (bytes > remaining) return error.AntiAmplificationLimited;
+        if (path.space.path_id == 0) {
+            self.peer_address_bytes_sent = std.math.add(
+                usize,
+                self.peer_address_bytes_sent,
+                bytes,
+            ) catch std.math.maxInt(usize);
+        } else {
+            path.anti_amplification_sent = std.math.add(
+                usize,
+                path.anti_amplification_sent,
+                bytes,
+            ) catch std.math.maxInt(usize);
+        }
+    }
+
+    fn releaseAntiAmplificationFor(
+        self: *Connection,
+        path: *quic.path.State,
+        bytes: usize,
+    ) void {
+        if (path.space.path_id == 0) {
+            self.releaseAntiAmplification(bytes);
+            return;
+        }
+        if (self.config.local_endpoint != .server or path.validated) return;
+        path.anti_amplification_sent -|= bytes;
+    }
+
     fn isAntiAmplificationLimited(self: Connection) bool {
         return self.config.local_endpoint == .server and
             !self.peer_address_validated;
@@ -6185,8 +6244,8 @@ pub const Connection = struct {
         // and then retry the same packet number. Recovery/congestion callers
         // can safely roll back their metadata without hidden crypto state.
         try self.prepareAeadForEncryption(packet_number, sent_time_ns);
-        try self.reserveAntiAmplification(packet_len);
-        errdefer self.releaseAntiAmplification(packet_len);
+        try self.reserveAntiAmplificationFor(path, packet_len);
+        errdefer self.releaseAntiAmplificationFor(path, packet_len);
         const packet_options: quic.protection.ShortPacketOptions = .{
             .destination_connection_id = self.pathDestinationCid(path),
             .packet_number = packet_number,
@@ -7033,8 +7092,8 @@ pub const Connection = struct {
             total_packet_len,
         );
 
-        try self.reserveAntiAmplification(total_packet_len);
-        errdefer self.releaseAntiAmplification(total_packet_len);
+        try self.reserveAntiAmplificationFor(&self.path0, total_packet_len);
+        errdefer self.releaseAntiAmplificationFor(&self.path0, total_packet_len);
 
         var tracked_congestion: usize = 0;
         errdefer if (tracked_congestion != 0) self.path0.congestion.discard(tracked_congestion);
@@ -7152,7 +7211,10 @@ pub const Connection = struct {
             );
             self.path0.congestion.onPacketSent(probe.packet_number);
         }
-        self.releaseAntiAmplification(total_packet_len - sent_packet_len);
+        self.releaseAntiAmplificationFor(
+            &self.path0,
+            total_packet_len - sent_packet_len,
+        );
         self.path0.congestion.discard(total_packet_len - sent_packet_len);
         for (probes[send_result.sent_count..count]) |probe| {
             _ = self.path0.recovery.forgetPacketNumber(probe.packet_number);
@@ -13616,6 +13678,19 @@ pub const Connection = struct {
             packet.packet.packet_number,
             now_ns,
         );
+        // RFC 9000 §8.1: bytes received on an unvalidated extra path extend
+        // that path's anti-amplification budget before any response frame in
+        // this packet is sent (for example an automatic PATH_RESPONSE).
+        if (path.space.path_id != 0 and
+            self.config.local_endpoint == .server and
+            !path.validated)
+        {
+            path.anti_amplification_received = std.math.add(
+                usize,
+                path.anti_amplification_received,
+                bytes.len,
+            ) catch std.math.maxInt(usize);
+        }
         // RFC 9000 migration/NAT-rebinding bookkeeping applies to the initial
         // path. RFC 10069 extra paths are additional tuples owned by the
         // application, so they never rewrite the primary peer address.

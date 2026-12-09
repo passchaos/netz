@@ -4811,6 +4811,115 @@ test "QUIC 1-RTT RFC 10069 MAX_PATH_ID raises the peer path ceiling" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 per-path anti-amplification bounds unvalidated paths" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x74, 0x75, 0x76, 0x77 };
+    const server_cid = [_]u8{ 0x84, 0x85, 0x86, 0x87 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x97} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x98} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    // Both sides register path 1 but leave it unvalidated. The client may send
+    // probing frames; the server answers with PATH_RESPONSE.
+    _ = try client.addPath(1, 1, null);
+    _ = try server.addPath(1, 1, null);
+    const challenge = [_]u8{ 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38 };
+    try client.sendOnPath(1, &[_]quic.Frame{.{ .path_challenge = .{
+        .data = challenge,
+    } }});
+    var challenge_datagram = try server_endpoint.receiveBytes();
+    defer challenge_datagram.deinit(allocator);
+    var challenge_packet = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        challenge_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer challenge_packet.deinit(allocator);
+    try std.testing.expectEqual(
+        challenge_datagram.bytes.len,
+        server.pathState(1).?.anti_amplification_received,
+    );
+    try std.testing.expect(server.pathState(1).?.anti_amplification_sent > 0);
+
+    // The automatic PATH_RESPONSE reaches the client on path 1.
+    var response_datagram = try client_endpoint.receiveBytes();
+    defer response_datagram.deinit(allocator);
+    var response_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        response_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer response_packet.deinit(allocator);
+    var response_seen = false;
+    for (response_packet.frames) |frame| {
+        if (frame == .path_response) response_seen = true;
+    }
+    try std.testing.expect(response_seen);
+
+    // The unvalidated path still has a small budget: a padded packet beyond
+    // three times the received bytes is refused.
+    try std.testing.expectError(
+        error.AntiAmplificationLimited,
+        server.sendOnPath(1, &[_]quic.Frame{.{ .padding = .{
+            .len = 2048,
+        } }}),
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

@@ -58,6 +58,11 @@ pub const State = struct {
     /// an extra path until a PATH_CHALLENGE sent on that path is echoed back
     /// in a PATH_RESPONSE.
     validated: bool = false,
+    /// RFC 9000 §8.1 / RFC 10069 per-path anti-amplification budget while the
+    /// path is not validated: bytes received from and sent to this path's
+    /// peer address. Path 0 keeps the connection-level migration counters.
+    anti_amplification_received: usize = 0,
+    anti_amplification_sent: usize = 0,
     /// Outstanding path-validation challenge for this path.
     challenge: ?[8]u8 = null,
     /// RFC 10069 PATH_STATUS we most recently advertised for this path.
