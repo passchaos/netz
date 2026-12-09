@@ -1,0 +1,35 @@
+{
+  "command": "zig build interop-http1-hyper -j1",
+  "date": "2026-12-09",
+  "base_revision": "914ea89b",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "log": "2026-12-09/hyper.log",
+  "peer": "Hyper 1.11.0 (tokio), tag v1.11.0 at 67ace64 in ~/Work/hyper",
+  "status": "passed",
+  "scope": "Current-tree recheck: both endpoint roles over cleartext and certificate-verified TLS, including POST bodies and trailers, extension methods, 103/102 informational responses, Expect/100 Continue and 417 early final, CONNECT tunnels, generic Upgrade, redirects, pooled reuse, graceful drain, KeyUpdate, quoted Transfer-Encoding, and connection-control/unnegotiated trailer rejection.",
+  "transcripts": [
+    "netz HTTP/1 client interoperated with Hyper: transport=cleartext status=201 body=14 trailers=1",
+    "netz HTTP/1 client observed Hyper informational responses: transport=cleartext statuses=103,102 headers=2 final=200 body=19",
+    "netz HTTP/1 client handled Hyper/Tokio Expect boundaries: transport=cleartext informational=103,100 early_final=417 body_sent=0 connection_reusable=false",
+    "netz HTTP/1 client interoperated with Hyper CONNECT tunnel: transport=cleartext buffered_server_bytes=18 client_bytes=17 reply_bytes=18",
+    "netz HTTP/1 client interoperated with Hyper generic Upgrade: transport=cleartext buffered_server_bytes=19 client_bytes=18 reply_bytes=19",
+    "netz HTTP/1 pool reused Hyper connection through redirect: transport=cleartext requests=4 redirects=1 idle=1 client_io=zio-std-io server_io=hyper-tokio",
+    "Hyper HTTP/1 client interoperated with netz: status=201 body=13 trailers=1",
+    "Hyper HTTP/1 client observed netz graceful drain: active_response=true connection_close=true next_request=false",
+    "netz HTTP/1 client interoperated with Hyper: transport=tls status=201 body=14 trailers=1",
+    "netz HTTP/1 client interoperated with rustls KeyUpdate: received=1 sent=1 next_request=true",
+    "netz HTTP/1 pool reused Hyper connection through redirect: transport=tls requests=4 redirects=1 idle=1 client_io=zio-std-io server_io=hyper-tokio",
+    "Hyper HTTP/1 client -> netz TLS server interop passed",
+    "exit=0"
+  ],
+  "source_sha256": {
+    "tools/interop/http1_hyper.sh": "037edece4c211e0f4e2b88a77efc99380497d25a707a94ccda974f84aa246fad",
+    "tools/interop/http1_hyper_client.zig": "53dc5e2f7df95e0dbb52a64b89e945858fa4f43b31b227b334d83bf436eb50ed",
+    "tools/interop/http1_hyper_server.zig": "452eb6ca3d414cfba94adc566c5890aee76b54efe238f3cb8b0d80012dc1dee4",
+    "tools/hyper_http1_body/src/bin/interop.rs": "5c8f1dbc629c2aac341f47b1c866a2a7de9444a9f55344486ffb17c6d7be09fb",
+    "tools/hyper_http1_body/Cargo.toml": "157f1f8cfecaf7a174852dade4eaa3981bf7e46c80d756a984394c41cf61cd1b",
+    "tools/hyper_http1_body/Cargo.lock": "db336fa1c2df67362ee6cc7209176e082e14b7ae428cbc32ebb0c552d4936b9d"
+  },
+  "hyper_revision": "67ace64 (v1.11.0)"
+}

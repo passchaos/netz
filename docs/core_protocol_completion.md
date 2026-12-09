@@ -154,10 +154,14 @@ current source and appropriate runtime evidence before being closed.
   shared HPACK Huffman decode optimization therefore kept HTTP/2 conformance
   and interoperability. The unified pool gate also selects Hyper h1/h2 and
   completes the shared seven-request batch with cancellation, a late sibling
-  and later reuse. Evidence:
+  and later reuse. The HTTP/1.1 Hyper gate also passes both roles over
+  cleartext and TLS with informational responses, Expect/100, CONNECT,
+  Upgrade, redirects, pooled reuse, drain, KeyUpdate and trailer rejection.
+  Evidence:
   [the h2spec gate](evidence/http2_h2spec/2026-12-09.json),
-  [the Hyper gate](evidence/http2_hyper/2026-12-09.json) and
-  [the unified pool gate](evidence/http_unified_hyper/2026-12-09.json).
+  [the HTTP/2 Hyper gate](evidence/http2_hyper/2026-12-09.json),
+  [the unified pool gate](evidence/http_unified_hyper/2026-12-09.json) and
+  [the HTTP/1 Hyper gate](evidence/http1_hyper/2026-12-09.json).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
