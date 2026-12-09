@@ -46,7 +46,12 @@ test "SOCKS5 QUIC migrates from IPv4 relay to IPv6 preferred address" {
                     .key_pair = server_key,
                 } },
             },
-            .initial_one_rtt_config = .{ .enable_pacing = false },
+            .initial_one_rtt_config = .{
+                .enable_pacing = false,
+                // This test scripts the preferred-address migration packet
+                // sequence; DPLPMTUD probes would interleave their own events.
+                .enable_pmtud = false,
+            },
             .handshake_recovery = .{
                 .initial_pto_ms = 20,
                 .max_pto_ms = 40,
@@ -248,7 +253,12 @@ const ClientState = struct {
                 .local_transport_parameters = .{
                     .active_connection_id_limit = 2,
                 },
-                .initial_one_rtt_config = .{ .enable_pacing = false },
+                .initial_one_rtt_config = .{
+                .enable_pacing = false,
+                // This test scripts the preferred-address migration packet
+                // sequence; DPLPMTUD probes would interleave their own events.
+                .enable_pmtud = false,
+            },
                 .handshake_recovery = .{
                     .initial_pto_ms = 20,
                     .max_pto_ms = 40,
