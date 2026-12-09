@@ -71,6 +71,8 @@ pub const State = struct {
         .{0} ** connection_id.max_connection_id_len,
     peer_connection_id_len: u8 = 0,
     peer_cid_sequence: ?u64 = null,
+    /// RFC 9002 §6.2.1 PTO backoff, maintained per packet number space.
+    pto_count: u8 = 0,
 
     pub fn peerConnectionId(self: *const State) []const u8 {
         return self.peer_connection_id[0..self.peer_connection_id_len];

@@ -2681,7 +2681,7 @@ test "QUIC 1-RTT receive commits NAT rebinding after non-probing packet" {
     server.path0.congestion.onMtuUpdate(server.currentSendDatagramSize());
     server.path0.pacer.onMtuUpdate(server.currentSendDatagramSize());
     server.path0.rtt_stats.updateAt(37_000_000, 0, true, 1);
-    server.pto_count = 4;
+    server.path0.pto_count = 4;
     server.last_persistent_congestion_packet_number = 9;
 
     try one_rtt.sendFrames(&rebound_client_endpoint, server_endpoint.address(), keys, .{
@@ -3516,7 +3516,7 @@ test "QUIC 1-RTT migration resets path state and validates on PATH_RESPONSE" {
     connection.path0.pacer.onMtuUpdate(connection.currentSendDatagramSize());
     connection.path0.congestion.congestion_window = 42_000;
     connection.path0.rtt_stats.updateAt(33_000_000, 0, true, 50);
-    connection.pto_count = 3;
+    connection.path0.pto_count = 3;
     connection.pacing_blocked_until_ns = 999;
     connection.last_persistent_congestion_packet_number = 7;
     connection.path0.pacer.onPacketSentAt(100, connection.path0.pacer.maxBurstSize(), connection.congestionWindow(), connection.path0.rtt_stats.smoothedOrInitial());
@@ -3744,7 +3744,7 @@ test "QUIC 1-RTT late old-path ACK cannot mutate new-path recovery state" {
         new_epoch,
     );
     try connection.path0.congestion.reserve(200);
-    connection.pto_count = 3;
+    connection.path0.pto_count = 3;
     const new_path_cwnd = connection.congestionWindow();
     const new_path_flight = connection.bytesInFlight();
     const jitter_epoch = connection.ptoJitterEpoch();

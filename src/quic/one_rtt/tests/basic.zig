@@ -2816,6 +2816,7 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
     );
     var server_datagram = try client_endpoint.receiveBytes();
     defer server_datagram.deinit(allocator);
+    client.pathState(1).?.pto_count = 3;
     var acked = try client.processReceivedBytesOnPathAt(
         1,
         server_endpoint.address(),
@@ -2846,6 +2847,7 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
         @as(usize, 0),
         client.pathState(1).?.recovery.pendingCount(),
     );
+    try std.testing.expectEqual(@as(u8, 0), client.pathState(1).?.pto_count);
     // Path 0 never carried either direction of this exchange.
     try std.testing.expectEqual(
         @as(usize, 0),
@@ -2913,6 +2915,9 @@ test "QUIC 1-RTT RFC 10069 per-path PTO retransmits on the same path" {
     // Without an ACK, a PTO retransmits the path-1 frame on path 1 with a new
     // path-1 packet number; path 0 stays untouched.
     try std.testing.expectEqual(@as(usize, 1), try client.retransmitPtoProbesAt(null, 2));
+    // RFC 9002 PTO backoff is per path.
+    try std.testing.expectEqual(@as(u8, 1), path1.pto_count);
+    try std.testing.expectEqual(@as(u8, 0), client.path0.pto_count);
     try std.testing.expectEqual(@as(u64, 2), path1.space.next_packet_number);
     try std.testing.expectEqual(
         @as(usize, 2),
@@ -5439,7 +5444,7 @@ test "QUIC 1-RTT idle floor follows current RTT base PTO" {
 
     // PTO backoff protects retransmission scheduling but does not permanently
     // inflate the negotiated connection idle timeout.
-    connection.pto_count = 1;
+    connection.path0.pto_count = 1;
     try std.testing.expectEqual(@as(u64, 700_000_000), connection.ptoPeriod());
     try std.testing.expectEqual(@as(?u64, 1050), connection.effectiveIdleTimeoutMillis());
 }

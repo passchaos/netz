@@ -251,7 +251,6 @@ pub const Connection = struct {
     /// changes; read-only endpoint timer synchronization must not rescan the
     /// complete retained sent-packet history after every application send.
     loss_time_deadline_ns: ?u64 = null,
-    pto_count: u8 = 0,
     pto_jitter_state: pto_jitter.State = .{},
     peer_address_validated: bool = true,
     peer_address_bytes_received: usize = 0,
@@ -3707,7 +3706,7 @@ pub const Connection = struct {
             .min_rtt_ns = if (self.path0.rtt_stats.has_measurement) self.path0.rtt_stats.min_rtt else null,
             .latest_rtt_ns = if (self.path0.rtt_stats.has_measurement) self.path0.rtt_stats.latest_rtt else null,
             .pending_recovery_count = self.path0.recovery.pendingCount(),
-            .pto_backoff_count = self.pto_count,
+            .pto_backoff_count = self.path0.pto_count,
             .ecn_validation_failed = self.path0.ecn_path.state() == .failed or
                 self.path0.space.sent.ecnDisabled(),
             .authentication_failures = self.receive_authentication_failures,
@@ -5293,7 +5292,7 @@ pub const Connection = struct {
         self.applyCurrentPmtuToPath();
         self.path0.pacer.reset();
         self.pacing_blocked_until_ns = null;
-        self.pto_count = 0;
+        self.path0.pto_count = 0;
         self.pto_jitter_state.rearm();
         self.last_persistent_congestion_packet_number = null;
     }
@@ -6146,7 +6145,7 @@ pub const Connection = struct {
                 return 0;
             }
             try self.sendPtoFallbackProbeOnPath(path, path_epoch, now_ns);
-            self.incrementPtoCount();
+            self.incrementPtoCountFor(path);
             return 1;
         }
         const limit = @min(max_probes, path.recovery.pendingCount());
@@ -6166,7 +6165,7 @@ pub const Connection = struct {
                 path_epoch,
             );
         }
-        if (sent_count != 0) self.incrementPtoCount();
+        if (sent_count != 0) self.incrementPtoCountFor(path);
         return sent_count;
     }
 
@@ -6440,7 +6439,7 @@ pub const Connection = struct {
     }
 
     pub fn ptoBackoffCount(self: Connection) u8 {
-        return self.pto_count;
+        return self.path0.pto_count;
     }
 
     /// Whether this connection randomizes its established 1-RTT PTO.
@@ -6485,7 +6484,7 @@ pub const Connection = struct {
 
     pub fn ptoPeriod(self: Connection) u64 {
         var period = self.basePtoNanos();
-        var remaining = self.pto_count;
+        var remaining = self.path0.pto_count;
         while (remaining != 0) : (remaining -= 1) {
             period = std.math.mul(u64, period, 2) catch return quic.rtt.max_pto_ns;
             if (period >= quic.rtt.max_pto_ns) return quic.rtt.max_pto_ns;
@@ -6498,7 +6497,7 @@ pub const Connection = struct {
     pub fn jitteredPtoPeriod(self: *const Connection) u64 {
         return self.pto_jitter_state.period(
             self.basePtoNanos(),
-            self.pto_count,
+            self.path0.pto_count,
             quic.rtt.timer_granularity_ns,
             quic.rtt.max_pto_ns,
         );
@@ -6544,7 +6543,7 @@ pub const Connection = struct {
         };
         const period = self.pto_jitter_state.period(
             self.basePtoNanosFor(path),
-            self.pto_count,
+            path.pto_count,
             quic.rtt.timer_granularity_ns,
             quic.rtt.max_pto_ns,
         );
@@ -6982,7 +6981,12 @@ pub const Connection = struct {
     }
 
     fn incrementPtoCount(self: *Connection) void {
-        if (self.pto_count != std.math.maxInt(u8)) self.pto_count += 1;
+        self.incrementPtoCountFor(&self.path0);
+    }
+
+    fn incrementPtoCountFor(self: *Connection, path: *quic.path.State) void {
+        _ = self;
+        if (path.pto_count != std.math.maxInt(u8)) path.pto_count += 1;
     }
 
     pub fn markPacketAcknowledged(self: *Connection, packet_number: u64) bool {
@@ -10272,7 +10276,7 @@ pub const Connection = struct {
         }
         _ = try target.recovery.applyAck(path_ack.ack);
         if (acked.current_path_ack_eliciting_packets > 0) {
-            self.pto_count = 0;
+            target.pto_count = 0;
         }
     }
 
@@ -13976,7 +13980,7 @@ pub const Connection = struct {
                         frame.ack.largest_acknowledged,
                     );
                     if (acked.current_path_ack_eliciting_packets > 0) {
-                        self.pto_count = 0;
+                        self.path0.pto_count = 0;
                     }
                     if (acked.active_pmtu_probe_packet_number) |probe_packet_number| {
                         self.pmtud.onProbeAckedWithIdentity(

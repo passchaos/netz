@@ -97,9 +97,11 @@ negotiation gating) while per-path connection behavior remains future work.
    sequences ignored), and sends on the path use it. PATH_RETIRE_CONNECTION_ID
    is handled: a received retire only drops a local CID bound to that path
    (unknown/never-issued sequences are protocol violations), and
-   `sendPathRetireConnectionId` retires a peer path CID. Remaining: per-path
-   CID limits, path-0 abandonment, CID-based routing for the batch visitor
-   path, and per-path PTO backoff and PMTU.
+   `sendPathRetireConnectionId` retires a peer path CID. PTO backoff is per
+   path (RFC 9002 §6.2.1): each path's PTO deadline uses its own backoff
+   count, probes increment that path's count, and a PATH_ACK resets it.
+   Remaining: per-path CID limits, path-0 abandonment, CID-based routing for
+   the batch visitor path, and per-path PMTU.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

@@ -2108,7 +2108,7 @@ test "QUIC 1-RTT connection exposes PTO backoff deadlines and services timer" {
     defer probe.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 1), probe.packet.packet_number);
     try std.testing.expectEqual(@as(?u64, 985_000_000), client.ptoDeadline());
-    client.pto_count = 100;
+    client.path0.pto_count = 100;
     try std.testing.expectEqual(quic.rtt.max_pto_ns, client.ptoPeriod());
 
     try server.sendAck(0);
