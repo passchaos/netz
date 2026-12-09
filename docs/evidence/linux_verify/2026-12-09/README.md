@@ -122,3 +122,20 @@ With Go 1.24.13 under `$HOME/tools`:
 - The Autobahn adapter smoke passes cleartext and TLS (exit 0): eight
   concurrent clients, fragmented control frames, compression with and
   without context takeover, isolated protocol/UTF-8 errors and recovery.
+
+## Linux WebSocket-over-H3 2x2
+
+Balanced 2x2 (2 repeats x 4 rotations, 8 samples per cell; 20 warmup and
+1000 4-KiB binary-echo roundtrips, fixed 1280-byte shape):
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | **177.91** | 173.49 | 179.22 |
+| netz-client+quic-go-server | 129.15 | 127.27 | 131.09 |
+| quic-go-client+netz-server | 137.14 | 126.93 | 139.35 |
+| quic-go-client+quic-go-server | 68.49 | 65.64 | 72.26 |
+
+The netz-net pair leads; the same macOS matrix measures 43.12, 37.85, 39.08
+and 33.99 logical MiB/s. The Linux platform raises every cell, and the
+netz-net lead over quic-go/quic-go grows from 1.27x on macOS to 2.6x. This is
+a cross-platform observation, not a same-host A/B.

@@ -62,6 +62,12 @@ runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
   ordering is unchanged; the netz client is 3.9-4.0 MiB/s ahead and the netz
   server 5.1-5.3 MiB/s ahead. The 2026-12-08 matrix remains the reference.
   Evidence: `docs/evidence/websocket_h3_quic_go_matrix/2026-12-09-retry/`.
+- A Linux x86_64 2x2 of the same WS-H3 shape (8 samples per cell) measured
+  177.91 (netz/netz), 129.15, 137.14 and 68.49 logical MiB/s; the macOS
+  reference is 43.12, 37.85, 39.08 and 33.99. The Linux platform raises every
+  cell, and the netz-net lead over quic-go/quic-go grows from 1.27x on macOS
+  to 2.6x. Cross-platform observation, not a same-host A/B. Evidence:
+  `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 ## HTTP/3 versus quic-go
 
