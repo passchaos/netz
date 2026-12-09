@@ -167,6 +167,14 @@ pub const Connection = struct {
     /// RFC 10069 paths above the initial path. Each entry owns independent
     /// packet numbers, ACK history, sent-packet recovery and transport state.
     extra_paths: std.ArrayList(quic.path.State) = .empty,
+    /// RFC 10069 runtime path-ID ceilings. The transport parameters seed
+    /// these and MAX_PATH_ID may only raise them (RFC 10069 §4.6).
+    local_max_path_id: ?u64 = null,
+    peer_max_path_id: ?u64 = null,
+    /// Newest PATHS_BLOCKED maximum reported by the peer (informational).
+    peer_paths_blocked: ?u64 = null,
+    /// Newest PATH_CIDS_BLOCKED report from the peer (informational).
+    peer_path_cids_blocked: ?quic.PathCidsBlockedFrame = null,
     /// Round-robin helper for applications that do not own scheduling.
     path_scheduler: quic.path.Scheduler = .{},
     path_validation: quic.path_validation.State,
@@ -502,6 +510,8 @@ pub const Connection = struct {
             .send_endpoint = endpoint,
             .config = stable_config,
             .peer_connection_id_storage = peer_connection_id_storage,
+            .local_max_path_id = config.local_initial_max_path_id,
+            .peer_max_path_id = config.peer_initial_max_path_id,
             .path0 = quic.path.State.init(
                 endpoint.allocator,
                 0,
@@ -706,6 +716,13 @@ pub const Connection = struct {
     ) ?*quic.path.State {
         if (path_id == 0) return &self.path0;
         return self.findPath(path_id);
+    }
+
+    /// RFC 10069 §2: multipath frames are usable only after both endpoints
+    /// advertised initial_max_path_id. Returns the local receive ceiling.
+    fn receiveMultipathLimit(self: *const Connection) ?u64 {
+        if (self.config.peer_initial_max_path_id == null) return null;
+        return self.local_max_path_id;
     }
 
     /// First validated, non-abandoned extra path, if any.
@@ -2589,6 +2606,95 @@ pub const Connection = struct {
         return self.sendOnPath(path_id, &frames);
     }
 
+    /// Raise the local RFC 10069 path-ID ceiling and advertise it with
+    /// MAX_PATH_ID. The value may only increase (RFC 10069 §4.6); the limit is
+    /// committed only after the frame is queued for delivery.
+    pub fn sendMaxPathId(
+        self: *Connection,
+        maximum_path_id: u64,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
+        const current = self.local_max_path_id orelse
+            return error.InvalidFrame;
+        if (maximum_path_id > quic.max_path_id_value or
+            maximum_path_id <= current)
+        {
+            return error.InvalidFrame;
+        }
+        const frames = [_]quic.Frame{.{ .max_path_id = .{
+            .maximum_path_id = maximum_path_id,
+        } }};
+        const send_path = self.firstOpenPathId() orelse
+            return error.PathAbandoned;
+        try self.sendOnPath(send_path, &frames);
+        self.local_max_path_id = maximum_path_id;
+    }
+
+    /// Current path-ID ceiling for paths this endpoint may open: the peer's
+    /// initial_max_path_id raised by received MAX_PATH_ID frames.
+    pub fn peerMaxPathId(self: *const Connection) ?u64 {
+        return self.peer_max_path_id;
+    }
+
+    /// Current path-ID ceiling advertised to the peer: the local
+    /// initial_max_path_id raised by `sendMaxPathId`.
+    pub fn localMaxPathId(self: *const Connection) ?u64 {
+        return self.local_max_path_id;
+    }
+
+    /// Open a locally initiated RFC 10069 path within the peer's current
+    /// MAX_PATH_ID ceiling.
+    pub fn openPath(
+        self: *Connection,
+        path_id: u32,
+        peer: ?net.IpAddress,
+    ) PathRegistryError!*quic.path.State {
+        const limit = self.peer_max_path_id orelse
+            return error.MultipathNotNegotiated;
+        return self.addPath(path_id, limit, peer);
+    }
+
+    /// Latest PATHS_BLOCKED maximum reported by the peer, or null.
+    pub fn peerPathsBlocked(self: *const Connection) ?u64 {
+        return self.peer_paths_blocked;
+    }
+
+    /// Latest PATH_CIDS_BLOCKED report from the peer, or null.
+    pub fn peerPathCidsBlocked(
+        self: *const Connection,
+    ) ?quic.PathCidsBlockedFrame {
+        return self.peer_path_cids_blocked;
+    }
+
+    /// Tell the peer that locally initiated paths are blocked by its current
+    /// MAX_PATH_ID ceiling (RFC 10069 §4.7, informational).
+    pub fn sendPathsBlocked(
+        self: *Connection,
+        maximum_path_id: u64,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
+        const frames = [_]quic.Frame{.{ .paths_blocked = .{
+            .maximum_path_id = maximum_path_id,
+        } }};
+        const send_path = self.firstOpenPathId() orelse
+            return error.PathAbandoned;
+        try self.sendOnPath(send_path, &frames);
+    }
+
+    /// Tell the peer that no unused connection ID is available for a path
+    /// (RFC 10069 §4.7, informational).
+    pub fn sendPathCidsBlocked(
+        self: *Connection,
+        path_id: u32,
+        next_sequence_number: u64,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
+        const frames = [_]quic.Frame{.{ .path_cids_blocked = .{
+            .path_id = path_id,
+            .next_sequence_number = next_sequence_number,
+        } }};
+        const send_path = self.firstOpenPathId() orelse
+            return error.PathAbandoned;
+        try self.sendOnPath(send_path, &frames);
+    }
+
     /// Store a peer PATH_NEW_CONNECTION_ID as this path's destination CID.
     /// CIDs stay connection-unique, sequences are per path, and stale
     /// sequence numbers are ignored.
@@ -2759,9 +2865,16 @@ pub const Connection = struct {
         }
         const target = self.pathState(id) orelse return;
         // A peer PATH_ABANDON after we already abandoned the path is the
-        // peer's acknowledgement; record it without answering again.
+        // peer's acknowledgement; never answer twice, but finish a response
+        // that was deferred while no open path was available.
         if (target.abandoned) {
             target.abandon_received = true;
+            if (!target.abandon_sent) {
+                if (self.firstOpenPathId()) |send_path| {
+                    try self.sendOnPath(send_path, &response);
+                    target.abandon_sent = true;
+                }
+            }
             return;
         }
         if (!target.abandon_sent) {
@@ -2773,6 +2886,48 @@ pub const Connection = struct {
         target.abandoned = true;
         target.abandon_received = true;
         target.peer_connection_id_len = 0;
+    }
+
+    /// RFC 10069 §4.6: MAX_PATH_ID raises the ceiling for paths this endpoint
+    /// may open. Non-increasing values are ignored so loss and reordering
+    /// cannot lower it.
+    fn receiveMaxPathId(self: *Connection, frame: quic.PathIdFrame) Error!void {
+        const current = self.peer_max_path_id orelse
+            return error.InvalidFrame;
+        if (frame.maximum_path_id <= current) return;
+        self.peer_max_path_id = frame.maximum_path_id;
+    }
+
+    /// RFC 10069 §4.7: PATHS_BLOCKED reports the ceiling the peer hit. Keep a
+    /// current report so the application can decide whether to raise
+    /// MAX_PATH_ID; reports below the advertised ceiling are outdated.
+    fn receivePathsBlocked(self: *Connection, frame: quic.PathIdFrame) void {
+        const local_max = self.receiveMultipathLimit() orelse return;
+        if (frame.maximum_path_id != local_max) return;
+        if (self.peer_paths_blocked) |last| {
+            if (frame.maximum_path_id <= last) return;
+        }
+        self.peer_paths_blocked = frame.maximum_path_id;
+    }
+
+    /// RFC 10069 §4.7: PATH_CIDS_BLOCKED reports that the peer ran out of
+    /// unused connection IDs for a path. Informational; unknown or abandoned
+    /// paths are ignored.
+    fn receivePathCidsBlocked(
+        self: *Connection,
+        frame: quic.PathCidsBlockedFrame,
+    ) void {
+        const path_id = std.math.cast(u32, frame.path_id) orelse return;
+        const target = self.pathState(path_id) orelse return;
+        if (target.abandoned) return;
+        if (self.peer_path_cids_blocked) |last| {
+            if (last.path_id == frame.path_id and
+                frame.next_sequence_number <= last.next_sequence_number)
+            {
+                return;
+            }
+        }
+        self.peer_path_cids_blocked = frame;
     }
 
     fn receivePathStatus(
@@ -5315,7 +5470,8 @@ pub const Connection = struct {
                 return error.AckFrequencyDisabled;
             },
             // RFC 10069 §3: an endpoint must not send PATH_* frames unless
-            // the peer advertised initial_max_path_id.
+            // the peer advertised initial_max_path_id, and no referenced path
+            // may exceed the peer's current ceiling (initial or MAX_PATH_ID).
             .path_ack,
             .path_abandon,
             .path_status_backup,
@@ -5325,7 +5481,13 @@ pub const Connection = struct {
             .max_path_id,
             .paths_blocked,
             .path_cids_blocked,
-            => if (self.config.peer_initial_max_path_id == null) return error.InvalidFrame,
+            => {
+                const peer_max = self.peer_max_path_id orelse
+                    return error.InvalidFrame;
+                if (quic.multipathPathIdExceedsLimit(frame, peer_max)) {
+                    return error.InvalidFrame;
+                }
+            },
             else => {},
         }
         return traits.observeRetransmittable(frame);
@@ -14432,6 +14594,9 @@ pub const Connection = struct {
                 .path_new_connection_id => |new_cid| try self.receivePathNewConnectionId(new_cid),
                 .path_retire_connection_id => |retire| try self.receivePathRetireConnectionId(retire),
                 .path_abandon => |abandon| try self.receivePathAbandon(abandon),
+                .max_path_id => |max_path_id| try self.receiveMaxPathId(max_path_id),
+                .paths_blocked => |blocked| self.receivePathsBlocked(blocked),
+                .path_cids_blocked => |blocked| self.receivePathCidsBlocked(blocked),
                 .max_data => |max_data| self.send_flow.updateLimit(max_data.maximum_data),
                 .max_stream_data => |max_stream_data| {
                     if (self.isClosedStream(max_stream_data.stream_id) or
@@ -14658,7 +14823,7 @@ pub const Connection = struct {
         }
         if (frames.len == 1 and frames[0] == .path_ack) {
             triggering_frame_index.* = 0;
-            const local_max = self.config.local_initial_max_path_id orelse
+            const local_max = self.receiveMultipathLimit() orelse
                 return error.InvalidFrame;
             if (quic.multipathPathIdExceedsLimit(frames[0], local_max)) {
                 return error.InvalidFrame;
@@ -14761,7 +14926,7 @@ pub const Connection = struct {
                     try self.path0.space.sent.validateAckCoversSentPackets(ack);
                 },
                 .path_ack => |path_ack| {
-                    const local_max = self.config.local_initial_max_path_id orelse
+                    const local_max = self.receiveMultipathLimit() orelse
                         return error.InvalidFrame;
                     if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
                         return error.InvalidFrame;
@@ -14849,18 +15014,44 @@ pub const Connection = struct {
                 .path_abandon,
                 .path_status_backup,
                 .path_status_available,
-                .max_path_id,
                 .paths_blocked,
-                .path_cids_blocked,
                 => {
-                    const local_max = self.config.local_initial_max_path_id orelse
+                    const local_max = self.receiveMultipathLimit() orelse
                         return error.InvalidFrame;
                     if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
                         return error.InvalidFrame;
                     }
                 },
+                .max_path_id => |max_path_id| {
+                    const local_max = self.receiveMultipathLimit() orelse
+                        return error.InvalidFrame;
+                    if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
+                        return error.InvalidFrame;
+                    }
+                    // RFC 10069 §4.6: a ceiling below the peer's advertised
+                    // initial_max_path_id is invalid, not merely stale.
+                    const peer_initial =
+                        self.config.peer_initial_max_path_id.?;
+                    if (max_path_id.maximum_path_id < peer_initial) {
+                        return error.InvalidFrame;
+                    }
+                },
+                .path_cids_blocked => |blocked| {
+                    const local_max = self.receiveMultipathLimit() orelse
+                        return error.InvalidFrame;
+                    if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
+                        return error.InvalidFrame;
+                    }
+                    // RFC 10069 §4.7: the next expected sequence cannot be
+                    // beyond the next sequence this endpoint will issue.
+                    if (blocked.next_sequence_number >
+                        self.local_connection_ids.next_sequence_number)
+                    {
+                        return error.InvalidFrame;
+                    }
+                },
                 .path_new_connection_id => |new_cid| {
-                    const local_max = self.config.local_initial_max_path_id orelse
+                    const local_max = self.receiveMultipathLimit() orelse
                         return error.InvalidFrame;
                     if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
                         return error.InvalidFrame;
@@ -14888,7 +15079,7 @@ pub const Connection = struct {
                     }
                 },
                 .path_retire_connection_id => |retire| {
-                    const local_max = self.config.local_initial_max_path_id orelse
+                    const local_max = self.receiveMultipathLimit() orelse
                         return error.InvalidFrame;
                     if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
                         return error.InvalidFrame;

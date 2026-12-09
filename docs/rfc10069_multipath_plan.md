@@ -1,6 +1,6 @@
 # RFC 10069 QUIC multipath — implementation plan
 
-Status: **milestones 1-2 implemented**. netz supports RFC 9000 connection
+Status: **milestones 1-3 implemented**. netz supports RFC 9000 connection
 migration and path validation (active migration, NAT rebinding, preferred
 address, `disable_active_migration`), and application-level multipath over
 independent connections (`docs/http3_multipath.md`). RFC 10069 (formerly
@@ -117,11 +117,17 @@ negotiation gating) while per-path connection behavior remains future work.
    bookkeeping for those packets. PMTU state is per path: each path owns a
    `pmtud` state and sizes packets from it, while probe scheduling stays on
    the initial path. Milestone 2 is complete.
-3. **Path-bound connection IDs.** — **mostly done.** CID-to-path binding,
+3. **Path-bound connection IDs.** — **done.** CID-to-path binding,
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, per-path
    `active_connection_id_limit`, and `PATH_ABANDON` CID retirement are
-   implemented; `MAX_PATH_ID`/`PATHS_BLOCKED`/`PATH_CIDS_BLOCKED` handling
-   remains.
+   implemented. Path-ID ceilings are dynamic: `sendMaxPathId` raises the local
+   receive ceiling and advertises it, received `MAX_PATH_ID` raises the peer's
+   send ceiling monotonically (non-increasing values are ignored and values
+   below the peer's advertised initial limit are protocol violations),
+   `openPath` enforces the peer's current ceiling, and `PATHS_BLOCKED`/
+   `PATH_CIDS_BLOCKED` are validated and recorded for the application.
+   Multipath frames require both endpoints to have advertised
+   `initial_max_path_id` (RFC 10069 §2).
 4. **Path lifecycle and status.** — **partially done.** The application-facing
    path API exists (`addPath`, `sendPathChallengeOnPath`, `abandonPath`,
    `sendPathStatus`, `pathStatus`, `pathState`); per-path anti-amplification

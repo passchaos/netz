@@ -2510,9 +2510,29 @@ test "QUIC 1-RTT RFC 10069 multipath frames require negotiation" {
         } }}),
     );
 
-    // Advertising initial_max_path_id opens the receive gate up to that path
-    // ID. The frame is parsed and accepted but stays inert until per-path
-    // state exists.
+    // RFC 10069 §2: both endpoints must advertise initial_max_path_id before
+    // any multipath frame is legal, so a one-sided advertisement still
+    // rejects received PATH_* frames.
+    var one_sided = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "mp1s-local",
+        .peer_connection_id = "mp1s-peer",
+        .local_endpoint = .server,
+        .enable_pacing = false,
+        .local_initial_max_path_id = 0,
+    });
+    defer one_sided.deinit();
+    try std.testing.expectError(
+        error.InvalidFrame,
+        one_rtt.testing.applyReceivedFrames(&one_sided, 0, &.{
+            .{ .max_path_id = .{ .maximum_path_id = 0 } },
+        }, null, .not_ect),
+    );
+
+    // With both advertisements the receive gate opens up to the local limit.
+    // A non-increasing MAX_PATH_ID is parsed and stays inert.
     var negotiated = try one_rtt.Connection.init(&endpoint, .{
         .peer = endpoint.address(),
         .receive_keys = keys,
@@ -2522,6 +2542,7 @@ test "QUIC 1-RTT RFC 10069 multipath frames require negotiation" {
         .local_endpoint = .server,
         .enable_pacing = false,
         .local_initial_max_path_id = 0,
+        .peer_initial_max_path_id = 0,
     });
     defer negotiated.deinit();
     try one_rtt.testing.applyReceivedFrames(&negotiated, 0, &.{
@@ -4630,6 +4651,164 @@ test "QUIC 1-RTT RFC 10069 abandons the initial path over another path" {
     }
     const stream_bytes = available orelse return error.TestUnexpectedResult;
     try std.testing.expectEqualStrings("after abandon", stream_bytes);
+}
+
+test "QUIC 1-RTT RFC 10069 MAX_PATH_ID raises the peer path ceiling" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x70, 0x71, 0x72, 0x73 };
+    const server_cid = [_]u8{ 0x80, 0x81, 0x82, 0x83 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x95} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x96} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    // The server raises the path-ID ceiling it accepts and advertises it.
+    try server.sendMaxPathId(3);
+    try std.testing.expectEqual(@as(?u64, 3), server.localMaxPathId());
+    var max_datagram = try client_endpoint.receiveBytes();
+    defer max_datagram.deinit(allocator);
+    var max_packet = try client.processReceivedBytesAt(
+        server_endpoint.address(),
+        max_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer max_packet.deinit(allocator);
+    try std.testing.expectEqual(@as(?u64, 3), client.peerMaxPathId());
+    try std.testing.expectEqual(
+        @as(u64, 3),
+        max_packet.frames[0].max_path_id.maximum_path_id,
+    );
+
+    // RFC 10069 §4.6: loss and reordering must not lower the ceiling.
+    try server.send(&[_]quic.Frame{.{ .max_path_id = .{
+        .maximum_path_id = 2,
+    } }});
+    var stale_datagram = try client_endpoint.receiveBytes();
+    defer stale_datagram.deinit(allocator);
+    var stale_packet = try client.processReceivedBytesAt(
+        server_endpoint.address(),
+        stale_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer stale_packet.deinit(allocator);
+    try std.testing.expectEqual(@as(?u64, 3), client.peerMaxPathId());
+
+    // The client may now open path 3 and bind a CID to it; the server accepts
+    // the path reference because its own MAX_PATH_ID raised the receive limit.
+    const path3 = try client.openPath(3, null);
+    path3.validated = true;
+    _ = try server.addPath(3, server.localMaxPathId().?, null);
+    server.pathState(3).?.validated = true;
+    const token = [_]u8{0x71} ** 16;
+    try client.sendPathNewConnectionId(3, "mx03", token);
+    var cid_datagram = try server_endpoint.receiveBytes();
+    defer cid_datagram.deinit(allocator);
+    var cid_packet = try server.processReceivedBytesOnPathAt(
+        3,
+        client_endpoint.address(),
+        cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_packet.deinit(allocator);
+    try std.testing.expectEqualStrings(
+        "mx03",
+        server.pathState(3).?.peerConnectionId(),
+    );
+
+    // PATHS_BLOCKED and PATH_CIDS_BLOCKED are informational and recorded.
+    try client.sendPathsBlocked(3);
+    var blocked_datagram = try server_endpoint.receiveBytes();
+    defer blocked_datagram.deinit(allocator);
+    var blocked_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        blocked_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer blocked_packet.deinit(allocator);
+    try std.testing.expectEqual(@as(?u64, 3), server.peerPathsBlocked());
+
+    try client.sendPathCidsBlocked(3, 1);
+    var cids_datagram = try server_endpoint.receiveBytes();
+    defer cids_datagram.deinit(allocator);
+    var cids_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        cids_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cids_packet.deinit(allocator);
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        server.peerPathCidsBlocked().?.next_sequence_number,
+    );
+
+    // RFC 10069 §4.7: a next sequence beyond the local issue frontier is a
+    // protocol violation.
+    try client.sendPathCidsBlocked(3, 5);
+    var invalid_datagram = try server_endpoint.receiveBytes();
+    defer invalid_datagram.deinit(allocator);
+    try std.testing.expectError(
+        error.InvalidFrame,
+        server.processReceivedBytesAt(
+            client_endpoint.address(),
+            invalid_datagram.bytes,
+            .not_ect,
+            null,
+        ),
+    );
 }
 
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
