@@ -137,9 +137,13 @@ current source and appropriate runtime evidence before being closed.
   gate, the WebSocket-over-H3 gate and the raw QUIC quic-go/Quinn gates pass
   with the default on. The HTTP/3 quic-go v1/v2 gate was re-run at
   `39b44dfe`: both roles pass bodies/trailers, cancellation with a surviving
-  sibling, redirect pool reuse and 103/102 informational responses. Evidence:
-  [the H3 gate](evidence/http3_quic_go/2026-12-09.json). Active IP migration
-  remains environment-limited by the missing loopback aliases.
+  sibling, redirect pool reuse and 103/102 informational responses. The public
+  four-endpoint gate was re-run at `9205fc48` (ByteDance 200, Cloudflare 200,
+  quic.tech 200, Meta 302). Evidence:
+  [the H3 gate](evidence/http3_quic_go/2026-12-09.json) and
+  [the public gate](evidence/http3_public/2026-12-09-current-tree.json).
+  Active IP migration remains environment-limited by the missing loopback
+  aliases.
 - `HandshakeSessionOptions.max_stream_frame_data = 0` derives the DATA frame
   limit from the connection: the live send datagram minus 128 bytes, or the
   DPLPMTUD probe ceiling minus 128 when PMTUD is enabled. The high-level
