@@ -30,6 +30,9 @@
     }
   ],
   "source_sha256": {
-    "tools/interop/http3_public.sh": "e900aaab0b54231260a5aed23fc253f0621fc7c898914c293a2e4d127cbfec15"
+    "tools/interop/http3_public.sh": "e900aaab0b54231260a5aed23fc253f0621fc7c898914c293a2e4d127cbfec15",
+    "examples/http/http3_fetch.zig": "0f4ffab9dbe9555b14da8a00f9c50f2cbae079b94a39296725c1a39a595e2e78",
+    "src/quic/handshake.zig": "7cd8fb8dd5049bcf71280292360a0a9e12e413e5445c502015318d43dbbc5552",
+    "src/quic/pmtu.zig": "ad1a13d082515e751b42a31b108111151a9af690525a2dfd483bffcf910fd71d"
   }
 }
