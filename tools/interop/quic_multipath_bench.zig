@@ -62,33 +62,14 @@ const Shared = struct {
                 self.received_bytes += frame.stream.data.len;
             }
         }
-        if (packet.path_id == 0) {
-            _ = self.server.sendAckForPacketIfNeeded(
-                packet.packet_number,
-                packet.frames,
-            ) catch |err| {
-                if (self.error_value == null) self.error_value = err;
-            };
-            return;
-        }
-        var ack_eliciting = false;
-        for (packet.frames) |frame| {
-            if (frame == .stream) {
-                ack_eliciting = true;
-                break;
-            }
-        }
-        if (!ack_eliciting) return;
-        self.server.sendPathAck(packet.path_id, 0) catch |err| switch (err) {
-            error.PacingLimited,
-            error.MultipathControlPending,
-            error.PathNotValidated,
-            error.PathAbandoned,
-            error.InvalidPathId,
-            => {},
-            else => {
-                if (self.error_value == null) self.error_value = err;
-            },
+        // The visitor receive path already answers extra-path packets with
+        // PATH_ACK; only path 0 needs the caller's cumulative ACK.
+        if (packet.path_id != 0) return;
+        _ = self.server.sendAckForPacketIfNeeded(
+            packet.packet_number,
+            packet.frames,
+        ) catch |err| {
+            if (self.error_value == null) self.error_value = err;
         };
     }
 };
