@@ -408,45 +408,53 @@ macOS aarch64, per-packet API (`--batch 1`), 8 interleaved rounds:
 
 Mean single 29.87 MiB/s, dual 41.38 MiB/s (ratio 1.386). Every dual run beats
 every single run, so the per-packet API shows a real aggregation gain.
-Batched API (`sendManyProgressOnPath`), 6 interleaved rounds: single 66.78,
-dual 67.27 MiB/s (ratio 1.007), mixed — both modes hit the same client CPU
-ceiling, so no batched aggregation gain is claimed.
 
-Linux x86_64, 8 MiB per run, 8 interleaved rounds:
+Batched API (`sendManyProgressOnPath`), corrected at `49d15d33`: `sendBatch`
+used to drain the whole transfer in its first call, so batched dual rounds
+never alternated onto path 1 and earlier batched rows in this file compared
+single-path against itself. With one batch per call, macOS 6 interleaved
+rounds measured single 67.18 / dual 70.47 MiB/s (ratio 1.049) at batch 8 and
+single 69.40 / dual 70.29 (ratio 1.013) at batch 16; individual rounds still
+overlap, so no strict batched win is claimed.
+
+Linux x86_64, 8 MiB per run, corrected at `49d15d33`:
 
 | Mode | single mean MiB/s | dual mean MiB/s | ratio | strict wins |
 | --- | --- | --- | --- | --- |
-| batch 1 | 68.21 | 123.37 | 1.809 | every dual run ahead |
-| batch 8 | 271.18 | 252.12 | 0.930 | mixed, high variance |
-| batch 16 | 185.53 | 155.76 | 0.840 | mixed, high variance |
+| batch 1 (8 rounds) | 68.21 | 123.37 | 1.809 | every dual run ahead |
+| batch 8 (6 rounds) | 231.37 | 257.81 | 1.114 | mixed, high variance |
+| batch 16 (6 rounds) | 265.03 | 278.76 | 1.052 | mixed, high variance |
 
 The Linux per-packet result confirms the macOS aggregation gain (every dual
 run 90.77-162.18 versus every single run 62.17-76.90). UDP GSO raises the
-batched absolute ceiling to ~270 MiB/s, but dual-path batching is
-neutral-to-worse there with large variance, so no batched aggregation gain is
-claimed.
+batched absolute ceiling above 250 MiB/s and dual batching now shows a mean
+gain, but round-level variance prevents a strict win claim.
 
-### Extra-path PATH_ACK coalescing (2026-12-10)
+### Capture-backed per-path accounting (2026-12-10)
+
+`PathStats` exposes cumulative per-path packets/bytes, and the benchmark's
+`--alias` arm binds the server to 127.0.0.1, the client to 127.0.0.2 and path
+1 to 127.0.0.3. A loopback tcpdump on the Linux host at `49d15d33` matched the
+counters exactly for the client-to-server direction: dual path 0 4,478,081
+bytes and path 1 4,474,025 bytes, single path 0 8,941,464 bytes, all equal to
+`PathStats`; the dual server-to-client wire total 199,735 bytes equaled
+path0 received 99,179 plus path1 received 100,556. The single run's
+server-to-client capture was 31,800 bytes larger than the processed counters
+because trailing ACKs remained queued when the client stopped.
+
+### Rejected: extra-path PATH_ACK coalescing (2026-12-10)
 
 An opt-in policy (`local_path_ack_eliciting_threshold`,
-`local_path_max_ack_delay_us`) coalesces extra-path PATH_ACKs and arms a
-per-path `path_ack` timer; the default remains one PATH_ACK per ack-eliciting
-packet. The policy exposed a real bug: a PATH_ACK whose ECN counts lag the
-newly acknowledged ECT0 packets (RFC 9000 §13.4.2.1 bleaching) was rejected as
-`InvalidAckFrame` and failed the connection. `applyPathAck` now retries the ACK
-without ECN feedback and disables marking on that path (`5ec4e141`), mirroring
-the initial-path fallback.
-
-Linux x86_64 loopback A/B, 8 MiB per run, 6 interleaved pairs per shape,
-default versus threshold 8 / 1 ms delay:
-
-| Shape | default single | coalesced single | default dual | coalesced dual |
-| --- | --- | --- | --- | --- |
-| batch 1 | 80.15 | 81.05 | 147.20 | 148.32 |
-| batch 8 | 348.91 | 347.16 | 305.51 | 301.87 |
-
-The policy is throughput-neutral on this loopback shape and stays opt-in; the
-ECN-bleaching fallback is a correctness fix regardless. Public HTTP/3 key-share
-sensitivity was rechecked at `3b091aad`: all four endpoints pass with the
-default X25519MLKEM768 + X25519 shares
+`local_path_max_ack_delay_us`, per-path `path_ack` timer) was implemented at
+`a52c30d9` and measured on the Linux batched shape. With the alternation fix,
+the candidate either ran far ahead (344-465 MiB/s dual) or stalled the drain at
+the 30 s deadline in 2 of 6 interleaved pairs, while the default per-packet
+PATH_ACK policy stayed stable; no strict win exists and a stalling ACK policy
+is unacceptable, so the policy was reverted. The experiment exposed a real
+correctness bug that is retained: a PATH_ACK whose ECN counts lag the newly
+acknowledged ECT0 packets (RFC 9000 §13.4.2.1 bleaching) used to fail the
+connection; it now falls back to a plain ACK and disables marking on that path
+(`5ec4e141`), with a regression test. Public HTTP/3 key-share sensitivity was
+rechecked at `3b091aad`: all four endpoints pass with the default
+X25519MLKEM768 + X25519 shares
 (`docs/evidence/http3_public/2026-12-09.json`).

@@ -38,13 +38,17 @@ macOS run reports one skip instead of running it.
   halves, the duplicate is ignored and the path-1 copy fills the gap; a
   second stream delivers its path-1 tail before its path-0 head and still
   reassembles in order (`5542f9e6`).
-- Extra-path PATH_ACKs can be coalesced with
-  `local_path_ack_eliciting_threshold` and a per-path delayed-PATH_ACK timer
-  (`a52c30d9`); the default remains one PATH_ACK per packet. The policy
-  exposed and now covers RFC 9000 §13.4.2.1 ECN bleaching: a PATH_ACK whose
-  ECN counts lag the newly acknowledged ECT0 packets disables marking instead
-  of failing the connection (`5ec4e141`). Loopback A/B is neutral, so the
-  policy stays opt-in.
+- Per-path wire statistics: `PathStats` reports cumulative packets/bytes sent
+  and received per path plus validation/status, congestion, RTT, ECN and PTO
+  state (`c6679d18`).
+- An opt-in extra-path PATH_ACK coalescing policy was implemented
+  (`a52c30d9`) and then rejected: with the corrected batch alternation it
+  either ran far ahead or stalled the drain at 30 s in 2 of 6 interleaved
+  pairs, so it was reverted. The experiment exposed a real correctness bug
+  that is retained: a PATH_ACK whose ECN counts lag the newly acknowledged
+  ECT0 packets (RFC 9000 §13.4.2.1 bleaching) used to fail the connection; it
+  now falls back to a plain ACK and disables marking on that path
+  (`5ec4e141`), with a regression test.
 
 ## Loopback aggregation A/B (`bccc3fe4`)
 
@@ -57,21 +61,35 @@ this record predate those fixes and are superseded.
 
 macOS aarch64, per-packet API (`--batch 1`), 8 rounds: single mean 29.87
 MiB/s, dual mean 41.38 MiB/s (ratio 1.386); every dual run (39.85-42.63) beat
-every single run (26.22-31.35). Batched API, 6 rounds: single 66.78, dual
-67.27 MiB/s (ratio 1.007), mixed and CPU-bound, so no batched gain is claimed.
+every single run (26.22-31.35). Batched API at `49d15d33`, 6 rounds: single
+67.18 / dual 70.47 MiB/s (ratio 1.049) at batch 8 and 69.40 / 70.29
+(1.013) at batch 16; rounds overlap, so no strict batched win is claimed.
+Before `49d15d33`, `sendBatch` drained the whole transfer in its first call,
+so batched dual rounds never used path 1 and those earlier batched rows are
+invalid.
 
-Linux x86_64 host, 8 MiB per run, 8 interleaved rounds:
+Linux x86_64 host, 8 MiB per run, corrected at `49d15d33`:
 
 | Mode | single mean MiB/s | dual mean MiB/s | ratio |
 | --- | --- | --- | --- |
-| batch 1 | 68.21 | 123.37 | 1.809 |
-| batch 8 | 271.18 | 252.12 | 0.930 |
-| batch 16 | 185.53 | 155.76 | 0.840 |
+| batch 1 (8 rounds) | 68.21 | 123.37 | 1.809 |
+| batch 8 (6 rounds) | 231.37 | 257.81 | 1.114 |
+| batch 16 (6 rounds) | 265.03 | 278.76 | 1.052 |
 
 Per-packet dual won every Linux round (90.77-162.18 versus 62.17-76.90).
-UDP GSO lifts the batched absolute ceiling to ~270 MiB/s, but dual-path
-batching is neutral-to-worse with large run variance, so no batched
-aggregation gain is claimed. Full tables: `docs/performance_status.md`.
+UDP GSO lifts the batched absolute ceiling above 250 MiB/s and dual batching
+now shows a mean gain, but round-level variance prevents a strict claim.
+
+## Capture-backed per-path accounting (`49d15d33`)
+
+`--alias` binds the server to 127.0.0.1, the client to 127.0.0.2 and path 1
+to 127.0.0.3. A loopback tcpdump matched `PathStats` exactly for the
+client-to-server direction: dual path 0 4,478,081 bytes and path 1 4,474,025
+bytes, single path 0 8,941,464 bytes. The dual server-to-client wire total
+199,735 bytes equaled path0 received 99,179 plus path1 received 100,556; the
+single run's capture was 31,800 bytes larger than the processed counters
+because trailing ACKs stayed queued when the client stopped. Full tables:
+`docs/performance_status.md`.
 
 ## Host-load flakes observed during full-library runs
 

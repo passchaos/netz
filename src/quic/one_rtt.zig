@@ -431,14 +431,6 @@ pub const ConnectionConfig = struct {
     /// Maximum local ACK delay in microseconds when the packet threshold has
     /// not yet been reached. Zero disables delayed ACKs.
     local_max_ack_delay_us: u64 = 0,
-    /// RFC 10069 extra-path PATH_ACK coalescing threshold. One preserves the
-    /// historical immediate PATH_ACK per ack-eliciting packet; larger values
-    /// send one PATH_ACK after that many ack-eliciting packets.
-    local_path_ack_eliciting_threshold: u64 = 1,
-    /// Delayed PATH_ACK bound in microseconds for extra paths. Zero leaves the
-    /// unacknowledged tail to the peer's PTO; a non-zero value arms the
-    /// connection timer so the pending PATH_ACK is emitted on time.
-    local_path_max_ack_delay_us: u64 = 0,
     /// Packet-number gap that forces an immediate ACK; zero disables the
     /// reordering trigger.
     local_ack_reordering_threshold: u64 = quic.packet_space.default_packet_threshold,
@@ -761,7 +753,6 @@ pub const PathStats = struct {
     ecn_validation: quic.ecn.ValidationState,
     /// Peer-issued destination CID currently bound to this path, if any.
     peer_connection_id_len: usize,
-    ack_eliciting_since_ack: u64,
 };
 
 pub const SendCredit = struct {
@@ -1012,7 +1003,6 @@ pub const TimerDeadlineKind = enum {
     streams_blocked_response,
     pacing,
     ack_delay,
-    path_ack,
     peer_stream_credit,
     receive_credit,
     loss_time,

@@ -4219,200 +4219,6 @@ test "QUIC 1-RTT RFC 10069 dual-path stream survives loss and reordering" {
     try std.testing.expect(server.receivedStreamComplete(4));
 }
 
-test "QUIC 1-RTT RFC 10069 PATH_ACK threshold coalesces path acknowledgements" {
-    const allocator = std.testing.allocator;
-    var threaded = std.Io.Threaded.init(allocator, .{});
-    defer threaded.deinit();
-    const io = threaded.io();
-
-    var server_endpoint = try quic.runtime.Endpoint.bind(
-        allocator,
-        io,
-        .{ .ip4 = .loopback(0) },
-        .{ .max_datagram_size = 4096 },
-    );
-    defer server_endpoint.deinit();
-    var client_endpoint = try quic.runtime.Endpoint.bind(
-        allocator,
-        io,
-        .{ .ip4 = .loopback(0) },
-        .{ .max_datagram_size = 4096 },
-    );
-    defer client_endpoint.deinit();
-
-    const client_cid = [_]u8{ 0x5a, 0x5b, 0x5c, 0x5d };
-    const server_cid = [_]u8{ 0x6a, 0x6b, 0x6c, 0x6d };
-    const client_keys = quic.protection.deriveAes128Keys(
-        [_]u8{0x8e} ** quic.protection.secret_len,
-    );
-    const server_keys = quic.protection.deriveAes128Keys(
-        [_]u8{0x8f} ** quic.protection.secret_len,
-    );
-
-    var client = try one_rtt.Connection.init(&client_endpoint, .{
-        .peer = server_endpoint.address(),
-        .receive_keys = server_keys,
-        .send_keys = client_keys,
-        .local_connection_id = &client_cid,
-        .peer_connection_id = &server_cid,
-        .local_initial_max_path_id = 1,
-        .peer_initial_max_path_id = 1,
-        .max_extra_paths = 1,
-        .enable_pacing = false,
-        .max_datagram_size = 4096,
-    });
-    defer client.deinit();
-    var server = try one_rtt.Connection.init(&server_endpoint, .{
-        .peer = client_endpoint.address(),
-        .receive_keys = client_keys,
-        .send_keys = server_keys,
-        .local_connection_id = &server_cid,
-        .peer_connection_id = &client_cid,
-        .local_endpoint = .server,
-        .local_initial_max_path_id = 1,
-        .peer_initial_max_path_id = 1,
-        .max_extra_paths = 1,
-        .enable_pacing = false,
-        .max_datagram_size = 4096,
-        .local_path_ack_eliciting_threshold = 4,
-        .local_path_max_ack_delay_us = 60_000,
-    });
-    defer server.deinit();
-
-    const path1 = try client.addPath(1, 1, null);
-    path1.validated = true;
-    _ = try server.addPath(1, 1, null);
-    server.pathState(1).?.validated = true;
-    const token = [_]u8{0x5e} ** 16;
-    try server.sendPathNewConnectionId(1, "pack", token);
-    var cid_datagram = try client_endpoint.receiveBytes();
-    defer cid_datagram.deinit(allocator);
-    var cid_packet = try client.processReceivedBytesOnPathAt(
-        1,
-        server_endpoint.address(),
-        cid_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer cid_packet.deinit(allocator);
-    // The client's automatic PATH_ACK for the CID frame is queued first.
-    var cid_ack_datagram = try server_endpoint.receiveBytes();
-    defer cid_ack_datagram.deinit(allocator);
-    var cid_ack_packet = try server.processReceivedBytesOnPathAt(
-        1,
-        client_endpoint.address(),
-        cid_ack_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer cid_ack_packet.deinit(allocator);
-
-    // Three ack-eliciting packets stay below the threshold; no PATH_ACK is
-    // emitted yet and the delayed-PATH_ACK timer is armed.
-    for (0..3) |_| {
-        try client.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
-        var datagram = try server_endpoint.receiveBytes();
-        defer datagram.deinit(allocator);
-        var packet = try server.processReceivedBytesOnPathAt(
-            1,
-            client_endpoint.address(),
-            datagram.bytes,
-            .not_ect,
-            null,
-        );
-        defer packet.deinit(allocator);
-    }
-    try std.testing.expectEqual(
-        @as(u64, 3),
-        server.pathState(1).?.ack_eliciting_since_ack,
-    );
-    try std.testing.expect(
-        server.pathState(1).?.ack_delay_deadline_ns != null,
-    );
-    try std.testing.expectEqual(
-        one_rtt.TimerDeadlineKind.path_ack,
-        server.nextTimerDeadline().?.kind,
-    );
-    try std.testing.expectError(
-        error.Timeout,
-        client_endpoint.receiveBytesTimeout(.{
-            .duration = .{
-                .raw = .fromMilliseconds(5),
-                .clock = .awake,
-            },
-        }),
-    );
-
-    // The fourth packet reaches the threshold and sends one PATH_ACK.
-    try client.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
-    var fourth_datagram = try server_endpoint.receiveBytes();
-    defer fourth_datagram.deinit(allocator);
-    var fourth_packet = try server.processReceivedBytesOnPathAt(
-        1,
-        client_endpoint.address(),
-        fourth_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer fourth_packet.deinit(allocator);
-    try std.testing.expectEqual(
-        @as(u64, 0),
-        server.pathState(1).?.ack_eliciting_since_ack,
-    );
-    try std.testing.expect(
-        server.pathState(1).?.ack_delay_deadline_ns == null,
-    );
-    var ack_datagram = try client_endpoint.receiveBytes();
-    defer ack_datagram.deinit(allocator);
-    var ack_packet = try client.processReceivedBytesOnPathAt(
-        1,
-        server_endpoint.address(),
-        ack_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer ack_packet.deinit(allocator);
-    try std.testing.expect(ack_packet.frames[0] == .path_ack);
-    try std.testing.expectEqual(
-        @as(u64, 1),
-        ack_packet.frames[0].path_ack.path_id,
-    );
-
-    // A lone packet is flushed by the delayed-PATH_ACK timer.
-    try client.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
-    var fifth_datagram = try server_endpoint.receiveBytes();
-    defer fifth_datagram.deinit(allocator);
-    var fifth_packet = try server.processReceivedBytesOnPathAt(
-        1,
-        client_endpoint.address(),
-        fifth_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer fifth_packet.deinit(allocator);
-    const fifth_deadline = server.pathState(1).?.ack_delay_deadline_ns orelse
-        return error.TestUnexpectedResult;
-    const serviced = try server.serviceNextTimerAt(fifth_deadline);
-    try std.testing.expectEqual(
-        one_rtt.TimerDeadlineKind.path_ack,
-        serviced.?.kind,
-    );
-    try std.testing.expect(
-        server.pathState(1).?.ack_delay_deadline_ns == null,
-    );
-    var timer_ack_datagram = try client_endpoint.receiveBytes();
-    defer timer_ack_datagram.deinit(allocator);
-    var timer_ack_packet = try client.processReceivedBytesOnPathAt(
-        1,
-        server_endpoint.address(),
-        timer_ack_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer timer_ack_packet.deinit(allocator);
-    try std.testing.expect(timer_ack_packet.frames[0] == .path_ack);
-}
-
 test "QUIC 1-RTT RFC 10069 PATH_ACK ECN bleaching disables marking" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
@@ -4468,7 +4274,6 @@ test "QUIC 1-RTT RFC 10069 PATH_ACK ECN bleaching disables marking" {
         .max_extra_paths = 1,
         .enable_pacing = false,
         .max_datagram_size = 4096,
-        .local_path_ack_eliciting_threshold = 1000,
     });
     defer server.deinit();
 
@@ -4476,56 +4281,24 @@ test "QUIC 1-RTT RFC 10069 PATH_ACK ECN bleaching disables marking" {
     path1.validated = true;
     _ = try server.addPath(1, 1, null);
     server.pathState(1).?.validated = true;
-    const token = [_]u8{0x5f} ** 16;
-    try server.sendPathNewConnectionId(1, "blec", token);
-    var cid_datagram = try client_endpoint.receiveBytes();
-    defer cid_datagram.deinit(allocator);
-    var cid_packet = try client.processReceivedBytesOnPathAt(
-        1,
-        server_endpoint.address(),
-        cid_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer cid_packet.deinit(allocator);
-    // Drain the client's automatic PATH_ACK for the CID frame.
-    var cid_ack_datagram = try server_endpoint.receiveBytes();
-    defer cid_ack_datagram.deinit(allocator);
-    var cid_ack_packet = try server.processReceivedBytesOnPathAt(
-        1,
-        client_endpoint.address(),
-        cid_ack_datagram.bytes,
-        .not_ect,
-        null,
-    );
-    defer cid_ack_packet.deinit(allocator);
 
-    // Eight ECT0 PINGs on path 1 after the not-ECT PATH_ACK packet.
+    // Eight ECT0 PINGs on path 1. The server never processes them, so the
+    // client's sent history stays unacknowledged for the crafted ACK.
     try std.testing.expect(
         client.pathState(1).?.ecn_path.mayMarkEct0(),
     );
     for (0..8) |_| {
         try client.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
-        var datagram = try server_endpoint.receiveBytes();
-        defer datagram.deinit(allocator);
-        var packet = try server.processReceivedBytesOnPathAt(
-            1,
-            client_endpoint.address(),
-            datagram.bytes,
-            .not_ect,
-            null,
-        );
-        defer packet.deinit(allocator);
     }
 
-    // The peer acknowledges all nine packets but reports one ECT0 mark fewer:
+    // The peer acknowledges PNs 0..7 but reports one ECT0 mark fewer:
     // RFC 9000 §13.4.2.1 bleaching, not a protocol violation.
     try server.send(&[_]quic.Frame{.{ .path_ack = .{
         .path_id = 1,
         .ack = .{
-            .largest_acknowledged = 8,
+            .largest_acknowledged = 7,
             .ack_delay = 0,
-            .first_ack_range = 8,
+            .first_ack_range = 7,
             .ecn_counts = .{
                 .ect0_count = 7,
                 .ect1_count = 0,

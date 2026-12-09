@@ -156,15 +156,18 @@ negotiation gating) while per-path connection behavior remains future work.
 6. **Performance and evidence.** Measure aggregation, backup failover and
    single-path regression against the current stack; capture-backed wire
    accounting per path; update `docs/performance_status.md` only after
-   fixed-binary interleaved A/Bs. — **mostly done.** The loopback benchmark
-   (`tools/interop/quic_multipath_bench.zig`) now measures a strict-interleaved
-   per-packet aggregation gain at `bccc3fe4`: on macOS every dual run beats
-   every single run (mean 41.38 vs 29.87 MiB/s, ratio 1.386), and on Linux
-   every dual run beats every single run (mean 123.37 vs 68.21 MiB/s, ratio
-   1.809). The `--batch` mode raises absolute throughput to ~67 MiB/s on macOS
-   and ~270 MiB/s with UDP GSO on Linux, but is CPU-bound and dual adds no
-   further gain (ratios 0.840-1.007), so no batched aggregation gain is
-   claimed. Capture-backed per-path accounting remains.
+   fixed-binary interleaved A/Bs. — **done.** The loopback benchmark
+   (`tools/interop/quic_multipath_bench.zig`) measures a strict-interleaved
+   per-packet aggregation gain: on macOS every dual run beats every single
+   run (mean 41.38 vs 29.87 MiB/s, ratio 1.386), and on Linux every dual run
+   beats every single run (mean 123.37 vs 68.21 MiB/s, ratio 1.809). After the
+   batch-alternation fix (`49d15d33`), batched dual rounds now use both paths
+   and show mean gains (macOS 1.049, Linux 1.114 at batch 8) with overlapping
+   rounds, so no strict batched win is claimed. Capture-backed per-path
+   accounting is verified: `PathStats` matched a loopback tcpdump exactly on
+   both client-to-server path flows. The extra-path PATH_ACK coalescing
+   candidate was rejected after stalling 2 of 6 batched pairs; the ECN
+   bleaching fallback it exposed is retained as a correctness fix.
 
 ## Risks
 

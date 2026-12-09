@@ -204,8 +204,6 @@ fn runOnce(
     total_bytes: u64,
     chunk_size: usize,
     batch_len: usize,
-    path_ack_threshold: u64,
-    path_ack_delay_us: u64,
     alias: bool,
 ) !f64 {
     var server_endpoint = try bindBenchEndpoint(
@@ -270,8 +268,6 @@ fn runOnce(
         .max_extra_paths = 1,
         .enable_pacing = false,
         .max_datagram_size = 4096,
-        .local_path_ack_eliciting_threshold = path_ack_threshold,
-        .local_path_max_ack_delay_us = path_ack_delay_us,
     });
     defer server.deinit();
 
@@ -463,8 +459,6 @@ pub fn main(init: std.process.Init) !void {
     var chunk_size: usize = 2048;
     var rounds: usize = 4;
     var batch_len: usize = 1;
-    var path_ack_threshold: u64 = 1;
-    var path_ack_delay_us: u64 = 0;
     var alias = false;
     while (args.next()) |arg| {
         if (std.mem.eql(u8, arg, "--bytes")) {
@@ -491,28 +485,15 @@ pub fn main(init: std.process.Init) !void {
                 args.next() orelse return error.InvalidArguments,
                 10,
             );
-        } else if (std.mem.eql(u8, arg, "--path-ack")) {
-            path_ack_threshold = try std.fmt.parseInt(
-                u64,
-                args.next() orelse return error.InvalidArguments,
-                10,
-            );
-        } else if (std.mem.eql(u8, arg, "--path-ack-delay-us")) {
-            path_ack_delay_us = try std.fmt.parseInt(
-                u64,
-                args.next() orelse return error.InvalidArguments,
-                10,
-            );
         } else if (std.mem.eql(u8, arg, "--alias")) {
             alias = true;
         } else {
-            std.debug.print("usage: netz-quic-multipath-bench [--bytes N] [--chunk N] [--rounds N] [--batch N] [--path-ack N] [--path-ack-delay-us N] [--alias]\n", .{});
+            std.debug.print("usage: netz-quic-multipath-bench [--bytes N] [--chunk N] [--rounds N] [--batch N] [--alias]\n", .{});
             return error.InvalidArguments;
         }
     }
     if (total_bytes == 0 or chunk_size == 0 or rounds == 0 or
-        batch_len == 0 or batch_len > max_bench_batch or
-        path_ack_threshold == 0)
+        batch_len == 0 or batch_len > max_bench_batch)
     {
         return error.InvalidArguments;
     }
@@ -532,23 +513,12 @@ pub fn main(init: std.process.Init) !void {
                 total_bytes,
                 chunk_size,
                 batch_len,
-                path_ack_threshold,
-                path_ack_delay_us,
                 alias,
             );
             const mib_s = (@as(f64, @floatFromInt(total_bytes)) / (1024.0 * 1024.0)) / seconds;
             std.debug.print(
-                "round={d} mode={s} bytes={d} batch={d} path_ack={d}/{d}us seconds={d:.6} mib_s={d:.2}\n",
-                .{
-                    round,
-                    modeName(mode),
-                    total_bytes,
-                    batch_len,
-                    path_ack_threshold,
-                    path_ack_delay_us,
-                    seconds,
-                    mib_s,
-                },
+                "round={d} mode={s} bytes={d} batch={d} seconds={d:.6} mib_s={d:.2}\n",
+                .{ round, modeName(mode), total_bytes, batch_len, seconds, mib_s },
             );
             switch (mode) {
                 .single => single_total += mib_s,
