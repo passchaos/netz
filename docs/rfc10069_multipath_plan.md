@@ -67,8 +67,12 @@ negotiation gating) while per-path connection behavior remains future work.
    each path's recovery candidates on that same path with its own packet
    numbers and state. Each path also carries its own remote address
    (`quic.path.State.peer`), and `sendManyOnPath` batches packets on a
-   registered path. Remaining: CID-based receive routing, per-path loss/PTO
-   backoff and PMTU, ECN validation per path, and path-aware qlog.
+   registered path. Path validation is per path: `sendPathChallengeOnPath`
+   sends a PATH_CHALLENGE on the path, the peer answers with PATH_RESPONSE on
+   the same path, and application frames are rejected with
+   `PathNotValidated` until validation succeeds (only probing frames may use
+   an unvalidated path). Remaining: CID-based receive routing, per-path
+   loss/PTO backoff and PMTU, ECN validation per path, and path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

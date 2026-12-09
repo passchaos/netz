@@ -39,6 +39,12 @@ pub const State = struct {
     /// Remote address this path sends to. Null keeps the connection's primary
     /// peer address (path 0 and single-path connections).
     peer: ?std.Io.net.IpAddress = null,
+    /// RFC 9000 §8.1 path validation. Application frames must not be sent on
+    /// an extra path until a PATH_CHALLENGE sent on that path is echoed back
+    /// in a PATH_RESPONSE.
+    validated: bool = false,
+    /// Outstanding path-validation challenge for this path.
+    challenge: ?[8]u8 = null,
 
     pub fn init(
         allocator: std.mem.Allocator,

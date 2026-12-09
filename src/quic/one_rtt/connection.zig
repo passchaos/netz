@@ -1640,18 +1640,36 @@ pub const Connection = struct {
         };
     }
 
+    /// RFC 9000 §9.1 probing frames may use an unvalidated path; every other
+    /// frame must wait until path validation succeeds.
+    fn framesArePathProbing(frames: []const quic.Frame) bool {
+        for (frames) |frame| switch (frame) {
+            .padding, .path_challenge, .path_response => {},
+            else => return false,
+        };
+        return true;
+    }
+
     /// Submit one stateful batch on an RFC 10069 path above the initial path.
     ///
     /// The batch uses the path's packet number space, PPN nonce, congestion,
     /// pacer, RTT, ECN, recovery queue and remote address. Path 0 keeps the
-    /// existing `sendMany` behavior.
+    /// existing `sendMany` behavior. Until the path is validated only probing
+    /// frames are accepted.
     pub fn sendManyOnPath(
         self: *Connection,
         path_id: u32,
         packets: []const []const quic.Frame,
-    ) (Error || error{ MultipathControlPending, InvalidPathId })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
         if (path_id == 0) return self.sendMany(packets);
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (!path.validated) {
+            for (packets) |frames| {
+                if (!framesArePathProbing(frames)) {
+                    return error.PathNotValidated;
+                }
+            }
+        }
         var offset: usize = 0;
         while (offset < packets.len) {
             const now_ns = self.monotonicNowNs();
@@ -2331,16 +2349,20 @@ pub const Connection = struct {
     /// Path 0 keeps the existing `send` behavior. Extra paths must be
     /// registered with `addPath`; they use their own packet number space,
     /// congestion controller, pacer, RTT estimator, ECN state and recovery
-    /// queue, and the RFC 10069 PPN nonce. Connection-wide control state
+    /// queue, and the RFC 10069 PPN nonce. Until path validation succeeds only
+    /// probing frames are accepted. Connection-wide control state
     /// (HANDSHAKE_DONE and the ACK_FREQUENCY request) is injected on the
     /// initial path only, so an extra-path send defers while it is pending.
     pub fn sendOnPath(
         self: *Connection,
         path_id: u32,
         frames: []const quic.Frame,
-    ) (Error || error{ MultipathControlPending, InvalidPathId })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
         if (path_id == 0) return self.send(frames);
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (!path.validated and !framesArePathProbing(frames)) {
+            return error.PathNotValidated;
+        }
         if (self.handshake_status.needsHandshakeDone() or
             self.pending_ack_frequency_request != null)
         {
@@ -2364,6 +2386,26 @@ pub const Connection = struct {
             };
             return;
         }
+    }
+
+    /// Start RFC 9000 path validation on an RFC 10069 path above the initial
+    /// path. Sends a fresh PATH_CHALLENGE on that path; application frames
+    /// are rejected until the peer echoes the challenge in a PATH_RESPONSE on
+    /// the same path.
+    pub fn sendPathChallengeOnPath(
+        self: *Connection,
+        path_id: u32,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
+        if (path_id == 0) return error.InvalidPathId;
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        var challenge: [8]u8 = undefined;
+        try secure_random.fill(self.endpoint.io, &challenge);
+        path.challenge = challenge;
+        path.validated = false;
+        const frames = [_]quic.Frame{.{ .path_challenge = .{
+            .data = challenge,
+        } }};
+        return self.sendOnPath(path_id, &frames);
     }
 
     fn sendWithEcnAtImpl(
@@ -6854,7 +6896,7 @@ pub const Connection = struct {
         self: *Connection,
         path_id: u32,
         ack_delay: u64,
-    ) (Error || error{ MultipathControlPending, InvalidPathId })!void {
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
         if (path_id == 0) return self.sendAck(ack_delay);
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         var stack_ranges: [quic.packet_space.ReceivedPacketTracker.stack_ack_range_capacity]quic.AckRange = undefined;
@@ -12709,7 +12751,7 @@ pub const Connection = struct {
         bytes: []const u8,
         ecn: quic.packet_space.EcnCodepoint,
         now_ns: ?u64,
-    ) (Error || error{ InvalidPathId, MultipathControlPending })!ReceivedPacket {
+    ) (Error || error{ InvalidPathId, MultipathControlPending, PathNotValidated })!ReceivedPacket {
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         if (path_id == 0) {
             return self.processReceivedBytesAt(from, bytes, ecn, now_ns);
@@ -12725,10 +12767,13 @@ pub const Connection = struct {
         );
         if (frame_traits.ackEliciting(packet.frames)) {
             self.sendPathAck(path_id, 0) catch |err| switch (err) {
-                // A paced or control-deferred ACK is retried by the peer's
-                // retransmission or the next receive turn; it must not fail
-                // an authenticated packet.
-                error.PacingLimited, error.MultipathControlPending => {},
+                // A paced, control-deferred or not-yet-validated ACK is
+                // retried by the peer's retransmission or the next receive
+                // turn; it must not fail an authenticated packet.
+                error.PacingLimited,
+                error.MultipathControlPending,
+                error.PathNotValidated,
+                => {},
                 else => return err,
             };
         }
@@ -13765,6 +13810,25 @@ pub const Connection = struct {
                 },
                 .retire_connection_id => |retire| try self.local_connection_ids.retireExceptPacketDestination(retire.sequence_number, packet_destination_connection_id),
                 .path_challenge => |path_challenge| {
+                    if (path.space.path_id != 0) {
+                        // RFC 9000 §8.2.2: the response goes back on the path
+                        // that carried the challenge. PATH_RESPONSE is a
+                        // probing frame, so it may use an unvalidated path.
+                        const response = quic.Frame{ .path_response = .{
+                            .data = path_challenge.data,
+                        } };
+                        self.sendOnPath(
+                            path.space.path_id,
+                            &[_]quic.Frame{response},
+                        ) catch |err| switch (err) {
+                            error.PacingLimited,
+                            error.MultipathControlPending,
+                            error.PathNotValidated,
+                            => {},
+                            else => |other| return @errorCast(other),
+                        };
+                        continue;
+                    }
                     if (try self.path_validation.receiveChallenge(path_challenge.data)) {
                         self.path_response_targets.appendAssumeCapacity(
                             .{
@@ -13782,6 +13846,19 @@ pub const Connection = struct {
                     }
                 },
                 .path_response => |path_response| {
+                    if (path.space.path_id != 0) {
+                        if (path.challenge) |expected| {
+                            if (std.mem.eql(
+                                u8,
+                                &path_response.data,
+                                &expected,
+                            )) {
+                                path.validated = true;
+                                path.challenge = null;
+                            }
+                        }
+                        continue;
+                    }
                     if (self.path_validation
                         .takeResponseValidated(path_response.data)) |matched|
                     {
@@ -13901,7 +13978,6 @@ pub const Connection = struct {
         triggering_frame_index: *?usize,
         path: *quic.path.State,
     ) Error!?quic.packet_space.SentPacketTracker.ValidatedAck {
-        _ = path;
         if (frames.len == 1 and frames[0] == .ack) {
             triggering_frame_index.* = 0;
             const validated = try self.path0.space.sent.validateAckForApply(
@@ -14071,8 +14147,16 @@ pub const Connection = struct {
                     );
                 },
                 .retire_connection_id => |retire| try local_connection_ids.retireExceptPacketDestination(retire.sequence_number, packet_destination_connection_id),
-                .path_challenge => |path_challenge| try path_validation.receiveChallenge(path_challenge.data),
-                .path_response => |path_response| try path_validation.recordResponse(path_response.data),
+                .path_challenge => |path_challenge| {
+                    if (path.space.path_id == 0) {
+                        try path_validation.receiveChallenge(path_challenge.data);
+                    }
+                },
+                .path_response => |path_response| {
+                    if (path.space.path_id == 0) {
+                        try path_validation.recordResponse(path_response.data);
+                    }
+                },
                 .new_token => |new_token| {
                     if (self.config.local_endpoint == .server) return error.InvalidFrame;
                     if (new_token.token.len == 0) return error.InvalidFrame;

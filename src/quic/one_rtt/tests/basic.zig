@@ -2646,6 +2646,7 @@ test "QUIC 1-RTT RFC 10069 sendOnPath uses the path space and nonce" {
     defer client.deinit();
 
     const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
     try std.testing.expectEqual(@as(u64, 0), path1.space.next_packet_number);
 
     const frames = [_]quic.Frame{.{ .stream = .{
@@ -2768,6 +2769,8 @@ test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
 
     _ = try client.addPath(1, 1, null);
     _ = try server.addPath(1, 1, null);
+    client.pathState(1).?.validated = true;
+    server.pathState(1).?.validated = true;
 
     const frames = [_]quic.Frame{.{ .stream = .{
         .stream_id = 0,
@@ -2891,6 +2894,7 @@ test "QUIC 1-RTT RFC 10069 per-path PTO retransmits on the same path" {
     defer client.deinit();
 
     const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
     const frames = [_]quic.Frame{.{ .stream = .{
         .stream_id = 0,
         .data = "pto path one",
@@ -3003,6 +3007,7 @@ test "QUIC 1-RTT RFC 10069 sendManyOnPath batches on the path peer" {
 
     // Path 1 has its own remote address; it must not reuse the primary peer.
     const path1 = try client.addPath(1, 1, alt_endpoint.address());
+    path1.validated = true;
     const packets = [_][]const quic.Frame{
         &.{.{ .stream = .{ .stream_id = 0, .data = "one" } }},
         &.{.{ .stream = .{ .stream_id = 0, .data = "two" } }},
@@ -3058,6 +3063,115 @@ test "QUIC 1-RTT RFC 10069 sendManyOnPath batches on the path peer" {
     );
     try std.testing.expect(
         std.mem.indexOf(u8, opened_second.payload, "two") != null,
+    );
+}
+
+test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x91, 0x92, 0x93, 0x94 };
+    const server_cid = [_]u8{ 0xa1, 0xa2, 0xa3, 0xa4 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x7b} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x7c} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    _ = try client.addPath(1, 1, server_endpoint.address());
+    _ = try server.addPath(1, 1, client_endpoint.address());
+
+    // Application frames are rejected until the path is validated.
+    const frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "not yet",
+    } }};
+    try std.testing.expectError(
+        error.PathNotValidated,
+        client.sendOnPath(1, &frames),
+    );
+
+    // The client challenges path 1; the server answers on the same path.
+    try client.sendPathChallengeOnPath(1);
+    try std.testing.expect(client.pathState(1).?.challenge != null);
+    var challenge_datagram = try server_endpoint.receiveBytes();
+    defer challenge_datagram.deinit(allocator);
+    var challenge_packet = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        challenge_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer challenge_packet.deinit(allocator);
+    try std.testing.expect(challenge_packet.frames.len == 1);
+    try std.testing.expect(challenge_packet.frames[0] == .path_challenge);
+
+    var response_datagram = try client_endpoint.receiveBytes();
+    defer response_datagram.deinit(allocator);
+    var response_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        response_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer response_packet.deinit(allocator);
+    try std.testing.expect(response_packet.frames.len == 1);
+    try std.testing.expect(response_packet.frames[0] == .path_response);
+    try std.testing.expect(client.pathState(1).?.validated);
+    try std.testing.expect(client.pathState(1).?.challenge == null);
+
+    // Validation opens the path to application frames. The client also sent a
+    // PATH_ACK for the response, so the application frame is packet 2.
+    try client.sendOnPath(1, &frames);
+    try std.testing.expectEqual(
+        @as(u64, 3),
+        client.pathState(1).?.space.next_packet_number,
     );
 }
 
