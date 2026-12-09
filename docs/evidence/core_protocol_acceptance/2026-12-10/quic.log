@@ -1,8 +1,8 @@
-[traex-zig-guard 2026-12-10 06:22:01] started Zig tree root=34017 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
-Build Summary: 10/10 steps succeeded; 1201/1227 tests passed (26 skipped)
+[traex-zig-guard 2026-12-10 06:34:34] started Zig tree root=42204 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+Build Summary: 10/10 steps succeeded; 1202/1228 tests passed (26 skipped)
 test-quic success
-+- run test 1201 pass, 26 skip (1227 total) 40s MaxRSS:1G
-   +- compile test Debug native success 34s MaxRSS:4G
++- run test 1202 pass, 26 skip (1228 total) 40s MaxRSS:1G
+   +- compile test Debug native success 33s MaxRSS:4G
       +- WriteFile macho_0_p256_field_arm64.S cached
       +- WriteFile macho_0_p256_field_arm64.S (reused)
       +- WriteFile macho_0_p256_field_arm64.S (reused)
@@ -68,12 +68,12 @@ test-quic success
       +- WriteFile macho_0_p256_field_arm64.S (reused)
       +- WriteFile macho_0_p256_field_arm64.S (reused)
       +- WriteFile cached
-      +- compile obj vort-br-record-optimal Debug native cached 213ms MaxRSS:31M
+      +- compile obj vort-br-record-optimal Debug native cached 219ms MaxRSS:31M
       +- WriteFile cached
-      +- compile obj vort-zstd-huffman-x2 Debug native cached 213ms MaxRSS:31M
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 220ms MaxRSS:31M
       +- compile obj vort-br-record-optimal Debug native (reused)
       +- compile obj vort-zstd-huffman-x2 Debug native (reused)
       +- options cached
       +- options cached
 
-[traex-zig-guard 2026-12-10 06:23:17] finished Zig tree root=34017 peak=3754MiB result=0
+[traex-zig-guard 2026-12-10 06:35:50] finished Zig tree root=42204 peak=3780MiB result=0

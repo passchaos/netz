@@ -129,14 +129,14 @@ The six focused protocol roots pass on the current tree after the RFC 10069
 multipath completeness work (path-0 abandonment, MAX_PATH_ID ceilings,
 per-path anti-amplification, path-bound local endpoints, batch/PTO timestamp
 fixes, dual-path loss/reordering coverage): HTTP/1.1 511/511, HTTP/2
-1014/1014, HTTP/3 1012/1016 (4 skipped), QUIC 1201/1227 (26 skipped),
+1014/1014, HTTP/3 1012/1016 (4 skipped), QUIC 1202/1228 (26 skipped),
 WebSocket 574/575 (1 skipped) and WebTransport 804/806 (2 skipped). Multipath
 acceptance, Linux loopback-alias and cross-platform aggregation evidence are
 in [the multipath record](evidence/rfc10069_multipath/2026-12-10/README.md);
 the focused logs are in
 [the recheck evidence](evidence/core_protocol_acceptance/2026-12-10/README.md).
 The same revision passes all six roots natively on the Linux x86_64 host
-(HTTP/1.1 511, HTTP/2 1023, HTTP/3 1016, QUIC 1225/1227 with 2 skipped,
+(HTTP/1.1 511, HTTP/2 1023, HTTP/3 1016, QUIC 1226/1228 with 2 skipped,
 WebSocket 575, WebTransport 806). The independent-peer gates were also rerun
 at `a00bcad7`: HTTP/3 quic-go (v1/v2, both roles), Quinn (both roles plus
 fault reorder), WebTransport wtransport (both role pairs), WebSocket Hyper H2
