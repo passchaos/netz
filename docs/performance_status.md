@@ -64,6 +64,12 @@ beats quic-go/quic-go on the standard shape. At 64 MiB the receiver lead
 persists (11-17 MiB/s) while the quic-go sender is 5.9-8.6 MiB/s ahead on bulk
 upload. Evidence: `docs/evidence/http3_quic_go_matrix/2026-12-08/`.
 
+A 2026-12-09 recheck on the current tree (24 samples per cell, the benchmark
+explicitly keeps PMTUD off for this shape) measured download 69.42, 72.04,
+60.92 and 58.39, and upload 66.66, 54.69, 70.02 and 53.16; the ordering is
+unchanged and the deltas are within run variance. Evidence:
+`docs/evidence/http3_quic_go_matrix/2026-12-09-standard/`.
+
 With DPLPMTUD enabled on the netz endpoints (`--pmtud`; now the library
 default), the
 same 4-MiB 2x2 (12 samples per cell) measures download medians 81.08
