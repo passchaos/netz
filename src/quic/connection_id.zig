@@ -412,6 +412,19 @@ pub const LocalPool = struct {
         return null;
     }
 
+    /// Number of active local CIDs bound to an RFC 10069 path.
+    pub fn countPathCids(
+        self: *const LocalPool,
+        path_id: u32,
+    ) usize {
+        var active: usize = 0;
+        for (&self.entries, 0..) |*entry, index| {
+            if (!entry.occupied) continue;
+            if (self.path_ids[index] == path_id) active += 1;
+        }
+        return active;
+    }
+
     /// Path bound to a local CID sequence, or null when the sequence is not
     /// currently active. Used to validate PATH_RETIRE_CONNECTION_ID.
     pub fn pathIdForSequence(

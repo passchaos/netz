@@ -3992,6 +3992,58 @@ test "QUIC 1-RTT RFC 10069 aggregates one stream across two paths" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 enforces per-path CID issuance limit" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{},
+    );
+    defer endpoint.deinit();
+    const keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x8c} ** quic.protection.secret_len,
+    );
+    var connection = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "cid-limit-local",
+        .peer_connection_id = "cid-limit-peer",
+        .local_endpoint = .client,
+        .enable_pacing = false,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .peer_active_connection_id_limit = 2,
+    });
+    defer connection.deinit();
+    (try connection.addPath(1, 1, null)).validated = true;
+
+    const token_a = [_]u8{0x01} ** 16;
+    const token_b = [_]u8{0x02} ** 16;
+    const token_c = [_]u8{0x03} ** 16;
+    try connection.sendPathNewConnectionId(1, "cid-a", token_a);
+    try connection.sendPathNewConnectionId(1, "cid-b", token_b);
+    try std.testing.expectEqual(
+        @as(usize, 2),
+        connection.local_connection_ids.countPathCids(1),
+    );
+    try std.testing.expectError(
+        error.ActiveConnectionIdLimit,
+        connection.sendPathNewConnectionId(1, "cid-c", token_c),
+    );
+    // Only the initial CID belongs to path 0; it does not count against the
+    // path-1 limit.
+    try std.testing.expectEqual(
+        @as(usize, 1),
+        connection.local_connection_ids.countPathCids(0),
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

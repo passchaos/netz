@@ -2515,6 +2515,12 @@ pub const Connection = struct {
         {
             return error.InvalidConnectionId;
         }
+        // RFC 10069 §2.2: active_connection_id_limit applies per path.
+        if (self.local_connection_ids.countPathCids(path_id) >=
+            self.config.peer_active_connection_id_limit)
+        {
+            return error.ActiveConnectionIdLimit;
+        }
         const sequence = try self.local_connection_ids.issueForPath(
             connection_id,
             stateless_reset_token,
