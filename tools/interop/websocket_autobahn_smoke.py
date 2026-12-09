@@ -12,6 +12,7 @@ import socket
 import ssl
 import struct
 import subprocess
+import sys
 import threading
 import zlib
 
@@ -449,6 +450,14 @@ def main() -> None:
     parser.add_argument("server", type=Path)
     args = parser.parse_args()
     run_mode(args.server, False)
+    # The TLS arm needs a modern client stack. Python 3.9/LibreSSL on macOS
+    # aborts the handshake against the TLS 1.3 server; fail with a diagnostic
+    # instead of the bare SSLEOFError the clients would raise.
+    if sys.version_info < (3, 10) or "LibreSSL" in ssl.OPENSSL_VERSION:
+        raise SystemExit(
+            "Autobahn TLS smoke requires an OpenSSL-backed Python 3.10+; "
+            f"found {sys.version.split()[0]} ({ssl.OPENSSL_VERSION})"
+        )
     run_mode(args.server, True)
 
 

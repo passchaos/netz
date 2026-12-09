@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-09",
+  "status": "passed",
+  "gate": "interop-websocket-autobahn-smoke",
+  "command": "PATH=/Users/USER/Temp/luoshu-vlm/bin:$PATH zig build interop-websocket-autobahn-smoke -j1",
+  "base_revision": "8c7a35be",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "python": "3.12.15, OpenSSL 3.5.9",
+  "logs": [
+    "2026-12-09/smoke.log"
+  ],
+  "transcripts": [
+    "Autobahn zio smoke passed: transport=cleartext concurrent=8 fragmented_control=true compression_no_context=true compression_context=true compression_client_window=9 compression_server_window=9 protocol_error=isolated utf8_error=1007 recovery_connections=2 workers=64 server_io=zio-std-io",
+    "Autobahn zio smoke passed: transport=tls concurrent=8 fragmented_control=true compression_no_context=true compression_context=true compression_client_window=9 compression_server_window=9 protocol_error=isolated utf8_error=1007 recovery_connections=2 workers=64 server_io=zio-std-io"
+  ],
+  "notes": "The TLS arm requires an OpenSSL-backed Python 3.10+. The host's default python3 3.9.6 uses LibreSSL 2.8.3 and aborts the TLS 1.3 handshake against this server with SSLEOFError; the same server completes TLS 1.2/1.3 with openssl s_client and with Python 3.12/OpenSSL 3.5.9. The smoke now fails fast with that diagnostic after the cleartext arm instead of surfacing the bare SSLEOFError.",
+  "source_sha256": {
+    "tools/interop/websocket_autobahn_smoke.py": "4db10b832d2be857d2630e543782d12180f409f0d032fb9a40207937a8d2188e",
+    "tools/interop/websocket_autobahn_server.zig": "289f8c8a946bd403c3d6197d054b2a2e71e4af50a67383fdba0185d30bc113c3"
+  }
+}

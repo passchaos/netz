@@ -183,9 +183,14 @@ current source and appropriate runtime evidence before being closed.
   Ping/Pong, bounded close, unsolicited Pong and KeyUpdate. The RFC 9220 gate
   also passes over QUIC v1 and v2 in both roles at `376e0f74`, with Extended
   CONNECT, origin, subprotocol, masked fragmented text, permessage-deflate,
-  Ping/Pong, bounded close and key updates. Evidence:
-  [the RFC 8441 gate](evidence/websocket_hyper_h2/2026-12-09.json) and
-  [the RFC 9220 gate](evidence/websocket_h3_quic_go/2026-12-09.json).
+  Ping/Pong, bounded close and key updates. The Autobahn adapter smoke also
+  passes cleartext and TLS at `8c7a35be` with eight concurrent clients,
+  fragmented control frames, compression with and without context takeover,
+  isolated protocol/UTF-8 errors and worker recovery; its TLS arm requires an
+  OpenSSL-backed Python 3.10+. Evidence:
+  [the RFC 8441 gate](evidence/websocket_hyper_h2/2026-12-09.json),
+  [the RFC 9220 gate](evidence/websocket_h3_quic_go/2026-12-09.json) and
+  [the Autobahn smoke](evidence/websocket_autobahn/2026-12-09.json).
 - The independent draft-15 WebTransport-over-HTTP/2 Python peer passes in
   both directions on the current tree with the full CONNECT, virtual stream,
   DATAGRAM, credit, reset/STOP, capsule-fragmentation, drain and close
