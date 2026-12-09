@@ -4219,6 +4219,123 @@ test "QUIC 1-RTT RFC 10069 dual-path stream survives loss and reordering" {
     try std.testing.expect(server.receivedStreamComplete(4));
 }
 
+test "QUIC 1-RTT RFC 10069 corrupted path datagram recovers by PTO" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x72, 0x73, 0x74, 0x75 };
+    const server_cid = [_]u8{ 0x82, 0x83, 0x84, 0x85 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x92} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x93} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+    const token = [_]u8{0x60} ** 16;
+    try server.sendPathNewConnectionId(1, "corc", token);
+    var cid_datagram = try client_endpoint.receiveBytes();
+    defer cid_datagram.deinit(allocator);
+    var cid_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_packet.deinit(allocator);
+
+    try client.sendOnPath(1, &[_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "corrupt me",
+        .fin = true,
+    } }});
+    var corrupt_datagram = try server_endpoint.receiveBytes();
+    defer corrupt_datagram.deinit(allocator);
+    // Flip a ciphertext byte so AEAD rejects the packet without touching the
+    // server's receive state.
+    corrupt_datagram.bytes[corrupt_datagram.bytes.len - 20] ^= 0xff;
+    try std.testing.expectError(
+        error.AuthenticationFailed,
+        server.processReceivedBytesAt(
+            client_endpoint.address(),
+            corrupt_datagram.bytes,
+            .not_ect,
+            null,
+        ),
+    );
+    try std.testing.expect(server.availableReceivedStream(0) == null);
+
+    // The path-1 recovery group is still pending, so PTO retransmits it there
+    // with a fresh packet number and the stream reassembles.
+    try std.testing.expectEqual(
+        @as(usize, 1),
+        try client.retransmitPtoProbesAt(null, 2),
+    );
+    var repaired_datagram = try server_endpoint.receiveBytes();
+    defer repaired_datagram.deinit(allocator);
+    var repaired_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        repaired_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer repaired_packet.deinit(allocator);
+    try std.testing.expectEqualStrings(
+        "corrupt me",
+        server.availableReceivedStream(0).?,
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 PATH_ACK ECN bleaching disables marking" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
