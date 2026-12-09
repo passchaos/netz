@@ -52,7 +52,8 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   ([browser](../../browser_interop/2026-12-07.json),
   [RFC 8441](../../websocket_hyper_h2/2026-12-08.json)).
 - WebTransport: Chrome 152, Firefox 161/162 reset-only, wtransport both
-  roles, wtransport churn, and the draft-15 HTTP/2 Python peer
+  roles, wtransport churn and long-run churn, and the draft-15 HTTP/2 Python
+  peer
   ([Chrome](../../webtransport_chrome/2026-12-07.json),
   [Firefox](../../webtransport_firefox/2026-12-07.json),
   [Firefox Linux](../../webtransport_firefox/2026-12-09.json),

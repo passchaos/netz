@@ -153,6 +153,12 @@ With Go 1.24.13 under `$HOME/tools`:
   mixed FIN/RESET stream outcomes, mapped reset codes, held/dropped fault
   injection, and reverse-direction churn in both client/server roles against
   wtransport/quinn/tokio.
+- `zig build interop-webtransport-wtransport-churn-long -j1` passed on Linux:
+  three profiles (ceiling 10 runs x 256 streams x 64 KiB; heterogeneous 5
+  runs x 17/63/127/191 streams x 32 KiB; large-stream 10 runs x 3/7 streams x
+  1 MiB), 200 sessions under loss and reorder in both roles. The verifier
+  checks seeded result masks, byte counts, checksums, reset codes, sibling
+  survival and peer close.
 - The Autobahn adapter smoke passes cleartext and TLS (exit 0): eight
   concurrent clients, fragmented control frames, compression with and
   without context takeover, isolated protocol/UTF-8 errors and recovery.
