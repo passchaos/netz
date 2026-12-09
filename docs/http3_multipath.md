@@ -1,8 +1,11 @@
 # HTTP/3 multipath testing
 
 netz implements QUIC connection migration and path validation. It does not
-implement the `draft-ietf-quic-multipath` extension, so a single QUIC
-connection cannot carry traffic over several local interfaces at once.
+implement the RFC 10069 multipath extension (formerly
+`draft-ietf-quic-multipath`), so a single QUIC connection cannot carry traffic
+over several local interfaces at once. RFC 10069 adds per-path packet number
+spaces and a path-and-packet-number nonce, `PATH_ACK`/`PATH_*` frames, and
+path-bound connection IDs on top of the RFC 9000 machinery netz already has.
 
 Application-level multipath is supported today: each owning HTTP/3 client binds
 its own local UDP address, and the application schedules, races, or fails over

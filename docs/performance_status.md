@@ -295,6 +295,10 @@ candidates were rejected with interleaved fixed-binary A/Bs:
   stays at 10. The finding shows the per-chunk pacing wake still costs
   throughput on this shape; a future candidate must either keep the burst
   bounded by cwnd or remove the wake cost without changing the burst policy.
+- skipping the session sweep on a pure pacing wake (no packet arrived):
+  245.6 versus 234.8 MiB/s median but only 3/8 interleaved wins; both arms
+  stayed bimodal (~233 and ~259 MiB/s), so the session sweep is not the
+  pacing-wake cost. The change was reverted.
 
 The queue handoff, blocking send path and kernel syscall rate offset the
 attempted overlap. Batching the send syscall helps large batches, but the
@@ -363,7 +367,12 @@ QUIC IP migration, migration under
 loss, NAT rebinding and handshake fault recovery are verified on the Linux
 host (127.0.0.1/2/3), which the macOS host cannot run without those aliases;
 native Linux runs are recorded in
-`docs/evidence/linux_verify/2026-12-09/README.md`. Public HTTP/3
-key-share sensitivity was rechecked at `3b091aad`: all four endpoints pass
-with the default X25519MLKEM768 + X25519 shares
+`docs/evidence/linux_verify/2026-12-09/README.md`. RFC 10069 (QUIC multipath,
+formerly `draft-ietf-quic-multipath`) is published but not implemented: it
+requires per-path packet number spaces and a path-and-packet-number nonce,
+`PATH_ACK`/`PATH_*` frames, path-bound connection IDs and a path scheduler.
+netz provides RFC 9000 migration/path validation and application-level
+multipath over independent connections (`docs/http3_multipath.md`). Public
+HTTP/3 key-share sensitivity was rechecked at `3b091aad`: all four endpoints
+pass with the default X25519MLKEM768 + X25519 shares
 (`docs/evidence/http3_public/2026-12-09.json`).

@@ -11,7 +11,7 @@
 //! ```
 //!
 //! netz implements QUIC connection migration and path validation, not the
-//! draft-ietf-quic-multipath extension. This tool therefore exercises
+//! RFC 10069 multipath extension. This tool therefore exercises
 //! application-level multipath over independent QUIC connections.
 
 const std = @import("std");
