@@ -5418,7 +5418,7 @@ pub const Connection = struct {
             prepared.packet_len,
             prepared.packet_len,
             ecn,
-            sent_time_ns,
+            sent_time_ns orelse self.monotonicNowNs(),
             null,
             path_epoch,
             prepared.largest_acknowledged_sent,
@@ -6647,7 +6647,7 @@ pub const Connection = struct {
             packet_len,
             packet_len,
             .not_ect,
-            sent_time_ns,
+            sent_time_ns orelse self.monotonicNowNs(),
             path_epoch,
         );
         errdefer _ = path.space.sent.forget(packet_number);
@@ -7376,7 +7376,7 @@ pub const Connection = struct {
             packet_len,
             packet_len,
             .not_ect,
-            sent_time_ns,
+            sent_time_ns orelse self.monotonicNowNs(),
             path_epoch,
         );
         errdefer _ = path.space.sent.forget(packet_number);
