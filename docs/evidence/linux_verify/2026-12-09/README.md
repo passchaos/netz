@@ -110,3 +110,9 @@ With Go 1.24.13 under `$HOME/tools`:
   RFC 9220 transcripts over v1/v2: extended CONNECT, origin, subprotocol,
   masked fragmented text, permessage-deflate, Ping/Pong, bounded close and
   key updates.
+- `zig build interop-webtransport-wtransport -j1` passed (exit 0): CONNECT
+  admission headers, DATAGRAM with the 1350-byte limit and oversized
+  rejection, bidirectional and unidirectional streams, reset 73, STOP 74 and
+  session reuse against wtransport/quinn/tokio. The Rust fixture emitted a
+  non-fatal cargo cache-cleanup permission warning; the interop assertions
+  passed.

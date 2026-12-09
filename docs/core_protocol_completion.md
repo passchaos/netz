@@ -224,8 +224,9 @@ current source and appropriate runtime evidence before being closed.
   the binary's 1.33 MiB static TLS block (`pthread_create` EINVAL). The H2/H3
   engines now default to `std.Thread.SpawnConfig.default_stack_size`; the
   same host then passes HTTP/2 1023/1023 and HTTP/3 1016/1016. All six roots
-  now pass natively on Linux, and the HTTP/3 quic-go and RFC 9220
-  WebSocket-over-H3 interop gates also pass (exit 0). Evidence:
+  now pass natively on Linux, and the HTTP/3 quic-go, RFC 9220
+  WebSocket-over-H3 and WebTransport wtransport interop gates also pass
+  (exit 0). Evidence:
   [the Linux run](evidence/linux_verify/2026-12-09/README.md).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
