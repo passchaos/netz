@@ -446,7 +446,7 @@ pub fn sendSlicesWithProgress(
         stream = try writableStream(registry, stream_id);
         const packet_payload = @max(
             @as(usize, 1),
-            connection.currentSendDatagramSize() -| 128,
+            connection.currentSendDatagramSize() -| connection.streamPacketReserve(),
         );
         const connection_available = std.math.cast(
             usize,
@@ -622,7 +622,7 @@ pub fn sendWithProgress(
         stream = try writableStream(registry, stream_id);
         const packet_payload = @max(
             @as(usize, 1),
-            connection.currentSendDatagramSize() -| 128,
+            connection.currentSendDatagramSize() -| connection.streamPacketReserve(),
         );
         // `SendCredit.available()` is deliberately capped to one datagram for
         // the single-packet writer. A multi-packet batch instead snapshots the
@@ -892,7 +892,7 @@ pub fn writeSlicesWithProgress(
         const credit = connection.streamSendCredit(stream_id);
         const packet_payload = @max(
             @as(usize, 1),
-            credit.max_datagram_size -| 128,
+            credit.max_datagram_size -| connection.streamPacketReserve(),
         );
         const available = @min(
             total_len,
@@ -1000,7 +1000,7 @@ pub fn writeWithProgress(
         const credit = connection.streamSendCredit(stream_id);
         const max_frame_data = @max(
             @as(usize, 1),
-            credit.max_datagram_size -| 128,
+            credit.max_datagram_size -| connection.streamPacketReserve(),
         );
         const count = @min(
             payload.len,
@@ -1062,7 +1062,7 @@ pub fn writeOnce(
     const credit = connection.streamSendCredit(stream_id);
     const max_frame_data = @max(
         @as(usize, 1),
-        credit.max_datagram_size -| 128,
+        credit.max_datagram_size -| connection.streamPacketReserve(),
     );
     const available = @min(credit.available() -| prefix.len, flow_send.available(registry));
     const count = @min(
@@ -1116,7 +1116,7 @@ pub fn writeSlicesOnce(
     const credit = connection.streamSendCredit(stream_id);
     const packet_payload = @max(
         @as(usize, 1),
-        credit.max_datagram_size -| 128,
+        credit.max_datagram_size -| connection.streamPacketReserve(),
     );
     const available = @min(
         packet_payload -| prefix.len,

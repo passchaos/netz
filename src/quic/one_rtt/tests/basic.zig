@@ -5342,3 +5342,70 @@ test "QUIC packet visitor exposes borrowed frames after transport apply" {
     try std.testing.expect(observed.stream_state_was_applied);
     try std.testing.expectEqualStrings("visited", &observed.data);
 }
+
+test "QUIC stream packet reserve fits a full-size STREAM frame" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x81, 0x82, 0x83, 0x84 };
+    const server_cid = [_]u8{ 0x85, 0x86, 0x87, 0x88 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x81} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x82} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+
+    const datagram = client.currentSendDatagramSize();
+    const reserve = client.streamPacketReserve();
+    try std.testing.expect(reserve < datagram);
+    const payload = try allocator.alloc(u8, datagram - reserve);
+    defer allocator.free(payload);
+    @memset(payload, 0x5a);
+
+    const frame = quic.Frame{ .stream = .{
+        .stream_id = 0,
+        .offset = 0,
+        .data = payload,
+        .fin = false,
+    } };
+    // The first packet may carry HANDSHAKE_DONE/ACK_FREQUENCY and the last
+    // packet of a full batch may need a wider packet number, so both offsets
+    // must stay within one datagram.
+    try std.testing.expect(
+        try client.packetLenForFramesAtOffset(0, &.{frame}) <= datagram,
+    );
+    try std.testing.expect(
+        try client.packetLenForFramesAtOffset(
+            one_rtt.max_batch_packets - 1,
+            &.{frame},
+        ) <= datagram,
+    );
+}

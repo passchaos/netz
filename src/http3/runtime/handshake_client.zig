@@ -363,6 +363,12 @@ pub const HandshakeClient = struct {
         return self.established.connection.currentSendDatagramSize();
     }
 
+    /// Per-packet bytes reserved for QUIC/HTTP/3 framing when slicing request
+    /// body writes into one-packet chunks.
+    pub fn streamPacketReserve(self: *HandshakeClient) usize {
+        return self.established.connection.streamPacketReserve();
+    }
+
     pub fn connect(allocator: std.mem.Allocator, io: std.Io, local_address: net.IpAddress, server: net.IpAddress, limits: Limits, options: HandshakeClientOptions) Error!HandshakeClient {
         return connectBefore(
             allocator,
@@ -4492,8 +4498,9 @@ pub const HandshakeClient = struct {
     ///
     /// Each contribution must fit one QUIC packet at the connection's current
     /// datagram size. With DPLPMTUD enabled the datagram grows after the
-    /// handshake, so slice writes to `currentSendDatagramSize() - 128` (as the
-    /// HTTP/3 benchmark does) or use `writeBodyFragment` for arbitrary sizes.
+    /// handshake, so slice writes to
+    /// `currentSendDatagramSize() - streamPacketReserve()` (as the HTTP/3
+    /// benchmark does) or use `writeBodyFragment` for arbitrary sizes.
     pub fn sendRequestBodyBatchPaced(
         self: *HandshakeClient,
         chunks: []const BodyChunk,

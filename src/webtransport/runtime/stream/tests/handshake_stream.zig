@@ -918,7 +918,8 @@ test "WebTransport complete stream batch commits only socket prefix" {
             }),
         ),
     );
-    const first_packet_bytes: usize = 4096 - 128;
+    const first_packet_bytes = connection.currentSendDatagramSize() -|
+        connection.streamPacketReserve();
     try std.testing.expectEqual(first_packet_bytes, committed);
     try std.testing.expectEqual(@as(usize, 2), observed.calls);
     try std.testing.expectEqual(@as(usize, 3), observed.last_message_count);

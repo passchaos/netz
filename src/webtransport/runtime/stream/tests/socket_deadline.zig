@@ -46,7 +46,9 @@ fn interrupted(mode: Mode, forced_error: ?std.Io.net.Socket.SendError) !void {
         var packet = try receiver.receiveBytesWithTimeout(.fromSeconds(1));
         packet.deinit(allocator);
     }
-    const data = [_]u8{'x'} ** 200;
+    // Two packets under the exact framing reserve, so the armed probe
+    // interrupts the second datagram after a partial commit.
+    const data = [_]u8{'x'} ** 300;
     const Task = struct {
         connection: *quic.one_rtt.Connection,
         registry: *webtransport.StreamRegistry,

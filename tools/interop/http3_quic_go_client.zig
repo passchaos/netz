@@ -619,7 +619,7 @@ fn runBenchmarkUpload(
                 @as(usize, 1),
                 @min(
                     config.effectiveChunk(),
-                    client.currentSendDatagramSize() -| 128,
+                    client.currentSendDatagramSize() -| client.streamPacketReserve(),
                 ),
             );
             for (stream_ids[0..config.streams], 0..) |stream_id, index| {

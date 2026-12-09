@@ -20,7 +20,7 @@ test "WebTransport stream partial send retains its exact committed prefix at CLO
             const before_offset = session.streams.get(id).?.send_offset;
             const before_bytes = session.streams.get(id).?.bytes_sent;
             const payload = "x" ** 2400;
-            const first = connection.currentSendDatagramSize() -| 128;
+            const first = connection.currentSendDatagramSize() -| connection.streamPacketReserve();
             const packet_len = try connection.packetLenForFramesAtOffset(0, &.{.{ .stream = .{ .stream_id = id, .offset = before_offset, .data = payload[0..first] } }});
             var storage: [64]u8 = undefined;
             const close = try control.writeCloseInto(&storage, 91, "after prefix");

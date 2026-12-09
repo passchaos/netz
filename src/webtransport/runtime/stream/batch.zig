@@ -413,7 +413,7 @@ fn stageSteadyBatch(
             connection.connectionSendAvailable(),
         ) orelse std.math.maxInt(usize),
         connection.congestionAvailable(),
-        connection.currentSendDatagramSize() -| 128,
+        connection.currentSendDatagramSize() -| connection.streamPacketReserve(),
     );
     for (writes, 0..) |item, input_index| {
         if (item.data.len == 0) continue;
@@ -541,7 +541,10 @@ fn stagePrefixAwareBatchWith(
             );
         const count = @min(
             item.data.len,
-            sendableBytes(connection.streamSendCredit(item.stream_id)),
+            sendableBytes(
+                connection,
+                connection.streamSendCredit(item.stream_id),
+            ),
         );
         if (count == 0) continue;
 
@@ -581,7 +584,10 @@ fn nextSendableWriteIndex(
             selection_epoch,
         ) orelse return error.UnknownStream;
         if (selected or
-            sendableBytes(connection.streamSendCredit(item.stream_id)) == 0)
+            sendableBytes(
+                connection,
+                connection.streamSendCredit(item.stream_id),
+            ) == 0)
         {
             continue;
         }
@@ -594,10 +600,16 @@ fn nextSendableWriteIndex(
     return selected_index;
 }
 
-fn sendableBytes(credit: quic.one_rtt.SendCredit) usize {
-    // Leave conservative room for the short-header packet and STREAM frame,
-    // matching the single-stream writer's packet sizing policy.
-    return @min(credit.max_datagram_size -| 128, credit.available());
+fn sendableBytes(
+    connection: *quic.one_rtt.Connection,
+    credit: quic.one_rtt.SendCredit,
+) usize {
+    // Leave room for the short-header packet and STREAM frame, matching the
+    // single-stream writer's packet sizing policy.
+    return @min(
+        credit.max_datagram_size -| connection.streamPacketReserve(),
+        credit.available(),
+    );
 }
 
 fn nextWriteIndex(

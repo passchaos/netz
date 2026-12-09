@@ -51,7 +51,7 @@ pub fn write(connection: *quic.one_rtt.Connection, bodies: *outbound_body.Set, s
     // wasting roughly half of every packet on the default frame cap.
     var length = @min(remaining, @min(
         options.max_stream_frame_data,
-        connection.currentSendDatagramSize() -| 128,
+        connection.currentSendDatagramSize() -| connection.streamPacketReserve(),
     ));
     length = @min(length, std.math.cast(usize, credit) orelse std.math.maxInt(usize));
     if (length == 0 and remaining != 0) return error.FlowControlBlocked;

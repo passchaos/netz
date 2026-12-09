@@ -4673,6 +4673,27 @@ pub const Connection = struct {
         return @min(configured, self.pmtud.currentSize());
     }
 
+    /// Worst-case bytes of one short packet that do not belong to STREAM data:
+    /// the short header, AEAD tag, a maximum-width STREAM frame header, and any
+    /// control frame the packetizer appends to the first 1-RTT packet. Senders
+    /// that slice application data into one-packet writes subtract this from
+    /// `currentSendDatagramSize()`; the fixed 128-byte reserve this replaces
+    /// left roughly 7% of every full-size datagram empty.
+    pub fn streamPacketReserve(self: *const Connection) usize {
+        const datagram = self.currentSendDatagramSize();
+        const length_len = quic.varint.length(datagram) catch 8;
+        // 1-byte short header, peer connection ID, 4-byte packet number,
+        // 16-byte AEAD tag, and the maximum STREAM frame header (type,
+        // 8-byte stream ID, 8-byte offset, length).
+        var reserve = 1 + self.config.peer_connection_id.len + 4 + 16 +
+            1 + 8 + 8 + length_len;
+        if (self.handshake_status.needsHandshakeDone()) reserve += 1;
+        if (self.pending_ack_frequency_request) |request| {
+            reserve += (quic.Frame{ .ack_frequency = request }).wireLen() catch 64;
+        }
+        return reserve;
+    }
+
     fn applyCurrentPmtuToPath(self: *Connection) void {
         const datagram_size = self.currentSendDatagramSize();
         self.congestion.onMtuUpdate(datagram_size);
