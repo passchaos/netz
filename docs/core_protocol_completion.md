@@ -202,6 +202,14 @@ current source and appropriate runtime evidence before being closed.
   reset/stop state errors, PADDING tolerance, and UTF-8 CLOSE with
   half-close. Browser/proxy deployment and independently implemented peer
   breadth remain the open items, not the core draft contract.
+- The draft-16 H3 WebTransport audit confirms the negotiation and framing
+  contract: SETTINGS_WT_ENABLED (`0x2c7cf000`) values above 1 are
+  H3_SETTINGS_ERROR, sessions wait for the peer SETTINGS, the draft-16 and
+  legacy enable codepoints select the wire version, `:protocol` is
+  `webtransport-h3` or `webtransport`, and H3 DATAGRAM,
+  `max_datagram_frame_size` and `reset_stream_at` are required. Origin (403),
+  flow-control capsules, WT_STREAM framing, reset/stop error remapping and
+  UTF-8 CLOSE follow the same coverage as the H2 audit.
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
