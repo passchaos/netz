@@ -83,6 +83,8 @@ pub const Config = struct {
     pub fn oneRttConfig(self: Config) netz.quic.handshake.OneRttConfig {
         return .{
             .max_datagram_size = mtu,
+            // The benchmark pins the 1200-byte DATAGRAM shape.
+            .enable_pmtud = false,
             .max_datagram_queue_items = self.window,
             .max_datagram_queue_bytes = @as(usize, self.window) * @as(usize, self.payload_bytes),
             .max_frames_per_packet = @max(16, self.window),

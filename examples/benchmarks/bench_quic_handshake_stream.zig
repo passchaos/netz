@@ -434,6 +434,9 @@ fn runIteration(
     };
     const one_rtt_config: netz.quic.handshake.OneRttConfig = .{
         .max_datagram_size = max_datagram_size,
+        // The benchmark pins this datagram size; the default-on DPLPMTUD
+        // would otherwise replace it with the probe ceiling.
+        .enable_pmtud = false,
         .congestion_algorithm = .cubic,
         .enable_hystart = config.enable_hystart,
         .enable_pacing = config.enable_pacing,

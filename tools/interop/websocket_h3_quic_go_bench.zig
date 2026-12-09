@@ -72,6 +72,8 @@ pub const Config = struct {
             .stream_receive_window = 1024 * 1024,
             .max_stream_receive_window = 1024 * 1024,
             .max_datagram_size = mtu,
+            // The benchmark pins the 1280-byte steady-state shape.
+            .enable_pmtud = false,
             .key_update_profile = if (self.version == .version_2)
                 .quic_go_v0_59
             else

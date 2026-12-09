@@ -251,7 +251,7 @@ fn runIteration(
             .handshake = .{
                 .local_connection_id = &server_cid,
                 .local_transport_parameters = transport_parameters,
-                .initial_one_rtt_config = .{ .max_datagram_size = one_rtt_datagram_size, .enable_hystart = enable_hystart, .enable_pacing = enable_pacing },
+                .initial_one_rtt_config = .{ .max_datagram_size = one_rtt_datagram_size, .enable_pmtud = false, .enable_hystart = enable_hystart, .enable_pacing = enable_pacing },
                 .random = [_]u8{0x31} ** 32,
                 .x25519_secret_key = [_]u8{0x32} ** 32,
                 .max_crypto_buffer = 64 * 1024,
@@ -393,7 +393,7 @@ fn runIteration(
                 .local_connection_id = &local_cid,
                 .server_name = "localhost",
                 .local_transport_parameters = transport_parameters,
-                .initial_one_rtt_config = .{ .max_datagram_size = one_rtt_datagram_size, .enable_hystart = enable_hystart, .enable_pacing = enable_pacing },
+                .initial_one_rtt_config = .{ .max_datagram_size = one_rtt_datagram_size, .enable_pmtud = false, .enable_hystart = enable_hystart, .enable_pacing = enable_pacing },
                 .max_crypto_buffer = 64 * 1024,
                 .handshake_recovery = .{ .initial_pto_ms = 250, .max_pto_ms = 2000, .max_retries = 4, .max_duration_ms = 10_000 },
             },

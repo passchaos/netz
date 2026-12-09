@@ -129,6 +129,8 @@ pub const Config = struct {
             .stream_receive_window = self.stream_window,
             .max_stream_receive_window = self.stream_window,
             .max_datagram_size = mtu,
+            // The benchmark pins the 1280-byte steady-state shape.
+            .enable_pmtud = false,
         };
     }
 

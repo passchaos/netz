@@ -178,7 +178,7 @@ fn runClient(
                 .cipher_suites = &.{.aes_128_gcm_sha256},
                 .server_auth = client_verifier,
                 .max_crypto_buffer = 64 * 1024,
-                .initial_one_rtt_config = .{ .max_datagram_size = 4096 },
+                .initial_one_rtt_config = .{ .max_datagram_size = 4096, .enable_pmtud = false },
             },
             config.timeout(),
         );
@@ -286,7 +286,7 @@ fn runServer(
                 .cipher_suites = &.{.aes_128_gcm_sha256},
                 .identity = server_identity,
                 .max_crypto_buffer = 64 * 1024,
-                .initial_one_rtt_config = .{ .max_datagram_size = 4096 },
+                .initial_one_rtt_config = .{ .max_datagram_size = 4096, .enable_pmtud = false },
             },
             config.timeout(),
         );

@@ -131,6 +131,7 @@ pub fn main(init: std.process.Init) !void {
                 .initial_one_rtt_config = .{
                     .stream_receive_window = config.stream_window,
                     .max_datagram_size = config.one_rtt_datagram_size,
+                    .enable_pmtud = false,
                     .enable_pacing = config.enable_pacing,
                 },
                 .random = [_]u8{0xc3} ** 32,
@@ -265,6 +266,7 @@ pub fn main(init: std.process.Init) !void {
                     .initial_one_rtt_config = .{
                         .stream_receive_window = config.stream_window,
                         .max_datagram_size = config.one_rtt_datagram_size,
+                        .enable_pmtud = false,
                         .enable_pacing = config.enable_pacing,
                     },
                     .server_name = "localhost",

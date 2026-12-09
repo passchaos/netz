@@ -14,7 +14,10 @@ Method rules used throughout:
   rather than inferred from cross pairs;
 - a performance change is adopted only when every candidate run beats every
   baseline run in an interleaved fixed-binary A/B; rejected candidates and
-  their numbers are kept in the evidence directories.
+  their numbers are kept in the evidence directories;
+- benchmarks that pin a fixed datagram size disable DPLPMTUD explicitly
+  (`OneRttConfig.enable_pmtud = false`), so the library default cannot
+  silently replace the measured shape with the probe ceiling.
 
 ## HTTP/1 versus Hyper 1.11.0
 
