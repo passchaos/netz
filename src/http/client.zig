@@ -789,8 +789,14 @@ pub const Client = struct {
             }
             // The 1-RTT packetizer may only emit what the endpoint socket can
             // accept; catch a larger send size before any connection attempt.
-            if (handshake.handshake.initial_one_rtt_config.max_datagram_size >
-                options.http3.limits.quic.max_datagram_size) return error.InvalidClientOptions;
+            // DPLPMTUD probes may exceed the ordinary send size, so their
+            // ceiling must fit the same socket cap.
+            const one_rtt = handshake.handshake.initial_one_rtt_config;
+            if (one_rtt.max_datagram_size >
+                options.http3.limits.quic.max_datagram_size or
+                (one_rtt.enable_pmtud and one_rtt.pmtud_max_probe_size >
+                    options.http3.limits.quic.max_datagram_size))
+                return error.InvalidClientOptions;
             if (handshake.connect_timeout) |duration| if (duration.nanoseconds <= 0) return error.InvalidClientOptions;
             if (handshake.address_attempt_timeout) |duration| if (duration.nanoseconds <= 0) return error.InvalidClientOptions;
             if (options.http3.preference_timeout.nanoseconds <= 0) return error.InvalidClientOptions;

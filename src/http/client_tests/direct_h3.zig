@@ -308,6 +308,23 @@ test "unified HTTP direct H3 rejects unsupported proxy cleartext and expired set
     try std.testing.expectError(error.Timeout, client.connectUriWithDeadline("https://127.0.0.1:1/", .{ .clock = .awake, .raw = .zero }));
 }
 
+test "unified HTTP direct H3 rejects a PMTUD ceiling above the socket cap" {
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var oversized: http.ClientOptions = .{ .protocol_policy = .http3_only };
+    oversized.http3.handshake.handshake.initial_one_rtt_config.pmtud_max_probe_size =
+        oversized.http3.limits.quic.max_datagram_size + 1;
+    try std.testing.expectError(error.InvalidClientOptions, http.Client.init(allocator, io, oversized));
+    // A disabled PMTUD ceiling is dormant and does not constrain the client.
+    var disabled: http.ClientOptions = .{ .protocol_policy = .http3_only };
+    disabled.http3.handshake.handshake.initial_one_rtt_config.enable_pmtud = false;
+    disabled.http3.handshake.handshake.initial_one_rtt_config.pmtud_max_probe_size =
+        disabled.http3.limits.quic.max_datagram_size + 1;
+    var client = try http.Client.init(allocator, io, disabled);
+    client.deinit();
+}
+
 fn redirectAndOneShot(comptime identity: bool) !void {
     var threaded = std.Io.Threaded.init(allocator, .{ .async_limit = .unlimited });
     defer threaded.deinit();
