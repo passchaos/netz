@@ -222,6 +222,15 @@ MTU at 1280 for comparability. Evidence:
 `docs/evidence/webtransport_sendmsg_x/2026-12-09/` and
 `docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
 
+A preliminary netz-only HTTP/3 upload on a remote Ubuntu x86_64 host
+(32 vCPU, glibc 2.39, Zig 0.16.0; benchmark GSO/GRO disabled) measured
+195.6-209.1 MiB/s over 10 fresh-connection samples, median 205.8, for the
+same standard 4-stream 4-MiB shape that measures 66.66 MiB/s on macOS
+aarch64. This is a cross-platform observation, not a same-host A/B; it
+supports the conclusion that the macOS sender gap is the platform I/O
+path, not protocol work. Evidence:
+`docs/evidence/linux_verify/2026-12-09/README.md`.
+
 ## Open functional work
 
 See `docs/evidence/core_protocol_acceptance/2026-12-08/README.md` for the

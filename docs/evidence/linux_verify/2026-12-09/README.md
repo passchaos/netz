@@ -49,3 +49,19 @@ After the fix on the same host:
 
 All six roots now pass natively on Linux; the earlier 7/11 crashes were the
 static-TLS/stack-size interaction, not a protocol wire-behavior difference.
+
+## Preliminary HTTP/3 upload
+
+```
+zig build bench-http3-quic-go -Doptimize=ReleaseFast -j1 -- \
+  --netz-only --mode=upload --warmup=2 --iterations=10 \
+  --streams=4 --body-bytes=4194304
+```
+
+Shape: fresh connection per sample, 4 streams x 4 MiB, standard 1280-byte
+steady state, benchmark GSO/GRO disabled. Ten samples measured 195.6-209.1
+MiB/s, median 205.8 MiB/s. The same netz-net shape measures 66.66 MiB/s on
+macOS aarch64 (standard matrix). This is a cross-platform observation, not a
+same-host A/B; it confirms the macOS single-connection sender plateau is the
+platform I/O path rather than protocol logic. The host has Go 1.22.2, so a
+Linux quic-go 2x2 needs a Go 1.24 toolchain and is the next comparison.
