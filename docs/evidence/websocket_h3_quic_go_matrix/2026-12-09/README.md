@@ -30,5 +30,7 @@ unbalanced, so it is not used as the ledger reference.
 
 ## Next
 
-Re-run the full matrix when the host load is lower; the 2026-12-08 matrix
-remains the reference. Logs: `r1-rot*.log`, `matrix.log`.
+Superseded by the [2026-12-09-retry](../2026-12-09-retry/README.md) run,
+which completed all 32 invocations with the benchmark explicitly pinning
+`enable_pmtud = false` to restore the documented 1280-byte shape. The
+2026-12-08 matrix remains the reference. Logs: `r1-rot*.log`, `matrix.log`.
