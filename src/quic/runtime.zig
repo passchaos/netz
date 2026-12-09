@@ -28,6 +28,10 @@ pub const Error = socket_binding.Error || quic.Error || error{
     UnexpectedRelaySource,
     InvalidGroSegment,
     CallerBufferReceiveWithGro,
+    PathAbandoned,
+    PathNotValidated,
+    MultipathControlPending,
+    InvalidPathId,
 } || socks5_udp.CodecError || quic.connection_router.Error || net.IpAddress.BindError || net.Socket.SendError || net.Socket.ReceiveError || std.Io.RandomSecureError || std.Io.Cancelable;
 pub const ReceiveTimeoutError = Error ||
     std.Io.Timeout.Error ||

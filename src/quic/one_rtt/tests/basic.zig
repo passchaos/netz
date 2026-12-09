@@ -4256,6 +4256,8 @@ test "QUIC 1-RTT RFC 10069 fails over to the initial path after abandon" {
     try client.sendOnPath(1, &first_frames);
     try client.abandonPath(1, 0);
     try std.testing.expect(path1.abandoned);
+    // RFC 10069 §3.4: the peer-issued CID for an abandoned path is retired.
+    try std.testing.expectEqual(@as(usize, 0), path1.peerConnectionId().len);
     try client.send(&second_frames);
 
     // Server datagrams: client PATH_ACK for the CID, path-1 data,
@@ -4290,6 +4292,44 @@ test "QUIC 1-RTT RFC 10069 fails over to the initial path after abandon" {
         @as(?u64, 1),
         server.path0.space.received.largestReceived(),
     );
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        server.pathState(1).?.peerConnectionId().len,
+    );
+
+    // RFC 10069 §3.4.3: a PATH_ACK for an abandoned path is silently
+    // ignored, even when its ranges would otherwise fail validation.
+    try server.send(&[_]quic.Frame{.{ .path_ack = .{
+        .path_id = 1,
+        .ack = .{
+            .largest_acknowledged = 99,
+            .ack_delay = 0,
+            .first_ack_range = 0,
+        },
+    } }});
+    var saw_stale_path_ack = false;
+    // The PATH_ABANDON response is queued first, then the stale PATH_ACK.
+    for (0..2) |_| {
+        var stale_datagram = try client_endpoint.receiveBytes();
+        defer stale_datagram.deinit(allocator);
+        var stale_packet = try client.processReceivedBytesAt(
+            server_endpoint.address(),
+            stale_datagram.bytes,
+            .not_ect,
+            null,
+        );
+        defer stale_packet.deinit(allocator);
+        for (stale_packet.frames) |frame| {
+            if (frame == .path_ack and
+                frame.path_ack.path_id == 1 and
+                frame.path_ack.ack.largest_acknowledged == 99)
+            {
+                saw_stale_path_ack = true;
+            }
+        }
+    }
+    try std.testing.expect(saw_stale_path_ack);
+    try std.testing.expect(client.pathState(1).?.abandoned);
 }
 
 test "QUIC 1-RTT RFC 10069 PMTU state is per path" {
@@ -4418,6 +4458,178 @@ test "QUIC 1-RTT RFC 10069 sendManyProgressOnPath batches per path" {
     // Path 0 delegates to the existing batch API.
     const path0_result = try connection.sendManyProgressOnPath(0, &packets, null);
     try std.testing.expectEqual(@as(usize, 2), path0_result.sent_count);
+}
+
+test "QUIC 1-RTT RFC 10069 abandons the initial path over another path" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x6e, 0x6f, 0x70, 0x71 };
+    const server_cid = [_]u8{ 0x7e, 0x7f, 0x80, 0x81 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x93} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x94} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+
+    // Bidirectional path CIDs so the PATH_ABANDON exchange stays on path 1.
+    const server_token = [_]u8{0x61} ** 16;
+    try server.sendPathNewConnectionId(1, "pab0", server_token);
+    var cid_datagram = try client_endpoint.receiveBytes();
+    defer cid_datagram.deinit(allocator);
+    var cid_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_packet.deinit(allocator);
+    const client_token = [_]u8{0x62} ** 16;
+    try client.sendPathNewConnectionId(1, "pab1", client_token);
+    var ack_datagram = try server_endpoint.receiveBytes();
+    defer ack_datagram.deinit(allocator);
+    var ack_packet = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        ack_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer ack_packet.deinit(allocator);
+    var client_cid_datagram = try server_endpoint.receiveBytes();
+    defer client_cid_datagram.deinit(allocator);
+    var client_cid_packet = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        client_cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer client_cid_packet.deinit(allocator);
+
+    // Abandon the initial path; the frame and response travel on path 1.
+    try client.abandonPath(0, 7);
+    try std.testing.expect(client.path0.abandoned);
+    try std.testing.expect(client.path0.abandon_sent);
+    try std.testing.expectError(
+        error.PathAbandoned,
+        client.send(&[_]quic.Frame{.{ .ping = {} }}),
+    );
+
+    var abandon_datagram = try server_endpoint.receiveBytes();
+    defer abandon_datagram.deinit(allocator);
+    var abandon_packet = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        abandon_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer abandon_packet.deinit(allocator);
+    try std.testing.expect(server.path0.abandoned);
+    try std.testing.expect(server.path0.abandon_received);
+    try std.testing.expect(server.path0.abandon_sent);
+
+    // The client drains the queued path-1 ACK and then the response.
+    var response_seen = false;
+    for (0..3) |_| {
+        var datagram = try client_endpoint.receiveBytes();
+        defer datagram.deinit(allocator);
+        var packet = try client.processReceivedBytesOnPathAt(
+            1,
+            server_endpoint.address(),
+            datagram.bytes,
+            .not_ect,
+            null,
+        );
+        defer packet.deinit(allocator);
+        for (packet.frames) |frame| {
+            if (frame == .path_abandon and frame.path_abandon.path_id == 0) {
+                response_seen = true;
+            }
+        }
+        if (response_seen) break;
+    }
+    try std.testing.expect(response_seen);
+    try std.testing.expect(client.path0.abandon_received);
+
+    // Remaining traffic moves to path 1.
+    const frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "after abandon",
+    } }};
+    try client.sendOnPath(1, &frames);
+    // The client's automatic PATH_ACK for the PATH_ABANDON response may
+    // still be queued ahead of the STREAM datagram; drain until the stream
+    // data reaches the server.
+    var available: ?[]const u8 = null;
+    for (0..3) |_| {
+        var data_datagram = try server_endpoint.receiveBytes();
+        defer data_datagram.deinit(allocator);
+        var data_packet = try server.processReceivedBytesAt(
+            client_endpoint.address(),
+            data_datagram.bytes,
+            .not_ect,
+            null,
+        );
+        defer data_packet.deinit(allocator);
+        available = server.availableReceivedStream(0);
+        if (available != null) break;
+    }
+    const stream_bytes = available orelse return error.TestUnexpectedResult;
+    try std.testing.expectEqualStrings("after abandon", stream_bytes);
 }
 
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {

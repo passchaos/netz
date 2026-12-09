@@ -1,6 +1,6 @@
 # RFC 10069 QUIC multipath — implementation plan
 
-Status: **milestone 1 implemented**. netz supports RFC 9000 connection
+Status: **milestones 1-2 implemented**. netz supports RFC 9000 connection
 migration and path validation (active migration, NAT rebinding, preferred
 address, `disable_active_migration`), and application-level multipath over
 independent connections (`docs/http3_multipath.md`). RFC 10069 (formerly
@@ -85,10 +85,18 @@ negotiation gating) while per-path connection behavior remains future work.
    (long headers stay on the initial path). PATH_STATUS is tracked per path:
    `sendPathStatus` advertises backup/available with a per-path sequence, and
    received PATH_STATUS frames update `pathStatus` while stale sequences are
-   ignored. PATH_ABANDON is implemented for extra paths: `abandonPath` sends
-   the frame on the initial path and blocks further sends, a received
-   PATH_ABANDON marks the path and is answered on the initial path, and
-   PTO/loss/ACK servicing skips abandoned paths. `Connection.nextSchedulablePath`
+   ignored. PATH_ABANDON is implemented for every path, including path 0:
+   `abandonPath` sends the frame on another open path (RFC 10069 §3.4
+   recommends this), blocks further sends, retires the peer-issued CID for
+   that path, and requires another validated path before the initial path can
+   be abandoned. A received PATH_ABANDON is answered on another open path
+   unless a response was already sent; receiving it for the only open path
+   closes the connection with NO_VIABLE_PATH. A PATH_ACK for an abandoned path
+   is silently ignored (§3.4.3), packets still arriving on an abandoned path
+   are acknowledged on another open path, and PATH_STATUS/PATH_CHALLENGE/
+   PATH_RESPONSE/PATH_NEW_CONNECTION_ID/PATH_RETIRE_CONNECTION_ID frames for
+   abandoned paths are ignored. PTO/loss/ACK servicing skips abandoned paths.
+   `Connection.nextSchedulablePath`
    provides the milestone-5 minimal round-robin helper: it cycles path 0 and
    registered paths while skipping unvalidated, abandoned and peer-requested
    backup paths. Path-bound CIDs are implemented: `sendPathNewConnectionId`
@@ -108,15 +116,16 @@ negotiation gating) while per-path connection behavior remains future work.
    immediate PATH_ACK, and the HTTP/3 cursor skips its path-0 ACK
    bookkeeping for those packets. PMTU state is per path: each path owns a
    `pmtud` state and sizes packets from it, while probe scheduling stays on
-   the initial path. Remaining: path-0 abandonment.
-3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
-   `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
-   `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path
-   `active_connection_id_limit`, and `PATH_ABANDON` retirement semantics.
-4. **Path lifecycle and status.** Open/validate new paths (PATH_CHALLENGE/
-   PATH_RESPONSE), advertise `PATH_STATUS_BACKUP`/`PATH_STATUS_AVAILABLE`,
-   enforce per-path anti-amplification, and expose an application-facing
-   path API (open path, abandon path, set status, query state).
+   the initial path. Milestone 2 is complete.
+3. **Path-bound connection IDs.** — **mostly done.** CID-to-path binding,
+   `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, per-path
+   `active_connection_id_limit`, and `PATH_ABANDON` CID retirement are
+   implemented; `MAX_PATH_ID`/`PATHS_BLOCKED`/`PATH_CIDS_BLOCKED` handling
+   remains.
+4. **Path lifecycle and status.** — **partially done.** The application-facing
+   path API exists (`addPath`, `sendPathChallengeOnPath`, `abandonPath`,
+   `sendPathStatus`, `pathStatus`, `pathState`); per-path anti-amplification
+   remains.
 5. **Scheduler and interop.** Keep scheduling policy application-owned but
    provide a minimal round-robin/backup helper; run loopback multi-path
    aggregation and failover tests (127.0.0.1/2/3), then external interop if a

@@ -708,6 +708,31 @@ pub const Connection = struct {
         return self.findPath(path_id);
     }
 
+    /// First validated, non-abandoned extra path, if any.
+    fn firstUsablePathId(self: *const Connection) ?u32 {
+        for (self.extra_paths.items) |*path| {
+            if (path.abandoned or !path.validated) continue;
+            return path.space.path_id;
+        }
+        return null;
+    }
+
+    /// First path that can still carry frames: path 0 unless abandoned, then
+    /// the first validated extra path. Control frames for an abandoned path
+    /// (PATH_ABANDON, PATH_ACK) travel on this path (RFC 10069 §3.4).
+    fn firstOpenPathId(self: *const Connection) ?u32 {
+        if (!self.path0.abandoned) return 0;
+        return self.firstUsablePathId();
+    }
+
+    /// Whether any extra path is still open (abandoned paths are closed).
+    fn hasOpenExtraPath(self: *const Connection) bool {
+        for (self.extra_paths.items) |*path| {
+            if (!path.abandoned) return true;
+        }
+        return false;
+    }
+
     /// Bind one of this endpoint's local connection IDs to an RFC 10069 path.
     /// Incoming 1-RTT packets addressed to that CID are processed in the
     /// bound path's packet number space without an explicit receive API call.
@@ -1806,6 +1831,9 @@ pub const Connection = struct {
         if (self.close_info != null or self.idle_timed_out) {
             return error.ConnectionClosed;
         }
+        if (path.space.path_id == 0 and self.path0.abandoned) {
+            return error.PathAbandoned;
+        }
         const now_ns = sent_time_ns orelse self.monotonicNowNs();
         // Route the first application packet through the single-packet path
         // while HANDSHAKE_DONE is unsent. It appends the control frame after
@@ -2639,36 +2667,96 @@ pub const Connection = struct {
         );
     }
 
-    /// Abandon an RFC 10069 path above the initial path. Sends PATH_ABANDON on
-    /// the initial path, then refuses further sends on the abandoned path.
-    /// Path-0 abandonment (which implies closing the connection when no other
-    /// path remains) is not supported yet.
+    /// Abandon an RFC 10069 path, including the initial path.
+    ///
+    /// RFC 10069 §3.4 recommends sending PATH_ABANDON on another open path,
+    /// so the frame travels on the first open path and never on the path being
+    /// abandoned. Afterwards the path refuses further sends and its
+    /// peer-issued connection IDs are treated as immediately retired. Path 0
+    /// can only be abandoned when another validated path exists.
     pub fn abandonPath(
         self: *Connection,
         path_id: u32,
         error_code: u64,
     ) (Error || error{InvalidPathId})!void {
-        if (path_id == 0) return error.InvalidPathId;
-        const path = self.pathState(path_id) orelse return error.InvalidPathId;
-        if (path.abandoned) return;
-        path.abandoned = true;
-        path.abandon_sent = true;
         const frames = [_]quic.Frame{.{ .path_abandon = .{
             .path_id = path_id,
             .error_code = error_code,
         } }};
-        try self.send(&frames);
+        if (path_id == 0) {
+            if (self.path0.abandoned) return;
+            const other = self.firstUsablePathId() orelse
+                return error.InvalidPathId;
+            try self.sendOnPath(other, &frames);
+            self.path0.abandoned = true;
+            self.path0.abandon_sent = true;
+            self.path0.peer_connection_id_len = 0;
+            return;
+        }
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path.abandoned) return;
+        const send_path = self.firstOpenPathId() orelse
+            return error.InvalidPathId;
+        try self.sendOnPath(send_path, &frames);
+        path.abandoned = true;
+        path.abandon_sent = true;
+        path.peer_connection_id_len = 0;
     }
 
     /// Handle a received PATH_ABANDON. The path stops carrying packets; if we
-    /// have not abandoned it ourselves, answer with PATH_ABANDON on the
-    /// initial path. Unknown or already-abandoned paths are ignored.
+    /// have not abandoned it ourselves, answer with PATH_ABANDON on another
+    /// open path. Unknown paths and repeated frames for an already-abandoned
+    /// path never trigger a second response.
     fn receivePathAbandon(
         self: *Connection,
         frame: quic.PathAbandonFrame,
     ) Error!void {
         const id = std.math.cast(u32, frame.path_id) orelse return;
-        if (id == 0) return;
+        const response = [_]quic.Frame{.{ .path_abandon = .{
+            .path_id = frame.path_id,
+            .error_code = frame.error_code,
+        } }};
+        if (id == 0) {
+            if (self.path0.abandoned) {
+                // Repeated PATH_ABANDON: finish a response deferred while the
+                // only other path was still unvalidated.
+                self.path0.abandon_received = true;
+                if (!self.path0.abandon_sent) {
+                    if (self.firstUsablePathId()) |other| {
+                        try self.sendOnPath(other, &response);
+                        self.path0.abandon_sent = true;
+                    }
+                }
+                return;
+            }
+            if (!self.hasOpenExtraPath()) {
+                // RFC 10069 §3.4: PATH_ABANDON for the only open path closes
+                // the connection; there is nowhere left to respond.
+                self.path0.abandoned = true;
+                self.path0.abandon_received = true;
+                self.path0.peer_connection_id_len = 0;
+                try self.closeTransportAt(
+                    @intFromEnum(quic.TransportErrorCode.no_viable_path),
+                    @intFromEnum(quic.FrameType.path_abandon),
+                    "initial path abandoned",
+                    nsToMs(self.monotonicNowNs()),
+                    null,
+                );
+                return;
+            }
+            if (!self.path0.abandon_sent) {
+                // Another path exists but may not be validated yet; a later
+                // retransmission of PATH_ABANDON completes the response.
+                if (self.firstUsablePathId()) |other| {
+                    try self.sendOnPath(other, &response);
+                    self.path0.abandon_sent = true;
+                }
+            }
+            self.path0.abandoned = true;
+            self.path0.abandon_received = true;
+            self.path0.peer_connection_id_len = 0;
+            return;
+        }
         const target = self.pathState(id) orelse return;
         // A peer PATH_ABANDON after we already abandoned the path is the
         // peer's acknowledgement; record it without answering again.
@@ -2676,16 +2764,15 @@ pub const Connection = struct {
             target.abandon_received = true;
             return;
         }
+        if (!target.abandon_sent) {
+            if (self.firstOpenPathId()) |send_path| {
+                try self.sendOnPath(send_path, &response);
+                target.abandon_sent = true;
+            }
+        }
         target.abandoned = true;
         target.abandon_received = true;
-        if (!target.abandon_sent) {
-            target.abandon_sent = true;
-            const response = [_]quic.Frame{.{ .path_abandon = .{
-                .path_id = frame.path_id,
-                .error_code = frame.error_code,
-            } }};
-            try self.send(&response);
-        }
+        target.peer_connection_id_len = 0;
     }
 
     fn receivePathStatus(
@@ -2696,6 +2783,8 @@ pub const Connection = struct {
     ) void {
         const id = std.math.cast(u32, path_id) orelse return;
         const target = self.pathState(id) orelse return;
+        // RFC 10069 §3.4: multipath frames for an abandoned path are ignored.
+        if (target.abandoned) return;
         if (target.peer_status_sequence) |last| {
             if (sequence_number <= last) return;
         }
@@ -2758,6 +2847,7 @@ pub const Connection = struct {
     ) Error!void {
         self.pacing_blocked_until_ns = null;
         if (self.close_info != null or self.idle_timed_out) return error.ConnectionClosed;
+        if (self.path0.abandoned) return error.PathAbandoned;
         // Preserve the legacy explicit-disable contract without coupling that
         // connection-global compatibility latch to automatic per-path ECN.
         if (!automatic_ecn and ecn != .not_ect and self.path0.space.sent.ecnDisabled()) {
@@ -6154,12 +6244,14 @@ pub const Connection = struct {
     pub fn retransmitPtoProbesAt(self: *Connection, now_ns: ?u64, max_probes: usize) Error!usize {
         if (max_probes == 0) return 0;
         var total: usize = 0;
-        total += try self.retransmitPtoProbesForPath(
-            &self.path0,
-            self.pmtu_path_epoch,
-            now_ns,
-            max_probes,
-        );
+        if (!self.path0.abandoned) {
+            total += try self.retransmitPtoProbesForPath(
+                &self.path0,
+                self.pmtu_path_epoch,
+                now_ns,
+                max_probes,
+            );
+        }
         for (self.extra_paths.items) |*path| {
             if (path.abandoned) continue;
             if (total >= max_probes) break;
@@ -6322,6 +6414,7 @@ pub const Connection = struct {
         self: *Connection,
         max_retransmissions: usize,
     ) Error!usize {
+        if (self.path0.abandoned) return 0;
         var retransmitted: usize = 0;
         while (retransmitted < max_retransmissions) {
             const largest = self.path0.space.sent.largestAcknowledged() orelse break;
@@ -6385,6 +6478,7 @@ pub const Connection = struct {
     }
 
     pub fn retransmitTimeThresholdLoss(self: *Connection, now_ns: u64, loss_delay_ns: u64) Error!bool {
+        if (self.path0.abandoned) return false;
         const pto_anchor_before =
             self.path0.space.sent.latestAckElicitingInFlightSentTimeForPathEpoch(
                 self.pmtu_path_epoch,
@@ -6549,7 +6643,10 @@ pub const Connection = struct {
 
     pub fn ptoDeadline(self: *const Connection) ?u64 {
         if (self.close_info != null or self.idle_timed_out) return null;
-        var deadline = self.ptoDeadlineFor(&self.path0, self.pmtu_path_epoch);
+        var deadline = if (self.path0.abandoned)
+            null
+        else
+            self.ptoDeadlineFor(&self.path0, self.pmtu_path_epoch);
         for (self.extra_paths.items) |*path| {
             if (path.abandoned) continue;
             const candidate = self.ptoDeadlineFor(path, 0);
@@ -6597,11 +6694,13 @@ pub const Connection = struct {
 
     pub fn lossDetectionTimerDeadline(self: *const Connection) ?LossDetectionTimerDeadline {
         if (self.close_info != null or self.idle_timed_out) return null;
-        var has_recoverable_data = self.path0.recovery.pendingCount() != 0;
-        var has_ack_eliciting_in_flight = self.path0.space.sent
-            .latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
-            self.pmtu_path_epoch,
-        ) != null;
+        var has_recoverable_data = !self.path0.abandoned and
+            self.path0.recovery.pendingCount() != 0;
+        var has_ack_eliciting_in_flight = !self.path0.abandoned and
+            self.path0.space.sent
+                .latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
+                self.pmtu_path_epoch,
+            ) != null;
         for (self.extra_paths.items) |*path| {
             if (path.abandoned) continue;
             has_recoverable_data = has_recoverable_data or
@@ -7104,7 +7203,13 @@ pub const Connection = struct {
         defer if (heap_ranges) |ranges| self.endpoint.allocator.free(ranges);
         const ack = try self.ackFrameForSend(ack_delay, &stack_ranges, &heap_ranges);
         const frames = [_]quic.Frame{.{ .ack = ack }};
-        try self.send(&frames);
+        if (self.path0.abandoned) {
+            const path_id = self.firstUsablePathId() orelse
+                return error.ConnectionClosed;
+            try self.sendOnPath(path_id, &frames);
+        } else {
+            try self.send(&frames);
+        }
         self.ackDelaySent();
     }
 
@@ -7275,6 +7380,14 @@ pub const Connection = struct {
             .path_id = path_id,
             .ack = ack,
         } }};
+        // RFC 10069 §3.4.3: after a path is abandoned its connection IDs are
+        // retired, so a PATH_ACK for in-flight packets on that path has to
+        // travel on a different open path.
+        if (path.abandoned) {
+            const other = self.firstOpenPathId() orelse
+                return error.PathAbandoned;
+            return self.sendOnPath(other, &frames);
+        }
         try self.sendOnPath(path_id, &frames);
     }
 
@@ -10245,6 +10358,9 @@ pub const Connection = struct {
             return error.InvalidFrame;
         const target = self.pathState(path_id) orelse
             return error.InvalidFrame;
+        // RFC 10069 §3.4.3: PATH_ACK frames for an abandoned path are
+        // silently ignored, including their packet-number validation.
+        if (target.abandoned) return;
         try target.space.sent.validateAckCoversSentPackets(path_ack.ack);
         const rtt_sample = if (now_ns) |now|
             try target.space.sent.ackRttSampleForPathEpoch(
@@ -13285,7 +13401,9 @@ pub const Connection = struct {
             self.endpoint,
             path,
         );
-        if (!path.abandoned and frame_traits.ackEliciting(packet.frames)) {
+        // RFC 10069 §3.4.3: packets that arrive on an abandoned path while its
+        // state is retained are still acknowledged, on a different open path.
+        if (frame_traits.ackEliciting(packet.frames)) {
             self.sendPathAck(path_id, 0) catch |err| switch (err) {
                 // A paced, control-deferred or not-yet-validated ACK is
                 // retried by the peer's retransmission or the next receive
@@ -14359,6 +14477,7 @@ pub const Connection = struct {
                 },
                 .retire_connection_id => |retire| try self.local_connection_ids.retireExceptPacketDestination(retire.sequence_number, packet_destination_connection_id),
                 .path_challenge => |path_challenge| {
+                    if (path.abandoned) continue;
                     if (path.space.path_id != 0) {
                         // RFC 9000 §8.2.2: the response goes back on the path
                         // that carried the challenge. PATH_RESPONSE is a
@@ -14395,6 +14514,7 @@ pub const Connection = struct {
                     }
                 },
                 .path_response => |path_response| {
+                    if (path.abandoned) continue;
                     if (path.space.path_id != 0) {
                         if (path.challenge) |expected| {
                             if (std.mem.eql(
@@ -14549,6 +14669,10 @@ pub const Connection = struct {
             ) orelse return error.InvalidFrame;
             const target = self.pathState(path_id) orelse
                 return error.InvalidFrame;
+            if (target.abandoned) {
+                triggering_frame_index.* = null;
+                return null;
+            }
             try target.space.sent.validateAckCoversSentPackets(
                 frames[0].path_ack.ack,
             );
@@ -14646,6 +14770,7 @@ pub const Connection = struct {
                         return error.InvalidFrame;
                     const target = self.pathState(path_id) orelse
                         return error.InvalidFrame;
+                    if (target.abandoned) continue;
                     try target.space.sent.validateAckCoversSentPackets(
                         path_ack.ack,
                     );
