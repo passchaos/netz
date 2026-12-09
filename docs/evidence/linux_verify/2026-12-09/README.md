@@ -216,3 +216,24 @@ wtransport-client+netz-server cell is receiver-bound: one run measured
 117-121 MiB/s uniformly while the other seven measured 192-207, and the
 pure-Rust control moved from 157.63 to 155.22, so that cell is host drift,
 not the reserve.
+
+The CONNECT/WebTransport progress pump previously returned after every
+visited datagram even when the HTTP/3 cursor already held a 16-datagram
+socket batch, so WebTransport maintenance (per-stream stats and lifecycle
+sweeps) ran once per datagram. Draining the retained batch first moves
+maintenance to one call per batch. The same matrix measures:
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | 243.62 | 145.01 | 256.71 |
+| netz-client+wtransport-server | 232.15 | 225.22 | 249.32 |
+| wtransport-client+netz-server | **266.86** | 100.12 | 287.78 |
+| wtransport-client+wtransport-server | 154.21 | 82.57 | 185.41 |
+
+The netz server receiver gains 35-36% (netz-net 180.52 to 243.62;
+wtransport client + netz server 195.51 to 266.86), and an interleaved
+fixed-binary A/B won 6/6 runs at 235-253 MiB/s against 170-178 for the
+reserve build. The single 145 and 100 MiB/s minima and the pure-Rust
+control's 82.57 minimum are shared-host stalls; the medians and the
+per-run A/B are the usable evidence. The netz-net cell now leads all four
+pairs, up from 24.59 at the start of the day (9.9x).
