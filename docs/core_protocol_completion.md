@@ -157,11 +157,14 @@ current source and appropriate runtime evidence before being closed.
   and later reuse. The HTTP/1.1 Hyper gate also passes both roles over
   cleartext and TLS with informational responses, Expect/100, CONNECT,
   Upgrade, redirects, pooled reuse, drain, KeyUpdate and trailer rejection.
-  Evidence:
+  Independent curl 8.7.1, libcurl and nghttp2 1.68.1 peers also pass in both
+  roles over cleartext/TLS with H1 chunked and H2 multiplexed bodies and
+  trailers. Evidence:
   [the h2spec gate](evidence/http2_h2spec/2026-12-09.json),
   [the HTTP/2 Hyper gate](evidence/http2_hyper/2026-12-09.json),
-  [the unified pool gate](evidence/http_unified_hyper/2026-12-09.json) and
-  [the HTTP/1 Hyper gate](evidence/http1_hyper/2026-12-09.json).
+  [the unified pool gate](evidence/http_unified_hyper/2026-12-09.json),
+  [the HTTP/1 Hyper gate](evidence/http1_hyper/2026-12-09.json) and
+  [the external peers](evidence/http_external_clients/2026-12-09.json).
 - The RFC 8441 WebSocket gate passes over h2c, TLS and a three-process Hyper
   CONNECT-proxy route on the current tree, including fragmented text,
   Ping/Pong, bounded close, unsolicited Pong and KeyUpdate. Evidence:

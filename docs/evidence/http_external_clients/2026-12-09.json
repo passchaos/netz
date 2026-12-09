@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-09",
+  "status": "passed",
+  "gate": "interop-http-external-clients",
+  "command": "zig build interop-http-external-clients -j1",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "base_revision": "f5186625",
+  "tools": {
+    "curl": "curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1",
+    "libcurl": "libcurl/8.7.1",
+    "libcurl_abi": "fixed-arity-shim",
+    "nghttp": "nghttp nghttp2/1.68.1",
+    "nghttpd": "nghttpd nghttp2/1.68.1",
+    "netz_io": "zio-std-io"
+  },
+  "coverage": [
+    "curl HTTP/1.1 and HTTP/2 against netz over cleartext and certificate-verified TLS",
+    "libcurl shared-library request/response trailers over HTTP/1.1 cleartext and TLS, including one easy-handle reuse",
+    "nghttp2 1.68.1 clients against netz HTTP/2 over h2c and TLS, with two concurrent POST streams, round-robin DATA, request trailers, response trailers and a static-file GET",
+    "netz HTTP/2 client against nghttpd 1.68.1 over h2c and certificate-verified TLS, with streams 1/3/5, terminal request trailers, echo bodies, response trailers and h2 ALPN on TLS"
+  ],
+  "result": "Current-tree recheck after the HPACK Huffman decode optimization: external HTTP interop passed in both endpoint roles with curl HTTP/1.1+h2, libcurl HTTP/1.1 trailers, nghttp2 h2 clients against netz, and netz h2 against nghttpd; cleartext and certificate-verified TLS, persistent H1 chunked and H2 multiplexed body/trailer traffic verified.",
+  "log": "2026-12-09/gate.log",
+  "source_sha256": {
+    "tools/interop/http_external_clients.py": "9ac210feeffbb27079477380cf5d8145ebf1b954c70b617b3b69752c4acb2332",
+    "tools/interop/http_libcurl_peer.py": "3be455e37b3d5831f4f420802e0b25791e49f90e269c418b5edcf7514d8db4b4",
+    "tools/interop/libcurl_ctypes_shim.c": "60380569e224b2a8f9ec76a1b943f8166fa51acdf04d89936a8fdf56d2275c70",
+    "tools/interop/http_external_client_server.zig": "b72d3389598c3fc89f5c5a5f80195b9a5b1248384c4c162e2da7734feb8ebd1f",
+    "tools/interop/http2_nghttpd_client.zig": "dd37db083c8b96e07c9bc9053c77501afcbaa77250ddc275ad0bc4fdedd89b54"
+  }
+}
