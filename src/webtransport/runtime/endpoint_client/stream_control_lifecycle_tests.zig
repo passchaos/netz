@@ -44,7 +44,7 @@ test "WebTransport shared cancellation observes peer connection close across eve
         try fixture.queueDatagram(second, "second");
         try fixture.peer.closeApplication(99, "all sessions");
         const connection = &fixture.client.h3.established.connection;
-        connection.congestion.congestion_window = 0;
+        connection.path0.congestion.congestion_window = 0;
         try std.testing.expectError(error.ConnectionClosed, cancel(&fixture, first, id, operation));
         // Inspect without another client call: the cancellation itself must
         // publish shared-connection termination and discard all queued data.
@@ -53,11 +53,11 @@ test "WebTransport shared cancellation observes peer connection close across eve
             try std.testing.expect(session.control.state.closed);
             try std.testing.expectEqual(@as(usize, 0), try fixture.client.h3.connect_datagrams.queuedCount(session.session_id.value));
         }
-        const before = connection.path0.next_packet_number;
+        const before = connection.path0.space.next_packet_number;
         try std.testing.expect(first.streams.get(id).?.send_reset == null);
         try std.testing.expect(first.streams.get(id).?.stop_sent == null);
         try std.testing.expectError(error.ConnectionClosed, second.sendDatagram(&fixture.client, "late"));
-        try std.testing.expectEqual(before, connection.path0.next_packet_number);
+        try std.testing.expectEqual(before, connection.path0.space.next_packet_number);
         const close = connection.peerCloseInfo().?;
         try std.testing.expect(close == .application);
         try std.testing.expectEqual(@as(u64, 99), close.application.error_code);
@@ -84,10 +84,10 @@ test "WebTransport shared cancellation preserves Session CLOSE and sibling usabi
         const connection = &fixture.client.h3.established.connection;
         const offset = connection.recvStreamStats(first.session_id.value).?.highest_received_offset;
         try fixture.peer.send(&.{.{ .stream = .{ .stream_id = first.session_id.value, .offset = offset, .data = encoded.items } }});
-        const window = connection.congestion.congestion_window;
-        connection.congestion.congestion_window = 0;
+        const window = connection.path0.congestion.congestion_window;
+        connection.path0.congestion.congestion_window = 0;
         try std.testing.expectError(error.InvalidSessionState, cancel(&fixture, first, id, operation));
-        connection.congestion.congestion_window = window;
+        connection.path0.congestion.congestion_window = window;
         try std.testing.expect(first.control.pending_closed);
         try std.testing.expect(!second.control.state.closed and !connection.draining());
         try std.testing.expect(first.streams.get(id).?.send_reset == null);
@@ -119,7 +119,7 @@ test "WebTransport shared cancellation publishes connection protocol failure to 
     // DATA is prohibited on the HTTP/3 control stream. This connection-scoped
     // failure is processed while cancellation waits on a detached CONNECT.
     try fixture.peer.send(&.{.{ .stream = .{ .stream_id = 3, .data = "\x00\x00\x00" } }});
-    connection.congestion.congestion_window = 0;
+    connection.path0.congestion.congestion_window = 0;
     try std.testing.expectError(error.UnexpectedFrame, cancel(&fixture, first, id, .reliable));
     try std.testing.expect(connection.closing());
     try std.testing.expectEqual(http3.ApplicationErrorCode.frame_unexpected, quic.one_rtt.testing.localCloseInfo(connection).?.error_code);
@@ -140,14 +140,14 @@ test "WebTransport shared cancellation preserves dispatcher and callback receive
         const session = try fixture.addSession();
         const id = try target(&fixture, session, operation);
         const connection = &fixture.client.h3.established.connection;
-        const before = connection.path0.next_packet_number;
+        const before = connection.path0.space.next_packet_number;
         fixture.client.h3.dispatcher_bound = true;
         try std.testing.expectError(error.InvalidDispatcherState, cancel(&fixture, session, id, operation));
         fixture.client.h3.dispatcher_bound = false;
         fixture.client.h3.callback_reader_active = true;
         try std.testing.expectError(error.ConcurrentRead, cancel(&fixture, session, id, operation));
         fixture.client.h3.callback_reader_active = false;
-        try std.testing.expectEqual(before, connection.path0.next_packet_number);
+        try std.testing.expectEqual(before, connection.path0.space.next_packet_number);
         try std.testing.expect(session.streams.get(id).?.send_reset == null);
         try std.testing.expect(session.streams.get(id).?.stop_sent == null);
         try cancel(&fixture, session, id, operation);

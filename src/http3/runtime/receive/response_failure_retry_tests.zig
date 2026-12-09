@@ -91,16 +91,16 @@ test "HTTP/3 failed-response polling keeps a healthy response readable while can
     try pair.send(&.{ .{ .stream = .{ .stream_id = 0, .data = invalid.items } }, .{ .stream = .{ .stream_id = 4, .data = valid.items, .fin = true } } });
     const connection = &pair.client.established.connection;
     _ = try connection.tryFlushPendingAck();
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, pair.client.pollNextResponseEventOnce());
     var event = (try pair.client.pollNextResponseEventOnce()) orelse return error.TestUnexpectedResult;
     defer event.deinit(std.testing.allocator);
     try std.testing.expect(event == .message and event.message.stream_id == 4 and event.message.value == .head);
     try std.testing.expectEqual(@as(u16, 204), event.message.value.head.response.status);
     try std.testing.expect(pair.client.request_lifecycle.contains(0));
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.MissingStatus, pair.client.pollNextResponseEventOnce());
     try std.testing.expect(!pair.client.request_lifecycle.contains(0));
 }
@@ -222,9 +222,9 @@ test "HTTP/3 failed-response owning receives retain cancellation across their de
         try injectMissingStatus(&pair);
         const connection = &pair.client.established.connection;
         _ = try connection.tryFlushPendingAck();
-        connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-        connection.pacer.budget = 0;
-        connection.pacer.setLastSentTimeNs(0);
+        connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+        connection.path0.pacer.budget = 0;
+        connection.path0.pacer.setLastSentTimeNs(0);
         try std.testing.expectError(error.MissingStatus, pair.client.pollResponseEvent(0));
         if (targeted) {
             try std.testing.expectError(error.Timeout, pair.client.receiveResponseEventWithTimeout(0, .fromMilliseconds(5)));
@@ -234,7 +234,7 @@ test "HTTP/3 failed-response owning receives retain cancellation across their de
         try std.testing.expectEqual(@as(usize, 1), pair.client.pending_response_failures.count());
         try std.testing.expect(pair.client.request_lifecycle.contains(0));
         try std.testing.expect(connection.recvStreamStats(0).?.stop_sending_sent == null);
-        connection.pacer.enabled = false;
+        connection.path0.pacer.enabled = false;
         try std.testing.expectError(error.MissingStatus, pair.client.pollResponseEvent(0));
         try std.testing.expectEqual(@as(usize, 0), pair.client.pending_response_failures.count());
         try std.testing.expect(!pair.client.request_lifecycle.contains(0));
@@ -260,13 +260,13 @@ test "HTTP/3 failed-response targeted polling preserves independent parser cause
     try pair.send(&.{ .{ .stream = .{ .stream_id = 0, .data = first.items } }, .{ .stream = .{ .stream_id = 4, .data = second.items } } });
     const connection = &pair.client.established.connection;
     _ = try connection.tryFlushPendingAck();
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, pair.client.pollResponseEventOnce(0));
     try std.testing.expectError(error.InvalidStatus, pair.client.pollResponseEventOnce(4));
     try std.testing.expectEqual(@as(usize, 2), pair.client.pending_response_failures.count());
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.InvalidStatus, pair.client.pollResponseEventOnce(4));
     try std.testing.expectEqual(@as(usize, 1), pair.client.pending_response_failures.count());
     try std.testing.expect(pair.client.request_lifecycle.contains(0));
@@ -284,11 +284,11 @@ test "HTTP/3 failed-response caller cancellation retires retained ownership" {
         try injectMissingStatus(&pair);
         const connection = &pair.client.established.connection;
         _ = try connection.tryFlushPendingAck();
-        connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-        connection.pacer.budget = 0;
-        connection.pacer.setLastSentTimeNs(0);
+        connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+        connection.path0.pacer.budget = 0;
+        connection.path0.pacer.setLastSentTimeNs(0);
         try std.testing.expectError(error.MissingStatus, pair.client.pollResponseEventOnce(0));
-        connection.pacer.enabled = false;
+        connection.path0.pacer.enabled = false;
         if (single_attempt) {
             try pair.client.tryCancelRequest(0, http3.ApplicationErrorCode.request_cancelled);
         } else {
@@ -309,9 +309,9 @@ test "HTTP/3 failed-response connection termination retires retained cancellatio
     try injectMissingStatus(&pair);
     const connection = &pair.client.established.connection;
     _ = try connection.tryFlushPendingAck();
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, pair.client.pollResponseEventOnce(0));
     connection.failClosedApplication(http3.ApplicationErrorCode.internal_error, "test-close");
     try std.testing.expectError(error.ConnectionClosed, pair.client.pollNextResponseEventOnceWithFailure());

@@ -45,7 +45,7 @@ fn partialPrefix(forced_error: ?std.Io.net.Socket.SendError, relative: bool) !vo
     try std.testing.expect(probe.joined.load(.acquire));
     try std.testing.expectEqual(@as(usize, 1), progress.sent_count);
     try std.testing.expectEqual(@as(usize, 2), progress.protected_count);
-    try std.testing.expectEqual(@as(u64, 2), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 2), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 1), connection.send_flow.used);
     try std.testing.expectEqual(@as(u64, 1), connection.sendStreamStats(id).?.bytes_sent);
     try std.testing.expectEqual(@as(usize, 1), connection.stats().sent_packet_stats.tracked_packets);
@@ -55,7 +55,7 @@ fn partialPrefix(forced_error: ?std.Io.net.Socket.SendError, relative: bool) !vo
     try std.testing.expectError(error.Timeout, receiver.receiveBytesWithTimeout(.fromMilliseconds(5)));
     // Only the uncommitted stream offset is retried, with a fresh packet number.
     try connection.trySend(&second);
-    try std.testing.expectEqual(@as(u64, 3), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 3), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 2), connection.send_flow.used);
     try std.testing.expectEqual(@as(u64, 2), connection.sendStreamStats(id).?.bytes_sent);
     var suffix = try receiver.receiveBytesWithTimeout(.fromSeconds(1));
@@ -103,7 +103,7 @@ test "QUIC send deadline actual complete UDP packet succeeds after racing expiry
     const until: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .fromNanoseconds(1000000) };
     try connection.trySendWithDeadline(&frames, until);
     try std.testing.expect(probe.joined.load(.acquire));
-    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 4), connection.send_flow.used);
     var packet = try receiver.receiveBytesWithTimeout(.fromSeconds(1));
     defer packet.deinit(allocator);
@@ -131,7 +131,7 @@ test "QUIC send deadline unavailable watcher leaves packet numbers and socket un
     const frames = [_]quic.Frame{.{ .stream = .{ .stream_id = id, .data = "no-send" } }};
     const until: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .fromNanoseconds(1000000) };
     try std.testing.expectError(error.ConcurrencyUnavailable, connection.trySendWithDeadline(&frames, until));
-    try std.testing.expectEqual(@as(u64, 0), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 0), connection.send_flow.used);
     try std.testing.expect(!probe.emitted.isSet());
 }
@@ -168,7 +168,7 @@ test "QUIC send deadline cancels occupied socket lock and rolls back protected u
     try std.testing.expect(!probe.emitted.isSet());
     try std.testing.expectEqual(@as(usize, 0), progress.sent_count);
     try std.testing.expectEqual(@as(usize, 2), progress.protected_count);
-    try std.testing.expectEqual(@as(u64, 2), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 2), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 0), connection.send_flow.used);
     try std.testing.expectEqual(@as(usize, 0), connection.stats().sent_packet_stats.tracked_packets);
 }
@@ -199,6 +199,6 @@ test "QUIC send deadline relative budgets reject before protection and clear bat
     }
     probe.table.groupConcurrent = std.Io.failingGroupConcurrent;
     try std.testing.expectError(error.ConcurrencyUnavailable, connection.trySendWithTimeout(&frames, .fromSeconds(1)));
-    try std.testing.expectEqual(@as(u64, 0), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(usize, 0), probe.send_calls.load(.acquire));
 }

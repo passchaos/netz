@@ -148,9 +148,9 @@ test "WebTransport endpoint client defers paced cancellation while sibling progr
     try fixture.close(session, &.{0xff});
     try fixture.expectClose(session);
     const connection = &fixture.client.h3.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expect((try fixture.poll(session)) == null);
     try std.testing.expect(session.close_response_pending);
     try std.testing.expect(!session.control.handledPostTerminalData());
@@ -159,7 +159,7 @@ test "WebTransport endpoint client defers paced cancellation while sibling progr
     defer event.deinit(std.testing.allocator);
     try std.testing.expect(event == .datagram);
     try std.testing.expectEqualStrings("sibling", event.datagram.payload);
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.InvalidCapsule, fixture.poll(session));
     try fixture.expectWireCancellation(session.session_id.value, true);
 }
@@ -236,13 +236,13 @@ test "WebTransport endpoint client removal resumes pending malformed Capsule rej
     const id = session.session_id;
     try fixture.appendConnect(session, &.{ 0, 3, 0x68, 0x43, 3 }, false);
     const connection = &fixture.client.h3.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expect((try fixture.poll(session)) == null);
     try std.testing.expect(session.control.capsule_error_pending);
     try std.testing.expectError(error.InvalidSessionState, session.sendDatagram(&fixture.client, "late"));
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expect(try fixture.client.removeSession(id));
     try fixture.expectWireCancellation(id.value, true);
 }

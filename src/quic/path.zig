@@ -1,0 +1,63 @@
+//! RFC 10069 path state.
+//!
+//! A multipath connection keeps one of these per path. Path 0 is the initial
+//! path; extra paths use the same shape so packet numbers, congestion
+//! control, pacing, RTT and ECN state are never shared across paths. RFC 10069
+//! requires independent congestion control per path, so each path owns its
+//! controller, pacer and RTT estimator.
+
+const std = @import("std");
+const packet_space = @import("packet_space.zig");
+const congestion = @import("congestion.zig");
+const pacing = @import("pacing.zig");
+const rtt = @import("rtt.zig");
+const ecn = @import("ecn.zig");
+
+pub const Options = struct {
+    max_ack_ranges: usize,
+    initial_congestion_window: usize,
+    congestion_algorithm: congestion.Algorithm,
+    enable_hystart: bool,
+    enable_pacing: bool,
+    pacing_burst_bytes: usize,
+    pacing_max_burst_packets: usize,
+    pacing_max_rate_bytes_per_second: ?u64,
+    max_ack_delay_ns: u64,
+    ecn_policy: ecn.Policy,
+};
+
+pub const State = struct {
+    space: packet_space.PathPacketNumberSpace,
+    congestion: congestion.Controller,
+    pacer: pacing.Pacer,
+    rtt_stats: rtt.Stats,
+    ecn_path: ecn.PathState,
+
+    pub fn init(
+        allocator: std.mem.Allocator,
+        path_id: u32,
+        options: Options,
+    ) State {
+        return .{
+            .space = .init(allocator, path_id, options.max_ack_ranges),
+            .congestion = .initWithOptions(
+                options.initial_congestion_window,
+                options.congestion_algorithm,
+                options.enable_hystart,
+            ),
+            .pacer = .initWithRateLimit(
+                options.enable_pacing,
+                options.pacing_burst_bytes,
+                options.pacing_max_burst_packets,
+                options.pacing_max_rate_bytes_per_second,
+            ),
+            .rtt_stats = .init(options.max_ack_delay_ns),
+            .ecn_path = .init(options.ecn_policy),
+        };
+    }
+
+    pub fn deinit(self: *State) void {
+        self.space.deinit();
+        self.* = undefined;
+    }
+};

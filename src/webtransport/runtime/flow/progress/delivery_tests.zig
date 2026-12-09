@@ -90,7 +90,7 @@ test "WebTransport automatic grant pacing wait retains queued control during one
             try std.testing.expectEqual(@as(?u64, 12), session.streams.flow.?.automaticDataGrant());
             // Restore this fixture's direct receive ownership for observation.
             if (dispatcher) session.h3.dispatcher_bound = false;
-            pair.connection(role).pacer.enabled = false;
+            pair.connection(role).path0.pacer.enabled = false;
             const deadline: std.Io.Clock.Timestamp = .fromNow(threaded.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
             try pair.receiveProgress(role, deadline);
             const event = (try pair.poll(role)).?;

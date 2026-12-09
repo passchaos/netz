@@ -35,7 +35,7 @@ test "WebTransport stream send stops before submission when maintenance spends i
             const session = if (role == .client) &pair.client else &pair.server;
             const connection = pair.connection(role);
             const id = try session.openUnidirectionalStream();
-            connection.pacer.enabled = false;
+            connection.path0.pacer.enabled = false;
             try std.testing.expectEqual(@as(?u64, 12), session.streams.flow.?.automaticDataGrant());
             const original = connection.endpoint.io;
             var timed = ExpireAfterSend{ .delegate = original, .now_ns = std.Io.Clock.awake.now(original).nanoseconds };

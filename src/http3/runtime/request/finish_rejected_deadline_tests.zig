@@ -4,9 +4,9 @@ const http3 = @import("../../mod.zig");
 const requests = @import("../receive/test_support/request_pair.zig");
 
 fn paceBeyondDeadline(connection: anytype) void {
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(@intCast(
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(@intCast(
         std.Io.Clock.awake.now(connection.endpoint.io).nanoseconds,
     ));
 }
@@ -56,7 +56,7 @@ test "HTTP/3 rejected-request deadline retains STOP_SENDING under pacing" {
     }
     try std.testing.expect(!connection.closing());
 
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try pair.server.finishRejectedRequestWithTimeout(0, .fromSeconds(1));
     try std.testing.expect(!pair.server.request_lifecycle.contains(0));
     if (connection.sendStreamStats(0)) |stats| {

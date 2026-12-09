@@ -598,7 +598,7 @@ test "HTTP/3 handshake server ORIGIN deadline is transactional" {
             var session = try self.server.accept();
             defer session.deinit();
             const packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             const control_offset = session.control_send.next_offset;
             try std.testing.expect(!session.control.local_origin_set_sent);
             try std.testing.expectError(
@@ -610,7 +610,7 @@ test "HTTP/3 handshake server ORIGIN deadline is transactional" {
             );
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expectEqual(
                 control_offset,
@@ -715,7 +715,7 @@ test "HTTP/3 handshake server performs two-phase graceful shutdown" {
                 session.established.connection.endpoint.allocator,
             );
             const packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             const control_offset = session.control_send.next_offset;
             try std.testing.expectError(
                 error.Timeout,
@@ -726,7 +726,7 @@ test "HTTP/3 handshake server performs two-phase graceful shutdown" {
             );
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expectEqual(
                 control_offset,
@@ -860,7 +860,7 @@ fn shutdownDeadline(io: std.Io) !void {
         &session.established.connection,
         @intCast(fixed.now_ns.load(.acquire)),
     );
-    const packet_number = session.established.connection.path0.next_packet_number;
+    const packet_number = session.established.connection.path0.space.next_packet_number;
     const control_offset = session.control_send.next_offset;
     try std.testing.expectError(
         error.RecoveryDrainTimeout,
@@ -873,7 +873,7 @@ fn shutdownDeadline(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         packet_number,
-        session.established.connection.path0.next_packet_number,
+        session.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expectEqual(control_offset, session.control_send.next_offset);
     try std.testing.expectEqual(@as(?u64, null), session.control.local_goaway_id);

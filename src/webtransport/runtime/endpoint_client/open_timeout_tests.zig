@@ -33,11 +33,11 @@ const SaturateAfterSend = struct {
             // is committed afterwards, so record an exhausted bucket now.
             if (self.fail_allocator) |allocator| allocator.fail_index = allocator.alloc_index;
             if (self.pace) {
-                self.connection.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 128);
-                self.connection.pacer.budget = 0;
-                self.connection.pacer.setLastSentTimeNs(@intCast(std.Io.Clock.awake.now(self.delegate).nanoseconds));
+                self.connection.path0.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 128);
+                self.connection.path0.pacer.budget = 0;
+                self.connection.path0.pacer.setLastSentTimeNs(@intCast(std.Io.Clock.awake.now(self.delegate).nanoseconds));
             } else if (!self.fail_cancel) {
-                self.connection.congestion.congestion_window = self.connection.congestion.bytes_in_flight;
+                self.connection.path0.congestion.congestion_window = self.connection.path0.congestion.bytes_in_flight;
             }
         }
         self.calls += 1;
@@ -88,7 +88,7 @@ test "WebTransport shared client CONNECT timeout preserves sibling under cancell
     defer event.deinit(std.testing.allocator);
     try std.testing.expect(event == .datagram);
     try std.testing.expectEqualStrings("buffered", event.datagram.payload);
-    connection.congestion.congestion_window = 64 * 1024;
+    connection.path0.congestion.congestion_window = 64 * 1024;
     try finishCancellation(&fixture);
     try std.testing.expectError(error.Timeout, fixture.client.openSessionAttemptWithTimeout(.{
         .authority = "localhost",
@@ -127,7 +127,7 @@ test "WebTransport shared client CONNECT timeout does not wait for cancellation 
     try std.testing.expect(fixture.client.session(sibling.session_id) == sibling);
     try std.testing.expectEqual(@as(usize, 1), fixture.client.pending_open_cleanup.count());
     try std.testing.expect(fixture.client.h3.request_lifecycle.contains(4));
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try finishCancellation(&fixture);
 }
 
@@ -154,9 +154,9 @@ fn finishCancellation(fixture: *Fixture) !void {
             else => {},
         };
     }
-    const packet_number = fixture.client.h3.established.connection.path0.next_packet_number;
+    const packet_number = fixture.client.h3.established.connection.path0.space.next_packet_number;
     _ = try fixture.client.pollAny(&buffer);
-    try std.testing.expectEqual(packet_number, fixture.client.h3.established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, fixture.client.h3.established.connection.path0.space.next_packet_number);
     const sibling = fixture.client.session(.init(0)).?;
     try sibling.sendDatagram(&fixture.client, "alive");
     try std.testing.expect(!sibling.control.state.closed);
@@ -239,7 +239,7 @@ test "WebTransport shared client CONNECT timeout cleans early streams while pres
     try std.testing.expectEqual(@as(usize, 1), fixture.client.pending_open_cleanup.count());
     try std.testing.expectEqual(@as(usize, @intFromBool(connection.sendStreamStats(4).?.reset == null)), fixture.client.pending_open_cleanup.liveCount());
 
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try finishCancellation(&fixture);
     const deadline = std.Io.Clock.Timestamp.fromNow(original_io, .{ .clock = .awake, .raw = .fromSeconds(1) });
     while ((if (fixture.peer.recvStreamStats(1)) |stats| stats.reset else null) == null or fixture.peer.sendStreamStats(1).?.stopped == null) {
@@ -282,7 +282,7 @@ test "WebTransport shared client CONNECT cleanup is reserved before send and ret
             try std.testing.expect(fixture.client.h3.request_lifecycle.contains(4));
             try std.testing.expectEqual(@as(usize, 1), fixture.client.pending_open_cleanup.count());
             failing.fail_index = std.math.maxInt(usize);
-            connection.congestion.congestion_window = 64 * 1024;
+            connection.path0.congestion.congestion_window = 64 * 1024;
             try finishCancellation(&fixture);
         } else {
             try std.testing.expectEqual(@as(usize, 0), observer.calls);

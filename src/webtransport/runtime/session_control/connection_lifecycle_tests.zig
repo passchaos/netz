@@ -132,9 +132,9 @@ test "WebTransport connection termination resolves an already-decoded CLOSE even
         const close = try @import("../session_control.zig").writeCloseInto(&close_bytes, 77, "decoded close");
         try pair.sendCapsules(role, close);
         const conn = pair.connection(role);
-        conn.pacer = .initWithRateLimit(true, 1200, 1, 0);
-        conn.pacer.budget = 0;
-        conn.pacer.setLastSentTimeNs(0);
+        conn.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+        conn.path0.pacer.budget = 0;
+        conn.path0.pacer.setLastSentTimeNs(0);
         try std.testing.expectError(error.Timeout, pair.receiveWithTimeout(role, .fromMilliseconds(5)));
         // A pending decoded event remains authoritative even if subsequent
         // transport failure makes its response FIN impossible to submit.
@@ -221,11 +221,11 @@ test "WebTransport connection termination retains pending malformed Capsule noti
         try std.testing.expect(!try @import("rejection.zig").finishOnce(ctrl, conn, streams));
         try std.testing.expect(ctrl.capsule_error_rejected and !ctrl.capsule_error_reported);
         conn.failClosedApplication(0x5151, "local failure");
-        const packet_number = conn.path0.next_packet_number;
+        const packet_number = conn.path0.space.next_packet_number;
         try std.testing.expectError(error.InvalidCapsule, pair.receiveWithTimeout(role, .fromSeconds(1)));
         try std.testing.expect(ctrl.capsule_error_reported);
         try assertTerminated(&pair, role);
-        try std.testing.expectEqual(packet_number, conn.path0.next_packet_number);
+        try std.testing.expectEqual(packet_number, conn.path0.space.next_packet_number);
     }
 }
 

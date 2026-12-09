@@ -32,7 +32,7 @@ test "WebTransport shared stream send wait preserves CLOSE and sibling session e
     try std.testing.expectError(error.InvalidSessionState, support.withinBudget(threaded.io(), Sender.run, .{ session, &fixture.client, id, &committed }));
     try std.testing.expectEqual(@as(usize, 0), committed);
     try std.testing.expect(!session.streams.get(id).?.prefix_sent and !session.streams.get(id).?.local_fin);
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     var output: [32]u8 = undefined;
     const event = (try fixture.client.poll(session.session_id, &output)).?;
     try std.testing.expect(event == .session and event.session == .closed);

@@ -86,12 +86,12 @@ test "HTTP/3 malformed request caller cancellation keeps rejection owned after s
     try pair.send(&.{.{ .stream = .{ .stream_id = 0, .data = bytes.items } }});
     const connection = &pair.server.established.connection;
     _ = try connection.tryFlushPendingAck();
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingMethod, pair.server.pollRequestEventOnce());
     try std.testing.expect(!pair.server.request_lifecycle.contains(0));
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     const original = pair.server_endpoint.io;
     const FailedSend = struct {
         fn send(_: ?*anyopaque, _: std.Io.net.Socket.Handle, _: []std.Io.net.OutgoingMessage, _: std.Io.net.SendFlags) struct { ?std.Io.net.Socket.SendError, usize } {

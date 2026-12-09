@@ -72,10 +72,10 @@ test "proxy relay STREAM prefix respects flow and congestion refusal" {
     try output.send(quic, &fixture.sender, &fixture.relay, .{ .data = &bytes }, bytes.len, &progress);
     try std.testing.expectEqual(@as(usize, 4), progress.committed_bytes);
     try std.testing.expect(!progress.complete);
-    const packet_number = fixture.sender.path0.next_packet_number;
+    const packet_number = fixture.sender.path0.space.next_packet_number;
     try std.testing.expectError(error.FlowControlBlocked, output.send(quic, &fixture.sender, &fixture.relay, .{ .data = &bytes }, bytes.len, &progress));
     try std.testing.expectEqual(@as(usize, 0), progress.committed_bytes);
-    try std.testing.expectEqual(packet_number, fixture.sender.path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, fixture.sender.path0.space.next_packet_number);
     var received = try fixture.peer.receivePacket();
     defer received.deinit(gpa);
     try fixture.peer.send(&.{
@@ -84,11 +84,11 @@ test "proxy relay STREAM prefix respects flow and congestion refusal" {
     });
     var credit = try fixture.sender.receivePacket();
     defer credit.deinit(gpa);
-    const in_flight = fixture.sender.congestion.bytes_in_flight;
-    fixture.sender.congestion.bytes_in_flight = fixture.sender.congestion.congestion_window;
+    const in_flight = fixture.sender.path0.congestion.bytes_in_flight;
+    fixture.sender.path0.congestion.bytes_in_flight = fixture.sender.path0.congestion.congestion_window;
     try std.testing.expectError(error.CongestionLimited, output.send(quic, &fixture.sender, &fixture.relay, .{ .data = &bytes }, bytes.len, &progress));
-    try std.testing.expectEqual(packet_number, fixture.sender.path0.next_packet_number);
-    fixture.sender.congestion.bytes_in_flight = in_flight;
+    try std.testing.expectEqual(packet_number, fixture.sender.path0.space.next_packet_number);
+    fixture.sender.path0.congestion.bytes_in_flight = in_flight;
     try output.send(quic, &fixture.sender, &fixture.relay, .{ .data = &bytes }, bytes.len, &progress);
     try std.testing.expect(progress.complete);
     try std.testing.expectEqual(@as(u64, 8), fixture.relay.send_offset);
@@ -107,12 +107,12 @@ test "proxy relay STREAM retry retires protected but unsent packet numbers" {
     try std.testing.expectEqual(@as(usize, 0), progress.committed_bytes);
     try std.testing.expectEqual(@as(usize, 0), fixture.relay.pending_data_start);
     try std.testing.expectEqual(@as(u64, 0), fixture.relay.send_offset);
-    try std.testing.expectEqual(@as(u64, 1), fixture.sender.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), fixture.sender.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 64 * 1024), fixture.sender.connectionSendAvailable());
     fixture.sender_endpoint.io = observed.delegate;
     try output.send(quic, &fixture.sender, &fixture.relay, .{ .data = &bytes }, bytes.len, &progress);
     try std.testing.expect(progress.complete);
-    try std.testing.expectEqual(@as(u64, 2), fixture.sender.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 2), fixture.sender.path0.space.next_packet_number);
     var received = try fixture.peer.receivePacket();
     defer received.deinit(gpa);
     try std.testing.expectEqualStrings("abcdefgh", received.frames[0].stream.data);
@@ -141,10 +141,10 @@ test "proxy relay STREAM packet budget remains exact across packet-number widths
     var fixture: Fixture = undefined;
     try fixture.init(64 * 1024);
     defer fixture.deinit();
-    fixture.sender.path0.next_packet_number = 127;
-    fixture.peer.path0.expected_packet_number = 127;
+    fixture.sender.path0.space.next_packet_number = 127;
+    fixture.peer.path0.space.expected_packet_number = 127;
     // This test isolates framing; integration tests exercise ordinary ACK-driven congestion.
-    fixture.sender.congestion.congestion_window = 1024 * 1024;
+    fixture.sender.path0.congestion.congestion_window = 1024 * 1024;
     var bytes: [16 * 1024]u8 = undefined;
     for (&bytes, 0..) |*byte, index| byte.* = @intCast(index % 251);
     var seen: usize = 0;
@@ -161,7 +161,7 @@ test "proxy relay STREAM packet budget remains exact across packet-number widths
         if (progress.complete) break;
     }
     try std.testing.expectEqual(bytes.len, seen);
-    try std.testing.expect(fixture.sender.path0.next_packet_number > 128);
+    try std.testing.expect(fixture.sender.path0.space.next_packet_number > 128);
     try output.send(quic, &fixture.sender, &fixture.relay, .fin, 0, &progress);
     var received = try fixture.peer.receivePacket();
     defer received.deinit(gpa);

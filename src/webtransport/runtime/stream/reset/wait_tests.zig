@@ -65,7 +65,7 @@ test "WebTransport cancellation pacing wait observes peer CLOSE before submissio
                 try std.testing.expect(session.control.pending_closed);
                 try std.testing.expect(session.streams.get(id).?.send_reset == null);
                 try std.testing.expect(session.streams.get(id).?.stop_sent == null);
-                pair.connection(role).pacer.enabled = false;
+                pair.connection(role).path0.pacer.enabled = false;
                 const event = (try pair.poll(role)).?;
                 try std.testing.expect(event == .closed);
                 try std.testing.expectEqualStrings("during cancellation", event.closed.reason);

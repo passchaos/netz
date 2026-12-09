@@ -5,9 +5,9 @@ const requests = @import("../receive/test_support/request_pair.zig");
 const responses = @import("../receive/test_support/response_pair.zig");
 
 fn paceBeyondDeadline(connection: anytype) void {
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(@intCast(
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(@intCast(
         std.Io.Clock.awake.now(connection.endpoint.io).nanoseconds,
     ));
 }
@@ -56,7 +56,7 @@ test "HTTP/3 server cancellation deadline retains request under pacing" {
     );
     try std.testing.expect(!connection.closing());
 
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try pair.server.cancelRequestWithTimeout(
         0,
         http3.ApplicationErrorCode.request_cancelled,
@@ -100,7 +100,7 @@ test "HTTP/3 client cancellation deadline retains response owner under pacing" {
     );
     try std.testing.expect(!connection.closing());
 
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try pair.client.cancelRequestWithTimeout(
         0,
         http3.ApplicationErrorCode.request_cancelled,

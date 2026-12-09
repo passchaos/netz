@@ -48,7 +48,7 @@ fn expectUnchanged(pair: *Pair, role: @import("../session_control/test_support/h
     try std.testing.expect(!pair.control(role).flow_violation);
     try std.testing.expect(!pair.control(role).capsule_error_pending);
     try std.testing.expect(!pair.control(role).state.closed);
-    try std.testing.expectEqual(packet_number, pair.connection(role).path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, pair.connection(role).path0.space.next_packet_number);
     try std.testing.expectEqualSlices(u8, &([_]u8{0xaa} ** 16), &output.bytes);
     try std.testing.expectEqual(@intFromPtr(&output.bytes), @intFromPtr(output.slices[0].ptr));
     try std.testing.expectEqual(@as(usize, 16), output.slices[0].len);
@@ -66,7 +66,7 @@ test "WebTransport operation admission rejects callback sends before buffered CL
         try pair.sendCapsules(.client, try control.writeCloseInto(&bytes, 91, "borrowed"));
         const connection = pair.connection(.client);
         const before = connection.recvStreamStats(0).?.bytes_read;
-        const packet_number = connection.path0.next_packet_number;
+        const packet_number = connection.path0.space.next_packet_number;
         pair.client.h3.callback_reader_active = true;
         defer pair.client.h3.callback_reader_active = false;
         var committed: usize = 7;
@@ -82,7 +82,7 @@ test "WebTransport operation admission rejects callback sends before buffered CL
         try std.testing.expectError(error.ConcurrentRead, result);
         if (kind == .many or kind == .many_timeout or kind == .many_deadline) try std.testing.expectEqual(@as(usize, 0), committed);
         try std.testing.expectEqual(before, connection.recvStreamStats(0).?.bytes_read);
-        try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
+        try std.testing.expectEqual(packet_number, connection.path0.space.next_packet_number);
         try std.testing.expect(!pair.client.control.state.closed);
         pair.client.h3.callback_reader_active = false;
         const event = (try pair.poll(.client)).?;
@@ -102,7 +102,7 @@ test "WebTransport operation admission rejects callback receives before flow cle
         pair.client.h3.callback_reader_active = true;
         defer pair.client.h3.callback_reader_active = false;
         var output: Output = .{};
-        const packet_number = pair.connection(.client).path0.next_packet_number;
+        const packet_number = pair.connection(.client).path0.space.next_packet_number;
         const until: std.Io.Clock.Timestamp = .fromNow(backend.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
         try std.testing.expectError(error.ConcurrentRead, read(&pair.client, kind, until, &output));
         try expectUnchanged(&pair, .client, packet_number, kind, &output);
@@ -122,7 +122,7 @@ test "WebTransport operation admission rejects dispatcher receives before flow c
             session.h3.dispatcher_bound = true;
             defer session.h3.dispatcher_bound = false;
             var output: Output = .{};
-            const packet_number = pair.connection(role).path0.next_packet_number;
+            const packet_number = pair.connection(role).path0.space.next_packet_number;
             const until: std.Io.Clock.Timestamp = .fromNow(backend.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
             try std.testing.expectError(error.InvalidDispatcherState, read(session, kind, until, &output));
             try expectUnchanged(&pair, role, packet_number, kind, &output);
@@ -139,11 +139,11 @@ test "WebTransport operation admission defers lifecycle cleanup during a borrowe
     pair.client.streams.flow_violation = true;
     pair.client.h3.callback_reader_active = true;
     defer pair.client.h3.callback_reader_active = false;
-    const packet_number = pair.connection(.client).path0.next_packet_number;
+    const packet_number = pair.connection(.client).path0.space.next_packet_number;
     _ = lifecycle.observe(&pair.client.control, &pair.client.h3, &pair.client.streams);
     try std.testing.expect(!pair.client.control.flow_violation);
     try std.testing.expect(!pair.client.control.capsule_error_pending);
-    try std.testing.expectEqual(packet_number, pair.connection(.client).path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, pair.connection(.client).path0.space.next_packet_number);
     pair.client.h3.callback_reader_active = false;
     _ = lifecycle.observe(&pair.client.control, &pair.client.h3, &pair.client.streams);
     try std.testing.expect(pair.client.control.flow_violation);
@@ -196,7 +196,7 @@ test "WebTransport operation admission keeps local CLOSE and DRAIN retry state u
         defer pair.deinit();
         pair.client.h3.callback_reader_active = true;
         defer pair.client.h3.callback_reader_active = false;
-        const packet_number = pair.connection(.client).path0.next_packet_number;
+        const packet_number = pair.connection(.client).path0.space.next_packet_number;
         const until: std.Io.Clock.Timestamp = .fromNow(backend.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
         const result = switch (kind) {
             .drain => pair.client.drain(),
@@ -209,7 +209,7 @@ test "WebTransport operation admission keeps local CLOSE and DRAIN retry state u
         try std.testing.expectError(error.ConcurrentRead, result);
         try std.testing.expect(pair.client.pending_drain == null and pair.client.pending_close == null);
         try std.testing.expect(!pair.client.control.local_drain_started and !pair.client.control.local_close_started);
-        try std.testing.expectEqual(packet_number, pair.connection(.client).path0.next_packet_number);
+        try std.testing.expectEqual(packet_number, pair.connection(.client).path0.space.next_packet_number);
         pair.client.h3.callback_reader_active = false;
         try pair.client.sendDatagram("still open");
         var payload = try pair.server.receiveDatagramWithTimeout(.fromSeconds(1));
@@ -241,12 +241,12 @@ test "WebTransport operation admission rejects dispatcher Session waits before c
             session.h3.dispatcher_bound = true;
             defer session.h3.dispatcher_bound = false;
             session.streams.flow_violation = true;
-            const packet_number = pair.connection(role).path0.next_packet_number;
+            const packet_number = pair.connection(role).path0.space.next_packet_number;
             const until: std.Io.Clock.Timestamp = .fromNow(backend.io(), .{ .clock = .awake, .raw = .fromSeconds(1) });
             try std.testing.expectError(error.InvalidDispatcherState, Worker.run(session, kind, until));
             try std.testing.expect(!pair.control(role).flow_violation);
             try std.testing.expect(!pair.control(role).state.closed);
-            try std.testing.expectEqual(packet_number, pair.connection(role).path0.next_packet_number);
+            try std.testing.expectEqual(packet_number, pair.connection(role).path0.space.next_packet_number);
         }
     }
 }

@@ -56,7 +56,7 @@ test "WebTransport stream send pacing timeout preserves a retryable association 
         try std.testing.expectError(error.Timeout, session.sendStreamWithTimeout(id, "retry", true, &committed, .fromMilliseconds(10)));
         try std.testing.expectEqual(@as(usize, 0), committed);
         try std.testing.expect(!session.streams.get(id).?.prefix_sent and !session.streams.get(id).?.local_fin);
-        pair.connection(role).pacer.enabled = false;
+        pair.connection(role).path0.pacer.enabled = false;
         try session.sendStreamWithTimeout(id, "retry", true, &committed, .fromMilliseconds(100));
         try std.testing.expectEqual(@as(usize, 5), committed);
         var stream = try peer.receiveStreamWithTimeout(.fromSeconds(1));

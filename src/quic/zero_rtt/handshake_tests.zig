@@ -182,7 +182,7 @@ test "QUIC Version Negotiation reports prior 0-RTT offer as rejected" {
         @as(usize, 0),
         established.early_data_sent_packet_count,
     );
-    try std.testing.expectEqual(@as(u64, 0), established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), established.connection.path0.space.next_packet_number);
     try established.connection.send(&.{.{ .ping = {} }});
 
     thread.join();
@@ -429,7 +429,7 @@ fn runEarlyData(
         established.early_data_sent_packet_count;
     try std.testing.expectEqual(
         protected_early_data_packets,
-        established.connection.path0.next_packet_number,
+        established.connection.path0.space.next_packet_number,
     );
     try std.testing.expect(sent_early_data_packets >= 1);
     if (drop_first_server_flight)
@@ -667,7 +667,7 @@ test "QUIC integrated handshake rejects 0-RTT but resumes with PSK" {
         @as(usize, 1),
         established.early_data_sent_packet_count,
     );
-    try std.testing.expectEqual(@as(u64, 2), established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 2), established.connection.path0.space.next_packet_number);
     try std.testing.expectEqual(
         @as(usize, 0),
         established.connection.stats().sent_packet_stats.tracked_packets,

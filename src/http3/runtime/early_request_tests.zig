@@ -360,7 +360,7 @@ test "HTTP/3 handshake adopts accepted typed early request" {
         EarlyRequestDisposition.accepted,
         connected.disposition,
     );
-    try std.testing.expect(client.established.connection.path0.next_packet_number > 1);
+    try std.testing.expect(client.established.connection.path0.space.next_packet_number > 1);
     var early_response = try client.receiveResponseWithTimeout(
         early.stream_id,
         .fromSeconds(2),
@@ -736,7 +736,7 @@ test "HTTP/3 typed early request remains replayable after Version Negotiation" {
         client.negotiatedTlsProtocol().?,
     );
     try std.testing.expectEqual(@as(u62, 0), client.next_stream_id);
-    try std.testing.expectEqual(@as(u64, 0), client.established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), client.established.connection.path0.space.next_packet_number);
 
     var response = try client.requestWithTimeout(
         request_options,

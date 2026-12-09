@@ -149,9 +149,9 @@ test "WebTransport CONNECT STOP_SENDING terminates before its paced RESET respon
     try pair.init(threaded.io());
     defer pair.deinit();
     const connection = pair.connection(.client);
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try quic.one_rtt.testing.applyReceivedFrames(connection, 20, &.{.{ .stop_sending = .{
         .stream_id = 0,
         .application_error_code = 0x10c,

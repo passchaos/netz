@@ -27,13 +27,13 @@ fn exercise(stop: bool) !void {
                 try sender.qpack_decode.recordStreamCancellation(0);
                 try pair.sendPeer(role, if (stop) &.{.{ .stop_sending = .{ .stream_id = 0, .application_error_code = 91 } }} else &.{.ping});
                 const connection = pair.connection(role);
-                const previous = connection.congestion.congestion_window;
-                defer connection.congestion.congestion_window = previous;
+                const previous = connection.path0.congestion.congestion_window;
+                defer connection.path0.congestion.congestion_window = previous;
                 if (pacing) {
-                    connection.pacer.enabled = true;
+                    connection.path0.pacer.enabled = true;
                     connection.setMaxPacingRateBytesPerSecond(1);
                     quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(backend.io()).nanoseconds));
-                } else connection.congestion.congestion_window = 0;
+                } else connection.path0.congestion.congestion_window = 0;
                 const before = connection.datagramsSent();
                 var committed: usize = 99;
                 try std.testing.expectError(if (stop) error.StreamStopped else error.Timeout, send(sender, backend.io(), batch, true, 0, &.{ "late", "also late" }, &committed));
@@ -42,8 +42,8 @@ fn exercise(stop: bool) !void {
                 try std.testing.expectEqual(@as(u64, 0), sender.qpack_decoder_send.next_offset);
                 try std.testing.expectEqual(@as(usize, 1), sender.qpack_decode.pendingDecoderInstructions().len);
                 try std.testing.expect(!connection.closing());
-                connection.pacer.enabled = false;
-                connection.congestion.congestion_window = previous;
+                connection.path0.pacer.enabled = false;
+                connection.path0.congestion.congestion_window = previous;
                 try pair.sendPeer(role, &.{.ping});
                 if (role == .client) try sender.receiveDetachedResponseProgressWithTimeout(0, .fromSeconds(1)) else try sender.receiveDetachedRequestProgressWithTimeout(0, .fromSeconds(1));
                 try std.testing.expectEqual(@as(u64, 1), sender.qpack_decoder_send.next_offset);
@@ -64,11 +64,11 @@ test "HTTP/3 CONNECT DATAGRAM batch preserves its prefix with QPACK feedback and
         try sender.qpack_decode.recordStreamCancellation(0);
         try pair.sendPeer(role, &.{.{ .stop_sending = .{ .stream_id = 0, .application_error_code = 91 } }});
         const connection = pair.connection(role);
-        const previous = connection.congestion.congestion_window;
-        defer connection.congestion.congestion_window = previous;
+        const previous = connection.path0.congestion.congestion_window;
+        defer connection.path0.congestion.congestion_window = previous;
         const first = "a" ** 800;
         const packet_size = try connection.packetLenForFramesAtOffset(0, &.{.{ .datagram = .{ .data = "\x00" ++ first } }});
-        connection.congestion.congestion_window = connection.congestion.bytes_in_flight + packet_size;
+        connection.path0.congestion.congestion_window = connection.path0.congestion.bytes_in_flight + packet_size;
         const before = connection.datagramsSent();
         var committed: usize = 99;
         try std.testing.expectError(error.StreamStopped, send(sender, backend.io(), true, true, 0, &.{ first, "b" ** 800, "c" ** 800 }, &committed));
@@ -89,7 +89,7 @@ test "HTTP/3 CONNECT DATAGRAM pacing wake resumes QPACK feedback without another
         try sender.qpack_decode.recordStreamCancellation(0);
         try pair.sendPeer(role, &.{.ping});
         const connection = pair.connection(role);
-        connection.pacer.enabled = true;
+        connection.path0.pacer.enabled = true;
         // Keep the refill well below one datagram for the whole call. A
         // 100 kB/s ceiling refilled the deficit in ~350 us, so a scheduling
         // delay between exhausting the budget and sending could let the first

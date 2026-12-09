@@ -693,10 +693,10 @@ test "QUIC 1-RTT connection closes with transport and application close frames" 
     defer server.deinit();
 
     try client.closeTransport(0x100, @intFromEnum(quic.FrameType.stream), "done");
-    try std.testing.expectEqual(@as(usize, 1), client.path0.sent.packets.items.len);
-    try std.testing.expect(!client.path0.sent.packets.items[0].ack_eliciting);
+    try std.testing.expectEqual(@as(usize, 1), client.path0.space.sent.packets.items.len);
+    try std.testing.expect(!client.path0.space.sent.packets.items[0].ack_eliciting);
     try std.testing.expectEqual(@as(usize, 0), client.recovery.pendingCount());
-    try std.testing.expectEqual(@as(usize, 0), client.congestion.bytes_in_flight);
+    try std.testing.expectEqual(@as(usize, 0), client.path0.congestion.bytes_in_flight);
     var close_packet = try server.receivePacket();
     defer close_packet.deinit(allocator);
     try std.testing.expect(server.draining());
@@ -730,10 +730,10 @@ test "QUIC 1-RTT connection closes with transport and application close frames" 
     defer server2.deinit();
 
     try server2.closeApplication(42, "app done");
-    try std.testing.expectEqual(@as(usize, 1), server2.path0.sent.packets.items.len);
-    try std.testing.expect(!server2.path0.sent.packets.items[0].ack_eliciting);
+    try std.testing.expectEqual(@as(usize, 1), server2.path0.space.sent.packets.items.len);
+    try std.testing.expect(!server2.path0.space.sent.packets.items[0].ack_eliciting);
     try std.testing.expectEqual(@as(usize, 0), server2.recovery.pendingCount());
-    try std.testing.expectEqual(@as(usize, 0), server2.congestion.bytes_in_flight);
+    try std.testing.expectEqual(@as(usize, 0), server2.path0.congestion.bytes_in_flight);
     var app_close = try client2.receivePacket();
     defer app_close.deinit(allocator);
     try std.testing.expect(client2.draining());
@@ -895,8 +895,8 @@ test "QUIC 1-RTT application close truncates reason within path MTU" {
         reason[0..received.reason_phrase.len],
         received.reason_phrase,
     );
-    try std.testing.expectEqual(@as(usize, 1), sender.path0.sent.packets.items.len);
-    const initial_datagram_size = sender.path0.sent.packets.items[0].datagram_size;
+    try std.testing.expectEqual(@as(usize, 1), sender.path0.space.sent.packets.items.len);
+    const initial_datagram_size = sender.path0.space.sent.packets.items[0].datagram_size;
     try std.testing.expect(
         initial_datagram_size <=
             sender.currentSendDatagramSize(),
@@ -904,8 +904,8 @@ test "QUIC 1-RTT application close truncates reason within path MTU" {
 
     sender.pmtud.current_size = quic.pmtu.min_udp_payload_size;
     try sender.resendClose();
-    try std.testing.expectEqual(@as(usize, 2), sender.path0.sent.packets.items.len);
-    const resent_datagram_size = sender.path0.sent.packets.items[1].datagram_size;
+    try std.testing.expectEqual(@as(usize, 2), sender.path0.space.sent.packets.items.len);
+    const resent_datagram_size = sender.path0.space.sent.packets.items[1].datagram_size;
     try std.testing.expect(
         resent_datagram_size <= quic.pmtu.min_udp_payload_size,
     );
@@ -989,8 +989,8 @@ test "QUIC 1-RTT local close installs state when socket send fails" {
         transport.close_info.?.reason_phrase,
     );
     try std.testing.expectEqual(@as(?one_rtt.PeerCloseInfo, null), transport.peerCloseInfo());
-    try std.testing.expectEqual(@as(u64, 1), transport.path0.next_packet_number);
-    try std.testing.expectEqual(@as(usize, 0), transport.path0.sent.packets.items.len);
+    try std.testing.expectEqual(@as(u64, 1), transport.path0.space.next_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), transport.path0.space.sent.packets.items.len);
     try std.testing.expectError(
         error.ConnectionClosed,
         transport.send(&.{.{ .ping = {} }}),
@@ -1019,8 +1019,8 @@ test "QUIC 1-RTT local close installs state when socket send fails" {
     // The owned diagnostic remains available for the dedicated retransmit
     // path after the original caller's send attempt has failed.
     try transport.resendClose();
-    try std.testing.expectEqual(@as(u64, 2), transport.path0.next_packet_number);
-    try std.testing.expectEqual(@as(usize, 1), transport.path0.sent.packets.items.len);
+    try std.testing.expectEqual(@as(u64, 2), transport.path0.space.next_packet_number);
+    try std.testing.expectEqual(@as(usize, 1), transport.path0.space.sent.packets.items.len);
 
     var application_endpoint = try quic.runtime.Endpoint.bind(
         allocator,
@@ -1075,8 +1075,8 @@ test "QUIC 1-RTT local close installs state when socket send fails" {
         application.close_info.?.reason_phrase,
     );
     try std.testing.expectEqual(@as(?one_rtt.PeerCloseInfo, null), application.peerCloseInfo());
-    try std.testing.expectEqual(@as(u64, 1), application.path0.next_packet_number);
-    try std.testing.expectEqual(@as(usize, 0), application.path0.sent.packets.items.len);
+    try std.testing.expectEqual(@as(u64, 1), application.path0.space.next_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), application.path0.space.sent.packets.items.len);
     try std.testing.expect(std.mem.indexOf(
         u8,
         application_output.written(),
@@ -1133,8 +1133,8 @@ test "QUIC 1-RTT local close allocates reason before packet emission" {
     try std.testing.expect(counting.has_induced_failure);
     try std.testing.expectEqual(@as(usize, 0), observed_send.calls);
     try std.testing.expect(connection.close_info == null);
-    try std.testing.expectEqual(@as(u64, 0), connection.path0.next_packet_number);
-    try std.testing.expectEqual(@as(usize, 0), connection.path0.sent.packets.items.len);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.space.next_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), connection.path0.space.sent.packets.items.len);
 }
 
 test "QUIC 1-RTT close lifecycle expires after three PTOs" {
@@ -1215,7 +1215,7 @@ test "QUIC 1-RTT default local close arms three-PTO expiry" {
         return error.TestUnexpectedResult;
     const pto_ms = std.math.divCeil(
         u64,
-        connection.rtt_stats.pto(true),
+        connection.path0.rtt_stats.pto(true),
         std.time.ns_per_ms,
     ) catch unreachable;
     const before_ms: u64 = @intCast(@divFloor(
@@ -1298,7 +1298,7 @@ test "QUIC 1-RTT default peer close arms three-PTO draining expiry" {
         return error.TestUnexpectedResult;
     const pto_ms = std.math.divCeil(
         u64,
-        connection.rtt_stats.pto(true),
+        connection.path0.rtt_stats.pto(true),
         std.time.ns_per_ms,
     ) catch unreachable;
     const before_ms: u64 = @intCast(@divFloor(
@@ -1506,7 +1506,7 @@ test "QUIC STOP_SENDING defers paced automatic reset" {
         },
         @intCast(fixed_io.now_ns),
     );
-    const packet_number = connection.path0.next_packet_number;
+    const packet_number = connection.path0.space.next_packet_number;
     try one_rtt.testing.applyReceivedFrames(
         &connection,
         0,
@@ -1521,7 +1521,7 @@ test "QUIC STOP_SENDING defers paced automatic reset" {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.sleep_calls);
     try std.testing.expectEqual(
         packet_number,
-        connection.path0.next_packet_number,
+        connection.path0.space.next_packet_number,
     );
     try std.testing.expectEqual(
         @as(u64, 92),
@@ -1625,7 +1625,7 @@ test "QUIC STREAMS_BLOCKED response is dispatcher retryable" {
     );
     var fill = try peer.receivePacket();
     defer fill.deinit(allocator);
-    const packet_number = connection.path0.next_packet_number;
+    const packet_number = connection.path0.space.next_packet_number;
     try one_rtt.testing.applyReceivedFrames(
         &connection,
         0,
@@ -1637,7 +1637,7 @@ test "QUIC STREAMS_BLOCKED response is dispatcher retryable" {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.sleep_calls);
     try std.testing.expectEqual(
         packet_number,
-        connection.path0.next_packet_number,
+        connection.path0.space.next_packet_number,
     );
     const timer = dispatcher.nextTimerDeadline() orelse
         return error.TestUnexpectedResult;
@@ -1728,9 +1728,9 @@ test "QUIC 1-RTT connection applies sparse ACK ranges from peer" {
     try std.testing.expectEqual(@as(usize, 1), ack_packet.frames[0].ack.ranges.len);
     try std.testing.expectEqual(@as(u64, 0), ack_packet.frames[0].ack.ranges[0].gap);
     try std.testing.expectEqual(@as(u64, 0), ack_packet.frames[0].ack.ranges[0].ack_range_length);
-    try std.testing.expect(client.path0.sent.packets.items[0].acknowledged);
-    try std.testing.expect(!client.path0.sent.packets.items[1].acknowledged);
-    try std.testing.expect(client.path0.sent.packets.items[2].acknowledged);
+    try std.testing.expect(client.path0.space.sent.packets.items[0].acknowledged);
+    try std.testing.expect(!client.path0.space.sent.packets.items[1].acknowledged);
+    try std.testing.expect(client.path0.space.sent.packets.items[2].acknowledged);
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
     try std.testing.expectEqual(@as(u64, 1), client.recovery.pending.items[0].packetNumberAt(0).?);
 }
@@ -2344,8 +2344,8 @@ test "QUIC 1-RTT connection retransmits PTO payload and clears recovery on ACK" 
     defer ack_packet.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 1), ack_packet.frames[0].ack.largest_acknowledged);
     try std.testing.expectEqual(@as(u64, 1), ack_packet.frames[0].ack.first_ack_range);
-    try std.testing.expect(client.path0.sent.packets.items[0].acknowledged);
-    try std.testing.expect(client.path0.sent.packets.items[1].acknowledged);
+    try std.testing.expect(client.path0.space.sent.packets.items[0].acknowledged);
+    try std.testing.expect(client.path0.space.sent.packets.items[1].acknowledged);
     try std.testing.expectEqual(@as(usize, 0), client.pendingRecoveryCount());
     try std.testing.expect(!(try client.retransmitPto()));
 }
@@ -2461,10 +2461,10 @@ test "QUIC 1-RTT PTO batch sends pacing-limited prefix" {
     try std.testing.expectEqual(@as(usize, 2), client.pendingRecoveryCount());
 
     const first_candidate = client.recovery.ptoCandidateAt(0) orelse return error.TestUnexpectedResult;
-    const first_probe_packet_number = client.path0.next_packet_number;
+    const first_probe_packet_number = client.path0.space.next_packet_number;
     const first_probe_packet_number_len = quic.protection.packetNumberLenForPayload(
         first_probe_packet_number,
-        client.path0.sent.largestAcknowledged(),
+        client.path0.space.sent.largestAcknowledged(),
         first_candidate.payload.len,
     );
     const first_probe_packet_len = try quic.protection.shortPacketLen(.{
@@ -2473,8 +2473,8 @@ test "QUIC 1-RTT PTO batch sends pacing-limited prefix" {
         .packet_number_len = first_probe_packet_number_len,
         .payload = first_candidate.payload,
     });
-    client.pacer.budget = first_probe_packet_len;
-    client.pacer.setLastSentTimeNs(0);
+    client.path0.pacer.budget = first_probe_packet_len;
+    client.path0.pacer.setLastSentTimeNs(0);
 
     try std.testing.expectEqual(@as(usize, 1), try client.retransmitPtoProbesAt(0, 2));
     try std.testing.expectEqual(@as(u8, 1), client.ptoBackoffCount());
@@ -2574,7 +2574,7 @@ test "QUIC 1-RTT stateful batch commits stream flow and recovery" {
     const packets = [_][]const quic.Frame{ &first, &second, &third };
     try client.sendMany(&packets);
 
-    try std.testing.expectEqual(@as(u64, 3), client.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 3), client.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 16), client.send_flow.used);
     try std.testing.expectEqual(
         @as(u64, 11),
@@ -2593,7 +2593,7 @@ test "QUIC 1-RTT stateful batch commits stream flow and recovery" {
         one_rtt.testing.sendStreamFinalSize(&client, 4),
     );
     try std.testing.expectEqual(@as(usize, 3), client.pendingRecoveryCount());
-    try std.testing.expectEqual(@as(usize, 3), client.path0.sent.packets.items.len);
+    try std.testing.expectEqual(@as(usize, 3), client.path0.space.sent.packets.items.len);
 
     var received0 = try server.receivePacket();
     defer received0.deinit(allocator);
@@ -2724,7 +2724,7 @@ test "QUIC 1-RTT stateful batch splits at AEAD key generation boundary" {
     const ping = [_]quic.Frame{.{ .ping = {} }};
     const packets = [_][]const quic.Frame{ &ping, &ping, &ping };
     try client.sendMany(&packets);
-    try std.testing.expectEqual(@as(u64, 3), client.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 3), client.path0.space.next_packet_number);
     try std.testing.expectEqual(
         @as(u64, 1),
         client.localOneRttKeyUpdateCount(),
@@ -2805,8 +2805,8 @@ test "QUIC 1-RTT stateful batch stops at pacing deadline" {
         .packet_number_len = packet_number_len,
         .payload = &.{0},
     });
-    client.pacer.budget = packet_len;
-    client.pacer.setLastSentTimeNs(0);
+    client.path0.pacer.budget = packet_len;
+    client.path0.pacer.setLastSentTimeNs(0);
 
     const packets = [_][]const quic.Frame{ &ping, &ping };
     const result = try client.sendManyProgressAt(&packets, 0);
@@ -2814,7 +2814,7 @@ test "QUIC 1-RTT stateful batch stops at pacing deadline" {
     try std.testing.expectEqual(@as(usize, 1), result.protected_count);
     try std.testing.expect(result.send_error == null);
     try std.testing.expect(client.pacing_blocked_until_ns != null);
-    try std.testing.expectEqual(@as(u64, 1), client.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), client.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
 
     var received = try server.receivePacket();

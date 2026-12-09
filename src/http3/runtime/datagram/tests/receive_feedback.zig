@@ -28,8 +28,8 @@ fn exercise(into: bool) !void {
                 try receiver.qpack_decode.recordStreamCancellation(0);
                 try pair.sendPeer(role, &.{.{ .datagram = .{ .data = "\x00delivered" } }});
                 const connection = pair.connection(role);
-                const previous = connection.congestion.congestion_window;
-                defer connection.congestion.congestion_window = previous;
+                const previous = connection.path0.congestion.congestion_window;
+                defer connection.path0.congestion.congestion_window = previous;
                 block(connection, backend.io(), pacing);
                 var output: receive.Output = .{};
                 output.init();
@@ -45,10 +45,10 @@ fn exercise(into: bool) !void {
 
 fn block(connection: *quic.one_rtt.Connection, io: std.Io, pacing: bool) void {
     if (pacing) {
-        connection.pacer.enabled = true;
+        connection.path0.pacer.enabled = true;
         connection.setMaxPacingRateBytesPerSecond(1);
         quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(io).nanoseconds));
-    } else connection.congestion.congestion_window = 0;
+    } else connection.path0.congestion.congestion_window = 0;
 }
 
 test "HTTP/3 CONNECT DATAGRAM batch receive preserves its prefix under QPACK backpressure" {
@@ -62,8 +62,8 @@ test "HTTP/3 CONNECT DATAGRAM batch receive preserves its prefix under QPACK bac
         try receiver.qpack_decode.recordStreamCancellation(0);
         try pair.sendPeer(role, &.{ .{ .datagram = .{ .data = "\x00first" } }, .{ .datagram = .{ .data = "\x00second" } } });
         const connection = pair.connection(role);
-        const previous = connection.congestion.congestion_window;
-        defer connection.congestion.congestion_window = previous;
+        const previous = connection.path0.congestion.congestion_window;
+        defer connection.path0.congestion.congestion_window = previous;
         block(connection, backend.io(), false);
         var output: receive.Output = .{};
         output.init();
@@ -112,7 +112,7 @@ test "HTTP/3 CONNECT DATAGRAM receive services QPACK pacing wake without new pee
         receiver.qpack_decoder_prefix_sent = false;
         try receiver.qpack_decode.recordStreamCancellation(0);
         const connection = pair.connection(role);
-        connection.pacer.enabled = true;
+        connection.path0.pacer.enabled = true;
         connection.setMaxPacingRateBytesPerSecond(100000);
         quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(backend.io()).nanoseconds));
         var output: receive.Output = .{};

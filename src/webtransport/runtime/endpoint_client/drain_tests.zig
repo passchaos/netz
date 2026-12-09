@@ -129,9 +129,9 @@ test "WebTransport shared client DRAIN socket failure resumes from call polling 
             .poll => {
                 for (0..16) |_| {
                     if (!session.drain_state.pending()) break;
-                    const before = connection.path0.next_packet_number;
+                    const before = connection.path0.space.next_packet_number;
                     try std.testing.expect((try fixture.poll(session)) == null);
-                    try std.testing.expect(connection.path0.next_packet_number <= before + 1);
+                    try std.testing.expect(connection.path0.space.next_packet_number <= before + 1);
                 }
                 try std.testing.expect(session.control.local_drain_sent and !session.drain_state.pending());
             },
@@ -156,7 +156,7 @@ test "WebTransport shared client DRAIN validates deadlines and ownership before 
     defer fixture.deinit();
     const session = try fixture.addSession();
     const connection = &fixture.client.h3.established.connection;
-    const before = connection.path0.next_packet_number;
+    const before = connection.path0.space.next_packet_number;
     try std.testing.expectError(error.Timeout, session.drainWithTimeout(&fixture.client, .zero));
     try std.testing.expectError(error.Timeout, session.drainWithDeadline(&fixture.client, .{ .clock = .awake, .raw = .zero }));
     var clone = session.*;
@@ -167,7 +167,7 @@ test "WebTransport shared client DRAIN validates deadlines and ownership before 
     fixture.client.h3.callback_reader_active = true;
     try std.testing.expectError(error.ConcurrentRead, session.drain(&fixture.client));
     fixture.client.h3.callback_reader_active = false;
-    try std.testing.expectEqual(before, connection.path0.next_packet_number);
+    try std.testing.expectEqual(before, connection.path0.space.next_packet_number);
     try std.testing.expect(!session.drain_state.pending() and !session.control.local_drain_started);
     try session.drain(&fixture.client);
 }
@@ -212,7 +212,7 @@ test "WebTransport shared client DRAIN observes connection termination across al
     const sibling = try fixture.addSession();
     try fixture.queueDatagram(sibling, "discarded");
     try fixture.peer.closeApplication(99, "done");
-    fixture.client.h3.established.connection.congestion.congestion_window = 0;
+    fixture.client.h3.established.connection.path0.congestion.congestion_window = 0;
     try std.testing.expectError(error.ConnectionClosed, session.drainWithTimeout(&fixture.client, .fromSeconds(1)));
     try std.testing.expect(!session.drain_state.pending());
     try std.testing.expect(session.control.connection_terminated and sibling.control.connection_terminated);
@@ -227,7 +227,7 @@ test "WebTransport shared client DRAIN allocation failure retains unsubmitted wi
     defer fixture.deinit();
     const session = try fixture.addSession();
     const connection = &fixture.client.h3.established.connection;
-    const before = connection.path0.next_packet_number;
+    const before = connection.path0.space.next_packet_number;
     const start = connection.sendStreamStats(session.session_id.value).?.highest_sent_offset;
     var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = 0 });
     {
@@ -238,7 +238,7 @@ test "WebTransport shared client DRAIN allocation failure retains unsubmitted wi
     try std.testing.expect(failing.has_induced_failure);
     try std.testing.expect(session.drain_state.pending() and session.control.local_drain_started);
     try std.testing.expectEqual(@as(usize, 0), session.drain_state.fragment.wire_sent);
-    try std.testing.expectEqual(before, connection.path0.next_packet_number);
+    try std.testing.expectEqual(before, connection.path0.space.next_packet_number);
     try std.testing.expectEqual(start, connection.sendStreamStats(session.session_id.value).?.highest_sent_offset);
     try session.drain(&fixture.client);
     var control = try control_mod.Control.init(std.testing.allocator, session.session_id);

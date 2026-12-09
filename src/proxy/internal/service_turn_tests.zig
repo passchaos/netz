@@ -101,7 +101,7 @@ pub fn inputs(comptime Pump: type, comptime Connection: type, comptime config: a
             defer sender.deinit();
             // This fixture qualifies input scheduling, independently of
             // congestion-control qualification in the original tests.
-            sender.congestion.congestion_window = 256 * 1024;
+            sender.path0.congestion.congestion_window = 256 * 1024;
             const id = try sender.openStream();
             try std.testing.expectEqual(@as(u64, 0), id);
             var payload: [budget.input_bytes + 4096 + 7]u8 = undefined;

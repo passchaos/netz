@@ -188,7 +188,7 @@ fn admissionHeadPacing(io: std.Io) !void {
     try std.testing.expect(h3.outbound_bodies.find(0) == null);
     try std.testing.expect(!h3.connect_datagrams.contains(0));
 
-    const packet_number = h3.established.connection.path0.next_packet_number;
+    const packet_number = h3.established.connection.path0.space.next_packet_number;
     try std.testing.expectError(
         error.PacingLimited,
         endpoint.reject(handle, 403, &.{}),
@@ -196,7 +196,7 @@ fn admissionHeadPacing(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         packet_number,
-        h3.established.connection.path0.next_packet_number,
+        h3.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expectEqual(@as(usize, 1), endpoint.pendingSessionCount());
     try std.testing.expectEqual(@as(usize, 0), endpoint.rejectedSessionCount());
@@ -211,7 +211,7 @@ fn admissionHeadPacing(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         packet_number,
-        h3.established.connection.path0.next_packet_number,
+        h3.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expectEqual(
         request_available,
@@ -1748,12 +1748,12 @@ fn clientCleanupPacing(io: std.Io) !void {
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
     const drain_packet_number =
-        session.h3.established.connection.path0.next_packet_number;
+        session.h3.established.connection.path0.space.next_packet_number;
     try std.testing.expectError(error.PacingLimited, session.drain());
     try std.testing.expect(!session.control.local_drain_sent);
     try std.testing.expectEqual(
         drain_packet_number,
-        session.h3.established.connection.path0.next_packet_number,
+        session.h3.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     var timer = dispatcher.nextTimerDeadline() orelse
@@ -1796,12 +1796,12 @@ fn clientCleanupPacing(io: std.Io) !void {
     try std.testing.expect(!session.control.local_close_sent);
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
 
-    const packet_number = session.h3.established.connection.path0.next_packet_number;
+    const packet_number = session.h3.established.connection.path0.space.next_packet_number;
     try std.testing.expect((try session.pollSessionEvent()) == null);
     try std.testing.expect(session.close_response_pending);
     try std.testing.expectEqual(
         packet_number,
-        session.h3.established.connection.path0.next_packet_number,
+        session.h3.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
 
@@ -2879,7 +2879,7 @@ fn connectFeedbackPacing(io: std.Io) !void {
     ).?;
     try std.testing.expectEqual(response_bytes.items.len, response_available);
 
-    const packet_number = pending.connection().path0.next_packet_number;
+    const packet_number = pending.connection().path0.space.next_packet_number;
     try std.testing.expect((try pending.pollConnectForDispatcher(
         &dispatcher,
         handle,
@@ -2887,7 +2887,7 @@ fn connectFeedbackPacing(io: std.Io) !void {
     try std.testing.expect(pending.h3.?.dispatcherBound());
     try std.testing.expectEqual(@as(usize, 1), dispatcher.connectionCount());
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
-    try std.testing.expectEqual(packet_number, pending.connection().path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, pending.connection().path0.space.next_packet_number);
     try std.testing.expectEqual(
         response_available,
         quic.one_rtt.testing.receiveStreamAvailableLen(
@@ -3227,14 +3227,14 @@ fn streamPollCredit(io: std.Io) !void {
         &session.h3.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    const packet_number = session.h3.established.connection.path0.next_packet_number;
+    const packet_number = session.h3.established.connection.path0.space.next_packet_number;
     var buffer: [64]u8 = undefined;
     const incremental = (try session.pollStream(&buffer)) orelse return error.TestUnexpectedResult;
     try std.testing.expect(incremental == .data);
     try std.testing.expectEqual(@as(u62, 3), incremental.data.stream_id);
     try std.testing.expectEqualStrings(&([_]u8{'i'} ** 40), buffer[0..incremental.data.bytes]);
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
-    try std.testing.expectEqual(packet_number, session.h3.established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, session.h3.established.connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 40), session.streams.get(3).?.bytes_received);
     try std.testing.expectEqual(@as(usize, 0), quic.one_rtt.testing.receiveStreamAvailableLen(&session.h3.established.connection, 3).?);
     try std.testing.expect(session.h3.established.connection.receive_credit_retry_deadline_ns != null);
@@ -3640,7 +3640,7 @@ fn rejectionBodyOnce(io: std.Io) !void {
     try std.testing.expectEqual(body.len, pending.rejection_body.items.len);
     try std.testing.expectEqualStrings(&body, pending.rejection_body.items);
     try std.testing.expectEqual(@as(usize, 1), dispatcher.connectionCount());
-    const packet_number = pending.connection().path0.next_packet_number;
+    const packet_number = pending.connection().path0.space.next_packet_number;
 
     // The body was delivered before its receive-credit update hit pacing. A
     // second poll at the same clock must neither wait nor append it again.
@@ -3652,7 +3652,7 @@ fn rejectionBodyOnce(io: std.Io) !void {
     try std.testing.expectEqualStrings(&body, pending.rejection_body.items);
     try std.testing.expectEqual(
         packet_number,
-        pending.connection().path0.next_packet_number,
+        pending.connection().path0.space.next_packet_number,
     );
     try std.testing.expectEqual(@as(usize, 1), dispatcher.connectionCount());
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));

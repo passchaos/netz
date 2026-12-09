@@ -689,7 +689,7 @@ test "HTTP/3 handshake runtime establishes QUIC and exchanges request response" 
             try std.testing.expectEqual(@as(?u64, client_qpack_encoder_stream_id), session.control.peer_qpack_encoder_stream_id);
             try std.testing.expectEqual(@as(?u64, client_qpack_decoder_stream_id), session.control.peer_qpack_decoder_stream_id);
             const packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             const control_offset = session.control_send.next_offset;
             const pending_sections =
                 session.qpack_encode.pending_sections.items.len;
@@ -703,7 +703,7 @@ test "HTTP/3 handshake runtime establishes QUIC and exchanges request response" 
             );
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expectEqual(
                 control_offset,

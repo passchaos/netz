@@ -50,7 +50,7 @@ test "WebTransport buffered read commits data without an unbounded credit pacing
     const stream = try registry.registerPeer(4, .bidirectional);
     stream.prefix_received = true;
     try quic.one_rtt.testing.applyReceivedFrames(&connection, 0, &.{.{ .stream = .{ .stream_id = 4, .data = "123456" } }}, 0, .not_ect);
-    connection.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 1);
+    connection.path0.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 1);
     quic.one_rtt.testing.setPacingBudgetAt(&connection, 0, @intCast(std.Io.Clock.awake.now(base).nanoseconds));
     Trap.sleeps = 0;
     var output: [8]u8 = undefined;
@@ -97,7 +97,7 @@ test "WebTransport buffered CLOSE capsule commits without waiting for credit pac
     defer framed.deinit(allocator);
     try (http3.Frame{ .frame_type = http3.FrameType.data, .payload = capsule, .consumed = 0 }).write(&framed, allocator);
     try quic.one_rtt.testing.applyReceivedFrames(&connection, 0, &.{.{ .stream = .{ .stream_id = 0, .data = framed.items } }}, 0, .not_ect);
-    connection.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 1);
+    connection.path0.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 1);
     quic.one_rtt.testing.setPacingBudgetAt(&connection, 0, @intCast(std.Io.Clock.awake.now(base).nanoseconds));
     Trap.sleeps = 0;
     try std.testing.expectError(
@@ -180,16 +180,16 @@ fn exercise(mode: Mode, fault: Fault, direction: webtransport.StreamDirection) !
         try std.testing.expect(registry.get(id).?.receive_mode == .unset);
         try std.testing.expectEqual(@as(u64, 0), receiver.recvStreamStats(id).?.bytes_read);
     }
-    const original_congestion = receiver.congestion.bytes_in_flight;
+    const original_congestion = receiver.path0.congestion.bytes_in_flight;
     var failed_send = ObservedBatchSend{ .delegate = io, .fail_after_prefix = 0 };
     var send_vtable = io.vtable.*;
     send_vtable.netSend = ObservedBatchSend.netSend;
     switch (fault) {
         .pacing => {
-            receiver.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 1);
+            receiver.path0.pacer = quic.pacing.Pacer.initWithRateLimit(true, 4096, 1, 1);
             quic.one_rtt.testing.setPacingBudgetAt(&receiver, 0, @intCast(std.Io.Clock.awake.now(io).nanoseconds));
         },
-        .congestion => receiver.congestion.bytes_in_flight = receiver.congestion.congestion_window,
+        .congestion => receiver.path0.congestion.bytes_in_flight = receiver.path0.congestion.congestion_window,
         .socket => receiver.endpoint.io = .{ .userdata = &failed_send, .vtable = &send_vtable },
     }
     defer receiver.endpoint.io = io;
@@ -228,8 +228,8 @@ fn exercise(mode: Mode, fault: Fault, direction: webtransport.StreamDirection) !
     if (fault == .socket) try std.testing.expect(failed_send.calls != 0);
 
     receiver.endpoint.io = io;
-    receiver.pacer.enabled = false;
-    receiver.congestion.bytes_in_flight = original_congestion;
+    receiver.path0.pacer.enabled = false;
+    receiver.path0.congestion.bytes_in_flight = original_congestion;
     // An ACK or terminal stream-credit timer may precede the retained MAX_*
     // obligation. Service the actual next timers until receive credit settles.
     for (0..16) |_| {

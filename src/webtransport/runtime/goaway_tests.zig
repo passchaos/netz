@@ -203,7 +203,7 @@ test "WebTransport GOAWAY rejects fresh CONNECT before allocation or stream rese
     h3.control.peer_goaway_id = quic.varint.max_value - 3;
     var pending = try PendingRequest.init(std.testing.allocator, "localhost", "/late", "https://localhost", &.{});
     defer pending.deinit(std.testing.allocator);
-    const packet_number = h3.established.connection.path0.next_packet_number;
+    const packet_number = h3.established.connection.path0.space.next_packet_number;
     const stream_id = h3.next_stream_id;
     const transport_id = h3.established.connection.nextLocalBidirectionalStreamId();
     var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = 0 });
@@ -221,7 +221,7 @@ test "WebTransport GOAWAY rejects fresh CONNECT before allocation or stream rese
         .origin = "https://localhost",
     }));
     try std.testing.expect(!failing.has_induced_failure);
-    try std.testing.expectEqual(packet_number, h3.established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, h3.established.connection.path0.space.next_packet_number);
     try std.testing.expectEqual(stream_id, h3.next_stream_id);
     try std.testing.expectEqual(transport_id, h3.established.connection.nextLocalBidirectionalStreamId());
     try std.testing.expectEqual(@as(usize, 0), h3.request_lifecycle.count());

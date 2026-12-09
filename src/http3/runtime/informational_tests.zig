@@ -507,7 +507,7 @@ test "HTTP/3 authenticated informational deadline variants validate and deliver"
                 session.established.connection.endpoint.allocator,
             );
             const packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             const control_offset = session.control_send.next_offset;
             const pending_sections =
                 session.qpack_encode.pending_sections.items.len;
@@ -522,7 +522,7 @@ test "HTTP/3 authenticated informational deadline variants validate and deliver"
             );
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expectEqual(
                 control_offset,

@@ -172,15 +172,15 @@ test "WebTransport endpoint server defers paced malformed Capsule cancellation" 
     defer fixture.deinit();
     try fixture.receive(0, &.{ 0, 3, 0x68, 0x43, 3 }, false);
     const connection = &fixture.h3.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expect((try fixture.poll(0)) == null);
     try std.testing.expect(fixture.sessions[0].control.capsule_error_pending);
     try std.testing.expect(!fixture.sessions[0].control.capsule_error_rejected);
     try std.testing.expectError(error.InvalidSessionState, fixture.sessions[0].sendDatagram("late"));
     try std.testing.expect(fixture.dispatcher.nextTimerDeadline() != null);
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.InvalidCapsule, fixture.poll(0));
     try fixture.expectCancellation();
 }
@@ -226,12 +226,12 @@ test "WebTransport endpoint server suppresses all session events after QUIC term
         session.close_response_pending = true;
     }
     fixture.h3.established.connection.failClosedApplication(99, "closed");
-    const packet_number = fixture.h3.established.connection.path0.next_packet_number;
+    const packet_number = fixture.h3.established.connection.path0.space.next_packet_number;
     for (&fixture.sessions, 0..) |*session, index| {
         try std.testing.expect((try fixture.poll(index)) == null);
         try std.testing.expect(session.control.connection_terminated and session.control.state.closed);
         try std.testing.expect(!session.close_response_pending);
         try std.testing.expectEqual(@as(usize, 0), try fixture.h3.connect_datagrams.queuedCount(session.session_id.value));
     }
-    try std.testing.expectEqual(packet_number, fixture.h3.established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, fixture.h3.established.connection.path0.space.next_packet_number);
 }

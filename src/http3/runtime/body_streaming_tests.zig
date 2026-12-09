@@ -500,7 +500,7 @@ fn batchRequestBodies(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    const pacing_packet_number = client.established.connection.path0.next_packet_number;
+    const pacing_packet_number = client.established.connection.path0.space.next_packet_number;
     committed = 99;
     try std.testing.expectError(
         error.Timeout,
@@ -518,7 +518,7 @@ fn batchRequestBodies(io: std.Io) !void {
     // shorter than the pacing delay must not sleep for pacing or submit data.
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(@as(usize, 0), fixed_io.send_calls.load(.acquire));
-    try std.testing.expectEqual(pacing_packet_number, client.established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(pacing_packet_number, client.established.connection.path0.space.next_packet_number);
     try std.testing.expectEqual(first_offset, client.outbound_bodies.find(first).?.send.next_offset);
     try std.testing.expectEqual(second_offset, client.outbound_bodies.find(second).?.send.next_offset);
     const pacing = client.established.connection.nextTimerDeadline() orelse
@@ -733,7 +733,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
                 response_after.send.next_offset,
             );
             const response_packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             try std.testing.expectError(
                 error.InvalidContentLength,
                 session.sendResponseBodyPartsPacedWithDeadline(
@@ -750,7 +750,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
             try std.testing.expectEqual(@as(usize, 0), progress.committed_bytes);
             try std.testing.expectEqual(
                 response_packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
 
             const timed_delegate_io = session.established.connection.endpoint.io;
@@ -793,7 +793,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
             try std.testing.expect(!progress.fin_committed);
 
             const trailer_packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             try std.testing.expectError(
                 error.Timeout,
                 session.finishResponseTrailersPacedWithDeadline(
@@ -804,7 +804,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
             );
             try std.testing.expectEqual(
                 trailer_packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             const trailer_now = std.Io.Clock.awake.now(
                 session.connectionIo(),
@@ -826,7 +826,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
             );
             try std.testing.expectEqual(
                 trailer_packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expect(
                 session.outbound_bodies.find(request.stream_id) != null,
@@ -917,7 +917,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
     try std.testing.expect(!progress.fin_committed);
     try std.testing.expectEqual(before.written, after.written);
     try std.testing.expectEqual(before.send.next_offset, after.send.next_offset);
-    const request_packet_number = client.established.connection.path0.next_packet_number;
+    const request_packet_number = client.established.connection.path0.space.next_packet_number;
     try std.testing.expectError(
         error.InvalidContentLength,
         client.sendRequestBodyPartsPacedWithDeadline(
@@ -931,7 +931,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
     try std.testing.expectEqual(@as(usize, 0), progress.committed_bytes);
     try std.testing.expectEqual(
         request_packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
 
     const timed_delegate_io = client.endpoint.io;
@@ -975,7 +975,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
             .zero,
         ),
     );
-    const trailer_packet_number = client.established.connection.path0.next_packet_number;
+    const trailer_packet_number = client.established.connection.path0.space.next_packet_number;
     try std.testing.expectError(
         error.Timeout,
         client.finishRequestTrailersPacedWithDeadline(
@@ -986,7 +986,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
     );
     try std.testing.expectEqual(
         trailer_packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
     const trailer_now = std.Io.Clock.awake.now(io).nanoseconds;
     quic.one_rtt.testing.exhaustPacingAt(
@@ -1006,7 +1006,7 @@ test "HTTP/3 handshake body parts deadline resumes exact slice prefix" {
     );
     try std.testing.expectEqual(
         trailer_packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expect(client.outbound_bodies.find(stream_id) != null);
     quic.one_rtt.testing.setPacingBudgetAt(

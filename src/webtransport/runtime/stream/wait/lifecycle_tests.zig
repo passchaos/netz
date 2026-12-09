@@ -25,9 +25,9 @@ test "WebTransport stream partial send retains its exact committed prefix at CLO
             var storage: [64]u8 = undefined;
             const close = try control.writeCloseInto(&storage, 91, "after prefix");
             if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, close, false) else try pair.client.h3.sendRequestBodyPaced(0, close, false);
-            const previous = connection.congestion.congestion_window;
-            defer connection.congestion.congestion_window = previous;
-            connection.congestion.congestion_window = connection.congestion.bytes_in_flight + packet_len;
+            const previous = connection.path0.congestion.congestion_window;
+            defer connection.path0.congestion.congestion_window = previous;
+            connection.path0.congestion.congestion_window = connection.path0.congestion.bytes_in_flight + packet_len;
             var committed: usize = 99;
             const Sender = struct {
                 fn run(target: @TypeOf(session), stream_id: u62, data: []const u8, count: *usize) !void {
@@ -40,7 +40,7 @@ test "WebTransport stream partial send retains its exact committed prefix at CLO
             try std.testing.expectEqual(before_offset + committed, session.streams.get(id).?.send_offset);
             try std.testing.expectEqual(before_bytes + committed, session.streams.get(id).?.bytes_sent);
             try std.testing.expect(!session.streams.get(id).?.local_fin);
-            connection.congestion.congestion_window = previous;
+            connection.path0.congestion.congestion_window = previous;
             // Independently correlate the reported application prefix with
             // actual protected STREAM bytes observed by the peer.
             const peer_role: support.Role = if (role == .client) .server else .client;
@@ -91,7 +91,7 @@ test "WebTransport stream send wait observes a queued CLOSE under outbound pacin
         };
         try std.testing.expectError(error.InvalidSessionState, support.withinBudgetFor(threaded.io(), .fromSeconds(10), Sender.run, .{ session, id }));
         try std.testing.expect(session.control.pending_closed);
-        connection.pacer.enabled = false;
+        connection.path0.pacer.enabled = false;
         try std.testing.expect((try pair.poll(role)).? == .closed);
     }
 }
@@ -114,7 +114,7 @@ test "WebTransport stream send pacing wait observes STOP without closing its ses
             }
         };
         try std.testing.expectError(error.InvalidStreamState, support.withinBudget(threaded.io(), Sender.run, .{ session, id }));
-        pair.connection(role).pacer.enabled = false;
+        pair.connection(role).path0.pacer.enabled = false;
         try session.sendDatagram("session alive");
         try std.testing.expect(!session.control.state.closed and !pair.connection(role).closing());
     }
@@ -146,7 +146,7 @@ test "WebTransport stream opening wait observes CLOSE without reserving an ID" {
             try std.testing.expectError(error.InvalidSessionState, support.withinBudget(threaded.io(), Opener.run, .{session}));
             try std.testing.expectEqual(expected, connection.nextLocalUnidirectionalStreamId());
             try std.testing.expect(session.streams.get(@intCast(expected)) == null);
-            connection.pacer.enabled = false;
+            connection.path0.pacer.enabled = false;
             try std.testing.expect((try pair.poll(role)).? == .closed);
         }
     }

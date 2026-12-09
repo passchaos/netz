@@ -50,9 +50,9 @@ test "WebTransport shared server cancellation preserves buffered CLOSE and sibli
         const connection = &fixture.connectionSession().established.connection;
         var bytes: [64]u8 = undefined;
         try buffer(&fixture, first, try control.writeCloseInto(&bytes, 91, "done"), false);
-        const before = connection.path0.next_packet_number;
+        const before = connection.path0.space.next_packet_number;
         try std.testing.expectError(error.InvalidSessionState, cancel(first, id, operation));
-        try std.testing.expectEqual(before, connection.path0.next_packet_number);
+        try std.testing.expectEqual(before, connection.path0.space.next_packet_number);
         try expectUncancelled(first, id);
         var output: [16]u8 = undefined;
         const event = (try runtime.EndpointServer.testing.pollAcceptedSessionEntry(first, &output)).?;
@@ -155,11 +155,11 @@ test "WebTransport shared server cancellation retains retry state through backpr
         const session = try fixture.addSession();
         const id = try prepare(&fixture, session);
         const connection = &fixture.connectionSession().established.connection;
-        const window = connection.congestion.congestion_window;
-        connection.congestion.congestion_window = 0;
+        const window = connection.path0.congestion.congestion_window;
+        connection.path0.congestion.congestion_window = 0;
         try std.testing.expectError(error.CongestionLimited, cancel(session, id, operation));
         try expectUncancelled(session, id);
-        connection.congestion.congestion_window = window;
+        connection.path0.congestion.congestion_window = window;
         const original_io = connection.endpoint.io;
         var observed = ObservedSend{ .delegate = original_io, .fail_on_call = 1 };
         var vtable = original_io.vtable.*;

@@ -84,10 +84,10 @@ test "WebTransport shared client cancellation timeout and socket failure preserv
         const session = try fixture.addSession();
         const id = try prepare(&fixture, session, operation);
         const connection = &fixture.client.h3.established.connection;
-        const window = connection.congestion.congestion_window;
-        connection.congestion.congestion_window = 0;
+        const window = connection.path0.congestion.congestion_window;
+        connection.path0.congestion.congestion_window = 0;
         try std.testing.expectError(error.Timeout, cancel(&fixture, session, id, operation, true, .fromMilliseconds(5)));
-        connection.congestion.congestion_window = window;
+        connection.path0.congestion.congestion_window = window;
         try std.testing.expect(session.streams.get(id).?.send_reset == null);
         try std.testing.expect(session.streams.get(id).?.stop_sent == null);
         const original_io = connection.endpoint.io;
@@ -181,10 +181,10 @@ test "WebTransport shared client cancellation progress preserves sibling DATAGRA
     fixture.peer.config.peer_max_datagram_frame_size = 1200;
     try fixture.peer.send(&.{.{ .datagram = .{ .data = "\x01sibling" } }});
     const connection = &fixture.client.h3.established.connection;
-    const window = connection.congestion.congestion_window;
-    connection.congestion.congestion_window = 0;
+    const window = connection.path0.congestion.congestion_window;
+    connection.path0.congestion.congestion_window = 0;
     try std.testing.expectError(error.Timeout, first.resetStreamReliablyWithTimeout(&fixture.client, id, 71, 3, .fromMilliseconds(10)));
-    connection.congestion.congestion_window = window;
+    connection.path0.congestion.congestion_window = window;
     try std.testing.expect(first.streams.get(id).?.send_reset == null);
     var event = (try fixture.poll(second)) orelse return error.TestUnexpectedResult;
     defer event.deinit(std.testing.allocator);

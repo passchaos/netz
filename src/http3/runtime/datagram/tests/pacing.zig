@@ -25,7 +25,7 @@ fn exercise(close: bool) !void {
                 defer pair.deinit();
                 try pair.sendPeer(role, if (close) &.{.{ .application_close = .{ .error_code = 91, .reason_phrase = "during pacing" } }} else &.{.{ .stop_sending = .{ .stream_id = 0, .application_error_code = 91 } }});
                 const connection = pair.connection(role);
-                connection.pacer.enabled = true;
+                connection.path0.pacer.enabled = true;
                 connection.setMaxPacingRateBytesPerSecond(if (bounded) 1 else 1000);
                 quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(backend.io()).nanoseconds));
                 const sender = if (role == .client) &pair.client else &pair.server;
@@ -56,7 +56,7 @@ test "HTTP/3 CONNECT DATAGRAM pacing wait resumes at a local timer" {
                 try pair.init(backend.io());
                 defer pair.deinit();
                 const connection = pair.connection(role);
-                connection.pacer.enabled = true;
+                connection.path0.pacer.enabled = true;
                 connection.setMaxPacingRateBytesPerSecond(100000);
                 quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(backend.io()).nanoseconds));
                 const sender = if (role == .client) &pair.client else &pair.server;
@@ -91,7 +91,7 @@ test "HTTP/3 CONNECT DATAGRAM pacing wait preserves sibling datagrams and detach
             .{ .stream = .{ .stream_id = 0, .offset = connection.recvStreamStats(0).?.highest_received_offset, .data = "\x00\x07capsule" } },
             .{ .stop_sending = .{ .stream_id = 0, .application_error_code = 91 } },
         });
-        connection.pacer.enabled = true;
+        connection.path0.pacer.enabled = true;
         connection.setMaxPacingRateBytesPerSecond(1);
         quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(backend.io()).nanoseconds));
         const sender = if (role == .client) &pair.client else &pair.server;
@@ -101,7 +101,7 @@ test "HTTP/3 CONNECT DATAGRAM pacing wait preserves sibling datagrams and detach
         defer datagram.deinit(std.testing.allocator);
         try std.testing.expectEqualStrings("sibling", datagram.payload);
         try std.testing.expectEqualStrings("\x00\x07capsule", connection.availableReceivedStream(0).?);
-        connection.pacer.enabled = false;
+        connection.path0.pacer.enabled = false;
         try sender.sendConnectDatagram(4, "still writable");
         try std.testing.expect(!connection.closing());
     }
@@ -115,7 +115,7 @@ test "HTTP/3 CONNECT DATAGRAM pacing wait retains caller timeout without peer tr
         try pair.init(backend.io());
         defer pair.deinit();
         const connection = pair.connection(role);
-        connection.pacer.enabled = true;
+        connection.path0.pacer.enabled = true;
         connection.setMaxPacingRateBytesPerSecond(1);
         quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(backend.io()).nanoseconds));
         const sender = if (role == .client) &pair.client else &pair.server;

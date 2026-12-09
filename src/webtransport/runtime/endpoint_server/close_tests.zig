@@ -95,9 +95,9 @@ test "WebTransport shared server tiny CLOSE progresses from endpoint polling" {
     var polls: usize = 0;
     while (accepted.pending_close != null) : (polls += 1) {
         try std.testing.expect(polls < 20);
-        const before = connection.path0.next_packet_number;
+        const before = connection.path0.space.next_packet_number;
         try std.testing.expect((try @import("../../runtime.zig").EndpointServer.testing.pollAcceptedSessionEntry(accepted, &output)) == null);
-        try std.testing.expect(connection.path0.next_packet_number <= before + 1);
+        try std.testing.expect(connection.path0.space.next_packet_number <= before + 1);
     }
     try std.testing.expect(accepted.control.local_close_sent);
     try std.testing.expect(try fixture.endpoint.removeSession(fixture.handle, id));
@@ -162,10 +162,10 @@ test "WebTransport shared server tiny CLOSE releases pending data on connection 
     const start = try quic.one_rtt.testing.clampSendStreamLimitToUsed(connection, accepted.session_id.value);
     try std.testing.expectError(error.FlowControlBlocked, accepted.close(97, "end"));
     connection.failClosedApplication(18, "connection ended");
-    const before = connection.path0.next_packet_number;
+    const before = connection.path0.space.next_packet_number;
     try accepted.close(97, "end");
     try std.testing.expect(accepted.pending_close == null);
-    try std.testing.expectEqual(before, connection.path0.next_packet_number);
+    try std.testing.expectEqual(before, connection.path0.space.next_packet_number);
     try std.testing.expectEqual(start, connection.sendStreamStats(accepted.session_id.value).?.highest_sent_offset);
 }
 

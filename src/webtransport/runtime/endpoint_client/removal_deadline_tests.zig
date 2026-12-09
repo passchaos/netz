@@ -85,14 +85,14 @@ fn invalidBudgets(io: std.Io) !void {
     const session = try fixture.addSession();
     const id = session.session_id;
     const connection = &fixture.client.h3.established.connection;
-    const packet_number = connection.path0.next_packet_number;
+    const packet_number = connection.path0.space.next_packet_number;
     try std.testing.expectError(error.Timeout, fixture.client.removeSessionWithTimeout(id, .zero));
     try std.testing.expectError(error.Timeout, fixture.client.removeSessionWithTimeout(id, .fromMilliseconds(-1)));
     try std.testing.expectError(error.Timeout, fixture.client.removeSessionWithDeadline(id, .{ .clock = .awake, .raw = .zero }));
     try std.testing.expectError(error.Timeout, fixture.client.removeSessionWithDeadline(id, .{ .clock = .real, .raw = .fromNanoseconds(std.math.maxInt(i96)) }));
     try std.testing.expect(fixture.client.session(id) == session and !session.control.local_close_started);
     try std.testing.expect(session.close_state.pending == null);
-    try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, connection.path0.space.next_packet_number);
     try std.testing.expect(!try fixture.client.removeSessionWithTimeout(.init(4), .fromSeconds(1)));
 }
 

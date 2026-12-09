@@ -39,7 +39,7 @@ fn interrupted(mode: Mode, forced_error: ?std.Io.net.Socket.SendError) !void {
     // Establish a real association prefix and application seed before arming
     // the interrupted write. The registry starts from valid wire state.
     try stream.send(&connection, &registry, .init(0), id, "seed", false);
-    const initial_number = connection.path0.next_packet_number;
+    const initial_number = connection.path0.space.next_packet_number;
     const initial_offset = registry.get(id).?.send_offset;
     const initial_flow = connection.send_flow.used;
     for (0..initial_number) |_| {
@@ -86,7 +86,7 @@ fn interrupted(mode: Mode, forced_error: ?std.Io.net.Socket.SendError) !void {
         try std.testing.expect(registry.get(id).?.local_fin);
         try std.testing.expectEqual(@as(u64, 4), registry.get(id).?.bytes_sent);
         try std.testing.expectEqual(initial_offset, registry.get(id).?.send_offset);
-        try std.testing.expectEqual(initial_number + 1, connection.path0.next_packet_number);
+        try std.testing.expectEqual(initial_number + 1, connection.path0.space.next_packet_number);
         return;
     }
     try std.testing.expectError(forced_error orelse error.Timeout, task.result.?);
@@ -95,7 +95,7 @@ fn interrupted(mode: Mode, forced_error: ?std.Io.net.Socket.SendError) !void {
     try std.testing.expectEqual(initial_offset + task.committed, registry.get(id).?.send_offset);
     try std.testing.expectEqual(initial_flow + task.committed, connection.send_flow.used);
     try std.testing.expect(registry.get(id).?.prefix_sent and !registry.get(id).?.local_fin);
-    try std.testing.expectEqual(initial_number + 2, connection.path0.next_packet_number);
+    try std.testing.expectEqual(initial_number + 2, connection.path0.space.next_packet_number);
     try std.testing.expectError(error.Timeout, receiver.receiveBytesWithTimeout(.fromMilliseconds(5)));
     sender.io = base;
     var suffix: usize = 0;

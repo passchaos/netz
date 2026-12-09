@@ -47,14 +47,14 @@ negotiation gating) while per-path connection behavior remains future work.
 2. **Per-path packet number spaces.** — **in progress.** Done: the RFC 10069
    §2.4 PPN nonce (`protection.packetProtectionNonceForPath` /
    `pathAdjustedIv`), path-adjusted 1-RTT keys (`withPathIv` /
-   `keyUpdateKeysWithPathIv`, path 0 byte-identical to RFC 9001), a
-   `packet_space.PathPacketNumberSpace` container (per-path next/expected
-   numbers with independent received/sent trackers), a connection path
-   registry (`addPath`/`findPath`/`pathCount`), and path 0 itself now lives in
-   a `PathPacketNumberSpace` so the initial and extra paths share one shape.
-   Remaining: route 1-RTT send/receive through the per-path spaces, ACK
-   generation/processing (`PATH_ACK`), RTT/loss/PTO and congestion state per
-   path, and path-aware qlog.
+   `keyUpdateKeysWithPathIv`, path 0 byte-identical to RFC 9001), and
+   `quic.path.State` — one per path holding its packet number space plus an
+   independent congestion controller, pacer, RTT estimator and ECN state.
+   Path 0 is a `quic.path.State` and the connection path registry
+   (`addPath`/`findPath`/`pathState`/`pathCount`) creates the same shape for
+   extra paths. Remaining: route 1-RTT send/receive through the per-path
+   state, ACK generation/processing (`PATH_ACK`), path-aware PTO/loss
+   bookkeeping, PMTU per path, and path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

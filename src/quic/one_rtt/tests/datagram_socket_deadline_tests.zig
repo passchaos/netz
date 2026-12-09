@@ -54,7 +54,7 @@ fn prefix(once: bool, forced_error: ?std.Io.net.Socket.SendError) !void {
     try std.testing.expectError(forced_error orelse error.Timeout, task.result.?);
     try std.testing.expect(probe.joined.load(.acquire));
     try std.testing.expectEqual(@as(usize, 1), task.committed);
-    try std.testing.expectEqual(@as(u64, 2), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 2), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 1), connection.datagrams_sent_count);
     try std.testing.expectEqual(@as(u64, 0), connection.send_flow.used);
     var first = try receiver.receiveBytesWithTimeout(.fromSeconds(1));
@@ -67,7 +67,7 @@ fn prefix(once: bool, forced_error: ?std.Io.net.Socket.SendError) !void {
     var committed: usize = 99;
     try connection.trySendDatagramsWithDeadline(&.{"two"}, &committed, .fromNow(base, .{ .clock = .awake, .raw = .fromSeconds(1) }));
     try std.testing.expectEqual(@as(usize, 1), committed);
-    try std.testing.expectEqual(@as(u64, 3), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 3), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(u64, 2), connection.datagrams_sent_count);
     var suffix = try receiver.receiveBytesWithTimeout(.fromSeconds(1));
     defer suffix.deinit(allocator);
@@ -109,6 +109,6 @@ test "QUIC datagram socket deadline rejects budgets and unavailable watcher befo
     committed = 99;
     try std.testing.expectError(error.ConcurrencyUnavailable, connection.trySendDatagramsWithTimeout(&.{"x"}, &committed, .fromSeconds(1)));
     try std.testing.expectEqual(@as(usize, 0), committed);
-    try std.testing.expectEqual(@as(u64, 0), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(usize, 0), probe.send_calls.load(.acquire));
 }

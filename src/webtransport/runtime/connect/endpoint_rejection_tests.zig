@@ -45,9 +45,9 @@ fn retainFailedRejection(fixture: *Fixture, peer: *Peer) !void {
 
 fn blockPacing(peer: *Peer) void {
     const connection = &peer.server.established.connection;
-    connection.pacer = quic.pacing.Pacer.initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = quic.pacing.Pacer.initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
 }
 
 test "WebTransport endpoint retained rejection retries without new packets and refreshes recovery timer" {
@@ -100,7 +100,7 @@ test "WebTransport endpoint retained rejection advances another connection while
     try std.testing.expect(fixture.endpoint.request_rejection_pending.contains(first.handle));
     try std.testing.expect(!fixture.endpoint.request_rejection_pending.contains(second.handle));
     try std.testing.expect(first.server.established.connection.sendStreamStats(0).?.reset == null);
-    first.server.established.connection.pacer.enabled = false;
+    first.server.established.connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.InvalidConnect, fixture.endpoint.receiveOnce(&versions, .{ .clock = .awake, .raw = .fromMilliseconds(1) }, &buffer));
     try std.testing.expectEqual(@as(usize, 0), fixture.endpoint.request_rejection_pending.count());
 }
@@ -129,7 +129,7 @@ test "WebTransport endpoint retained rejection leaves an accepted sibling readab
     try std.testing.expectEqualStrings("alive", event.session_event.event.datagram.datagram.payload);
     try std.testing.expect(fixture.endpoint.request_rejection_pending.contains(peer.handle));
     try std.testing.expect(!accepted.control.state.closed);
-    peer.server.established.connection.pacer.enabled = false;
+    peer.server.established.connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.InvalidConnect, fixture.endpoint.receiveOnce(&versions, .{ .clock = .awake, .raw = .fromMilliseconds(1) }, &buffer));
     try std.testing.expect(!fixture.endpoint.request_rejection_pending.contains(peer.handle));
 }

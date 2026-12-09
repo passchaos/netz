@@ -17,13 +17,13 @@ test "WebTransport DATAGRAM receive preserves payloads under QPACK feedback back
                 const peer = pair.connection(if (role == .client) .server else .client);
                 try peer.send(&.{.{ .datagram = .{ .data = "\x00ready" } }});
                 const connection = pair.connection(role);
-                const previous = connection.congestion.congestion_window;
-                defer connection.congestion.congestion_window = previous;
+                const previous = connection.path0.congestion.congestion_window;
+                defer connection.path0.congestion.congestion_window = previous;
                 if (pacing) {
-                    connection.pacer.enabled = true;
+                    connection.path0.pacer.enabled = true;
                     connection.setMaxPacingRateBytesPerSecond(1);
                     quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(threaded.io()).nanoseconds));
-                } else connection.congestion.congestion_window = 0;
+                } else connection.path0.congestion.congestion_window = 0;
                 const Receiver = struct {
                     fn run(target: @TypeOf(session), caller_buffer: bool) !void {
                         if (caller_buffer) {

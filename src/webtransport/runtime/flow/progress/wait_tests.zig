@@ -29,7 +29,7 @@ test "WebTransport automatic grant pacing wait observes peer CLOSE" {
             try std.testing.expect(session.control.pending_closed);
             try std.testing.expectEqual(@as(u64, 6), session.streams.flow.?.receive_limit.data);
             try std.testing.expectEqual(previous_offset, connection.sendStreamStats(0).?.highest_sent_offset);
-            connection.pacer.enabled = false;
+            connection.path0.pacer.enabled = false;
             const event = (try pair.poll(role)).?;
             try std.testing.expect(event == .closed);
             try std.testing.expectEqualStrings("during grant", event.closed.reason);

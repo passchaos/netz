@@ -82,7 +82,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    var packet_number = client.established.connection.path0.next_packet_number;
+    var packet_number = client.established.connection.path0.space.next_packet_number;
     var control_offset = runtime.testing.clientControlSendOffset(&client);
     try std.testing.expectError(
         error.PacingLimited,
@@ -98,7 +98,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
 
     var timer = client.established.connection.nextTimerDeadline() orelse
@@ -129,7 +129,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    packet_number = client.established.connection.path0.next_packet_number;
+    packet_number = client.established.connection.path0.space.next_packet_number;
     control_offset = runtime.testing.clientControlSendOffset(&client);
     try std.testing.expectError(
         error.PacingLimited,
@@ -145,7 +145,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
 
     timer = client.established.connection.nextTimerDeadline() orelse
@@ -178,7 +178,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    packet_number = client.established.connection.path0.next_packet_number;
+    packet_number = client.established.connection.path0.space.next_packet_number;
     control_offset = runtime.testing.clientControlSendOffset(&client);
     try std.testing.expectError(
         error.PacingLimited,
@@ -195,7 +195,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
 
     timer = client.established.connection.nextTimerDeadline() orelse
@@ -235,7 +235,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    packet_number = client.established.connection.path0.next_packet_number;
+    packet_number = client.established.connection.path0.space.next_packet_number;
     control_offset = runtime.testing.clientControlSendOffset(&client);
     try std.testing.expectError(
         error.PacingLimited,
@@ -247,7 +247,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
 
     timer = client.established.connection.nextTimerDeadline() orelse
@@ -286,7 +286,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
-    packet_number = client.established.connection.path0.next_packet_number;
+    packet_number = client.established.connection.path0.space.next_packet_number;
     control_offset = runtime.testing.clientControlSendOffset(&client);
     try std.testing.expectError(
         error.PacingLimited,
@@ -298,7 +298,7 @@ fn dispatcherClientControlFramesRetryTransactionally(io: std.Io) !void {
     );
     try std.testing.expectEqual(
         packet_number,
-        client.established.connection.path0.next_packet_number,
+        client.established.connection.path0.space.next_packet_number,
     );
 
     timer = client.established.connection.nextTimerDeadline() orelse

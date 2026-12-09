@@ -361,7 +361,7 @@ test "HTTP/3 handshake paced push crosses small connection and stream windows" {
                 },
             };
             const packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             const next_push_stream_id = session.next_push_stream_id;
             const outbound_count = session.outbound_bodies.count();
             try std.testing.expectError(
@@ -375,7 +375,7 @@ test "HTTP/3 handshake paced push crosses small connection and stream windows" {
             );
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expectEqual(
                 next_push_stream_id,

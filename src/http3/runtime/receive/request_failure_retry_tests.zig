@@ -89,16 +89,16 @@ test "HTTP/3 default failed-request polling keeps a healthy sibling readable whi
     try pair.send(&.{ .{ .stream = .{ .stream_id = 0, .data = invalid.items } }, .{ .stream = .{ .stream_id = 4, .data = valid.items } } });
     const connection = &pair.server.established.connection;
     _ = try connection.tryFlushPendingAck();
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingMethod, pair.server.pollRequestEventOnce());
     var sibling = (try pair.server.pollRequestEventOnce()) orelse return error.TestUnexpectedResult;
     defer sibling.deinit(std.testing.allocator);
     try std.testing.expect(sibling == .message and sibling.message.stream_id == 4 and sibling.message.value == .head);
     try std.testing.expectEqualStrings("/healthy", sibling.message.value.head.request.path);
     try std.testing.expectEqual(@as(usize, 1), pair.server.pending_request_failures.count());
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.MissingMethod, pair.server.pollRequestEventOnce());
 }
 
@@ -160,14 +160,14 @@ test "HTTP/3 default failed-request owning receive retains cancellation at its d
     try sendMissingMethod(&pair);
     const connection = &pair.server.established.connection;
     _ = try connection.tryFlushPendingAck();
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingMethod, pair.server.pollRequestEvent());
     try std.testing.expectError(error.Timeout, pair.server.receiveRequestEventWithTimeout(.fromMilliseconds(5)));
     try std.testing.expectEqual(@as(usize, 1), pair.server.pending_request_failures.count());
     try std.testing.expect(connection.sendStreamStats(0).?.reset == null);
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.MissingMethod, pair.server.pollRequestEvent());
     try std.testing.expectEqual(@as(usize, 0), pair.server.pending_request_failures.count());
 }

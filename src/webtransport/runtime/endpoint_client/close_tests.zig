@@ -151,9 +151,9 @@ test "WebTransport shared client CLOSE resumes from polling and removal with ori
         } else {
             for (0..32) |_| {
                 if (session.close_state.pending == null) break;
-                const before = connection.path0.next_packet_number;
+                const before = connection.path0.space.next_packet_number;
                 try std.testing.expect((try fixture.poll(session)) == null);
-                try std.testing.expect(connection.path0.next_packet_number <= before + 1);
+                try std.testing.expect(connection.path0.space.next_packet_number <= before + 1);
             }
             try std.testing.expect(session.close_state.pending == null and session.control.local_close_sent);
         }
@@ -202,7 +202,7 @@ test "WebTransport shared client CLOSE deadline receives connection termination 
     const sibling = try fixture.addSession();
     try fixture.queueDatagram(sibling, "discarded");
     try fixture.peer.closeApplication(99, "done");
-    fixture.client.h3.established.connection.congestion.congestion_window = 0;
+    fixture.client.h3.established.connection.path0.congestion.congestion_window = 0;
     try std.testing.expectError(error.ConnectionClosed, session.closeWithTimeout(&fixture.client, 79, "local", .fromSeconds(1)));
     try std.testing.expect(session.close_state.pending == null);
     try std.testing.expect(session.control.connection_terminated and sibling.control.connection_terminated);
@@ -217,7 +217,7 @@ test "WebTransport shared client CLOSE validation and allocation failures leave 
     defer fixture.deinit();
     const session = try fixture.addSession();
     const connection = &fixture.client.h3.established.connection;
-    const before = connection.path0.next_packet_number;
+    const before = connection.path0.space.next_packet_number;
     const too_long = [_]u8{'x'} ** 1025;
     try std.testing.expectError(error.InvalidCapsule, session.closeWithTimeout(&fixture.client, 79, &too_long, .fromSeconds(1)));
     try std.testing.expectError(error.InvalidCapsule, session.closeWithTimeout(&fixture.client, 79, "\xff", .fromSeconds(1)));
@@ -239,7 +239,7 @@ test "WebTransport shared client CLOSE validation and allocation failures leave 
         defer fixture.client.h3.allocator = std.testing.allocator;
         try std.testing.expectError(error.OutOfMemory, session.closeWithTimeout(&fixture.client, 79, &reason, .fromSeconds(1)));
     }
-    try std.testing.expectEqual(before, connection.path0.next_packet_number);
+    try std.testing.expectEqual(before, connection.path0.space.next_packet_number);
     try std.testing.expect(session.close_state.pending == null and !session.control.local_close_started);
     _ = try session.openBidirectionalStream(&fixture.client);
 }

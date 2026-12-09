@@ -44,14 +44,14 @@ test "HTTP/3 failed push reports the cause while cancellation is paced and selec
     defer pair.deinit();
     try pair.malformed(true);
     const connection = &pair.inner.client.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, pair.inner.client.pollPushEventOnce());
     var event = (try pair.inner.client.pollPushEventOnce()) orelse return error.TestUnexpectedResult;
     defer event.deinit(std.testing.allocator);
     try std.testing.expect(event.push_id == 5 and event.stream_id == 19 and event.value == .head);
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.MissingStatus, pair.inner.client.pollPushEventOnce());
 }
 
@@ -153,9 +153,9 @@ test "HTTP/3 failed push DATA readers retain cancellation across socket failure 
                 {
                     var vtable = original.vtable.*;
                     if (paced) {
-                        connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-                        connection.pacer.budget = 0;
-                        connection.pacer.setLastSentTimeNs(0);
+                        connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+                        connection.path0.pacer.budget = 0;
+                        connection.path0.pacer.setLastSentTimeNs(0);
                     } else {
                         vtable.netSend = FailedSend.send;
                         connection.endpoint.io = .{ .userdata = original.userdata, .vtable = &vtable };
@@ -171,7 +171,7 @@ test "HTTP/3 failed push DATA readers retain cancellation across socket failure 
                     try std.testing.expect(client.push_streams.containsStream(15));
                     try std.testing.expectEqual([4]u8{ 0xaa, 0xaa, 0xaa, 0xaa }, out);
                 }
-                connection.pacer.enabled = false;
+                connection.path0.pacer.enabled = false;
                 try std.testing.expectError(error.InvalidContentLength, client.pollPushEventOnce());
                 try std.testing.expectEqual(@as(usize, 0), client.pending_push_failures.count());
                 try std.testing.expect(client.request_lifecycle.contains(0) and client.request_lifecycle.contains(4));
@@ -189,13 +189,13 @@ test "HTTP/3 failed push owning receive retains cancellation at its deadline" {
     try pair.malformed(false);
     const client = &pair.inner.client;
     const connection = &client.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, client.pollPushEvent());
     try std.testing.expectError(error.Timeout, client.receivePushEventWithTimeout(.fromMilliseconds(5)));
     try std.testing.expectEqual(@as(usize, 1), client.pending_push_failures.count());
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try std.testing.expectError(error.MissingStatus, client.pollPushEvent());
 }
 
@@ -208,9 +208,9 @@ test "HTTP/3 failed push peer RESET retires retained rejection without resurrect
     try pair.malformed(false);
     const client = &pair.inner.client;
     const connection = &client.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, client.pollPushEventOnce());
     try pair.inner.send(&.{.{ .reset_stream = .{ .stream_id = 15, .application_error_code = http3.ApplicationErrorCode.request_cancelled, .final_size = connection.recvStreamStats(15).?.highest_received_offset } }});
     var failure = (try client.pollPushEventOnceWithFailure()) orelse return error.TestUnexpectedResult;
@@ -231,11 +231,11 @@ test "HTTP/3 failed push explicit CANCEL_PUSH takes over retained rejection" {
     try pair.malformed(false);
     const client = &pair.inner.client;
     const connection = &client.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, client.pollPushEventOnce());
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try client.tryCancelPush(3);
     try std.testing.expectEqual(@as(usize, 0), client.pending_push_failures.count());
     try std.testing.expect((try client.pollPushEventOnce()) == null);
@@ -312,9 +312,9 @@ test "HTTP/3 failed push connection termination clears retained rejection" {
     try pair.malformed(false);
     const client = &pair.inner.client;
     const connection = &client.established.connection;
-    connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-    connection.pacer.budget = 0;
-    connection.pacer.setLastSentTimeNs(0);
+    connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+    connection.path0.pacer.budget = 0;
+    connection.path0.pacer.setLastSentTimeNs(0);
     try std.testing.expectError(error.MissingStatus, client.pollPushEventOnce());
     connection.failClosedApplication(http3.ApplicationErrorCode.internal_error, "test-close");
     try std.testing.expectError(error.ConnectionClosed, client.pollPushEventOnceWithFailure());

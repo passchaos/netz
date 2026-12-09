@@ -67,7 +67,7 @@ test "WebTransport cancellation pacing wake submits mapped control after DRAIN" 
                 try std.testing.expectEqual(prefix + @as(u64, if (operation == .reliable) 2 else 0), reset.reliable_size);
                 try std.testing.expectEqual(@as(?u32, 71), session.streams.get(id).?.send_reset.?.application_code);
             }
-            pair.connection(role).pacer.enabled = false;
+            pair.connection(role).path0.pacer.enabled = false;
             try std.testing.expect((try pair.poll(role)).? == .draining);
             try std.testing.expect(session.control.state.draining and !session.control.state.closed);
             try session.sendDatagram("alive");
@@ -87,7 +87,7 @@ test "WebTransport cancellation timeout preserves state for retry" {
             support.pace(pair.connection(role), threaded.io(), 1);
             try std.testing.expectError(error.Timeout, cancel(session, id, operation, .fromNow(threaded.io(), .{ .clock = .awake, .raw = .fromMilliseconds(10) })));
             try std.testing.expect(session.streams.get(id).?.send_reset == null and session.streams.get(id).?.stop_sent == null);
-            pair.connection(role).pacer.enabled = false;
+            pair.connection(role).path0.pacer.enabled = false;
             try cancel(session, id, operation, .fromNow(threaded.io(), .{ .clock = .awake, .raw = .fromMilliseconds(100) }));
             if (operation == .stop) try std.testing.expect(session.streams.get(id).?.stop_sent != null) else try std.testing.expect(session.streams.get(id).?.send_reset != null);
             try std.testing.expect(!session.control.state.closed);

@@ -58,7 +58,7 @@ test "QUIC stream socket deadline joins actual prefix and permits suffix reuse" 
     try std.testing.expect(probe.joined.load(.acquire));
     try std.testing.expect(task.committed > 0 and task.committed < data.len);
     try std.testing.expectEqual(@as(u64, task.committed), connection.send_flow.used);
-    try std.testing.expectEqual(@as(u64, 1), connection.path0.next_packet_number);
+    try std.testing.expectEqual(@as(u64, 1), connection.path0.space.next_packet_number);
     var prefix = try receiver.receiveBytesWithTimeout(.fromSeconds(1));
     defer prefix.deinit(allocator);
     try std.testing.expect(prefix.bytes.len != 0);

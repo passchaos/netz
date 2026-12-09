@@ -21,21 +21,21 @@ test "WebTransport DATAGRAM backpressure wait observes CLOSE on either endpoint 
                 if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, close, false) else try pair.client.h3.sendRequestBodyPaced(0, close, false);
                 const session = if (role == .client) &pair.client else &pair.server;
                 const connection = pair.connection(role);
-                const previous_window = connection.congestion.congestion_window;
+                const previous_window = connection.path0.congestion.congestion_window;
                 const sent = connection.datagramsSent();
                 if (pacing) {
-                    connection.pacer.enabled = true;
+                    connection.path0.pacer.enabled = true;
                     connection.setMaxPacingRateBytesPerSecond(1);
                     quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(threaded.io()).nanoseconds));
-                } else connection.congestion.congestion_window = 0;
-                defer connection.congestion.congestion_window = previous_window;
+                } else connection.path0.congestion.congestion_window = 0;
+                defer connection.path0.congestion.congestion_window = previous_window;
                 if (batch) {
                     var committed: usize = 99;
                     try std.testing.expectError(error.InvalidSessionState, session.sendDatagramsWithTimeout(&.{ "late", "also late" }, &committed, .fromMilliseconds(100)));
                     try std.testing.expectEqual(@as(usize, 0), committed);
                 } else try std.testing.expectError(error.InvalidSessionState, session.sendDatagramWithTimeout("late", .fromMilliseconds(100)));
-                connection.congestion.congestion_window = previous_window;
-                connection.pacer.enabled = false;
+                connection.path0.congestion.congestion_window = previous_window;
+                connection.path0.pacer.enabled = false;
                 try std.testing.expectEqual(sent, connection.datagramsSent());
                 try std.testing.expect(session.control.pending_closed);
                 const event = (try pair.poll(role)).?;
@@ -60,21 +60,21 @@ test "WebTransport DATAGRAM partial batch stops its uncommitted suffix after CLO
         if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, close, false) else try pair.client.h3.sendRequestBodyPaced(0, close, false);
         const session = if (role == .client) &pair.client else &pair.server;
         const connection = pair.connection(role);
-        const previous_window = connection.congestion.congestion_window;
-        defer connection.congestion.congestion_window = previous_window;
+        const previous_window = connection.path0.congestion.congestion_window;
+        defer connection.path0.congestion.congestion_window = previous_window;
         const first = "one" ++ "a" ** 797;
         const second = "two" ++ "b" ** 797;
         const third = "end" ++ "c" ** 797;
         // Two payloads cannot share one packet; keep the receive frame limit
         // unchanged so an ACK+STREAM CLOSE remains valid on the peer side.
         const packet_len = try connection.packetLenForFramesAtOffset(0, &.{.{ .datagram = .{ .data = "\x00" ++ first, .length_present = true } }});
-        connection.congestion.congestion_window = connection.congestion.bytes_in_flight + packet_len;
+        connection.path0.congestion.congestion_window = connection.path0.congestion.bytes_in_flight + packet_len;
         const before = connection.datagramsSent();
         var committed: usize = 99;
         try std.testing.expectError(error.InvalidSessionState, session.sendDatagramsWithTimeout(&.{ first, second, third }, &committed, .fromSeconds(1)));
         try std.testing.expectEqual(@as(usize, 1), committed);
         try std.testing.expectEqual(before + 1, connection.datagramsSent());
-        connection.congestion.congestion_window = previous_window;
+        connection.path0.congestion.congestion_window = previous_window;
         const event = (try pair.poll(role)).?;
         try std.testing.expect(event == .closed);
         try std.testing.expectEqualStrings("after prefix", event.closed.reason);
@@ -97,7 +97,7 @@ test "WebTransport DATAGRAM pacing wait resumes at its wakeup and preserves DRAI
                 if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, capsule, false) else try pair.client.h3.sendRequestBodyPaced(0, capsule, false);
             }
             const connection = pair.connection(role);
-            connection.pacer.enabled = true;
+            connection.path0.pacer.enabled = true;
             connection.setMaxPacingRateBytesPerSecond(5000);
             quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(threaded.io()).nanoseconds));
             const before = connection.datagramsSent();
@@ -129,11 +129,11 @@ test "WebTransport shared DATAGRAM congestion wait retains CLOSE and sibling eve
     defer data.deinit(std.testing.allocator);
     try (http3.Frame{ .frame_type = http3.FrameType.data, .payload = try control.writeCloseInto(&bytes, 91, "during wait"), .consumed = 0 }).write(&data, std.testing.allocator);
     try fixture.peer.send(&.{.{ .stream = .{ .stream_id = session.session_id.value, .offset = connection.recvStreamStats(session.session_id.value).?.highest_received_offset, .data = data.items } }});
-    const previous_window = connection.congestion.congestion_window;
-    connection.congestion.congestion_window = 0;
-    defer connection.congestion.congestion_window = previous_window;
+    const previous_window = connection.path0.congestion.congestion_window;
+    connection.path0.congestion.congestion_window = 0;
+    defer connection.path0.congestion.congestion_window = previous_window;
     try std.testing.expectError(error.InvalidSessionState, session.sendDatagramWithTimeout(&fixture.client, "late", .fromMilliseconds(100)));
-    connection.congestion.congestion_window = previous_window;
+    connection.path0.congestion.congestion_window = previous_window;
     var output: [32]u8 = undefined;
     const event = (try fixture.client.poll(session.session_id, &output)).?;
     try std.testing.expect(event == .session and event.session == .closed);

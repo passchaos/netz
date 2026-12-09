@@ -146,12 +146,12 @@ test "HTTP/3 QPACK feedback one-byte prefix remains retryable and preserves queu
     h3.options.max_frames_per_packet = 1;
     try h3.qpack_decode.recordStreamCancellation(4);
     const connection = &h3.established.connection;
-    connection.congestion.congestion_window = 0;
+    connection.path0.congestion.congestion_window = 0;
     try std.testing.expectError(error.CongestionLimited, h3.flushResponsePacketFeedbackOnce());
     try std.testing.expect(!h3.qpack_decoder_prefix_sent);
     try std.testing.expectEqual(@as(u64, 0), h3.qpack_decoder_send.next_offset);
     try std.testing.expectEqual(@as(usize, 1), h3.qpack_decode.pendingDecoderInstructions().len);
-    connection.congestion.congestion_window = 64 * 1024;
+    connection.path0.congestion.congestion_window = 64 * 1024;
     try h3.flushResponsePacketFeedbackOnce();
     try std.testing.expect(h3.qpack_decoder_prefix_sent);
     try std.testing.expectEqual(@as(u64, 1), h3.qpack_decoder_send.next_offset);

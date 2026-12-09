@@ -110,7 +110,7 @@ fn pacedLargeHeaders(io: std.Io) !void {
                     @intCast(fixed.now_ns.load(.acquire)),
                 );
                 const packet_number =
-                    pending.h3.established.connection.path0.next_packet_number;
+                    pending.h3.established.connection.path0.space.next_packet_number;
                 try std.testing.expectError(
                     error.Timeout,
                     pending.acceptWithHeaders(self.response_headers),
@@ -119,7 +119,7 @@ fn pacedLargeHeaders(io: std.Io) !void {
                 try std.testing.expectEqual(@as(usize, 0), fixed.duration_sleep_calls.load(.acquire));
                 try std.testing.expectEqual(
                     packet_number,
-                    pending.h3.established.connection.path0.next_packet_number,
+                    pending.h3.established.connection.path0.space.next_packet_number,
                 );
                 try std.testing.expect(
                     pending.h3.outbound_bodies.find(pending.streamId()) == null,

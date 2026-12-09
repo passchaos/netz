@@ -2127,7 +2127,7 @@ pub const testing = struct {
     };
 
     pub fn ecnPathState(connection: *const Connection) quic.ecn.ValidationState {
-        return connection.ecn_path.state();
+        return connection.path0.ecn_path.state();
     }
 
     pub fn currentPathEpoch(connection: *const Connection) u32 {
@@ -2154,18 +2154,18 @@ pub const testing = struct {
     }
 
     pub fn expectedPacketNumber(connection: *const Connection) u64 {
-        return connection.path0.expected_packet_number;
+        return connection.path0.space.expected_packet_number;
     }
 
     pub fn nextPacketNumber(connection: *const Connection) u64 {
-        return connection.path0.next_packet_number;
+        return connection.path0.space.next_packet_number;
     }
 
     pub fn setNextPacketNumber(
         connection: *Connection,
         packet_number: u64,
     ) void {
-        connection.path0.next_packet_number = packet_number;
+        connection.path0.space.next_packet_number = packet_number;
     }
 
     pub fn ackFrequencyReceiveNextSequence(
@@ -2231,18 +2231,18 @@ pub const testing = struct {
     pub fn lastSentPacketEcn(
         connection: *const Connection,
     ) ?quic.packet_space.EcnCodepoint {
-        if (connection.path0.sent.packets.items.len == 0) return null;
-        return connection.path0.sent.packets.items[
-            connection.path0.sent.packets.items.len - 1
+        if (connection.path0.space.sent.packets.items.len == 0) return null;
+        return connection.path0.space.sent.packets.items[
+            connection.path0.space.sent.packets.items.len - 1
         ].ecn;
     }
 
     pub fn lastSentPacketDatagramSize(
         connection: *const Connection,
     ) ?usize {
-        if (connection.path0.sent.packets.items.len == 0) return null;
-        return connection.path0.sent.packets.items[
-            connection.path0.sent.packets.items.len - 1
+        if (connection.path0.space.sent.packets.items.len == 0) return null;
+        return connection.path0.space.sent.packets.items[
+            connection.path0.space.sent.packets.items.len - 1
         ].datagram_size;
     }
 
@@ -2282,22 +2282,22 @@ pub const testing = struct {
     pub fn clampCongestionWindowToBytesInFlight(
         connection: *Connection,
     ) void {
-        connection.congestion.congestion_window =
-            connection.congestion.bytes_in_flight;
+        connection.path0.congestion.congestion_window =
+            connection.path0.congestion.bytes_in_flight;
     }
 
     pub fn acknowledgeAllInFlight(
         connection: *Connection,
     ) void {
-        connection.congestion.onAcked(connection.congestion.bytes_in_flight);
+        connection.path0.congestion.onAcked(connection.path0.congestion.bytes_in_flight);
     }
 
     pub fn exhaustPacingAt(
         connection: *Connection,
         now_ns: u64,
     ) void {
-        connection.pacer.budget = 0;
-        connection.pacer.setLastSentTimeNs(now_ns);
+        connection.path0.pacer.budget = 0;
+        connection.path0.pacer.setLastSentTimeNs(now_ns);
     }
 
     pub fn setPacingBudgetAt(
@@ -2305,8 +2305,8 @@ pub const testing = struct {
         budget: usize,
         now_ns: u64,
     ) void {
-        connection.pacer.budget = budget;
-        connection.pacer.setLastSentTimeNs(now_ns);
+        connection.path0.pacer.budget = budget;
+        connection.path0.pacer.setLastSentTimeNs(now_ns);
         connection.pacing_blocked_until_ns = null;
     }
 

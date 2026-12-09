@@ -80,9 +80,9 @@ test "HTTP/3 message DATA failures keep healthy siblings readable under cancella
             defer pair.deinit();
             try pair.lateFinal(false);
             const connection = pair.connection();
-            connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-            connection.pacer.budget = 0;
-            connection.pacer.setLastSentTimeNs(0);
+            connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+            connection.path0.pacer.budget = 0;
+            connection.path0.pacer.setLastSentTimeNs(0);
             var out = [_]u8{0xaa} ** 4;
             try std.testing.expectError(error.InvalidContentLength, access(response, operation, &pair, &out));
             try std.testing.expectEqual(@as(usize, 1), pair.pendingCount());
@@ -101,7 +101,7 @@ test "HTTP/3 message DATA failures keep healthy siblings readable under cancella
             try std.testing.expect(failure == .failure and failure.failure.err == error.InvalidContentLength);
             try std.testing.expectEqual(@as(u62, 0), failure.failure.stream_id);
             try std.testing.expectEqual(@as(usize, 0), pair.pendingCount());
-            connection.pacer.enabled = false;
+            connection.path0.pacer.enabled = false;
             try pair.owner().tryCancelRequest(failure.failure.stream_id, failure.failure.application_error_code);
         }
     }
@@ -232,15 +232,15 @@ test "HTTP/3 message DATA failures bypass failed reader credit while siblings pr
             entry.flow.window = 4;
             entry.flow.max_window = 4;
         }
-        connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-        connection.pacer.budget = 0;
-        connection.pacer.setLastSentTimeNs(0);
+        connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+        connection.path0.pacer.budget = 0;
+        connection.path0.pacer.setLastSentTimeNs(0);
         try std.testing.expectError(error.InvalidContentLength, access(response, .available, &pair, &.{}));
         try std.testing.expectEqual(@as(usize, 1), pair.pendingCount());
         var sibling = if (response) (try pair.owner().pollNextResponseEventOnce()) orelse return error.TestUnexpectedResult else (try pair.owner().pollRequestEventOnce()) orelse return error.TestUnexpectedResult;
         defer sibling.deinit(std.testing.allocator);
         try std.testing.expect(sibling == .message and sibling.message.stream_id == 4 and sibling.message.value == .head);
-        connection.pacer.enabled = false;
+        connection.path0.pacer.enabled = false;
         try std.testing.expectError(error.InvalidContentLength, pair.poll(0));
     }
 }
@@ -254,14 +254,14 @@ test "HTTP/3 message DATA caller cancellation retires retained request rejection
         defer pair.deinit();
         try pair.lateFinal(false);
         const connection = pair.connection();
-        connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-        connection.pacer.budget = 0;
-        connection.pacer.setLastSentTimeNs(0);
+        connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+        connection.path0.pacer.budget = 0;
+        connection.path0.pacer.setLastSentTimeNs(0);
         try std.testing.expectError(error.InvalidContentLength, access(false, .available, &pair, &.{}));
         try std.testing.expectEqual(@as(usize, 1), pair.pendingCount());
         try std.testing.expectError(error.PacingLimited, pair.owner().tryCancelRequest(0, http3.ApplicationErrorCode.message_error));
         try std.testing.expectEqual(@as(usize, 1), pair.pendingCount());
-        connection.pacer.enabled = false;
+        connection.path0.pacer.enabled = false;
         if (single_attempt) try pair.owner().tryCancelRequest(0, http3.ApplicationErrorCode.message_error) else try pair.owner().cancelRequest(0, http3.ApplicationErrorCode.message_error);
         try std.testing.expectEqual(@as(usize, 0), pair.pendingCount());
         var result = (try pair.owner().pollRequestEventOnceWithFailure()) orelse return error.TestUnexpectedResult;

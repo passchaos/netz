@@ -33,14 +33,14 @@ test "WebTransport standalone malformed Capsule deadline resumes cancellation" {
         const stream_id = try pair.openStream();
         try pair.sendCapsules(role, &.{ 0x68, 0x43, 3 });
         const conn = pair.connection(role);
-        conn.pacer = .initWithRateLimit(true, 1200, 1, 0);
-        conn.pacer.budget = 0;
-        conn.pacer.setLastSentTimeNs(0);
+        conn.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+        conn.path0.pacer.budget = 0;
+        conn.path0.pacer.setLastSentTimeNs(0);
         try std.testing.expectError(error.Timeout, pair.receiveWithTimeout(role, .fromMilliseconds(5)));
         const ctrl = pair.control(role);
         try std.testing.expect(ctrl.capsule_error_pending and !ctrl.capsule_error_rejected);
         try std.testing.expectError(error.InvalidSessionState, ctrl.ensureOpen());
-        conn.pacer.enabled = false;
+        conn.path0.pacer.enabled = false;
         try std.testing.expectError(error.InvalidCapsule, pair.receiveWithTimeout(role, .fromSeconds(1)));
         try pair.expectRejected(role, stream_id);
     }
@@ -77,9 +77,9 @@ const PaceAfterFirstSend = struct {
         self.calls += 1;
         const result = self.delegate.vtable.netSend(self.delegate.userdata, handle, messages, flags);
         if (self.calls == 1 and result[1] != 0) {
-            self.connection.pacer = .initWithRateLimit(true, 1200, 1, 0);
-            self.connection.pacer.budget = 0;
-            self.connection.pacer.setLastSentTimeNs(0);
+            self.connection.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+            self.connection.path0.pacer.budget = 0;
+            self.connection.path0.pacer.setLastSentTimeNs(0);
         }
         return result;
     }
@@ -108,7 +108,7 @@ fn retainedMalformedCapsule(io: std.Io) !void {
         const stats = conn.sendStreamStats(stream_id) orelse
             return error.MissingStreamStats;
         try std.testing.expect(stats.reset == null);
-        conn.pacer.enabled = false;
+        conn.path0.pacer.enabled = false;
         try std.testing.expectError(error.InvalidCapsule, pair.receiveWithTimeout(role, .fromSeconds(1)));
         try pair.expectRejected(role, stream_id);
     }
@@ -126,11 +126,11 @@ test "WebTransport standalone CLOSE suffix rejection preserves deadline and meta
         storage[close.len] = 0xff;
         try pair.sendCapsules(role, storage[0 .. close.len + 1]);
         const conn = pair.connection(role);
-        conn.pacer = .initWithRateLimit(true, 1200, 1, 0);
-        conn.pacer.budget = 0;
-        conn.pacer.setLastSentTimeNs(0);
+        conn.path0.pacer = .initWithRateLimit(true, 1200, 1, 0);
+        conn.path0.pacer.budget = 0;
+        conn.path0.pacer.setLastSentTimeNs(0);
         try std.testing.expectError(error.Timeout, pair.receiveWithTimeout(role, .fromMilliseconds(5)));
-        conn.pacer.enabled = false;
+        conn.path0.pacer.enabled = false;
         const event = try pair.receiveWithTimeout(role, .fromSeconds(1));
         try std.testing.expect(event == .closed);
         try std.testing.expectEqual(@as(u32, 77), event.closed.code);

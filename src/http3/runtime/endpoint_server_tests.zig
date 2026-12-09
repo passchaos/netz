@@ -145,7 +145,7 @@ fn endpointRequestPollingDefersPacedFeedback(io: std.Io) !void {
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
 
-    const packet_number = session.established.connection.path0.next_packet_number;
+    const packet_number = session.established.connection.path0.space.next_packet_number;
     try std.testing.expect(
         (try runtime.EndpointServer.testing.pollSessionRequestEntry(
             &promoted,
@@ -154,7 +154,7 @@ fn endpointRequestPollingDefersPacedFeedback(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         packet_number,
-        session.established.connection.path0.next_packet_number,
+        session.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expectEqual(
         feedback_len,
@@ -365,7 +365,7 @@ fn endpointMalformedRequestCancellationIsRetryable(io: std.Io) !void {
         @intCast(fixed_io.now_ns.load(.acquire)),
     );
 
-    const packet_number = session.established.connection.path0.next_packet_number;
+    const packet_number = session.established.connection.path0.space.next_packet_number;
     try std.testing.expectError(
         error.InvalidHeader,
         runtime.EndpointServer.testing.pollSessionRequestEntry(&promoted),
@@ -373,7 +373,7 @@ fn endpointMalformedRequestCancellationIsRetryable(io: std.Io) !void {
     try std.testing.expectEqual(@as(usize, 0), fixed_io.duration_sleep_calls.load(.acquire));
     try std.testing.expectEqual(
         packet_number,
-        session.established.connection.path0.next_packet_number,
+        session.established.connection.path0.space.next_packet_number,
     );
     try std.testing.expect(session.streaming_requests.find(0) != null);
     try std.testing.expect(

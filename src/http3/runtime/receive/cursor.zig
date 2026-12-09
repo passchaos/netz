@@ -250,7 +250,7 @@ pub const Connection = struct {
             raw_batch.count >= batch_ack_min_datagrams;
         if (!self.batch_ack_active) return;
         self.batch_ack = .{
-            .largest_packet_number = connection.path0.received.largestReceived(),
+            .largest_packet_number = connection.path0.space.received.largestReceived(),
             .reordering_threshold = connection.ack_reordering_threshold,
         };
     }

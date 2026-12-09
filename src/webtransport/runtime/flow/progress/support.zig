@@ -49,7 +49,7 @@ pub fn pendingWithCredit(pair: *Pair, io: std.Io, comptime role: Role, credit: u
 }
 
 pub fn pace(connection: *quic.one_rtt.Connection, io: std.Io, rate: u64) void {
-    connection.pacer.enabled = true;
+    connection.path0.pacer.enabled = true;
     connection.setMaxPacingRateBytesPerSecond(rate);
     quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(io).nanoseconds));
 }

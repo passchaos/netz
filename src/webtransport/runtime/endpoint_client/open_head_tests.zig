@@ -23,11 +23,11 @@ const PaceAfterFirstSend = struct {
         const result = self.delegate.vtable.netSend(userdata, handle, messages, flags);
         if (self.calls == 0 and result[1] != 0) {
             if (self.congestion) {
-                self.connection.congestion.congestion_window = self.connection.congestion.bytes_in_flight;
+                self.connection.path0.congestion.congestion_window = self.connection.path0.congestion.bytes_in_flight;
             } else if (self.fail_on_call == null) {
-                self.connection.pacer = .initWithRateLimit(true, 4096, 1, 128);
-                self.connection.pacer.budget = 0;
-                self.connection.pacer.setLastSentTimeNs(@intCast(std.Io.Clock.awake.now(self.delegate).nanoseconds));
+                self.connection.path0.pacer = .initWithRateLimit(true, 4096, 1, 128);
+                self.connection.path0.pacer.budget = 0;
+                self.connection.path0.pacer.setLastSentTimeNs(@intCast(std.Io.Clock.awake.now(self.delegate).nanoseconds));
             }
         }
         self.calls += 1;
@@ -63,8 +63,8 @@ test "WebTransport shared client partial CONNECT head timeout preserves sibling"
         try std.testing.expectEqual(@as(u64, 1), connection.sendStreamStats(4).?.highest_sent_offset);
         try std.testing.expect(fixture.client.h3.request_lifecycle.contains(4));
         try std.testing.expectEqual(@as(usize, 1), fixture.client.pending_open_cleanup.count());
-        connection.pacer.enabled = false;
-        connection.congestion.congestion_window = 64 * 1024;
+        connection.path0.pacer.enabled = false;
+        connection.path0.congestion.congestion_window = 64 * 1024;
         try finish(&fixture, 1);
     }
 }
@@ -391,7 +391,7 @@ test "WebTransport shared client CONNECT head timeout retains QPACK references u
     try std.testing.expectEqual(@as(usize, 1), fixture.client.pending_open_cleanup.count());
     const submitted = connection.sendStreamStats(4).?.highest_sent_offset;
     try std.testing.expect(submitted <= 1);
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     try finish(&fixture, submitted);
     try std.testing.expectEqual(@as(usize, 1), h3.qpack_encode.pending_sections.items.len);
     var feedback_bytes: std.ArrayList(u8) = .empty;

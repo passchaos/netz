@@ -216,9 +216,9 @@ test "WebTransport early STREAM cleanup preserves a previously submitted SESSION
     const id = try open(&pair, .bidirectional, 32, "body", false);
     const connection = pair.connection(.server);
     try connection.tryResetStream(id, webtransport.ApplicationErrorCode.session_gone);
-    const before = connection.path0.next_packet_number;
+    const before = connection.path0.space.next_packet_number;
     try std.testing.expect(try @import("../rejection.zig").advance(connection, id, .bidirectional, webtransport.ApplicationErrorCode.buffered_stream_rejected, true));
-    try std.testing.expectEqual(before + 1, connection.path0.next_packet_number);
+    try std.testing.expectEqual(before + 1, connection.path0.space.next_packet_number);
     try std.testing.expectEqual(webtransport.ApplicationErrorCode.session_gone, connection.recvStreamStats(id).?.stop_sending_sent.?.application_error_code);
     try std.testing.expectEqual(webtransport.ApplicationErrorCode.session_gone, connection.sendStreamStats(id).?.reset.?.application_error_code);
 }

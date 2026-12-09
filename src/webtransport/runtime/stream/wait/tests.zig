@@ -23,9 +23,9 @@ test "WebTransport stream send waits observe CLOSE before further submission" {
                         var storage: [64]u8 = undefined;
                         const close = try control.writeCloseInto(&storage, 91, "during stream wait");
                         if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, close, false) else try pair.client.h3.sendRequestBodyPaced(0, close, false);
-                        const previous = connection.congestion.congestion_window;
-                        defer connection.congestion.congestion_window = previous;
-                        if (pacing) support.pace(connection, threaded.io(), if (bounded) 1 else 1000) else connection.congestion.congestion_window = 0;
+                        const previous = connection.path0.congestion.congestion_window;
+                        defer connection.path0.congestion.congestion_window = previous;
+                        if (pacing) support.pace(connection, threaded.io(), if (bounded) 1 else 1000) else connection.path0.congestion.congestion_window = 0;
                         const before_offset = session.streams.get(id).?.send_offset;
                         const before_bytes = session.streams.get(id).?.bytes_sent;
                         var committed: usize = 99;
@@ -51,8 +51,8 @@ test "WebTransport stream send waits observe CLOSE before further submission" {
                         try std.testing.expectEqual(before_offset, session.streams.get(id).?.send_offset);
                         try std.testing.expectEqual(before_bytes, session.streams.get(id).?.bytes_sent);
                         try std.testing.expect(!session.streams.get(id).?.local_fin);
-                        connection.congestion.congestion_window = previous;
-                        connection.pacer.enabled = false;
+                        connection.path0.congestion.congestion_window = previous;
+                        connection.path0.pacer.enabled = false;
                         const event = (try pair.poll(role)).?;
                         try std.testing.expect(event == .closed);
                         try std.testing.expectEqualStrings("during stream wait", event.closed.reason);

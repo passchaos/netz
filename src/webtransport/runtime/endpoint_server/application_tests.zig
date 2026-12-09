@@ -46,12 +46,12 @@ test "WebTransport shared server application operations reject buffered CLOSE be
         var storage: [64]u8 = undefined;
         try buffer(&fixture, session, try control.writeCloseInto(&storage, 95, "done"));
         const connection = &fixture.connectionSession().established.connection;
-        const packet_number = connection.path0.next_packet_number;
+        const packet_number = connection.path0.space.next_packet_number;
         const bidi = connection.nextLocalBidirectionalStreamId();
         const uni = connection.nextLocalUnidirectionalStreamId();
         var counts = [_]usize{99};
         try std.testing.expectError(error.InvalidSessionState, apply(session, id, operation, &counts));
-        try std.testing.expectEqual(packet_number, connection.path0.next_packet_number);
+        try std.testing.expectEqual(packet_number, connection.path0.space.next_packet_number);
         try std.testing.expectEqual(bidi, connection.nextLocalBidirectionalStreamId());
         try std.testing.expectEqual(uni, connection.nextLocalUnidirectionalStreamId());
         try std.testing.expectEqual(@as(u64, 0), session.streams.get(id).?.bytes_sent);
@@ -144,12 +144,12 @@ test "WebTransport application preflight observes CLOSE before blocked receive f
             const buffered = connection.availableReceivedStream(session.session_id.value).?.len;
             const bidi = connection.nextLocalBidirectionalStreamId();
             const uni = connection.nextLocalUnidirectionalStreamId();
-            const window = connection.congestion.congestion_window;
+            const window = connection.path0.congestion.congestion_window;
             const original_io = connection.endpoint.io;
             var observed = ObservedSend{ .delegate = original_io, .fail_after_prefix = 0 };
             var vtable = original_io.vtable.*;
             vtable.netSend = ObservedSend.netSend;
-            if (socket_failure) connection.endpoint.io = .{ .userdata = &observed, .vtable = &vtable } else connection.congestion.congestion_window = 0;
+            if (socket_failure) connection.endpoint.io = .{ .userdata = &observed, .vtable = &vtable } else connection.path0.congestion.congestion_window = 0;
             defer connection.endpoint.io = original_io;
             var counts = [_]usize{99};
             try std.testing.expectError(error.InvalidSessionState, apply(session, id, operation, &counts));
@@ -168,7 +168,7 @@ test "WebTransport application preflight observes CLOSE before blocked receive f
             try std.testing.expectEqual(@as(u32, 99), event.session.closed.code);
             try std.testing.expectEqualStrings("credit blocked", event.session.closed.reason);
             connection.endpoint.io = original_io;
-            connection.congestion.congestion_window = window;
+            connection.path0.congestion.congestion_window = window;
             for (0..16) |_| {
                 if (connection.receive_credit_retry_deadline_ns == null) break;
                 const timer = connection.nextTimerDeadline().?;

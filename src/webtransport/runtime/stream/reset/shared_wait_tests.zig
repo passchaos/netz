@@ -44,7 +44,7 @@ test "WebTransport shared cancellation pacing wait retains CLOSE and sibling dat
         try std.testing.expectError(error.InvalidSessionState, support.withinBudget(threaded.io(), Canceller.run, .{ first, &fixture.client, id }));
         try std.testing.expect(first.streams.get(id).?.send_reset == null and first.streams.get(id).?.stop_sent == null);
         try std.testing.expect(first.control.pending_closed);
-        connection.pacer.enabled = false;
+        connection.path0.pacer.enabled = false;
         var output: [32]u8 = undefined;
         const close = (try fixture.client.poll(first.session_id, &output)).?;
         try std.testing.expect(close == .session and close.session == .closed);

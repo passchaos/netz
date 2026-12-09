@@ -56,12 +56,12 @@ fn exercise(batch: bool, pacing: bool) !void {
         if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, capsule, false) else try pair.client.h3.sendRequestBodyPaced(0, capsule, false);
         const session = if (role == .client) &pair.client else &pair.server;
         const connection = pair.connection(role);
-        const previous = connection.congestion.congestion_window;
-        defer connection.congestion.congestion_window = previous;
+        const previous = connection.path0.congestion.congestion_window;
+        defer connection.path0.congestion.congestion_window = previous;
         if (!pacing) {
-            connection.congestion.congestion_window = 0;
+            connection.path0.congestion.congestion_window = 0;
         } else {
-            connection.pacer.enabled = true;
+            connection.path0.pacer.enabled = true;
             connection.setMaxPacingRateBytesPerSecond(1000);
             quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(io).nanoseconds));
         }
@@ -70,8 +70,8 @@ fn exercise(batch: bool, pacing: bool) !void {
         try std.testing.expectError(error.InvalidSessionState, sendWithinBudget(session, io, batch, &.{ "late", "also late" }, &committed));
         try std.testing.expectEqual(sent, connection.datagramsSent());
         if (batch) try std.testing.expectEqual(@as(usize, 0), committed);
-        connection.congestion.congestion_window = previous;
-        connection.pacer.enabled = false;
+        connection.path0.congestion.congestion_window = previous;
+        connection.path0.pacer.enabled = false;
         try std.testing.expect(session.control.pending_closed);
         const event = (try pair.poll(role)).?;
         try std.testing.expect(event == .closed);
@@ -92,14 +92,14 @@ test "WebTransport ordinary DATAGRAM retains congestion backpressure without rea
         var storage: [64]u8 = undefined;
         const capsule = try control.writeCloseInto(&storage, 91, "queued close");
         if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, capsule, false) else try pair.client.h3.sendRequestBodyPaced(0, capsule, false);
-        const previous = connection.congestion.congestion_window;
-        connection.congestion.congestion_window = 0;
-        defer connection.congestion.congestion_window = previous;
+        const previous = connection.path0.congestion.congestion_window;
+        connection.path0.congestion.congestion_window = 0;
+        defer connection.path0.congestion.congestion_window = previous;
         const before = connection.datagramsSent();
         try std.testing.expectError(error.CongestionLimited, session.sendDatagram("retry later"));
         try std.testing.expectEqual(before, connection.datagramsSent());
         try std.testing.expect(!session.control.state.closed);
-        connection.congestion.congestion_window = previous;
+        connection.path0.congestion.congestion_window = previous;
         if (role == .client) try pair.client.h3.receiveDetachedResponseProgressWithTimeout(0, .fromSeconds(1)) else try pair.server.h3.receiveDetachedRequestProgressWithTimeout(0, .fromSeconds(1));
         const event = (try pair.poll(role)).?;
         try std.testing.expect(event == .closed);
@@ -117,7 +117,7 @@ test "WebTransport ordinary DATAGRAM pacing timer resumes with no peer traffic" 
         const session = if (role == .client) &pair.client else &pair.server;
         const receiver = if (role == .client) &pair.server else &pair.client;
         const connection = pair.connection(role);
-        connection.pacer.enabled = true;
+        connection.path0.pacer.enabled = true;
         connection.setMaxPacingRateBytesPerSecond(5000);
         quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(threaded.io()).nanoseconds));
         var committed: usize = 0;
@@ -142,15 +142,15 @@ test "WebTransport ordinary DATAGRAM batch preserves its committed prefix at CLO
         if (role == .client) try pair.server.h3.sendResponseBodyPaced(0, capsule, false) else try pair.client.h3.sendRequestBodyPaced(0, capsule, false);
         const first = "a" ** 800;
         const packet_size = try connection.packetLenForFramesAtOffset(0, &.{.{ .datagram = .{ .data = "\x00" ++ first, .length_present = true } }});
-        const previous = connection.congestion.congestion_window;
-        defer connection.congestion.congestion_window = previous;
-        connection.congestion.congestion_window = connection.congestion.bytes_in_flight + packet_size;
+        const previous = connection.path0.congestion.congestion_window;
+        defer connection.path0.congestion.congestion_window = previous;
+        connection.path0.congestion.congestion_window = connection.path0.congestion.bytes_in_flight + packet_size;
         const sent = connection.datagramsSent();
         var committed: usize = 99;
         try std.testing.expectError(error.InvalidSessionState, sendWithinBudget(session, threaded.io(), true, &.{ first, "b" ** 800, "c" ** 800 }, &committed));
         try std.testing.expectEqual(@as(usize, 1), committed);
         try std.testing.expectEqual(sent + 1, connection.datagramsSent());
-        connection.congestion.congestion_window = previous;
+        connection.path0.congestion.congestion_window = previous;
         const event = (try pair.poll(role)).?;
         try std.testing.expect(event == .closed);
         try std.testing.expectEqualStrings("after prefix", event.closed.reason);
@@ -172,7 +172,7 @@ test "WebTransport ordinary shared DATAGRAM wait preserves sibling events" {
     defer bytes.deinit(std.testing.allocator);
     try (http3.Frame{ .frame_type = http3.FrameType.data, .payload = try control.writeCloseInto(&storage, 91, "shared ordinary"), .consumed = 0 }).write(&bytes, std.testing.allocator);
     try fixture.peer.send(&.{.{ .stream = .{ .stream_id = session.session_id.value, .offset = connection.recvStreamStats(session.session_id.value).?.highest_received_offset, .data = bytes.items } }});
-    connection.pacer.enabled = true;
+    connection.path0.pacer.enabled = true;
     connection.setMaxPacingRateBytesPerSecond(1000);
     quic.one_rtt.testing.exhaustPacingAt(connection, @intCast(std.Io.Clock.awake.now(threaded.io()).nanoseconds));
     const Sender = struct {
@@ -190,7 +190,7 @@ test "WebTransport ordinary shared DATAGRAM wait preserves sibling events" {
     var sender = Sender{ .session = session, .client = &fixture.client };
     var committed: usize = 99;
     try std.testing.expectError(error.InvalidSessionState, sendWithinBudget(&sender, threaded.io(), false, &.{"late"}, &committed));
-    connection.pacer.enabled = false;
+    connection.path0.pacer.enabled = false;
     var output: [32]u8 = undefined;
     const event = (try fixture.client.poll(session.session_id, &output)).?;
     try std.testing.expect(event == .session and event.session == .closed);

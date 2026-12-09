@@ -14,6 +14,7 @@ pub const client_trust = @import("client_trust.zig");
 pub const zero_rtt = @import("zero_rtt/mod.zig");
 pub const one_rtt = @import("one_rtt.zig");
 pub const packet_space = @import("packet_space.zig");
+pub const path = @import("path.zig");
 pub const stream_state = @import("stream.zig");
 pub const flow_control = @import("flow_control.zig");
 pub const recovery = @import("recovery.zig");
@@ -1721,11 +1722,11 @@ pub const Frame = union(enum) {
                 try writeNewConnectionIdFrameAssumeCapacity(list, new_connection_id);
             },
             .retire_connection_id => |retire| try writeSingleVarintFrameAssumeCapacity(list, @intFromEnum(FrameType.retire_connection_id), retire.sequence_number),
-            .path_challenge => |path| {
-                writeFixedPathFrameAssumeCapacity(list, @intFromEnum(FrameType.path_challenge), path);
+            .path_challenge => |path_data| {
+                writeFixedPathFrameAssumeCapacity(list, @intFromEnum(FrameType.path_challenge), path_data);
             },
-            .path_response => |path| {
-                writeFixedPathFrameAssumeCapacity(list, @intFromEnum(FrameType.path_response), path);
+            .path_response => |path_data| {
+                writeFixedPathFrameAssumeCapacity(list, @intFromEnum(FrameType.path_response), path_data);
             },
             .connection_close => |close| {
                 try writeTripleVarintPayloadFrameAssumeCapacity(

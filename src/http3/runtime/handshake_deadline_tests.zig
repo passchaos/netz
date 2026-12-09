@@ -125,7 +125,7 @@ fn aggregateHeadDeadline(io: std.Io) !void {
             try std.testing.expectEqualStrings("/after-timeout", request.request.path);
 
             const before_invalid_deadline =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             try std.testing.expectError(
                 error.Timeout,
                 session.sendResponsePacedWithDeadline(
@@ -136,7 +136,7 @@ fn aggregateHeadDeadline(io: std.Io) !void {
             );
             try std.testing.expectEqual(
                 before_invalid_deadline,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expectEqual(
                 @as(usize, 1),
@@ -169,7 +169,7 @@ fn aggregateHeadDeadline(io: std.Io) !void {
                 @intCast(fixed.now_ns.load(.acquire)),
             );
             const packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             if (session.sendResponsePacedWithDeadline(
                 request.stream_id,
                 .{ .status = 204 },
@@ -191,7 +191,7 @@ fn aggregateHeadDeadline(io: std.Io) !void {
                 !session.established.connection.closed();
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             session.established.connection.endpoint.io = fixed_delegate_io;
             try session.sendResponsePacedWithDeadline(
@@ -311,7 +311,7 @@ fn aggregateHeadDeadline(io: std.Io) !void {
         &client.established.connection,
         @intCast(fixed.now_ns.load(.acquire)),
     );
-    const packet_number = client.established.connection.path0.next_packet_number;
+    const packet_number = client.established.connection.path0.space.next_packet_number;
     try std.testing.expectError(
         error.Timeout,
         client.requestWithInformationalAndDeadline(
@@ -329,7 +329,7 @@ fn aggregateHeadDeadline(io: std.Io) !void {
     );
     try std.testing.expectEqual(@as(usize, 0), fixed.send_calls.load(.acquire));
     try std.testing.expectEqual(@as(usize, 0), fixed.duration_sleep_calls.load(.acquire));
-    try std.testing.expectEqual(packet_number, client.established.connection.path0.next_packet_number);
+    try std.testing.expectEqual(packet_number, client.established.connection.path0.space.next_packet_number);
     try std.testing.expectEqual(@as(usize, 1), client.request_lifecycle.count());
     try std.testing.expect(client.request_lifecycle.contains(0));
     try std.testing.expectEqual(@as(u62, 0), client.next_stream_id);
@@ -408,7 +408,7 @@ test "HTTP/3 streaming head deadlines validate before state mutation" {
                 session.established.connection.endpoint.allocator,
             );
             const packet_number =
-                session.established.connection.path0.next_packet_number;
+                session.established.connection.path0.space.next_packet_number;
             try std.testing.expectError(
                 error.Timeout,
                 session.startResponseWithDeadline(
@@ -420,7 +420,7 @@ test "HTTP/3 streaming head deadlines validate before state mutation" {
             );
             try std.testing.expectEqual(
                 packet_number,
-                session.established.connection.path0.next_packet_number,
+                session.established.connection.path0.space.next_packet_number,
             );
             try std.testing.expectEqual(
                 @as(usize, 1),
