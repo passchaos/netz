@@ -535,7 +535,7 @@ The cross-protocol resource table lives in
 | HTTP body (unified facade) | 16 MiB; applies to buffered and streamed bodies, raise `http1_limits`/`http2_limits.max_body_bytes` or `http3.handshake.session.max_body_bytes` |
 | HTTP/3 body override | `http3.handshake.session.max_body_bytes` |
 | QUIC CRYPTO reassembly | 256 KiB (`max_crypto_buffer`) |
-| QUIC 1-RTT datagram | 1200 bytes (`one_rtt.Config`), PMTUD opt-in |
+| QUIC 1-RTT datagram | Starts at 1200 bytes (`one_rtt.Config`); DPLPMTUD default-on for handshake connections (1472 ceiling), preconfigured transports opt in |
 | WebSocket frame/message | 16 MiB |
 | WebTransport | `Limits` session/stream/DATAGRAM queues |
 

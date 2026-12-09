@@ -87,13 +87,20 @@ pub const Http3ConnectOptions = struct {
     }
 
     /// Set the 1-RTT application packet size and raise the endpoint socket cap
-    /// to match. Lowering the application size does not lower the cap.
+    /// to match. With DPLPMTUD enabled this also caps the probe ceiling, so
+    /// the connection never grows past the caller's size. Sizes at or below
+    /// the QUIC minimum disable active probing. Lowering the application size
+    /// does not lower the cap.
     pub fn setApplicationDatagramSize(
         self: *Http3ConnectOptions,
         size: usize,
     ) void {
-        self.handshake.handshake
-            .initial_one_rtt_config.max_datagram_size = size;
+        const one_rtt = &self.handshake.handshake.initial_one_rtt_config;
+        one_rtt.max_datagram_size = size;
+        one_rtt.pmtud_max_probe_size = size;
+        if (size <= quic.pmtu.min_udp_payload_size) {
+            one_rtt.enable_pmtud = false;
+        }
         if (self.limits.quic.max_datagram_size < size) {
             self.limits.quic.max_datagram_size = size;
         }
@@ -699,11 +706,21 @@ test "H3 connect options expose flat handshake and session accessors" {
     );
 }
 
-test "H3 application datagram size keeps the socket cap at least as large" {
+test "H3 application datagram size caps the PMTUD probe and socket cap" {
     var options: Http3ConnectOptions = .{};
     const default_cap = options.limits.quic.max_datagram_size;
+    try std.testing.expect(
+        options.handshake.handshake.initial_one_rtt_config.enable_pmtud,
+    );
     options.setApplicationDatagramSize(1400);
     try std.testing.expectEqual(@as(usize, 1400), options.applicationDatagramSize());
+    try std.testing.expectEqual(
+        @as(usize, 1400),
+        options.handshake.handshake.initial_one_rtt_config.pmtud_max_probe_size,
+    );
+    try std.testing.expect(
+        options.handshake.handshake.initial_one_rtt_config.enable_pmtud,
+    );
     try std.testing.expectEqual(default_cap, options.limits.quic.max_datagram_size);
     options.setApplicationDatagramSize(default_cap + 512);
     try std.testing.expectEqual(
@@ -712,6 +729,14 @@ test "H3 application datagram size keeps the socket cap at least as large" {
     );
     options.setApplicationDatagramSize(1200);
     try std.testing.expectEqual(@as(usize, 1200), options.applicationDatagramSize());
+    try std.testing.expectEqual(
+        @as(usize, 1200),
+        options.handshake.handshake.initial_one_rtt_config.pmtud_max_probe_size,
+    );
+    // A cap at the QUIC minimum cannot grow, so active probing is disabled.
+    try std.testing.expect(
+        !options.handshake.handshake.initial_one_rtt_config.enable_pmtud,
+    );
     // Lowering the application size does not discard the larger socket cap.
     try std.testing.expectEqual(
         default_cap + 512,

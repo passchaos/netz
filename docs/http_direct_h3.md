@@ -62,10 +62,16 @@ bound. The old 4-KiB default could reject ordinary server certificate flights.
 Handshake-level CRYPTO flights are also split into datagrams capped at the
 1200-byte QUIC minimum path MTU, so certificate and mTLS flights never depend
 on IP fragmentation. The peer reassembles client CRYPTO across datagrams.
-Application data uses the 1-RTT `max_datagram_size`, which defaults to the
-1200-byte QUIC minimum; the endpoint's larger limit is a socket/receive cap, not
-the send packet size. Use `setApplicationDatagramSize` to raise both together;
-`Client.init` rejects a send size above the socket cap. PMTUD remains opt-in.
+Application data starts at the 1200-byte QUIC minimum and, with DPLPMTUD
+enabled by default on handshake-established connections, probes up to the
+1472-byte IPv4 UDP payload ceiling (or the peer's advertised
+`max_udp_payload_size`). The endpoint's larger limit is a socket/receive cap,
+not the send packet size. `setApplicationDatagramSize` caps the probe ceiling
+and raises the socket cap to match, so asking for 1400-byte application
+datagrams never probes to 1472; a size at or below the QUIC minimum disables
+active probing. `Client.init` rejects a send size above the socket cap.
+Preconfigured transports keep PMTUD opt-in through
+`PreconfiguredConnectionOptions.enable_pmtud`.
 
 ```zig
 var h3: netz.http.Http3ConnectOptions = .{};

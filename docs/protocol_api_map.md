@@ -138,7 +138,7 @@ verifier when its peer policy is unset even if an inactive bundle is present.
 | --- | --- |
 | QUIC CRYPTO reassembly | 256 KiB per encryption level (`max_crypto_buffer`); storage grows with received data up to that limit |
 | QUIC handshake datagram | 1200 bytes (minimum path MTU) |
-| QUIC 1-RTT send datagram | 1200 bytes (`one_rtt.Config`); `setApplicationDatagramSize` raises the socket cap too; PMTUD opt-in |
+| QUIC 1-RTT send datagram | Starts at 1200 bytes; DPLPMTUD default-on for handshake connections probes to 1472 (IPv4) or the peer's `max_udp_payload_size`; `setApplicationDatagramSize` caps the probe and raises the socket cap |
 | QUIC endpoint datagram | 65,535 bytes generic; H3 facade 4096 (socket/receive cap) |
 | HTTP body | 16 MiB per request/response in the unified facade |
 | HTTP head | 64 KiB H1; protocol-specific H2/H3 limits |
