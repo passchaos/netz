@@ -4353,6 +4353,73 @@ test "QUIC 1-RTT RFC 10069 PMTU state is per path" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 sendManyProgressOnPath batches per path" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer endpoint.deinit();
+    const keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x92} ** quic.protection.secret_len,
+    );
+    var connection = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "batch-local",
+        .peer_connection_id = "batch-peer",
+        .local_endpoint = .client,
+        .enable_pacing = false,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .max_datagram_size = 4096,
+    });
+    defer connection.deinit();
+    const path1 = try connection.addPath(1, 1, null);
+
+    const frames_a = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .offset = 0,
+        .data = "batch-a",
+    } }};
+    const frames_b = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .offset = 7,
+        .data = "batch-b",
+    } }};
+    const packets = [_][]const quic.Frame{ &frames_a, &frames_b };
+
+    // Unvalidated paths accept only probing frames.
+    try std.testing.expectError(
+        error.PathNotValidated,
+        connection.sendManyProgressOnPath(1, &packets, null),
+    );
+    path1.validated = true;
+    const result = try connection.sendManyProgressOnPath(1, &packets, null);
+    try std.testing.expectEqual(@as(usize, 2), result.sent_count);
+    try std.testing.expectEqual(@as(u64, 2), path1.space.next_packet_number);
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        connection.path0.space.next_packet_number,
+    );
+
+    try connection.abandonPath(1, 0);
+    try std.testing.expectError(
+        error.PathAbandoned,
+        connection.sendManyProgressOnPath(1, &packets, null),
+    );
+    // Path 0 delegates to the existing batch API.
+    const path0_result = try connection.sendManyProgressOnPath(0, &packets, null);
+    try std.testing.expectEqual(@as(usize, 2), path0_result.sent_count);
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

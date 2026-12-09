@@ -1742,6 +1742,34 @@ pub const Connection = struct {
         }
     }
 
+    /// Batched per-path send with the same prefix-progress contract as
+    /// `sendManyProgressAt`. Path 0 delegates to the existing batch path.
+    pub fn sendManyProgressOnPath(
+        self: *Connection,
+        path_id: u32,
+        packets: []const []const quic.Frame,
+        sent_time_ns: ?u64,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!ConnectionBatchSendResult {
+        if (path_id == 0) return self.sendManyProgressAt(packets, sent_time_ns);
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path.abandoned) return error.PathAbandoned;
+        if (!path.validated) {
+            for (packets) |frames| {
+                if (!framesArePathProbing(frames)) {
+                    return error.PathNotValidated;
+                }
+            }
+        }
+        return self.sendManyProgressAtImpl(
+            false,
+            packets,
+            &.{},
+            sent_time_ns,
+            path,
+            0,
+        );
+    }
+
     fn sendDatagramPacketsProgressAt(
         self: *Connection,
         packets: []const []const quic.Frame,
