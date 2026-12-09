@@ -6768,3 +6768,39 @@ test "QUIC 1-RTT queues RETIRE_CONNECTION_ID for retired peer IDs" {
     defer retire_packet.deinit(allocator);
     try std.testing.expectEqual(@as(usize, 0), server.local_connection_ids.count());
 }
+
+test "OneRttConfig enables DPLPMTUD by default" {
+    const defaults: quic.handshake.OneRttConfig = .{};
+    try std.testing.expect(defaults.enable_pmtud);
+    try std.testing.expectEqual(
+        quic.pmtu.max_ipv4_udp_payload_size,
+        defaults.pmtud_max_probe_size,
+    );
+    const explicit: quic.handshake.OneRttConfig = .{ .enable_pmtud = false };
+    try std.testing.expect(!explicit.enable_pmtud);
+}
+
+test "OneRttConfig.apply caps the datagram at the DPLPMTUD probe size" {
+    const keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x91} ** quic.protection.secret_len,
+    );
+    var peer_parameters = quic.practical_transport_parameters;
+    peer_parameters.max_udp_payload_size = 4096;
+    const config: quic.handshake.OneRttConfig = .{ .max_datagram_size = 4096 };
+    const applied = config.apply(
+        .version_1,
+        .{ .ip4 = .loopback(0) },
+        keys,
+        keys,
+        "test-local",
+        "test-peer",
+        .client,
+        quic.practical_transport_parameters,
+        peer_parameters,
+    );
+    try std.testing.expect(applied.enable_pmtud);
+    try std.testing.expectEqual(
+        quic.pmtu.max_ipv4_udp_payload_size,
+        applied.max_datagram_size,
+    );
+}
