@@ -49,6 +49,10 @@ After the fix on the same host:
 
 All six roots now pass natively on Linux; the earlier 7/11 crashes were the
 static-TLS/stack-size interaction, not a protocol wire-behavior difference.
+The HTTP/3 (1016/1016) and WebTransport (806/806) roots were re-run green
+after the sent-packet retirement, exact packet reserve and receive-batch
+drain changes; the TCP roots are unaffected and the full macOS library suite
+also passes after those changes.
 
 ## Preliminary HTTP/3 upload
 
