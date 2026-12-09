@@ -4748,7 +4748,7 @@ test "QUIC 1-RTT RFC 10069 MAX_PATH_ID raises the peer path ceiling" {
     // the path reference because its own MAX_PATH_ID raised the receive limit.
     const path3 = try client.openPath(3, null);
     path3.validated = true;
-    _ = try server.addPath(3, server.localMaxPathId().?, null);
+    _ = try server.acceptPath(3, null);
     server.pathState(3).?.validated = true;
     const token = [_]u8{0x71} ** 16;
     try client.sendPathNewConnectionId(3, "mx03", token);

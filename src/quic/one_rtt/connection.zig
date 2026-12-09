@@ -2685,6 +2685,18 @@ pub const Connection = struct {
         return self.addPath(path_id, limit, peer);
     }
 
+    /// Register a peer-initiated RFC 10069 path within the local MAX_PATH_ID
+    /// ceiling this endpoint advertised.
+    pub fn acceptPath(
+        self: *Connection,
+        path_id: u32,
+        peer: ?net.IpAddress,
+    ) PathRegistryError!*quic.path.State {
+        const limit = self.local_max_path_id orelse
+            return error.MultipathNotNegotiated;
+        return self.addPath(path_id, limit, peer);
+    }
+
     /// Latest PATHS_BLOCKED maximum reported by the peer, or null.
     pub fn peerPathsBlocked(self: *const Connection) ?u64 {
         return self.peer_paths_blocked;
