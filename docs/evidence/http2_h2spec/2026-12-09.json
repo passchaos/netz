@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-09",
+  "status": "passed",
+  "gate": "interop-http2-h2spec",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "base_revision": "9fad164d",
+  "h2spec": {
+    "version": "2.6.0",
+    "source_commit": "70ac2294010887f48b18e2d64f5cccd48421fad1",
+    "source": "https://github.com/summerwind/h2spec",
+    "binary_sha256": "70520eb7109a8fad3f16c2682ed0e672e1a55943e1512f7283b964271152eb00",
+    "note": "Same Go 1.24.13 darwin/arm64 build as the 2026-12-07 gate; the locked runtime verification in the runner passes."
+  },
+  "commands": [
+    "H2SPEC=/tmp/h2spec/h2spec-1.24 zig build interop-http2-h2spec -j1",
+    "H2SPEC=/tmp/h2spec/h2spec-1.24 zig build interop-http2-h2spec -j1 -- --tls",
+    "H2SPEC=/tmp/h2spec/h2spec-1.24 zig build interop-http2-h2spec -j1 -- --tls12"
+  ],
+  "server": "netz-h2spec-server, Debug, server_io=zio-std-io",
+  "results": [
+    {
+      "transport": "h2c",
+      "exit": 0,
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "failed": 0,
+      "log": "2026-12-09/h2c.log"
+    },
+    {
+      "transport": "tls13",
+      "exit": 0,
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "failed": 0,
+      "log": "2026-12-09/tls13.log"
+    },
+    {
+      "transport": "tls12",
+      "exit": 0,
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "failed": 0,
+      "log": "2026-12-09/tls12.log"
+    }
+  ],
+  "scope": "Current-tree conformance recheck after the shared HPACK Huffman decode optimization (big-endian bit-window refill and redundant-mask removal) and the subsequent HTTP/2-adjacent changes. All three transports pass strict mode, including the connection-error GOAWAY cases.",
+  "source_sha256": {
+    "tools/interop/http2_h2spec.sh": "322d7a87654d2933d1af72d31fc173be1cf8f860cb65a678ba4e0f752b108f7e",
+    "src/http2/mod.zig": "886b7bb488ccfece5100242039672c4becac5cff83a44b71f5f604913cb459fa",
+    "src/http2/runtime.zig": "536d6dad3a1ec711c0f4607aaa165852e5eed35db4b01c227d6b89ffd3799c62",
+    "src/http2/runtime/connection.zig": "ac8e6be37ab91734bb4456b296005cb1264cc0ada48ffa48e3c57848ea70b0b1",
+    "src/internal/hpack_huffman.zig": "f3f6e1f7b1b55f9c2d072bc15538e8688a981abf387a96840f6052f158a93633",
+    "src/http2/hpack/decode_fields.zig": "f73a51bff74f7a9ca74b271b585181f1f842348958ca9d7e1d764856237a6054"
+  }
+}
