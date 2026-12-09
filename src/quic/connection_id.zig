@@ -355,6 +355,10 @@ pub const PeerPool = struct {
 
 pub const LocalPool = struct {
     entries: [max_pool_size]Entry = .{Entry{}} ** max_pool_size,
+    /// RFC 10069 CID-to-path binding, parallel to `entries`. Zero means the
+    /// CID belongs to the initial path; retired slots are ignored because
+    /// `findPathId` only reads occupied entries.
+    path_ids: [max_pool_size]u32 = .{0} ** max_pool_size,
     next_sequence_number: u64 = 0,
     retire_prior_to: u64 = 0,
     /// Monotonic structural generation for endpoint CID-route mirrors. Only
@@ -366,8 +370,46 @@ pub const LocalPool = struct {
         if (connection_id.len == 0 or connection_id.len > max_connection_id_len) return error.InvalidConnectionId;
         self.entries[0] = .{ .sequence_number = 0, .connection_id_len = @intCast(connection_id.len), .stateless_reset_token = token, .stateless_reset_token_available = true, .occupied = true };
         @memcpy(self.entries[0].connection_id[0..connection_id.len], connection_id);
+        self.path_ids[0] = 0;
         self.next_sequence_number = 1;
         self.advanceActiveRevision();
+    }
+
+    fn entryIndex(self: *LocalPool, entry: *const Entry) usize {
+        const offset = @intFromPtr(entry) - @intFromPtr(&self.entries[0]);
+        return offset / @sizeOf(Entry);
+    }
+
+    /// Bind a local CID to an RFC 10069 path. Received 1-RTT packets whose
+    /// destination CID matches use that path's packet number space.
+    pub fn bindPath(
+        self: *LocalPool,
+        sequence_number: u64,
+        path_id: u32,
+    ) Error!void {
+        for (&self.entries, 0..) |*entry, index| {
+            if (!entry.occupied or entry.sequence_number != sequence_number) {
+                continue;
+            }
+            self.path_ids[index] = path_id;
+            return;
+        }
+        return error.UnknownConnectionId;
+    }
+
+    /// Resolve a destination CID to its RFC 10069 path. Null when the CID is
+    /// not one of this endpoint's active local CIDs.
+    pub fn findPathId(
+        self: *const LocalPool,
+        connection_id: []const u8,
+    ) ?u32 {
+        for (&self.entries, 0..) |*entry, index| {
+            if (!entry.occupied) continue;
+            if (std.mem.eql(u8, entry.slice(), connection_id)) {
+                return self.path_ids[index];
+            }
+        }
+        return null;
     }
 
     pub fn registerInitialWithStaticKey(
@@ -419,6 +461,7 @@ pub const LocalPool = struct {
             self.retire_prior_to = effective_retire_prior_to;
             entry.* = .{ .sequence_number = seq, .connection_id_len = @intCast(connection_id.len), .stateless_reset_token = token, .stateless_reset_token_available = true, .occupied = true };
             @memcpy(entry.connection_id[0..connection_id.len], connection_id);
+            self.path_ids[entryIndex(self, entry)] = 0;
             self.advanceActiveRevision();
             return .{ .new_connection_id = .{
                 .sequence_number = seq,

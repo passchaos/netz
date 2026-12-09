@@ -710,6 +710,37 @@ pub const Connection = struct {
         return self.findPath(path_id);
     }
 
+    /// Bind one of this endpoint's local connection IDs to an RFC 10069 path.
+    /// Incoming 1-RTT packets addressed to that CID are processed in the
+    /// bound path's packet number space without an explicit receive API call.
+    pub fn bindLocalConnectionIdToPath(
+        self: *Connection,
+        sequence_number: u64,
+        path_id: u32,
+    ) (Error || error{InvalidPathId})!void {
+        if (self.pathState(path_id) == null) return error.InvalidPathId;
+        try self.local_connection_ids.bindPath(sequence_number, path_id);
+    }
+
+    /// Select the receive path from the packet's destination CID. Only short
+    /// headers carry a bound path today; long headers stay on the initial
+    /// path.
+    fn receivePathForPacket(
+        self: *Connection,
+        bytes: []const u8,
+        destination_connection_id_len: usize,
+    ) *quic.path.State {
+        if (bytes.len < 1 + destination_connection_id_len) return &self.path0;
+        if ((bytes[0] & 0x80) != 0) return &self.path0;
+        const destination_connection_id =
+            bytes[1..][0..destination_connection_id_len];
+        const path_id = self.local_connection_ids.findPathId(
+            destination_connection_id,
+        ) orelse return &self.path0;
+        if (path_id == 0) return &self.path0;
+        return self.pathState(path_id) orelse &self.path0;
+    }
+
     /// Number of paths currently registered, including the initial path.
     pub fn pathCount(self: *const Connection) usize {
         return 1 + self.extra_paths.items.len;
@@ -12821,7 +12852,10 @@ pub const Connection = struct {
             ecn,
             now_ns,
             self.endpoint,
-            &self.path0,
+            self.receivePathForPacket(
+                bytes,
+                self.config.local_connection_id.len,
+            ),
         );
     }
 
@@ -13233,12 +13267,16 @@ pub const Connection = struct {
         const received_on = try self.validateReceiveEndpoint(
             routed.datagram.received_on,
         );
+        const path = self.receivePathForPacket(
+            routed.datagram.bytes,
+            routed.destination_connection_id.len,
+        );
         var packet = try self.openReceivedBytesWithFrameClose(
             routed.datagram.from,
             routed.datagram.bytes,
             routed.destination_connection_id.len,
             now_ns,
-            &self.path0,
+            path,
         );
         errdefer packet.deinit(self.endpoint.allocator);
         try self.validatePeerKeyPacketOrClose(
@@ -13273,7 +13311,7 @@ pub const Connection = struct {
             routed.datagram.from,
             received_on,
             packet.packet.payload,
-            &self.path0,
+            path,
             false,
         );
         const spin_connection_id_changed = !std.mem.eql(
@@ -13311,7 +13349,7 @@ pub const Connection = struct {
             packet.packet.packet_number,
             routed.datagram.bytes.len,
             packet.frames,
-            0,
+            path.space.path_id,
         );
         return packet;
     }

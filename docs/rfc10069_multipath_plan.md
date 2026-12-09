@@ -78,8 +78,12 @@ negotiation gating) while per-path connection behavior remains future work.
    path-aware: `packet_sent`/`packet_received` records carry the RFC 10069
    `path_id`. A received `PATH_ACK` also runs RFC 9002 packet-threshold loss
    detection on its path, and `retransmitPathPacketThresholdLosses` (drained
-   after extra-path receives) resends those losses there. Remaining:
-   CID-based receive routing, and per-path PTO backoff and PMTU.
+   after extra-path receives) resends those losses there. Local CIDs carry an
+   RFC 10069 path binding (`bindLocalConnectionIdToPath`), and 1-RTT receives
+   look up the packet's destination CID to select that path automatically
+   (long headers stay on the initial path). Remaining: PATH_NEW_CONNECTION_ID/
+   PATH_RETIRE_CONNECTION_ID and per-path CID limits, CID-based routing for
+   the batch visitor path, and per-path PTO backoff and PMTU.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path
