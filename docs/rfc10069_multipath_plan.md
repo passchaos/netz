@@ -113,7 +113,10 @@ negotiation gating) while per-path connection behavior remains future work.
 5. **Scheduler and interop.** Keep scheduling policy application-owned but
    provide a minimal round-robin/backup helper; run loopback multi-path
    aggregation and failover tests (127.0.0.1/2/3), then external interop if a
-   peer with RFC 10069 support is available.
+   peer with RFC 10069 support is available. — **partially done.** The
+   round-robin helper and a loopback self-interop aggregation test exist: one
+   STREAM is split across path 0 and a CID-routed path 1 and reassembled
+   byte-for-byte. Distinct loopback aliases and external interop remain.
 6. **Performance and evidence.** Measure aggregation, backup failover and
    single-path regression against the current stack; capture-backed wire
    accounting per path; update `docs/performance_status.md` only after
