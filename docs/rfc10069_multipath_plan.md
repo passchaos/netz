@@ -57,9 +57,13 @@ negotiation gating) while per-path connection behavior remains future work.
    extra paths. `Connection.sendOnPath(path_id, frames)` sends one packet on a
    registered path using that path's packet number, PPN nonce, congestion,
    pacer, RTT, ECN and recovery state while path 0 keeps the existing fast
-   path. Remaining: receive-side path selection (CID binding), batched
-   per-path sends, ACK generation/processing (`PATH_ACK`), path-aware
-   PTO/loss bookkeeping, PMTU per path, and path-aware qlog.
+   path. `processReceivedBytesOnPathAt(path_id, ...)` opens extra-path
+   datagrams with the PPN nonce, tracks their packet numbers in the path's
+   space without rewriting the primary peer address, and answers
+   ack-eliciting packets with `PATH_ACK` (`sendPathAck`); received `PATH_ACK`
+   frames acknowledge the target path's sent packets and drain its recovery
+   queue. Remaining: CID-based receive routing, batched per-path sends,
+   per-path loss/PTO and PMTU, ECN validation per path, and path-aware qlog.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

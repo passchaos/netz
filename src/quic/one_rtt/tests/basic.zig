@@ -2710,6 +2710,143 @@ test "QUIC 1-RTT RFC 10069 sendOnPath uses the path space and nonce" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x31, 0x32, 0x33, 0x34 };
+    const server_cid = [_]u8{ 0x41, 0x42, 0x43, 0x44 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x75} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x76} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    _ = try client.addPath(1, 1);
+    _ = try server.addPath(1, 1);
+
+    const frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .data = "multipath receive",
+    } }};
+    try client.sendOnPath(1, &frames);
+
+    // Server receives the datagram on path 1 and tracks it in the path-1
+    // space while leaving path 0 untouched.
+    var client_datagram = try server_endpoint.receiveBytes();
+    defer client_datagram.deinit(allocator);
+    var received = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        client_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer received.deinit(allocator);
+    try std.testing.expectEqual(@as(u64, 0), received.packet.packet_number);
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        server.pathState(1).?.space.expected_packet_number,
+    );
+    try std.testing.expectEqual(
+        @as(?u64, 0),
+        server.pathState(1).?.space.received.largestReceived(),
+    );
+    try std.testing.expectEqual(
+        @as(?u64, null),
+        server.path0.space.received.largestReceived(),
+    );
+
+    // The server automatically answers with a PATH_ACK on path 1.
+    try std.testing.expectEqual(
+        @as(usize, 1),
+        server.pathState(1).?.space.sent.packets.items.len,
+    );
+    var server_datagram = try client_endpoint.receiveBytes();
+    defer server_datagram.deinit(allocator);
+    var acked = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        server_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer acked.deinit(allocator);
+    try std.testing.expect(acked.frames.len == 1);
+    try std.testing.expect(acked.frames[0] == .path_ack);
+    try std.testing.expectEqual(@as(u64, 1), acked.frames[0].path_ack.path_id);
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        acked.frames[0].path_ack.ack.largest_acknowledged,
+    );
+
+    // The client applied the PATH_ACK to the path-1 sent packet.
+    try std.testing.expect(
+        client.pathState(1).?.space.sent.packets.items[0].acknowledged,
+    );
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        client.pathState(1).?.congestion.bytes_in_flight,
+    );
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        client.pathState(1).?.recovery.pendingCount(),
+    );
+    // Path 0 never carried either direction of this exchange.
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        client.path0.space.sent.packets.items.len,
+    );
+    try std.testing.expectEqual(
+        @as(?u64, null),
+        client.path0.space.received.largestReceived(),
+    );
+}
+
 test "QUIC 1-RTT partial reset delivery preserves fair polling" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

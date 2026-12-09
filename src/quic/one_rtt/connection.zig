@@ -6639,16 +6639,56 @@ pub const Connection = struct {
         stack_ranges: *[quic.packet_space.ReceivedPacketTracker.stack_ack_range_capacity]quic.AckRange,
         heap_ranges: *?[]quic.AckRange,
     ) Error!quic.AckFrame {
-        const extra_ranges = if (self.path0.space.received.ranges.items.len == 0)
+        return self.ackFrameForSendFor(
+            &self.path0,
+            ack_delay,
+            stack_ranges,
+            heap_ranges,
+        );
+    }
+
+    fn ackFrameForSendFor(
+        self: Connection,
+        path: *const quic.path.State,
+        ack_delay: u64,
+        stack_ranges: *[quic.packet_space.ReceivedPacketTracker.stack_ack_range_capacity]quic.AckRange,
+        heap_ranges: *?[]quic.AckRange,
+    ) Error!quic.AckFrame {
+        const extra_ranges = if (path.space.received.ranges.items.len == 0)
             0
         else
-            self.path0.space.received.ranges.items.len - 1;
+            path.space.received.ranges.items.len - 1;
         if (extra_ranges <= stack_ranges.len) {
-            return self.path0.space.received.ackFrameInto(stack_ranges, ack_delay);
+            return path.space.received.ackFrameInto(stack_ranges, ack_delay);
         }
         const allocated = try self.endpoint.allocator.alloc(quic.AckRange, extra_ranges);
         heap_ranges.* = allocated;
-        return self.path0.space.received.ackFrameInto(allocated, ack_delay);
+        return path.space.received.ackFrameInto(allocated, ack_delay);
+    }
+
+    /// Send the cumulative PATH_ACK for an RFC 10069 path above the initial
+    /// path. Path 0 delegates to the ordinary ACK path.
+    pub fn sendPathAck(
+        self: *Connection,
+        path_id: u32,
+        ack_delay: u64,
+    ) (Error || error{ MultipathControlPending, InvalidPathId })!void {
+        if (path_id == 0) return self.sendAck(ack_delay);
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        var stack_ranges: [quic.packet_space.ReceivedPacketTracker.stack_ack_range_capacity]quic.AckRange = undefined;
+        var heap_ranges: ?[]quic.AckRange = null;
+        defer if (heap_ranges) |ranges| self.endpoint.allocator.free(ranges);
+        const ack = try self.ackFrameForSendFor(
+            path,
+            ack_delay,
+            &stack_ranges,
+            &heap_ranges,
+        );
+        const frames = [_]quic.Frame{.{ .path_ack = .{
+            .path_id = path_id,
+            .ack = ack,
+        } }};
+        try self.sendOnPath(path_id, &frames);
     }
 
     pub fn sendAckForDelayNs(self: *Connection, ack_delay_ns: u64) Error!void {
@@ -9603,6 +9643,58 @@ pub const Connection = struct {
         self.path0.congestion.onRttSample(sample.largest_acknowledged, sample.latest_rtt_ns);
     }
 
+    /// Minimal RFC 10069 PATH_ACK processing for paths above the initial path.
+    ///
+    /// Acknowledges the target path's sent packets, takes an RTT sample,
+    /// releases congestion credit and drains that path's recovery queue.
+    /// Per-path loss detection, PMTU and ECN validation remain future work;
+    /// path 0 keeps the full ACK pipeline above.
+    fn applyPathAck(
+        self: *Connection,
+        path_ack: quic.PathAckFrame,
+        now_ns: ?u64,
+    ) Error!void {
+        const path_id = std.math.cast(u32, path_ack.path_id) orelse
+            return error.InvalidFrame;
+        const target = self.pathState(path_id) orelse
+            return error.InvalidFrame;
+        try target.space.sent.validateAckCoversSentPackets(path_ack.ack);
+        const rtt_sample = if (now_ns) |now|
+            try target.space.sent.ackRttSampleForPathEpoch(
+                path_ack.ack,
+                now,
+                self.config.peer_ack_delay_exponent,
+                null,
+            )
+        else
+            null;
+        const acked = try target.space.sent.applyAckDetailed(path_ack.ack);
+        if (rtt_sample) |sample| {
+            target.rtt_stats.updateAt(
+                sample.latest_rtt_ns,
+                sample.ack_delay_ns,
+                self.handshake_status.isConfirmed(),
+                sample.sent_time_ns,
+            );
+            target.congestion.onRttSample(
+                sample.largest_acknowledged,
+                sample.latest_rtt_ns,
+            );
+        }
+        target.congestion.onAckedWithContextAndUtilization(
+            acked.current_path_bytes,
+            acked.current_path_largest_sent_time_ns,
+            now_ns orelse self.monotonicNowNs(),
+            target.rtt_stats.smoothedOrInitial(),
+            target.congestion.isCongestionWindowUtilized(),
+        );
+        target.congestion.endAck();
+        _ = try target.recovery.applyAck(path_ack.ack);
+        if (acked.current_path_ack_eliciting_packets > 0) {
+            self.pto_count = 0;
+        }
+    }
+
     pub fn persistentCongestionPeriod(self: Connection) ?quic.packet_space.SentPacketTracker.PersistentCongestionPeriod {
         const largest = self.path0.space.sent.largestAcknowledged() orelse return null;
         const period = self.path0.space.sent.persistentCongestionPeriodForPathEpoch(
@@ -12082,6 +12174,7 @@ pub const Connection = struct {
             ecn,
             now_ns,
             received_on,
+            &self.path0,
         ) catch |err| {
             // Raised by receive packet-number preflight before frame effects.
             if (err == error.DuplicatePacket) return false;
@@ -12293,6 +12386,7 @@ pub const Connection = struct {
             from,
             received_on,
             packet.payload,
+            &self.path0,
             true,
         );
         self.peer_key_phase_order.accept(
@@ -12414,7 +12508,49 @@ pub const Connection = struct {
             ecn,
             now_ns,
             self.endpoint,
+            &self.path0,
         );
+    }
+
+    /// Receive one datagram on an RFC 10069 path.
+    ///
+    /// Path 0 keeps the existing receive behavior (including RFC 9000
+    /// migration bookkeeping). Extra paths are registered with `addPath` and
+    /// must be fed by the owner of that path's local address: they open with
+    /// the path-adjusted PPN nonce, track packet numbers in the path's space,
+    /// never rewrite the primary peer address, and acknowledge ack-eliciting
+    /// packets with a PATH_ACK sent on the same path.
+    pub fn processReceivedBytesOnPathAt(
+        self: *Connection,
+        path_id: u32,
+        from: net.IpAddress,
+        bytes: []const u8,
+        ecn: quic.packet_space.EcnCodepoint,
+        now_ns: ?u64,
+    ) (Error || error{ InvalidPathId, MultipathControlPending })!ReceivedPacket {
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path_id == 0) {
+            return self.processReceivedBytesAt(from, bytes, ecn, now_ns);
+        }
+        const packet = try self.processReceivedBytesWithDestinationIdAt(
+            from,
+            bytes,
+            self.config.local_connection_id.len,
+            ecn,
+            now_ns,
+            self.endpoint,
+            path,
+        );
+        if (frame_traits.ackEliciting(packet.frames)) {
+            self.sendPathAck(path_id, 0) catch |err| switch (err) {
+                // A paced or control-deferred ACK is retried by the peer's
+                // retransmission or the next receive turn; it must not fail
+                // an authenticated packet.
+                error.PacingLimited, error.MultipathControlPending => {},
+                else => return err,
+            };
+        }
+        return packet;
     }
 
     fn processReceivedBytesWithDestinationIdAt(
@@ -12425,6 +12561,7 @@ pub const Connection = struct {
         ecn: quic.packet_space.EcnCodepoint,
         now_ns: ?u64,
         received_on_value: ?*quic.runtime.Endpoint,
+        path: *quic.path.State,
     ) Error!ReceivedPacket {
         const received_on = try self.validateReceiveEndpoint(
             received_on_value,
@@ -12434,6 +12571,7 @@ pub const Connection = struct {
             bytes,
             destination_connection_id_len,
             now_ns,
+            path,
         );
         errdefer packet.deinit(self.endpoint.allocator);
         try self.validatePeerKeyPacketOrClose(
@@ -12442,11 +12580,18 @@ pub const Connection = struct {
             packet.packet.packet_number,
             now_ns,
         );
-        var peer_address_update = try self.preparePeerAddressUpdate(
-            from,
-            bytes.len,
-            packet.frames,
-        );
+        // RFC 9000 migration/NAT-rebinding bookkeeping applies to the initial
+        // path. RFC 10069 extra paths are additional tuples owned by the
+        // application, so they never rewrite the primary peer address.
+        const initial_path = path.space.path_id == 0;
+        var peer_address_update = if (initial_path)
+            try self.preparePeerAddressUpdate(
+                from,
+                bytes.len,
+                packet.frames,
+            )
+        else
+            PeerAddressUpdate.none;
         defer peer_address_update.deinit();
         self.installPreparedPeerAddressUpdate(&peer_address_update);
         defer self.rollbackPreparedPeerAddressUpdate(&peer_address_update);
@@ -12468,6 +12613,7 @@ pub const Connection = struct {
             from,
             received_on,
             packet.packet.payload,
+            path,
             false,
         );
         const spin_connection_id_changed = !std.mem.eql(
@@ -12483,6 +12629,15 @@ pub const Connection = struct {
         );
         self.commitPeerAddressUpdate(&peer_address_update);
         self.commitReceiveEndpoint(received_on, packet.frames);
+        if (!initial_path) {
+            self.observePacketReceived(
+                now_ns,
+                packet.packet.packet_number,
+                bytes.len,
+                packet.frames,
+            );
+            return packet;
+        }
         if (spin_connection_id_changed) {
             self.resetSpinValueForConnectionId();
             self.rememberCurrentValidatedPeerPath();
@@ -12541,6 +12696,7 @@ pub const Connection = struct {
             ecn,
             now_ns,
             received_on,
+            &self.path0,
         );
     }
 
@@ -12756,6 +12912,7 @@ pub const Connection = struct {
             routed.datagram.bytes,
             routed.destination_connection_id.len,
             now_ns,
+            &self.path0,
         );
         errdefer packet.deinit(self.endpoint.allocator);
         try self.validatePeerKeyPacketOrClose(
@@ -12790,6 +12947,7 @@ pub const Connection = struct {
             routed.datagram.from,
             received_on,
             packet.packet.payload,
+            &self.path0,
             false,
         );
         const spin_connection_id_changed = !std.mem.eql(
@@ -12837,13 +12995,17 @@ pub const Connection = struct {
         bytes: []const u8,
         destination_connection_id_len: usize,
         now_ns: ?u64,
+        path: *const quic.path.State,
     ) Error!ReceivedPacket {
         var decoded = quic.protection.openShortPacketWithKeyUpdateAndFixedBitPolicy(
             self.endpoint.allocator,
-            self.receive_key_phase.keyUpdateKeys(),
+            quic.protection.keyUpdateKeysWithPathIv(
+                self.receive_key_phase.keyUpdateKeys(),
+                path.space.path_id,
+            ),
             bytes,
             destination_connection_id_len,
-            self.path0.space.expected_packet_number,
+            path.space.expected_packet_number,
             self.config.accept_zero_fixed_bit,
         ) catch |err| return self.handlePacketProtectionErrorAt(
             err,
@@ -13046,6 +13208,7 @@ pub const Connection = struct {
             null,
             null,
             &triggering_frame_index,
+            &self.path0,
             false,
         );
     }
@@ -13060,6 +13223,7 @@ pub const Connection = struct {
         path_response_peer: ?net.IpAddress,
         path_response_endpoint: ?*quic.runtime.Endpoint,
         packet_payload: ?[]const u8,
+        path: *quic.path.State,
         comptime packet_number_prevalidated: bool,
     ) Error!void {
         var triggering_frame_index: ?usize = null;
@@ -13072,6 +13236,7 @@ pub const Connection = struct {
             path_response_peer,
             path_response_endpoint,
             &triggering_frame_index,
+            path,
             packet_number_prevalidated,
         ) catch |err| {
             const triggering_frame = if (triggering_frame_index) |index|
@@ -13106,10 +13271,11 @@ pub const Connection = struct {
         path_response_peer: ?net.IpAddress,
         path_response_endpoint: ?*quic.runtime.Endpoint,
         triggering_frame_index: *?usize,
+        path: *quic.path.State,
         comptime packet_number_prevalidated: bool,
     ) Error!void {
         if (!packet_number_prevalidated and
-            !try self.path0.space.received.wouldRecordFresh(packet_number))
+            !try path.space.received.wouldRecordFresh(packet_number))
         {
             return error.DuplicatePacket;
         }
@@ -13117,17 +13283,18 @@ pub const Connection = struct {
             frames,
             packet_destination_connection_id,
             triggering_frame_index,
+            path,
         );
         if (packet_number_prevalidated) {
-            if (!try self.path0.space.received.recordPrevalidatedWithEcn(
+            if (!try path.space.received.recordPrevalidatedWithEcn(
                 packet_number,
                 ecn,
             )) return error.DuplicatePacket;
-        } else if (!try self.path0.space.received.recordWithEcn(packet_number, ecn)) {
+        } else if (!try path.space.received.recordWithEcn(packet_number, ecn)) {
             return error.DuplicatePacket;
         }
-        if (packet_number >= self.path0.space.expected_packet_number) {
-            self.path0.space.expected_packet_number = packet_number + 1;
+        if (packet_number >= path.space.expected_packet_number) {
+            path.space.expected_packet_number = packet_number + 1;
         }
         const path_challenge_count = countPathChallenges(frames);
         const path_response_capacity = self.config.max_pending_path_responses -|
@@ -13370,6 +13537,7 @@ pub const Connection = struct {
                         self.pto_jitter_state.rearm();
                     }
                 },
+                .path_ack => |path_ack| try self.applyPathAck(path_ack, now_ns),
                 .max_data => |max_data| self.send_flow.updateLimit(max_data.maximum_data),
                 .max_stream_data => |max_stream_data| {
                     if (self.isClosedStream(max_stream_data.stream_id) or
@@ -13549,7 +13717,9 @@ pub const Connection = struct {
         frames: []const quic.Frame,
         packet_destination_connection_id: ?[]const u8,
         triggering_frame_index: *?usize,
+        path: *quic.path.State,
     ) Error!?quic.packet_space.SentPacketTracker.ValidatedAck {
+        _ = path;
         if (frames.len == 1 and frames[0] == .ack) {
             triggering_frame_index.* = 0;
             const validated = try self.path0.space.sent.validateAckForApply(
@@ -13558,6 +13728,25 @@ pub const Connection = struct {
             );
             triggering_frame_index.* = null;
             return validated;
+        }
+        if (frames.len == 1 and frames[0] == .path_ack) {
+            triggering_frame_index.* = 0;
+            const local_max = self.config.local_initial_max_path_id orelse
+                return error.InvalidFrame;
+            if (quic.multipathPathIdExceedsLimit(frames[0], local_max)) {
+                return error.InvalidFrame;
+            }
+            const path_id = std.math.cast(
+                u32,
+                frames[0].path_ack.path_id,
+            ) orelse return error.InvalidFrame;
+            const target = self.pathState(path_id) orelse
+                return error.InvalidFrame;
+            try target.space.sent.validateAckCoversSentPackets(
+                frames[0].path_ack.ack,
+            );
+            triggering_frame_index.* = null;
+            return null;
         }
         if (frames.len == 1 and frames[0] == .stream) {
             if (self.isClosedStream(frames[0].stream.stream_id)) {
@@ -13640,6 +13829,20 @@ pub const Connection = struct {
                     // multi-frame packets.
                     try self.path0.space.sent.validateAckCoversSentPackets(ack);
                 },
+                .path_ack => |path_ack| {
+                    const local_max = self.config.local_initial_max_path_id orelse
+                        return error.InvalidFrame;
+                    if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
+                        return error.InvalidFrame;
+                    }
+                    const path_id = std.math.cast(u32, path_ack.path_id) orelse
+                        return error.InvalidFrame;
+                    const target = self.pathState(path_id) orelse
+                        return error.InvalidFrame;
+                    try target.space.sent.validateAckCoversSentPackets(
+                        path_ack.ack,
+                    );
+                },
                 .stream => |stream| {
                     if (self.isClosedStream(stream.stream_id)) {
                         try self.validateStreamReceiveFrameId(stream.stream_id);
@@ -13703,7 +13906,6 @@ pub const Connection = struct {
                 // path identifier must stay within the advertised limit.
                 // Per-path state arrives with the milestone-2 packet number
                 // spaces.
-                .path_ack,
                 .path_abandon,
                 .path_status_backup,
                 .path_status_available,
