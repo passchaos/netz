@@ -62,6 +62,7 @@ performance record.
 | [http3_complete_requests.md](http3_complete_requests.md) | Complete-request HTTP/3 path. |
 | [http3_complete_responses.md](http3_complete_responses.md) | Complete-response HTTP/3 path. |
 | [http3_multipath.md](http3_multipath.md) | Application-level multipath over independent QUIC connections, the cross-host probe, and the multi-NIC test recipe. |
+| [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) | RFC 10069 QUIC multipath scope, milestones, risks and acceptance gates (not implemented yet). |
 | [http_digest.md](http_digest.md) | RFC 9530 content/representation digests, algorithm preferences and streaming integrity verification. |
 | [authentication.md](authentication.md) | HTTP/WebSocket/WebTransport/MQTT credential transport, TLS client identity, verifier and admission boundaries. |
 | [http_proxy.md](http_proxy.md) | HTTP proxy behavior. |

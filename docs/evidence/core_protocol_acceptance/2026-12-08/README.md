@@ -74,8 +74,15 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   quic.tech 200, Meta 302; two consecutive full runs on 2026-12-09). The
   2026-12-08 Cloudflare/quic.tech failures were network/key-share flakiness
   that no longer reproduces on this host. Keep watching on other networks.
-- Active QUIC IP migration across distinct loopback aliases; this host does not
-  assign 127.0.0.2/3. NAT rebinding and the in-repo path fuzz remain covered.
+- QUIC IP migration across distinct loopback aliases is verified on the Linux
+  host (127.0.0.1/2/3; see the Linux recheck below). The macOS host cannot run
+  it without those aliases; NAT rebinding and the in-repo path fuzz remain
+  covered.
+- RFC 10069 (QUIC multipath, formerly `draft-ietf-quic-multipath`) is
+  published but not implemented. Scope, milestones, risks and acceptance
+  gates are in `docs/rfc10069_multipath_plan.md`; netz currently provides
+  RFC 9000 migration/path validation and application-level multipath over
+  independent connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
@@ -83,7 +90,8 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   [gate log](../../webtransport_h2_python/2026-12-08/gate-26a4ed45.log)).
   Browser HTTP/2 deployment coverage and complete draft conformance remain
   open.
-- Repeatable native runs beyond macOS aarch64.
+- Repeatable native runs beyond macOS aarch64 are recorded on the Linux host
+  (`docs/evidence/linux_verify/2026-12-09/README.md`).
 - The performance phase, after functional acceptance.
 
 ## Recheck at `400a3c96`

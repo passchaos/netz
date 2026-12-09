@@ -1,0 +1,83 @@
+# RFC 10069 QUIC multipath — implementation plan
+
+Status: **not implemented**. netz supports RFC 9000 connection migration and
+path validation (active migration, NAT rebinding, preferred address,
+`disable_active_migration`), and application-level multipath over independent
+connections (`docs/http3_multipath.md`). RFC 10069 (formerly
+`draft-ietf-quic-multipath`) is a published IETF QUIC extension and is the one
+remaining QUIC RFC capability with no netz implementation.
+
+## What the RFC adds
+
+- Transport parameter `initial_max_path_id` (0x3e): the highest path ID an
+  endpoint will maintain at handshake.
+- Path IDs: path 0 is the initial path; new IDs are monotonically increasing
+  and never reused. Every connection ID is bound to exactly one path ID.
+- One packet number space **per path**; each path's numbers start at 0. The
+  AEAD nonce uses a 96-bit path-and-packet-number (PPN) field instead of the
+  packet number alone, so nonces stay unique across paths.
+- 1-RTT-only frames:
+  - `PATH_ACK` (0x3e/0x3f, with and without ECN counts)
+  - `PATH_ABANDON` (0x3e75)
+  - `PATH_STATUS_BACKUP` (0x3e76), `PATH_STATUS_AVAILABLE` (0x3e77)
+  - `PATH_NEW_CONNECTION_ID` (0x3e78), `PATH_RETIRE_CONNECTION_ID` (0x3e79)
+  - `MAX_PATH_ID` (0x3e7a), `PATHS_BLOCKED` (0x3e7b),
+    `PATH_CIDS_BLOCKED` (0x3e7c)
+- Standard `NEW_CONNECTION_ID`/`RETIRE_CONNECTION_ID` remain valid for path 0
+  only; CID rotation cannot cross paths. Retiring CIDs does not close a path;
+  only `PATH_ABANDON` does.
+- RFC 9000 `PATH_CHALLENGE`/`PATH_RESPONSE` validate new paths; the RFC leaves
+  address discovery and traffic scheduling to the application.
+
+## Milestones
+
+1. **Wire foundation (no behavior change).** Add `initial_max_path_id` to
+   transport parameters (default disabled), add the nine frame types to the
+   codec with encode/decode/wire-length coverage, and reject every `PATH_*`
+   frame as a protocol violation unless multipath was negotiated. Unit tests:
+   transport-parameter round trip, frame round trips at varint boundaries,
+   rejection without negotiation, and unknown-frame behavior unchanged.
+2. **Per-path packet number spaces.** Introduce path-ID plumbing into the
+   connection: per-path packet number allocation, PPN nonce derivation,
+   per-path sent/received trackers, ACK generation/processing (`PATH_ACK`),
+   RTT/loss/PTO and congestion state per path, and path-aware qlog.
+3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
+   `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
+   `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path
+   `active_connection_id_limit`, and `PATH_ABANDON` retirement semantics.
+4. **Path lifecycle and status.** Open/validate new paths (PATH_CHALLENGE/
+   PATH_RESPONSE), advertise `PATH_STATUS_BACKUP`/`PATH_STATUS_AVAILABLE`,
+   enforce per-path anti-amplification, and expose an application-facing
+   path API (open path, abandon path, set status, query state).
+5. **Scheduler and interop.** Keep scheduling policy application-owned but
+   provide a minimal round-robin/backup helper; run loopback multi-path
+   aggregation and failover tests (127.0.0.1/2/3), then external interop if a
+   peer with RFC 10069 support is available.
+6. **Performance and evidence.** Measure aggregation, backup failover and
+   single-path regression against the current stack; capture-backed wire
+   accounting per path; update `docs/performance_status.md` only after
+   fixed-binary interleaved A/Bs.
+
+## Risks
+
+- Milestone 2 rewrites packet-number/nonce/recovery plumbing shared by every
+  QUIC path; it needs the full QUIC root and interop gates before any
+  performance work.
+- RFC 10069 changes the AEAD nonce construction; a mistake is a wire-visible
+  security bug, so the PPN derivation needs independent vectors and negative
+  tests.
+- No known shipping external peer is guaranteed to implement RFC 10069; interop
+  may start with self-interop and unit vectors until a peer is available.
+- Migration and multipath must coexist: the RFC's path IDs supersede the
+  RFC 9000 migration path-epoch bookkeeping, so milestone 2 must reconcile
+  both models rather than layering one on the other.
+
+## Acceptance gates
+
+- QUIC root (`test-quic`) and the existing migration/handshake-fault interop
+  gates stay green at every milestone.
+- New tests: transport-parameter negotiation, frame codecs, PPN nonce vectors,
+  per-path ACK/recovery, CID binding limits, path abandon/status, aggregation
+  and failover.
+- No default behavior change: a peer that does not advertise
+  `initial_max_path_id` must see exactly today's single-path behavior.
