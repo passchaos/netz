@@ -11,8 +11,26 @@ const std = @import("std");
 const netz = @import("netz");
 const quic = netz.quic;
 const one_rtt = quic.one_rtt;
+const net = std.Io.net;
 
 const Mode = enum { single, dual };
+
+fn bindBenchEndpoint(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    address_text: ?[]const u8,
+) !quic.runtime.Endpoint {
+    const address: net.Ip4Address = if (address_text) |text|
+        net.Ip4Address.parse(text, 0) catch return error.InvalidArguments
+    else
+        net.Ip4Address.loopback(0);
+    return quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = address },
+        .{ .max_datagram_size = 4096 },
+    );
+}
 
 const Shared = struct {
     server: *one_rtt.Connection,
@@ -184,21 +202,35 @@ fn runOnce(
     batch_len: usize,
     path_ack_threshold: u64,
     path_ack_delay_us: u64,
+    alias: bool,
 ) !f64 {
-    var server_endpoint = try quic.runtime.Endpoint.bind(
+    var server_endpoint = try bindBenchEndpoint(
         allocator,
         io,
-        .{ .ip4 = .loopback(0) },
-        .{ .max_datagram_size = 4096 },
+        if (alias) "127.0.0.1" else null,
     );
     defer server_endpoint.deinit();
-    var client_endpoint = try quic.runtime.Endpoint.bind(
+    var client_endpoint = try bindBenchEndpoint(
         allocator,
         io,
-        .{ .ip4 = .loopback(0) },
-        .{ .max_datagram_size = 4096 },
+        if (alias) "127.0.0.2" else null,
     );
     defer client_endpoint.deinit();
+    var client_endpoint_b: ?quic.runtime.Endpoint = if (alias)
+        try bindBenchEndpoint(allocator, io, "127.0.0.3")
+    else
+        null;
+    defer if (client_endpoint_b) |*endpoint| endpoint.deinit();
+    if (alias) {
+        std.debug.print(
+            "alias_ports server={d} client_a={d} client_b={d}\n",
+            .{
+                server_endpoint.address().ip4.port,
+                client_endpoint.address().ip4.port,
+                if (client_endpoint_b) |endpoint| endpoint.address().ip4.port else 0,
+            },
+        );
+    }
 
     const client_cid = [_]u8{ 0x0a, 0x0b, 0x0c, 0x0d };
     const server_cid = [_]u8{ 0x1a, 0x1b, 0x1c, 0x1d };
@@ -242,6 +274,12 @@ fn runOnce(
     if (mode == .dual) {
         const path1 = try client.addPath(1, 1, null);
         path1.validated = true;
+        // The alias arm carries path 1 over a second client socket; the server
+        // still answers on the primary client address so one service loop can
+        // drain both paths' ACKs.
+        if (client_endpoint_b) |*endpoint_b| {
+            try client.setPathLocalEndpoint(1, endpoint_b);
+        }
         _ = try server.addPath(1, 1, null);
         server.pathState(1).?.validated = true;
         const server_token = [_]u8{0x44} ** 16;
@@ -266,7 +304,7 @@ fn runOnce(
         defer ack_datagram.deinit(allocator);
         var ack_packet = try server.processReceivedBytesOnPathAt(
             1,
-            client_endpoint.address(),
+            ack_datagram.from,
             ack_datagram.bytes,
             .not_ect,
             null,
@@ -276,7 +314,7 @@ fn runOnce(
         defer client_datagram.deinit(allocator);
         var client_packet = try server.processReceivedBytesOnPathAt(
             1,
-            client_endpoint.address(),
+            client_datagram.from,
             client_datagram.bytes,
             .not_ect,
             null,
@@ -379,6 +417,20 @@ fn runOnce(
         );
         return err;
     }
+    if (alias) {
+        const path0_stats = client.pathStats(0).?;
+        const path1_stats = client.pathStats(1);
+        std.debug.print(
+            "alias_stats mode={s} path0_sent={d} path0_recv={d} path1_sent={d} path1_recv={d}\n",
+            .{
+                modeName(mode),
+                path0_stats.bytes_sent,
+                path0_stats.bytes_received,
+                if (path1_stats) |stats| stats.bytes_sent else 0,
+                if (path1_stats) |stats| stats.bytes_received else 0,
+            },
+        );
+    }
     const elapsed = started.durationTo(std.Io.Clock.awake.now(io));
     return @as(f64, @floatFromInt(elapsed.nanoseconds)) /
         @as(f64, std.time.ns_per_s);
@@ -409,6 +461,7 @@ pub fn main(init: std.process.Init) !void {
     var batch_len: usize = 1;
     var path_ack_threshold: u64 = 1;
     var path_ack_delay_us: u64 = 0;
+    var alias = false;
     while (args.next()) |arg| {
         if (std.mem.eql(u8, arg, "--bytes")) {
             total_bytes = try std.fmt.parseInt(
@@ -446,8 +499,10 @@ pub fn main(init: std.process.Init) !void {
                 args.next() orelse return error.InvalidArguments,
                 10,
             );
+        } else if (std.mem.eql(u8, arg, "--alias")) {
+            alias = true;
         } else {
-            std.debug.print("usage: netz-quic-multipath-bench [--bytes N] [--chunk N] [--rounds N] [--batch N] [--path-ack N] [--path-ack-delay-us N]\n", .{});
+            std.debug.print("usage: netz-quic-multipath-bench [--bytes N] [--chunk N] [--rounds N] [--batch N] [--path-ack N] [--path-ack-delay-us N] [--alias]\n", .{});
             return error.InvalidArguments;
         }
     }
@@ -475,6 +530,7 @@ pub fn main(init: std.process.Init) !void {
                 batch_len,
                 path_ack_threshold,
                 path_ack_delay_us,
+                alias,
             );
             const mib_s = (@as(f64, @floatFromInt(total_bytes)) / (1024.0 * 1024.0)) / seconds;
             std.debug.print(
