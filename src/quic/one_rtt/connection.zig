@@ -167,6 +167,8 @@ pub const Connection = struct {
     /// RFC 10069 paths above the initial path. Each entry owns independent
     /// packet numbers, ACK history, sent-packet recovery and transport state.
     extra_paths: std.ArrayList(quic.path.State) = .empty,
+    /// Round-robin helper for applications that do not own scheduling.
+    path_scheduler: quic.path.Scheduler = .{},
     path_validation: quic.path_validation.State,
     peer_connection_ids: quic.connection_id.PeerPool = .{},
     local_connection_ids: quic.connection_id.LocalPool = .{},
@@ -2474,6 +2476,16 @@ pub const Connection = struct {
     ) ?quic.path.Status {
         const path = self.pathState(path_id) orelse return null;
         return path.peer_status;
+    }
+
+    /// Round-robin over path 0 and registered paths that can carry ordinary
+    /// traffic. Skips unvalidated, abandoned and peer-requested backup paths;
+    /// returns null when no path is eligible.
+    pub fn nextSchedulablePath(self: *Connection) ?u32 {
+        return self.path_scheduler.next(
+            &self.path0,
+            self.extra_paths.items,
+        );
     }
 
     /// Abandon an RFC 10069 path above the initial path. Sends PATH_ABANDON on

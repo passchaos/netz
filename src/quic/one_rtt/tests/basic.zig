@@ -3553,6 +3553,62 @@ test "QUIC 1-RTT RFC 10069 PATH_ABANDON stops both sides" {
     try std.testing.expect(!client.path0.abandoned);
 }
 
+test "QUIC 1-RTT RFC 10069 scheduler round-robins eligible paths" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{},
+    );
+    defer endpoint.deinit();
+    const keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x85} ** quic.protection.secret_len,
+    );
+    var connection = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "scheduler-local",
+        .peer_connection_id = "scheduler-peer",
+        .local_endpoint = .client,
+        .enable_pacing = false,
+        .local_initial_max_path_id = 2,
+        .peer_initial_max_path_id = 2,
+        .max_extra_paths = 2,
+    });
+    defer connection.deinit();
+
+    (try connection.addPath(1, 2, null)).validated = true;
+    (try connection.addPath(2, 2, null)).validated = true;
+
+    // Round-robin includes the initial path and both extras.
+    try std.testing.expectEqual(@as(?u32, 0), connection.nextSchedulablePath());
+    try std.testing.expectEqual(@as(?u32, 1), connection.nextSchedulablePath());
+    try std.testing.expectEqual(@as(?u32, 2), connection.nextSchedulablePath());
+    try std.testing.expectEqual(@as(?u32, 0), connection.nextSchedulablePath());
+
+    // A peer-requested backup path is skipped.
+    connection.pathState(1).?.peer_status = .backup;
+    try std.testing.expectEqual(@as(?u32, 2), connection.nextSchedulablePath());
+    try std.testing.expectEqual(@as(?u32, 0), connection.nextSchedulablePath());
+
+    // Abandoned paths are skipped as well.
+    try connection.abandonPath(2, 0);
+    try std.testing.expectEqual(@as(?u32, 0), connection.nextSchedulablePath());
+    try std.testing.expectEqual(@as(?u32, 0), connection.nextSchedulablePath());
+
+    // Unvalidated extras are skipped until validation succeeds.
+    connection.pathState(1).?.peer_status = .available;
+    connection.pathState(1).?.validated = false;
+    try std.testing.expectEqual(@as(?u32, 0), connection.nextSchedulablePath());
+    connection.pathState(1).?.validated = true;
+    try std.testing.expectEqual(@as(?u32, 1), connection.nextSchedulablePath());
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

@@ -97,3 +97,34 @@ pub const State = struct {
         self.* = undefined;
     }
 };
+
+/// Minimal RFC 10069 scheduling helper. The RFC leaves traffic scheduling to
+/// the application; this round-robin cursor skips paths that cannot carry
+/// ordinary traffic (unvalidated, abandoned, or peer-requested backup).
+pub const Scheduler = struct {
+    cursor: usize = 0,
+
+    pub fn next(
+        self: *Scheduler,
+        path0: *const State,
+        extras: []const State,
+    ) ?u32 {
+        const count = 1 + extras.len;
+        var offset: usize = 0;
+        while (offset < count) : (offset += 1) {
+            const index = (self.cursor + offset) % count;
+            const state = if (index == 0) path0 else &extras[index - 1];
+            if (!eligible(state)) continue;
+            self.cursor = (index + 1) % count;
+            return state.space.path_id;
+        }
+        return null;
+    }
+
+    fn eligible(state: *const State) bool {
+        if (state.abandoned) return false;
+        if (state.space.path_id != 0 and !state.validated) return false;
+        if (state.peer_status == .backup) return false;
+        return true;
+    }
+};
