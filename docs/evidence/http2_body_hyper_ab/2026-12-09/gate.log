@@ -22,3 +22,24 @@ body=1048576 pair=13 netz_ns=1295677 hyper_ns=1166862
 body=1048576 pair=14 netz_ns=955990 hyper_ns=1107370
 body=1048576 pair=15 netz_ns=988534 hyper_ns=1176506
 body=1048576 pair=16 netz_ns=1017804 hyper_ns=1459037
+# Pinned to CPUs 2-3 (taskset -c 2-3), ABBA interleaved:
+body=16384 pair=1 netz_ns=16943 hyper_ns=35903
+body=16384 pair=2 netz_ns=16845 hyper_ns=36970
+body=16384 pair=3 netz_ns=17004 hyper_ns=36757
+body=16384 pair=4 netz_ns=16779 hyper_ns=36764
+body=16384 pair=5 netz_ns=17346 hyper_ns=36144
+body=16384 pair=6 netz_ns=17401 hyper_ns=36507
+body=16384 pair=7 netz_ns=17221 hyper_ns=36406
+body=16384 pair=8 netz_ns=17313 hyper_ns=36422
+body=1048576 pair=1 netz_ns=941371 hyper_ns=1334633
+body=1048576 pair=2 netz_ns=916576 hyper_ns=1313450
+body=1048576 pair=3 netz_ns=921486 hyper_ns=1353067
+body=1048576 pair=4 netz_ns=924430 hyper_ns=1322037
+body=1048576 pair=5 netz_ns=926369 hyper_ns=1343560
+body=1048576 pair=6 netz_ns=922702 hyper_ns=1328734
+body=1048576 pair=7 netz_ns=938752 hyper_ns=1464156
+body=1048576 pair=8 netz_ns=1005313 hyper_ns=1427158
+body=1048576 pair=9 netz_ns=997199 hyper_ns=1465780
+body=1048576 pair=10 netz_ns=1018980 hyper_ns=1445487
+body=1048576 pair=11 netz_ns=1013332 hyper_ns=1470391
+body=1048576 pair=12 netz_ns=1008838 hyper_ns=1456192

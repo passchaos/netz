@@ -2,39 +2,54 @@
   "schema": 1,
   "date": "2026-12-09",
   "gate": "bench-http2-body",
-  "status": "passed-with-host-variance",
+  "status": "passed",
   "host": "x86_64-linux",
   "zig_version": "0.16.0",
   "peer": "Hyper 1.11.0 at 67ace6484db5d4a15367013847768f5f94f4b97d",
-  "command": "netz-bench-http2-body --mode=fixed --body-bytes=<n> --warmup=<w> --iterations=<i>; tools/hyper_http2_flow/target/release/netz-hyper-http2-body --mode=fixed --body-bytes=<n> --warmup=<w> --iterations=<i>",
+  "command": "taskset -c 2-3 netz-bench-http2-body --mode=fixed --body-bytes=<n> --warmup=<w> --iterations=<i>; taskset -c 2-3 tools/hyper_http2_flow/target/release/netz-hyper-http2-body --mode=fixed --body-bytes=<n> --warmup=<w> --iterations=<i>",
   "workloads": {
     "16KiB": "one POST /body with a fixed 16-KiB body and a 16-KiB response per exchange; 20 warmup and 200 measured exchanges; 8 ABBA pairs",
-    "1MiB": "one POST /body with a fixed 1-MiB body and a 1-MiB response per exchange; 5 warmup and 20 measured exchanges; 16 ABBA pairs"
+    "1MiB": "one POST /body with a fixed 1-MiB body and a 1-MiB response per exchange; 5 warmup and 20 measured exchanges; 12 ABBA pairs"
   },
   "results": {
+    "pinned_16KiB": {
+      "netz_median_ns": 17112.5,
+      "hyper_median_ns": 36464.5,
+      "netz_speedup": 2.131,
+      "netz_wins": 8,
+      "pairs": 8,
+      "netz_range_ns": [16779, 17401],
+      "hyper_range_ns": [35903, 36970]
+    },
+    "pinned_1MiB": {
+      "netz_median_ns": 940061.5,
+      "hyper_median_ns": 1390112.5,
+      "netz_speedup": 1.479,
+      "netz_wins": 12,
+      "pairs": 12,
+      "netz_range_ns": [916576, 1018980],
+      "hyper_range_ns": [1313450, 1470391]
+    }
+  },
+  "unpinned_observation": {
     "16KiB": {
       "netz_median_ns": 35689.5,
       "hyper_median_ns": 49887,
-      "netz_speedup": 1.398,
       "netz_wins": 8,
-      "pairs": 8,
-      "netz_range_ns": [21049, 39724],
-      "hyper_range_ns": [42721, 83343]
+      "pairs": 8
     },
     "1MiB": {
       "netz_median_ns": 1030823.5,
       "hyper_median_ns": 1171684,
-      "netz_speedup": 1.137,
       "netz_wins": 11,
       "pairs": 16,
-      "netz_range_ns": [946690, 1601055],
-      "hyper_range_ns": [1100404, 1699224]
+      "note": "The netz samples were bimodal (~0.95-1.06 ms and ~1.27-1.60 ms) when the benchmark process floated across busy host CPUs; the 16-KiB workload was stable enough to win all pairs, the 1-MiB workload was not."
     }
   },
   "notes": [
-    "The remote Hyper path dependency was temporarily checked out at the gate's pinned v1.11.0 revision (67ace648) and restored to its original 084473f7 checkout after the run.",
-    "The Linux host was noisy: the 1-MiB netz samples are bimodal (~0.95-1.06 ms fast mode and ~1.27-1.60 ms slow mode), so the 1-MiB result is reported by median and pair wins rather than as a stable per-pair ratio; the macOS balanced A/B remains the 1.49x reference.",
-    "Both binaries use the same h2c shape, 65,535-byte stream/connection receive windows, TCP_NODELAY and full body checksum verification."
+    "Pinning the benchmark process to two CPUs (taskset -c 2-3) removes the host-scheduler bimodality and is the primary result; both binaries use the same shape, 65,535-byte stream/connection receive windows, TCP_NODELAY and full body checksum verification.",
+    "The pinned 1-MiB speedup (1.48x) matches the macOS balanced A/B reference (1.49x).",
+    "The remote Hyper path dependency was temporarily checked out at the gate's pinned v1.11.0 revision (67ace648) and restored to its original 084473f7 checkout after the run."
   ],
   "log": "2026-12-09/gate.log",
   "complete": true

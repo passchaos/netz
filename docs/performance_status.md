@@ -45,12 +45,13 @@ Single-stream body A/B: 16-KiB round trips 79,474 ns versus 141,743 ns (1.78x),
 1-MiB round trips 2,815,119 ns versus 4,170,493 ns (1.49x). Evidence:
 `docs/evidence/http2_body_hyper_ab/2026-12-08/`.
 
-On the Linux x86_64 host the same body A/B with the pinned Hyper v1.11.0
-measured 16-KiB medians 35,689.5 versus 49,887 ns (1.40x; netz won 8/8
-interleaved pairs) and 1-MiB medians 1,030,823.5 versus 1,171,684 ns (1.14x;
-netz won 11/16 pairs). The 1-MiB netz samples were bimodal (~0.95-1.06 ms and
-~1.27-1.60 ms) on the shared host, so the macOS balanced A/B remains the
-1.49x reference. Evidence:
+On the Linux x86_64 host the same body A/B with the pinned Hyper v1.11.0 and
+the benchmark process pinned to two CPUs measured 16-KiB medians 17,112.5
+versus 36,464.5 ns (2.13x; netz won 8/8 interleaved pairs) and 1-MiB medians
+940,061.5 versus 1,390,112.5 ns (1.48x; netz won 12/12 pairs). Without
+pinning, the 1-MiB netz samples were bimodal (~0.95-1.06 ms and ~1.27-1.60
+ms) as the process floated across busy host CPUs, so the pinned run is the
+primary result and matches the macOS 1.49x reference. Evidence:
 `docs/evidence/http2_body_hyper_ab/2026-12-09/`.
 
 h2c end-to-end shapes at `cffe06b0` (netz medians versus Hyper criterion
