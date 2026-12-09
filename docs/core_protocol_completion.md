@@ -152,9 +152,12 @@ current source and appropriate runtime evidence before being closed.
   keep-alive, concurrency, flow-blocked cancellation, GOAWAY drain, pooled
   senders, redirects, CONNECT proxy and KeyUpdate) on the current tree. The
   shared HPACK Huffman decode optimization therefore kept HTTP/2 conformance
-  and interoperability. Evidence:
-  [the h2spec gate](evidence/http2_h2spec/2026-12-09.json) and
-  [the Hyper gate](evidence/http2_hyper/2026-12-09.json).
+  and interoperability. The unified pool gate also selects Hyper h1/h2 and
+  completes the shared seven-request batch with cancellation, a late sibling
+  and later reuse. Evidence:
+  [the h2spec gate](evidence/http2_h2spec/2026-12-09.json),
+  [the Hyper gate](evidence/http2_hyper/2026-12-09.json) and
+  [the unified pool gate](evidence/http_unified_hyper/2026-12-09.json).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
