@@ -48,5 +48,29 @@
     "The Linux host has no taskset-free rotation; the gate pins the benchmark to CPU 0 as recorded by its environment line."
   ],
   "log": "2026-12-09/gate.log",
-  "complete": true
+  "complete": true,
+  "pinning_control": {
+    "command": "taskset -c 2-3 netz-bench-http1-pipeline --warmup=200 --iterations=2000 --executors=1 --executor-layout=background; taskset -c 2-3 netz-hyper-http1-pipeline --warmup=200 --iterations=2000",
+    "netz_ns": [
+      611,
+      617,
+      612,
+      625,
+      618,
+      630
+    ],
+    "hyper_ns": [
+      676,
+      677,
+      689,
+      689,
+      729,
+      705
+    ],
+    "netz_median_ns": 617.5,
+    "hyper_median_ns": 689,
+    "netz_wins": 6,
+    "pairs": 6,
+    "note": "Two-CPU pinning gives the same netz/Hyper ratio as the gate's single-CPU run (0.896 versus 0.899), so the pipeline comparison is not a pinning-width artifact."
+  }
 }
