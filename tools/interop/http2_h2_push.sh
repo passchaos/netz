@@ -1,6 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# macOS does not ship GNU timeout; fall back to a Python watchdog.
+run_with_timeout() {
+  local seconds=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "${seconds}s" "$@"
+    return
+  fi
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "${seconds}s" "$@"
+    return
+  fi
+  python3 - "$seconds" "$@" <<'PY'
+import subprocess
+import sys
+
+try:
+    completed = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]))
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(completed.returncode)
+PY
+}
+
 netz_client=${1:?netz HTTP/2 push client executable path}
 netz_server=${2:?netz HTTP/2 push server executable path}
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -77,7 +101,7 @@ run_netz_client_case() {
   server_pid=$!
   wait_for_server "$work/h2-server-$transport.log" \
     "h2 push interop server listening"
-  timeout 10s "$netz_client" "${client_args[@]}" \
+  run_with_timeout 10 "$netz_client" "${client_args[@]}" \
     >"$work/netz-client-$transport.log" 2>&1
   wait "$server_pid"
   server_pid=
@@ -107,7 +131,7 @@ run_h2_client_case() {
   server_pid=$!
   wait_for_server "$work/netz-server-$transport.log" \
     "netz HTTP/2 push interop server listening"
-  timeout 10s "$peer" "${client_args[@]}" \
+  run_with_timeout 10 "$peer" "${client_args[@]}" \
     >"$work/h2-client-$transport.log" 2>&1
   wait "$server_pid"
   server_pid=
@@ -134,7 +158,7 @@ run_netz_informational_client_case() {
   server_pid=$!
   wait_for_server "$work/h2-informational-server-$transport.log" \
     "h2 informational interop server listening"
-  timeout 10s "$netz_client" "${client_args[@]}" --informational \
+  run_with_timeout 10 "$netz_client" "${client_args[@]}" --informational \
     >"$work/netz-informational-client-$transport.log" 2>&1
   wait "$server_pid"
   server_pid=
@@ -161,7 +185,7 @@ run_h2_informational_client_case() {
   server_pid=$!
   wait_for_server "$work/netz-informational-server-$transport.log" \
     "netz HTTP/2 informational interop server listening"
-  timeout 10s "$peer" "${client_args[@]}" \
+  run_with_timeout 10 "$peer" "${client_args[@]}" \
     >"$work/h2-informational-client-$transport.log" 2>&1
   wait "$server_pid"
   server_pid=

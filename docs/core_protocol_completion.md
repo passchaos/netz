@@ -144,7 +144,13 @@ fault reorder), WebTransport wtransport (both role pairs), WebSocket Hyper H2
 2.6.0 (147/147 over h2c, TLS 1.3 and TLS 1.2), HTTP/1 Hyper and the unified
 Hyper pool all passed. The curl/nghttp2 external-client gate also passed on
 the Linux host (curl 8.5.0, nghttp/nghttpd 1.59.0, both roles, cleartext and
-TLS, H1 chunked and H2 multiplexed bodies/trailers). External RFC 10069
+TLS, H1 chunked and H2 multiplexed bodies/trailers). The HTTP/2
+server-push/informational gate also passes at `18973a15` in both roles over
+h2c and TLS: the netz client accepts push with the promise before the parent
+and a shared decoder dictionary, the netz server honors a client push opt-out
+(RST_STREAM, parent 204), and 103/102 informational responses flow in both
+directions ([log](evidence/core_protocol_acceptance/2026-12-10/external-http2-h2-push.log)).
+External RFC 10069
 interop remains open
 because no public peer implementing the published RFC was found.
 

@@ -58,6 +58,7 @@ The independent-peer gates were rerun on the same tree (macOS aarch64):
 | WebSocket Hyper H2 | direct and CONNECT-proxy TLS, fragmented text, ping/pong, bounded close, KeyUpdate | `zig build interop-websocket-hyper-h2 -j1` |
 | HTTP/2 h2spec | 147/147 over h2c, TLS 1.3 and TLS 1.2 | `H2SPEC=<h2spec-2.6.0> zig build interop-http2-h2spec -j1 [-- --tls\|--tls12]` |
 | HTTP/2 Hyper | both roles over TLS, trailers, KeyUpdate, keep-alive, concurrency, flow-blocked cancellation, GOAWAY drain | `zig build interop-http2-hyper-client -j1` |
+| HTTP/2 push + 103 | both roles over h2c/TLS, promise-before-parent with shared dictionary, client push opt-out (RST_STREAM, parent 204), 103/102 informational in both directions | `zig build interop-http2-h2-push -j1` |
 | HTTP/1 Hyper | both roles over TLS, bodies, trailers, Expect, Upgrade/CONNECT, KeyUpdate | `zig build interop-http1-hyper -j1` |
 | Unified pool Hyper | h2 ALPN selection, seven-request shared batch, cancellation, late sibling, reuse | `zig build interop-http-unified-hyper -j1` |
 | curl/nghttp2 (Linux) | both roles, curl HTTP/1.1+h2, libcurl trailers, nghttp h2, netz h2 against nghttpd, cleartext+TLS | `zig build interop-http-external-clients -j1` |
@@ -67,6 +68,7 @@ Logs: [external-http3-quic-go.log](external-http3-quic-go.log),
 [external-webtransport-wtransport.log](external-webtransport-wtransport.log),
 [external-websocket-hyper-h2.log](external-websocket-hyper-h2.log),
 [external-http2-hyper.log](external-http2-hyper.log),
+[external-http2-h2-push.log](external-http2-h2-push.log),
 [external-http1-hyper.log](external-http1-hyper.log),
 [external-http-unified-hyper.log](external-http-unified-hyper.log),
 [external-h2spec-h2c.log](external-h2spec-h2c.log),
@@ -74,7 +76,12 @@ Logs: [external-http3-quic-go.log](external-http3-quic-go.log),
 [external-h2spec-tls12.log](external-h2spec-tls12.log),
 [external-http-clients-linux.log](external-http-clients-linux.log).
 
-The curl/nghttp2 gate ran on the Linux host with curl 8.5.0, nghttp 1.59.0
+The HTTP/2 push/informational gate was added after this batch and passed at
+`18973a15` in both roles: the netz client accepts h2 server push over h2c and
+TLS with the promise arriving before the parent and a shared decoder
+dictionary, the netz server honors a client push opt-out with RST_STREAM and a
+204 parent response, and 103/102 informational responses flow in both
+directions. The curl/nghttp2 gate ran on the Linux host with curl 8.5.0, nghttp 1.59.0
 and nghttpd 1.59.0; both endpoint roles, HTTP/1.1 chunked and HTTP/2
 multiplexed body/trailer traffic passed over cleartext and certificate-
 verified TLS. The Quinn gate used its published-crate fallback because the
