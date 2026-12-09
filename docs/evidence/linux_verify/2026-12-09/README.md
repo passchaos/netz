@@ -148,6 +148,11 @@ With Go 1.24.13 under `$HOME/tools`:
 - `zig build interop-quic-handshake-fault -j1` passed (exit 0): QUIC v1/v2
   handshake recovery after deterministic outbound loss and corruption in
   both roles and directions, with certificate/ALPN validation and peer close.
+- `zig build interop-webtransport-wtransport-churn -j1` passed (exit 0) on
+  Linux: 128- and 256-stream churn under deterministic reorder and loss with
+  mixed FIN/RESET stream outcomes, mapped reset codes, held/dropped fault
+  injection, and reverse-direction churn in both client/server roles against
+  wtransport/quinn/tokio.
 - The Autobahn adapter smoke passes cleartext and TLS (exit 0): eight
   concurrent clients, fragmented control frames, compression with and
   without context takeover, isolated protocol/UTF-8 errors and recovery.
