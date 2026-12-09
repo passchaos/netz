@@ -10728,7 +10728,20 @@ pub const Connection = struct {
             )
         else
             null;
-        const acked = try target.space.sent.applyAckDetailed(path_ack.ack);
+        const acked = target.space.sent.applyAckDetailed(path_ack.ack) catch |err| switch (err) {
+            // RFC 9000 §13.4.2.1: a lower ECN count than the newly acknowledged
+            // ECT packets means marks were bleached. That is an ECN validation
+            // failure, not a protocol violation: apply the plain ACK and stop
+            // marking this path, mirroring the initial-path fallback.
+            error.InvalidAckFrame => blk: {
+                var plain_ack = path_ack.ack;
+                plain_ack.ecn_counts = null;
+                const plain = target.space.sent.applyAckDetailed(plain_ack) catch |plain_err| return plain_err;
+                target.ecn_path.onValidationFailure();
+                break :blk plain;
+            },
+            else => return err,
+        };
         if (rtt_sample) |sample| {
             target.rtt_stats.updateAt(
                 sample.latest_rtt_ns,

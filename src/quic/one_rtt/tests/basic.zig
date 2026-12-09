@@ -4413,6 +4413,147 @@ test "QUIC 1-RTT RFC 10069 PATH_ACK threshold coalesces path acknowledgements" {
     try std.testing.expect(timer_ack_packet.frames[0] == .path_ack);
 }
 
+test "QUIC 1-RTT RFC 10069 PATH_ACK ECN bleaching disables marking" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x6e, 0x6f, 0x70, 0x71 };
+    const server_cid = [_]u8{ 0x7e, 0x7f, 0x80, 0x81 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x90} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x91} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+        .local_path_ack_eliciting_threshold = 1000,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+    const token = [_]u8{0x5f} ** 16;
+    try server.sendPathNewConnectionId(1, "blec", token);
+    var cid_datagram = try client_endpoint.receiveBytes();
+    defer cid_datagram.deinit(allocator);
+    var cid_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_packet.deinit(allocator);
+    // Drain the client's automatic PATH_ACK for the CID frame.
+    var cid_ack_datagram = try server_endpoint.receiveBytes();
+    defer cid_ack_datagram.deinit(allocator);
+    var cid_ack_packet = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        cid_ack_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_ack_packet.deinit(allocator);
+
+    // Eight ECT0 PINGs on path 1 after the not-ECT PATH_ACK packet.
+    try std.testing.expect(
+        client.pathState(1).?.ecn_path.mayMarkEct0(),
+    );
+    for (0..8) |_| {
+        try client.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
+        var datagram = try server_endpoint.receiveBytes();
+        defer datagram.deinit(allocator);
+        var packet = try server.processReceivedBytesOnPathAt(
+            1,
+            client_endpoint.address(),
+            datagram.bytes,
+            .not_ect,
+            null,
+        );
+        defer packet.deinit(allocator);
+    }
+
+    // The peer acknowledges all nine packets but reports one ECT0 mark fewer:
+    // RFC 9000 §13.4.2.1 bleaching, not a protocol violation.
+    try server.send(&[_]quic.Frame{.{ .path_ack = .{
+        .path_id = 1,
+        .ack = .{
+            .largest_acknowledged = 8,
+            .ack_delay = 0,
+            .first_ack_range = 8,
+            .ecn_counts = .{
+                .ect0_count = 7,
+                .ect1_count = 0,
+                .ecn_ce_count = 0,
+            },
+        },
+    } }});
+    var ack_datagram = try client_endpoint.receiveBytes();
+    defer ack_datagram.deinit(allocator);
+    var ack_packet = try client.processReceivedBytesAt(
+        server_endpoint.address(),
+        ack_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer ack_packet.deinit(allocator);
+    try std.testing.expectEqual(
+        quic.ecn.ValidationState.failed,
+        client.pathState(1).?.ecn_path.state(),
+    );
+    try std.testing.expect(!client.pathState(1).?.ecn_path.mayMarkEct0());
+
+    // The next path-1 packet is sent without an ECN mark.
+    try client.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
+    const sent = client.pathState(1).?.space.sent.packets.items;
+    try std.testing.expect(sent[sent.len - 1].ecn == .not_ect);
+}
+
 test "QUIC 1-RTT RFC 10069 enforces per-path CID issuance limit" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
