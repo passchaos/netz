@@ -123,6 +123,33 @@ current source and appropriate runtime evidence before being closed.
 - Delivery: make required external peer and native platform gates repeatable
   for the source revision being accepted.
 
+## Recheck at `87a9a004` (2026-12-09)
+
+- Full `test-lib` at `062f2db1`, after the DPLPMTUD-default regression fixes:
+  **7506 passed, 51 skipped, 0 failed**. The two follow-up API fixes below are
+  covered by their filtered tests. Evidence:
+  [the green run](evidence/quic_pmtud_default/2026-12-09/lib-test-final-green.log)
+  and [the regression/fix record](evidence/quic_pmtud_default/2026-12-09/README.md).
+- DPLPMTUD is on by default for handshake-established QUIC connections
+  (`OneRttConfig.enable_pmtud = true`); preconfigured transports keep it opt-in
+  through `PreconfiguredConnectionOptions.enable_pmtud`. The HTTP/3 quic-go
+  v1/v2 gate, the four public HTTP/3 endpoints, the WebTransport wtransport
+  gate, the WebSocket-over-H3 gate and the raw QUIC quic-go/Quinn gates pass
+  with the default on. Active IP migration remains environment-limited by the
+  missing loopback aliases.
+- `HandshakeSessionOptions.max_stream_frame_data = 0` derives the DATA frame
+  limit from the connection: the live send datagram minus 128 bytes, or the
+  DPLPMTUD probe ceiling minus 128 when PMTUD is enabled. The high-level
+  fragment path uses the same live cap (`85d4edc4`, +79% on its interleaved
+  A/B).
+- `setApplicationDatagramSize` mirrors the size into `pmtud_max_probe_size`
+  and disables active probing at or below the QUIC minimum, so an explicit cap
+  is not overridden by the default-on probe ceiling (`4edc82b8`). `Client.init`
+  validates the active PMTUD ceiling against the endpoint socket cap and leaves
+  a disabled ceiling dormant (`87a9a004`).
+- Cross-protocol performance state, including the PMTUD matrices and every
+  rejected candidate, lives in [performance_status.md](performance_status.md).
+
 ## Performance acceptance after functionality
 
 A 2026-12-08 macOS aarch64 baseline at `d9a651e2` records the sampler-backed
