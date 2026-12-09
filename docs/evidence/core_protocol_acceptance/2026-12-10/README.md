@@ -40,6 +40,12 @@ Logs: [linux-http1.log](linux-http1.log), [linux-http2.log](linux-http2.log),
 [linux-websocket.log](linux-websocket.log),
 [linux-webtransport.log](linux-webtransport.log).
 
+## Full library suite at `29479aff`
+
+`zig build test-lib --summary all` passes **7547/7599 (52 skipped, 0 failed)**
+on the current tree after the RFC 10069 recovery-migration and path-stats
+work. Log: [lib-test.log](lib-test.log).
+
 ## External peers at `a00bcad7`
 
 The independent-peer gates were rerun on the same tree (macOS aarch64):

@@ -150,6 +150,9 @@ because no public peer implementing the published RFC was found.
 
 ## Recheck at `87a9a004` (2026-12-09)
 
+- Full `test-lib` at `29479aff`, after the RFC 10069 recovery-migration and
+  path-stats work: **7547 passed, 52 skipped, 0 failed**
+  ([log](evidence/core_protocol_acceptance/2026-12-10/lib-test.log)).
 - Full `test-lib` at `062f2db1`, after the DPLPMTUD-default regression fixes:
   **7506 passed, 51 skipped, 0 failed**. The two follow-up API fixes below are
   covered by their filtered tests. Evidence:
