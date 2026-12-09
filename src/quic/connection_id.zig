@@ -412,6 +412,27 @@ pub const LocalPool = struct {
         return null;
     }
 
+    /// Issue a local CID bound to an RFC 10069 path and return its sequence
+    /// number. The caller advertises it with PATH_NEW_CONNECTION_ID.
+    pub fn issueForPath(
+        self: *LocalPool,
+        connection_id: []const u8,
+        token: [16]u8,
+        path_id: u32,
+    ) Error!u64 {
+        if (connection_id.len == 0 or connection_id.len > max_connection_id_len) return error.InvalidConnectionId;
+        if (self.next_sequence_number > quic.varint.max_value) return error.ConnectionIdSequenceLimit;
+        const entry = try self.availableIssueSlot(connection_id, token) orelse
+            return error.PoolFull;
+        const seq = self.next_sequence_number;
+        self.next_sequence_number += 1;
+        entry.* = .{ .sequence_number = seq, .connection_id_len = @intCast(connection_id.len), .stateless_reset_token = token, .stateless_reset_token_available = true, .occupied = true };
+        @memcpy(entry.connection_id[0..connection_id.len], connection_id);
+        self.path_ids[entryIndex(self, entry)] = path_id;
+        self.advanceActiveRevision();
+        return seq;
+    }
+
     pub fn registerInitialWithStaticKey(
         self: *LocalPool,
         connection_id: []const u8,

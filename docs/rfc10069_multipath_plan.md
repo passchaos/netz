@@ -90,9 +90,14 @@ negotiation gating) while per-path connection behavior remains future work.
    PTO/loss/ACK servicing skips abandoned paths. `Connection.nextSchedulablePath`
    provides the milestone-5 minimal round-robin helper: it cycles path 0 and
    registered paths while skipping unvalidated, abandoned and peer-requested
-   backup paths. Remaining: PATH_NEW_CONNECTION_ID/PATH_RETIRE_CONNECTION_ID
-   and per-path CID limits, path-0 abandonment, CID-based routing for the
-   batch visitor path, and per-path PTO backoff and PMTU.
+   backup paths. Path-bound CIDs are implemented: `sendPathNewConnectionId`
+   issues a local CID bound to a path and advertises it with
+   PATH_NEW_CONNECTION_ID; a received PATH_NEW_CONNECTION_ID becomes that
+   path's destination CID (connection-unique, per-path sequence, stale
+   sequences ignored), and sends on the path use it. Remaining:
+   PATH_RETIRE_CONNECTION_ID and per-path CID limits, path-0 abandonment,
+   CID-based routing for the batch visitor path, and per-path PTO backoff and
+   PMTU.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

@@ -724,6 +724,17 @@ pub const Connection = struct {
         try self.local_connection_ids.bindPath(sequence_number, path_id);
     }
 
+    /// Destination CID to address on a path: the peer's path-bound CID from
+    /// PATH_NEW_CONNECTION_ID when known, otherwise the primary peer CID.
+    fn pathDestinationCid(
+        self: *const Connection,
+        path: *const quic.path.State,
+    ) []const u8 {
+        const cid = path.peerConnectionId();
+        if (cid.len != 0) return cid;
+        return self.config.peer_connection_id;
+    }
+
     /// Select the receive path from the packet's destination CID. Only short
     /// headers carry a bound path today; long headers stay on the initial
     /// path.
@@ -1944,7 +1955,7 @@ pub const Connection = struct {
                     payload_len,
                 );
             const overhead = try quic.protection.shortPacketLen(.{
-                .destination_connection_id = self.config.peer_connection_id,
+                .destination_connection_id = self.pathDestinationCid(path),
                 .packet_number = packet_number,
                 .packet_number_len = packet_number_len,
                 .payload = &.{},
@@ -2150,7 +2161,7 @@ pub const Connection = struct {
         };
         for (prepared[0..count], 0..) |packet, i| {
             const packet_storage = self.scratch.send_packet.items[packet_offset..][0..packet.packet_len];
-            const payload_offset = 1 + self.config.peer_connection_id.len + @as(usize, packet.packet_number_len);
+            const payload_offset = 1 + self.pathDestinationCid(path).len + @as(usize, packet.packet_number_len);
             const payload = packet_storage[payload_offset..][0..packet.payload_len];
             const recovery_payload: ?[]const u8 = if (comptime pure_datagrams)
                 null
@@ -2207,7 +2218,7 @@ pub const Connection = struct {
             tracked_sent_count += 1;
 
             const packet_options: quic.protection.ShortPacketOptions = .{
-                .destination_connection_id = self.config.peer_connection_id,
+                .destination_connection_id = self.pathDestinationCid(path),
                 .packet_number = packet.packet_number,
                 .packet_number_len = packet.packet_number_len,
                 .fixed_bit = self.nextFixedBit(),
@@ -2485,6 +2496,81 @@ pub const Connection = struct {
         return self.path_scheduler.next(
             &self.path0,
             self.extra_paths.items,
+        );
+    }
+
+    /// Issue and advertise a local connection ID bound to an RFC 10069 path.
+    /// The peer uses this CID as the destination when sending on that path.
+    pub fn sendPathNewConnectionId(
+        self: *Connection,
+        path_id: u32,
+        connection_id: []const u8,
+        stateless_reset_token: [16]u8,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
+        if (path_id == 0) return error.InvalidPathId;
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        if (path.abandoned) return error.PathAbandoned;
+        if (!path.validated) return error.PathNotValidated;
+        if (connection_id.len == 0 or
+            connection_id.len > quic.connection_id.max_connection_id_len)
+        {
+            return error.InvalidConnectionId;
+        }
+        const sequence = try self.local_connection_ids.issueForPath(
+            connection_id,
+            stateless_reset_token,
+            path_id,
+        );
+        const frames = [_]quic.Frame{.{ .path_new_connection_id = .{
+            .path_id = path_id,
+            .sequence_number = sequence,
+            .retire_prior_to = 0,
+            .connection_id = connection_id,
+            .stateless_reset_token = stateless_reset_token,
+        } }};
+        return self.sendOnPath(path_id, &frames);
+    }
+
+    /// Store a peer PATH_NEW_CONNECTION_ID as this path's destination CID.
+    /// CIDs stay connection-unique, sequences are per path, and stale
+    /// sequence numbers are ignored.
+    fn receivePathNewConnectionId(
+        self: *Connection,
+        frame: quic.PathNewConnectionIdFrame,
+    ) Error!void {
+        const id = std.math.cast(u32, frame.path_id) orelse return;
+        const target = self.pathState(id) orelse return;
+        if (target.abandoned) return;
+        if (frame.connection_id.len == 0 or
+            frame.connection_id.len > quic.connection_id.max_connection_id_len)
+        {
+            return error.InvalidFrame;
+        }
+        if (frame.retire_prior_to > frame.sequence_number) {
+            return error.InvalidFrame;
+        }
+        if (std.mem.eql(
+            u8,
+            frame.connection_id,
+            self.config.peer_connection_id,
+        )) return error.DuplicateConnectionId;
+        for (self.extra_paths.items) |*path| {
+            if (path == target) continue;
+            const existing = path.peerConnectionId();
+            if (existing.len != 0 and
+                std.mem.eql(u8, existing, frame.connection_id))
+            {
+                return error.DuplicateConnectionId;
+            }
+        }
+        if (target.peer_cid_sequence) |last| {
+            if (frame.sequence_number <= last) return;
+        }
+        target.peer_cid_sequence = frame.sequence_number;
+        target.peer_connection_id_len = @intCast(frame.connection_id.len);
+        @memcpy(
+            target.peer_connection_id[0..frame.connection_id.len],
+            frame.connection_id,
         );
     }
 
@@ -4959,7 +5045,7 @@ pub const Connection = struct {
             prepared.recovery_payload_len != prepared.payload_len;
         const payload = if (payload_in_packet_storage) blk: {
             const packet_storage = self.scratch.send_packet.allocatedSlice()[0..prepared.packet_len];
-            const payload_offset = 1 + self.config.peer_connection_id.len +
+            const payload_offset = 1 + self.pathDestinationCid(path).len +
                 @as(usize, prepared.packet_number_len);
             var encoded = std.ArrayList(u8).initBuffer(
                 packet_storage[payload_offset..][0..prepared.payload_len],
@@ -5735,7 +5821,7 @@ pub const Connection = struct {
         peer: net.IpAddress,
     ) Error!void {
         const sizing_options: quic.protection.ShortPacketOptions = .{
-            .destination_connection_id = self.config.peer_connection_id,
+            .destination_connection_id = self.pathDestinationCid(path),
             .packet_number = packet_number,
             .packet_number_len = packet_number_len,
             // Header-bit values do not affect packet length. Keep sizing
@@ -5772,7 +5858,7 @@ pub const Connection = struct {
         try self.reserveAntiAmplification(packet_len);
         errdefer self.releaseAntiAmplification(packet_len);
         const packet_options: quic.protection.ShortPacketOptions = .{
-            .destination_connection_id = self.config.peer_connection_id,
+            .destination_connection_id = self.pathDestinationCid(path),
             .packet_number = packet_number,
             .packet_number_len = packet_number_len,
             .fixed_bit = self.nextFixedBit(),
@@ -5782,7 +5868,7 @@ pub const Connection = struct {
         };
         const packet_storage = self.scratch.send_packet.allocatedSlice();
         const packet = if (payload_in_packet_storage) blk: {
-            const payload_offset = 1 + self.config.peer_connection_id.len +
+            const payload_offset = 1 + self.pathDestinationCid(path).len +
                 @as(usize, packet_number_len);
             std.debug.assert(
                 payload.ptr == packet_storage.ptr + payload_offset,
@@ -14031,6 +14117,7 @@ pub const Connection = struct {
                     status.sequence_number,
                     .available,
                 ),
+                .path_new_connection_id => |new_cid| try self.receivePathNewConnectionId(new_cid),
                 .path_abandon => |abandon| try self.receivePathAbandon(abandon),
                 .max_data => |max_data| self.send_flow.updateLimit(max_data.maximum_data),
                 .max_stream_data => |max_stream_data| {
@@ -14442,7 +14529,6 @@ pub const Connection = struct {
                 .path_abandon,
                 .path_status_backup,
                 .path_status_available,
-                .path_new_connection_id,
                 .path_retire_connection_id,
                 .max_path_id,
                 .paths_blocked,
@@ -14452,6 +14538,34 @@ pub const Connection = struct {
                         return error.InvalidFrame;
                     if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
                         return error.InvalidFrame;
+                    }
+                },
+                .path_new_connection_id => |new_cid| {
+                    const local_max = self.config.local_initial_max_path_id orelse
+                        return error.InvalidFrame;
+                    if (quic.multipathPathIdExceedsLimit(frame, local_max)) {
+                        return error.InvalidFrame;
+                    }
+                    if (new_cid.connection_id.len == 0 or
+                        new_cid.connection_id.len > quic.connection_id.max_connection_id_len)
+                    {
+                        return error.InvalidFrame;
+                    }
+                    if (new_cid.retire_prior_to > new_cid.sequence_number) {
+                        return error.InvalidFrame;
+                    }
+                    if (std.mem.eql(
+                        u8,
+                        new_cid.connection_id,
+                        self.config.peer_connection_id,
+                    )) return error.DuplicateConnectionId;
+                    for (self.extra_paths.items) |*other_path| {
+                        const existing = other_path.peerConnectionId();
+                        if (existing.len != 0 and
+                            std.mem.eql(u8, existing, new_cid.connection_id))
+                        {
+                            return error.DuplicateConnectionId;
+                        }
                     }
                 },
                 else => {},
@@ -14610,6 +14724,8 @@ pub const Connection = struct {
     fn connectionIdFrameClose(frame: quic.Frame, code: quic.TransportErrorCode, reason: []const u8) ?quic.FramePayloadCloseError {
         return if (frame == .new_connection_id)
             semanticClose(code, @intFromEnum(quic.FrameType.new_connection_id), reason)
+        else if (frame == .path_new_connection_id)
+            semanticClose(code, @intFromEnum(quic.FrameType.path_new_connection_id), reason)
         else
             null;
     }

@@ -13,6 +13,7 @@ const pacing = @import("pacing.zig");
 const rtt = @import("rtt.zig");
 const ecn = @import("ecn.zig");
 const recovery = @import("recovery.zig");
+const connection_id = @import("connection_id.zig");
 
 pub const Options = struct {
     max_ack_ranges: usize,
@@ -64,6 +65,16 @@ pub const State = struct {
     abandoned: bool = false,
     abandon_sent: bool = false,
     abandon_received: bool = false,
+    /// Peer destination CID for this path from PATH_NEW_CONNECTION_ID.
+    /// Zero length falls back to the connection's primary peer CID.
+    peer_connection_id: [connection_id.max_connection_id_len]u8 =
+        .{0} ** connection_id.max_connection_id_len,
+    peer_connection_id_len: u8 = 0,
+    peer_cid_sequence: ?u64 = null,
+
+    pub fn peerConnectionId(self: *const State) []const u8 {
+        return self.peer_connection_id[0..self.peer_connection_id_len];
+    }
 
     pub fn init(
         allocator: std.mem.Allocator,
