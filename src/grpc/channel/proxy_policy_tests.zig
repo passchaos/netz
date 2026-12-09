@@ -167,7 +167,7 @@ test "gRPC proxy bypass matches IPv4 and IPv6 CIDR without DNS" {
     const allocator = std.testing.allocator;
     const environment: Environment = .{
         .grpc_proxy = "http://proxy.example",
-        .no_grpc_proxy = " 192.0.2.255/24,2002:db8:a::45/64,192.0.2.1/33,broken/8 ",
+        .no_grpc_proxy = " 192.0.2.255/24,2002:db8:a::45/64,198.51.100.1/33,broken/8 ",
     };
     for ([_][]const u8{
         "192.0.2.5",
@@ -177,7 +177,7 @@ test "gRPC proxy bypass matches IPv4 and IPv6 CIDR without DNS" {
         defer decision.deinit();
         try std.testing.expectEqual(DirectReason.bypassed, decision.direct.reason);
     }
-    for ([_][]const u8{ "192.0.2.1", "2003:db8:a::1" }) |host| {
+    for ([_][]const u8{ "198.51.100.1", "2003:db8:a::1" }) |host| {
         var decision = try (Policy{}).resolve(allocator, environment, host, 443);
         defer decision.deinit();
         try std.testing.expect(decision == .proxy);
