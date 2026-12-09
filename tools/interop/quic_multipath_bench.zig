@@ -143,25 +143,28 @@ fn sendBatch(
     var frames_storage: [max_bench_batch]quic.Frame = undefined;
     var packets_storage: [max_bench_batch][]const quic.Frame = undefined;
     var lengths: [max_bench_batch]usize = undefined;
-    var start = sent.*;
-    var count: usize = 0;
-    while (count < batch_len and start < total_bytes) : (count += 1) {
-        const this_len: usize = @intCast(@min(
-            @as(u64, chunk_size),
-            total_bytes - start,
-        ));
-        frames_storage[count] = .{ .stream = .{
-            .stream_id = 0,
-            .offset = start,
-            .data = buffer[0..this_len],
-            .fin = start + this_len == total_bytes,
-        } };
-        packets_storage[count] = frames_storage[count..][0..1];
-        lengths[count] = this_len;
-        start += this_len;
-    }
-    if (count == 0) return;
-    while (true) {
+    while (sent.* < total_bytes) {
+        // Rebuild the next prefix from the current stream offset. A partial
+        // socket send advances `sent` and loops here instead of recursing, so
+        // a long transfer cannot exhaust the stack.
+        var start = sent.*;
+        var count: usize = 0;
+        while (count < batch_len and start < total_bytes) : (count += 1) {
+            const this_len: usize = @intCast(@min(
+                @as(u64, chunk_size),
+                total_bytes - start,
+            ));
+            frames_storage[count] = .{ .stream = .{
+                .stream_id = 0,
+                .offset = start,
+                .data = buffer[0..this_len],
+                .fin = start + this_len == total_bytes,
+            } };
+            packets_storage[count] = frames_storage[count..][0..1];
+            lengths[count] = this_len;
+            start += this_len;
+        }
+        if (count == 0) return;
         const result = client.sendManyProgressOnPath(
             path_id,
             packets_storage[0..count],
@@ -173,23 +176,19 @@ fn sendBatch(
             },
             else => return err,
         };
+        if (result.sent_count == 0) {
+            // Defensive: never spin on a zero-progress success.
+            try serviceClient(client, deadline);
+            continue;
+        }
         var advanced: u64 = 0;
         for (0..result.sent_count) |index| advanced += lengths[index];
         sent.* += advanced;
-        if (result.sent_count == count) return;
-        // The socket refused the tail; service ACKs and rebuild the prefix
-        // from the new stream offset.
-        try serviceClient(client, deadline);
-        return sendBatch(
-            client,
-            path_id,
-            buffer,
-            chunk_size,
-            batch_len,
-            total_bytes,
-            sent,
-            deadline,
-        );
+        if (result.sent_count != count) {
+            // The socket refused the tail; service ACKs before rebuilding the
+            // remaining prefix.
+            try serviceClient(client, deadline);
+        }
     }
 }
 
