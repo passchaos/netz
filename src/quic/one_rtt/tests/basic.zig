@@ -2544,6 +2544,64 @@ test "QUIC 1-RTT RFC 10069 multipath frames require negotiation" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 path registry gates negotiation and limits" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{},
+    );
+    defer endpoint.deinit();
+    const keys = quic.protection.deriveAes128Keys([_]u8{0xb3} ** 32);
+
+    // Multipath disabled: no path can be registered and path 0 stays implicit.
+    var plain = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "path-reg-plain",
+        .peer_connection_id = "path-reg-peer-1",
+        .local_endpoint = .client,
+        .enable_pacing = false,
+    });
+    defer plain.deinit();
+    try std.testing.expectError(
+        error.MultipathNotNegotiated,
+        plain.addPath(1, 3),
+    );
+    try std.testing.expectEqual(@as(usize, 1), plain.pathCount());
+    try std.testing.expect(plain.findPath(1) == null);
+
+    // Negotiated: paths 1..=3 register with independent packet numbering.
+    var multipath = try one_rtt.Connection.init(&endpoint, .{
+        .peer = endpoint.address(),
+        .receive_keys = keys,
+        .send_keys = keys,
+        .local_connection_id = "path-reg-local",
+        .peer_connection_id = "path-reg-peer-2",
+        .local_endpoint = .client,
+        .enable_pacing = false,
+        .local_initial_max_path_id = 3,
+        .peer_initial_max_path_id = 3,
+        .max_extra_paths = 2,
+    });
+    defer multipath.deinit();
+    const path1 = try multipath.addPath(1, 3);
+    try std.testing.expectEqual(@as(u32, 1), path1.path_id);
+    try std.testing.expectEqual(@as(u64, 0), try path1.takePacketNumber());
+    _ = try multipath.addPath(2, 3);
+    try std.testing.expectEqual(@as(usize, 3), multipath.pathCount());
+    try std.testing.expect(multipath.findPath(2) != null);
+    try std.testing.expectError(error.InvalidPathId, multipath.addPath(0, 3));
+    try std.testing.expectError(error.PathAlreadyExists, multipath.addPath(1, 3));
+    try std.testing.expectError(error.PathLimitExceeded, multipath.addPath(4, 3));
+    try std.testing.expectError(error.TooManyPaths, multipath.addPath(3, 3));
+}
+
 test "QUIC 1-RTT partial reset delivery preserves fair polling" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});

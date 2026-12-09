@@ -163,6 +163,11 @@ pub const Connection = struct {
     expected_packet_number: u64 = 0,
     received: quic.packet_space.ReceivedPacketTracker,
     sent: quic.packet_space.SentPacketTracker,
+    /// RFC 10069 paths above the initial path. Path 0 stays in the fields
+    /// above so the default single-path connection is allocation-free; each
+    /// entry owns an independent packet number space, ACK history and
+    /// sent-packet recovery tracker.
+    extra_paths: std.ArrayList(quic.packet_space.PathPacketNumberSpace) = .empty,
     recovery: quic.recovery.Queue,
     congestion: quic.congestion.Controller,
     pacer: quic.pacing.Pacer,
@@ -595,6 +600,8 @@ pub const Connection = struct {
         }
         self.received.deinit();
         self.sent.deinit();
+        for (self.extra_paths.items) |*space| space.deinit();
+        self.extra_paths.deinit(self.endpoint.allocator);
         self.recovery.deinit();
         self.path_validation.deinit();
         if (self.close_info) |*close_info| close_info.deinit(self.endpoint.allocator);
@@ -620,6 +627,64 @@ pub const Connection = struct {
         self.fixed_bit_generator.deinit();
         self.endpoint.allocator.free(self.peer_connection_id_storage);
         self.* = undefined;
+    }
+
+    pub const PathRegistryError = error{
+        InvalidPathId,
+        MultipathNotNegotiated,
+        PathLimitExceeded,
+        PathAlreadyExists,
+        TooManyPaths,
+        OutOfMemory,
+    };
+
+    /// Register an RFC 10069 path above the initial path.
+    ///
+    /// `maximum_path_id` is the applicable negotiated limit: the peer's
+    /// initial_max_path_id (or the latest MAX_PATH_ID) for paths this endpoint
+    /// initiates, or the locally advertised initial_max_path_id for paths the
+    /// peer opens. Path 0 is the initial path and always lives in the
+    /// connection's single-space fields.
+    pub fn addPath(
+        self: *Connection,
+        path_id: u32,
+        maximum_path_id: u64,
+    ) PathRegistryError!*quic.packet_space.PathPacketNumberSpace {
+        if (path_id == 0) return error.InvalidPathId;
+        if (self.config.local_initial_max_path_id == null and
+            self.config.peer_initial_max_path_id == null)
+        {
+            return error.MultipathNotNegotiated;
+        }
+        if (path_id > maximum_path_id) return error.PathLimitExceeded;
+        if (self.findPath(path_id) != null) return error.PathAlreadyExists;
+        if (self.extra_paths.items.len >= self.config.max_extra_paths) {
+            return error.TooManyPaths;
+        }
+        try self.extra_paths.ensureUnusedCapacity(self.endpoint.allocator, 1);
+        self.extra_paths.appendAssumeCapacity(
+            quic.packet_space.PathPacketNumberSpace.init(
+                self.endpoint.allocator,
+                path_id,
+                self.config.max_ack_ranges,
+            ),
+        );
+        return &self.extra_paths.items[self.extra_paths.items.len - 1];
+    }
+
+    pub fn findPath(
+        self: *Connection,
+        path_id: u32,
+    ) ?*quic.packet_space.PathPacketNumberSpace {
+        for (self.extra_paths.items) |*space| {
+            if (space.path_id == path_id) return space;
+        }
+        return null;
+    }
+
+    /// Number of paths currently registered, including the initial path.
+    pub fn pathCount(self: *const Connection) usize {
+        return 1 + self.extra_paths.items.len;
     }
 
     fn setPeerConnectionId(

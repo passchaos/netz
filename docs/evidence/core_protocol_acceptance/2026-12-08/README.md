@@ -80,10 +80,13 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   covered.
 - RFC 10069 (QUIC multipath, formerly `draft-ietf-quic-multipath`) milestone 1
   is implemented: `initial_max_path_id` transport parameter (default
-  disabled), all nine `PATH_*` frame codecs with qlog views, and negotiation
+  disabled), all nine `PATH_*` frame codecs with qlog views, negotiation
   gating that treats `PATH_*` frames as protocol violations until
-  `initial_max_path_id` is advertised. Per-path packet number spaces, CID
-  binding, path lifecycle and scheduling remain future milestones in
+  `initial_max_path_id` is advertised, and the 32-bit path-ID ceiling.
+  Milestone 2 foundations are in place: PPN nonce derivation, path-adjusted
+  1-RTT keys, a per-path packet number space container and a connection path
+  registry. Routing 1-RTT traffic through per-path spaces, CID binding, path
+  lifecycle and scheduling remain future milestones in
   `docs/rfc10069_multipath_plan.md`; netz currently provides RFC 9000
   migration/path validation and application-level multipath over independent
   connections.

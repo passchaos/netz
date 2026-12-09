@@ -480,6 +480,83 @@ test "QUIC RFC 10069 PPN nonce composes path ID and packet number" {
     );
 }
 
+test "QUIC RFC 10069 path-adjusted keys seal and open per path" {
+    const keys = protection.deriveAes128Keys([_]u8{0x5c} ** 32);
+    const payload = "multipath";
+    const options: protection.ShortPacketOptions = .{
+        .destination_connection_id = "cid",
+        .packet_number = 7,
+        .packet_number_len = 4,
+        .payload = payload,
+    };
+
+    // Path 0 is byte-identical to the unadjusted key set.
+    var baseline_storage: [256]u8 = undefined;
+    const baseline = try protection.sealShortPacketInto(
+        &baseline_storage,
+        keys,
+        options,
+    );
+    var path0_storage: [256]u8 = undefined;
+    const path0 = try protection.sealShortPacketInto(
+        &path0_storage,
+        protection.withPathIv(keys, 0),
+        options,
+    );
+    try std.testing.expectEqualSlices(u8, baseline, path0);
+
+    // A non-zero path uses a different nonce and only opens with its own keys.
+    var path1_storage: [256]u8 = undefined;
+    const path1 = try protection.sealShortPacketInto(
+        &path1_storage,
+        protection.withPathIv(keys, 1),
+        options,
+    );
+    try std.testing.expect(!std.mem.eql(u8, baseline, path1));
+
+    var open_storage: [256]u8 = undefined;
+    @memcpy(open_storage[0..path1.len], path1);
+    const opened = try protection.openShortPacketInPlaceWithFixedBitPolicy(
+        protection.withPathIv(keys, 1),
+        open_storage[0..path1.len],
+        "cid".len,
+        7,
+        false,
+    );
+    try std.testing.expectEqualStrings(payload, opened.payload);
+
+    var wrong_storage: [256]u8 = undefined;
+    @memcpy(wrong_storage[0..path1.len], path1);
+    try std.testing.expectError(
+        error.AuthenticationFailed,
+        protection.openShortPacketInPlaceWithFixedBitPolicy(
+            keys,
+            wrong_storage[0..path1.len],
+            "cid".len,
+            7,
+            false,
+        ),
+    );
+
+    // Key-update sets adjust every retained generation.
+    const update_keys: protection.ShortPacketKeyUpdateKeys = .{
+        .current = keys,
+        .next = keys,
+        .current_key_phase = false,
+    };
+    const adjusted = protection.keyUpdateKeysWithPathIv(update_keys, 2);
+    try std.testing.expectEqualSlices(
+        u8,
+        &protection.pathAdjustedIv(keys.iv, 2),
+        &adjusted.current.iv,
+    );
+    try std.testing.expectEqualSlices(
+        u8,
+        &protection.pathAdjustedIv(keys.iv, 2),
+        &adjusted.next.iv,
+    );
+}
+
 test "QUIC Initial packet seal/open roundtrip" {
     const allocator = std.testing.allocator;
     const dcid = [_]u8{ 0x83, 0x94, 0xc8, 0xf0, 0x3e, 0x51, 0x57, 0x08 };

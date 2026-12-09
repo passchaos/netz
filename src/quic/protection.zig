@@ -807,6 +807,36 @@ pub fn packetProtectionNonceForPath(
     return packetProtectionNonce(pathAdjustedIv(iv, path_id), packet_number);
 }
 
+/// Return a key set whose IV is pre-XORed with the RFC 10069 path ID.
+///
+/// Because the PPN prefix and packet-number suffix occupy disjoint IV bytes,
+/// the adjusted key set reproduces `packetProtectionNonceForPath` through the
+/// ordinary RFC 9001 seal/open path. Path 0 is a no-op, and prepared key sets
+/// can be built per path with `PreparedPacketProtectionKeys.init(withPathIv(...))`.
+pub fn withPathIv(keys: PacketProtectionKeys, path_id: u32) PacketProtectionKeys {
+    var adjusted = keys;
+    adjusted.iv = pathAdjustedIv(keys.iv, path_id);
+    return adjusted;
+}
+
+/// Apply `withPathIv` to every key generation used by 1-RTT key updates.
+pub fn keyUpdateKeysWithPathIv(
+    keys: ShortPacketKeyUpdateKeys,
+    path_id: u32,
+) ShortPacketKeyUpdateKeys {
+    if (path_id == 0) return keys;
+    return .{
+        .current = withPathIv(keys.current, path_id),
+        .next = withPathIv(keys.next, path_id),
+        .current_key_phase = keys.current_key_phase,
+        .previous = if (keys.previous) |previous|
+            withPathIv(previous, path_id)
+        else
+            null,
+        .previous_key_phase = keys.previous_key_phase,
+    };
+}
+
 pub fn aes128HeaderProtectionMask(hp_key: [hp_key_len]u8, sample: [header_protection_sample_len]u8) [header_protection_mask_len]u8 {
     var extended = [_]u8{0} ** max_key_len;
     extended[0..hp_key_len].* = hp_key;

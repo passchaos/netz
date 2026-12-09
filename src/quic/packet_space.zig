@@ -2639,6 +2639,63 @@ pub const SentPacketTracker = struct {
     }
 };
 
+/// RFC 10069 per-path packet number space.
+///
+/// Path 0 is the connection's initial path; netz keeps it in the connection's
+/// existing single-space fields so the default path stays allocation-free.
+/// Additional paths each own an independent packet number counter, ACK
+/// history and sent-packet recovery tracker, and restart numbering at zero.
+pub const PathPacketNumberSpace = struct {
+    path_id: u32,
+    next_packet_number: u64 = 0,
+    expected_packet_number: u64 = 0,
+    received: ReceivedPacketTracker,
+    sent: SentPacketTracker,
+
+    pub fn init(
+        allocator: std.mem.Allocator,
+        path_id: u32,
+        max_ack_ranges: usize,
+    ) PathPacketNumberSpace {
+        return .{
+            .path_id = path_id,
+            .received = ReceivedPacketTracker.init(allocator, max_ack_ranges),
+            .sent = SentPacketTracker.init(allocator),
+        };
+    }
+
+    pub fn deinit(self: *PathPacketNumberSpace) void {
+        self.received.deinit();
+        self.sent.deinit();
+        self.* = undefined;
+    }
+
+    /// Allocate this path's next packet number. RFC 10069 restarts every
+    /// path's numbering at zero.
+    pub fn takePacketNumber(self: *PathPacketNumberSpace) Error!u64 {
+        if (self.next_packet_number > quic.protection.max_packet_number) {
+            return error.InvalidPacketNumber;
+        }
+        const packet_number = self.next_packet_number;
+        self.next_packet_number += 1;
+        return packet_number;
+    }
+
+    /// Record a received packet on this path while keeping the expected
+    /// packet number in the same shape as the connection's path-0 fields.
+    pub fn recordReceived(
+        self: *PathPacketNumberSpace,
+        packet_number: u64,
+        ecn: EcnCodepoint,
+    ) Error!bool {
+        const fresh = try self.received.recordWithEcn(packet_number, ecn);
+        if (fresh and packet_number >= self.expected_packet_number) {
+            self.expected_packet_number = packet_number + 1;
+        }
+        return fresh;
+    }
+};
+
 test {
     _ = @import("packet_space/tests.zig");
 }

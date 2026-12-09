@@ -463,6 +463,10 @@ pub const ConnectionConfig = struct {
     /// Peer's advertised initial_max_path_id. Null forbids sending PATH_*
     /// frames to the peer.
     peer_initial_max_path_id: ?u64 = null,
+    /// Maximum number of RFC 10069 paths above the initial path that the
+    /// connection registry may hold. Path 0 always exists in the connection's
+    /// single-space fields and does not count toward this limit.
+    max_extra_paths: usize = 4,
     /// Directional draft-ietf-quic-reliable-stream-reset negotiation state.
     reliable_reset: ReliableResetSupport = .{},
     /// Maximum application DATAGRAM payloads retained while no direct

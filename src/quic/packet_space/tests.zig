@@ -4,9 +4,59 @@ const packet_space_root = @import("../packet_space.zig");
 const quic = @import("../mod.zig");
 
 const ReceivedPacketTracker = packet_space_root.ReceivedPacketTracker;
+const PathPacketNumberSpace = packet_space_root.PathPacketNumberSpace;
 const SentPacket = packet_space_root.SentPacket;
 const SentPacketTracker = packet_space_root.SentPacketTracker;
 const default_packet_threshold = packet_space_root.default_packet_threshold;
+
+test "RFC 10069 per-path packet number spaces stay independent" {
+    const allocator = std.testing.allocator;
+    var path1 = PathPacketNumberSpace.init(allocator, 1, 8);
+    defer path1.deinit();
+    var path2 = PathPacketNumberSpace.init(allocator, 2, 8);
+    defer path2.deinit();
+
+    // RFC 10069 restarts packet numbering at zero on every path.
+    try std.testing.expectEqual(@as(u64, 0), try path1.takePacketNumber());
+    try std.testing.expectEqual(@as(u64, 1), try path1.takePacketNumber());
+    try std.testing.expectEqual(@as(u64, 0), try path2.takePacketNumber());
+
+    // Receive history and expected packet numbers are per path.
+    try std.testing.expect(try path1.recordReceived(0, .not_ect));
+    try std.testing.expect(!try path1.recordReceived(0, .not_ect));
+    try std.testing.expectEqual(@as(u64, 1), path1.expected_packet_number);
+    try std.testing.expectEqual(@as(u64, 0), path2.expected_packet_number);
+    try std.testing.expect(try path2.recordReceived(3, .not_ect));
+    try std.testing.expectEqual(@as(u64, 4), path2.expected_packet_number);
+    try std.testing.expectEqual(@as(?u64, 0), path1.received.largestReceived());
+    try std.testing.expectEqual(@as(?u64, 3), path2.received.largestReceived());
+
+    // Sent-packet recovery state is per path as well.
+    try path1.sent.sent(0, true, 1200);
+    try std.testing.expectEqual(@as(usize, 1), path1.sent.stats().in_flight_packets);
+    try std.testing.expectEqual(@as(usize, 0), path2.sent.stats().in_flight_packets);
+
+    // Each path has its own ACK frame over its own ranges.
+    var ranges: [8]quic.AckRange = undefined;
+    const ack1 = try path1.received.ackFrameInto(&ranges, 0);
+    try std.testing.expectEqual(@as(u64, 0), ack1.largest_acknowledged);
+    try std.testing.expectEqual(@as(u64, 0), ack1.first_ack_range);
+    var ranges2: [8]quic.AckRange = undefined;
+    const ack2 = try path2.received.ackFrameInto(&ranges2, 0);
+    try std.testing.expectEqual(@as(u64, 3), ack2.largest_acknowledged);
+}
+
+test "RFC 10069 per-path packet number space rejects exhaustion" {
+    const allocator = std.testing.allocator;
+    var space = PathPacketNumberSpace.init(allocator, 7, 4);
+    defer space.deinit();
+    space.next_packet_number = quic.protection.max_packet_number;
+    try std.testing.expectEqual(
+        quic.protection.max_packet_number,
+        try space.takePacketNumber(),
+    );
+    try std.testing.expectError(error.InvalidPacketNumber, space.takePacketNumber());
+}
 
 test "QUIC sent packet metadata stays compact" {
     // Work/quic-zig's historic ACK tracker stored per-stream frame arrays
