@@ -38,6 +38,25 @@ run_pinned_with_timeout() {
   fi
 }
 
+# The benchmark client returning means the measured rounds are over; the
+# fixture server normally exits promptly. Under host load it can linger until
+# its outer watchdog, so bound the wait and kill it after a short grace.
+wait_server_or_kill() {
+  local pid=$1
+  local ticks=${2:-50}
+  local i=0
+  while kill -0 "$pid" 2>/dev/null; do
+    if (( i >= ticks )); then
+      kill "$pid" 2>/dev/null || true
+      break
+    fi
+    sleep 0.1
+    i=$((i + 1))
+  done
+  wait "$pid" 2>/dev/null || true
+  server_pid=
+}
+
 client=${1:?netz RFC 9220 client executable path}
 server=${2:?netz RFC 9220 server executable path}
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -268,8 +287,7 @@ EOF
         "${netz_args[@]}" \
         >"$work/netz-bench-client.log" 2>&1
     fi
-    wait "$server_pid"
-    server_pid=
+    wait_server_or_kill "$server_pid"
     if [[ $stats == true ]]; then
       check_result netz-client+quic-go-server "$work/netz-bench-client.log" \
         "$work/quic-go-bench-server.log" "$work/netz-bench-client.rss" \
@@ -309,8 +327,7 @@ EOF
         -mode bench-client -addr "127.0.0.1:$port" -ca "$work/netz-ca.pem" \
         "${go_args[@]}" >"$work/quic-go-bench-client.log" 2>&1
     fi
-    wait "$server_pid"
-    server_pid=
+    wait_server_or_kill "$server_pid"
     if [[ $stats == true ]]; then
       check_result quic-go-client+netz-server "$work/quic-go-bench-client.log" \
         "$work/netz-bench-server.log" "$work/quic-go-bench-client.rss" \
@@ -350,8 +367,7 @@ EOF
         --role-pair=netz-client+netz-server "${netz_args[@]}" \
         >"$work/netz-bench-client.log" 2>&1
     fi
-    wait "$server_pid"
-    server_pid=
+    wait_server_or_kill "$server_pid"
     if [[ $stats == true ]]; then
       check_result netz-client+netz-server "$work/netz-bench-client.log" \
         "$work/netz-bench-server.log" "$work/netz-bench-client.rss" \
@@ -377,8 +393,7 @@ EOF
       -addr "127.0.0.1:$port" -ca "$work/quic-go-gg-ca.pem" \
       -role-pair=quic-go-client+quic-go-server "${go_args[@]}" \
       >"$work/quic-go-gg-client.log" 2>&1
-    wait "$server_pid"
-    server_pid=
+    wait_server_or_kill "$server_pid"
     check_result quic-go-client+quic-go-server \
       "$work/quic-go-gg-client.log" "$work/quic-go-gg-server.log"
     cat "$work/quic-go-gg-server.log"
@@ -419,8 +434,7 @@ if ! run_with_timeout 20 "$client" "$port" "$work/quic-go-ca.pem" \
   cat "$work/quic-go-server.log" >&2
   exit 1
 fi
-wait "$server_pid"
-server_pid=
+wait_server_or_kill "$server_pid"
 grep -Fq \
   "netz RFC 9220 client interoperated with quic-go: version=$version extended_connect=true tls_verified=true origin=true subprotocol=netz-chat masked_fragmented_text=true permessage_deflate=no_context_takeover ping_pong=true close=1000/done" \
   "$work/netz-client.log"
@@ -471,8 +485,7 @@ if ! run_with_timeout 20 "$work/quic-go-rfc9220-peer" \
   cat "$work/netz-server.log" >&2
   exit 1
 fi
-wait "$server_pid"
-server_pid=
+wait_server_or_kill "$server_pid"
 grep -Fq \
   "quic-go RFC 9220 client interoperated with netz: version=$version extended_connect=true origin=true subprotocol=netz-chat masked_fragmented_text=true permessage_deflate=no_context_takeover ping_pong=true close=1000/done client_io=quic-go-netpoll server_io=zio-std-io" \
   "$work/quic-go-client.log"
