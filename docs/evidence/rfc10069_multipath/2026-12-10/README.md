@@ -118,6 +118,7 @@ The scoped verification on this host:
 | QUIC | 1206 passed, 26 skipped (1232 total) | `zig build test-quic -j1` |
 | HTTP/3 | green after the receive-routing change (1016 total, 4 skipped) | `zig build test-http3 -j1` |
 | WebTransport | 804 passed, 2 skipped, 0 failed | `zig build test-webtransport -j1` |
+| Linux alias path gate | 35/35 passed at `da53af03` | `zig build test-quic -Dtest-filter="distinct loopback addresses"` |
 
 The audit also fixed a real receive-routing defect: short-header packets
 whose destination CID came from PATH_NEW_CONNECTION_ID with a length
