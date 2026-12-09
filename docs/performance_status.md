@@ -139,6 +139,17 @@ pair combines the wtransport client with the netz server. Datagram ping-pong
 netz-net pair is 24% faster than the peer pair. Evidence:
 `docs/evidence/webtransport_wtransport_matrix/2026-12-08/`.
 
+A Linux x86_64 2x2 of the same stream shape (40 samples per cell) measured
+24.59 (netz/netz), 221.67 (netz client + wtransport server), 197.47
+(wtransport client + netz server) and 158.16 (wtransport/wtransport, bimodal
+78.56-307.95) logical MiB/s. The netz-net cell is an outlier: both endpoints
+are fast against wtransport peers, and forcing ACK-every=1 or a 1-ms ACK
+delay does not change it (22-27 MiB/s). The netz client send loop and the
+netz server flow-control/control-capsule cadence are the prime suspects; the
+cell is under investigation and is not a ledger reference. The cross pairs
+are the usable Linux data. Cross-platform observation, not a same-host A/B.
+Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
+
 At a shared 1472-byte MTU (`--pmtud`; the benchmark disables PMTUD unless
 asked), wtransport/wtransport rises to
 78.12 MiB/s (+24.5%) while netz-net stays at 65.78; a same-binary A/B measures

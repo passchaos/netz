@@ -139,3 +139,24 @@ The netz-net pair leads; the same macOS matrix measures 43.12, 37.85, 39.08
 and 33.99 logical MiB/s. The Linux platform raises every cell, and the
 netz-net lead over quic-go/quic-go grows from 1.27x on macOS to 2.6x. This is
 a cross-platform observation, not a same-host A/B.
+
+## Linux WebTransport stream 2x2
+
+Balanced 2x2 (2 repeats x 4 rotations, 40 samples per cell; 4 MiB stream,
+16-KiB chunks, 1-MiB stream window, PMTUD off):
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | 24.59 | 15.13 | 27.92 |
+| netz-client+wtransport-server | **221.67** | 209.05 | 230.71 |
+| wtransport-client+netz-server | 197.47 | 190.14 | 212.51 |
+| wtransport-client+wtransport-server | 158.16 | 78.56 | 307.95 |
+
+The netz-net cell is an outlier: both netz endpoints are fast against
+wtransport peers, yet together they sustain only ~25 MiB/s. Forcing
+`--netz-ack-every=1` (22.5-26.9) or a 1-ms ACK delay (22.1-26.3) does not
+change it, so the interaction is not ACK cadence. The netz client send loop
+and the netz server's flow-control/control-capsule cadence are the prime
+suspects and the cell is under investigation; it is not a ledger reference.
+The cross pairs are the usable Linux data. This is a cross-platform
+observation, not a same-host A/B.
