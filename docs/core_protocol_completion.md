@@ -166,6 +166,12 @@ current source and appropriate runtime evidence before being closed.
   CONNECT-proxy route on the current tree, including fragmented text,
   Ping/Pong, bounded close, unsolicited Pong and KeyUpdate. Evidence:
   [the WebSocket gate](evidence/websocket_hyper_h2/2026-12-09.json).
+- The independent draft-15 WebTransport-over-HTTP/2 Python peer passes in
+  both directions on the current tree with the full CONNECT, virtual stream,
+  DATAGRAM, credit, reset/STOP, capsule-fragmentation, drain and close
+  transcript, exercising the shared HPACK decoder against an independent h2
+  implementation. Evidence:
+  [the H2 draft gate](evidence/webtransport_h2_python/2026-12-09/README.md).
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
