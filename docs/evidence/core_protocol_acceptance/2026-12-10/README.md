@@ -10,7 +10,7 @@ timestamp fixes) and confirms the six focused protocol roots still pass.
 | HTTP/1.1 | 511 passed, 0 skipped, 0 failed | `zig build test-http1 --summary all` |
 | HTTP/2 | 1014 passed, 0 skipped, 0 failed | `zig build test-http2 --summary all` |
 | HTTP/3 | 1012 passed, 4 skipped, 0 failed | `zig build test-http3 --summary all` |
-| QUIC | 1200 passed, 26 skipped, 0 failed | `zig build test-quic --summary all` |
+| QUIC | 1201 passed, 26 skipped, 0 failed | `zig build test-quic --summary all` |
 | WebSocket | 574 passed, 1 skipped, 0 failed | `zig build test-websocket --summary all` |
 | WebTransport | 804 passed, 2 skipped, 0 failed | `zig build test-webtransport --summary all` |
 
@@ -31,7 +31,7 @@ loopback-alias gates can run:
 | HTTP/1.1 | 511 passed, 0 failed | `zig build test-http1 --summary all` |
 | HTTP/2 | 1023 passed, 0 failed | `zig build test-http2 --summary all` |
 | HTTP/3 | 1016 passed, 0 failed | `zig build test-http3 --summary all` |
-| QUIC | 1224 passed, 2 skipped, 0 failed | `zig build test-quic --summary all` |
+| QUIC | 1225 passed, 2 skipped, 0 failed | `zig build test-quic --summary all` |
 | WebSocket | 575 passed, 0 failed | `zig build test-websocket --summary all` |
 | WebTransport | 806 passed, 0 failed | `zig build test-webtransport --summary all` |
 

@@ -37,7 +37,10 @@ macOS run reports one skip instead of running it.
 - A dual-path stream survives a dropped path-1 datagram: PTO retransmits both
   halves, the duplicate is ignored and the path-1 copy fills the gap; a
   second stream delivers its path-1 tail before its path-0 head and still
-  reassembles in order (`5542f9e6`).
+  reassembles in order (`5542f9e6`). A ciphertext corruption on path 1 is
+  rejected as `AuthenticationFailed` without touching receive state, and the
+  pending path-1 recovery group is retransmitted there with a fresh packet
+  number (`07ddf24e`).
 - Per-path wire statistics: `PathStats` reports cumulative packets/bytes sent
   and received per path plus validation/status, congestion, RTT, ECN and PTO
   state (`c6679d18`).
