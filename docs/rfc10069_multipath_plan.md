@@ -128,7 +128,12 @@ negotiation gating) while per-path connection behavior remains future work.
 6. **Performance and evidence.** Measure aggregation, backup failover and
    single-path regression against the current stack; capture-backed wire
    accounting per path; update `docs/performance_status.md` only after
-   fixed-binary interleaved A/Bs.
+   fixed-binary interleaved A/Bs. — **partially done.** The loopback
+   benchmark (`tools/interop/quic_multipath_bench.zig`) measured dual-path
+   aggregation as neutral on this host (mean 28.70 vs 28.40 MiB/s, with two
+   interleaved rounds regressing) because the blocking single-packet API is
+   CPU-bound, not congestion-bound; single-path behavior is unchanged. A
+   batched variant and capture-backed per-path accounting remain.
 
 ## Risks
 

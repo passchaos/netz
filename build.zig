@@ -487,6 +487,24 @@ pub fn build(b: *std.Build) void {
         "Build the cross-host HTTP/3 multipath serve/probe tool",
     );
     h3_multipath_probe_step.dependOn(&h3_multipath_probe_install.step);
+    const quic_multipath_bench = b.addExecutable(.{
+        .name = "netz-quic-multipath-bench",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/interop/quic_multipath_bench.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "netz", .module = netz_mod }},
+        }),
+    });
+    const quic_multipath_bench_install = b.addInstallArtifact(
+        quic_multipath_bench,
+        .{},
+    );
+    const quic_multipath_bench_step = b.step(
+        "quic-multipath-bench",
+        "Build the RFC 10069 loopback multipath benchmark",
+    );
+    quic_multipath_bench_step.dependOn(&quic_multipath_bench_install.step);
     const bench_step = b.step("bench", "Run all native protocol benchmarks");
     var http1_pipeline_bench_exe: ?*std.Build.Step.Compile = null;
     var http1_body_bench_exe: ?*std.Build.Step.Compile = null;

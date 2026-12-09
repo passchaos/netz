@@ -368,14 +368,38 @@ loss, NAT rebinding and handshake fault recovery are verified on the Linux
 host (127.0.0.1/2/3), which the macOS host cannot run without those aliases;
 native Linux runs are recorded in
 `docs/evidence/linux_verify/2026-12-09/README.md`. RFC 10069 (QUIC multipath,
-formerly `draft-ietf-quic-multipath`) milestone 1 is implemented: the
-`initial_max_path_id` transport parameter (default disabled), all nine
-`PATH_*` frame codecs with qlog views, and negotiation gating that rejects
-`PATH_*` frames until multipath is negotiated. Per-path packet number spaces,
-the path-and-packet-number nonce, path-bound connection IDs and a path
-scheduler remain future milestones (`docs/rfc10069_multipath_plan.md`).
-netz provides RFC 9000 migration/path validation and application-level
-multipath over independent connections (`docs/http3_multipath.md`). Public
+formerly `draft-ietf-quic-multipath`) milestones 1-3 and most of 4-5 are
+implemented: the `initial_max_path_id` transport parameter (default
+disabled), all nine `PATH_*` frame codecs with qlog views, per-path packet
+number spaces and PPN nonces, per-path congestion/pacing/RTT/ECN/recovery/
+PMTU/PTO, CID-to-path binding, PATH_STATUS, PATH_ABANDON, and a round-robin
+scheduler helper. Path-0 abandonment, distinct loopback aliases and external
+RFC 10069 interop remain (`docs/rfc10069_multipath_plan.md`). netz provides
+RFC 9000 migration/path validation and application-level multipath over
+independent connections (`docs/http3_multipath.md`).
+
+## RFC 10069 multipath loopback benchmark (2026-12-10)
+
+`tools/interop/quic_multipath_bench.zig` (`zig build quic-multipath-bench
+-Doptimize=ReleaseFast`) runs a raw 1-RTT client/server pair over loopback,
+transfers a bulk STREAM, and interleaves single-path (path 0) and dual-path
+(path 0 + CID-routed path 1) rounds. ReleaseFast, 8 MiB per run, 6 rounds,
+2048-byte chunks, pacing disabled:
+
+| Round | single MiB/s | dual MiB/s |
+| --- | --- | --- |
+| 0 | 28.13 | 31.25 |
+| 1 | 26.59 | 27.14 |
+| 2 | 29.51 | 31.13 |
+| 3 | 29.51 | 31.52 |
+| 4 | 29.84 | 24.99 |
+| 5 | 26.80 | 26.15 |
+
+Mean single 28.40 MiB/s, dual 28.70 MiB/s (ratio 1.011). Dual-path did not
+beat single-path in every interleaved run (rounds 4 and 5 regress), so no
+aggregation gain is claimed: the blocking single-packet API is CPU-bound on
+this host, not congestion-bound. Single-path behavior is unchanged. A
+batched (`sendMany`/`sendManyOnPath`) variant remains future work. Public
 HTTP/3 key-share sensitivity was rechecked at `3b091aad`: all four endpoints
 pass with the default X25519MLKEM768 + X25519 shares
 (`docs/evidence/http3_public/2026-12-09.json`).

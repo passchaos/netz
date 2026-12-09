@@ -1,0 +1,366 @@
+//! RFC 10069 multipath loopback benchmark.
+//!
+//! Runs a raw 1-RTT client/server pair over loopback (no TLS) and compares a
+//! single-path bulk STREAM transfer against the same transfer split across
+//! path 0 and a CID-routed path 1. Rounds alternate the mode order so the
+//! comparison stays interleaved, and the tool prints per-run MiB/s.
+
+const std = @import("std");
+const netz = @import("netz");
+const quic = netz.quic;
+const one_rtt = quic.one_rtt;
+
+const Mode = enum { single, dual };
+
+const Shared = struct {
+    server: *one_rtt.Connection,
+    target_bytes: u64,
+    received_bytes: u64 = 0,
+    error_value: ?anyerror = null,
+
+    fn run(self: *Shared) void {
+        self.receive() catch |err| {
+            self.error_value = err;
+        };
+    }
+
+    fn receive(self: *Shared) !void {
+        const io = self.server.endpoint.io;
+        const deadline = std.Io.Clock.Timestamp.fromNow(
+            io,
+            .{ .raw = std.Io.Duration.fromSeconds(30), .clock = .awake },
+        );
+        while (self.received_bytes < self.target_bytes) {
+            if (self.error_value) |err| return err;
+            self.server.visitPacketServicingTimersDeadline(
+                deadline,
+                self,
+                visit,
+            ) catch |err| switch (err) {
+                error.Timeout => {
+                    std.debug.print(
+                        "server timeout received={d}/{d} path0_pn={d} path1_pn={d}\n",
+                        .{
+                            self.received_bytes,
+                            self.target_bytes,
+                            self.server.path0.space.expected_packet_number,
+                            if (self.server.pathState(1)) |p| p.space.expected_packet_number else 0,
+                        },
+                    );
+                    return error.BenchTimeout;
+                },
+                else => return err,
+            };
+        }
+    }
+
+    fn visit(self: *Shared, packet: one_rtt.ReceivedPacketView) error{}!void {
+        for (packet.frames) |frame| {
+            if (frame == .stream) {
+                self.received_bytes += frame.stream.data.len;
+            }
+        }
+        if (packet.path_id == 0) {
+            _ = self.server.sendAckForPacketIfNeeded(
+                packet.packet_number,
+                packet.frames,
+            ) catch |err| {
+                if (self.error_value == null) self.error_value = err;
+            };
+            return;
+        }
+        var ack_eliciting = false;
+        for (packet.frames) |frame| {
+            if (frame == .stream) {
+                ack_eliciting = true;
+                break;
+            }
+        }
+        if (!ack_eliciting) return;
+        self.server.sendPathAck(packet.path_id, 0) catch |err| switch (err) {
+            error.PacingLimited,
+            error.MultipathControlPending,
+            error.PathNotValidated,
+            error.PathAbandoned,
+            error.InvalidPathId,
+            => {},
+            else => {
+                if (self.error_value == null) self.error_value = err;
+            },
+        };
+    }
+};
+
+fn sendOnPathWaiting(
+    client: *one_rtt.Connection,
+    path_id: u32,
+    frames: []const quic.Frame,
+    deadline: std.Io.Clock.Timestamp,
+) !void {
+    while (true) {
+        client.sendOnPath(path_id, frames) catch |err| switch (err) {
+            error.PacingLimited, error.CongestionLimited => {
+                client.servicePacketServicingTimersDeadline(deadline) catch |service_err| switch (service_err) {
+                    error.Timeout => return error.BenchTimeout,
+                    else => return service_err,
+                };
+                continue;
+            },
+            else => return err,
+        };
+        return;
+    }
+}
+
+fn runOnce(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    mode: Mode,
+    total_bytes: u64,
+    chunk_size: usize,
+) !f64 {
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x0a, 0x0b, 0x0c, 0x0d };
+    const server_cid = [_]u8{ 0x1a, 0x1b, 0x1c, 0x1d };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x31} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x32} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    if (mode == .dual) {
+        const path1 = try client.addPath(1, 1, null);
+        path1.validated = true;
+        _ = try server.addPath(1, 1, null);
+        server.pathState(1).?.validated = true;
+        const server_token = [_]u8{0x44} ** 16;
+        try server.sendPathNewConnectionId(1, "benc", server_token);
+        var server_datagram = try client_endpoint.receiveBytes();
+        defer server_datagram.deinit(allocator);
+        var server_packet = try client.processReceivedBytesOnPathAt(
+            1,
+            server_endpoint.address(),
+            server_datagram.bytes,
+            .not_ect,
+            null,
+        );
+        defer server_packet.deinit(allocator);
+
+        // Both directions need a path-bound CID; otherwise the peer's
+        // PATH_ACKs would be addressed to the primary CID and route to path 0.
+        const client_token = [_]u8{0x45} ** 16;
+        try client.sendPathNewConnectionId(1, "cben", client_token);
+        // The client's automatic PATH_ACK for "benc" arrives first.
+        var ack_datagram = try server_endpoint.receiveBytes();
+        defer ack_datagram.deinit(allocator);
+        var ack_packet = try server.processReceivedBytesOnPathAt(
+            1,
+            client_endpoint.address(),
+            ack_datagram.bytes,
+            .not_ect,
+            null,
+        );
+        defer ack_packet.deinit(allocator);
+        var client_datagram = try server_endpoint.receiveBytes();
+        defer client_datagram.deinit(allocator);
+        var client_packet = try server.processReceivedBytesOnPathAt(
+            1,
+            client_endpoint.address(),
+            client_datagram.bytes,
+            .not_ect,
+            null,
+        );
+        defer client_packet.deinit(allocator);
+    }
+
+    const buffer = try allocator.alloc(u8, chunk_size);
+    defer allocator.free(buffer);
+    for (buffer, 0..) |*byte, index| byte.* = @intCast(index % 251);
+
+    var shared = Shared{ .server = &server, .target_bytes = total_bytes };
+    const thread = try std.Thread.spawn(.{}, Shared.run, .{&shared});
+    var joined = false;
+    defer if (!joined) thread.join();
+
+    const started = std.Io.Clock.awake.now(io);
+    const send_deadline = std.Io.Clock.Timestamp.fromNow(
+        io,
+        .{ .raw = std.Io.Duration.fromSeconds(60), .clock = .awake },
+    );
+    var sent: u64 = 0;
+    var chunk_index: u64 = 0;
+    while (sent < total_bytes) {
+        const this_len: usize = @intCast(@min(
+            @as(u64, chunk_size),
+            total_bytes - sent,
+        ));
+        const frame = quic.Frame{ .stream = .{
+            .stream_id = 0,
+            .offset = sent,
+            .data = buffer[0..this_len],
+            .fin = sent + this_len == total_bytes,
+        } };
+        const frames = [_]quic.Frame{frame};
+        if (mode == .dual and chunk_index % 2 == 1) {
+            sendOnPathWaiting(&client, 1, &frames, send_deadline) catch |err| {
+                std.debug.print(
+                    "path1 send error chunk={d} sent={d}: {s}\n",
+                    .{ chunk_index, sent, @errorName(err) },
+                );
+                return err;
+            };
+        } else {
+            client.sendWithDeadline(&frames, send_deadline) catch |err| {
+                std.debug.print(
+                    "path0 send error chunk={d} sent={d}: {s}\n",
+                    .{ chunk_index, sent, @errorName(err) },
+                );
+                return err;
+            };
+        }
+        sent += this_len;
+        chunk_index += 1;
+    }
+    thread.join();
+    joined = true;
+    if (shared.error_value) |err| {
+        std.debug.print(
+            "server error after {d}/{d} bytes: {s}\n",
+            .{ shared.received_bytes, total_bytes, @errorName(err) },
+        );
+        return err;
+    }
+    const elapsed = started.durationTo(std.Io.Clock.awake.now(io));
+    return @as(f64, @floatFromInt(elapsed.nanoseconds)) /
+        @as(f64, std.time.ns_per_s);
+}
+
+fn modeName(mode: Mode) []const u8 {
+    return switch (mode) {
+        .single => "single",
+        .dual => "dual",
+    };
+}
+
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.gpa;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var args = try std.process.Args.Iterator.initAllocator(
+        init.minimal.args,
+        allocator,
+    );
+    defer args.deinit();
+    _ = args.next();
+    var total_bytes: u64 = 8 * 1024 * 1024;
+    var chunk_size: usize = 2048;
+    var rounds: usize = 4;
+    while (args.next()) |arg| {
+        if (std.mem.eql(u8, arg, "--bytes")) {
+            total_bytes = try std.fmt.parseInt(
+                u64,
+                args.next() orelse return error.InvalidArguments,
+                10,
+            );
+        } else if (std.mem.eql(u8, arg, "--chunk")) {
+            chunk_size = try std.fmt.parseInt(
+                usize,
+                args.next() orelse return error.InvalidArguments,
+                10,
+            );
+        } else if (std.mem.eql(u8, arg, "--rounds")) {
+            rounds = try std.fmt.parseInt(
+                usize,
+                args.next() orelse return error.InvalidArguments,
+                10,
+            );
+        } else {
+            std.debug.print("usage: netz-quic-multipath-bench [--bytes N] [--chunk N] [--rounds N]\n", .{});
+            return error.InvalidArguments;
+        }
+    }
+    if (total_bytes == 0 or chunk_size == 0 or rounds == 0) {
+        return error.InvalidArguments;
+    }
+
+    var single_total: f64 = 0;
+    var dual_total: f64 = 0;
+    for (0..rounds) |round| {
+        const order = if (round % 2 == 0)
+            [_]Mode{ .single, .dual }
+        else
+            [_]Mode{ .dual, .single };
+        for (order) |mode| {
+            const seconds = try runOnce(
+                allocator,
+                io,
+                mode,
+                total_bytes,
+                chunk_size,
+            );
+            const mib_s = (@as(f64, @floatFromInt(total_bytes)) / (1024.0 * 1024.0)) / seconds;
+            std.debug.print(
+                "round={d} mode={s} bytes={d} seconds={d:.6} mib_s={d:.2}\n",
+                .{ round, modeName(mode), total_bytes, seconds, mib_s },
+            );
+            switch (mode) {
+                .single => single_total += mib_s,
+                .dual => dual_total += mib_s,
+            }
+        }
+    }
+    const round_count: f64 = @floatFromInt(rounds);
+    std.debug.print(
+        "mean single={d:.2} MiB/s dual={d:.2} MiB/s ratio={d:.3}\n",
+        .{
+            single_total / round_count,
+            dual_total / round_count,
+            dual_total / single_total,
+        },
+    );
+}
