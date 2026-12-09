@@ -27,6 +27,13 @@ pub const Options = struct {
     ecn_policy: ecn.Policy,
 };
 
+/// RFC 10069 PATH_STATUS values. `backup` asks the peer to keep the path
+/// available for failover but not schedule ordinary traffic on it.
+pub const Status = enum {
+    available,
+    backup,
+};
+
 pub const State = struct {
     space: packet_space.PathPacketNumberSpace,
     congestion: congestion.Controller,
@@ -45,6 +52,13 @@ pub const State = struct {
     validated: bool = false,
     /// Outstanding path-validation challenge for this path.
     challenge: ?[8]u8 = null,
+    /// RFC 10069 PATH_STATUS we most recently advertised for this path.
+    local_status: Status = .available,
+    local_status_sequence: u64 = 0,
+    /// Peer's most recent PATH_STATUS for this path. Null until one arrives;
+    /// frames with an older sequence number are ignored.
+    peer_status: Status = .available,
+    peer_status_sequence: ?u64 = null,
 
     pub fn init(
         allocator: std.mem.Allocator,

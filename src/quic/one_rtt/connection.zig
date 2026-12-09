@@ -2439,6 +2439,56 @@ pub const Connection = struct {
         return self.sendOnPath(path_id, &frames);
     }
 
+    /// Advertise an RFC 10069 PATH_STATUS for a path. `backup` asks the peer
+    /// to keep the path for failover without scheduling ordinary traffic on
+    /// it. Each path keeps its own monotonically increasing status sequence.
+    pub fn sendPathStatus(
+        self: *Connection,
+        path_id: u32,
+        status: quic.path.Status,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated })!void {
+        const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        path.local_status = status;
+        path.local_status_sequence += 1;
+        const frame = quic.Frame{ .path_status_backup = .{
+            .path_id = path_id,
+            .sequence_number = path.local_status_sequence,
+        } };
+        const frames = switch (status) {
+            .backup => [_]quic.Frame{frame},
+            .available => [_]quic.Frame{.{ .path_status_available = .{
+                .path_id = path_id,
+                .sequence_number = path.local_status_sequence,
+            } }},
+        };
+        return self.sendOnPath(path_id, &frames);
+    }
+
+    /// Peer-requested RFC 10069 status for a path, or null when the path is
+    /// unknown. Schedulers use this to keep backup paths out of rotation.
+    pub fn pathStatus(
+        self: *Connection,
+        path_id: u32,
+    ) ?quic.path.Status {
+        const path = self.pathState(path_id) orelse return null;
+        return path.peer_status;
+    }
+
+    fn receivePathStatus(
+        self: *Connection,
+        path_id: u64,
+        sequence_number: u64,
+        status: quic.path.Status,
+    ) void {
+        const id = std.math.cast(u32, path_id) orelse return;
+        const target = self.pathState(id) orelse return;
+        if (target.peer_status_sequence) |last| {
+            if (sequence_number <= last) return;
+        }
+        target.peer_status = status;
+        target.peer_status_sequence = sequence_number;
+    }
+
     fn sendWithEcnAtImpl(
         self: *Connection,
         frames: []const quic.Frame,
@@ -13903,6 +13953,16 @@ pub const Connection = struct {
                     }
                 },
                 .path_ack => |path_ack| try self.applyPathAck(path_ack, now_ns),
+                .path_status_backup => |status| self.receivePathStatus(
+                    status.path_id,
+                    status.sequence_number,
+                    .backup,
+                ),
+                .path_status_available => |status| self.receivePathStatus(
+                    status.path_id,
+                    status.sequence_number,
+                    .available,
+                ),
                 .max_data => |max_data| self.send_flow.updateLimit(max_data.maximum_data),
                 .max_stream_data => |max_stream_data| {
                     if (self.isClosedStream(max_stream_data.stream_id) or

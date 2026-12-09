@@ -3322,6 +3322,123 @@ test "QUIC 1-RTT RFC 10069 CID binding routes receives to the path" {
     try std.testing.expectEqual(@as(u64, 0), server.path0.space.expected_packet_number);
 }
 
+test "QUIC 1-RTT RFC 10069 PATH_STATUS updates peer backup state" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0xf1, 0xf2, 0xf3, 0xf4 };
+    const server_cid = [_]u8{ 0xa5, 0xa6, 0xa7, 0xa8 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x81} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x82} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+
+    try client.sendPathStatus(1, .backup);
+    try std.testing.expectEqual(quic.path.Status.backup, path1.local_status);
+    try std.testing.expectEqual(@as(u64, 1), path1.local_status_sequence);
+
+    var backup_datagram = try server_endpoint.receiveBytes();
+    defer backup_datagram.deinit(allocator);
+    var backup = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        backup_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer backup.deinit(allocator);
+    try std.testing.expect(backup.frames.len == 1);
+    try std.testing.expect(backup.frames[0] == .path_status_backup);
+    try std.testing.expectEqual(
+        quic.path.Status.backup,
+        server.pathStatus(1).?,
+    );
+    try std.testing.expectEqual(
+        @as(?u64, 1),
+        server.pathState(1).?.peer_status_sequence,
+    );
+
+    // A newer AVAILABLE status supersedes the backup request.
+    try client.sendPathStatus(1, .available);
+    var available_datagram = try server_endpoint.receiveBytes();
+    defer available_datagram.deinit(allocator);
+    var available = try server.processReceivedBytesOnPathAt(
+        1,
+        client_endpoint.address(),
+        available_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer available.deinit(allocator);
+    try std.testing.expect(available.frames[0] == .path_status_available);
+    try std.testing.expectEqual(
+        quic.path.Status.available,
+        server.pathStatus(1).?,
+    );
+    try std.testing.expectEqual(
+        @as(?u64, 2),
+        server.pathState(1).?.peer_status_sequence,
+    );
+    try std.testing.expectEqual(
+        quic.path.Status.available,
+        client.pathState(1).?.local_status,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 2),
+        client.pathState(1).?.local_status_sequence,
+    );
+}
+
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
