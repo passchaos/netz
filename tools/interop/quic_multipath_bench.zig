@@ -3,7 +3,9 @@
 //! Runs a raw 1-RTT client/server pair over loopback (no TLS) and compares a
 //! single-path bulk STREAM transfer against the same transfer split across
 //! path 0 and a CID-routed path 1. Rounds alternate the mode order so the
-//! comparison stays interleaved, and the tool prints per-run MiB/s.
+//! comparison stays interleaved, and the tool prints per-run MiB/s. `--batch`
+//! groups packets through `sendManyProgressOnPath` so the comparison is not
+//! limited by per-packet call overhead.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -112,12 +114,92 @@ fn sendOnPathWaiting(
     }
 }
 
+const max_bench_batch = 16;
+
+fn serviceClient(
+    client: *one_rtt.Connection,
+    deadline: std.Io.Clock.Timestamp,
+) !void {
+    client.servicePacketServicingTimersDeadline(deadline) catch |err| switch (err) {
+        error.Timeout => return error.BenchTimeout,
+        else => return err,
+    };
+}
+
+/// Send up to `batch_len` single-frame packets on one path and advance `sent`
+/// by the bytes the socket accepted. Congestion, pacing and flow-control
+/// refusals service timers (ACKs release credit) and retry the remaining
+/// prefix.
+fn sendBatch(
+    client: *one_rtt.Connection,
+    path_id: u32,
+    buffer: []const u8,
+    chunk_size: usize,
+    batch_len: usize,
+    total_bytes: u64,
+    sent: *u64,
+    deadline: std.Io.Clock.Timestamp,
+) !void {
+    var frames_storage: [max_bench_batch]quic.Frame = undefined;
+    var packets_storage: [max_bench_batch][]const quic.Frame = undefined;
+    var lengths: [max_bench_batch]usize = undefined;
+    var start = sent.*;
+    var count: usize = 0;
+    while (count < batch_len and start < total_bytes) : (count += 1) {
+        const this_len: usize = @intCast(@min(
+            @as(u64, chunk_size),
+            total_bytes - start,
+        ));
+        frames_storage[count] = .{ .stream = .{
+            .stream_id = 0,
+            .offset = start,
+            .data = buffer[0..this_len],
+            .fin = start + this_len == total_bytes,
+        } };
+        packets_storage[count] = frames_storage[count..][0..1];
+        lengths[count] = this_len;
+        start += this_len;
+    }
+    if (count == 0) return;
+    while (true) {
+        const result = client.sendManyProgressOnPath(
+            path_id,
+            packets_storage[0..count],
+            null,
+        ) catch |err| switch (err) {
+            error.PacingLimited, error.CongestionLimited => {
+                try serviceClient(client, deadline);
+                continue;
+            },
+            else => return err,
+        };
+        var advanced: u64 = 0;
+        for (0..result.sent_count) |index| advanced += lengths[index];
+        sent.* += advanced;
+        if (result.sent_count == count) return;
+        // The socket refused the tail; service ACKs and rebuild the prefix
+        // from the new stream offset.
+        try serviceClient(client, deadline);
+        return sendBatch(
+            client,
+            path_id,
+            buffer,
+            chunk_size,
+            batch_len,
+            total_bytes,
+            sent,
+            deadline,
+        );
+    }
+}
+
 fn runOnce(
     allocator: std.mem.Allocator,
     io: std.Io,
     mode: Mode,
     total_bytes: u64,
     chunk_size: usize,
+    batch_len: usize,
 ) !f64 {
     var server_endpoint = try quic.runtime.Endpoint.bind(
         allocator,
@@ -233,35 +315,56 @@ fn runOnce(
     var sent: u64 = 0;
     var chunk_index: u64 = 0;
     while (sent < total_bytes) {
-        const this_len: usize = @intCast(@min(
-            @as(u64, chunk_size),
-            total_bytes - sent,
-        ));
-        const frame = quic.Frame{ .stream = .{
-            .stream_id = 0,
-            .offset = sent,
-            .data = buffer[0..this_len],
-            .fin = sent + this_len == total_bytes,
-        } };
-        const frames = [_]quic.Frame{frame};
-        if (mode == .dual and chunk_index % 2 == 1) {
-            sendOnPathWaiting(&client, 1, &frames, send_deadline) catch |err| {
-                std.debug.print(
-                    "path1 send error chunk={d} sent={d}: {s}\n",
-                    .{ chunk_index, sent, @errorName(err) },
-                );
-                return err;
-            };
+        if (batch_len <= 1) {
+            const this_len: usize = @intCast(@min(
+                @as(u64, chunk_size),
+                total_bytes - sent,
+            ));
+            const frame = quic.Frame{ .stream = .{
+                .stream_id = 0,
+                .offset = sent,
+                .data = buffer[0..this_len],
+                .fin = sent + this_len == total_bytes,
+            } };
+            const frames = [_]quic.Frame{frame};
+            if (mode == .dual and chunk_index % 2 == 1) {
+                sendOnPathWaiting(&client, 1, &frames, send_deadline) catch |err| {
+                    std.debug.print(
+                        "path1 send error chunk={d} sent={d}: {s}\n",
+                        .{ chunk_index, sent, @errorName(err) },
+                    );
+                    return err;
+                };
+            } else {
+                client.sendWithDeadline(&frames, send_deadline) catch |err| {
+                    std.debug.print(
+                        "path0 send error chunk={d} sent={d}: {s}\n",
+                        .{ chunk_index, sent, @errorName(err) },
+                    );
+                    return err;
+                };
+            }
+            sent += this_len;
         } else {
-            client.sendWithDeadline(&frames, send_deadline) catch |err| {
+            const path_id: u32 = if (mode == .dual and
+                chunk_index % 2 == 1) 1 else 0;
+            sendBatch(
+                &client,
+                path_id,
+                buffer,
+                chunk_size,
+                batch_len,
+                total_bytes,
+                &sent,
+                send_deadline,
+            ) catch |err| {
                 std.debug.print(
-                    "path0 send error chunk={d} sent={d}: {s}\n",
-                    .{ chunk_index, sent, @errorName(err) },
+                    "batch send error path={d} chunk={d} sent={d}: {s}\n",
+                    .{ path_id, chunk_index, sent, @errorName(err) },
                 );
                 return err;
             };
         }
-        sent += this_len;
         chunk_index += 1;
     }
     thread.join();
@@ -300,6 +403,7 @@ pub fn main(init: std.process.Init) !void {
     var total_bytes: u64 = 8 * 1024 * 1024;
     var chunk_size: usize = 2048;
     var rounds: usize = 4;
+    var batch_len: usize = 1;
     while (args.next()) |arg| {
         if (std.mem.eql(u8, arg, "--bytes")) {
             total_bytes = try std.fmt.parseInt(
@@ -319,12 +423,20 @@ pub fn main(init: std.process.Init) !void {
                 args.next() orelse return error.InvalidArguments,
                 10,
             );
+        } else if (std.mem.eql(u8, arg, "--batch")) {
+            batch_len = try std.fmt.parseInt(
+                usize,
+                args.next() orelse return error.InvalidArguments,
+                10,
+            );
         } else {
-            std.debug.print("usage: netz-quic-multipath-bench [--bytes N] [--chunk N] [--rounds N]\n", .{});
+            std.debug.print("usage: netz-quic-multipath-bench [--bytes N] [--chunk N] [--rounds N] [--batch N]\n", .{});
             return error.InvalidArguments;
         }
     }
-    if (total_bytes == 0 or chunk_size == 0 or rounds == 0) {
+    if (total_bytes == 0 or chunk_size == 0 or rounds == 0 or
+        batch_len == 0 or batch_len > max_bench_batch)
+    {
         return error.InvalidArguments;
     }
 
@@ -342,11 +454,12 @@ pub fn main(init: std.process.Init) !void {
                 mode,
                 total_bytes,
                 chunk_size,
+                batch_len,
             );
             const mib_s = (@as(f64, @floatFromInt(total_bytes)) / (1024.0 * 1024.0)) / seconds;
             std.debug.print(
-                "round={d} mode={s} bytes={d} seconds={d:.6} mib_s={d:.2}\n",
-                .{ round, modeName(mode), total_bytes, seconds, mib_s },
+                "round={d} mode={s} bytes={d} batch={d} seconds={d:.6} mib_s={d:.2}\n",
+                .{ round, modeName(mode), total_bytes, batch_len, seconds, mib_s },
             );
             switch (mode) {
                 .single => single_total += mib_s,
