@@ -385,23 +385,41 @@ independent connections (`docs/http3_multipath.md`).
 `tools/interop/quic_multipath_bench.zig` (`zig build quic-multipath-bench
 -Doptimize=ReleaseFast`) runs a raw 1-RTT client/server pair over loopback,
 transfers a bulk STREAM, and interleaves single-path (path 0) and dual-path
-(path 0 + CID-routed path 1) rounds. ReleaseFast, 8 MiB per run, 6 rounds,
-2048-byte chunks, pacing disabled:
+(path 0 + CID-routed path 1) rounds. ReleaseFast, 8 MiB per run, 2048-byte
+chunks, pacing disabled. Re-measured at `33646f3a` after the batch
+send-timestamp fix.
+
+Per-packet API (`--batch 1`), 8 interleaved rounds:
 
 | Round | single MiB/s | dual MiB/s |
 | --- | --- | --- |
-| 0 | 28.13 | 31.25 |
-| 1 | 26.59 | 27.14 |
-| 2 | 29.51 | 31.13 |
-| 3 | 29.51 | 31.52 |
-| 4 | 29.84 | 24.99 |
-| 5 | 26.80 | 26.15 |
+| 0 | 27.86 | 34.18 |
+| 1 | 31.20 | 34.25 |
+| 2 | 31.09 | 34.08 |
+| 3 | 31.23 | 34.51 |
+| 4 | 31.14 | 32.19 |
+| 5 | 31.40 | 34.39 |
+| 6 | 31.23 | 34.29 |
+| 7 | 31.36 | 34.32 |
 
-Mean single 28.40 MiB/s, dual 28.70 MiB/s (ratio 1.011). Dual-path did not
-beat single-path in every interleaved run (rounds 4 and 5 regress), so no
-aggregation gain is claimed: the blocking single-packet API is CPU-bound on
-this host, not congestion-bound. Single-path behavior is unchanged. A
-batched (`sendMany`/`sendManyOnPath`) variant remains future work. Public
-HTTP/3 key-share sensitivity was rechecked at `3b091aad`: all four endpoints
-pass with the default X25519MLKEM768 + X25519 shares
+Mean single 30.81 MiB/s, dual 34.02 MiB/s (ratio 1.104). Every dual run beats
+every single run, so the per-packet API shows a real aggregation gain on this
+host. The earlier 2026-12-10 record (mean 28.40 vs 28.70, rounds 4-5
+regressing) predates the batch send-timestamp fix and per-path ACK routing; it
+is superseded by this run.
+
+Batched API (`sendManyProgressOnPath`), 6 interleaved rounds per size:
+
+| Batch | single mean MiB/s | dual mean MiB/s | ratio |
+| --- | --- | --- | --- |
+| 4 | 70.83 | 70.12 | 0.990 |
+| 8 | 70.95 | 71.19 | 1.003 |
+| 16 | 69.99 | 70.55 | 1.008 |
+
+Batching raises absolute throughput from ~31 to ~71 MiB/s, but both modes hit
+the same client CPU ceiling, so dual-path aggregation adds no further gain and
+some runs regress. The per-packet dual gain is congestion-bound aggregation;
+the batched path is CPU-bound on this host. No batched aggregation gain is
+claimed. Public HTTP/3 key-share sensitivity was rechecked at `3b091aad`: all
+four endpoints pass with the default X25519MLKEM768 + X25519 shares
 (`docs/evidence/http3_public/2026-12-09.json`).

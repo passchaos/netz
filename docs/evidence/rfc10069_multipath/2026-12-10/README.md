@@ -1,7 +1,8 @@
 # RFC 10069 multipath acceptance — 2026-12-10
 
-Base revision: `67a5ea7e`, Zig 0.16.0. The macOS host ran the full QUIC root;
-the Linux host ran the distinct-loopback-alias gate that macOS cannot bind.
+Protocol gates: `67a5ea7e`; aggregation A/B: `33646f3a`; Zig 0.16.0. The
+macOS host ran the full QUIC root; the Linux host ran the
+distinct-loopback-alias gate that macOS cannot bind.
 
 | Gate | Result | Command |
 | --- | --- | --- |
@@ -29,6 +30,21 @@ macOS run reports one skip instead of running it.
 - Path-bound local endpoints: an extra path can own its local UDP socket, so
   its 4-tuple may differ in both addresses, and extra-path traffic never
   migrates the connection's path-0 send endpoint.
+- Batch send timestamps are resolved before tracking (`647c14ff`), so a null
+  caller timestamp can no longer leave PTO without an anchor and livelock a
+  blocking receive on a zero deadline.
+
+## Loopback aggregation A/B (`33646f3a`)
+
+`zig build quic-multipath-bench -Doptimize=ReleaseFast`, 8 MiB per run,
+2048-byte chunks, pacing disabled, interleaved mode order. Per-packet API
+(`--batch 1`), 8 rounds: single mean 30.81 MiB/s, dual mean 34.02 MiB/s
+(ratio 1.104); every dual run (32.19-34.51) beat every single run
+(27.86-31.40). Batched API, 6 rounds per size: batch 4 ratio 0.990, batch 8
+ratio 1.003, batch 16 ratio 1.008, with both modes saturating at ~71 MiB/s.
+Batching raises absolute throughput but the batched send path is CPU-bound,
+so no batched aggregation gain is claimed. Full tables:
+`docs/performance_status.md`.
 
 ## Host-load flakes observed during full-library runs
 
