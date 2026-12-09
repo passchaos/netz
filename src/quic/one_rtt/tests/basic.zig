@@ -4013,6 +4013,212 @@ test "QUIC 1-RTT RFC 10069 aggregates one stream across two paths" {
     );
 }
 
+test "QUIC 1-RTT RFC 10069 dual-path stream survives loss and reordering" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x3a, 0x3b, 0x3c, 0x3d };
+    const server_cid = [_]u8{ 0x4a, 0x4b, 0x4c, 0x4d };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x8c} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x8d} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+        .max_datagram_size = 4096,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+
+    const token = [_]u8{0x5d} ** 16;
+    try server.sendPathNewConnectionId(1, "loss", token);
+    var cid_datagram = try client_endpoint.receiveBytes();
+    defer cid_datagram.deinit(allocator);
+    var cid_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        cid_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer cid_packet.deinit(allocator);
+
+    var payload: [4096]u8 = undefined;
+    for (&payload, 0..) |*byte, index| byte.* = @intCast((index * 3) % 251);
+    const half = payload.len / 2;
+    const path0_frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .offset = 0,
+        .data = payload[0..half],
+    } }};
+    const path1_frames = [_]quic.Frame{.{ .stream = .{
+        .stream_id = 0,
+        .offset = half,
+        .data = payload[half..],
+        .fin = true,
+    } }};
+    try client.send(&path0_frames);
+    try client.sendOnPath(1, &path1_frames);
+
+    // Server datagrams: the client's PATH_ACK for the CID, the path-0 half,
+    // then the path-1 half. Drop the path-1 half to simulate path loss.
+    var ack_datagram = try server_endpoint.receiveBytes();
+    defer ack_datagram.deinit(allocator);
+    var ack_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        ack_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer ack_packet.deinit(allocator);
+    var path0_datagram = try server_endpoint.receiveBytes();
+    defer path0_datagram.deinit(allocator);
+    var path0_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        path0_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer path0_packet.deinit(allocator);
+    var lost_datagram = try server_endpoint.receiveBytes();
+    defer lost_datagram.deinit(allocator);
+
+    try std.testing.expectEqualSlices(
+        u8,
+        payload[0..half],
+        server.availableReceivedStream(0).?,
+    );
+    try std.testing.expect(!server.receivedStreamComplete(0));
+
+    // PTO retransmits both pending halves; path 0's duplicate is ignored and
+    // path 1's copy fills the stream gap.
+    try std.testing.expectEqual(
+        @as(usize, 2),
+        try client.retransmitPtoProbesAt(null, 2),
+    );
+    var probe_a = try server_endpoint.receiveBytes();
+    defer probe_a.deinit(allocator);
+    var probe_a_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        probe_a.bytes,
+        .not_ect,
+        null,
+    );
+    defer probe_a_packet.deinit(allocator);
+    var probe_b = try server_endpoint.receiveBytes();
+    defer probe_b.deinit(allocator);
+    var probe_b_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        probe_b.bytes,
+        .not_ect,
+        null,
+    );
+    defer probe_b_packet.deinit(allocator);
+    try std.testing.expectEqualSlices(
+        u8,
+        &payload,
+        server.availableReceivedStream(0).?,
+    );
+    try server.releaseReceivedCapacity(0, payload.len);
+    try std.testing.expect(server.receivedStreamComplete(0));
+
+    // Cross-path reordering: deliver the path-1 tail of stream 4 before the
+    // path-0 head. The gap stays buffered, then fills into the full payload.
+    const reordered_head = [_]u8{0xa5} ** 1024;
+    const reordered_tail = [_]u8{0x5a} ** 1024;
+    try client.send(&[_]quic.Frame{.{ .stream = .{
+        .stream_id = 4,
+        .offset = 0,
+        .data = &reordered_head,
+    } }});
+    try client.sendOnPath(1, &[_]quic.Frame{.{ .stream = .{
+        .stream_id = 4,
+        .offset = reordered_head.len,
+        .data = &reordered_tail,
+        .fin = true,
+    } }});
+    var head_datagram = try server_endpoint.receiveBytes();
+    defer head_datagram.deinit(allocator);
+    var tail_datagram = try server_endpoint.receiveBytes();
+    defer tail_datagram.deinit(allocator);
+    var tail_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        tail_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer tail_packet.deinit(allocator);
+    if (server.availableReceivedStream(4)) |gap_prefix| {
+        try std.testing.expectEqual(@as(usize, 0), gap_prefix.len);
+    }
+    var head_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        head_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer head_packet.deinit(allocator);
+    const reordered = server.availableReceivedStream(4).?;
+    try std.testing.expectEqualSlices(
+        u8,
+        &reordered_head,
+        reordered[0..reordered_head.len],
+    );
+    try std.testing.expectEqualSlices(
+        u8,
+        &reordered_tail,
+        reordered[reordered_head.len..],
+    );
+    try server.releaseReceivedCapacity(4, reordered_head.len + reordered_tail.len);
+    try std.testing.expect(server.receivedStreamComplete(4));
+}
+
 test "QUIC 1-RTT RFC 10069 enforces per-path CID issuance limit" {
     const allocator = std.testing.allocator;
     var threaded = std.Io.Threaded.init(allocator, .{});
