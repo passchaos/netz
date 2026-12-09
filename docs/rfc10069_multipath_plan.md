@@ -49,7 +49,9 @@ negotiation gating) while per-path connection behavior remains future work.
    `pathAdjustedIv`), path-adjusted 1-RTT keys (`withPathIv` /
    `keyUpdateKeysWithPathIv`, path 0 byte-identical to RFC 9001), and
    `quic.path.State` — one per path holding its packet number space plus an
-   independent congestion controller, pacer, RTT estimator and ECN state.
+   independent congestion controller, pacer, RTT estimator, ECN state and
+   retransmittable-frame recovery queue (packet numbers restart per path, so
+   the recovery queue must never be shared).
    Path 0 is a `quic.path.State` and the connection path registry
    (`addPath`/`findPath`/`pathState`/`pathCount`) creates the same shape for
    extra paths. Remaining: route 1-RTT send/receive through the per-path

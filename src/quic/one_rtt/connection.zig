@@ -167,7 +167,6 @@ pub const Connection = struct {
     /// RFC 10069 paths above the initial path. Each entry owns independent
     /// packet numbers, ACK history, sent-packet recovery and transport state.
     extra_paths: std.ArrayList(quic.path.State) = .empty,
-    recovery: quic.recovery.Queue,
     path_validation: quic.path_validation.State,
     peer_connection_ids: quic.connection_id.PeerPool = .{},
     local_connection_ids: quic.connection_id.LocalPool = .{},
@@ -502,7 +501,6 @@ pub const Connection = struct {
                 0,
                 pathStateOptions(config, send_buffer_capacity),
             ),
-            .recovery = .init(endpoint.allocator),
             .pmtud = .init(.{
                 .enabled = config.enable_pmtud,
                 .initial_size = if (config.enable_pmtud)
@@ -616,7 +614,6 @@ pub const Connection = struct {
         self.path0.deinit();
         for (self.extra_paths.items) |*space| space.deinit();
         self.extra_paths.deinit(self.endpoint.allocator);
-        self.recovery.deinit();
         self.path_validation.deinit();
         if (self.close_info) |*close_info| close_info.deinit(self.endpoint.allocator);
         for (self.stored_new_tokens.items) |token| self.endpoint.allocator.free(token);
@@ -2006,7 +2003,7 @@ pub const Connection = struct {
         var tracked_recovery_packets: [max_batch_packets]u64 = undefined;
         var tracked_recovery_count: usize = 0;
         errdefer for (tracked_recovery_packets[0..tracked_recovery_count]) |packet_number| {
-            _ = self.recovery.forgetPacketNumber(packet_number);
+            _ = self.path0.recovery.forgetPacketNumber(packet_number);
         };
         var tracked_sent_count: usize = 0;
         errdefer for (prepared[0..tracked_sent_count]) |packet| {
@@ -2050,7 +2047,7 @@ pub const Connection = struct {
                     // those bytes directly through AEAD when the full packet
                     // is retransmittable. RFC 9221 DATAGRAM bytes are omitted
                     // from this stable payload.
-                    const tracked = try self.recovery
+                    const tracked = try self.path0.recovery
                         .trackSentUninitializedWithFrames(
                         packet.packet_number,
                         packet.recovery_payload_len,
@@ -2211,7 +2208,7 @@ pub const Connection = struct {
             entry.flow.used -|= credit.bytes - credit.committed_bytes;
         }
         for (prepared[send_result.sent_count..count]) |packet| {
-            _ = self.recovery.forgetPacketNumber(packet.packet_number);
+            _ = self.path0.recovery.forgetPacketNumber(packet.packet_number);
             _ = self.path0.space.sent.forget(packet.packet_number);
         }
         connection_flow_reserved = false;
@@ -3288,7 +3285,7 @@ pub const Connection = struct {
             .rtt_variance_ns = if (self.path0.rtt_stats.has_measurement) self.path0.rtt_stats.rtt_var else null,
             .min_rtt_ns = if (self.path0.rtt_stats.has_measurement) self.path0.rtt_stats.min_rtt else null,
             .latest_rtt_ns = if (self.path0.rtt_stats.has_measurement) self.path0.rtt_stats.latest_rtt else null,
-            .pending_recovery_count = self.recovery.pendingCount(),
+            .pending_recovery_count = self.path0.recovery.pendingCount(),
             .pto_backoff_count = self.pto_count,
             .ecn_validation_failed = self.path0.ecn_path.state() == .failed or
                 self.path0.space.sent.ecnDisabled(),
@@ -3299,7 +3296,7 @@ pub const Connection = struct {
             .path_challenges_dropped = self.path_validation.droppedChallengeCount(),
             .sent_packet_stats = self.path0.space.sent.stats(),
             .received_packet_stats = self.path0.space.received.stats(),
-            .recovery_queue_stats = self.recovery.stats(),
+            .recovery_queue_stats = self.path0.recovery.stats(),
         };
     }
 
@@ -4413,7 +4410,7 @@ pub const Connection = struct {
         if (self.latest_in_flight_ack_frequency) |latest| {
             if (frame.sequence_number <= latest.sequence_number) return;
         }
-        const recovery_group_id = self.recovery.groupIdForPacketNumber(
+        const recovery_group_id = self.path0.recovery.groupIdForPacketNumber(
             packet_number,
         ) orelse return;
         self.latest_in_flight_ack_frequency = .{
@@ -4449,7 +4446,7 @@ pub const Connection = struct {
     ) bool {
         const latest = self.latest_in_flight_ack_frequency orelse
             return false;
-        if (!self.recovery.ackAcknowledgesGroup(
+        if (!self.path0.recovery.ackAcknowledgesGroup(
             latest.recovery_group_id,
             ack,
         )) return false;
@@ -4595,12 +4592,12 @@ pub const Connection = struct {
         // leave the allocation block before packet protection/socket errors can
         // occur, so a block-local errdefer would leak recovery state.
         errdefer if (tracked_recovery) {
-            _ = self.recovery.forgetPacketNumber(packet_number);
+            _ = self.path0.recovery.forgetPacketNumber(packet_number);
         };
         var recovery_payload: ?[]const u8 = null;
         var recovery_group_id: ?u64 = null;
         if (prepared.recovery_payload_len != 0) {
-            const tracked = try self.recovery
+            const tracked = try self.path0.recovery
                 .trackSentUninitializedWithFrames(
                 packet_number,
                 prepared.recovery_payload_len,
@@ -5608,7 +5605,7 @@ pub const Connection = struct {
 
     pub fn retransmitPtoProbesAt(self: *Connection, now_ns: ?u64, max_probes: usize) Error!usize {
         if (max_probes == 0) return 0;
-        if (self.recovery.pendingCount() == 0) {
+        if (self.path0.recovery.pendingCount() == 0) {
             if (self.path0.space.sent
                 .latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
                 self.pmtu_path_epoch,
@@ -5619,13 +5616,13 @@ pub const Connection = struct {
             self.incrementPtoCount();
             return 1;
         }
-        const limit = @min(max_probes, self.recovery.pendingCount());
+        const limit = @min(max_probes, self.path0.recovery.pendingCount());
         if (limit > 1) {
             return try self.retransmitPtoProbeBatchesAt(now_ns, limit);
         }
         var sent_count: usize = 0;
         while (sent_count < limit) : (sent_count += 1) {
-            const candidate = self.recovery.ptoCandidateAt(sent_count) orelse break;
+            const candidate = self.path0.recovery.ptoCandidateAt(sent_count) orelse break;
             try self.retransmitCandidateAt(candidate, .pto_probe, now_ns);
         }
         if (sent_count != 0) self.incrementPtoCount();
@@ -5678,12 +5675,12 @@ pub const Connection = struct {
         // IMMEDIATE_ACK is deliberately not retransmitted: every future PTO
         // creates a fresh request. Legacy PING retains recovery ownership.
         const tracked_recovery = !request_immediate_ack;
-        if (tracked_recovery) _ = try self.recovery.trackSent(
+        if (tracked_recovery) _ = try self.path0.recovery.trackSent(
             packet_number,
             &payload,
         );
         errdefer if (tracked_recovery) {
-            _ = self.recovery.forgetPacketNumber(packet_number);
+            _ = self.path0.recovery.forgetPacketNumber(packet_number);
         };
         try self.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
@@ -5725,7 +5722,7 @@ pub const Connection = struct {
         var retransmitted: usize = 0;
         while (retransmitted < max_retransmissions) {
             const largest = self.path0.space.sent.largestAcknowledged() orelse break;
-            const candidate = self.recovery.packetThresholdCandidate(
+            const candidate = self.path0.recovery.packetThresholdCandidate(
                 largest,
                 quic.packet_space.default_packet_threshold,
             ) orelse break;
@@ -5745,7 +5742,7 @@ pub const Connection = struct {
         self: *Connection,
     ) Error!bool {
         const largest = self.path0.space.sent.largestAcknowledged() orelse return false;
-        const candidate = self.recovery.packetThresholdCandidate(largest, quic.packet_space.default_packet_threshold) orelse return false;
+        const candidate = self.path0.recovery.packetThresholdCandidate(largest, quic.packet_space.default_packet_threshold) orelse return false;
         try self.retransmitCandidate(candidate, .congestion_controlled);
         return true;
     }
@@ -5817,7 +5814,7 @@ pub const Connection = struct {
             // retaining a `for` iterator into potentially invalid storage.
             const packet = self.path0.space.sent.packets.items[packet_index];
             if (!packet.lost) continue;
-            const candidate = self.recovery.packetNumberCandidate(packet.packet_number) orelse continue;
+            const candidate = self.path0.recovery.packetNumberCandidate(packet.packet_number) orelse continue;
             if (candidate.packet_number != packet.packet_number) continue;
             try self.retransmitCandidate(candidate, .congestion_controlled);
             retransmitted = true;
@@ -5908,7 +5905,7 @@ pub const Connection = struct {
 
     pub fn ptoDeadline(self: *const Connection) ?u64 {
         if (self.close_info != null or self.idle_timed_out) return null;
-        const sent_time = if (self.recovery.pendingCount() != 0)
+        const sent_time = if (self.path0.recovery.pendingCount() != 0)
             self.path0.space.sent.latestAckElicitingInFlightSentTimeForPathEpoch(
                 self.pmtu_path_epoch,
             )
@@ -5923,7 +5920,7 @@ pub const Connection = struct {
             // leave such orphaned groups timerless; arm an immediate PTO so the
             // blocking/runtime pump can emit a fresh probe and re-establish a
             // normal in-flight deadline.
-            return if (self.recovery.pendingCount() != 0) 0 else null;
+            return if (self.path0.recovery.pendingCount() != 0) 0 else null;
         };
         return std.math.add(u64, anchor, self.jitteredPtoPeriod()) catch
             std.math.maxInt(u64);
@@ -5931,7 +5928,7 @@ pub const Connection = struct {
 
     pub fn lossDetectionTimerDeadline(self: *const Connection) ?LossDetectionTimerDeadline {
         if (self.close_info != null or self.idle_timed_out) return null;
-        const has_recoverable_data = self.recovery.pendingCount() != 0;
+        const has_recoverable_data = self.path0.recovery.pendingCount() != 0;
         const has_ack_eliciting_in_flight = self.path0.space.sent
             .latestNonProbeAckElicitingInFlightSentTimeForPathEpoch(
             self.pmtu_path_epoch,
@@ -6015,7 +6012,7 @@ pub const Connection = struct {
         var paced_blocked_until_ns: ?u64 = null;
         const now_ns = sent_time_ns orelse self.monotonicNowNs();
         while (count < batch_limit) : (count += 1) {
-            const candidate = self.recovery.ptoCandidateAt(first_candidate_index + count) orelse break;
+            const candidate = self.path0.recovery.ptoCandidateAt(first_candidate_index + count) orelse break;
             const packet_number = std.math.add(u64, self.path0.space.next_packet_number, count) catch return error.InvalidPacketNumber;
             if (packet_number > quic.protection.max_packet_number) return error.InvalidPacketNumber;
             var payload_len = candidate.payload.len;
@@ -6108,7 +6105,7 @@ pub const Connection = struct {
         errdefer {
             var i: usize = 0;
             while (i < recorded_recovery_count) : (i += 1) {
-                _ = self.recovery.forgetPacketNumber(probes[i].packet_number);
+                _ = self.path0.recovery.forgetPacketNumber(probes[i].packet_number);
             }
         }
         var tracked_sent_count: usize = 0;
@@ -6122,7 +6119,7 @@ pub const Connection = struct {
         for (probes[0..count]) |probe| {
             self.path0.congestion.onPtoProbeSent(probe.packet_len);
             tracked_congestion += probe.packet_len;
-            try self.recovery.recordRetransmission(probe.candidate.group_index, probe.packet_number);
+            try self.path0.recovery.recordRetransmission(probe.candidate.group_index, probe.packet_number);
             recorded_recovery_count += 1;
             try self.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
                 probe.packet_number,
@@ -6219,7 +6216,7 @@ pub const Connection = struct {
         self.releaseAntiAmplification(total_packet_len - sent_packet_len);
         self.path0.congestion.discard(total_packet_len - sent_packet_len);
         for (probes[send_result.sent_count..count]) |probe| {
-            _ = self.recovery.forgetPacketNumber(probe.packet_number);
+            _ = self.path0.recovery.forgetPacketNumber(probe.packet_number);
             _ = self.path0.space.sent.forget(probe.packet_number);
         }
         self.pacing_blocked_until_ns = paced_blocked_until_ns;
@@ -6304,8 +6301,8 @@ pub const Connection = struct {
         }
         errdefer self.path0.congestion.discard(packet_len);
 
-        try self.recovery.recordRetransmission(candidate.group_index, packet_number);
-        errdefer _ = self.recovery.forgetPacketNumber(packet_number);
+        try self.path0.recovery.recordRetransmission(candidate.group_index, packet_number);
+        errdefer _ = self.path0.recovery.forgetPacketNumber(packet_number);
         try self.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
             packet_number,
             true,
@@ -6341,12 +6338,12 @@ pub const Connection = struct {
             self.handshake_status.recoveryGroupId();
         const ack_frequency_updated = if (self
             .latest_in_flight_ack_frequency) |latest|
-            self.recovery.groupIdForPacketNumber(packet_number) ==
+            self.path0.recovery.groupIdForPacketNumber(packet_number) ==
                 latest.recovery_group_id
         else
             false;
         const marked_sent = self.path0.space.sent.markAcknowledged(packet_number);
-        const removed_recovery = self.recovery.acknowledgePacketNumber(packet_number);
+        const removed_recovery = self.path0.recovery.acknowledgePacketNumber(packet_number);
         if (ack_frequency_updated) {
             const latest = self.latest_in_flight_ack_frequency.?;
             self.path0.rtt_stats.max_ack_delay = std.math.mul(
@@ -6359,7 +6356,7 @@ pub const Connection = struct {
         }
         if (handshake_done_group) |group_id| {
             self.handshake_status.onRecoveryUpdated(
-                self.recovery.containsGroupId(group_id),
+                self.path0.recovery.containsGroupId(group_id),
             );
         }
         if (marked_sent) {
@@ -6380,19 +6377,19 @@ pub const Connection = struct {
     }
 
     pub fn pendingRecoveryCount(self: Connection) usize {
-        return self.recovery.pendingCount();
+        return self.path0.recovery.pendingCount();
     }
 
     /// Whether recovery still protects application/control delivery rather
     /// than only idempotent receive-credit advertisements.
     pub fn pendingDeliveryRecovery(self: Connection) bool {
-        return self.recovery.hasPendingDeliveryFrames();
+        return self.path0.recovery.hasPendingDeliveryFrames();
     }
 
     /// STREAM bytes/FIN or RESET delivery still protected for one send half.
     /// Unrelated streams and connection receive-credit frames are excluded.
     pub fn pendingStreamDeliveryRecovery(self: *Connection, stream_id: u64) bool {
-        return self.recovery.hasPendingStreamData(stream_id) or self.recovery.hasPendingResetStream(stream_id);
+        return self.path0.recovery.hasPendingStreamData(stream_id) or self.path0.recovery.hasPendingResetStream(stream_id);
     }
 
     pub fn sendAck(self: *Connection, ack_delay: u64) Error!void {
@@ -7242,10 +7239,10 @@ pub const Connection = struct {
             try self.sendTrackedFrames(frames[0..count]);
         if (needs_reset) {
             if (minimum == 0)
-                _ = self.recovery.abandonStreamData(stream_id)
+                _ = self.path0.recovery.abandonStreamData(stream_id)
             else
-                _ = self.recovery.abandonStreamDataAfter(stream_id, minimum);
-            _ = self.recovery.abandonStreamResetsAbove(stream_id, minimum);
+                _ = self.path0.recovery.abandonStreamDataAfter(stream_id, minimum);
+            _ = self.path0.recovery.abandonStreamResetsAbove(stream_id, minimum);
             send_stream.reset_sent = reset_info;
             if (satisfies_pending_stop) {
                 std.debug.assert(self.pending_stop_sending_resets != 0);
@@ -7641,9 +7638,9 @@ pub const Connection = struct {
             {
                 return .waiting_for_local_terminal;
             }
-            const pending = self.recovery.hasPendingStreamData(stream_id) or
+            const pending = self.path0.recovery.hasPendingStreamData(stream_id) or
                 (send_stream.reset_sent != null and
-                    self.recovery.hasPendingResetStream(stream_id));
+                    self.path0.recovery.hasPendingResetStream(stream_id));
             if (pending) {
                 return .waiting_for_send_ack;
             }
@@ -7763,9 +7760,9 @@ pub const Connection = struct {
         {
             return false;
         }
-        if (self.recovery.hasPendingStreamData(stream_id) or
+        if (self.path0.recovery.hasPendingStreamData(stream_id) or
             (send_stream.reset_sent != null and
-                self.recovery.hasPendingResetStream(stream_id)))
+                self.path0.recovery.hasPendingResetStream(stream_id)))
         {
             return false;
         }
@@ -7857,7 +7854,7 @@ pub const Connection = struct {
         if (self.findRecvStreamEntry(stream_id) != null) {
             self.removeRecvStreamEntry(stream_id);
         }
-        _ = self.recovery.abandonClosedStreamFrames(stream_id);
+        _ = self.path0.recovery.abandonClosedStreamFrames(stream_id);
         self.pending_local_stream_releases -= 1;
         self.removeSendStreamEntry(stream_id);
     }
@@ -7877,7 +7874,7 @@ pub const Connection = struct {
             .unidirectional => self.closed_peer_uni_streams
                 .insertAssumeCapacity(sequence),
         }
-        _ = self.recovery.abandonClosedStreamFrames(stream_id);
+        _ = self.path0.recovery.abandonClosedStreamFrames(stream_id);
         self.removeRecvStreamEntry(stream_id);
         if (streamDirection(stream_id) == .bidirectional) {
             self.removeSendStreamEntry(stream_id);
@@ -10556,7 +10553,7 @@ pub const Connection = struct {
         }
         const is_in_flight = analyzed.in_flight;
         if (recovery_payload.items.len != 0) {
-            _ = try self.recovery.trackSent(
+            _ = try self.path0.recovery.trackSent(
                 earlyDataPacketNumber(
                     first_packet_number,
                     sent_packet_numbers,
@@ -10570,7 +10567,7 @@ pub const Connection = struct {
         );
         errdefer while (tracked_recovery_packets != 0) {
             tracked_recovery_packets -= 1;
-            _ = self.recovery.forgetPacketNumber(
+            _ = self.path0.recovery.forgetPacketNumber(
                 earlyDataPacketNumber(
                     first_packet_number,
                     sent_packet_numbers,
@@ -10579,7 +10576,7 @@ pub const Connection = struct {
             );
         };
         if (recovery_payload.items.len != 0) {
-            const candidate = self.recovery.packetNumberCandidate(
+            const candidate = self.path0.recovery.packetNumberCandidate(
                 earlyDataPacketNumber(
                     first_packet_number,
                     sent_packet_numbers,
@@ -10588,7 +10585,7 @@ pub const Connection = struct {
             ) orelse unreachable;
             var copy_index: usize = 1;
             while (copy_index < sent_count) : (copy_index += 1) {
-                try self.recovery.recordRetransmission(
+                try self.path0.recovery.recordRetransmission(
                     candidate.group_index,
                     earlyDataPacketNumber(
                         first_packet_number,
@@ -13219,11 +13216,11 @@ pub const Connection = struct {
                         }
                     }
                     self.observeRecoveryMetrics(now_ns);
-                    _ = try self.recovery.applyAck(frame.ack);
+                    _ = try self.path0.recovery.applyAck(frame.ack);
                     self.reclaimRequestedLocalStreamsAfterAck();
                     if (handshake_done_group) |group_id| {
                         self.handshake_status.onRecoveryUpdated(
-                            self.recovery.containsGroupId(group_id),
+                            self.path0.recovery.containsGroupId(group_id),
                         );
                     }
                     if (self.pending_key_update_ack_threshold) |threshold| {
@@ -13235,7 +13232,7 @@ pub const Connection = struct {
                         (self.path0.space.sent.latestAckElicitingInFlightSentTimeForPathEpoch(
                             self.pmtu_path_epoch,
                         ) != null or
-                            self.recovery.pendingCount() != 0)) or
+                            self.path0.recovery.pendingCount() != 0)) or
                         self.path0.space.sent.latestAckElicitingInFlightSentTimeForPathEpoch(
                             self.pmtu_path_epoch,
                         ) !=
@@ -14409,8 +14406,8 @@ pub const Connection = struct {
             try self.sendTrackedFramesEcnAt(&frames, .not_ect, now_ns)
         else
             try self.sendTrackedFrames(&frames);
-        _ = self.recovery.abandonStreamData(stream_id);
-        _ = self.recovery.abandonStreamResetsAbove(stream_id, 0);
+        _ = self.path0.recovery.abandonStreamData(stream_id);
+        _ = self.path0.recovery.abandonStreamResetsAbove(stream_id, 0);
         entry.reset_sent = info;
         if (satisfies_pending_stop) {
             std.debug.assert(self.pending_stop_sending_resets != 0);
@@ -14471,8 +14468,8 @@ pub const Connection = struct {
         } else {
             try self.sendTrackedFrames(frames[0..count]);
         }
-        _ = self.recovery.abandonStreamDataAfter(stream_id, reliable_size);
-        _ = self.recovery.abandonStreamResetsAbove(stream_id, reliable_size);
+        _ = self.path0.recovery.abandonStreamDataAfter(stream_id, reliable_size);
+        _ = self.path0.recovery.abandonStreamResetsAbove(stream_id, reliable_size);
         entry.reset_sent = info;
         if (satisfies_pending_stop) {
             std.debug.assert(self.pending_stop_sending_resets != 0);
@@ -15306,9 +15303,9 @@ pub const Connection = struct {
 
     fn sendStreamTerminal(self: *Connection, stream_id: u64) bool {
         const entry = self.findSendStreamEntry(stream_id) orelse return false;
-        if (self.recovery.hasPendingStreamData(stream_id)) return false;
+        if (self.path0.recovery.hasPendingStreamData(stream_id)) return false;
         if (entry.reset_sent != null) {
-            return !self.recovery.hasPendingResetStream(stream_id);
+            return !self.path0.recovery.hasPendingResetStream(stream_id);
         }
         return entry.final_size != null;
     }

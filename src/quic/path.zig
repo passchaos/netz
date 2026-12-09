@@ -12,6 +12,7 @@ const congestion = @import("congestion.zig");
 const pacing = @import("pacing.zig");
 const rtt = @import("rtt.zig");
 const ecn = @import("ecn.zig");
+const recovery = @import("recovery.zig");
 
 pub const Options = struct {
     max_ack_ranges: usize,
@@ -32,6 +33,9 @@ pub const State = struct {
     pacer: pacing.Pacer,
     rtt_stats: rtt.Stats,
     ecn_path: ecn.PathState,
+    /// Retransmittable-frame state for this path. Packet numbers restart at
+    /// zero on every path, so the recovery queue must never be shared.
+    recovery: recovery.Queue,
 
     pub fn init(
         allocator: std.mem.Allocator,
@@ -53,11 +57,13 @@ pub const State = struct {
             ),
             .rtt_stats = .init(options.max_ack_delay_ns),
             .ecn_path = .init(options.ecn_policy),
+            .recovery = .init(allocator),
         };
     }
 
     pub fn deinit(self: *State) void {
         self.space.deinit();
+        self.recovery.deinit();
         self.* = undefined;
     }
 };

@@ -1241,7 +1241,7 @@ test "QUIC 1-RTT lone PMTU timer does not mark ordinary pre-ACK traffic lost" {
 
     try std.testing.expect(!connection.path0.space.sent.packets.items[0].lost);
     try std.testing.expect(connection.path0.space.sent.packets.items[1].lost);
-    try std.testing.expect(connection.recovery.packetNumberCandidate(0) != null);
+    try std.testing.expect(connection.path0.recovery.packetNumberCandidate(0) != null);
 }
 
 test "QUIC PMTU probes reuse connection packet construction storage" {
@@ -1296,7 +1296,7 @@ test "QUIC PMTU probes reuse connection packet construction storage" {
         .ack_delay = 0,
         .first_ack_range = 0,
     };
-    _ = try connection.recovery.applyAck(ack);
+    _ = try connection.path0.recovery.applyAck(ack);
     _ = try connection.path0.space.sent.applyAck(ack);
     connection.pmtud.should_probe = true;
     counting.fail_index = counting.alloc_index;
@@ -3719,7 +3719,7 @@ test "QUIC 1-RTT late old-path ACK cannot mutate new-path recovery state" {
         100,
         old_epoch,
     );
-    _ = try connection.recovery.trackSent(
+    _ = try connection.path0.recovery.trackSent(
         0,
         &.{@intFromEnum(quic.FrameType.ping)},
     );
@@ -3835,7 +3835,7 @@ test "QUIC 1-RTT old-path loss does not reduce new-path congestion" {
             100 + packet_number,
             old_epoch,
         );
-        _ = try connection.recovery.trackSent(
+        _ = try connection.path0.recovery.trackSent(
             packet_number,
             &.{@intFromEnum(quic.FrameType.ping)},
         );

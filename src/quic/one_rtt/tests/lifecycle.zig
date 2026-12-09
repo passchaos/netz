@@ -695,7 +695,7 @@ test "QUIC 1-RTT connection closes with transport and application close frames" 
     try client.closeTransport(0x100, @intFromEnum(quic.FrameType.stream), "done");
     try std.testing.expectEqual(@as(usize, 1), client.path0.space.sent.packets.items.len);
     try std.testing.expect(!client.path0.space.sent.packets.items[0].ack_eliciting);
-    try std.testing.expectEqual(@as(usize, 0), client.recovery.pendingCount());
+    try std.testing.expectEqual(@as(usize, 0), client.path0.recovery.pendingCount());
     try std.testing.expectEqual(@as(usize, 0), client.path0.congestion.bytes_in_flight);
     var close_packet = try server.receivePacket();
     defer close_packet.deinit(allocator);
@@ -732,7 +732,7 @@ test "QUIC 1-RTT connection closes with transport and application close frames" 
     try server2.closeApplication(42, "app done");
     try std.testing.expectEqual(@as(usize, 1), server2.path0.space.sent.packets.items.len);
     try std.testing.expect(!server2.path0.space.sent.packets.items[0].ack_eliciting);
-    try std.testing.expectEqual(@as(usize, 0), server2.recovery.pendingCount());
+    try std.testing.expectEqual(@as(usize, 0), server2.path0.recovery.pendingCount());
     try std.testing.expectEqual(@as(usize, 0), server2.path0.congestion.bytes_in_flight);
     var app_close = try client2.receivePacket();
     defer app_close.deinit(allocator);
@@ -1732,7 +1732,7 @@ test "QUIC 1-RTT connection applies sparse ACK ranges from peer" {
     try std.testing.expect(!client.path0.space.sent.packets.items[1].acknowledged);
     try std.testing.expect(client.path0.space.sent.packets.items[2].acknowledged);
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
-    try std.testing.expectEqual(@as(u64, 1), client.recovery.pending.items[0].packetNumberAt(0).?);
+    try std.testing.expectEqual(@as(u64, 1), client.path0.recovery.pending.items[0].packetNumberAt(0).?);
 }
 
 test "QUIC 1-RTT response piggybacks pending ACK" {
@@ -2331,7 +2331,7 @@ test "QUIC 1-RTT connection retransmits PTO payload and clears recovery on ACK" 
 
     try std.testing.expect(try client.retransmitPto());
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
 
     var retransmitted = try server.receivePacket();
     defer retransmitted.deinit(allocator);
@@ -2404,8 +2404,8 @@ test "QUIC 1-RTT PTO service sends up to two probes" {
         try std.testing.expectEqual(@as(usize, 0), observed_send.last_control_len);
     }
     try std.testing.expectEqual(@as(u8, 1), client.ptoBackoffCount());
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[0].packetCount());
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[1].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[1].packetCount());
 
     var original0 = try server.receivePacket();
     defer original0.deinit(allocator);
@@ -2460,7 +2460,7 @@ test "QUIC 1-RTT PTO batch sends pacing-limited prefix" {
     try client.sendAt(&ping, 10_000_000);
     try std.testing.expectEqual(@as(usize, 2), client.pendingRecoveryCount());
 
-    const first_candidate = client.recovery.ptoCandidateAt(0) orelse return error.TestUnexpectedResult;
+    const first_candidate = client.path0.recovery.ptoCandidateAt(0) orelse return error.TestUnexpectedResult;
     const first_probe_packet_number = client.path0.space.next_packet_number;
     const first_probe_packet_number_len = quic.protection.packetNumberLenForPayload(
         first_probe_packet_number,
@@ -2479,8 +2479,8 @@ test "QUIC 1-RTT PTO batch sends pacing-limited prefix" {
     try std.testing.expectEqual(@as(usize, 1), try client.retransmitPtoProbesAt(0, 2));
     try std.testing.expectEqual(@as(u8, 1), client.ptoBackoffCount());
     try std.testing.expect(client.pacing_blocked_until_ns != null);
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[0].packetCount());
-    try std.testing.expectEqual(@as(usize, 1), client.recovery.pending.items[1].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 1), client.path0.recovery.pending.items[1].packetCount());
 
     var original0 = try server.receivePacket();
     defer original0.deinit(allocator);

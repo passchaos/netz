@@ -91,7 +91,7 @@ test "QUIC reset prefix is submitted with an unwritten stream reset in one packe
     try pair.sender.tryResetStream(id, 17);
     try std.testing.expectEqual(@as(u64, 1), pair.sender.stats().packets_sent);
     try pair.expectReset(id, 17, "tag", false);
-    try std.testing.expect(pair.sender.recovery.hasPendingStreamData(id));
+    try std.testing.expect(pair.sender.path0.recovery.hasPendingStreamData(id));
     try pair.sender.tryResetStreamReliably(id, 17, 0);
     try std.testing.expectEqual(@as(u64, 3), pair.sender.sendStreamStats(id).?.reset.?.reliable_size);
     try std.testing.expectEqual(@as(u64, 1), pair.sender.stats().packets_sent);
@@ -117,7 +117,7 @@ test "QUIC reset prefix keeps atomic cancellation retryable after socket failure
     const calls = observed.calls;
     try pair.sender.tryCancelStream(id, 19);
     try std.testing.expectEqual(calls, observed.calls);
-    try std.testing.expect(pair.sender.recovery.hasPendingStreamData(id));
+    try std.testing.expect(pair.sender.path0.recovery.hasPendingStreamData(id));
 }
 
 test "QUIC reset prefix is preserved by automatic STOP_SENDING response" {

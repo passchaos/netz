@@ -2522,7 +2522,7 @@ pub const testing = struct {
         connection: *const Connection,
         packet_number: u64,
     ) ?[]const u8 {
-        const candidate = connection.recovery.packetNumberCandidate(
+        const candidate = connection.path0.recovery.packetNumberCandidate(
             packet_number,
         ) orelse return null;
         return candidate.payload;

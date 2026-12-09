@@ -4386,7 +4386,7 @@ test "QUIC 1-RTT STREAM send keeps rollback credit on stack" {
     // Two acknowledged-style sends populate the cache's bounded free stack,
     // so the guarded send below exercises rollback metadata rather than a
     // first-use recovery allocation.
-    _ = try connection.recovery.applyAck(.{
+    _ = try connection.path0.recovery.applyAck(.{
         .largest_acknowledged = 1,
         .ack_delay = 0,
         .first_ack_range = 1,

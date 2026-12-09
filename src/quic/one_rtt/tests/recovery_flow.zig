@@ -1815,8 +1815,8 @@ test "QUIC 1-RTT PTO batch commits a socket-sent prefix before returning error" 
         bytes_in_flight_before + client.path0.space.sent.packets.items[2].datagram_size,
         client.bytesInFlight(),
     );
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[0].packetCount());
-    try std.testing.expectEqual(@as(usize, 1), client.recovery.pending.items[1].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 1), client.path0.recovery.pending.items[1].packetCount());
 
     var original0 = try server.receivePacket();
     defer original0.deinit(allocator);
@@ -1907,11 +1907,11 @@ test "QUIC 1-RTT PTO batch retires sealed nonces after zero socket progress" {
     try std.testing.expectEqual(bytes_in_flight_before, client.bytesInFlight());
     try std.testing.expectEqual(
         @as(usize, 1),
-        client.recovery.pending.items[0].packetCount(),
+        client.path0.recovery.pending.items[0].packetCount(),
     );
     try std.testing.expectEqual(
         @as(usize, 1),
-        client.recovery.pending.items[1].packetCount(),
+        client.path0.recovery.pending.items[1].packetCount(),
     );
 
     sender.io = failed.delegate;
@@ -2373,7 +2373,7 @@ test "QUIC 1-RTT loss detection timer reports earliest loss or PTO deadline" {
         180_000_000,
         one_rtt.testing.currentPathEpoch(&connection),
     );
-    _ = try connection.recovery.trackSent(0, "zero");
+    _ = try connection.path0.recovery.trackSent(0, "zero");
     try connection.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
         1,
         true,
@@ -2383,7 +2383,7 @@ test "QUIC 1-RTT loss detection timer reports earliest loss or PTO deadline" {
         200_000_000,
         one_rtt.testing.currentPathEpoch(&connection),
     );
-    _ = try connection.recovery.trackSent(1, "one");
+    _ = try connection.path0.recovery.trackSent(1, "one");
     try one_rtt.testing.applyReceivedFrames(
         &connection,
         0,
@@ -2416,7 +2416,7 @@ test "QUIC 1-RTT loss detection timer reports earliest loss or PTO deadline" {
         300_000_000,
         one_rtt.testing.currentPathEpoch(&connection),
     );
-    _ = try connection.recovery.trackSent(2, "two");
+    _ = try connection.path0.recovery.trackSent(2, "two");
     try std.testing.expectEqual(loss_first, connection.lossDetectionTimerDeadline().?);
     try std.testing.expectEqual(
         @as(?u64, loss_first.deadline_ns),
@@ -2488,9 +2488,9 @@ test "QUIC 1-RTT connection retransmits time-threshold losses" {
     var retransmitted = try server.receivePacket();
     defer retransmitted.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 2), retransmitted.packet.packet_number);
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
     try std.testing.expect(!(try client.retransmitTimeThresholdLoss(1_000, 150)));
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
 }
 
 test "QUIC 1-RTT ACK processing detects time-threshold losses" {
@@ -2627,13 +2627,13 @@ test "QUIC 1-RTT connection retransmits packet-threshold losses" {
     var first_retransmit = try server.receivePacket();
     defer first_retransmit.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 5), first_retransmit.packet.packet_number);
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
 
     try std.testing.expect(try client.retransmitPacketThresholdLoss());
     var second_retransmit = try server.receivePacket();
     defer second_retransmit.deinit(allocator);
     try std.testing.expectEqual(@as(u64, 6), second_retransmit.packet.packet_number);
-    try std.testing.expectEqual(@as(usize, 2), client.recovery.pending.items[1].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[1].packetCount());
     try std.testing.expect(!(try client.retransmitPacketThresholdLoss()));
 
     try server.sendAck(0);
@@ -2642,7 +2642,7 @@ test "QUIC 1-RTT connection retransmits packet-threshold losses" {
     try std.testing.expectEqual(@as(u64, 6), second_ack.frames[0].ack.largest_acknowledged);
     try std.testing.expectEqual(@as(u64, 2), second_ack.frames[0].ack.first_ack_range);
     try std.testing.expectEqual(@as(usize, 2), client.pendingRecoveryCount());
-    try std.testing.expectEqual(@as(u64, 2), client.recovery.pending.items[0].packetNumberAt(0).?);
+    try std.testing.expectEqual(@as(u64, 2), client.path0.recovery.pending.items[0].packetNumberAt(0).?);
 }
 
 test "QUIC 1-RTT ACK does not grow an underutilized congestion window" {
@@ -2858,7 +2858,7 @@ test "QUIC 1-RTT ACK-driven recovery defers transactionally when paced" {
         client.encryptedPacketsWithCurrentKeys(),
     );
     try std.testing.expectEqual(@as(usize, 4), client.pendingRecoveryCount());
-    for (client.recovery.pending.items) |pending| {
+    for (client.path0.recovery.pending.items) |pending| {
         try std.testing.expectEqual(@as(usize, 1), pending.packetCount());
     }
 
@@ -6868,7 +6868,7 @@ test "QUIC empty FIN retains independent recovery until acknowledged" {
         .fin = true,
     } }});
     try std.testing.expectEqual(@as(usize, 1), connection.pendingRecoveryCount());
-    const fin_candidate = connection.recovery.packetNumberCandidate(1) orelse
+    const fin_candidate = connection.path0.recovery.packetNumberCandidate(1) orelse
         return error.TestUnexpectedResult;
     const fin = try quic.parseFrame(fin_candidate.payload);
     try std.testing.expect(fin.frame == .stream);

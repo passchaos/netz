@@ -210,7 +210,7 @@ test "QUIC mixed send encodes directly into protected scratch" {
         .ack_delay = 0,
         .first_ack_range = 0,
     };
-    _ = try connection.recovery.applyAck(ack);
+    _ = try connection.path0.recovery.applyAck(ack);
     _ = try connection.path0.space.sent.applyAck(ack);
 
     const frames = [_]quic.Frame{
