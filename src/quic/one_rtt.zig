@@ -737,6 +737,33 @@ pub const ConnectionStats = struct {
     }
 };
 
+/// RFC 10069 per-path state and wire accounting. Path 0 and every registered
+/// extra path expose the same shape, so schedulers and failover policies can
+/// compare paths without consulting connection-global counters.
+pub const PathStats = struct {
+    path_id: u32,
+    validated: bool,
+    abandoned: bool,
+    local_status: quic.path.Status,
+    peer_status: quic.path.Status,
+    /// Protected QUIC packet bytes accepted by the socket on this path.
+    packets_sent: u64,
+    bytes_sent: u64,
+    /// Authenticated QUIC packet bytes applied on this path.
+    packets_received: u64,
+    bytes_received: u64,
+    bytes_in_flight: usize,
+    congestion_window: usize,
+    congestion_available: usize,
+    smoothed_rtt_ns: ?u64,
+    latest_rtt_ns: ?u64,
+    pto_backoff_count: u8,
+    ecn_validation: quic.ecn.ValidationState,
+    /// Peer-issued destination CID currently bound to this path, if any.
+    peer_connection_id_len: usize,
+    ack_eliciting_since_ack: u64,
+};
+
 pub const SendCredit = struct {
     connection: u64,
     stream: u64,

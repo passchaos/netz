@@ -2394,6 +2394,7 @@ pub const Connection = struct {
         }
         for (prepared[0..send_result.sent_count]) |packet| {
             self.noteOneRttPacketSent(
+                path,
                 packet.packet_number,
                 packet.packet_len,
                 now_ns,
@@ -4042,6 +4043,44 @@ pub const Connection = struct {
 
     pub fn getStats(self: Connection) ConnectionStats {
         return self.stats();
+    }
+
+    /// Snapshot one RFC 10069 path's state and cumulative wire accounting.
+    pub fn pathStats(self: *Connection, path_id: u32) ?runtime.PathStats {
+        const path = if (path_id == 0)
+            &self.path0
+        else
+            self.findPath(path_id) orelse return null;
+        return .{
+            .path_id = path.space.path_id,
+            .validated = path.validated,
+            .abandoned = path.abandoned,
+            .local_status = path.local_status,
+            .peer_status = path.peer_status,
+            .packets_sent = path.packets_sent,
+            .bytes_sent = path.bytes_sent,
+            .packets_received = path.packets_received,
+            .bytes_received = path.bytes_received,
+            .bytes_in_flight = path.congestion.bytes_in_flight,
+            .congestion_window = path.congestion.congestion_window,
+            .congestion_available = path.congestion.available(),
+            .smoothed_rtt_ns = if (path.rtt_stats.has_measurement)
+                path.rtt_stats.smoothed_rtt
+            else
+                null,
+            .latest_rtt_ns = if (path.rtt_stats.has_measurement)
+                path.rtt_stats.latest_rtt
+            else
+                null,
+            .pto_backoff_count = path.pto_count,
+            .ecn_validation = path.ecn_path.state(),
+            .peer_connection_id_len = path.peerConnectionId().len,
+            .ack_eliciting_since_ack = path.ack_eliciting_since_ack,
+        };
+    }
+
+    pub fn getPathStats(self: *Connection, path_id: u32) ?runtime.PathStats {
+        return self.pathStats(path_id);
     }
 
     pub fn sendStreamStats(
@@ -6379,7 +6418,7 @@ pub const Connection = struct {
             } else return err,
             else => return err,
         };
-        self.noteOneRttPacketSent(packet_number, packet.len, now_ns, ack_eliciting);
+        self.noteOneRttPacketSent(path, packet_number, packet.len, now_ns, ack_eliciting);
         if (pace_packet) {
             path.pacer.onPacketSentAt(
                 now_ns,
@@ -7283,6 +7322,7 @@ pub const Connection = struct {
         var sent_packet_len: usize = 0;
         for (probes[0..send_result.sent_count]) |probe| {
             self.noteOneRttPacketSent(
+                &self.path0,
                 probe.packet_number,
                 probe.packet_len,
                 now_ns,
@@ -15900,6 +15940,7 @@ pub const Connection = struct {
 
     fn noteOneRttPacketSent(
         self: *Connection,
+        path: *quic.path.State,
         packet_number: u64,
         packet_len: usize,
         now_ns: u64,
@@ -15909,6 +15950,8 @@ pub const Connection = struct {
         const packet_len_u64 = std.math.cast(u64, packet_len) orelse
             std.math.maxInt(u64);
         self.bytes_sent_count +|= packet_len_u64;
+        path.packets_sent +|= 1;
+        path.bytes_sent +|= packet_len_u64;
         if (ack_eliciting) {
             self.markAckElicitingActivity(nanosToMillisFloor(now_ns));
             // Successful transmission, rather than packet construction,
@@ -16547,6 +16590,10 @@ pub const Connection = struct {
         const packet_length_u64 = std.math.cast(u64, packet_length) orelse
             std.math.maxInt(u64);
         self.bytes_received_count +|= packet_length_u64;
+        if (self.pathState(path_id)) |path| {
+            path.packets_received +|= 1;
+            path.bytes_received +|= packet_length_u64;
+        }
         const event_time = now_ns orelse self.monotonicNowNs();
         self.markPeerActivity(nanosToMillisFloor(event_time));
         const observer = self.config.qlog_observer orelse return;

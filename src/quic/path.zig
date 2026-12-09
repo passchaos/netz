@@ -73,6 +73,12 @@ pub const State = struct {
     /// Opt-in delayed PATH_ACK deadline and the receive time it started from.
     ack_delay_deadline_ns: ?u64 = null,
     ack_delay_start_ns: ?u64 = null,
+    /// Cumulative wire accounting for this path: packets accepted by the
+    /// socket after protection and packets authenticated on receive.
+    packets_sent: u64 = 0,
+    bytes_sent: u64 = 0,
+    packets_received: u64 = 0,
+    bytes_received: u64 = 0,
     /// Outstanding path-validation challenge for this path.
     challenge: ?[8]u8 = null,
     /// RFC 10069 PATH_STATUS we most recently advertised for this path.

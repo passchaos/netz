@@ -5684,9 +5684,11 @@ test "QUIC 1-RTT RFC 10069 distinct loopback addresses carry separate paths" {
     // The reply reaches the 127.0.0.3 socket, not the primary 127.0.0.2 one.
     try server.sendOnPath(1, &[_]quic.Frame{.{ .ping = {} }});
     var saw_ping = false;
+    var reply_bytes: u64 = 0;
     for (0..2) |_| {
         var reply = try client_endpoint_b.receiveBytes();
         defer reply.deinit(allocator);
+        reply_bytes += reply.bytes.len;
         var reply_packet = try client.processReceivedBytesOnPathOnEndpointAt(
             1,
             server_endpoint.address(),
@@ -5702,6 +5704,29 @@ test "QUIC 1-RTT RFC 10069 distinct loopback addresses carry separate paths" {
     }
     try std.testing.expect(saw_ping);
     try std.testing.expect(client.sendEndpoint() == &client_endpoint_a);
+
+    // Per-path wire accounting: the STREAM datagram is byte-identical on both
+    // sides, replies are counted on the bound path, and path 0 stays untouched.
+    const client_path1 = client.pathStats(1).?;
+    const server_path1 = server.pathStats(1).?;
+    const stream_wire_bytes: u64 = @intCast(datagram.bytes.len);
+    try std.testing.expectEqual(@as(u64, 2), client_path1.packets_sent);
+    try std.testing.expect(client_path1.bytes_sent >= stream_wire_bytes);
+    try std.testing.expectEqual(@as(u64, 2), client_path1.packets_received);
+    try std.testing.expectEqual(reply_bytes, client_path1.bytes_received);
+    try std.testing.expectEqual(@as(u64, 1), server_path1.packets_received);
+    try std.testing.expectEqual(stream_wire_bytes, server_path1.bytes_received);
+    try std.testing.expectEqual(@as(u64, 2), server_path1.packets_sent);
+    try std.testing.expect(server_path1.bytes_sent > 0);
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        client.pathStats(0).?.packets_sent,
+    );
+    try std.testing.expectEqual(
+        @as(u64, 0),
+        server.pathStats(0).?.packets_received,
+    );
+    try std.testing.expect(client.pathStats(2) == null);
 }
 
 test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
