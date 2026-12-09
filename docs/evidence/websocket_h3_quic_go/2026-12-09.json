@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "date": "2026-12-09",
+  "gate": "interop-websocket-h3-quic-go",
+  "status": "passed",
+  "command": "PATH=/tmp/go-h2spec-124/bin:$PATH zig build interop-websocket-h3-quic-go -Doptimize=ReleaseFast -j1",
+  "base_revision": "376e0f74",
+  "host": "aarch64-macos",
+  "zig_version": "0.16.0",
+  "go_version": "go1.24.13 darwin/arm64",
+  "peer": "quic-go v0.59.0 RFC 9220 fixture from the repository-owned Go module",
+  "coverage": [
+    "QUIC v1 and v2 in both endpoint roles",
+    "RFC 9220 Extended CONNECT with tls_verified=true and origin=true",
+    "subprotocol=netz-chat, masked fragmented text, permessage-deflate with no_context_takeover",
+    "Ping/Pong and bounded close 1000/done",
+    "local_key_updates=1 and peer_key_updates=1 in both directions",
+    "client_io/server_io identities: zio-std-io and quic-go-netpoll"
+  ],
+  "notes": "Current-tree recheck after DPLPMTUD default-on and the benchmark fidelity fix. The ReleaseFast build also produced the binaries used by the 2026-12-09 WS-H3 matrix refresh; the benchmark config pins enable_pmtud=false to keep the documented 1280-byte shape.",
+  "logs": [
+    "2026-12-09/gate.log"
+  ],
+  "source_sha256": {
+    "tools/interop/websocket_h3_quic_go.sh": "e1dfc4742301fe0413cefeb7032b1d9c00a18afce7add881189d79ad2bc9413a",
+    "tools/interop/websocket_h3_quic_go_client.zig": "b329342dc58ed9a9138e5853c0fb7198ff5959a9c5012aa99f79997d51e5784f",
+    "tools/interop/websocket_h3_quic_go_server.zig": "aea86e494b9308c631742d9057e051920481e28382c5bfcbb59306c4ac1d6385",
+    "tools/interop/websocket_h3_quic_go_bench.zig": "effb2d9d2b169ee24dfe934ad83e32e2187c6ab154cf11b696d893db93c15f81"
+  }
+}

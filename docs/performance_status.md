@@ -56,6 +56,12 @@ runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
   quic-go/quic-go 31.08 logical MiB/s; the netz client is 3-7 MiB/s ahead and
   the netz server 4-8 MiB/s ahead. Evidence:
   `docs/evidence/websocket_h3_quic_go_matrix/2026-12-08/`.
+- A 2026-12-09 refresh at `376e0f74`, with the benchmark explicitly pinning
+  `enable_pmtud = false` (the library default is on), completed 32/32
+  invocations: netz/netz 43.12, 37.85, 39.08 and 33.99 logical MiB/s. The
+  ordering is unchanged; the netz client is 3.9-4.0 MiB/s ahead and the netz
+  server 5.1-5.3 MiB/s ahead. The 2026-12-08 matrix remains the reference.
+  Evidence: `docs/evidence/websocket_h3_quic_go_matrix/2026-12-09-retry/`.
 
 ## HTTP/3 versus quic-go
 

@@ -174,8 +174,12 @@ current source and appropriate runtime evidence before being closed.
   [the external peers](evidence/http_external_clients/2026-12-09.json).
 - The RFC 8441 WebSocket gate passes over h2c, TLS and a three-process Hyper
   CONNECT-proxy route on the current tree, including fragmented text,
-  Ping/Pong, bounded close, unsolicited Pong and KeyUpdate. Evidence:
-  [the WebSocket gate](evidence/websocket_hyper_h2/2026-12-09.json).
+  Ping/Pong, bounded close, unsolicited Pong and KeyUpdate. The RFC 9220 gate
+  also passes over QUIC v1 and v2 in both roles at `376e0f74`, with Extended
+  CONNECT, origin, subprotocol, masked fragmented text, permessage-deflate,
+  Ping/Pong, bounded close and key updates. Evidence:
+  [the RFC 8441 gate](evidence/websocket_hyper_h2/2026-12-09.json) and
+  [the RFC 9220 gate](evidence/websocket_h3_quic_go/2026-12-09.json).
 - The independent draft-15 WebTransport-over-HTTP/2 Python peer passes in
   both directions on the current tree with the full CONNECT, virtual stream,
   DATAGRAM, credit, reset/STOP, capsule-fragmentation, drain and close
