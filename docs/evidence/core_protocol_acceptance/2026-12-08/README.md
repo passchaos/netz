@@ -35,7 +35,8 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   CONNECT, Upgrade, redirect, pool reuse, cancellation, GOAWAY drain and
   KeyUpdate ([HTTP/1](../../http1_hyper/2026-12-08.json),
   [HTTP/2](../../http2_hyper/2026-12-08.json),
-  [unified pool](../../http_unified_hyper/2026-12-08.json)).
+  [unified pool](../../http_unified_hyper/2026-12-08.json),
+  [HTTP/1 Linux A/B](../../http1_hyper_ab/2026-12-09/evidence.json)).
 - HTTP/2 conformance: strict h2spec 2.6.0 147/147 over h2c, TLS 1.3 and TLS 1.2
   after the RFC 9113 5.3.1 self-dependency fix
   ([2026-12-07](../../http2_h2spec/2026-12-07.json)).

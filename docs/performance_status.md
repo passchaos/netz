@@ -32,6 +32,13 @@ on a dedicated background executor, matching Hyper's shape; the earlier
 cooperative single-executor shape measured 0.72-0.75 and was an embedding
 artifact. Evidence: `docs/evidence/http1_hyper_ab/2026-12-08/`.
 
+On the Linux x86_64 host the same gate (Hyper v1.11.0 at the pinned revision,
+CPU 0) measured 525 versus 584 ns/request for the 16-deep pipeline (1.112x),
+200,512 versus 204,976 ns for the 1-MiB fixed body (1.022x) and 216,059
+versus 296,599 ns for the 1-MiB chunked body (1.373x). The Linux pipeline
+and chunked-body leads grow over macOS; the fixed-body lead narrows.
+Evidence: `docs/evidence/http1_hyper_ab/2026-12-09/`.
+
 ## HTTP/2 versus Hyper 1.11.0
 
 Single-stream body A/B: 16-KiB round trips 79,474 ns versus 141,743 ns (1.78x),

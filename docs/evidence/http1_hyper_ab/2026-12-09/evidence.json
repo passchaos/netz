@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "date": "2026-12-09",
+  "gate": "bench-http1-hyper",
+  "status": "passed",
+  "host": "x86_64-linux",
+  "zig_version": "0.16.0",
+  "peer": "Hyper 1.11.0 at 67ace6484db5d4a15367013847768f5f94f4b97d",
+  "command": "PATH=$HOME/tools/zig-x86_64-linux-0.16.0:$PATH zig build -Doptimize=ReleaseFast bench-http1-hyper",
+  "workloads": {
+    "pipeline": "16-deep pipelined GET, 200 warmup + 2000 measured batches, 32000 requests",
+    "streaming_body_fixed": "1 MiB POST body, 16384-byte chunks",
+    "streaming_body_chunked": "1 MiB chunked body, 16384-byte chunks"
+  },
+  "results": {
+    "pipeline": {
+      "netz_median_ns": 525,
+      "hyper_median_ns": 584,
+      "netz_speedup": 1.112
+    },
+    "streaming_body_fixed": {
+      "netz_median_ns": 200512,
+      "hyper_median_ns": 204976,
+      "netz_speedup": 1.022
+    },
+    "streaming_body_chunked": {
+      "netz_median_ns": 216059,
+      "hyper_median_ns": 296599,
+      "netz_speedup": 1.373
+    }
+  },
+  "environment": {
+    "kernel": "6.8.0-151-generic",
+    "rustc": "1.102.0-nightly",
+    "netz_build_mode": "ReleaseFast",
+    "pipeline_executors": 1,
+    "pipeline_executor_layout": "background",
+    "hyper_revision": "67ace6484db5d4a15367013847768f5f94f4b97d",
+    "pipeline_netz_binary_sha256": "ee98e875f10b6267aa032afdb2691226e043f57db0cb07a48307ecda8a1a3ced",
+    "pipeline_hyper_binary_sha256": "9d8c97fb6491e9355af23ac2194abe521150a8288e07c3ddf345ce29659fdd30",
+    "streaming_netz_binary_sha256": "687e53e2e373c5a3a7db31a0f49a45590b0ebafd25e9a0703da446b49d474e5b",
+    "streaming_hyper_binary_sha256": "0d402b4225469071515b721f36a00bb0da2366140d449837237bdb283fb4adeb",
+    "hyper_lock_sha256": "db336fa1c2df67362ee6cc7209176e082e14b7ae428cbc32ebb0c552d4936b9d"
+  },
+  "notes": [
+    "The remote Hyper path dependency was temporarily checked out at the gate's pinned v1.11.0 revision (67ace648) and restored to its original 084473f7 checkout after the run.",
+    "The harness metadata step calls `zig version`, so the Zig toolchain directory must be on PATH.",
+    "The Linux host has no taskset-free rotation; the gate pins the benchmark to CPU 0 as recorded by its environment line."
+  ],
+  "log": "2026-12-09/gate.log",
+  "complete": true
+}
