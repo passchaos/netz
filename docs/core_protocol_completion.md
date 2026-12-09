@@ -216,6 +216,15 @@ current source and appropriate runtime evidence before being closed.
   `max_datagram_frame_size` and `reset_stream_at` are required. Origin (403),
   flow-control capsules, WT_STREAM framing, reset/stop error remapping and
   UTF-8 CLOSE follow the same coverage as the H2 audit.
+- Linux x86_64 native verification at `5786dbfa` (remote Ubuntu, kernel 6.8,
+  32 vCPU, glibc 2.39, Zig 0.16.0): HTTP/1.1 511/511, WebSocket 575/575,
+  WebTransport 806/806 and QUIC 1187/1189 (2 skipped) pass. HTTP/2
+  1016/1023 and HTTP/3 1005/1016 crash in `runtime.concurrent_tests` inside
+  `std.Thread.spawn` (`pthread_create` EINVAL); the same tests pass on macOS
+  and minimal nested thread-spawn reproductions on the host succeed, so the
+  trigger is under investigation. Evidence:
+  [the Linux run](evidence/linux_verify/2026-12-09/README.md). Native
+  verification beyond macOS is therefore partially complete.
 - Cross-protocol performance state, including the PMTUD matrices and every
   rejected candidate, lives in [performance_status.md](performance_status.md).
 
