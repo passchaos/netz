@@ -43,8 +43,22 @@ macOS run reports one skip instead of running it.
 (27.86-31.40). Batched API, 6 rounds per size: batch 4 ratio 0.990, batch 8
 ratio 1.003, batch 16 ratio 1.008, with both modes saturating at ~71 MiB/s.
 Batching raises absolute throughput but the batched send path is CPU-bound,
-so no batched aggregation gain is claimed. Full tables:
-`docs/performance_status.md`.
+so no batched aggregation gain is claimed.
+
+Linux x86_64 host, 32 MiB per run, 6 interleaved rounds at `bf891ca6`
+(per-packet dual won every round):
+
+| Mode | single mean MiB/s | dual mean MiB/s | ratio |
+| --- | --- | --- | --- |
+| batch 1 | 78.51 | 118.49 | 1.509 |
+| batch 8 | 269.73 | 243.38 | 0.902 |
+| batch 16 | 274.86 | 239.55 | 0.872 |
+
+UDP GSO lifts the batched absolute ceiling to ~270 MiB/s, but dual-path
+batching is neutral-to-worse with large run variance, so no batched
+aggregation gain is claimed. The benchmark's partial-send path was made
+iterative at `bf891ca6` after a 32-MiB batched run exhausted the stack. Full
+tables: `docs/performance_status.md`.
 
 ## Host-load flakes observed during full-library runs
 

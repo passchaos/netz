@@ -420,6 +420,21 @@ Batching raises absolute throughput from ~31 to ~71 MiB/s, but both modes hit
 the same client CPU ceiling, so dual-path aggregation adds no further gain and
 some runs regress. The per-packet dual gain is congestion-bound aggregation;
 the batched path is CPU-bound on this host. No batched aggregation gain is
-claimed. Public HTTP/3 key-share sensitivity was rechecked at `3b091aad`: all
-four endpoints pass with the default X25519MLKEM768 + X25519 shares
-(`docs/evidence/http3_public/2026-12-09.json`).
+claimed.
+
+On the Linux x86_64 host, 32 MiB per run, 2048-byte chunks, 6 interleaved
+rounds (`bf891ca6`; the bench's partial-send loop was made iterative after a
+32-MiB batched run overflowed the stack):
+
+| Mode | single mean MiB/s | dual mean MiB/s | ratio | strict wins |
+| --- | --- | --- | --- | --- |
+| batch 1 | 78.51 | 118.49 | 1.509 | every dual run ahead |
+| batch 8 | 269.73 | 243.38 | 0.902 | mixed, high variance |
+| batch 16 | 274.86 | 239.55 | 0.872 | mixed, high variance |
+
+The Linux per-packet result confirms the macOS aggregation gain. UDP GSO
+raises the batched absolute ceiling to ~270 MiB/s, but dual-path batching is
+neutral-to-worse there and run variance is large, so no batched aggregation
+gain is claimed. Public HTTP/3 key-share sensitivity was rechecked at
+`3b091aad`: all four endpoints pass with the default X25519MLKEM768 + X25519
+shares (`docs/evidence/http3_public/2026-12-09.json`).
