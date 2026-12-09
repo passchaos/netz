@@ -97,10 +97,12 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   the same path) before application frames are allowed, ECN marking plus
   PATH_ACK ECN validation are per path, qlog packet events carry the path ID,
   and PATH_ACK drives per-path packet-threshold loss detection and
-  retransmission. CID-based receive routing and per-path PTO backoff/PMTU
-  remain future milestones in `docs/rfc10069_multipath_plan.md`; netz
-  currently provides RFC 9000 migration/path validation and application-level
-  multipath over independent connections.
+  retransmission. Local CIDs carry RFC 10069 path bindings, so 1-RTT receives
+  route to the bound path automatically. PATH_NEW_CONNECTION_ID/
+  PATH_RETIRE_CONNECTION_ID and per-path CID limits, plus per-path PTO
+  backoff/PMTU, remain future milestones in `docs/rfc10069_multipath_plan.md`;
+  netz currently provides RFC 9000 migration/path validation and
+  application-level multipath over independent connections.
 - HTTP/2 WebTransport: the independent Python draft-15 peer passes in both
   directions at `26a4ed45` (five client and four server CONNECT requests,
   rejected 429, virtual streams, DATAGRAM, credit resume, reset 42,
