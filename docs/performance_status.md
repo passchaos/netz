@@ -303,8 +303,11 @@ control logged a 14.5 MiB/s host outlier. Evidence:
 ## Open functional work
 
 See `docs/evidence/core_protocol_acceptance/2026-12-08/README.md` for the
-current acceptance ledger. Remaining items are browser HTTP/2 WebTransport
-deployment and complete draft conformance. QUIC IP migration, migration under
+current acceptance ledger. Current shipping browsers expose WebTransport over
+HTTP/3 only; the HTTP/2 mapping is an IETF draft covered by the independent
+Python draft-15 peer, so browser HTTP/2 deployment is not applicable with
+current browsers and complete draft conformance stays tracked by that peer.
+QUIC IP migration, migration under
 loss, NAT rebinding and handshake fault recovery are verified on the Linux
 host (127.0.0.1/2/3), which the macOS host cannot run without those aliases;
 native Linux runs are recorded in

@@ -170,3 +170,26 @@ The counts match the `5e763463` recheck plus the new ACK-decimation test in the
 QUIC root and the blocked-budget regression test in the HTTP/3 root. The public
 package surface gate (`test-package`) also passes 28/28 tests at this revision.
 Raw log: [roots-272ff728.log](roots-272ff728.log).
+
+## Linux recheck (2026-12-09)
+
+On the Ubuntu x86_64 host (kernel 6.8, glibc 2.39, Zig 0.16.0) the focused
+roots pass natively: HTTP/1 511/511, HTTP/2 1023/1023, HTTP/3 1016/1016,
+WebSocket 575/575, WebTransport 806/806 and QUIC 1187/1189 with 2 platform
+skips. HTTP/3 and WebTransport were re-run after the sent-packet retirement,
+exact stream packet reserve and CONNECT receive-batch drain; the TCP roots are
+unaffected. The macOS full library suite also passes after those changes.
+
+The Linux host can run the loopback-alias gates the macOS host cannot:
+`interop-quic-quic-go` exits 0 with IP migration across 127.0.0.1/2/3
+(pre-probe rejection, validated probes on distinct source ports), migration
+under deterministic loss with probe retries and NAT rebinding; and
+`interop-quic-handshake-fault` exits 0 with v1/v2 handshake recovery after
+outbound loss and corruption in both roles and directions. The HTTP/3,
+WebSocket-over-H3 and WebTransport external gates also exit 0. This closes
+the active-migration and repeatable-native-run items. Current shipping
+browsers expose WebTransport over HTTP/3 only; the HTTP/2 mapping remains an
+IETF draft exercised by the independent Python draft-15 peer, which passes in
+both directions. Browser HTTP/2 deployment is therefore not applicable with
+current browsers, and complete draft conformance stays tracked by that peer.
+Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
