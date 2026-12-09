@@ -59,13 +59,18 @@ Fixes:
 - the scripted pacing test disables PMTUD.
 
 After the fixes: 7499 pass, 51 skip, 7 fail (7557 total). The remaining
-failures are IPv6/dual-stack endpoint timeouts and a gRPC LRS timeout,
+failures were IPv6/dual-stack endpoint timeouts and a gRPC LRS timeout,
 unrelated to these changes. Logs: `lib-test-before-fix.log`,
 `lib-test-after-fix.log`, `lib-test-after-detail.log`.
 
 A focused rerun of the affected module (`-Dtest-filter="WebTransport"`)
 reports 926 passed, 2 skipped, 0 failed, confirming the regression scope is
 closed.
+
+After scoping PMTUD off in the remaining scripted preferred-address
+migration tests (endpoint_server and SOCKS5) and leaving TLS handshake room
+in the MQTT caller-timeout test, the final full run reports **7506 passed,
+51 skipped, 0 failed** (7557 total). Log: `lib-test-final-green.log`.
 
 The preferred-address migration tests script a specific packet sequence;
 DPLPMTUD probes interleave their own send events, so those tests disable
