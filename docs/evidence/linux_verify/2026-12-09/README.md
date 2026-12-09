@@ -65,3 +65,35 @@ macOS aarch64 (standard matrix). This is a cross-platform observation, not a
 same-host A/B; it confirms the macOS single-connection sender plateau is the
 platform I/O path rather than protocol logic. The host has Go 1.22.2, so a
 Linux quic-go 2x2 needs a Go 1.24 toolchain and is the next comparison.
+
+## Linux HTTP/3 2x2
+
+With Go 1.24.13 installed under `$HOME/tools`, the balanced matrix script
+ran two repeats of four rotated pair orders (24 samples per cell): warmup 1,
+3 measured samples, 4 streams x 4 MiB, 1 MiB stream window, standard
+1280-byte shape (PMTUD off).
+
+Upload medians, logical MiB/s:
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | **212.00** | 188.62 | 222.34 |
+| netz-client+quic-go-server | 122.66 | 85.79 | 234.66 |
+| quic-go-client+netz-server | 180.94 | 169.59 | 188.79 |
+| quic-go-client+quic-go-server | 169.19 | 148.68 | 175.37 |
+
+Download medians, logical MiB/s:
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | **174.08** | 115.15 | 199.82 |
+| netz-client+quic-go-server | 145.30 | 138.31 | 157.62 |
+| quic-go-client+netz-server | 125.91 | 100.39 | 169.17 |
+| quic-go-client+quic-go-server | 149.77 | 142.52 | 159.28 |
+
+The netz-net pair leads both directions. The cross pairs are receiver-limited,
+and the upload netz-client/quic-go-server cell is bimodal (85.79-234.66), so
+the additive factorial estimate is not stable. These are shared-host
+cross-platform observations, not a same-host A/B against the macOS reference;
+the roughly 2.5-3x absolute increase over macOS confirms the platform I/O
+path dominates the macOS sender gap.

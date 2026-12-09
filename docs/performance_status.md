@@ -222,13 +222,17 @@ MTU at 1280 for comparability. Evidence:
 `docs/evidence/webtransport_sendmsg_x/2026-12-09/` and
 `docs/evidence/webtransport_wtransport_matrix/2026-12-09-baseline/`.
 
-A preliminary netz-only HTTP/3 upload on a remote Ubuntu x86_64 host
-(32 vCPU, glibc 2.39, Zig 0.16.0; benchmark GSO/GRO disabled) measured
-195.6-209.1 MiB/s over 10 fresh-connection samples, median 205.8, for the
-same standard 4-stream 4-MiB shape that measures 66.66 MiB/s on macOS
-aarch64. This is a cross-platform observation, not a same-host A/B; it
-supports the conclusion that the macOS sender gap is the platform I/O
-path, not protocol work. Evidence:
+On a remote Ubuntu x86_64 host (32 vCPU, glibc 2.39, Zig 0.16.0, Go
+1.24.13; benchmark GSO/GRO disabled), a balanced 2x2 with 24 samples per
+cell measured upload medians 212.00 (netz/netz), 122.66 (netz client +
+quic-go server), 180.94 (quic-go client + netz server) and 169.19
+(quic-go/quic-go) MiB/s; download medians were 174.08, 145.30, 125.91 and
+149.77. The netz-net pair leads both directions; the cross pairs are
+receiver-limited and the upload netz-client/quic-go-server cell is bimodal
+(85.79-234.66). These are shared-host cross-platform observations, not a
+same-host A/B against the macOS reference; the roughly 2.5-3x absolute
+increase over macOS confirms the platform I/O path dominates the macOS
+sender gap. Evidence:
 `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 ## Open functional work
