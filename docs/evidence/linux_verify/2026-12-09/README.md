@@ -325,3 +325,10 @@ socket counters reported 96,205/108,269,699 and 11,019/457,379, agreeing
 within 0.05%. Total UDP payload is 108.68 MB for 104.86 MB of logical data, a
 3.6% framing/ACK overhead, so the measured throughput is not inflated by
 hidden retransmissions or ACK amplification.
+
+Long-run stability on the same shape: a 1000-round netz-net upload (4.08 GB
+logical) held a 248.3 MiB/s median (startup minimum 132.9, maximum 264.8),
+recorded zero packet loss over 3.9M sent packets, ended with a 2.20 MB
+congestion window and 533 us smoothed RTT, and returned to zero live bytes
+with a 6.70 MB peak. The sent-packet retirement fix therefore removes the
+earlier within-connection decay without introducing a long-run leak.

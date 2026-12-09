@@ -321,6 +321,9 @@ remains the limiter: the netz client + wtransport server cell is 232 versus
 on the same shape counted 108.68 MB of UDP payload for 104.86 MB of logical
 data (3.6% framing/ACK overhead) and matched the userspace socket counters
 within 0.05%, so the throughput is not inflated by hidden retransmissions.
+A 1000-round run (4.08 GB logical) held a 248.3 MiB/s median, recorded zero
+loss over 3.9M sent packets, and returned to zero live bytes with a 6.70 MB
+peak, so the retirement fix has no long-run leak or decay.
 Evidence: `docs/evidence/linux_verify/2026-12-09/README.md`.
 
 On a remote Ubuntu x86_64 host (32 vCPU, glibc 2.39, Zig 0.16.0, Go
