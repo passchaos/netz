@@ -65,6 +65,7 @@ pub const Observer = struct {
         packet_length: usize,
         frames: []const quic.Frame,
         ack_delay_exponent: u6,
+        path_id: ?u64,
     ) void {
         if (self.failure != null) return;
         self.writePacket(
@@ -74,6 +75,7 @@ pub const Observer = struct {
             packet_length,
             frames,
             ack_delay_exponent,
+            path_id,
         ) catch |err| {
             self.failure = err;
         };
@@ -86,6 +88,7 @@ pub const Observer = struct {
         packet_length: usize,
         frames: []const quic.Frame,
         ack_delay_exponent: u6,
+        path_id: ?u64,
     ) void {
         if (self.failure != null) return;
         self.writePacket(
@@ -95,6 +98,7 @@ pub const Observer = struct {
             packet_length,
             frames,
             ack_delay_exponent,
+            path_id,
         ) catch |err| {
             self.failure = err;
         };
@@ -191,6 +195,7 @@ pub const Observer = struct {
         packet_length: usize,
         frames: []const quic.Frame,
         ack_delay_exponent: u6,
+        path_id: ?u64,
     ) Error!void {
         if (frames.len > self.frame_views.len) return error.TooManyFrames;
 
@@ -224,6 +229,7 @@ pub const Observer = struct {
             .packet_number = packet_number,
             .length = packet_length,
             .frames = self.frame_views[0..frames.len],
+            .path_id = path_id,
         };
         switch (direction) {
             .sent => try self.trace.writeEvent(

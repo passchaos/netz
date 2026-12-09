@@ -507,12 +507,29 @@ test "qlog observer bounds packet scratch with a sticky error" {
         .{ .ping = {} },
     } ** (qlog.observer.max_frames_per_packet + 1);
 
-    observer.packetSent(0, 0, 1200, &too_many, 3);
+    observer.packetSent(0, 0, 1200, &too_many, 3, null);
     try std.testing.expectEqual(@as(usize, 0), writer.buffered().len);
     try std.testing.expectEqualStrings(
         "TooManyFrames",
         @errorName(observer.takeError() orelse
             return error.TestUnexpectedResult),
+    );
+    try std.testing.expect(observer.takeError() == null);
+}
+
+test "qlog observer records the RFC 10069 path id on packets" {
+    var output_storage: [1024]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&output_storage);
+    var trace = qlog.Trace.init(&writer, .{});
+    var observer = qlog.Observer.init(&trace);
+    const ping = [_]@import("../../mod.zig").Frame{.{ .ping = {} }};
+    observer.packetSent(0, 7, 32, &ping, 3, 2);
+    observer.packetReceived(1, 9, 40, &ping, 3, 0);
+    try std.testing.expect(
+        std.mem.indexOf(u8, writer.buffered(), "\"path_id\":2") != null,
+    );
+    try std.testing.expect(
+        std.mem.indexOf(u8, writer.buffered(), "\"path_id\":0") != null,
     );
     try std.testing.expect(observer.takeError() == null);
 }

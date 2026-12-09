@@ -208,6 +208,7 @@ fn writePacket(json: *std.json.Stringify, packet: events.Packet) Error!void {
     try json.objectField("raw");
     try json.beginObject();
     try field(json, "length", packet.length);
+    if (packet.path_id) |value| try field(json, "path_id", value);
     try json.endObject();
     try json.objectField("frames");
     try json.beginArray();

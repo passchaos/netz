@@ -202,6 +202,8 @@ pub const Packet = struct {
     packet_number: ?u64,
     length: usize,
     frames: []const Frame = &.{},
+    /// RFC 10069 path identifier. Null omits the field (single-path traces).
+    path_id: ?u64 = null,
 };
 
 pub const RecoveryMetrics = struct {

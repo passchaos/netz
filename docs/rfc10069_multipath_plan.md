@@ -74,9 +74,10 @@ negotiation gating) while per-path connection behavior remains future work.
    an unvalidated path). ECN is per path: extra-path sends mark ECT0 only from
    that path's own validation state, and a PATH_ACK carrying usable ECN
    counters validates the path (a plain PATH_ACK for ECT packets disables
-   marking on it); CE deltas reduce that path's congestion window. Remaining:
-   CID-based receive routing, per-path loss/PTO backoff and PMTU, and
-   path-aware qlog.
+   marking on it); CE deltas reduce that path's congestion window. qlog is
+   path-aware: `packet_sent`/`packet_received` records carry the RFC 10069
+   `path_id`. Remaining: CID-based receive routing, and per-path loss/PTO
+   backoff and PMTU.
 3. **Path-bound connection IDs.** Enforce CID-to-path binding, implement
    `PATH_NEW_CONNECTION_ID`/`PATH_RETIRE_CONNECTION_ID`, `MAX_PATH_ID`,
    `PATHS_BLOCKED`/`PATH_CIDS_BLOCKED`, per-path

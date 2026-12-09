@@ -2572,6 +2572,7 @@ pub const Connection = struct {
             self.path0.space.next_packet_number - 1,
             prepared.packet_len,
             frames,
+            0,
         );
         self.noteSentStreams(frames);
     }
@@ -4671,6 +4672,7 @@ pub const Connection = struct {
             path.space.next_packet_number - 1,
             prepared.packet_len,
             frames,
+            path.space.path_id,
         );
     }
 
@@ -12680,6 +12682,7 @@ pub const Connection = struct {
             packet.packet_number,
             bytes.len,
             frames,
+            0,
         );
         try visitor(context, .{
             .from = from,
@@ -12896,6 +12899,7 @@ pub const Connection = struct {
                 packet.packet.packet_number,
                 bytes.len,
                 packet.frames,
+                path.space.path_id,
             );
             return packet;
         }
@@ -12921,6 +12925,7 @@ pub const Connection = struct {
             packet.packet.packet_number,
             bytes.len,
             packet.frames,
+            path.space.path_id,
         );
         return packet;
     }
@@ -13246,6 +13251,7 @@ pub const Connection = struct {
             packet.packet.packet_number,
             routed.datagram.bytes.len,
             packet.frames,
+            0,
         );
         return packet;
     }
@@ -15385,6 +15391,7 @@ pub const Connection = struct {
         packet_number: u64,
         packet_length: usize,
         frames: []const quic.Frame,
+        path_id: u32,
     ) void {
         const observer = self.config.qlog_observer orelse return;
         observer.packetSent(
@@ -15393,6 +15400,7 @@ pub const Connection = struct {
             packet_length,
             frames,
             qlogAckDelayExponent(self.config.local_ack_delay_exponent),
+            path_id,
         );
     }
 
@@ -15402,6 +15410,7 @@ pub const Connection = struct {
         packet_number: u64,
         packet_length: usize,
         frames: []const quic.Frame,
+        path_id: u32,
     ) void {
         self.packets_received_count +|= 1;
         const packet_length_u64 = std.math.cast(u64, packet_length) orelse
@@ -15416,6 +15425,7 @@ pub const Connection = struct {
             packet_length,
             frames,
             qlogAckDelayExponent(self.config.peer_ack_delay_exponent),
+            path_id,
         );
     }
 
