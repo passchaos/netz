@@ -140,6 +140,10 @@ const validateRequestedMaxAckDelay = runtime.validateRequestedMaxAckDelay;
 const writeRetransmittableFramesAssumeCapacity = runtime.writeRetransmittableFramesAssumeCapacity;
 const zero_rtt = runtime.zero_rtt;
 
+/// RFC 10069 §4.2.1 PATH_ABANDON error code used when an extra path fails
+/// address validation after all retransmissions.
+const path_unstable_or_poor_error_code: u64 = 0x3e76;
+
 pub const Connection = struct {
     stable_id: StableConnectionId,
     endpoint: *quic.runtime.Endpoint,
@@ -269,6 +273,10 @@ pub const Connection = struct {
     /// Last path that completed validation. RFC 9000 section 9.3.2 requires
     /// reverting an apparent migration when validation of its address fails.
     last_validated_peer_path: ValidatedPeerPath = undefined,
+    /// Peer address used during the handshake. RFC 10069 §2.2 forbids opening
+    /// new multipath paths to this address when the peer advertised
+    /// disable_active_migration; later validated migrations do not change it.
+    handshake_peer: net.IpAddress,
     /// A client validating the server's preferred_address can still receive
     /// from the original validated tuple until the new path succeeds or fails.
     peer_preferred_address_migration_active: bool = false,
@@ -509,6 +517,7 @@ pub const Connection = struct {
             .endpoint = endpoint,
             .send_endpoint = endpoint,
             .config = stable_config,
+            .handshake_peer = stable_config.peer,
             .peer_connection_id_storage = peer_connection_id_storage,
             .local_max_path_id = config.local_initial_max_path_id,
             .peer_max_path_id = config.peer_initial_max_path_id,
@@ -655,6 +664,7 @@ pub const Connection = struct {
         PathLimitExceeded,
         PathAlreadyExists,
         TooManyPaths,
+        ActiveMigrationDisabled,
         OutOfMemory,
     };
 
@@ -679,6 +689,16 @@ pub const Connection = struct {
             return error.MultipathNotNegotiated;
         }
         if (path_id > maximum_path_id) return error.PathLimitExceeded;
+        // RFC 10069 §2.2: a peer that advertised disable_active_migration
+        // still accepts paths to other addresses (for example its
+        // preferred_address), but new paths to its handshake address are
+        // forbidden. A null peer reuses the connection's primary address.
+        if (self.config.peer_disable_active_migration) {
+            const target = peer orelse self.config.peer;
+            if (target.eql(&self.handshake_peer)) {
+                return error.ActiveMigrationDisabled;
+            }
+        }
         if (self.findPath(path_id) != null) return error.PathAlreadyExists;
         if (self.extra_paths.items.len >= self.config.max_extra_paths) {
             return error.TooManyPaths;
@@ -819,6 +839,41 @@ pub const Connection = struct {
         ) orelse return &self.path0;
         if (path_id == 0) return &self.path0;
         return self.pathState(path_id) orelse &self.path0;
+    }
+
+    /// Length of a short-header destination connection ID.
+    ///
+    /// Short headers do not encode the CID length, and RFC 10069 path CIDs
+    /// may differ in length from the initial CID. Match the packet against
+    /// the lengths of locally issued CIDs; unknown destinations fall back to
+    /// the initial CID length so stateless handling is unchanged.
+    fn localDestinationConnectionIdLength(
+        self: *const Connection,
+        bytes: []const u8,
+    ) usize {
+        const initial_len = self.config.local_connection_id.len;
+        if (bytes.len <= 1 or (bytes[0] & 0x80) != 0) return initial_len;
+        if (bytes.len > initial_len and
+            self.local_connection_ids.findPathId(
+                bytes[1..][0..initial_len],
+            ) != null)
+        {
+            return initial_len;
+        }
+        var checked = [_]bool{false} ** (quic.connection_id.max_connection_id_len + 1);
+        for (&self.local_connection_ids.entries) |*entry| {
+            if (!entry.occupied) continue;
+            const len: usize = entry.connection_id_len;
+            if (len == 0 or len == initial_len or checked[len]) continue;
+            checked[len] = true;
+            if (bytes.len <= len) continue;
+            if (self.local_connection_ids.findPathId(
+                bytes[1..][0..len],
+            ) != null) {
+                return len;
+            }
+        }
+        return initial_len;
     }
 
     /// Number of paths currently registered, including the initial path.
@@ -2546,14 +2601,49 @@ pub const Connection = struct {
     ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
         if (path_id == 0) return error.InvalidPathId;
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        return self.sendPathChallengeOnPathAt(path, self.monotonicNowNs());
+    }
+
+    /// Send one PATH_CHALLENGE for `path`, arm the RFC 9000 §8.2.4 retry
+    /// deadline, and count the transmission. A failed send restores the
+    /// previous challenge state so the attempt is not consumed.
+    fn sendPathChallengeOnPathAt(
+        self: *Connection,
+        path: *quic.path.State,
+        now_ns: u64,
+    ) (Error || error{ MultipathControlPending, InvalidPathId, PathNotValidated, PathAbandoned })!void {
         var challenge: [8]u8 = undefined;
         try secure_random.fill(self.endpoint.io, &challenge);
+        const previous_challenge = path.challenge;
+        const previous_transmissions = path.challenge_transmissions;
+        const previous_deadline = path.challenge_deadline_ns;
         path.challenge = challenge;
         path.validated = false;
+        const pto_ns = self.basePtoNanosFor(path);
+        path.challenge_deadline_ns = std.math.add(
+            u64,
+            now_ns,
+            pto_ns,
+        ) catch std.math.maxInt(u64);
         const frames = [_]quic.Frame{.{ .path_challenge = .{
             .data = challenge,
         } }};
-        return self.sendOnPath(path_id, &frames);
+        // RFC 9000 §8.2.1 / RFC 10069 §3.1: a PATH_CHALLENGE datagram is
+        // expanded to at least 1200 bytes so validation also proves the path
+        // supports the QUIC minimum MTU.
+        var padded: [2]quic.Frame = undefined;
+        const send_frames = try self.padPathValidationFramesOnPath(
+            path,
+            &frames,
+            &padded,
+        );
+        self.sendOnPath(path.space.path_id, send_frames) catch |err| {
+            path.challenge = previous_challenge;
+            path.challenge_transmissions = previous_transmissions;
+            path.challenge_deadline_ns = previous_deadline;
+            return err;
+        };
+        path.challenge_transmissions +|= 1;
     }
 
     /// Advertise an RFC 10069 PATH_STATUS for a path. `backup` asks the peer
@@ -2774,6 +2864,22 @@ pub const Connection = struct {
         }
         if (target.peer_cid_sequence) |last| {
             if (frame.sequence_number <= last) return;
+            // RFC 9000 §5.1.2 applies per path (RFC 10069 §4.4): a Retire
+            // Prior To above the replaced CID's sequence requires the
+            // receiver to retire it. Any CID this endpoint stops using may
+            // also be retired voluntarily, but doing that on every rotation
+            // can ping-pong with peers that replace retired CIDs, so only
+            // the mandatory case sends the frame.
+            if (frame.retire_prior_to > last) {
+                self.sendPathRetireConnectionId(id, last) catch |err| switch (err) {
+                    error.PacingLimited,
+                    error.MultipathControlPending,
+                    error.PathNotValidated,
+                    error.PathAbandoned,
+                    => {},
+                    else => return @errorCast(err),
+                };
+            }
         }
         target.peer_cid_sequence = frame.sequence_number;
         target.peer_connection_id_len = @intCast(frame.connection_id.len);
@@ -2784,7 +2890,8 @@ pub const Connection = struct {
     }
 
     /// Retire one of the peer's path-bound CIDs (the peer issued it with
-    /// PATH_NEW_CONNECTION_ID for this path). Sent on the initial path.
+    /// PATH_NEW_CONNECTION_ID for this path). Sent on the first open path,
+    /// since PATH_RETIRE_CONNECTION_ID may travel on any path.
     pub fn sendPathRetireConnectionId(
         self: *Connection,
         path_id: u32,
@@ -2795,7 +2902,9 @@ pub const Connection = struct {
             .path_id = path_id,
             .sequence_number = sequence_number,
         } }};
-        return self.send(&frames);
+        const send_path = self.firstOpenPathId() orelse
+            return error.PathAbandoned;
+        return self.sendOnPath(send_path, &frames);
     }
 
     /// Retire a local CID the peer no longer uses on this path. The sequence
@@ -6957,6 +7066,21 @@ pub const Connection = struct {
         return self.basePtoNanosFor(&self.path0);
     }
 
+    /// Largest base PTO across all open paths. RFC 10069 §2.6 requires the
+    /// closing and draining states to persist for at least three times this
+    /// value instead of three times the single-path PTO.
+    fn largestPtoNanos(self: Connection) u64 {
+        var largest = self.basePtoNanos();
+        for (self.extra_paths.items) |*path| {
+            if (path.abandoned) continue;
+            const pto = path.rtt_stats.ptoWithMaxAckDelay(
+                self.peerMaxAckDelayForPtoNanos(),
+            );
+            if (pto > largest) largest = pto;
+        }
+        return largest;
+    }
+
     fn basePtoNanosFor(
         self: Connection,
         path: *const quic.path.State,
@@ -10097,7 +10221,13 @@ pub const Connection = struct {
     }
 
     pub fn pathValidationDeadline(self: *const Connection) ?u64 {
-        return self.path_validation.earliestChallengeDeadline();
+        var earliest = self.path_validation.earliestChallengeDeadline();
+        for (self.extra_paths.items) |*path| {
+            if (path.abandoned or path.validated) continue;
+            const deadline = path.challenge_deadline_ns orelse continue;
+            if (earliest == null or deadline < earliest.?) earliest = deadline;
+        }
+        return earliest;
     }
 
     fn notePathValidationSendBlocked(
@@ -10195,7 +10325,57 @@ pub const Connection = struct {
         {
             self.restoreLastValidatedPeerPath();
         }
-        return result.expired;
+        var expired = result.expired;
+        for (self.extra_paths.items) |*path| {
+            if (path.abandoned or path.validated) continue;
+            const deadline = path.challenge_deadline_ns orelse continue;
+            if (now_ns < deadline) continue;
+            expired += 1;
+            if (path.challenge_transmissions <
+                quic.path_validation.default_max_challenge_transmissions)
+            {
+                // RFC 9000 §8.2.4: retry with a fresh challenge value on PTO.
+                self.sendPathChallengeOnPathAt(path, now_ns) catch |err| switch (err) {
+                    error.PacingLimited,
+                    error.MultipathControlPending,
+                    error.PathNotValidated,
+                    error.PathAbandoned,
+                    => {
+                        // The attempt was not consumed; retry after a PTO.
+                        const pto_ns = self.basePtoNanosFor(path);
+                        path.challenge_deadline_ns = std.math.add(
+                            u64,
+                            now_ns,
+                            pto_ns,
+                        ) catch std.math.maxInt(u64);
+                    },
+                    else => return @errorCast(err),
+                };
+                continue;
+            }
+            // RFC 10069 §3.1: a failed validation consumes the path ID, so
+            // the endpoint MUST explicitly close the path.
+            path.challenge = null;
+            path.challenge_deadline_ns = null;
+            path.challenge_transmissions = 0;
+            self.abandonPath(
+                path.space.path_id,
+                path_unstable_or_poor_error_code,
+            ) catch |err| switch (err) {
+                error.InvalidPathId => {
+                    // No open path remains to carry PATH_ABANDON.
+                    try self.closeTransportAt(
+                        @intFromEnum(quic.TransportErrorCode.no_viable_path),
+                        @intFromEnum(quic.FrameType.path_abandon),
+                        "no viable path after validation failure",
+                        nsToMs(now_ns),
+                        null,
+                    );
+                },
+                else => return err,
+            };
+        }
+        return expired;
     }
 
     fn restoreLastValidatedPeerPath(self: *Connection) void {
@@ -10434,7 +10614,20 @@ pub const Connection = struct {
         frames: []const quic.Frame,
         storage: []quic.Frame,
     ) Error![]const quic.Frame {
-        if (self.currentSendDatagramSize() < quic.pmtu.min_udp_payload_size) {
+        return self.padPathValidationFramesOnPath(
+            &self.path0,
+            frames,
+            storage,
+        );
+    }
+
+    fn padPathValidationFramesOnPath(
+        self: *Connection,
+        path: *const quic.path.State,
+        frames: []const quic.Frame,
+        storage: []quic.Frame,
+    ) Error![]const quic.Frame {
+        if (self.sendDatagramSizeFor(path) < quic.pmtu.min_udp_payload_size) {
             return error.DatagramTooLarge;
         }
         if (storage.len < frames.len + 1) return error.BufferTooShort;
@@ -10446,19 +10639,20 @@ pub const Connection = struct {
                 try frame.wireLen(),
             ) catch return error.InvalidFrameLength;
         }
-        if (self.handshake_status.needsHandshakeDone() and
+        if (path.space.path_id == 0 and
+            self.handshake_status.needsHandshakeDone() and
             !frame_traits.containsHandshakeDone(frames))
         {
             payload_len = std.math.add(usize, payload_len, 1) catch
                 return error.InvalidFrameLength;
         }
         const packet_number_len = quic.protection.packetNumberLen(
-            self.path0.space.next_packet_number,
-            self.path0.space.sent.largestAcknowledged(),
+            path.space.next_packet_number,
+            path.space.sent.largestAcknowledged(),
         );
         const overhead = try quic.protection.shortPacketLenForPayloadLen(
-            self.config.peer_connection_id.len,
-            self.path0.space.next_packet_number,
+            self.pathDestinationCid(path).len,
+            path.space.next_packet_number,
             packet_number_len,
             0,
         );
@@ -13221,7 +13415,7 @@ pub const Connection = struct {
         return self.processReceivedBytesVisitingWithDestinationIdAt(
             from,
             bytes,
-            self.config.local_connection_id.len,
+            self.localDestinationConnectionIdLength(bytes),
             ecn,
             now_ns,
             self.endpoint,
@@ -13727,16 +13921,18 @@ pub const Connection = struct {
         ecn: quic.packet_space.EcnCodepoint,
         now_ns: ?u64,
     ) Error!ReceivedPacket {
+        const destination_connection_id_len =
+            self.localDestinationConnectionIdLength(bytes);
         return self.processReceivedBytesWithDestinationIdAt(
             from,
             bytes,
-            self.config.local_connection_id.len,
+            destination_connection_id_len,
             ecn,
             now_ns,
             self.endpoint,
             self.receivePathForPacket(
                 bytes,
-                self.config.local_connection_id.len,
+                destination_connection_id_len,
             ),
         );
     }
@@ -13781,11 +13977,13 @@ pub const Connection = struct {
         received_on: *quic.runtime.Endpoint,
     ) (Error || error{ InvalidPathId, MultipathControlPending, PathNotValidated, PathAbandoned })!ReceivedPacket {
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
+        const destination_connection_id_len =
+            self.localDestinationConnectionIdLength(bytes);
         if (path_id == 0) {
             return self.processReceivedBytesWithDestinationIdAt(
                 from,
                 bytes,
-                self.config.local_connection_id.len,
+                destination_connection_id_len,
                 ecn,
                 now_ns,
                 received_on,
@@ -13795,7 +13993,7 @@ pub const Connection = struct {
         const packet = try self.processReceivedBytesWithDestinationIdAt(
             from,
             bytes,
-            self.config.local_connection_id.len,
+            destination_connection_id_len,
             ecn,
             now_ns,
             received_on,
@@ -13985,7 +14183,7 @@ pub const Connection = struct {
         return try self.processReceivedBytesWithDestinationIdAt(
             from,
             bytes,
-            self.config.local_connection_id.len,
+            self.localDestinationConnectionIdLength(bytes),
             ecn,
             now_ns,
             received_on,
@@ -16453,9 +16651,10 @@ pub const Connection = struct {
             .now_ms = now_ms orelse
                 nanosToMillisCeil(self.monotonicNowNs()),
             // Round upward before multiplying so the millisecond deadline can
-            // never expire before RFC 9000's three-PTO minimum.
+            // never expire before the three-PTO minimum. RFC 10069 §2.6 uses
+            // the largest PTO among all open paths.
             .pto_ms = pto_ms orelse
-                nanosToMillisCeil(self.basePtoNanos()),
+                nanosToMillisCeil(self.largestPtoNanos()),
         };
     }
 

@@ -105,3 +105,28 @@ in gRPC LRS/weighted-target, HTTP/3 batch receive and HTTP/2 deadline tests.
 Each passed in isolation on repeated runs, and the gRPC LRS case also
 reproduced at the pre-change revision, so none are attributable to these QUIC
 changes.
+
+## RFC 10069 normative audit (2026-12-10)
+
+A line-by-line audit of the published RFC against the current source closed
+the remaining MUST-level gaps; the full list is in
+[the plan's audit section](../../../rfc10069_multipath_plan.md#normative-audit-2026-12-10).
+The scoped verification on this host:
+
+| Root | Result | Command |
+| --- | --- | --- |
+| QUIC | 1206 passed, 26 skipped (1232 total) | `zig build test-quic -j1` |
+| HTTP/3 | green after the receive-routing change (1016 total, 4 skipped) | `zig build test-http3 -j1` |
+| WebTransport | 804 passed, 2 skipped, 0 failed | `zig build test-webtransport -j1` |
+
+The audit also fixed a real receive-routing defect: short-header packets
+whose destination CID came from PATH_NEW_CONNECTION_ID with a length
+different from the initial CID used to fail authentication. The connection
+now matches the destination CID against every locally issued CID length.
+
+Remaining SHOULD-level notes: key updates are driven by AEAD confidentiality
+limits and acknowledgement thresholds rather than waiting three times the
+largest PTO after a confirmed update, and PATH_STATUS retransmission is
+generic (an older status may be resent and is rejected by sequence). Neither
+changes wire correctness. External RFC 10069 interop remains blocked on the
+absence of a public peer.

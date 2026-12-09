@@ -1145,6 +1145,12 @@ fn validateTransportInteger(id: TransportParameterId, value: u64) Error!void {
         .active_connection_id_limit => {
             if (value < default_active_connection_id_limit) return error.InvalidTransportParameter;
         },
+        .initial_max_path_id => {
+            // RFC 10069 §2.1: path IDs are 32-bit because the PPN nonce
+            // carries them in its high 32 bits; a larger advertised ceiling
+            // is a TRANSPORT_PARAMETER_ERROR.
+            if (value > max_path_id_value) return error.InvalidTransportParameter;
+        },
         else => {},
     }
 }

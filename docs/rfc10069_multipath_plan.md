@@ -1,12 +1,13 @@
 # RFC 10069 QUIC multipath — implementation plan
 
-Status: **milestones 1-4 implemented**. netz supports RFC 9000 connection
-migration and path validation (active migration, NAT rebinding, preferred
-address, `disable_active_migration`), and application-level multipath over
-independent connections (`docs/http3_multipath.md`). RFC 10069 (formerly
-`draft-ietf-quic-multipath`) is a published IETF QUIC extension; milestone 1
-now provides the wire foundation (transport parameter, frame codecs,
-negotiation gating) while per-path connection behavior remains future work.
+Status: **milestones 1-6 implemented; external interop open**. netz supports
+RFC 9000 connection migration and path validation (active migration, NAT
+rebinding, preferred address, `disable_active_migration`), and application-
+level multipath over independent connections (`docs/http3_multipath.md`).
+RFC 10069 (formerly `draft-ietf-quic-multipath`) is a published IETF QUIC
+extension; the wire foundation, per-path transport state, CID binding, path
+lifecycle, scheduling helper and loopback evidence are complete. Only a
+public RFC 10069 peer for external interop is missing.
 
 ## What the RFC adds
 
@@ -171,6 +172,47 @@ negotiation gating) while per-path connection behavior remains future work.
    both client-to-server path flows. The extra-path PATH_ACK coalescing
    candidate was rejected after stalling 2 of 6 batched pairs; the ECN
    bleaching fallback it exposed is retained as a correctness fix.
+
+## Normative audit (2026-12-10)
+
+A line-by-line audit of the published RFC 10069 against the current source
+closed these MUST-level gaps:
+
+- `initial_max_path_id` above 2^32-1 is now rejected during transport-
+  parameter validation, so the handshake closes with
+  TRANSPORT_PARAMETER_ERROR (`validateTransportInteger`). Previously only the
+  QUIC varint ceiling was enforced.
+- Advertising `initial_max_path_id` with a zero-length connection ID now
+  closes the handshake with PROTOCOL_VIOLATION on both endpoints
+  (`validateClientTransportParameters`, `validateServerTransportParameters`).
+- An extra-path PATH_CHALLENGE datagram is expanded to at least 1200 bytes
+  (`padPathValidationFramesOnPath`), so validation proves the QUIC minimum
+  MTU on that path as RFC 10069 §3.1 requires.
+- Extra-path validation retransmits a fresh challenge value on each PTO
+  (RFC 9000 §8.2.4); after `default_max_challenge_transmissions` it sends
+  PATH_ABANDON with PATH_UNSTABLE_OR_POOR on another open path (RFC 10069
+  §3.1). If no open path remains, the connection closes with
+  NO_VIABLE_PATH.
+- `addPath` rejects new paths to the peer's handshake address when the peer
+  advertised `disable_active_migration` (RFC 10069 §2.2); paths to other
+  addresses, such as the preferred_address, remain available.
+- A received PATH_NEW_CONNECTION_ID whose Retire Prior To covers the
+  replaced CID now sends PATH_RETIRE_CONNECTION_ID for it (RFC 9000 §5.1.2
+  applied per path by RFC 10069 §4.4). The retire frame travels on the first
+  open path, so an abandoned path 0 does not block it.
+- Closing and draining states persist for three times the largest PTO among
+  open paths (RFC 10069 §2.6).
+- Short-header receives match the destination CID against every locally
+  issued CID length instead of assuming the initial CID length. This fixes
+  routing for PATH_NEW_CONNECTION_ID values whose length differs from the
+  initial CID; previously such packets failed authentication.
+
+Still open at SHOULD level: key updates are driven by AEAD confidentiality
+limits and acknowledgement thresholds rather than waiting three times the
+largest PTO after a confirmed update, and PATH_STATUS retransmission is
+generic (an older status may be resent and is rejected by sequence). Neither
+changes wire correctness. External RFC 10069 interop remains blocked on the
+absence of a public peer.
 
 ## Risks
 

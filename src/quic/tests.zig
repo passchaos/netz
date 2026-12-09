@@ -656,6 +656,18 @@ test "QUIC multipath initial_max_path_id round trips and validates" {
         }, .client),
     );
 
+    // RFC 10069 §2.1 caps the parameter at 2^32-1 even though QUIC varints
+    // can encode larger values.
+    try std.testing.expectError(
+        error.InvalidTransportParameter,
+        validateTransportParameters(.{
+            .initial_max_path_id = max_path_id_value + 1,
+        }, .client),
+    );
+    try validateTransportParameters(.{
+        .initial_max_path_id = max_path_id_value,
+    }, .client);
+
     // Duplicate advertisement is rejected.
     var duplicate: std.ArrayList(u8) = .empty;
     defer duplicate.deinit(allocator);

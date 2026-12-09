@@ -154,6 +154,21 @@ External RFC 10069
 interop remains open
 because no public peer implementing the published RFC was found.
 
+A normative audit of the published RFC 10069 then closed the remaining
+MUST-level gaps: `initial_max_path_id` is capped at 2^32-1 with
+TRANSPORT_PARAMETER_ERROR, advertising it with a zero-length connection ID
+closes with PROTOCOL_VIOLATION, extra-path PATH_CHALLENGE datagrams are
+expanded to 1200 bytes, failed extra-path validation retransmits on PTO and
+finally sends PATH_ABANDON (NO_VIABLE_PATH if no path remains), `addPath`
+rejects new paths to a handshake address protected by
+`disable_active_migration`, Retire Prior To retires the replaced per-path
+CID, closing/draining use three times the largest PTO among open paths, and
+short-header routing now matches every locally issued CID length instead of
+assuming the initial CID length. The focused QUIC root passes, and the
+HTTP/3 and WebTransport roots pass after the receive-routing change. The
+audit and remaining SHOULD-level notes are in
+[the RFC 10069 plan](rfc10069_multipath_plan.md#normative-audit-2026-12-10).
+
 ## Recheck at `87a9a004` (2026-12-09)
 
 - Full `test-lib` at `29479aff`, after the RFC 10069 recovery-migration and

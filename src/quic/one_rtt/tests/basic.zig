@@ -5844,8 +5844,14 @@ test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
         null,
     );
     defer challenge_packet.deinit(allocator);
-    try std.testing.expect(challenge_packet.frames.len == 1);
+    // RFC 9000 §8.2.1 / RFC 10069 §3.1: the challenge datagram is expanded
+    // to at least 1200 bytes, so it carries PATH_CHALLENGE plus PADDING.
+    try std.testing.expect(
+        challenge_datagram.bytes.len >= quic.pmtu.min_udp_payload_size,
+    );
+    try std.testing.expectEqual(@as(usize, 2), challenge_packet.frames.len);
     try std.testing.expect(challenge_packet.frames[0] == .path_challenge);
+    try std.testing.expect(challenge_packet.frames[1] == .padding);
 
     var response_datagram = try client_endpoint.receiveBytes();
     defer response_datagram.deinit(allocator);
@@ -5868,6 +5874,294 @@ test "QUIC 1-RTT RFC 10069 path validation gates application frames" {
     try std.testing.expectEqual(
         @as(u64, 3),
         client.pathState(1).?.space.next_packet_number,
+    );
+}
+
+test "QUIC 1-RTT RFC 10069 disable_active_migration blocks handshake-address paths" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0xd1, 0xd2, 0xd3, 0xd4 };
+    const server_cid = [_]u8{ 0xe1, 0xe2, 0xe3, 0xe4 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x8c} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x8d} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .peer_disable_active_migration = true,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+
+    // RFC 10069 §2.2: the peer's handshake address is closed to new paths.
+    try std.testing.expectError(
+        error.ActiveMigrationDisabled,
+        client.addPath(1, 1, null),
+    );
+    try std.testing.expectError(
+        error.ActiveMigrationDisabled,
+        client.addPath(1, 1, server_endpoint.address()),
+    );
+
+    // Another peer address (for example the preferred_address) is allowed.
+    const other_peer: net.IpAddress = .{ .ip4 = .{
+        .bytes = .{ 127, 0, 0, 1 },
+        .port = 9,
+    } };
+    _ = try client.addPath(1, 1, other_peer);
+}
+
+test "QUIC 1-RTT RFC 10069 failed path validation abandons the path" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0xf1, 0xf2, 0xf3, 0xf4 };
+    const server_cid = [_]u8{ 0xa5, 0xa6, 0xa7, 0xa8 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x8e} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x8f} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    _ = try client.addPath(1, 1, server_endpoint.address());
+    _ = try server.addPath(1, 1, client_endpoint.address());
+
+    try client.sendPathChallengeOnPath(1);
+    const path = client.pathState(1).?;
+    try std.testing.expectEqual(@as(u8, 1), path.challenge_transmissions);
+    try std.testing.expect(path.challenge_deadline_ns != null);
+
+    // RFC 9000 §8.2.4: retransmit with a fresh value on each PTO. After the
+    // third transmission RFC 10069 §3.1 requires closing the path.
+    var attempt: usize = 0;
+    while (attempt < quic.path_validation.default_max_challenge_transmissions) : (attempt += 1) {
+        const deadline = path.challenge_deadline_ns.?;
+        try std.testing.expectEqual(
+            @as(usize, 1),
+            try client.checkPathValidationTimeouts(deadline),
+        );
+    }
+    try std.testing.expect(path.abandoned);
+    try std.testing.expect(path.abandon_sent);
+    try std.testing.expect(path.challenge == null);
+    try std.testing.expect(path.challenge_deadline_ns == null);
+}
+
+test "QUIC 1-RTT RFC 10069 PATH_NEW_CONNECTION_ID retires prior CIDs" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer server_endpoint.deinit();
+    var client_endpoint = try quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer client_endpoint.deinit();
+
+    const client_cid = [_]u8{ 0x9b, 0x9c, 0x9d, 0x9e };
+    const server_cid = [_]u8{ 0xaf, 0xb0, 0xb1, 0xb2 };
+    const client_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x90} ** quic.protection.secret_len,
+    );
+    const server_keys = quic.protection.deriveAes128Keys(
+        [_]u8{0x91} ** quic.protection.secret_len,
+    );
+
+    var client = try one_rtt.Connection.init(&client_endpoint, .{
+        .peer = server_endpoint.address(),
+        .receive_keys = server_keys,
+        .send_keys = client_keys,
+        .local_connection_id = &client_cid,
+        .peer_connection_id = &server_cid,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer client.deinit();
+    var server = try one_rtt.Connection.init(&server_endpoint, .{
+        .peer = client_endpoint.address(),
+        .receive_keys = client_keys,
+        .send_keys = server_keys,
+        .local_connection_id = &server_cid,
+        .peer_connection_id = &client_cid,
+        .local_endpoint = .server,
+        .local_initial_max_path_id = 1,
+        .peer_initial_max_path_id = 1,
+        .max_extra_paths = 1,
+        .enable_pacing = false,
+    });
+    defer server.deinit();
+
+    const path1 = try client.addPath(1, 1, null);
+    path1.validated = true;
+    _ = try server.addPath(1, 1, null);
+    server.pathState(1).?.validated = true;
+
+    // The server issues its first path-1 CID; the client adopts it.
+    const token0 = [_]u8{0x5e} ** 16;
+    try server.sendPathNewConnectionId(1, "pcid0", token0);
+    var first_datagram = try client_endpoint.receiveBytes();
+    defer first_datagram.deinit(allocator);
+    var first_packet = try client.processReceivedBytesOnPathAt(
+        1,
+        server_endpoint.address(),
+        first_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer first_packet.deinit(allocator);
+    try std.testing.expectEqualStrings(
+        "pcid0",
+        client.pathState(1).?.peerConnectionId(),
+    );
+
+    try std.testing.expectEqual(
+        @as(?u32, 1),
+        server.local_connection_ids.findPathId("pcid0"),
+    );
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        client.pathState(1).?.space.next_packet_number,
+    );
+
+    // Drain the client's automatic PATH_ACK so the next read is the retire.
+    var ack_datagram = try server_endpoint.receiveBytes();
+    defer ack_datagram.deinit(allocator);
+    var ack_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        ack_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer ack_packet.deinit(allocator);
+    try std.testing.expect(ack_packet.frames[0] == .path_ack);
+
+    // RFC 9000 §5.1.2 applies per path: Retire Prior To above the replaced
+    // CID's sequence must retire it.
+    const token1 = [_]u8{0x5f} ** 16;
+    const replacement = quic.Frame{ .path_new_connection_id = .{
+        .path_id = 1,
+        .sequence_number = 2,
+        .retire_prior_to = 2,
+        .connection_id = "pcid1",
+        .stateless_reset_token = token1,
+    } };
+    try server.send(&[_]quic.Frame{replacement});
+    var replace_datagram = try client_endpoint.receiveBytes();
+    defer replace_datagram.deinit(allocator);
+    var replace_packet = try client.processReceivedBytesAt(
+        server_endpoint.address(),
+        replace_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer replace_packet.deinit(allocator);
+    try std.testing.expectEqualStrings(
+        "pcid1",
+        client.pathState(1).?.peerConnectionId(),
+    );
+
+    var retire_datagram = try server_endpoint.receiveBytes();
+    defer retire_datagram.deinit(allocator);
+    var retire_packet = try server.processReceivedBytesAt(
+        client_endpoint.address(),
+        retire_datagram.bytes,
+        .not_ect,
+        null,
+    );
+    defer retire_packet.deinit(allocator);
+    try std.testing.expect(retire_packet.frames.len == 1);
+    try std.testing.expect(retire_packet.frames[0] == .path_retire_connection_id);
+    try std.testing.expectEqual(
+        @as(u64, 1),
+        retire_packet.frames[0].path_retire_connection_id.sequence_number,
+    );
+    try std.testing.expectEqual(
+        @as(?u32, null),
+        server.local_connection_ids.pathIdForSequence(1),
     );
 }
 

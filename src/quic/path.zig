@@ -76,6 +76,13 @@ pub const State = struct {
     bytes_received: u64 = 0,
     /// Outstanding path-validation challenge for this path.
     challenge: ?[8]u8 = null,
+    /// Absolute monotonic deadline for the next PATH_CHALLENGE retransmission
+    /// (RFC 9000 §8.2.4). Null when no validation attempt is in flight.
+    challenge_deadline_ns: ?u64 = null,
+    /// PATH_CHALLENGE transmissions for the current validation attempt.
+    /// Reaching `path_validation.default_max_challenge_transmissions` fails
+    /// the attempt and closes the path with PATH_ABANDON (RFC 10069 §3.1).
+    challenge_transmissions: u8 = 0,
     /// RFC 10069 PATH_STATUS we most recently advertised for this path.
     local_status: Status = .available,
     local_status_sequence: u64 = 0,

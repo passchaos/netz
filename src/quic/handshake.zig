@@ -36,6 +36,7 @@ pub const Error = client_authentication.Error || quic.runtime.Error || quic.prot
     HandshakeReceiveFailed,
     PostHandshakeTlsUnavailable,
     NativeTrustStoreUnavailable,
+    MultipathZeroLengthConnectionId,
 };
 pub const AcceptTimeoutError = Error || std.Io.Timeout.Error;
 
@@ -4265,7 +4266,7 @@ fn appendVersionInformationIfAbsent(
     try quic.encodeVersionInformationFromVersions(encoded, allocator, version, available_versions);
 }
 
-fn validateClientTransportParameters(
+pub fn validateClientTransportParameters(
     params: quic.TransportParameters,
     initial_source_connection_id: []const u8,
     expected_version: quic.Version,
@@ -4275,6 +4276,14 @@ fn validateClientTransportParameters(
     if (params.initial_source_connection_id == null) return error.InvalidTransportParameter;
     if (!std.mem.eql(u8, params.initial_source_connection_id.?, initial_source_connection_id)) {
         return error.InvalidTransportParameter;
+    }
+    // RFC 10069 §2.1: advertising initial_max_path_id with a zero-length
+    // connection ID is a PROTOCOL_VIOLATION. The server already requires a
+    // non-zero Initial DCID, so the client's source CID is the relevant one.
+    if (params.initial_max_path_id != null and
+        initial_source_connection_id.len == 0)
+    {
+        return error.MultipathZeroLengthConnectionId;
     }
     try validatePeerVersionInformation(params.version_information, expected_version, available_versions, false);
 }
@@ -4304,6 +4313,13 @@ pub fn validateServerTransportParameters(
         // RFC 9000 section 18.2 forbids a server that selected a zero-length
         // connection ID from providing a preferred address.
         return error.InvalidTransportParameter;
+    }
+    // RFC 10069 §2.1: advertising initial_max_path_id with a zero-length
+    // connection ID is a PROTOCOL_VIOLATION.
+    if (params.initial_max_path_id != null and
+        initial_source_connection_id.len == 0)
+    {
+        return error.MultipathZeroLengthConnectionId;
     }
     if (retry_source_connection_id.len == 0) {
         if (params.retry_source_connection_id != null) return error.InvalidTransportParameter;

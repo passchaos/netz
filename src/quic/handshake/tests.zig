@@ -24,6 +24,7 @@ const serverTransportParameters = handshake.serverTransportParameters;
 const splitServerFlight = handshake.splitServerFlight;
 const testing = handshake.testing;
 const validateClientInitialTail = handshake.validateClientInitialTail;
+const validateClientTransportParameters = handshake.validateClientTransportParameters;
 const validateServerTransportParameters = handshake.validateServerTransportParameters;
 
 const ReceivedClientInitialForTest = struct {
@@ -4255,6 +4256,36 @@ test "QUIC server with a zero-length CID cannot provide a preferred address" {
             },
         }, &.{}, "original", &.{}, .version_1, &.{.version_1}, false),
     );
+}
+
+test "QUIC RFC 10069 initial_max_path_id requires non-zero connection IDs" {
+    // Server validation of the client's parameters.
+    try std.testing.expectError(
+        error.MultipathZeroLengthConnectionId,
+        validateServerTransportParameters(.{
+            .original_destination_connection_id = "original",
+            .initial_source_connection_id = &.{},
+            .initial_max_path_id = 0,
+        }, &.{}, "original", &.{}, .version_1, &.{.version_1}, false),
+    );
+    // Client validation of the server's parameters.
+    try std.testing.expectError(
+        error.MultipathZeroLengthConnectionId,
+        validateClientTransportParameters(.{
+            .initial_source_connection_id = &.{},
+            .initial_max_path_id = 0,
+        }, &.{}, .version_1, &.{.version_1}),
+    );
+    // A non-zero CID keeps the same parameter valid.
+    try validateServerTransportParameters(.{
+        .original_destination_connection_id = "original",
+        .initial_source_connection_id = "server",
+        .initial_max_path_id = 0,
+    }, "server", "original", &.{}, .version_1, &.{.version_1}, false);
+    try validateClientTransportParameters(.{
+        .initial_source_connection_id = "server",
+        .initial_max_path_id = 0,
+    }, "server", .version_1, &.{.version_1});
 }
 
 test "QUIC early-data flight skips protected PN after zero socket progress" {

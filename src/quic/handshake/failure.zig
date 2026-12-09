@@ -60,6 +60,10 @@ pub fn transportCode(err: anyerror) ?u64 {
         error.VarIntTooLarge,
         error.IntegerOverflow,
         => @intFromEnum(quic.TransportErrorCode.transport_parameter_error),
+        // RFC 10069 §2.1 requires PROTOCOL_VIOLATION when initial_max_path_id
+        // is carried with a zero-length connection ID.
+        error.MultipathZeroLengthConnectionId,
+        => @intFromEnum(quic.TransportErrorCode.protocol_violation),
         else => null,
     };
 }
