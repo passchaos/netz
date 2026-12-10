@@ -491,11 +491,16 @@ zig build run-quic-multipath
 it on the client, so the raw handshake path demonstrates authenticated peers
 without external fixtures.
 
-- 0-RTT: `quic.zero_rtt` plus the handshake early-data options; see the
-  zero-RTT tests and [quicz_parity.md](quicz_parity.md). Accepted, rejected and
-  not-offered outcomes are readable through `earlyDataStatus()` on HTTP/3
-  handshake clients/servers and on the H3 HTTP, WebSocket and WebTransport
-  facades.
+- 0-RTT: `run-quic-0rtt` shows the full flow: the server issues a ticket with
+  `issueSessionTicket`, the client caches it with
+  `receiveAndCacheSessionTicket`, `Cache.beginEarlyData` returns the one-shot
+  lease, and the second `connect` sets `resumption_now_ms`,
+  `resumption_server_id` and `early_data` while the server sets
+  `auto_resumption` and an `early_data` policy. Both sides report
+  `early_data_status`. See `quic.zero_rtt`, the zero-RTT tests and
+  [quicz_parity.md](quicz_parity.md). Accepted, rejected and not-offered
+  outcomes are readable through `earlyDataStatus()` on HTTP/3 handshake
+  clients/servers and on the H3 HTTP, WebSocket and WebTransport facades.
 - TLS trust: the low-level `quic.handshake.ClientOptions` leaves certificate
   verification disabled when `server_auth`, `system_store`, `system_environ`
   and a non-default `root_source` are all unset. URI-level facades (unified
