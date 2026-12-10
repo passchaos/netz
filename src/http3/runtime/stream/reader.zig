@@ -411,25 +411,34 @@ pub const Reader = struct {
         return count;
     }
 
-    /// Borrow the current DATA payload bytes and consume them.
+    /// Borrow the current DATA payload bytes without consuming them.
     ///
     /// The returned slice points into the QUIC stream's receive buffer and is
     /// valid only until the next read, consume, or receive on this stream (or
-    /// a receive on the connection). Callers must process it before pumping
-    /// more transport bytes. Unlike `readData`, no payload copy occurs.
+    /// a receive on the connection). Callers must process it and then call
+    /// `consumeData` with the accepted length; consuming may compact the
+    /// buffer, so the slice must not be used afterwards. Unlike `readData`,
+    /// no payload copy occurs.
     pub fn dataSlice(self: *Reader) Error![]const u8 {
         const count = try self.availableDataBytes();
         if (count == 0) return &.{};
-        const slice = self.receive.available()[0..count];
-        try self.receive.consume(count);
-        self.current_payload_read += count;
-        self.body_read += count;
+        return self.receive.available()[0..count];
+    }
+
+    /// Consume `len` bytes returned by `dataSlice`. The caller must not use
+    /// the borrowed slice after this call.
+    pub fn consumeData(self: *Reader, len: usize) Error!void {
+        if (len == 0) return;
+        const available = try self.availableDataBytes();
+        if (len > available) return error.NothingAvailable;
+        try self.receive.consume(len);
+        self.current_payload_read += len;
+        self.body_read += len;
         if (self.current_payload_read == self.current_frame.?.payload_length) {
             self.current_frame = null;
             self.current_header_consumed = false;
             self.current_payload_read = 0;
         }
-        return slice;
     }
 
     /// Number of current DATA payload bytes readable without pumping another

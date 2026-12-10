@@ -89,6 +89,18 @@ pub fn accessSlice(
     };
 }
 
+/// Consume bytes returned by `accessSlice`. The caller must not use the
+/// borrowed slice after this call.
+pub fn consumeSlice(
+    streams: *stream_set.Set,
+    stream_id: u62,
+    len: usize,
+) Error!void {
+    const entry = streams.find(stream_id) orelse return error.UnexpectedStream;
+    if (entry.message_failure_pending) return error.UnexpectedStream;
+    return entry.reader.consumeData(len);
+}
+
 pub fn releaseCapacity(connection: *quic.one_rtt.Connection, reader: *Reader) Error!void {
     const amount = reader.uncreditedConsumed();
     if (amount == 0) return;

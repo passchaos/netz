@@ -757,6 +757,7 @@ fn receiveBenchmarkResponses(
                         offset,
                         &checksum,
                     );
+                    try client.consumeResponseData(stream_id, slice.len);
                     offset += slice.len;
                 },
                 .finished => {

@@ -5623,12 +5623,14 @@ pub const HandshakeClient = struct {
         return (try self.accessResponseData(stream_id, &.{}, .available, false)) orelse 0;
     }
 
-    /// Borrow the currently available response DATA payload and consume it.
+    /// Borrow the currently available response DATA payload without
+    /// consuming it.
     ///
     /// The slice points into the QUIC stream's receive buffer and is valid
     /// only until the next read, consume, or receive on this stream (or a
-    /// receive on the connection). Callers must process it before pumping
-    /// more transport bytes. Null means no payload is currently available.
+    /// receive on the connection). Callers must process it and then call
+    /// `consumeResponseData`; the borrowed bytes must not be used afterwards.
+    /// Null means no payload is currently available.
     pub fn responseDataSlice(
         self: *HandshakeClient,
         stream_id: u62,
@@ -5645,6 +5647,22 @@ pub const HandshakeClient = struct {
             false,
             HandshakeClient.progressResponsePollFailures,
             HandshakeClient.retainResponsePollFailure,
+        );
+    }
+
+    /// Consume bytes returned by `responseDataSlice`. The borrowed slice must
+    /// not be used after this call.
+    pub fn consumeResponseData(
+        self: *HandshakeClient,
+        stream_id: u62,
+        len: usize,
+    ) Error!void {
+        if (self.callback_reader_active) return error.ConcurrentRead;
+        if (self.dispatcher_bound) return error.InvalidDispatcherState;
+        return message_data.consumeSlice(
+            &self.streaming_responses,
+            stream_id,
+            len,
         );
     }
 
