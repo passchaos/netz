@@ -84,3 +84,13 @@ reusable. The one-packet-per-call raw benchmark shape is unaffected because
 it uses `sendWithDeadline` rather than `sendStream`. The zero-copy
 `sendStreamSlices` path keeps its own per-packet loop and is a follow-up if
 the slices shape needs the same batching.
+
+## Next target: single-stream HTTP/3 fragment writes
+
+The WebTransport H3 stream send already stages up to 64 packets per batch
+(`stream.sendWithProgress`), so it does not need the raw `sendStream`
+batching. The HTTP/3 request/response fragment writer still submits one
+packet per `trySendRequestBodyFragment` iteration. A single-stream 4-MiB
+upload measured 183.97 MiB/s, below the 4-stream matrix's 208.67
+(netz-net) and 233.13 (netz client + quic-go server) medians, so extending
+the fragment loop to stage multiple packets per call is the next candidate.
