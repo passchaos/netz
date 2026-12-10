@@ -54,7 +54,7 @@ const io = backend.io();
 | Prefer HTTP/3 with TCP fallback | `netz.http.Client` or `Pool.Options.client` with `.protocol_policy = .prefer_http3` |
 | Explicit direct HTTP/3 | `netz.http.Client` with `.http3_only`, or `http3.runtime.HandshakeClient` |
 | Incremental request/response bodies | `Client.connectUri` + `Connection.startRequest`, or `Pool.startRequest` |
-| HTTP server | `http1.runtime.Server`, `http2.runtime.Server`, `http3.runtime.HandshakeServer` (TLS) or `http3.runtime.Server` (established QUIC); `netz.streaming.http3.Server` aliases the latter |
+| HTTP server | `http1.runtime.Server`, `http2.runtime.Server`, `http3.runtime.HandshakeServer` (TLS) or `http3.runtime.Server` (established QUIC); `netz.streaming.http3.Server` aliases the latter; `http3.runtime.EndpointServer` serves several connections with `serveHandlersUntil`/`serveUntil` |
 | WebSocket client/server | `websocket.runtime.Client/Server`; custom transports use `websocket.stream_connection` |
 | WebTransport | `webtransport.runtime.HandshakeClientSession/HandshakeServer` (QUIC/TLS), `Client/Server` (established connection), `EndpointClient/EndpointServer` (multi-session, dispatcher-owned), or the HTTP/2 capsule adapter |
 | Raw QUIC | `quic.handshake.*` plus `quic.one_rtt.Connection` |
