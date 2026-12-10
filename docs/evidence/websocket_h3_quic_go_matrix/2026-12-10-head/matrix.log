@@ -1,0 +1,17 @@
+record=matrix_config protocol=websocket-h3 repeats=1 warmup=20 iterations=1000 payload_bytes=4096 pairs=netz-client+netz-server,netz-client+quic-go-server,quic-go-client+netz-server,quic-go-client+quic-go-server
+record=matrix repeat=1 rotation=0 pairing=netz-client+netz-server logical_MiB_s=100.909
+record=matrix repeat=1 rotation=0 pairing=netz-client+quic-go-server logical_MiB_s=129.292
+record=matrix repeat=1 rotation=0 pairing=quic-go-client+netz-server logical_MiB_s=134.526
+record=matrix repeat=1 rotation=0 pairing=quic-go-client+quic-go-server logical_MiB_s=65.171
+record=matrix repeat=1 rotation=1 pairing=netz-client+quic-go-server logical_MiB_s=127.625
+record=matrix repeat=1 rotation=1 pairing=quic-go-client+netz-server logical_MiB_s=133.614
+record=matrix repeat=1 rotation=1 pairing=quic-go-client+quic-go-server logical_MiB_s=65.850
+record=matrix repeat=1 rotation=1 pairing=netz-client+netz-server logical_MiB_s=173.707
+record=matrix repeat=1 rotation=2 pairing=quic-go-client+netz-server logical_MiB_s=123.763
+record=matrix repeat=1 rotation=2 pairing=quic-go-client+quic-go-server logical_MiB_s=65.329
+record=matrix repeat=1 rotation=2 pairing=netz-client+netz-server logical_MiB_s=164.287
+record=matrix repeat=1 rotation=2 pairing=netz-client+quic-go-server logical_MiB_s=72.057
+record=matrix repeat=1 rotation=3 pairing=quic-go-client+quic-go-server logical_MiB_s=66.902
+record=matrix repeat=1 rotation=3 pairing=netz-client+netz-server logical_MiB_s=180.572
+record=matrix repeat=1 rotation=3 pairing=netz-client+quic-go-server logical_MiB_s=126.312
+record=matrix repeat=1 rotation=3 pairing=quic-go-client+netz-server logical_MiB_s=134.143

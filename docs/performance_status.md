@@ -149,6 +149,13 @@ runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
   cell, and the netz-net lead over quic-go/quic-go grows from 1.27x on macOS
   to 2.6x. Cross-platform observation, not a same-host A/B. Evidence:
   `docs/evidence/linux_verify/2026-12-09/README.md`.
+- At `111facb7`, a 4-sample-per-cell recheck on the same Linux host measured
+  medians 169.00 (netz/netz), 126.97 (netz client + quic-go server), 133.88
+  (quic-go client + netz server) and 65.59 (quic-go/quic-go) logical MiB/s:
+  netz-net is 2.58x quic-go/quic-go and every netz-net sample beats every
+  quic-go/quic-go sample, so the later HTTP/3 adoptions did not regress
+  WS-H3. Evidence:
+  `docs/evidence/websocket_h3_quic_go_matrix/2026-12-10-head/README.md`.
 - A Linux x86_64 RFC 8441 h2c binary-echo check (4-KiB payload, 1000
   roundtrips) measured 17,040 ns/roundtrip for netz/netz, 19,284 for netz
   client + Hyper server, 17,371 for Hyper client + netz server and 19,357
