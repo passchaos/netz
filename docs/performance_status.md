@@ -116,10 +116,20 @@ the same 4-MiB 2x2 (24 samples per cell, Go 1.24.13, PMTUD off) measured
 upload 208.67 (netz/netz), 233.13, 179.08 and 167.44, and download 204.62,
 148.64, 242.51 and 161.12 logical MiB/s. The netz sender is 39% ahead on
 upload and 50% ahead on download against the same peer, while the same-host
-netz receiver trails the quic-go receiver by 10-16%; a `perf` profile of the
+netz receiver trailed the quic-go receiver by 10-16% in that measurement (see
+the timing correction below); a `perf` profile of the
 receiver is 77% user-space with no single hotspot. Receiver work is the next
 Linux target. Evidence:
 `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
+
+Those download cells used a harness that rebuilt the 16-MiB expected payload
+inside the timed region on every sample. `09413858` reuses the payload set
+built once before the round loop (the upload path already did), removing
+8.6-10.4% of client CPU from the timed download. With the fixed harness the
+netz receiver measures about 4% ahead on the single-stream download (186.5
+versus 179.2 MiB/s) and about 6.6% behind on four streams (159.0 versus
+170.2). Library A/Bs used the same harness on both sides and are unaffected.
+Evidence: `docs/evidence/http3_download_timing_fix/2026-12-10/README.md`.
 
 A direct Linux `recvmmsg` receive fast path (with per-message ECN control)
 cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to
