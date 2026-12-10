@@ -328,7 +328,11 @@ and 1-MiB A/Bs above use CPUs 0-1. `strace` over four chunked exchanges
 (1 warmup + 3 measured, CPUs 0-1) counts 34 send syscalls for netz
 (16 sendmsg, 4 sendto, 14 writev) versus 40 writev for Hyper, so the
 two-core parity is not explained by send syscall count; further chunked work
-would target CPU/cache effects rather than IO count.
+would target CPU/cache effects rather than IO count. A `perf` profile of the
+chunked benchmark (2,000 exchanges, CPUs 0-1) is kernel-dominated: the top
+symbols are kernel addresses, and the largest user-space entries are
+`readChunkSize` (0.83%) and `fmt.parseInt` (0.68%), so no user-space chunked
+hotspot is indicated.
 
 ## Conclusion
 
