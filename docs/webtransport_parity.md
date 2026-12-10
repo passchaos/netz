@@ -188,7 +188,13 @@ the Python 3.9 system interpreter can run them; see
 `docs/evidence/webtransport_wtransport_churn/2026-12-07.json`.
 
 A 2026-11-19 Chrome rerun (`Google Chrome 146.0.7680.164`) also passed
-`interop-webtransport-chrome` in 26 s. The Firefox gate could not launch on
+`interop-webtransport-chrome` in 26 s. A 2026-12-10 rerun at `e115e61a` with
+headless Chrome 152.0.7977.83 passed the same gate after the HTTP/1, HTTP/3
+and QUIC adoptions: Origin 403, CONNECT, DATAGRAM (max 1024 browser-side and
+1450 server-side, oversized rejected), bidi/uni, reset=71, stop=72,
+concurrent sibling, reuse, drain-before-close and close=77/netz-done. See
+`docs/evidence/browser_interop/2026-12-10-webtransport.json`. The Firefox
+gate could not launch on
 this host because `/usr/bin/firefox` is a snap wrapper that puppeteer reports
 as `Could not find profile folder`; this is an environment limitation, not a
 protocol failure. Firefox STOP_SENDING remains the separately documented
