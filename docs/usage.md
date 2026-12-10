@@ -317,8 +317,9 @@ such as `Connection.peerAddress()` or TLS metadata. See
   max_requests)` accepts one connection, runs owned-request handlers and sends
   GOAWAY after the bound; `serveConcurrent` runs handlers concurrently while
   the connection stays the sole frame reader; `serveUntil` accepts several
-  connections until its shutdown event. See `run-http2-serve` and
-  `run-http2-serve-until`.
+  connections until its shutdown event. `Connection.serveConcurrentStreams`
+  runs one handler per stream on a single connection. See `run-http2-serve`,
+  `run-http2-serve-until` and `run-http2-concurrent`.
 - HTTP/3 (real QUIC/TLS handshake): `zig build run-http3-handshake`.
 - Multi-connection HTTP/3 server: `http3.runtime.EndpointServer` owns one UDP
   socket and admits several QUIC/TLS connections; `serveHandlersUntil` runs

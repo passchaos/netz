@@ -125,6 +125,12 @@ pub const specs = [_]Spec{
         .run_step = "run-http2-serve-until",
         .description = "Run the multi-connection HTTP/2 serveUntil loop",
     },
+    .{
+        .exe_name = "netz-http2-concurrent",
+        .path = "examples/http/http2_concurrent.zig",
+        .run_step = "run-http2-concurrent",
+        .description = "Run concurrent HTTP/2 stream handlers on one connection",
+    },
 
     // HTTP/3 examples
     .{
