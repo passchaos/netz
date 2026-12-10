@@ -31,6 +31,15 @@ speak HTTP/3 over an established QUIC connection, while
 unified `netz.http` H3 route uses the handshake layer, and
 `netz.streaming.http3.Server` aliases `runtime.Server`.
 
+RFC 9298 CONNECT-UDP is an HTTP/3 (and HTTP/1.1/HTTP/2) extension rather than
+a separate transport. `http3.connect_udp` owns the transport-neutral model,
+the default MASQUE URI Template and Context ID framing. Typed entry points are
+`HandshakeClient.startConnectUdp*`/`acceptConnectUdpResponse` on the client and
+`HandshakeServerSession.acceptConnectUdp*`/`connectUdpSession` on the server;
+`http3.runtime.ConnectUdpDispatcherRelay` relays many associations over one
+shared `EndpointServer`. RFC 9484 CONNECT-IP follows the same shape under
+`http3.connect_ip`.
+
 WebSocket follows the same version split: `Client`/`Server` are RFC 6455,
 `H2Client`/`H2Server` are RFC 8441 over HTTP/2, and `H3Client`/`H3Server` are
 RFC 9220 over HTTP/3 (the connection wrappers remain under

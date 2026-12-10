@@ -217,6 +217,12 @@ pub const specs = [_]Spec{
         .run_step = "run-http3-fetch",
         .description = "Fetch the default public endpoint over HTTP/3",
     },
+    .{
+        .exe_name = "netz-http3-connect-udp",
+        .path = "examples/http/http3_connect_udp.zig",
+        .run_step = "run-http3-connect-udp",
+        .description = "Run the RFC 9298 CONNECT-UDP relay example over HTTP/3",
+    },
 
     // gRPC examples
     .{

@@ -151,6 +151,19 @@ std.debug.print("{t} {d}: {s}\n", .{
   `HandshakeClient.sendPriorityUpdate` before the request stream opens and
   servers read `HandshakeServerSession.peerPriority(stream_id)`. See
   `run-http2-priority` and `run-http3-priority`.
+- RFC 9298 CONNECT-UDP: enable `.enable_connect_protocol` and `.h3_datagram`
+  in `http3.Settings`, call
+  `HandshakeClient.startConnectUdp(target, authority, storage)` (or
+  `startConnectUdpWithTemplate` for a deployment URI Template), poll
+  `pollDetachedResponseHead` while servicing connection timers, then adopt the
+  2xx with `acceptConnectUdpResponse`. The returned
+  `ConnectUdpClientSession` sends and receives Context ID 0 payloads with
+  `send*`/`receive*`. Servers validate the default path with
+  `HandshakeServerSession.acceptConnectUdp` (or `acceptConnectUdpForTarget`
+  after reverse template matching) and open the typed data plane with
+  `connectUdpSession`. Many associations over one shared endpoint belong in
+  `http3.runtime.ConnectUdpDispatcherRelay`. See
+  `zig build run-http3-connect-udp`.
 - Deadlines: `requestUriWithTimeout` and `requestUriWithDeadline` cover the
   complete exchange (DNS/TCP, TLS, upload and response), not just connect. See
   `zig build run-http-timeouts`.
@@ -291,6 +304,7 @@ Common client recipes, each a runnable local example:
 | HTTP/2 over TLS (`curl --http2`) | `zig build run-http-h2-tls` |
 | `prefer_http3` selection (`curl --http3`) | `zig build run-http-h3-prefer` |
 | HTTP/3 0-RTT early request | `zig build run-http3-0rtt` |
+| RFC 9298 CONNECT-UDP relay | `zig build run-http3-connect-udp` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |
 | Routed server with graceful shutdown | `zig build run-http-server-routes` |
 | Managed `serveUntil` loop with shutdown event | `zig build run-http-server-serve-until` |
