@@ -216,52 +216,25 @@ PTO, so no separate timer is needed; the limit itself is the security bound.
 PATH_STATUS retransmission is generic, so an older status may be resent on
 PTO, but the receiver ignores it by the per-path sequence number. Suppressing
 it in the recovery queue would require candidate-index changes for a
-few-byte saving, with no wire-correctness benefit. External RFC 10069 interop
-remains blocked on the absence of a public peer.
+few-byte saving, with no wire-correctness benefit.
 
-A candidate peer was identified on 2026-12-10: picoquic HEAD
-(`6ba6804`, 2026-12-09) implements the multipath draft with exactly the
-RFC 10069 codepoints - `initial_max_path_id` 0x3e, PATH_ABANDON 0x3e75,
-PATH_STATUS 0x3e76/0x3e77, PATH_NEW/RETIRE_CONNECTION_ID 0x3e78/0x3e79,
-MAX_PATH_ID 0x3e7a, PATHS_BLOCKED 0x3e7b and PATH_CIDS_BLOCKED 0x3e7c -
-matching netz's `src/quic/mod.zig` constants. Picoquic comments label the
-implementation draft-20; the published RFC is draft-21 with no wire change
-from draft-21, so the shared codepoints make a draft-20/21 interop attempt
-worthwhile. The remaining work is a network harness: the current netz
-multipath benchmark uses preconfigured 1-RTT keys, so the harness must use
-the full handshake with `initial_max_path_id` enabled and an application
-protocol that both sides speak (a minimal picoquic C peer against netz's
-handshake echo server is the smallest shape).
+Multipath validation is internal closed-loop for this new RFC, per the
+project decision on 2026-12-10: the focused RFC 10069 tests, the
+distinct-loopback-alias gate, the loopback aggregation A/B and the
+capture-backed per-path accounting are the acceptance evidence, and external
+peer cross-validation is not required. An external picoquic attempt is
+archived for reference (`docs/evidence/rfc10069_interop/2026-12-10/`): it
+negotiated `initial_max_path_id` in both directions and received netz's
+path-1 CID, but picoquic's draft-20 server does not provision path CIDs for
+client-opened paths and has no PATH_CIDS_BLOCKED handling, so the attempt
+stopped there.
 
-The first external handshake succeeded at `8be35ce2`: the handshake bench
-gained a `--multipath` mode, and `picoquicdemo -M` completed the QUIC
-handshake with the netz echo server. netz logged `local_max_path_id=1
-peer_max_path_id=2`, so both endpoints parsed the other's
-`initial_max_path_id` transport parameter. A drain mode then let the demo
-connection close cleanly and exercised proactive path-CID issuance:
-`record=interop-path-cid result=ok`, and picoquic's qlog received
-`path_new_connection_id path_id=1 connection_id=6d78303163696431`, proving
-PATH_NEW_CONNECTION_ID interop. The demo did not send a PATH_CHALLENGE, so
-path 1 remains unvalidated; a client shape that opens the alternative path
-is the next step for PATH_CHALLENGE/PATH_RESPONSE and PATH_ACK.
-
-The interop also found and fixed a real RFC gap: `sendPathNewConnectionId`
+The attempt did find and fix one real netz RFC gap: `sendPathNewConnectionId`
 used to send the frame on the target path and rejected unused paths with
 `PathNotValidated`. RFC 10069 section 3.2.1 recommends issuing CIDs for
 unused path IDs and shows the frame traveling on path 0; the function now
 keeps the target path when validated and otherwise sends on the first open
-path. The 73 focused RFC 10069 tests and the 35-test alias gate pass.
-
-A client-side open-path mode (`--open-path`, `--alpn=`) then connected to
-the picoquic server with ALPN `hq-interop`, negotiated `peer_max_path_id=2`,
-issued its own path-1 CID, sent PATH_CIDS_BLOCKED and one PATH_CHALLENGE.
-picoquic HEAD `6ba6804` never issued a path-1 CID (`peer_path_cid_bytes=0`)
-and has no PATH_CIDS_BLOCKED handling, so the challenge was not answered;
-this is a peer-side provisioning gap for client-opened paths. Evidence:
-`docs/evidence/rfc10069_interop/2026-12-10/README.md`. The next step is to
-patch picoquic to issue path CIDs for unused path IDs, or use its client
-direction with an accepted application response, then verify
-PATH_CHALLENGE/PATH_RESPONSE and dual-path data.
+path, covered by the 73 focused RFC 10069 tests and the 35-test alias gate.
 
 ## Risks
 

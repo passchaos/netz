@@ -163,14 +163,15 @@ h2c and TLS: the netz client accepts push with the promise before the parent
 and a shared decoder dictionary, the netz server honors a client push opt-out
 (RST_STREAM, parent 204), and 103/102 informational responses flow in both
 directions ([log](evidence/core_protocol_acceptance/2026-12-10/external-http2-h2-push.log)).
-External RFC 10069
-interop remains open
-because no public peer implementing the published RFC was found.
-Picoquic HEAD (`6ba6804`, 2026-12-09) was later identified as a candidate:
-it implements the multipath draft with the same RFC 10069 codepoints
-(`initial_max_path_id` 0x3e and PATH_* 0x3e75-0x3e7c), so a
-draft-20/21 network interop harness is the concrete next step; see
-[the plan](rfc10069_multipath_plan.md#risks).
+RFC 10069 multipath validation is internal closed-loop per the project
+decision on 2026-12-10: the focused RFC 10069 tests, the
+distinct-loopback-alias gate, the loopback aggregation A/B and the
+capture-backed per-path accounting are the acceptance evidence, and external
+peer cross-validation is not required for this new RFC. An external picoquic
+attempt is archived for reference
+([evidence](evidence/rfc10069_interop/2026-12-10/README.md)); it found and
+fixed one real netz gap (proactive path-CID issuance on an open path,
+`4c0e726d`), and its remaining differences are peer-side.
 
 A normative audit of the published RFC 10069 then closed the remaining
 MUST-level gaps: `initial_max_path_id` is capped at 2^32-1 with

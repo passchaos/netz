@@ -1,5 +1,11 @@
 # RFC 10069 external interop - picoquic handshake and path CID (2026-12-10)
 
+> Project decision (2026-12-10): RFC 10069 multipath validation is internal
+> closed-loop; external peer cross-validation is not required for this new
+> RFC. This directory archives the picoquic attempt for reference only. It
+> found and fixed one real netz gap (proactive path-CID issuance on an open
+> path, `4c0e726d`); the remaining differences are peer-side.
+
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
 netz revision `8be35ce2` plus the interop changes below. Peer: picoquic HEAD
 `6ba6804` (2026-12-09), built with `-DPICOQUIC_FETCH_PTLS=Y`, run as
