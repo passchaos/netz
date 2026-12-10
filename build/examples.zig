@@ -260,6 +260,12 @@ pub const specs = [_]Spec{
         .description = "Run the RFC 9484 CONNECT-IP tunnel example over HTTP/3",
     },
     .{
+        .exe_name = "netz-http3-connect-ip-dispatcher",
+        .path = "examples/http/http3_connect_ip_dispatcher.zig",
+        .run_step = "run-http3-connect-ip-dispatcher",
+        .description = "Drive CONNECT-IP through the shared H3 endpoint dispatcher",
+    },
+    .{
         .exe_name = "netz-http3-mutual-tls",
         .path = "examples/http/http3_mutual_tls.zig",
         .run_step = "run-http3-mutual-tls",

@@ -182,6 +182,13 @@ response half after the relay-closed event. It keeps `EndpointServer` as the
 only UDP reader and bounds active relays, queued target datagrams, and
 per-relay turn budgets. See `run-http3-connect-udp-dispatcher`.
 
+CONNECT-IP shared endpoints use the same one-attempt discipline without a
+relay registry: `tryAcceptConnectIp`/`tryAcceptConnectIpForScope` on the
+endpoint session, `pollReceiveCapsule`/`pollReceiveInto` for both planes,
+`trySendCapsule`/`trySend` for both directions, and `observePeerFinished` +
+`tryCloseWrite` for the response half. See
+`run-http3-connect-ip-dispatcher`.
+
 ## 6. Lifecycle and limits
 
 - CONNECT-UDP: `max_udp_payload_size` is 65,527 bytes; the H3 facade caps a

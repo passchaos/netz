@@ -48,7 +48,9 @@ associations over one shared HTTP/3 `EndpointServer`; see
 template forms) or the lower-level `startConnectIp*`/
 `acceptConnectIpResponse`, plus `HandshakeServerSession.acceptConnectIp*`/
 `connectIpSession`, keep the CONNECT stream attached for configuration
-Capsules while Context ID 0 IP packets use QUIC DATAGRAMs. HTTP/1.1 and HTTP/2
+Capsules while Context ID 0 IP packets use QUIC DATAGRAMs. Shared endpoints
+use `tryAcceptConnectIp*` and the poll/try session surface; see
+`run-http3-connect-ip-dispatcher`. HTTP/1.1 and HTTP/2
 require TLS and expose the same model through `Client.openConnectIp*`
 (including the `openConnectIpDefault*` default-scope forms),
 `Connection.acceptConnectIp*` and a capsule session whose `receiveEvent*`

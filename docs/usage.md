@@ -184,9 +184,12 @@ std.debug.print("{t} {d}: {s}\n", .{
   ROUTE_ADVERTISEMENT) beside Context ID 0 IP packets (`send*`/`receive*`).
   Servers accept with `HandshakeServerSession.acceptConnectIp` (or
   `acceptConnectIpForScope` after route matching) and open
-  `connectIpSession`. Bind a `http3.connect_ip.ConfigurationState` on both
-  sides to validate request IDs and apply peer snapshots transactionally; it
-  must outlive the Session. HTTP/1.1 and HTTP/2 require TLS:
+  `connectIpSession`. Shared endpoints use `tryAcceptConnectIp` with
+  `pollReceiveCapsule`/`pollReceiveInto`, `trySendCapsule`/`trySend`,
+  `observePeerFinished` and `tryCloseWrite`; see
+  `run-http3-connect-ip-dispatcher`. Bind a
+  `http3.connect_ip.ConfigurationState` on both sides to validate request IDs
+  and apply peer snapshots transactionally; it must outlive the Session. HTTP/1.1 and HTTP/2 require TLS:
   `openConnectIpDefault*` expands the default scope path, `openConnectIp*`
   accepts a deployment template, and `acceptConnectIpDefault` return a capsule
   session whose
