@@ -33,11 +33,13 @@ unified `netz.http` H3 route uses the handshake layer, and
 
 RFC 9298 CONNECT-UDP is an HTTP/3 (and HTTP/1.1/HTTP/2) extension rather than
 a separate transport. `http3.connect_udp` owns the transport-neutral model,
-the default MASQUE URI Template and Context ID framing. Typed entry points are
-`HandshakeClient.startConnectUdp*`/`acceptConnectUdpResponse` on the client and
-`HandshakeServerSession.acceptConnectUdp*`/`connectUdpSession` on the server;
-`http3.runtime.ConnectUdpDispatcherRelay` relays many associations over one
-shared `EndpointServer`. RFC 9484 CONNECT-IP follows the same shape under
+the default MASQUE URI Template and Context ID framing. HTTP/3 entry points
+are `HandshakeClient.startConnectUdp*`/`acceptConnectUdpResponse` and
+`HandshakeServerSession.acceptConnectUdp*`/`connectUdpSession`; HTTP/1.1 and
+HTTP/2 use `Client.openConnectUdp*` and `Connection.acceptConnectUdp*`, with
+`http3.connect_udp.relay.run` forwarding Context ID 0 DATAGRAM Capsules to a
+caller-owned UDP socket. `http3.runtime.ConnectUdpDispatcherRelay` relays many
+associations over one shared HTTP/3 `EndpointServer`. RFC 9484 CONNECT-IP follows the same shape under
 `http3.connect_ip`: `HandshakeClient.startConnectIp*`/
 `acceptConnectIpResponse` and `HandshakeServerSession.acceptConnectIp*`/
 `connectIpSession` keep the CONNECT stream attached for configuration

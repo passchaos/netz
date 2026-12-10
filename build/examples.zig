@@ -143,6 +143,12 @@ pub const specs = [_]Spec{
         .run_step = "run-http2-concurrent",
         .description = "Run concurrent HTTP/2 stream handlers on one connection",
     },
+    .{
+        .exe_name = "netz-http2-connect-udp",
+        .path = "examples/http/http2_connect_udp.zig",
+        .run_step = "run-http2-connect-udp",
+        .description = "Run the RFC 9298 CONNECT-UDP relay example over HTTP/2",
+    },
 
     // HTTP/3 examples
     .{

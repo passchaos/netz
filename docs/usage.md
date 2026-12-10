@@ -162,7 +162,12 @@ std.debug.print("{t} {d}: {s}\n", .{
   `HandshakeServerSession.acceptConnectUdp` (or `acceptConnectUdpForTarget`
   after reverse template matching) and open the typed data plane with
   `connectUdpSession`. Many associations over one shared endpoint belong in
-  `http3.runtime.ConnectUdpDispatcherRelay`. See
+  `http3.runtime.ConnectUdpDispatcherRelay`. HTTP/1.1 and HTTP/2 keep Context
+  ID 0 payloads in RFC 9297 DATAGRAM Capsules instead: `Client.openConnectUdp*`
+  returns the same typed session, servers accept with
+  `Connection.acceptConnectUdpDefault`/`acceptConnectUdpForTarget`, and
+  `http3.connect_udp.relay.run` forwards between a session and a
+  caller-owned UDP socket. See `zig build run-http2-connect-udp` and
   `zig build run-http3-connect-udp`.
 - RFC 9484 CONNECT-IP: `HandshakeClient.startConnectIp(scope, authority,
   storage)` opens one association that carries reliable configuration Capsules
@@ -313,7 +318,8 @@ Common client recipes, each a runnable local example:
 | HTTP/2 over TLS (`curl --http2`) | `zig build run-http-h2-tls` |
 | `prefer_http3` selection (`curl --http3`) | `zig build run-http-h3-prefer` |
 | HTTP/3 0-RTT early request | `zig build run-http3-0rtt` |
-| RFC 9298 CONNECT-UDP relay | `zig build run-http3-connect-udp` |
+| RFC 9298 CONNECT-UDP relay over HTTP/2 Capsules | `zig build run-http2-connect-udp` |
+| RFC 9298 CONNECT-UDP relay over HTTP/3 DATAGRAMs | `zig build run-http3-connect-udp` |
 | RFC 9484 CONNECT-IP tunnel | `zig build run-http3-connect-ip` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |
 | Routed server with graceful shutdown | `zig build run-http-server-routes` |
