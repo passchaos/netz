@@ -167,7 +167,7 @@ RFC 10069 peer.
    per-packet aggregation gain: on macOS every dual run beats every single
    run (mean 41.38 vs 29.87 MiB/s, ratio 1.386), and on Linux every dual run
    beats every single run (mean 123.37 vs 68.21 MiB/s, ratio 1.809). After the
-   batch-alternation fix (`49d15d33`), batched dual rounds now use both paths
+   batch-alternation fix (`b7cdaafa`), batched dual rounds now use both paths
    and show mean gains (macOS 1.049, Linux 1.114 at batch 8) with overlapping
    rounds, so no strict batched win is claimed. Capture-backed per-path
    accounting is verified: `PathStats` matched a loopback tcpdump exactly on

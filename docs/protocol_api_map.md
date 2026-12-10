@@ -18,6 +18,13 @@ asymmetries.
 `netz.http` is the unified HTTP facade. `netz.streaming.http1/http2/http3` are
 aliases for the version-specific streaming owners, not another transport.
 
+WebTransport exposes three client/server layers: `Client`/`Server` are the
+protected single-session layer over an already-established HTTP/3 connection
+(`ClientSession` is the explicit alias), `HandshakeClientSession`/
+`HandshakeServer` add the QUIC/TLS handshake, and `EndpointClient`/
+`EndpointServer` own multiple sessions over one endpoint. The HTTP/2 capsule
+variant follows the same client/server/endpoint split under `webtransport.h2`.
+
 Scatter/gather message sends:
 
 | Layer | Contiguous | Slice form |

@@ -1,9 +1,9 @@
 # RFC 10069 multipath batch-16 recheck after the path-CID fix (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `35de69ae`, which includes `4c0e726d` (issue path CIDs on an open
+Revision: `d0166086`, which includes `85fa959b` (issue path CIDs on an open
 path before validation). The earlier HEAD record is
-[`2026-12-10-head`](../2026-12-10-head/README.md) at `25e9b197`.
+[`2026-12-10-head`](../2026-12-10-head/README.md) at `ba2a00ba`.
 
 ## Method
 
@@ -27,7 +27,7 @@ per run. Raw output: [batch16.log](batch16.log).
 Every dual round (257.01-307.18) beats every single round (231.69-251.28):
 a strict sweep. Mean single 242.13, dual 289.91 MiB/s (ratio 1.197).
 
-Absolute values are below the `25e9b197` record (262.89 versus 318.13) because
+Absolute values are below the `ba2a00ba` record (262.89 versus 318.13) because
 the shared host was busier; the strict ordering and the ratio hold. The
 per-path stats in the log show the dual rounds split the transfer almost
 evenly across path 0 and path 1 (for example 4,542,539 and 4,544,709 bytes
@@ -43,6 +43,6 @@ scheduler change is indicated.
 The same HEAD binary with `--batch 1` and 8 rounds measured single
 85.48-90.48 versus dual 139.71-148.65 MiB/s; every dual round beats every
 single round, means 88.71 versus 144.24 MiB/s (ratio 1.626). The absolute
-values are above the `49d15d33` record (68.21 versus 123.37) with host state;
+values are above the `b7cdaafa` record (68.21 versus 123.37) with host state;
 the strict ordering and aggregation direction hold. Raw output:
 [packet.log](packet.log).

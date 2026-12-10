@@ -1,7 +1,7 @@
-# HTTP/3 download sender profile at `85872f62` (2026-12-10)
+# HTTP/3 download sender profile at `0e4aeb10` (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast,
-revision `85872f62`. Workload: netz-client + netz-server HTTP/3 download,
+revision `0e4aeb10`. Workload: netz-client + netz-server HTTP/3 download,
 4 streams x 4 MiB, 1 warmup + 100 measured, PMTUD off (benchmark standard).
 
 ## Method
@@ -27,7 +27,7 @@ Self-time is spread; no single protocol hotspot:
 | SentPacketTracker.applyAckDetailedForProbeValidated | 0.71% |
 
 The ACK/recovery subtree is about 5-6% in total, down from the 9.54%
-`Queue.applyAck -> memmove` attributed before `aebc3427`. Loss detection is
+`Queue.applyAck -> memmove` attributed before `3e9a74eb`. Loss detection is
 now the largest single protocol function at 1.83%.
 
 ## Conclusion

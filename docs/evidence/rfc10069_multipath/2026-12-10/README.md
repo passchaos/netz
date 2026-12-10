@@ -1,6 +1,6 @@
 # RFC 10069 multipath acceptance — 2026-12-10
 
-Protocol gates: `67a5ea7e`; aggregation A/B: `33646f3a`; Zig 0.16.0. The
+Protocol gates: `fa94ec31`; aggregation A/B: `c34e3d91`; Zig 0.16.0. The
 macOS host ran the full QUIC root; the Linux host ran the
 distinct-loopback-alias gate that macOS cannot bind.
 
@@ -30,52 +30,52 @@ macOS run reports one skip instead of running it.
 - Path-bound local endpoints: an extra path can own its local UDP socket, so
   its 4-tuple may differ in both addresses, and extra-path traffic never
   migrates the connection's path-0 send endpoint.
-- Batch send timestamps are resolved before tracking (`647c14ff`), and the
+- Batch send timestamps are resolved before tracking (`a4dd0ca3`), and the
   same resolution now covers PTO probes, PMTU fallback probes and
-  single-packet tracked sends (`1044e300`), so a null caller timestamp can no
+  single-packet tracked sends (`8ee21c15`), so a null caller timestamp can no
   longer leave PTO without an anchor and livelock a blocking receive.
 - A dual-path stream survives a dropped path-1 datagram: PTO retransmits both
   halves, the duplicate is ignored and the path-1 copy fills the gap; a
   second stream delivers its path-1 tail before its path-0 head and still
-  reassembles in order (`5542f9e6`). A ciphertext corruption on path 1 is
+  reassembles in order (`8f17c0d1`). A ciphertext corruption on path 1 is
   rejected as `AuthenticationFailed` without touching receive state, and the
   pending path-1 recovery group is retransmitted there with a fresh packet
-  number (`07ddf24e`).
+  number (`e909f444`).
 - Abandoning a path migrates its still-unacknowledged retransmittable frames
   to another open path's recovery queue, whose PTO resends them there
   (RFC 10069 §5.6); a lost path-1 STREAM that was never delivered still
   reassembles after `abandonPath(1, ...)` on path 0.
 - Per-path wire statistics: `PathStats` reports cumulative packets/bytes sent
   and received per path plus validation/status, congestion, RTT, ECN and PTO
-  state (`c6679d18`).
+  state (`41416c3b`).
 - An opt-in extra-path PATH_ACK coalescing policy was implemented
-  (`a52c30d9`) and then rejected: with the corrected batch alternation it
+  (`16fe0215`) and then rejected: with the corrected batch alternation it
   either ran far ahead or stalled the drain at 30 s in 2 of 6 interleaved
   pairs, so it was reverted. The experiment exposed a real correctness bug
   that is retained: a PATH_ACK whose ECN counts lag the newly acknowledged
   ECT0 packets (RFC 9000 §13.4.2.1 bleaching) used to fail the connection; it
   now falls back to a plain ACK and disables marking on that path
-  (`5ec4e141`), with a regression test.
+  (`8ab8022b`), with a regression test.
 
-## Loopback aggregation A/B (`bccc3fe4`)
+## Loopback aggregation A/B (`1d553b43`)
 
 `zig build quic-multipath-bench -Doptimize=ReleaseFast`, 8 MiB per run,
 2048-byte chunks, pacing disabled, interleaved mode order. The harness was
-fixed first: the partial-send loop is iterative (`bf891ca6`), the duplicate
-extra-path PATH_ACK was removed (`84a6dbe6`), and the client drains ACK/PTO
-recovery until the server reports every byte (`bccc3fe4`). Earlier numbers in
+fixed first: the partial-send loop is iterative (`2330b3d0`), the duplicate
+extra-path PATH_ACK was removed (`9241db12`), and the client drains ACK/PTO
+recovery until the server reports every byte (`1d553b43`). Earlier numbers in
 this record predate those fixes and are superseded.
 
 macOS aarch64, per-packet API (`--batch 1`), 8 rounds: single mean 29.87
 MiB/s, dual mean 41.38 MiB/s (ratio 1.386); every dual run (39.85-42.63) beat
-every single run (26.22-31.35). Batched API at `49d15d33`, 6 rounds: single
+every single run (26.22-31.35). Batched API at `b7cdaafa`, 6 rounds: single
 67.18 / dual 70.47 MiB/s (ratio 1.049) at batch 8 and 69.40 / 70.29
 (1.013) at batch 16; rounds overlap, so no strict batched win is claimed.
-Before `49d15d33`, `sendBatch` drained the whole transfer in its first call,
+Before `b7cdaafa`, `sendBatch` drained the whole transfer in its first call,
 so batched dual rounds never used path 1 and those earlier batched rows are
 invalid.
 
-Linux x86_64 host, 8 MiB per run, corrected at `49d15d33`:
+Linux x86_64 host, 8 MiB per run, corrected at `b7cdaafa`:
 
 | Mode | single mean MiB/s | dual mean MiB/s | ratio |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ Per-packet dual won every Linux round (90.77-162.18 versus 62.17-76.90).
 UDP GSO lifts the batched absolute ceiling above 250 MiB/s and dual batching
 now shows a mean gain, but round-level variance prevents a strict claim.
 
-## Capture-backed per-path accounting (`49d15d33`)
+## Capture-backed per-path accounting (`b7cdaafa`)
 
 `--alias` binds the server to 127.0.0.1, the client to 127.0.0.2 and path 1
 to 127.0.0.3. A loopback tcpdump matched `PathStats` exactly for the
@@ -118,7 +118,7 @@ The scoped verification on this host:
 | QUIC | 1206 passed, 26 skipped (1232 total) | `zig build test-quic -j1` |
 | HTTP/3 | green after the receive-routing change (1016 total, 4 skipped) | `zig build test-http3 -j1` |
 | WebTransport | 804 passed, 2 skipped, 0 failed | `zig build test-webtransport -j1` |
-| Linux alias path gate | 35/35 passed at `da53af03` | `zig build test-quic -Dtest-filter="distinct loopback addresses"` |
+| Linux alias path gate | 35/35 passed at `e6a767d2` | `zig build test-quic -Dtest-filter="distinct loopback addresses"` |
 
 The audit also fixed a real receive-routing defect: short-header packets
 whose destination CID came from PATH_NEW_CONNECTION_ID with a length

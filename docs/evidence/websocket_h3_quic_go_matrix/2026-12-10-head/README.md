@@ -1,7 +1,7 @@
-# WebSocket-over-H3 quic-go matrix at `111facb7` (2026-12-10)
+# WebSocket-over-H3 quic-go matrix at `e4f6605a` (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast,
-Go 1.24.13. Revision `111facb7`; the netz WebSocket H3 client/server
+Go 1.24.13. Revision `e4f6605a`; the netz WebSocket H3 client/server
 binaries were built from that tree.
 
 ## Method

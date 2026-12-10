@@ -1,7 +1,7 @@
 # Linux sendmmsg batching (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Library revision: `f0c97835`. zio: `4117b94`
+ReleaseFast. Library revision: `95b51322`. zio: `4117b94`
 `fix(io): decode sendmmsg errors with the Linux syscall errno` (the candidate
 was first committed as `b6c5905`, reverted as `0010dec` after a Debug-mode
 A/B, re-applied as `63be7d3` after the ReleaseFast A/B below, and fixed as
@@ -101,7 +101,7 @@ candidate runs (231.5-255.2) beat every baseline run, while one candidate run
 
 ## Final pinned verification
 
-The final netz pin (`2e29fb21`, zio `4117b94`) was rebuilt with
+The final netz pin (`e26ceb94`, zio `4117b94`) was rebuilt with
 `-Doptimize=ReleaseFast` and re-ran the bulk shape against the original
 baseline:
 
@@ -182,7 +182,7 @@ share. Top user symbols are the benchmark's one-time `PayloadSet.init`
 protocol-hot; the receive/ACK syscall path and the stream-buffer-to-caller
 copy are the next candidates, not a single parser or crypto function.
 
-A later call-graph profile at `e450eacf` refines the receiver picture. The
+A later call-graph profile at `7a55fa86` refines the receiver picture. The
 client's CPU per 4 x 4-MiB sample is close to the quic-go client's (74 ms
 versus 69 ms of task-clock), so the throughput gap is not raw receive CPU.
 The user-space cost is concentrated in the response routing subtree (about

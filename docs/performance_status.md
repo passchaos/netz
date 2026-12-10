@@ -43,7 +43,7 @@ CPUs 0-1 is parity (4/8), so the chunked lead is single-core-pinned. A
 two-CPU pinned control for the pipeline (6 ABBA pairs) measured netz 611-630
 ns versus Hyper 676-729 ns, the same 0.90 netz/Hyper ratio as the
 single-CPU gate, so the result is not a pinning-width artifact. A HEAD rerun
-at `742232d1` with the gate's pinned Hyper `67ace648` (temporary worktree,
+at `a91c8ebc` with the gate's pinned Hyper `67ace648` (temporary worktree,
 shared checkout untouched, 5 ABBA samples, CPU 0) measured 554 versus 624
 ns/request for the pipeline (1.126x), 219,901 versus 232,182 ns for the
 1-MiB fixed body (1.056x) and 239,656 versus 332,969 ns for the 1-MiB
@@ -52,7 +52,7 @@ three workloads. Evidence:
 `docs/evidence/http1_hyper_ab/2026-12-09/` and
 `docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
 
-At `341ae73c`, the body A/B harness on Linux (16-KiB streaming body, CPUs
+At `fa3eecfa`, the body A/B harness on Linux (16-KiB streaming body, CPUs
 0-1, eight interleaved pairs) has Hyper ahead at 16 KiB: Hyper 12,245-12,762
 ns versus netz 17,071-18,607 ns (Hyper won 8/8, about 1.42x at the median),
 while the 1-MiB shape has netz ahead (230,938-242,526 versus
@@ -64,7 +64,7 @@ target. A zio direct-`sendmsg` fast-path experiment cut the same run's
 syscalls 7.6% (io_uring_enter 10,491 to 8,392, poll 6,301 to 4,201) but
 improved the 16-KiB median only about 3% (7/8 pairs, one 0.2% loss), and the
 combined read variant won 6/8, so it was rejected per the strict A/B rule.
-A follow-up executor-placement A/B at `0ddb106d` shows both zio sides run
+A follow-up executor-placement A/B at `f6520bff` shows both zio sides run
 faster on the blocking path: a server-owned runtime loses 8/8 (20,390-20,830
 versus 19,566-20,238 ns), and a blocking client beats the io_uring client 8/8
 in one order (17,382-18,046 versus 18,195-18,779 ns) and 4/4 with the order
@@ -75,11 +75,11 @@ two transport operations while Hyper coalesces a message into one
 `writev`/read, and the blocking path polls before every operation; the next
 target is coalescing the head with the first body write.
 
-At `d3e72976`, `coalesce_head` defers the serialized head until the first
+At `393ef4c0`, `coalesce_head` defers the serialized head until the first
 fixed-length body write or `finish`, so request and response heads travel
 with the body in one vectored write (`flushHead()` keeps headers-first
 streaming possible; chunked, suppressed, 100-continue and deadline-bounded
-starts stay eager). It became the default at `3e2ef023` after the 512-test
+starts stay eager). It became the default at `bf327262` after the 512-test
 HTTP/1 suite passed with the flipped default and the audited non-test
 fixed-length caller was found to use chunked framing; `coalesce_head = false`
 restores the eager head write. On Linux with both netz sides blocking, 16-KiB
@@ -100,7 +100,7 @@ fewer bytes with identical payload, so the lead is not from moving fewer
 bytes. The 1-MiB
 control also wins 6/6 (about 3.6% lower), so the
 16-KiB deficit is now a
-lead. At `fe7fa226` the streaming head read prefetches up to 16 KiB of body
+lead. At `90d4557f` the streaming head read prefetches up to 16 KiB of body
 data beyond `max_head_bytes` (the head limit itself is unchanged), so the
 coalesced message completes in one read per side. The 16-KiB shape wins 8/8
 again, 10,825-11,274 versus 11,863-12,236 ns (about 8% lower); the 64-KiB
@@ -127,7 +127,7 @@ ms) as the process floated across busy host CPUs, so the pinned run is the
 primary result and matches the macOS 1.49x reference. Evidence:
 `docs/evidence/http2_body_hyper_ab/2026-12-09/`.
 
-A kernel loopback capture at `04fbc34e` (20,020 exchanges, 328,007,680
+A kernel loopback capture at `490b0e4e` (20,020 exchanges, 328,007,680
 payload bytes per direction) measured netz 330,915,308 / 330,775,276 wire
 bytes versus Hyper 334,000,423 / 332,523,523: netz moves 0.92% / 0.53% fewer
 bytes and uses about half the client-to-server packets (39,981 versus
@@ -135,7 +135,7 @@ bytes and uses about half the client-to-server packets (39,981 versus
 transfer. Evidence:
 `docs/evidence/http2_body_hyper_ab/2026-12-10-linux/README.md`.
 
-At `ffa5455c`, a HEAD refresh of the pinned Linux A/B again won all 8
+At `2ee8f957`, a HEAD refresh of the pinned Linux A/B again won all 8
 interleaved pairs: 16-KiB medians 17,659.5 versus 37,087.5 ns (2.1x) and
 1-MiB medians 1,015,854 versus 1,391,351 ns (1.37x). The 1-MiB absolute
 values are slightly above the 2026-12-09 run (940,061.5 ns) but the ordering
@@ -172,7 +172,7 @@ runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
   cell, and the netz-net lead over quic-go/quic-go grows from 1.27x on macOS
   to 2.6x. Cross-platform observation, not a same-host A/B. Evidence:
   `docs/evidence/linux_verify/2026-12-09/README.md`.
-- At `111facb7`, a 4-sample-per-cell recheck on the same Linux host measured
+- At `e4f6605a`, a 4-sample-per-cell recheck on the same Linux host measured
   medians 169.00 (netz/netz), 126.97 (netz client + quic-go server), 133.88
   (quic-go client + netz server) and 65.59 (quic-go/quic-go) logical MiB/s:
   netz-net is 2.58x quic-go/quic-go and every netz-net sample beats every
@@ -215,12 +215,12 @@ Linux target. Evidence:
 `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
 
 Those download cells used a harness that rebuilt the 16-MiB expected payload
-inside the timed region on every sample. `09413858` reuses the payload set
+inside the timed region on every sample. `146c76b0` reuses the payload set
 built once before the round loop (the upload path already did), removing
 8.6-10.4% of client CPU from the timed download. With the fixed harness the
 netz receiver measured about 4% ahead on the single-stream download (186.5
 versus 179.2 MiB/s) and about 6.6% behind on four streams (159.0 versus
-170.2) at `0b5cf411`. At `da091b8b`, after the ACK-retire and buffered-growth
+170.2) at `db784cc9`. At `eae235e3`, after the ACK-retire and buffered-growth
 adoptions, the alternating comparison is parity on four streams (netz
 invocation medians 159.4-167.3 versus quic-go 159.9-168.8) and netz about 5%
 ahead on one stream (183.0 versus 174.0); host drift moved both
@@ -228,20 +228,20 @@ implementations by up to 8 MiB/s between blocks. Library A/Bs used the same
 harness on both sides and are unaffected. Evidence:
 `docs/evidence/http3_download_timing_fix/2026-12-10/README.md`.
 
-At `6ff430a0`, the upload sender comparison against the same netz server
+At `88bbe991`, the upload sender comparison against the same netz server
 receiver has every netz sample above every quic-go sample: 179.6 versus
 128.8 MiB/s at four streams (+39%) and 180.6 versus 112.5 at one stream
 (+60%) at the median of medians. Evidence:
 `docs/evidence/http3_upload_sender_head/2026-12-10/README.md`.
 
-At `527ce9d2`, the upload server receiver comparison (same netz client
+At `d635628c`, the upload server receiver comparison (same netz client
 sender) has the netz server ahead of the quic-go server: 4-stream high mode
 178.7-185.9 versus 169.1-178.4 MiB/s and 1-stream 182.3-183.3 versus
 166.2-176.5, with one shared-host stall block near 97 MiB/s in each cell.
 The earlier 12% netz server receiver deficit is reversed. Evidence:
 `docs/evidence/http3_upload_server_receiver_head/2026-12-10/README.md`.
 
-At `aa2aff66`, the 64-MiB-per-stream bulk upload (same netz server receiver)
+At `f77ad19d`, the 64-MiB-per-stream bulk upload (same netz server receiver)
 has every netz sample (239.8-256.3 MiB/s) above every quic-go sample
 (172.4-181.6), +39% at the mean. The earlier record's quic-go sender lead on
 bulk upload is reversed. Evidence:
@@ -252,7 +252,7 @@ cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to
 3,264 `recvmmsg` plus 685 `io_uring_enter`) but did not improve throughput:
 the single-stream shapes regressed from the extra shallow-queue attempt and
 the four-stream shapes stayed inside the baseline range. The candidate was
-rejected and zio remains at `4117b94`. A call-graph profile at `e450eacf`
+rejected and zio remains at `4117b94`. A call-graph profile at `7a55fa86`
 then shows the remaining download gap is feedback-bound rather than
 receive-CPU-bound: the netz and quic-go clients use similar CPU per sample
 (74 versus 69 ms) while the netz client sends about three times more
@@ -261,7 +261,7 @@ is CPU-bound processing them. ACK thresholds 4 and 8 did not improve the
 download (8 halved it), so smooth ACK decimation or cheaper sender-side ACK
 processing are the next candidates. Evidence: the same file.
 
-A HEAD profile at `85872f62`, after the ACK retirement, shows the ACK and
+A HEAD profile at `0e4aeb10`, after the ACK retirement, shows the ACK and
 recovery subtree at about 5-6% of sender self time with no dominant
 function: loss detection is the largest at 1.83%, each recovery-queue
 operation is below 0.9%, and AEAD, frame encoding and the harness dominate
@@ -270,7 +270,7 @@ further single ACK-path optimization is indicated; thinning ACKs remains
 rejected because it hurt the peer sender. Evidence:
 `docs/evidence/http3_sender_profile/2026-12-10-head/README.md`.
 
-A HEAD receiver profile at `85872f62` shows the same spread: memcpy 6.52%
+A HEAD receiver profile at `0e4aeb10` shows the same spread: memcpy 6.52%
 (QPACK response decode 1.6%, stream reassembly 1.06%, ACK encoding 1.01%),
 response routing 4.23%, decrypt 3.05%, zio poll 2.81% and GHASH 2.48%, with
 no dominant function. The receiver is already ahead of the quic-go receiver
@@ -278,7 +278,7 @@ against the same sender, so the profile does not indicate a throughput
 optimization. Evidence:
 `docs/evidence/http3_receiver_profile/2026-12-10-head/README.md`.
 
-At `aebc3427`, the recovery queue retires an acknowledged prefix with a head
+At `3e9a74eb`, the recovery queue retires an acknowledged prefix with a head
 index and compacts once per 256 retirements instead of moving the live queue
 on every ACK, removing the `Queue.applyAck` memmove that was 9.54% of the
 sender's CPU. A fixed-binary A/B pinned to CPUs 28-30 swept the four-stream
@@ -287,7 +287,7 @@ shapes: download 146.5 versus 138.0 MiB/s (+6.2%) and upload 179.9 versus
 shapes improved their medians by 2.9-7.1%. Evidence:
 `docs/evidence/quic_ack_queue_retire/2026-12-10/README.md`.
 
-At `cd9a1f71`, the HTTP/3 buffered response set reserves its configured
+At `7bae7dec`, the HTTP/3 buffered response set reserves its configured
 per-stream bound once a stream passes 64 KiB instead of growing
 geometrically to the full body, removing the realloc copies that were about
 4.4% of the download client's CPU. The four-stream download A/B swept every
@@ -296,7 +296,7 @@ candidate invocation median (171.2-177.3) above every baseline median
 single-stream path and the upload controls were unchanged. Evidence:
 `docs/evidence/http3_response_buffer_growth/2026-12-10/README.md`.
 
-At `1e3b1a1d`, a one-chunk HTTP/3 body batch routes through the fragment
+At `056e2fe3`, a one-chunk HTTP/3 body batch routes through the fragment
 path instead of the multi-chunk batch preflight. A fixed-binary ReleaseFast
 A/B swept the single-stream 4-MiB upload at 272.3-283.7 versus 184.9-203.8
 MiB/s (about +42%), matching the fragment API's standalone result; the
@@ -307,7 +307,7 @@ overlapped (single-stream 196.3-220.3 versus 197.0-212.2; four-stream
 198.7-217.0 versus 195.8-206.8). Evidence:
 `docs/evidence/http3_body_one_chunk/2026-12-10/README.md`.
 
-At `bd79496c`, HTTP/3 response bodies can be borrowed in place:
+At `c7fb8eeb`, HTTP/3 response bodies can be borrowed in place:
 `HandshakeClient.responseDataSlice` returns the buffered DATA payload without
 copying and `consumeResponseData` consumes the verified prefix. A
 fixed-binary ReleaseFast A/B on the single-stream 4-MiB download swept
@@ -351,7 +351,7 @@ aliases on this host. Preconfigured (externally negotiated) transports keep
 PMTUD opt-in through `PreconfiguredConnectionOptions.enable_pmtud`.
 Evidence: `docs/evidence/quic_pmtud_default/2026-12-09/`.
 
-At `11164430`, the 4-MiB four-stream matrices (12 samples per cell, Go
+At `7c75e152`, the 4-MiB four-stream matrices (12 samples per cell, Go
 1.24.13, PMTUD off) measure download medians 253.25 (netz/netz), 168.48
 (netz client + quic-go server), 239.41 (quic-go client + netz server) and
 157.67 (quic-go/quic-go) logical MiB/s, and upload medians 230.19, 226.46,
@@ -362,7 +362,7 @@ and 39.6% on upload; the netz receiver is 5.8% ahead on download and
 ACK decimation is not indicated by throughput for these shapes; the extra
 netz feedback datagrams remain a CPU-cost observation (the client sends
 about one feedback datagram per 8 received: 7,372 for 58,449 at
-`11164430`), not a measured gap. With PMTUD on (the
+`7c75e152`), not a measured gap. With PMTUD on (the
 library default), the same matrices measure download medians 296.14, 156.79,
 279.75 and 151.34, and upload medians 258.58, 255.92, 158.24 and 154.50
 logical MiB/s: netz/netz is 95.7% ahead on download and 67.4% on upload,
@@ -475,7 +475,7 @@ versus three of ten) but does not eliminate it. The high-mode throughput is
 66-68 MiB/s. Evidence:
 `docs/evidence/webtransport_ncg_bimodality/2026-12-09/`.
 
-At `05a8d772`, a same-run alternating comparison of the stream shape
+At `4962532a`, a same-run alternating comparison of the stream shape
 (4 MiB, 20 warmup and 5 measured iterations, CPUs 28-30) measured netz-net
 221.7-227.5 versus wtransport-wtransport 160.5-169.4 MiB/s: every netz
 sample beats every wtransport sample, and the median of medians is 225.8
@@ -484,7 +484,7 @@ ratio) is reversed at the current revision, which carries the ACK
 retirement, receive batching and response-buffer growth adoptions. Evidence:
 `docs/evidence/webtransport_wtransport_parity/2026-12-10/README.md`.
 
-A recheck at `15027b8d`, after the HTTP/3 response-slice, one-chunk body and
+A recheck at `55a4346c`, after the HTTP/3 response-slice, one-chunk body and
 PMTUD-default adoptions, measured netz-net 214.0-229.7 versus
 wtransport-wtransport 153.1-172.0 MiB/s in the same alternating method:
 every netz sample beats every wtransport sample and the median of medians is
@@ -507,7 +507,7 @@ Netz-net is 1.88x faster than quic-go/quic-go at p50 and has the tightest
 p99; the netz server is the faster receiver. Evidence:
 `docs/evidence/linux_verify/2026-12-09/README.md`.
 
-At `a55283b9`, the same external gate measured p50 259,253 ns / 3,629
+At `c3409635`, the same external gate measured p50 259,253 ns / 3,629
 connections/s for netz/netz, 285,970 for quic-go client + netz server,
 354,731 for netz client + quic-go server and 467,384 for quic-go/quic-go.
 Netz-net is 1.80x faster than quic-go/quic-go at p50 with the tightest p99;
@@ -515,7 +515,7 @@ the server effect is about 26.9% and the client effect about 9.3%, so the
 lead holds after the later QUIC and HTTP/3 adoptions. Evidence:
 `docs/evidence/quic_handshake_head/2026-12-10/README.md`.
 
-At `4d980c5a`, the same external gate measured p50 262,293 ns / 3,729.7
+At `b47b178e`, the same external gate measured p50 262,293 ns / 3,729.7
 connections/s for netz/netz, 286,594 for quic-go client + netz server,
 346,165 for netz client + quic-go server and 469,558 for quic-go/quic-go.
 Netz-net is 1.79x faster at p50 with the tightest p99; the server effect is
@@ -563,7 +563,7 @@ and rejected ones are kept:
   shape (232.8 versus 164.8, +41%). An earlier Debug-mode A/B that showed no
   win was discarded because that build mode is not the performance
   reference. Evidence: `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
-- multi-packet `sendStream` batching (adopted at `adf73d10`):
+- multi-packet `sendStream` batching (adopted at `66d38f2f`):
   `sendStreamUntil` stages up to 16 packets per `sendManyProgress` call and
   commits only the socket-visible prefix. A ReleaseFast fixed-binary A/B on
   16-KiB write chunks (4 streams x 4 MiB) swept all six pairs at 237.9-267.4
@@ -675,11 +675,11 @@ over independent connections (`docs/http3_multipath.md`).
 -Doptimize=ReleaseFast`) runs a raw 1-RTT client/server pair over loopback,
 transfers a bulk STREAM, and interleaves single-path (path 0) and dual-path
 (path 0 + CID-routed path 1) rounds. ReleaseFast, 8 MiB per run, 2048-byte
-chunks, pacing disabled. Re-measured at `bccc3fe4` after three harness fixes:
-the partial-send loop is iterative (`bf891ca6`), the duplicate extra-path
-PATH_ACK was removed (`84a6dbe6`; the visitor receive path already answers
+chunks, pacing disabled. Re-measured at `1d553b43` after three harness fixes:
+the partial-send loop is iterative (`2330b3d0`), the duplicate extra-path
+PATH_ACK was removed (`9241db12`; the visitor receive path already answers
 PATH_ACK), and the client drains ACK/PTO recovery until the server reports
-every byte (`bccc3fe4`). Earlier multipath numbers in this file predate those
+every byte (`1d553b43`). Earlier multipath numbers in this file predate those
 fixes and are superseded.
 
 macOS aarch64, per-packet API (`--batch 1`), 8 interleaved rounds:
@@ -698,7 +698,7 @@ macOS aarch64, per-packet API (`--batch 1`), 8 interleaved rounds:
 Mean single 29.87 MiB/s, dual 41.38 MiB/s (ratio 1.386). Every dual run beats
 every single run, so the per-packet API shows a real aggregation gain.
 
-Batched API (`sendManyProgressOnPath`), corrected at `49d15d33`: `sendBatch`
+Batched API (`sendManyProgressOnPath`), corrected at `b7cdaafa`: `sendBatch`
 used to drain the whole transfer in its first call, so batched dual rounds
 never alternated onto path 1 and earlier batched rows in this file compared
 single-path against itself. With one batch per call, macOS 6 interleaved
@@ -706,7 +706,7 @@ rounds measured single 67.18 / dual 70.47 MiB/s (ratio 1.049) at batch 8 and
 single 69.40 / dual 70.29 (ratio 1.013) at batch 16; individual rounds still
 overlap, so no strict batched win is claimed.
 
-Linux x86_64, 8 MiB per run, corrected at `49d15d33`:
+Linux x86_64, 8 MiB per run, corrected at `b7cdaafa`:
 
 | Mode | single mean MiB/s | dual mean MiB/s | ratio | strict wins |
 | --- | --- | --- | --- | --- |
@@ -717,16 +717,16 @@ Linux x86_64, 8 MiB per run, corrected at `49d15d33`:
 The Linux per-packet result confirms the macOS aggregation gain (every dual
 run 90.77-162.18 versus every single run 62.17-76.90). UDP GSO raises the
 batched absolute ceiling above 250 MiB/s and dual batching showed a mean gain
-with round-level variance at `49d15d33`.
+with round-level variance at `b7cdaafa`.
 
-A HEAD refresh at `25e9b197` on CPUs 0-1 measures batch 8 single 284.20 /
+A HEAD refresh at `ba2a00ba` on CPUs 0-1 measures batch 8 single 284.20 /
 dual 322.32 MiB/s (1.134, one overlapping round) and batch 16 single 262.89 /
 dual 318.13 (1.210, every dual round above every single round). The
 recovery-queue ACK retirement and receive batching turned the batch-16 dual
 case into a strict win; the earlier 1.052 overlap is superseded. Evidence:
 `docs/evidence/rfc10069_multipath/2026-12-10-head/README.md`.
 
-A post-fix recheck at `35de69ae`, after `4c0e726d` allowed path-CID issuance
+A post-fix recheck at `d0166086`, after `85fa959b` allowed path-CID issuance
 on an open path before validation, repeated the batch-16 shape on the same
 host: single 231.69-251.28 versus dual 257.01-307.18 MiB/s, every dual round
 above every single round, means 242.13 versus 289.91 (1.197). Absolute values
@@ -741,7 +741,7 @@ With `--batch 1` the same HEAD binary measured single 85.48-90.48 versus dual
 
 `PathStats` exposes cumulative per-path packets/bytes, and the benchmark's
 `--alias` arm binds the server to 127.0.0.1, the client to 127.0.0.2 and path
-1 to 127.0.0.3. A loopback tcpdump on the Linux host at `49d15d33` matched the
+1 to 127.0.0.3. A loopback tcpdump on the Linux host at `b7cdaafa` matched the
 counters exactly for the client-to-server direction: dual path 0 4,478,081
 bytes and path 1 4,474,025 bytes, single path 0 8,941,464 bytes, all equal to
 `PathStats`; the dual server-to-client wire total 199,735 bytes equaled
@@ -753,7 +753,7 @@ because trailing ACKs remained queued when the client stopped.
 
 An opt-in policy (`local_path_ack_eliciting_threshold`,
 `local_path_max_ack_delay_us`, per-path `path_ack` timer) was implemented at
-`a52c30d9` and measured on the Linux batched shape. With the alternation fix,
+`16fe0215` and measured on the Linux batched shape. With the alternation fix,
 the candidate either ran far ahead (344-465 MiB/s dual) or stalled the drain at
 the 30 s deadline in 2 of 6 interleaved pairs, while the default per-packet
 PATH_ACK policy stayed stable; no strict win exists and a stalling ACK policy
@@ -761,7 +761,7 @@ is unacceptable, so the policy was reverted. The experiment exposed a real
 correctness bug that is retained: a PATH_ACK whose ECN counts lag the newly
 acknowledged ECT0 packets (RFC 9000 §13.4.2.1 bleaching) used to fail the
 connection; it now falls back to a plain ACK and disables marking on that path
-(`5ec4e141`), with a regression test. Public HTTP/3 key-share sensitivity was
+(`8ab8022b`), with a regression test. Public HTTP/3 key-share sensitivity was
 rechecked at `3b091aad`: all four endpoints pass with the default
 X25519MLKEM768 + X25519 shares
 (`docs/evidence/http3_public/2026-12-09.json`).

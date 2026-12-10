@@ -4,10 +4,10 @@
 > closed-loop; external peer cross-validation is not required for this new
 > RFC. This directory archives the picoquic attempt for reference only. It
 > found and fixed one real netz gap (proactive path-CID issuance on an open
-> path, `4c0e726d`); the remaining differences are peer-side.
+> path, `85fa959b`); the remaining differences are peer-side.
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-netz revision `8be35ce2` plus the interop changes below. Peer: picoquic HEAD
+netz revision `d0410608` plus the interop changes below. Peer: picoquic HEAD
 `6ba6804` (2026-12-09), built with `-DPICOQUIC_FETCH_PTLS=Y`, run as
 `picoquicdemo -M`.
 
@@ -46,11 +46,11 @@ the 35-test distinct-loopback-alias gate pass with the change.
 Raw logs: [picoquic-handshake-server.log](picoquic-handshake-server.log),
 [picoquic-path-cid-server.log](picoquic-path-cid-server.log).
 
-## Internal closed-loop validation at `bba575e2`
+## Internal closed-loop validation at `81638838`
 
-`zig build test-quic -j1` at `bba575e2`, after the path-CID fix, passes:
+`zig build test-quic -j1` at `81638838`, after the path-CID fix, passes:
 1230 passed, 2 skipped, 0 failed. Log: [quic-root.log](quic-root.log).
-The cross-protocol roots at `015cb8ed` also pass: HTTP/3 1017/1017
+The cross-protocol roots at `71958e94` also pass: HTTP/3 1017/1017
 ([log](http3-root.log)) and WebTransport 806/806 ([log](wt-root.log)).
 Together with the focused RFC 10069 tests (73), the
 distinct-loopback-alias gate (35) and the aggregation A/B, this is the

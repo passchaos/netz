@@ -377,6 +377,11 @@ Runnable: `zig build run-websocket-echo` (cleartext),
 
 HTTP/3 WebTransport owns a CONNECT session; streams and DATAGRAMs borrow it.
 The URI form derives SNI, authority and path from one HTTPS URL.
+The three client/server layers are: `Client`/`Server` (protected single
+session over an established HTTP/3 connection; `ClientSession` is the explicit
+alias), `HandshakeClientSession`/`HandshakeServer` (adds the QUIC/TLS
+handshake), and `EndpointClient`/`EndpointServer` (multiple sessions over one
+endpoint).
 `webtransport.runtime.EndpointClient` URI connects verify the server against
 the system trust store by default; the lower-level `HandshakeClientSession`
 helper below keeps the explicit-trust contract, so configure

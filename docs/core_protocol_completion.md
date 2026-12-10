@@ -55,7 +55,7 @@ the current evidence.
   one HTTP/3 concurrent-command timing test flaked under load and passed on an
   immediate same-binary rerun. See
   [the acceptance evidence](evidence/core_protocol_acceptance/2026-12-08/README.md).
-- HEAD acceptance: the 2026-12-10 runs at `5137a977` pass all six roots on
+- HEAD acceptance: the 2026-12-10 runs at `3d1f4f39` pass all six roots on
   both platforms. Linux x86_64: HTTP/1.1 512, HTTP/2 1023, HTTP/3 1017,
   QUIC 1230 + 2 skipped, WebSocket 575, WebTransport 806. macOS aarch64:
   HTTP/1.1 512, HTTP/2 1014, HTTP/3 1013 + 4 skipped, QUIC 1206 + 26 skipped,
@@ -142,7 +142,7 @@ the current evidence.
 - Delivery: make required external peer and native platform gates repeatable
   for the source revision being accepted.
 
-## Recheck at `8d3d098d` (2026-12-10)
+## Recheck at `37506561` (2026-12-10)
 
 The six focused protocol roots pass at the performance head after the HTTP/3
 response slices, recovery-queue ACK retirement, buffered response growth and
@@ -155,7 +155,7 @@ the same revisions, and the Linux host also passed
 `interop-quic-quinn` (both roles against the published Quinn crate). See
 [the acceptance evidence](evidence/core_protocol_acceptance/2026-12-10-head/README.md).
 
-## Recheck at `5e4989da` (2026-12-10)
+## Recheck at `71fa9d11` (2026-12-10)
 
 The six focused protocol roots pass on the current tree after the RFC 10069
 multipath completeness work (path-0 abandonment, MAX_PATH_ID ceilings,
@@ -170,14 +170,14 @@ the focused logs are in
 The same revision passes all six roots natively on the Linux x86_64 host
 (HTTP/1.1 511, HTTP/2 1023, HTTP/3 1016, QUIC 1226/1228 with 2 skipped,
 WebSocket 575, WebTransport 806). The independent-peer gates were also rerun
-at `a00bcad7`: HTTP/3 quic-go (v1/v2, both roles), Quinn (both roles plus
+at `1ec1baf9`: HTTP/3 quic-go (v1/v2, both roles), Quinn (both roles plus
 fault reorder), WebTransport wtransport (both role pairs), WebSocket Hyper H2
 (direct and CONNECT proxy), HTTP/2 Hyper (both roles, TLS), strict h2spec
 2.6.0 (147/147 over h2c, TLS 1.3 and TLS 1.2), HTTP/1 Hyper and the unified
 Hyper pool all passed. The curl/nghttp2 external-client gate also passed on
 the Linux host (curl 8.5.0, nghttp/nghttpd 1.59.0, both roles, cleartext and
 TLS, H1 chunked and H2 multiplexed bodies/trailers). The HTTP/2
-server-push/informational gate also passes at `18973a15` in both roles over
+server-push/informational gate also passes at `06488c03` in both roles over
 h2c and TLS: the netz client accepts push with the promise before the parent
 and a shared decoder dictionary, the netz server honors a client push opt-out
 (RST_STREAM, parent 204), and 103/102 informational responses flow in both
@@ -190,7 +190,7 @@ peer cross-validation is not required for this new RFC. An external picoquic
 attempt is archived for reference
 ([evidence](evidence/rfc10069_interop/2026-12-10/README.md)); it found and
 fixed one real netz gap (proactive path-CID issuance on an open path,
-`4c0e726d`), and its remaining differences are peer-side.
+`85fa959b`), and its remaining differences are peer-side.
 
 A normative audit of the published RFC 10069 then closed the remaining
 MUST-level gaps: `initial_max_path_id` is capped at 2^32-1 with
@@ -209,28 +209,28 @@ audit and remaining SHOULD-level notes are in
 
 ## Recheck at `87a9a004` (2026-12-09)
 
-- Full QUIC root at `bba575e2`, after the RFC 10069 path-CID fix: **1230
+- Full QUIC root at `81638838`, after the RFC 10069 path-CID fix: **1230
   passed, 2 skipped, 0 failed**
   ([log](evidence/rfc10069_interop/2026-12-10/quic-root.log)). The HTTP/3
   root (**1017/1017**) and WebTransport root (**806/806**) also pass at
-  `015cb8ed`
+  `71958e94`
   ([HTTP/3 log](evidence/rfc10069_interop/2026-12-10/http3-root.log),
   [WebTransport log](evidence/rfc10069_interop/2026-12-10/wt-root.log)).
-- Full `test-lib` at `f33636d0`, the first full run after HTTP/1 head/body
+- Full `test-lib` at `cd0d124d`, the first full run after HTTP/1 head/body
   coalescing became the default: only the two known gRPC LRS
   `source-limit` host-load flakes failed (`error=Canceled phase=accepting`);
   the filtered rerun `-Dtest-filter="automatic LRS peer source-limit"`
   exited 0, so the HTTP/1 default flip did not regress the library. Logs:
   [full.log](evidence/lib_test_head/2026-12-10/full.log).
-- Full `test-lib` at `29479aff`, after the RFC 10069 recovery-migration and
+- Full `test-lib` at `772ee710`, after the RFC 10069 recovery-migration and
   path-stats work: **7547 passed, 52 skipped, 0 failed**
   ([log](evidence/core_protocol_acceptance/2026-12-10/lib-test.log)).
-- Full `test-lib` at `5ee32dc3`, at the adopted sendmmsg pin (zio `4117b94`):
+- Full `test-lib` at `b9e1613b`, at the adopted sendmmsg pin (zio `4117b94`):
   **7549 passed, 52 skipped, 2 failed**. Both failures are the known gRPC LRS
   host-load flake (`automatic LRS peer provenance/sotw/source-a` and
   `source-b`, `error=Timeout phase=reports`), which predates these changes;
   the filtered rerun passes 234/234
-  ([logs](evidence/core_protocol_acceptance/2026-12-10/README.md#full-library-suite-at-5ee32dc3)).
+  ([logs](evidence/core_protocol_acceptance/2026-12-10/README.md#full-library-suite-at-b9e1613b)).
 - Full `test-lib` at `062f2db1`, after the DPLPMTUD-default regression fixes:
   **7506 passed, 51 skipped, 0 failed**. The two follow-up API fixes below are
   covered by their filtered tests. Evidence:
@@ -322,7 +322,7 @@ audit and remaining SHOULD-level notes are in
   `max_datagram_frame_size` and `reset_stream_at` are required. Origin (403),
   flow-control capsules, WT_STREAM framing, reset/stop error remapping and
   UTF-8 CLOSE follow the same coverage as the H2 audit.
-- Linux x86_64 native verification at `5786dbfa` (remote Ubuntu, kernel 6.8,
+- Linux x86_64 native verification at `a341d978` (remote Ubuntu, kernel 6.8,
   32 vCPU, glibc 2.39, Zig 0.16.0): HTTP/1.1 511/511, WebSocket 575/575,
   WebTransport 806/806 and QUIC 1187/1189 (2 skipped) pass. HTTP/2
   1016/1023 and HTTP/3 1005/1016 initially crashed in
@@ -397,10 +397,10 @@ production PMTUD default reached 283-287 MiB/s. The 2x2 refresh at the
 adopted pin measures the netz sender 39% ahead on upload and 50% ahead on
 download against the same quic-go peer, while the same-host netz receiver
 trailed the quic-go receiver by 10-16%. That download comparison predates
-`09413858`, which stopped rebuilding the 16-MiB expected payload inside the
-timed region; the corrected receiver comparison at `0b5cf411` was about 4%
+`146c76b0`, which stopped rebuilding the 16-MiB expected payload inside the
+timed region; the corrected receiver comparison at `db784cc9` was about 4%
 ahead on the single-stream download and about 6.6% behind on four streams,
-and at `da091b8b` it is parity on four streams and about 5% ahead on one.
+and at `eae235e3` it is parity on four streams and about 5% ahead on one.
 Comparative `perf` profiles are
 structurally similar (77-78% user-space, 22% kernel) with no single hotspot,
 so receiver work is the next target. Multi-packet `sendStream` writes now

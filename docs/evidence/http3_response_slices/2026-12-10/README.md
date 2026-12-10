@@ -1,9 +1,9 @@
 # HTTP/3 borrowed response slices (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Candidate: `bd79496c`
+ReleaseFast. Candidate: `c7fb8eeb`
 `perf(http3): stream single-response bodies through borrowed slices`.
-Baseline binaries: `2e29fb21` (same zio pin `4117b94`; the server response
+Baseline binaries: `e26ceb94` (same zio pin `4117b94`; the server response
 send path and the buffered multi-stream client path are byte-identical
 between the two revisions, so the download rows isolate the client slice
 path).
@@ -31,8 +31,8 @@ single-stream downloads through `receiveResponseEventWithDeadline` plus the
 borrow/consume pair and verifies each borrowed payload in place. Multi-stream
 shapes keep the buffered aggregate path: a serial per-stream streamed
 version stalled the connection window at 70.8 MiB/s, and a round-robin
-version (`a1acc91a`) recovered to 211.8 MiB/s but stayed below the buffered
-aggregate (~220 MiB/s), so `bd79496c` branches on `config.streams > 1` and
+version (`55ef8ad1`) recovered to 211.8 MiB/s but stayed below the buffered
+aggregate (~220 MiB/s), so `c7fb8eeb` branches on `config.streams > 1` and
 keeps the faster buffered shape for multiple streams.
 
 ## Invalidation bug and fix
@@ -41,7 +41,7 @@ The first revision made `dataSlice` consume internally and returned the
 slice after `receive.consume(count)`. Consuming can compact the receive
 buffer (`compactConsumedPrefixNow`, a memmove), which overwrote the returned
 bytes; the four-stream download verification then failed with
-`InvalidBenchmarkPayload`. `eeb6c298` split the API into borrow (`dataSlice`)
+`InvalidBenchmarkPayload`. `6febc686` split the API into borrow (`dataSlice`)
 and explicit consume (`consumeData`); borrowed bytes are only inspected
 before the consume call, and `consumeData` rejects a length above the
 currently available payload with `error.NothingAvailable`.
@@ -93,7 +93,7 @@ Upload, one stream (control):
 | B2 | 208.770 |
 
 The candidate sweeps the baseline, but the gain belongs to the previously
-adopted one-chunk upload fast path (`1e3b1a1d`), not to this change.
+adopted one-chunk upload fast path (`056e2fe3`), not to this change.
 
 Upload, four streams (control):
 
@@ -129,7 +129,7 @@ consume with `error.NothingAvailable`, consumes a five-byte prefix, borrows
 the remaining six bytes, and finishes the stream.
 
 `zig build test-http3 -j1` passes 1013/1017 (4 skipped) on macOS aarch64 and
-1017/1017 on Linux x86_64 with the test at `bd79496c`.
+1017/1017 on Linux x86_64 with the test at `c7fb8eeb`.
 
 ## Decision
 

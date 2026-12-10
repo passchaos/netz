@@ -1,7 +1,7 @@
-# QUIC handshake recheck at `4d980c5a` (2026-12-10)
+# QUIC handshake recheck at `b47b178e` (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast,
-Go 1.24.13. Revision `4d980c5a` (docs-only commits after `5137a977`; the code
+Go 1.24.13. Revision `b47b178e` (docs-only commits after `3d1f4f39`; the code
 tree is unchanged).
 
 ## Method

@@ -1,4 +1,4 @@
-# Six-root acceptance at `8d3d098d` (2026-12-10)
+# Six-root acceptance at `37506561` (2026-12-10)
 
 macOS aarch64, Zig 0.16.0, Debug test binaries (the default `zig build
 test-<protocol>` shape). This recheck follows the adopted HTTP/3 response
@@ -17,7 +17,7 @@ head.
 
 Every root exited 0. The skips are the documented platform gates: the Linux
 distinct-loopback-alias tests and AF_PACKET capture tests do not run on
-macOS, and the remaining skips match the 2026-12-10 recheck at `5e4989da`.
+macOS, and the remaining skips match the 2026-12-10 recheck at `71fa9d11`.
 
 The independent-peer gates that cover the changed code were re-run at this
 revision: `interop-websocket-h3-quic-go` passed over QUIC v1 and v2 in both
@@ -28,7 +28,7 @@ against the published Quinn crate (QUIC v1, DATAGRAM, bidirectional streams,
 small datagrams, oversized rejection, sibling streams and peer close). The
 `interop-http3-quic-go` and `interop-webtransport-wtransport` gates also
 passed with the corresponding binary builds. The Hyper, h2spec and curl
-gates predate the QUIC-only changes and remain recorded at `a00bcad7`.
+gates predate the QUIC-only changes and remain recorded at `1ec1baf9`.
 
 Logs: [macos-http1.log](macos-http1.log), [macos-http2.log](macos-http2.log),
 [macos-http3.log](macos-http3.log), [macos-quic.log](macos-quic.log),

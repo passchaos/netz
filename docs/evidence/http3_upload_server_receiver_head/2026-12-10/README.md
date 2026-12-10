@@ -1,7 +1,7 @@
 # HTTP/3 upload server receiver comparison at HEAD (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `527ce9d2`. Measurement refresh, not a new candidate.
+Revision: `d635628c`. Measurement refresh, not a new candidate.
 
 ## Method
 

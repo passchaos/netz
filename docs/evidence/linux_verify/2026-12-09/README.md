@@ -2,7 +2,7 @@
 
 ## Method
 
-Source: `main` at `5786dbfa`, cloned from the public repository; pinned sibling
+Source: `main` at `a341d978`, cloned from the public repository; pinned sibling
 path dependencies (`harnessz`, `kron`, `vail`, `vort`, `webpkiz`, `pbz`,
 `regexz`). Host: remote Ubuntu, kernel 6.8.0-151-generic, x86_64, 32 vCPU,
 62 GiB RAM, glibc 2.39, Zig 0.16.0. Commands were run in a `$HOME`-relative

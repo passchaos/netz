@@ -1,9 +1,9 @@
 # Lazy recovery-queue ACK retirement (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Candidate: `aebc3427`
+ReleaseFast. Candidate: `3e9a74eb`
 `perf(quic): retire acknowledged recovery entries without moving the queue`.
-Baseline: `20ef5ad4`.
+Baseline: `935aeba2`.
 
 ## What changed
 
@@ -29,7 +29,7 @@ work.
 
 ## Method
 
-Fixed ReleaseFast binaries: baseline `20ef5ad4`, candidate `aebc3427`.
+Fixed ReleaseFast binaries: baseline `935aeba2`, candidate `3e9a74eb`.
 `--bench --netz-only` with one warmup and three samples per invocation,
 4 MiB per stream, 1-MiB stream window. Two ABBA rounds (B, C, C, B) per
 shape, pinned to CPUs 28-30 to stay off the host's busiest cores. Values are

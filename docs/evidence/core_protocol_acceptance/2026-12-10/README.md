@@ -1,6 +1,6 @@
 # Core protocol focused acceptance — 2026-12-10
 
-Base revision: `5e4989da`, Zig 0.16.0, macOS aarch64. This recheck follows
+Base revision: `71fa9d11`, Zig 0.16.0, macOS aarch64. This recheck follows
 the RFC 10069 multipath completeness work (path-0 abandonment, path-ID
 ceilings, per-path anti-amplification, path-bound local endpoints, batch
 timestamp fixes) and confirms the six focused protocol roots still pass.
@@ -40,13 +40,13 @@ Logs: [linux-http1.log](linux-http1.log), [linux-http2.log](linux-http2.log),
 [linux-websocket.log](linux-websocket.log),
 [linux-webtransport.log](linux-webtransport.log).
 
-## Full library suite at `29479aff`
+## Full library suite at `772ee710`
 
 `zig build test-lib --summary all` passes **7547/7599 (52 skipped, 0 failed)**
 on the current tree after the RFC 10069 recovery-migration and path-stats
 work. Log: [lib-test.log](lib-test.log).
 
-## Full library suite at `5ee32dc3`
+## Full library suite at `b9e1613b`
 
 At the adopted sendmmsg pin (zio `4117b94`), `zig build test-lib --summary
 all` runs **7549/7603 (52 skipped, 2 failed)**. Both failures are the known
@@ -54,10 +54,10 @@ gRPC LRS host-load flake (`automatic LRS peer provenance/sotw/source-a` and
 `source-b`, `error=Timeout phase=reports`), which predates these changes and
 also reproduced before the QUIC work. A filtered rerun of the same tests
 passes **234/234**. Logs:
-[lib-test-5ee32dc3.log](lib-test-5ee32dc3.log),
-[lib-test-5ee32dc3-lrs-isolated.log](lib-test-5ee32dc3-lrs-isolated.log).
+[lib-test-b9e1613b.log](lib-test-b9e1613b.log),
+[lib-test-b9e1613b-lrs-isolated.log](lib-test-b9e1613b-lrs-isolated.log).
 
-## External peers at `a00bcad7`
+## External peers at `1ec1baf9`
 
 The independent-peer gates were rerun on the same tree (macOS aarch64):
 
@@ -88,7 +88,7 @@ Logs: [external-http3-quic-go.log](external-http3-quic-go.log),
 [external-http-clients-linux.log](external-http-clients-linux.log).
 
 The HTTP/2 push/informational gate was added after this batch and passed at
-`18973a15` in both roles: the netz client accepts h2 server push over h2c and
+`06488c03` in both roles: the netz client accepts h2 server push over h2c and
 TLS with the promise arriving before the parent and a shared decoder
 dictionary, the netz server honors a client push opt-out with RST_STREAM and a
 204 parent response, and 103/102 informational responses flow in both
@@ -100,7 +100,7 @@ pinned checkout is not present on this host. h2spec 2.6.0 was built from its
 v2.6.0 tag with the version ldflags the gate expects.
 
 The three QUIC-family external gates were rerun on the Linux host at the
-adopted sendmmsg pin (`4cd65f66`, zio `4117b94`): HTTP/3 quic-go passed in
+adopted sendmmsg pin (`4e25a31b`, zio `4117b94`): HTTP/3 quic-go passed in
 both roles over QUIC v1/v2 with bodies/trailers, cancellation, redirect and
 103/102 informational responses; WebTransport wtransport passed both role
 pairs with DATAGRAM, bidi/uni, reset/stop, oversized rejection and reuse; and

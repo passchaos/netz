@@ -1,9 +1,9 @@
 # HTTP/3 buffered response buffer growth (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Candidate: `cd9a1f71`
+ReleaseFast. Candidate: `7bae7dec`
 `perf(http3): reserve the buffered response bound once past the initial
-window`. Baseline: `0b5cf411`.
+window`. Baseline: `db784cc9`.
 
 ## What changed
 
@@ -29,7 +29,7 @@ plus about 1% to bitmap growth.
 
 ## Method
 
-Fixed ReleaseFast binaries: baseline `0b5cf411`, candidate `cd9a1f71`.
+Fixed ReleaseFast binaries: baseline `db784cc9`, candidate `7bae7dec`.
 `--bench --netz-only`, one warmup and three samples per invocation, 4 MiB per
 stream, 1-MiB stream window, ABBA x2 pinned to CPUs 28-30. Values are
 per-invocation medians of `logical_MiB_s`.

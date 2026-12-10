@@ -1,7 +1,7 @@
 # RFC 10069 multipath batched aggregation at HEAD (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `25e9b197`. Measurement refresh after the recovery-queue ACK
+Revision: `ba2a00ba`. Measurement refresh after the recovery-queue ACK
 retirement and receive batching.
 
 ## Method
@@ -48,7 +48,7 @@ CPU 0-1 run is the comparable one.
 
 ## Context
 
-The `49d15d33` record measured 231.37 versus 257.81 MiB/s at batch 8
+The `b7cdaafa` record measured 231.37 versus 257.81 MiB/s at batch 8
 (1.114) and 265.03 versus 278.76 at batch 16 (1.052), with overlapping
 rounds in both shapes. The current revision adds the recovery-queue ACK
 retirement and the receive batching, and the batched dual case is now a

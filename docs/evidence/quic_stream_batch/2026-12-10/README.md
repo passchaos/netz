@@ -1,7 +1,7 @@
 # Multi-packet stream-write batching (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Library revisions: `0fb81ee5` (batching) and `adf73d10`
+ReleaseFast. Library revisions: `a7abb3fd` (batching) and `66d38f2f`
 (packet-number offset sizing fix).
 
 ## What changed
@@ -19,13 +19,13 @@ The first A/B run exposed a real sizing bug: the staged frame sizes were
 computed with packet offset 0, so packets crossing the 2-byte to 4-byte packet
 number boundary exceeded the datagram and failed with `DatagramTooLarge`.
 `streamFrameFitsSendBudget` now takes the staged packet offset
-(`adf73d10`).
+(`66d38f2f`).
 
 ## Method
 
 Two fixed binaries were built from the same source tree with
-`-Doptimize=ReleaseFast`: the baseline at `21e72122` and the candidate at
-`adf73d10`. The raw QUIC benchmark's `sendPayloads` normally writes one
+`-Doptimize=ReleaseFast`: the baseline at `e31ae715` and the candidate at
+`66d38f2f`. The raw QUIC benchmark's `sendPayloads` normally writes one
 datagram-sized frame per call (`application_chunk_effective=1152`), which
 never exercises the batching path. For this A/B the benchmark was patched
 (temporary harness tooling, not part of the library change) to:
@@ -73,7 +73,7 @@ The batching commits pass the focused roots on macOS aarch64:
 | HTTP/3 | 1012 passed, 4 skipped (1016 total) |
 | WebTransport | 804 passed, 2 skipped (806 total) |
 
-The same roots pass on the Linux x86_64 host at `36e6c103`, where the send
+The same roots pass on the Linux x86_64 host at `4d3ced9f`, where the send
 path also uses zio's `sendmmsg` fast path: QUIC 1230/1232 (2 skipped),
 HTTP/3 1016/1016 and WebTransport 806/806.
 

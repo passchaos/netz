@@ -1,6 +1,6 @@
 # Core protocol focused acceptance — 2026-12-10 HEAD (macOS)
 
-Base revision: `5137a977` (the docs-only commits after it do not change the
+Base revision: `3d1f4f39` (the docs-only commits after it do not change the
 code tree), Zig 0.16.0, macOS aarch64. The six focused protocol roots were
 rebuilt and run from the current tree:
 
@@ -21,7 +21,7 @@ platform/capability-gated (for example Linux-only loopback aliases and
 unsupported GRO).
 
 This run re-verifies the current HEAD after the RFC 10069 path-CID fix
-(`4c0e726d`), the per-path receive routing, the HTTP/1 head/body coalescing
+(`85fa959b`), the per-path receive routing, the HTTP/1 head/body coalescing
 and prefetch defaults, and the HTTP/2 HPACK work. It complements the Linux
 x86_64 acceptance in
 [`2026-12-10-head-linux`](../2026-12-10-head-linux/README.md); both platforms

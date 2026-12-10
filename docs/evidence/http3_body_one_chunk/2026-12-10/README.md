@@ -1,9 +1,9 @@
 # HTTP/3 one-chunk body fast path (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Candidate: `1e3b1a1d`
+ReleaseFast. Candidate: `056e2fe3`
 `perf(http3): route one-chunk body batches through the fragment path`.
-Baseline binaries: `2e29fb21` (the HTTP/3 body path is unchanged by the
+Baseline binaries: `e26ceb94` (the HTTP/3 body path is unchanged by the
 intervening raw-QUIC stream batching).
 
 ## What changed
@@ -62,15 +62,15 @@ so this is host variance rather than a regression.
 ## Verification
 
 `zig build test-http3 -j1` passes 1012/1016 (4 skipped) on macOS aarch64 and
-1016/1016 on Linux x86_64 at `1f5a9af5` with the fast path. The change only
+1016/1016 on Linux x86_64 at `3f94b3a0` with the fast path. The change only
 triggers when `chunks.len == 1`; multi-chunk batches and the fragment API's
 own callers are unchanged.
 
 ## Rejected: server response fast path
 
 The analogous one-chunk routing was tried for the server's
-`sendResponseBodyBatchPacedWithDeadline` (candidate `58a6c1d1`, reverted in
-`81561102`). The download direction is receiver-bound, and the fixed-binary
+`sendResponseBodyBatchPacedWithDeadline` (candidate `1202c721`, reverted in
+`0314b6a1`). The download direction is receiver-bound, and the fixed-binary
 A/B did not produce a strict sweep:
 
 - single-stream download: candidate 196.261-220.282 versus baseline

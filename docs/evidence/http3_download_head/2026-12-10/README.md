@@ -1,7 +1,7 @@
-# HTTP/3 download matrix at `11164430` (2026-12-10)
+# HTTP/3 download matrix at `7c75e152` (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast,
-Go 1.24.13. Revision `11164430`; the netz HTTP/3 client/server binaries were
+Go 1.24.13. Revision `7c75e152`; the netz HTTP/3 client/server binaries were
 built from that tree. PMTUD is off for this shape, matching the earlier
 matrix records.
 
@@ -90,7 +90,7 @@ Upload, 12 samples per cell:
   65.6%). Receiver: 258.58 versus 255.92 (about 1.0%); 158.24 versus
   154.50 (about 2.4%).
 
-## Feedback cadence at `11164430`
+## Feedback cadence at `7c75e152`
 
 `--socket-traffic` on the netz/netz download (4 streams x 4 MiB, 1 warmup +
 3 measured) reports the client sending 7,372 datagrams while receiving

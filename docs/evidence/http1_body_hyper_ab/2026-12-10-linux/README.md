@@ -1,8 +1,8 @@
 # HTTP/1 body vs Hyper — Linux A/B and syscall attribution (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `341ae73c` for the body A/Bs below; the pipeline and 1-MiB body
-gate was re-run at HEAD `742232d1` against the pinned Hyper revision (see
+Revision: `fa3eecfa` for the body A/Bs below; the pipeline and 1-MiB body
+gate was re-run at HEAD `a91c8ebc` against the pinned Hyper revision (see
 "Pinned-Hyper gate rerun"). Hyper fixture: the checked-in
 `tools/hyper_http1_body` crate built with
 `cargo build --release --offline --locked` (Hyper 1.11.0). The body A/Bs in
@@ -77,7 +77,7 @@ attempt before submitting to io_uring), not the parser or copy path.
 A zio experiment added a direct non-blocking `sendmsg(MSG_DONTWAIT)` in
 `netWriteImpl` before the io_uring `NetSend` op, and a second variant also
 tried `recvmsg(MSG_DONTWAIT)` in `netReadImpl`. zio stayed at `4117b94` plus
-the patch; netz ran at `23a6123c` with a path dependency.
+the patch; netz ran at `b286e861` with a path dependency.
 
 Syscalls over 2,000 16-KiB exchanges:
 
@@ -102,7 +102,7 @@ submit/reap and executor wait (`io_uring_enter` about 5.2 and `poll` about
 submit-and-wait coalescing or a readiness-aware read path in zio's io_uring
 executor.
 
-## Executor-placement attribution at `0ddb106d` (2026-12-10)
+## Executor-placement attribution at `f6520bff` (2026-12-10)
 
 The A/B above ran the client on the main thread (zio main executor, io_uring
 task path) and the server on a spawned thread whose backend had been created
@@ -151,7 +151,7 @@ The blocking client wins 8/8: 17,382-18,046 versus 18,195-18,779 ns (about
 4.5% at the mean). A second batch ran the thread arm first: 19,178-19,444
 versus 19,677-19,910 ns, 4/4, about 2.6%. The direction holds in both orders.
 
-## Fastest netz shape vs Hyper at `0ddb106d`
+## Fastest netz shape vs Hyper at `f6520bff`
 
 Both netz sides blocking (`--server-backend=main --client-backend=thread`)
 against the same Hyper fixture, 16-KiB fixed body, 8 interleaved pairs, odd
@@ -178,12 +178,12 @@ the body writer writes the body), while the Hyper syscall profile is one
 also polls before every operation. The next candidate is coalescing the head
 with the first body write, not another executor change.
 
-## Head/body coalescing at `d3e72976` (2026-12-10)
+## Head/body coalescing at `393ef4c0` (2026-12-10)
 
 `StreamingRequestOptions.coalesce_head` and
 `StreamingResponseOptions.coalesce_head` defer the serialized head until the
 first body write or `finish`, so a fixed-length message reaches the transport
-as one vectored write. It defaults to true after the `3e2ef023` audit; set it
+as one vectored write. It defaults to true after the `bf327262` audit; set it
 false for the historical eager head write. It is ignored for
 chunked/suppressed framing, 100-continue requests and deadline-bounded
 starts, and `flushHead()` sends a deferred head early for headers-first
@@ -205,7 +205,7 @@ exchanges, CPUs 0-1, 8 interleaved pairs (odd off-first, even on-first):
 | 8 | 17,985 | 11,016 |
 
 Coalescing wins 8/8: 10,718-11,417 versus 17,275-17,985 ns, about 37% lower
-at the mean. At `3e2ef023` the option became the default after the audit; the
+at the mean. At `bf327262` the option became the default after the audit; the
 same binary with `--no-coalesce-head` versus the default measured 8/8 again:
 default 10,187-10,811 ns (mean 10,506) versus eager 18,189-18,768 (mean
 18,393), about 43% lower. The 512-test HTTP/1 suite passes on Linux with the
@@ -246,11 +246,11 @@ poll 8,401, recvfrom 8,400, sendmsg 4,200 and writev 14: the sends drop to
 one per side per exchange, while the receives remain two per side because the
 streaming head read is still capped at `max_head_bytes` (4 KiB here).
 
-## Head-read prefetch at `fe7fa226` (2026-12-10)
+## Head-read prefetch at `90d4557f` (2026-12-10)
 
 The coalesced write means the peer's first read already holds head and body,
 but the streaming head read was capped at `max_head_bytes`, so the body still
-needed a second read. `fe7fa226` lets the head read prefetch up to 16 KiB of
+needed a second read. `90d4557f` lets the head read prefetch up to 16 KiB of
 body data beyond `max_head_bytes`; the head-length limit itself is unchanged
 (`findHeadEnd` still enforces it) and the read-ahead remains bounded by the
 existing 64-KiB `buffered_read_ahead_bytes`.
@@ -340,10 +340,10 @@ symbols are kernel addresses, and the largest user-space entries are
 `readChunkSize` (0.83%) and `fmt.parseInt` (0.68%), so no user-space chunked
 hotspot is indicated.
 
-## Pinned-Hyper gate rerun at `742232d1` (2026-12-10)
+## Pinned-Hyper gate rerun at `a91c8ebc` (2026-12-10)
 
 The full gate (`tools/interop/http1_hyper_benchmark.sh`) was re-run at HEAD
-`742232d1` with `HYPER_ROOT` pointed at a temporary worktree of the pinned
+`a91c8ebc` with `HYPER_ROOT` pointed at a temporary worktree of the pinned
 revision `67ace6484db5d4a15367013847768f5f94f4b97d`; the shared checkout at
 `084473f7` was left untouched and clean. Environment record: host
 `robot-NUC13RNGi5`, x86_64, kernel `6.8.0-151-generic`, Zig 0.16.0, rustc
@@ -395,8 +395,8 @@ body write plus the bounded head-read prefetch closes and reverses it: netz
 is about 24% ahead of Hyper in the same-session A/B, with one send, one
 receive and one poll per side per exchange, while the 1-MiB body remains
 ahead and neutral under the prefetch. Coalescing is the default after the
-`3e2ef023` audit; `coalesce_head = false` or `flushHead()` keeps headers-first
-streaming possible. The pinned-Hyper gate re-run at HEAD (`742232d1`,
+`bf327262` audit; `coalesce_head = false` or `flushHead()` keeps headers-first
+streaming possible. The pinned-Hyper gate re-run at HEAD (`a91c8ebc`,
 `67ace648`) confirms the current shape end to end: pipeline 1.126x, 1-MiB
 fixed body 1.056x and 1-MiB chunked body 1.389x, with every netz sample
 ahead of every Hyper sample.

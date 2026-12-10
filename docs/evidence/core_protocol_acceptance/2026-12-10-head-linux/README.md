@@ -1,6 +1,6 @@
 # Core protocol focused acceptance — 2026-12-10 HEAD (Linux)
 
-Base revision: `5137a977`, Zig 0.16.0, Linux x86_64 (shared validation host).
+Base revision: `3d1f4f39`, Zig 0.16.0, Linux x86_64 (shared validation host).
 The six focused protocol roots were rebuilt and run from the current tree:
 
 | Suite | Result | Command |
@@ -18,7 +18,7 @@ Logs: [http1.log](http1.log), [http2.log](http2.log),
 The driver records the per-root exit status in [driver.log](driver.log).
 
 This run re-verifies the current HEAD after the RFC 10069 path-CID fix
-(`4c0e726d`), the per-path receive routing, the HTTP/1 head/body coalescing
+(`85fa959b`), the per-path receive routing, the HTTP/1 head/body coalescing
 and prefetch defaults, and the HTTP/2 HPACK work. It complements the macOS
 aarch64 acceptance in
 [`2026-12-08`](../2026-12-08/README.md); the two skipped QUIC tests are

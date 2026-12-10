@@ -1,7 +1,7 @@
 # HTTP/3 bulk upload sender comparison at HEAD (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `aa2aff66`. Measurement refresh, not a new candidate.
+Revision: `f77ad19d`. Measurement refresh, not a new candidate.
 
 ## Method
 

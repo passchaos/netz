@@ -1,7 +1,7 @@
-# QUIC handshake recheck at `a55283b9` (2026-12-10)
+# QUIC handshake recheck at `c3409635` (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast,
-Go 1.24.13. Revision `a55283b9`.
+Go 1.24.13. Revision `c3409635`.
 
 ## Method
 

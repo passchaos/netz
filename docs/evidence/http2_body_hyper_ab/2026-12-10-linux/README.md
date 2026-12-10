@@ -1,7 +1,7 @@
 # HTTP/2 body vs Hyper — Linux interleaved A/B (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `ffa5455c`. Hyper fixture: the checked-in
+Revision: `2ee8f957`. Hyper fixture: the checked-in
 `tools/hyper_http2_flow` crate built with `cargo build --release --offline
 --locked` (Hyper 1.11.0). This refreshes the Linux side of the HTTP/2 body
 comparison at the current performance head; the 2026-12-09 Linux run is the
@@ -65,9 +65,9 @@ variance, and the 16-KiB ratio (0.48) matches that run's 2.13x. The Linux
 absolute throughput is about 4x the macOS reference; the same-host
 interleaved ratio is the claim.
 
-## Capture-backed wire accounting at `04fbc34e` (2026-12-10)
+## Capture-backed wire accounting at `490b0e4e` (2026-12-10)
 
-Both binaries were rebuilt from the tree at `04fbc34e`. Kernel loopback
+Both binaries were rebuilt from the tree at `490b0e4e`. Kernel loopback
 capture (`tcpdump -i lo -s 96`, TCP) around each run; wire bytes are the
 original packet lengths including the loopback Ethernet header. 20 warmup
 and 20,000 measured exchanges, pinned to CPUs 0-1.

@@ -1,7 +1,7 @@
 # WebTransport wtransport same-implementation comparison (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `05a8d772`. This is a measurement refresh, not a new candidate.
+Revision: `4962532a`. This is a measurement refresh, not a new candidate.
 
 ## Method
 
@@ -45,11 +45,11 @@ this revision: CONNECT admission headers, DATAGRAM size and oversized
 rejection, bidirectional and unidirectional streams, reset/stop, and
 connection reuse.
 
-## Recheck at `15027b8d` (2026-12-10)
+## Recheck at `55a4346c` (2026-12-10)
 
 Same method, same host, three alternating rounds at the current HEAD, which
 carries the HTTP/3 response-slice, one-chunk body and PMTUD-default
-adoptions after `05a8d772`:
+adoptions after `4962532a`:
 
 | round | netz-net | wtransport-wtransport |
 | --- | --- | --- |
@@ -59,10 +59,10 @@ adoptions after `05a8d772`:
 
 Every netz sample (214.0-229.7) beats every wtransport sample (153.1-172.0);
 the median of medians is about 215.8 versus 166.9 MiB/s (about +29%). The
-ordering is unchanged from `05a8d772`, so the later HTTP/3 adoptions did not
+ordering is unchanged from `4962532a`, so the later HTTP/3 adoptions did not
 regress the WebTransport stream path.
 
-## Wire accounting at `06d257e0` (2026-12-10)
+## Wire accounting at `0ee9a020` (2026-12-10)
 
 Kernel loopback capture (`tcpdump -i lo -s 96`, UDP only) plus the harness
 `--traffic` socket-boundary counters for the same runs. One stream x 4 MiB,

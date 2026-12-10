@@ -1,7 +1,7 @@
 # Download timing fix: shared benchmark payload set (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Change: `09413858`
+ReleaseFast. Change: `146c76b0`
 `fix(interop): reuse the benchmark payload set in timed downloads`.
 
 ## What changed

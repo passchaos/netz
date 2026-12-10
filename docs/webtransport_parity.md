@@ -188,13 +188,13 @@ the Python 3.9 system interpreter can run them; see
 `docs/evidence/webtransport_wtransport_churn/2026-12-07.json`.
 
 A 2026-11-19 Chrome rerun (`Google Chrome 146.0.7680.164`) also passed
-`interop-webtransport-chrome` in 26 s. A 2026-12-10 rerun at `e115e61a` with
+`interop-webtransport-chrome` in 26 s. A 2026-12-10 rerun at `bf52c2a1` with
 headless Chrome 152.0.7977.83 passed the same gate after the HTTP/1, HTTP/3
 and QUIC adoptions: Origin 403, CONNECT, DATAGRAM (max 1024 browser-side and
 1450 server-side, oversized rejected), bidi/uni, reset=71, stop=72,
 concurrent sibling, reuse, drain-before-close and close=77/netz-done. See
 `docs/evidence/browser_interop/2026-12-10-webtransport.json`. A 2026-12-10
-Linux rerun at `fd4053db` with the official Firefox 162.0 tarball passed the
+Linux rerun at `374e2d11` with the official Firefox 162.0 tarball passed the
 reset-only matrix after the same adoptions: Origin 403, CONNECT, DATAGRAM
 (max 1224 browser-side and 1175 server-side, oversized rejected), bidi/uni,
 reset=71, reuse-after-reset, drain-before-close and close=77/netz-done; the
@@ -208,7 +208,7 @@ browser gap. The native gate and churn gate still exercise both
 directions, DATAGRAM/stream exchange, mapped reset/stop codes, sibling
 survival, and close-code validation. This refreshes the external interop
 runtime-path evidence; capture-backed equal-wire throughput remains open. A
-kernel loopback capture at `06d257e0` (1 stream x 4 MiB, 25 rounds, UDP only)
+kernel loopback capture at `0ee9a020` (1 stream x 4 MiB, 25 rounds, UDP only)
 measured client-to-server IP bytes 110,612,196 for netz-net versus
 110,655,023 for wtransport-wtransport (0.04% apart), with netz server
 feedback 818,319 versus 1,992,205 IP bytes (2.43x fewer) and total IP bytes
@@ -1415,7 +1415,7 @@ host-dependent. macOS runs unpinned. See
 `docs/evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json`.
 
 The later same-run parity and capture-backed comparisons supersede that
-host-dependent picture: at `05a8d772` and `15027b8d` every netz-net sample
+host-dependent picture: at `4962532a` and `55a4346c` every netz-net sample
 beats every wtransport sample (about +29-37%), and the kernel capture shows
 netz moves 1.1% fewer total IP bytes with 2.43x fewer feedback bytes for the
 same 100 MiB. See

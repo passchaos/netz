@@ -1,9 +1,9 @@
-# Full library test suite at `f33636d0` (2026-12-10)
+# Full library test suite at `cd0d124d` (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, Debug test
-build. Revision `f33636d0`, the first full library run after the HTTP/1
-head/body coalescing became the default (`3e2ef023`) and the head-read
-prefetch (`fe7fa226`).
+build. Revision `cd0d124d`, the first full library run after the HTTP/1
+head/body coalescing became the default (`bf327262`) and the head-read
+prefetch (`90d4557f`).
 
 ## Result
 
