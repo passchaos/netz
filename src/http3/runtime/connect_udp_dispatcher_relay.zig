@@ -45,6 +45,11 @@ pub fn Server(comptime Runtime: type) type {
             dropped_unexpected_source: u64 = 0,
             dropped_truncated: u64 = 0,
             dropped_backpressure: u64 = 0,
+
+            pub fn forwardedDatagrams(self: Stats) u64 {
+                return self.session_to_udp_datagrams +|
+                    self.udp_to_session_datagrams;
+            }
         };
 
         pub const RelayClosed = struct {

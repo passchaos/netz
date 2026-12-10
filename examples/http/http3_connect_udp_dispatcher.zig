@@ -141,8 +141,7 @@ pub fn main() !void {
                             try relays.tryFinishResponse(relay_closed.key);
                         }
                         self.relayed =
-                            relay_closed.stats.session_to_udp_datagrams +
-                            relay_closed.stats.udp_to_session_datagrams;
+                            relay_closed.stats.forwardedDatagrams();
                         std.debug.print(
                             "server relay closed ({t}): {d} datagrams\n",
                             .{ relay_closed.reason, self.relayed },
