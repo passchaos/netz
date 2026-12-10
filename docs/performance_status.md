@@ -126,7 +126,10 @@ path instead of the multi-chunk batch preflight. A fixed-binary ReleaseFast
 A/B swept the single-stream 4-MiB upload at 272.3-283.7 versus 184.9-203.8
 MiB/s (about +42%), matching the fragment API's standalone result; the
 four-stream multi-chunk path is unchanged (overlapping 211.0-229.9 versus
-196.9-232.8). Evidence:
+196.9-232.8). The same one-chunk routing on the server response path was
+rejected: the download direction is receiver-bound and its A/B ranges
+overlapped (single-stream 196.3-220.3 versus 197.0-212.2; four-stream
+198.7-217.0 versus 195.8-206.8). Evidence:
 `docs/evidence/http3_body_one_chunk/2026-12-10/README.md`.
 
 With DPLPMTUD enabled on the netz endpoints (`--pmtud`; now the library

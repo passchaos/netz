@@ -65,3 +65,19 @@ so this is host variance rather than a regression.
 1016/1016 on Linux x86_64 at `1f5a9af5` with the fast path. The change only
 triggers when `chunks.len == 1`; multi-chunk batches and the fragment API's
 own callers are unchanged.
+
+## Rejected: server response fast path
+
+The analogous one-chunk routing was tried for the server's
+`sendResponseBodyBatchPacedWithDeadline` (candidate `58a6c1d1`, reverted in
+`81561102`). The download direction is receiver-bound, and the fixed-binary
+A/B did not produce a strict sweep:
+
+- single-stream download: candidate 196.261-220.282 versus baseline
+  197.014-212.151 MiB/s;
+- four-stream download: candidate 198.733-217.029 versus baseline
+  195.808-206.833 MiB/s.
+
+The ranges overlap and the medians move by only about 1-2%, so the server
+send machinery is not the download bottleneck. The change was reverted and
+the upload fast path is unaffected.
