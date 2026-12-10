@@ -688,6 +688,7 @@ preconfigured-key transports:
 zig build run-quic-echo
 zig build run-quic-handshake-echo
 zig build run-quic-retry
+zig build run-quic-version-negotiation
 zig build run-quic-datagram-echo
 zig build run-quic-close
 zig build run-quic-0rtt
@@ -700,7 +701,9 @@ it on the client, so the raw handshake path demonstrates authenticated peers
 without external fixtures. `run-quic-retry` configures
 `handshake.ServerOptions.retry` with an address-validation secret, a lifetime
 and a bounded `SharedReplayFilter`; the client follows the Retry automatically
-and both peers report `retry_processed`.
+and both peers report `retry_processed`. `run-quic-version-negotiation` starts
+at v1 against a v2-only server; the client follows Version Negotiation and both
+peers observe the negotiated v2 connection.
 
 - 0-RTT: `run-quic-0rtt` shows the full flow: the server issues a ticket with
   `issueSessionTicket`, the client caches it with
