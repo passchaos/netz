@@ -563,6 +563,12 @@ pub const specs = [_]Spec{
         .run_step = "run-webtransport-h2-reconnecting",
         .description = "Run WebTransport over HTTP/2 across a reconnected transport",
     },
+    .{
+        .exe_name = "netz-webtransport-application-protocol",
+        .path = "examples/webtransport/application_protocol.zig",
+        .run_step = "run-webtransport-application-protocol",
+        .description = "Negotiate a WebTransport application protocol over HTTP/3",
+    },
 
     // MQTT examples
     .{
