@@ -46,8 +46,10 @@ pub const ClientAutoResume = struct {
     now_ms: u64,
 };
 
-/// Server-side automatic resumption: issues tickets from `store`/`stateless`
-/// and accepts a presented ticket within `age_tolerance_ms`.
+/// Server-side automatic resumption: looks up a client-presented ticket in
+/// `store` or `stateless` and accepts it within `age_tolerance_ms`. Ticket
+/// issuance stays explicit: call `EstablishedConnection.issueSessionTicket`
+/// on a completed handshake.
 pub const ServerAutoResume = struct {
     allocator: std.mem.Allocator,
     store: ?*store.Store = null,

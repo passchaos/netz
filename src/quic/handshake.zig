@@ -232,6 +232,9 @@ pub const ServerOptions = struct {
         },
     keylog: ?*quic.keylog.Log = null,
     psk: ?ServerPsk = null,
+    /// Accept a client-presented ticket from `store`/`stateless`. Issuance is
+    /// explicit through `EstablishedConnection.issueSessionTicket`; `psk`
+    /// remains the fixed-secret test/embedding path.
     auto_resumption: ?quic.resumption.ticket.handshake.ServerAutoResume = null,
     early_data: ?ServerEarlyDataPolicy = null,
     identity: ?quic.tls.auth.ServerIdentity = null,
