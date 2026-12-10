@@ -324,7 +324,11 @@ warmup + 20 measured, 8 interleaved pairs):
 
 The chunked shape is pinning-sensitive: on one core netz keeps the recorded
 lead, while across two cores the same shape is parity. The fixed-body 16-KiB
-and 1-MiB A/Bs above use CPUs 0-1.
+and 1-MiB A/Bs above use CPUs 0-1. `strace` over four chunked exchanges
+(1 warmup + 3 measured, CPUs 0-1) counts 34 send syscalls for netz
+(16 sendmsg, 4 sendto, 14 writev) versus 40 writev for Hyper, so the
+two-core parity is not explained by send syscall count; further chunked work
+would target CPU/cache effects rather than IO count.
 
 ## Conclusion
 
