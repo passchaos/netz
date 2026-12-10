@@ -185,6 +185,12 @@ pub const specs = [_]Spec{
         .run_step = "run-http2-connect-ip",
         .description = "Run the RFC 9484 CONNECT-IP tunnel example over TLS HTTP/2",
     },
+    .{
+        .exe_name = "netz-http2-connect-ip-denied",
+        .path = "examples/http/http2_connect_ip_denied.zig",
+        .run_step = "run-http2-connect-ip-denied",
+        .description = "Deny one CONNECT-IP scope and reuse the HTTP/2 connection",
+    },
 
     // HTTP/3 examples
     .{

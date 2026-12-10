@@ -198,7 +198,7 @@ std.debug.print("{t} {d}: {s}\n", .{
   `observePeerFinished` and `tryCloseWrite`; see
   `run-http3-connect-ip-dispatcher`. A non-2xx response surfaces as
   `error.InvalidStatus` and leaves the connection usable; see
-  `run-http3-connect-ip-denied`. Bind a
+  `run-http2-connect-ip-denied` and `run-http3-connect-ip-denied`. Bind a
   `http3.connect_ip.ConfigurationState` on both sides to validate request IDs
   and apply peer snapshots transactionally; it must outlive the Session. HTTP/1.1 and HTTP/2 require TLS:
   `openConnectIpDefault*` expands the default scope path, `openConnectIp*`
