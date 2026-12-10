@@ -35,3 +35,7 @@ control checks and the independent wtransport client/server matrix.
 [The verification record](evidence/webtransport_close_metadata/2026-10-28.json)
 retains the original failure, source fingerprints and external role results.
 These are lifetime and protocol checks, not performance measurements.
+
+Runnable: `zig build run-webtransport-handshake-stream` sends a CLOSE with
+code `0x1234` and reason `streams done` after its stream exchange; the server
+verifies the delivered event metadata before the example exits.
