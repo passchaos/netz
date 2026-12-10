@@ -357,6 +357,11 @@ Common client recipes, each a runnable local example:
 | RFC 9484 CONNECT-IP tunnel over TLS HTTP/1.1 | `zig build run-http1-connect-ip` |
 | RFC 9484 CONNECT-IP tunnel over TLS HTTP/2 | `zig build run-http2-connect-ip` |
 | RFC 9484 CONNECT-IP tunnel over HTTP/3 | `zig build run-http3-connect-ip` |
+| CONNECT-UDP shared-endpoint dispatcher | `zig build run-http3-connect-udp-dispatcher` |
+| CONNECT-IP shared-endpoint dispatcher | `zig build run-http3-connect-ip-dispatcher` |
+| CONNECT-UDP denial and connection reuse | `zig build run-http2-connect-udp-denied` / `zig build run-http3-connect-udp-denied` |
+| CONNECT-IP denial and connection reuse | `zig build run-http2-connect-ip-denied` / `zig build run-http3-connect-ip-denied` |
+| WebTransport CONNECT rejection | `zig build run-webtransport-h2-connect-rejected` / `zig build run-webtransport-connect-rejected` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |
 | Routed server with graceful shutdown | `zig build run-http-server-routes` |
 | Managed `serveUntil` loop with shutdown event | `zig build run-http-server-serve-until` |
