@@ -307,6 +307,12 @@ Use the manual accept/serve loop when a handler needs the connection itself,
 such as `Connection.peerAddress()` or TLS metadata. See
 `zig build run-http-server-serve-until`.
 
+- HTTP/1.1 pipelining: `Connection.readRequestBatchInto` parses a fixed
+  batch of pipelined requests without per-request allocation and returns the
+  consumed byte length; `Connection.writeResponses` validates and flushes the
+  matching responses as one transport write, and
+  `consumeRequestBatch(consumed_bytes)` releases the borrowed batch. See
+  `zig build run-http1-pipeline`.
 - HTTP/2 h2c: `zig build run-http2-h2c`.
 - HTTP/3 (real QUIC/TLS handshake): `zig build run-http3-handshake`.
 - One TLS port for H2 and H1: accept with `netz.tls.alpn_server.Server`,
