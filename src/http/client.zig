@@ -309,6 +309,8 @@ pub const Connection = struct {
         };
     }
 
+    /// Send one complete request on this retained connection. The connection
+    /// keeps the protocol negotiated at connect time.
     pub fn request(
         self: *Connection,
         target: []const u8,
@@ -319,6 +321,7 @@ pub const Connection = struct {
         };
     }
 
+    /// `request` bounded by one absolute awake-clock deadline.
     pub fn requestWithDeadline(
         self: *Connection,
         target: []const u8,
@@ -329,6 +332,7 @@ pub const Connection = struct {
         return self.requestBefore(target, options, deadline);
     }
 
+    /// `request` with a relative timeout converted once at the boundary.
     pub fn requestWithTimeout(
         self: *Connection,
         target: []const u8,
@@ -844,6 +848,8 @@ pub const Client = struct {
         self.* = undefined;
     }
 
+    /// Open one connection selected by the configured protocol policy. The
+    /// caller owns the returned connection and must close it.
     pub fn connectUri(
         self: *Client,
         uri_text: []const u8,
@@ -853,6 +859,7 @@ pub const Client = struct {
         };
     }
 
+    /// `connectUri` bounded by one absolute awake-clock deadline.
     pub fn connectUriWithDeadline(
         self: *Client,
         uri_text: []const u8,
@@ -864,6 +871,7 @@ pub const Client = struct {
         );
     }
 
+    /// `connectUri` with a relative timeout converted once at the boundary.
     pub fn connectUriWithTimeout(
         self: *Client,
         uri_text: []const u8,
@@ -1230,6 +1238,9 @@ pub const Client = struct {
             );
     }
 
+    /// Send one complete request on a one-shot connection selected by the
+    /// configured protocol policy and return an owned response. Use
+    /// `http.Pool` when connections should be reused across requests.
     pub fn requestUri(
         self: *Client,
         uri_text: []const u8,
@@ -1240,6 +1251,8 @@ pub const Client = struct {
         };
     }
 
+    /// `requestUri` bounded by one absolute awake-clock deadline covering
+    /// connection selection, upload and the response.
     pub fn requestUriWithDeadline(
         self: *Client,
         uri_text: []const u8,
@@ -1253,6 +1266,7 @@ pub const Client = struct {
         );
     }
 
+    /// `requestUri` with a relative timeout converted once at the boundary.
     pub fn requestUriWithTimeout(
         self: *Client,
         uri_text: []const u8,
