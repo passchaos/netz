@@ -718,6 +718,41 @@ fn receiveBenchmarkResponses(
     expect_body: bool,
     deadline: std.Io.Clock.Timestamp,
 ) !void {
+    if (config.streams > 1) {
+        // The buffered aggregate API remains the faster multi-stream shape.
+        var seen = [_]bool{false} ** benchmark.max_streams;
+        var complete: usize = 0;
+        while (complete < config.streams) {
+            var event = try client.receiveNextResponseWithDeadline(deadline);
+            defer event.deinit(allocator);
+            const response = switch (event) {
+                .reset => return error.UnexpectedResponseReset,
+                .response => |value| value,
+            };
+            const index = benchmark.streamIndexForId(stream_ids, response.stream_id) orelse
+                return error.UnexpectedResponseStream;
+            if (seen[index] or response.value.response.status != 200 or
+                response.value.response.trailers.len != 0 or
+                try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-round") != round or
+                try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-stream-index") != index or
+                try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-streams") != config.streams or
+                try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-bytes") != config.body_bytes or
+                try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-checksum") != payloads.checksums[index])
+            {
+                return error.InvalidResponse;
+            }
+            if (expect_body) {
+                if (!std.mem.eql(u8, response.value.response.body, payloads.streams[index])) {
+                    return error.InvalidResponseBody;
+                }
+            } else if (response.value.response.body.len != 0) {
+                return error.InvalidResponseBody;
+            }
+            seen[index] = true;
+            complete += 1;
+        }
+        return;
+    }
     const State = struct {
         head_seen: bool = false,
         offset: usize = 0,
