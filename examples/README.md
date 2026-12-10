@@ -39,7 +39,7 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http3-push` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-multipath` | `run-websocket-auth` | `run-webtransport-handshake-stream` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http3-push` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-multipath` | `run-websocket-auth` | `run-webtransport-handshake-stream` |
 
 ## HTTP
 
@@ -92,14 +92,17 @@ zig build run-quic-echo
 zig build run-quic-handshake-echo
 zig build run-quic-datagram-echo
 zig build run-quic-close
+zig build run-quic-0rtt
 zig build run-quic-multipath
 ```
 
 `run-quic-echo` uses preconfigured keys; `run-quic-handshake-echo` adds the
-QUIC/TLS handshake and certificate verification; `run-quic-multipath` splits
-one STREAM across two RFC 10069 paths and prints the path that carried each
-packet. `zig build run-quic-multipath -- --failover` sends the first half on
-path 1, abandons it with PATH_ABANDON, and finishes on path 0. See
+QUIC/TLS handshake and certificate verification; `run-quic-0rtt` issues and
+caches a session ticket, then resumes with a 0-RTT PING and verifies
+`early_data_status = .accepted`; `run-quic-multipath` splits one STREAM across
+two RFC 10069 paths and prints the path that carried each packet.
+`zig build run-quic-multipath -- --failover` sends the first half on path 1,
+abandons it with PATH_ABANDON, and finishes on path 0. See
 `docs/quicz_parity.md`, `docs/rfc10069_multipath_plan.md` and
 `docs/protocol_api_map.md` for ownership and deadline rules.
 

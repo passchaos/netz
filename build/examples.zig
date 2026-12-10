@@ -519,6 +519,12 @@ pub const specs = [_]Spec{
         .description = "Run a local QUIC application-close smoke test",
     },
     .{
+        .exe_name = "netz-quic-0rtt",
+        .path = "examples/quic/quic_0rtt.zig",
+        .run_step = "run-quic-0rtt",
+        .description = "Run a local QUIC 0-RTT ticket resumption example",
+    },
+    .{
         .exe_name = "netz-quic-multipath",
         .path = "examples/quic/quic_multipath.zig",
         .run_step = "run-quic-multipath",
