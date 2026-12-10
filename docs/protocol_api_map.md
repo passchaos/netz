@@ -50,13 +50,14 @@ All slice forms have `WithTimeout` and `WithDeadline` counterparts where the
 contiguous form does; borrowed slices must outlive the call, including bounded
 write retries.
 
-Negotiation and priority observation:
+Negotiation and lifecycle observation:
 
 | Layer | Accessor | Meaning |
 | --- | --- | --- |
 | WebSocket H1/H2/H3 | `compressionNegotiated()` | RFC 7692 permessage-deflate was negotiated |
 | HTTP/2 | `Connection.peerPriority(stream_id)`, `peerPriorityFieldValue(stream_id)` | Retained RFC 9218 signal and raw field value |
 | HTTP/3 | `HandshakeServerSession.peerPriority(stream_id)` | Retained RFC 9218 signal, including a PRIORITY_UPDATE before HEADERS |
+| WebSocket H1/H2/H3 | `closeSent()`, `closeReceived()` | Close handshake state |
 | HTTP/2 / HTTP/3 | `peerGoAwayLastStreamId()` / `peerGoAwayId()`, `goAwayRetryDisposition(stream_id)` | Graceful shutdown bound and retry classification |
 
 ## Ownership

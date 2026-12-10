@@ -3643,7 +3643,8 @@ pub fn Connection(comptime role: common.Role) type {
             self.close_sent.store(true, .release);
         }
 
-        fn closeSent(self: *const Self) bool {
+        /// Whether this side already sent a Close frame.
+        pub fn closeSent(self: *const Self) bool {
             return self.close_sent.load(.acquire);
         }
 
@@ -3651,7 +3652,9 @@ pub fn Connection(comptime role: common.Role) type {
             return self.closeSent() and !self.pending_write.isClose();
         }
 
-        fn closeReceived(self: *const Self) bool {
+        /// Whether the peer's Close frame was observed, or the receive half
+        /// failed (which is terminal for the session).
+        pub fn closeReceived(self: *const Self) bool {
             return self.receiveFailed() or self.close_received.load(.acquire);
         }
 

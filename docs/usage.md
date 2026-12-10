@@ -410,7 +410,8 @@ try client.sendClose(.normal_closure, "bye");
   `runtime.H2Client`/`H2Server` are RFC 8441, and `runtime.H3Client`/`H3Server`
   are RFC 9220 (the H3 connection wrappers stay under `runtime.h3`).
 - After either side starts the closing handshake, only the Close frame may be
-  sent; other writes return `error.ConnectionClosed`.
+  sent; other writes return `error.ConnectionClosed`. `closeSent()` and
+  `closeReceived()` expose the handshake state on H1, H2 and H3.
 - `closeWithDeadline`/`closeWithTimeout` are resumable: a failed or timed-out
   Close write leaves the connection open for the unbounded `close`. The
   returned `CloseHandshakeEvent` owns the peer Close frame or an in-flight

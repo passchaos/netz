@@ -137,6 +137,7 @@ pub fn main(init: std.process.Init) !void {
         .fromSeconds(1),
     ) catch null;
     if (close_event) |*event| event.deinit(allocator);
+    if (!connection.closeSent()) return error.MissingCloseSent;
 
     server_task.await(io);
     if (task.err) |err| return err;
