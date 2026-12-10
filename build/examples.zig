@@ -164,6 +164,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/3 server GOAWAY graceful-shutdown example",
     },
     .{
+        .exe_name = "netz-http3-client-goaway",
+        .path = "examples/http/http3_client_goaway.zig",
+        .run_step = "run-http3-client-goaway",
+        .description = "Run the HTTP/3 client GOAWAY push-bound example",
+    },
+    .{
         .exe_name = "netz-http3-duplex",
         .path = "examples/http/http3_duplex.zig",
         .run_step = "run-http3-duplex",
