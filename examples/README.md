@@ -84,7 +84,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo`, `run-webtransport-application-protocol` |
-| 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-h2-endpoint`, `run-webtransport-h2-reconnecting`, `run-webtransport-connect-rejected`, `run-webtransport-key-update`, `run-webtransport-h2-key-update` |
+| 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-h2-endpoint`, `run-webtransport-h2-reconnecting`, `run-webtransport-connect-rejected`, `run-webtransport-h2-connect-rejected`, `run-webtransport-key-update`, `run-webtransport-h2-key-update` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel,
@@ -281,6 +281,7 @@ zig build run-webtransport-h2-endpoint
 zig build run-webtransport-h2-reconnecting
 zig build run-webtransport-application-protocol
 zig build run-webtransport-connect-rejected
+zig build run-webtransport-h2-connect-rejected
 zig build run-webtransport-key-update
 zig build run-webtransport-h2-key-update
 zig build run-webtransport-endpoint-sessions
@@ -304,8 +305,10 @@ state, and a later `connect` lands on a new connection generation through
 `h2.ReconnectingEndpointClient`. `run-webtransport-application-protocol`
 negotiates `echo.v2` from a client preference list against a server allowlist
 and verifies `applicationProtocol()` on both sides.
-`run-webtransport-connect-rejected` rejects the Extended CONNECT with a body
-and inspects it through `connectAttempt`'s `status()`/`body()`.
+`run-webtransport-connect-rejected` rejects the H3 Extended CONNECT with a body
+and inspects it through `connectAttempt`'s `status()`/`body()`;
+`run-webtransport-h2-connect-rejected` covers the same shape on the HTTP/2
+capsule endpoint.
 `run-webtransport-key-update` initiates a TLS 1.3 key update and proves the
 server observes the peer counter before echoing under the new key phase;
 `run-webtransport-h2-key-update` shows the HTTP/2 connection-wide rotation

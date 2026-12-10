@@ -666,6 +666,12 @@ pub const specs = [_]Spec{
         .description = "Inspect a rejected WebTransport Extended CONNECT response",
     },
     .{
+        .exe_name = "netz-webtransport-h2-connect-rejected",
+        .path = "examples/webtransport/h2_connect_rejected.zig",
+        .run_step = "run-webtransport-h2-connect-rejected",
+        .description = "Inspect a rejected HTTP/2 WebTransport CONNECT response",
+    },
+    .{
         .exe_name = "netz-webtransport-key-update",
         .path = "examples/webtransport/key_update.zig",
         .run_step = "run-webtransport-key-update",

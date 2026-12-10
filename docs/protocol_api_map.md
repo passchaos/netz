@@ -27,7 +27,10 @@ variant follows the same client/server/endpoint split under `webtransport.h2`.
 `HandshakeClientSession.connectAttempt*` preserves a non-2xx Extended CONNECT
 response for application inspection (`status()`/`body()`/`responseHeader()`);
 on the server, `PendingSession.rejectWithBody` consumes the pending session and
-returns the rejected request owner. See `run-webtransport-connect-rejected`.
+returns the rejected request owner. The HTTP/2 endpoint mirrors this through
+`EndpointClient.connectAttempt*` and `PendingRequest.rejectWithTimeout`. See
+`run-webtransport-connect-rejected` and
+`run-webtransport-h2-connect-rejected`.
 
 HTTP/3 has the same protected/handshake split: `runtime.Client`/`Server`
 speak HTTP/3 over an established QUIC connection, while
