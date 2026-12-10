@@ -288,15 +288,17 @@ zig build run-webtransport-endpoint-sessions
 zig build run-webtransport-endpoint-serve
 ```
 
-The first example is the HTTP/3 handshake-backed stream path; it also sends
-an advisory WT_DRAIN_SESSION followed by a WebTransport CLOSE and verifies the
-server observes the drain event, the application code and the reason. The
-second adds DATAGRAMs; the third is the HTTP/2 capsule mapping.
-The fourth opens two sessions over one QUIC connection through
-`EndpointClient`/`EndpointServer`, echoes one DATAGRAM per session and closes
-them independently. The fifth drives the same endpoint layer through
-`EndpointServer.serveUntil`: the handler accepts the CONNECT, echoes one
-DATAGRAM and stops the loop through its shutdown event.
+`run-webtransport-handshake-stream` is the HTTP/3 handshake-backed stream path;
+it also sends an advisory WT_DRAIN_SESSION followed by a WebTransport CLOSE and
+verifies the server observes the drain event, the application code and the
+reason. `run-webtransport-datagram-echo` adds DATAGRAMs;
+`run-webtransport-h2-capsule-echo` is the HTTP/2 capsule mapping.
+`run-webtransport-endpoint-sessions` opens two sessions over one QUIC
+connection through `EndpointClient`/`EndpointServer`, echoes one DATAGRAM per
+session and closes them independently. `run-webtransport-endpoint-serve`
+drives the same endpoint layer through `EndpointServer.serveUntil`: the
+handler accepts the CONNECT, echoes one DATAGRAM and stops the loop through
+its shutdown event.
 `run-webtransport-h2-endpoint` is the HTTP/2 capsule counterpart: one
 TLS/h2 connection owned by `h2.EndpointServer`, one accepted Session and one
 echoed DATAGRAM. `run-webtransport-h2-reconnecting` rotates the TLS/h2
