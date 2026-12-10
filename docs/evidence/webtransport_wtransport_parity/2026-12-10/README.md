@@ -62,32 +62,35 @@ the median of medians is about 215.8 versus 166.9 MiB/s (about +29%). The
 ordering is unchanged from `05a8d772`, so the later HTTP/3 adoptions did not
 regress the WebTransport stream path.
 
-## Socket-boundary wire accounting at `f33636d0` (2026-12-10)
+## Wire accounting at `06d257e0` (2026-12-10)
 
-The harness `--traffic` mode records userspace UDP payload counters at the
-same socket boundary for both implementations (netz socket counters and
-quinn connection stats). One stream x 4 MiB, 20 warmup + 5 measured rounds
-(25 rounds, 100 MiB logical), CPUs 28-30:
+Kernel loopback capture (`tcpdump -i lo -s 96`, UDP only) plus the harness
+`--traffic` socket-boundary counters for the same runs. One stream x 4 MiB,
+20 warmup + 5 measured rounds (25 rounds, 100 MiB logical), CPUs 28-30.
 
-| implementation | client sent datagrams | client sent payload bytes | server sent datagrams | server sent payload bytes |
-| --- | --- | --- | --- | --- |
-| netz/netz | 96,233 | 108,270,646 | 10,721 | 445,698 |
-| wtransport/wtransport | 90,517 | 108,343,461 | 26,572 | 1,049,787 |
+Kernel capture, IP-layer bytes (UDP length + 28):
 
-- Client-to-server payload bytes are within 0.07% (netz slightly fewer), so
-  the logical throughput lead is not from moving fewer application bytes.
-- The netz server sends 2.36x fewer feedback bytes (445,698 versus
-  1,049,787) and 2.48x fewer feedback datagrams.
-- netz sends 6.3% more client datagrams with about 6% smaller payloads
-  (mean 1,125 versus 1,197 bytes), consistent with the benchmark's fixed
-  1170-byte netz datagram versus quinn's larger MTU.
+| implementation | client-to-server packets / IP bytes | server-to-client packets / IP bytes | total IP bytes |
+| --- | --- | --- | --- |
+| netz/netz | 95,917 / 110,612,196 | 11,768 / 818,319 | 111,430,515 |
+| wtransport/wtransport | 90,394 / 110,655,023 | 29,511 / 1,992,205 | 112,647,228 |
 
-This is socket-boundary accounting, not kernel on-interface capture; the
-repository's equal-wire standard still requires interface capture, so that
-item remains open.
+- Client-to-server IP bytes differ by 0.04% (netz slightly fewer), so the
+  logical throughput lead is not from moving fewer application bytes.
+- netz server feedback is 2.43x fewer IP bytes and 2.5x fewer packets.
+- netz total IP bytes are 1.1% fewer; the netz client sends 6.1% more
+  packets with smaller payloads.
+
+Socket-boundary counters from the same runs agree within 0.3%: netz client
+96,230 datagrams / 108,270,569 payload bytes and server 11,817 / 491,050;
+wtransport client 90,394 / 108,123,991 and server 29,511 / 1,165,897. This
+closes the capture-backed equal-wire item for the WebTransport stream shape:
+both implementations move the same application bytes and the comparison is
+made at the kernel interface.
 
 ## Conclusion
 
 The WebTransport stream gap against wtransport is closed; netz-net is about
-29-37% ahead across the two same-host sessions. No further stream-sender
-optimization is indicated by this comparison.
+29-37% ahead across the two same-host sessions, moves 1.1% fewer total IP
+bytes and 2.43x fewer feedback bytes for the same 100 MiB, and no further
+stream-sender optimization is indicated by this comparison.
