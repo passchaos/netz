@@ -154,8 +154,6 @@ pub fn main() !void {
     var echo_task = io.async(Echo.run, .{&echo_state});
     defer echo_task.cancel(io);
 
-    // The H2 facade has no implicit authority, so the caller supplies the
-    // deployment template. The default MASQUE path is expanded per target.
     var client = try netz.http2.runtime.Client.connect(
         allocator,
         io,
@@ -163,17 +161,13 @@ pub fn main() !void {
         .{ .max_frame_payload = 4096, .max_body_bytes = 128 * 1024 },
     );
     defer client.close();
-    const template = try netz.http3.connect_udp.UriTemplate.compile(
-        "https://localhost/.well-known/masque/udp/{target_host}/{target_port}/",
-    );
     var path_storage: [192]u8 = undefined;
-    var session = try client.openConnectUdpWithTimeout(
-        template,
+    var session = try client.openConnectUdpDefaultWithTimeout(
         .{
             .host = "127.0.0.1",
             .port = echo_socket.address.ip4.port,
         },
-        &.{},
+        "localhost",
         &path_storage,
         .fromSeconds(5),
     );

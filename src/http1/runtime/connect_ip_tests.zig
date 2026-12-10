@@ -161,14 +161,10 @@ test "HTTP/1 TLS CONNECT-IP exchanges configuration and IP packets" {
         .{ .verify_host = false },
     );
     defer client.close();
-    const template = try http3.connect_ip.UriTemplate.compile(
-        "https://localhost/.well-known/masque/ip/{target}/{ipproto}/",
-    );
     var uri_storage: [256]u8 = undefined;
-    var session = try client.openConnectIpWithTimeout(
-        template,
+    var session = try client.openConnectIpDefaultWithTimeout(
         .{ .target = "192.0.2.0/24", .ip_protocol = 6 },
-        &.{},
+        "localhost",
         &uri_storage,
         .fromSeconds(5),
     );

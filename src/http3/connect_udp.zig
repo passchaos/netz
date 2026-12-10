@@ -70,7 +70,13 @@ pub fn Protocol(comptime Http3: type) type {
             capsule.protocol_header,
         };
 
-        pub fn defaultPathLen(target: Target) Error!usize {
+        pub const DefaultPathError = error{
+            BufferTooShort,
+            IntegerOverflow,
+            InvalidTarget,
+        };
+
+        pub fn defaultPathLen(target: Target) DefaultPathError!usize {
             try target.validate();
             var host_len: usize = 0;
             for (target.host) |byte| {
@@ -91,7 +97,7 @@ pub fn Protocol(comptime Http3: type) type {
         pub fn writeDefaultPath(
             out: []u8,
             target: Target,
-        ) Error![]u8 {
+        ) DefaultPathError![]u8 {
             const needed = try defaultPathLen(target);
             if (out.len < needed) return error.BufferTooShort;
             @memcpy(out[0..default_path_prefix.len], default_path_prefix);

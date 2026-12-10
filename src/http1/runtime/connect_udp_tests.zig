@@ -132,13 +132,9 @@ test "HTTP/1 CONNECT-UDP resumes fragmented capsules after timeout" {
             &uri_storage,
         ),
     );
-    const template = try http3.connect_udp.UriTemplate.compile(
-        "http://localhost/.well-known/masque/udp/{target_host}/{target_port}/",
-    );
-    var session = try client.openConnectUdpWithTimeout(
-        template,
+    var session = try client.openConnectUdpDefaultWithTimeout(
         .{ .host = "dns.example", .port = 53 },
-        &.{},
+        "localhost",
         &uri_storage,
         .fromSeconds(5),
     );

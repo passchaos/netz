@@ -185,14 +185,10 @@ test "HTTP/2 TLS CONNECT-IP exchanges configuration and IP packets" {
         } },
     );
     defer client.close();
-    const template = try http3.connect_ip.UriTemplate.compile(
-        "https://localhost/.well-known/masque/ip/{target}/{ipproto}/",
-    );
     var path_storage: [256]u8 = undefined;
-    var session = try client.openConnectIpWithTimeout(
-        template,
+    var session = try client.openConnectIpDefaultWithTimeout(
         .{},
-        &.{},
+        "localhost",
         &path_storage,
         .fromSeconds(5),
     );

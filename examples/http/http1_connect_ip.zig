@@ -170,19 +170,15 @@ pub fn main() !void {
     );
     defer client.close();
 
-    const template = try netz.http3.connect_ip.UriTemplate.compile(
-        "https://localhost/.well-known/masque/ip/{target}/{ipproto}/",
-    );
     var uri_storage: [256]u8 = undefined;
     var configuration = netz.http3.connect_ip.ConfigurationState.init(
         allocator,
         .{},
     );
     defer configuration.deinit();
-    var session = try client.openConnectIpWithTimeout(
-        template,
+    var session = try client.openConnectIpDefaultWithTimeout(
         .{ .target = "192.0.2.0/24", .ip_protocol = 6 },
-        &.{},
+        "localhost",
         &uri_storage,
         .fromSeconds(5),
     );

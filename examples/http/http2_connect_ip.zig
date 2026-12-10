@@ -186,9 +186,6 @@ pub fn main() !void {
     );
     defer client.close();
 
-    const template = try netz.http3.connect_ip.UriTemplate.compile(
-        "https://localhost/.well-known/masque/ip/{target}/{ipproto}/",
-    );
     // The bound state must outlive the Session that references it.
     var configuration = netz.http3.connect_ip.ConfigurationState.init(
         allocator,
@@ -196,10 +193,9 @@ pub fn main() !void {
     );
     defer configuration.deinit();
     var path_storage: [256]u8 = undefined;
-    var session = try client.openConnectIpWithTimeout(
-        template,
+    var session = try client.openConnectIpDefaultWithTimeout(
         .{},
-        &.{},
+        "localhost",
         &path_storage,
         .fromSeconds(5),
     );

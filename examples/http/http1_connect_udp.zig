@@ -163,17 +163,13 @@ pub fn main() !void {
         .{ .max_head_bytes = 4096, .max_body_bytes = 4096 },
     );
     defer client.close();
-    const template = try netz.http3.connect_udp.UriTemplate.compile(
-        "http://localhost/.well-known/masque/udp/{target_host}/{target_port}/",
-    );
     var uri_storage: [256]u8 = undefined;
-    var session = try client.openConnectUdpWithTimeout(
-        template,
+    var session = try client.openConnectUdpDefaultWithTimeout(
         .{
             .host = "127.0.0.1",
             .port = echo_socket.address.ip4.port,
         },
-        &.{},
+        "localhost",
         &uri_storage,
         .fromSeconds(5),
     );

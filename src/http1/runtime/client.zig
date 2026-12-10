@@ -2688,9 +2688,10 @@ pub const Client = struct {
         deadline: ?std.Io.Clock.Timestamp,
     ) Error!ConnectUdpSession {
         try target.validate();
-        const expected_scheme: []const u8 = if (self.tls_conn != null or
-            self.tls_vail_conn != null) "https" else "http";
-        if (!std.ascii.eqlIgnoreCase(template.scheme, expected_scheme)) {
+        if (!std.ascii.eqlIgnoreCase(
+            template.scheme,
+            self.connectScheme(),
+        )) {
             return error.InvalidUriTemplate;
         }
         const request_target = try template.expandUriInto(
@@ -2699,6 +2700,91 @@ pub const Client = struct {
             target.port,
             variables,
         );
+        return self.openConnectUdpTargetUntil(
+            request_target,
+            template.authority,
+            deadline,
+        );
+    }
+
+    /// Open the standards-defined default MASQUE path. The template form
+    /// remains for custom deployment routes.
+    pub fn openConnectUdpDefault(
+        self: *Client,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        uri_storage: []u8,
+    ) Error!ConnectUdpSession {
+        return self.openConnectUdpDefaultUntil(
+            target,
+            authority,
+            uri_storage,
+            null,
+        );
+    }
+
+    pub fn openConnectUdpDefaultWithTimeout(
+        self: *Client,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        uri_storage: []u8,
+        timeout: std.Io.Duration,
+    ) Error!ConnectUdpSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectUdpDefaultWithDeadline(
+            target,
+            authority,
+            uri_storage,
+            .fromNow(self.io, .{ .raw = timeout, .clock = .awake }),
+        );
+    }
+
+    pub fn openConnectUdpDefaultWithDeadline(
+        self: *Client,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        uri_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) Error!ConnectUdpSession {
+        _ = try deadline_policy.usableAwake(self.io, deadline);
+        return self.openConnectUdpDefaultUntil(
+            target,
+            authority,
+            uri_storage,
+            deadline,
+        );
+    }
+
+    fn openConnectUdpDefaultUntil(
+        self: *Client,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        uri_storage: []u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) Error!ConnectUdpSession {
+        const scheme = self.connectScheme();
+        const prefix_len = scheme.len + 3 + authority.len;
+        if (uri_storage.len < prefix_len) return error.BufferTooShort;
+        @memcpy(uri_storage[0..scheme.len], scheme);
+        @memcpy(uri_storage[scheme.len..][0..3], "://");
+        @memcpy(uri_storage[scheme.len + 3 ..][0..authority.len], authority);
+        const path = try http3.connect_udp.writeDefaultPath(
+            uri_storage[prefix_len..],
+            target,
+        );
+        return self.openConnectUdpTargetUntil(
+            uri_storage[0 .. prefix_len + path.len],
+            authority,
+            deadline,
+        );
+    }
+
+    fn openConnectUdpTargetUntil(
+        self: *Client,
+        request_target: []const u8,
+        authority: []const u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) Error!ConnectUdpSession {
         const headers = [_]http1.Header{.{
             .name = http3.capsule.header_name,
             .value = http3.capsule.header_value_true,
@@ -2712,7 +2798,7 @@ pub const Client = struct {
         };
         try self.writeUpgradeRequest(
             request_target,
-            template.authority,
+            authority,
             http3.connect_udp.protocol,
             &headers,
         );
@@ -2726,6 +2812,13 @@ pub const Client = struct {
             ConnectUdpTunnel.init(self.allocator, tunnel),
             .{},
         );
+    }
+
+    fn connectScheme(self: *const Client) []const u8 {
+        return if (self.tls_conn != null or self.tls_vail_conn != null)
+            "https"
+        else
+            "http";
     }
 
     /// Open RFC 9484 CONNECT-IP over an encrypted HTTP/1.1 Upgrade.
@@ -2801,6 +2894,94 @@ pub const Client = struct {
             scope,
             variables,
         );
+        return self.openConnectIpTargetUntil(
+            request_target,
+            template.authority(),
+            deadline,
+        );
+    }
+
+    /// Open the standards-defined default MASQUE IP path. The template form
+    /// remains for custom deployment routes.
+    pub fn openConnectIpDefault(
+        self: *Client,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        uri_storage: []u8,
+    ) Error!ConnectIpSession {
+        return self.openConnectIpDefaultUntil(
+            scope,
+            authority,
+            uri_storage,
+            null,
+        );
+    }
+
+    pub fn openConnectIpDefaultWithTimeout(
+        self: *Client,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        uri_storage: []u8,
+        timeout: std.Io.Duration,
+    ) Error!ConnectIpSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectIpDefaultWithDeadline(
+            scope,
+            authority,
+            uri_storage,
+            .fromNow(self.io, .{ .raw = timeout, .clock = .awake }),
+        );
+    }
+
+    pub fn openConnectIpDefaultWithDeadline(
+        self: *Client,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        uri_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) Error!ConnectIpSession {
+        _ = try deadline_policy.usableAwake(self.io, deadline);
+        return self.openConnectIpDefaultUntil(
+            scope,
+            authority,
+            uri_storage,
+            deadline,
+        );
+    }
+
+    fn openConnectIpDefaultUntil(
+        self: *Client,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        uri_storage: []u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) Error!ConnectIpSession {
+        if (self.tls_conn == null and self.tls_vail_conn == null) {
+            return error.EncryptionRequired;
+        }
+        const scheme = self.connectScheme();
+        const prefix_len = scheme.len + 3 + authority.len;
+        if (uri_storage.len < prefix_len) return error.BufferTooShort;
+        @memcpy(uri_storage[0..scheme.len], scheme);
+        @memcpy(uri_storage[scheme.len..][0..3], "://");
+        @memcpy(uri_storage[scheme.len + 3 ..][0..authority.len], authority);
+        const path = try http3.connect_ip.writeDefaultPath(
+            uri_storage[prefix_len..],
+            scope,
+        );
+        return self.openConnectIpTargetUntil(
+            uri_storage[0 .. prefix_len + path.len],
+            authority,
+            deadline,
+        );
+    }
+
+    fn openConnectIpTargetUntil(
+        self: *Client,
+        request_target: []const u8,
+        authority: []const u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) Error!ConnectIpSession {
         const headers = [_]http1.Header{.{
             .name = http3.capsule.header_name,
             .value = http3.capsule.header_value_true,
@@ -2814,7 +2995,7 @@ pub const Client = struct {
         };
         try self.writeUpgradeRequest(
             request_target,
-            template.authority(),
+            authority,
             http3.connect_ip.protocol,
             &headers,
         );

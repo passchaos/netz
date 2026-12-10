@@ -37,7 +37,8 @@ the default MASQUE URI Template and Context ID framing. HTTP/3 entry points
 are `HandshakeClient.openConnectUdp*` (blocking, including the template
 forms) or the lower-level `startConnectUdp*`/`acceptConnectUdpResponse`, plus
 `HandshakeServerSession.acceptConnectUdp*`/`connectUdpSession`; HTTP/1.1 and
-HTTP/2 use `Client.openConnectUdp*` and `Connection.acceptConnectUdp*`, with
+HTTP/2 use `Client.openConnectUdp*` (including the `openConnectUdpDefault*`
+default-path forms) and `Connection.acceptConnectUdp*`, with
 `http3.connect_udp.relay.run` forwarding Context ID 0 DATAGRAM Capsules to a
 caller-owned UDP socket. HTTP/1.1 requests use the absolute-form GET/Upgrade
 mapping and require an `http` template in cleartext, `https` behind TLS. `http3.runtime.ConnectUdpDispatcherRelay` relays many
@@ -47,7 +48,8 @@ template forms) or the lower-level `startConnectIp*`/
 `acceptConnectIpResponse`, plus `HandshakeServerSession.acceptConnectIp*`/
 `connectIpSession`, keep the CONNECT stream attached for configuration
 Capsules while Context ID 0 IP packets use QUIC DATAGRAMs. HTTP/1.1 and HTTP/2
-require TLS and expose the same model through `Client.openConnectIp*`,
+require TLS and expose the same model through `Client.openConnectIp*`
+(including the `openConnectIpDefault*` default-scope forms),
 `Connection.acceptConnectIp*` and a capsule session whose `receiveEvent*`
 returns `.capsule` and `.payload` events in arrival order. HTTP/1.1 uses the
 Upgrade mapping; pin trust through the vail client's `server_verifier`. See

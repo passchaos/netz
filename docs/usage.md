@@ -171,9 +171,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   `http3.connect_udp.relay.run` forwards between a session and a
   caller-owned UDP socket. The HTTP/1.1 mapping is an absolute-form GET plus
   `Upgrade: connect-udp`; its template scheme must be `http` in cleartext and
-  `https` behind TLS. See `zig build run-http1-connect-udp`,
-  `zig build run-http2-connect-udp` and `zig build run-http3-connect-udp`, and
-  [connect.md](connect.md) for the full MASQUE guide.
+  `https` behind TLS. H1/H2 also expose `openConnectUdpDefault*`, which expands
+  the standards-defined default path from the target and authority. See
+  `zig build run-http1-connect-udp`, `zig build run-http2-connect-udp` and
+  `zig build run-http3-connect-udp`, and [connect.md](connect.md) for the full
+  MASQUE guide.
 - RFC 9484 CONNECT-IP: `HandshakeClient.openConnectIp(scope, authority,
   storage)` (or the `WithTimeout`/`WithDeadline`/`WithTemplate` forms) opens
   one association that carries reliable configuration Capsules
@@ -183,8 +185,10 @@ std.debug.print("{t} {d}: {s}\n", .{
   `acceptConnectIpForScope` after route matching) and open
   `connectIpSession`. Bind a `http3.connect_ip.ConfigurationState` on both
   sides to validate request IDs and apply peer snapshots transactionally; it
-  must outlive the Session. HTTP/1.1 and HTTP/2 require TLS: `openConnectIp*`
-  and `acceptConnectIpDefault` return a capsule session whose
+  must outlive the Session. HTTP/1.1 and HTTP/2 require TLS:
+  `openConnectIpDefault*` expands the default scope path, `openConnectIp*`
+  accepts a deployment template, and `acceptConnectIpDefault` return a capsule
+  session whose
   `receiveEvent*` reports `.capsule` and `.payload` in one ordered stream.
   HTTP/1.1 uses the Upgrade mapping and can pin the server key through the
   vail TLS client (`connectVailTlsHost`). See

@@ -5771,6 +5771,88 @@ pub const Connection = struct {
             target.port,
             variables,
         );
+        return self.openConnectUdpPathUntil(
+            request_path,
+            template.authority,
+            deadline,
+        );
+    }
+
+    /// Open the standards-defined default MASQUE path. The template form
+    /// remains for custom deployment routes.
+    pub fn openConnectUdpDefault(
+        self: *Connection,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        path_storage: []u8,
+    ) Error!ConnectUdpSession {
+        return self.openConnectUdpDefaultUntil(
+            target,
+            authority,
+            path_storage,
+            null,
+        ) catch |err| switch (err) {
+            error.Timeout => unreachable,
+            else => |other| return @errorCast(other),
+        };
+    }
+
+    pub fn openConnectUdpDefaultWithTimeout(
+        self: *Connection,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        path_storage: []u8,
+        timeout: std.Io.Duration,
+    ) ResponseTimeoutError!ConnectUdpSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectUdpDefaultWithDeadline(
+            target,
+            authority,
+            path_storage,
+            .fromNow(self.io, .{ .raw = timeout, .clock = .awake }),
+        );
+    }
+
+    pub fn openConnectUdpDefaultWithDeadline(
+        self: *Connection,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        path_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) ResponseTimeoutError!ConnectUdpSession {
+        _ = try deadline_policy.usableAwake(self.io, deadline);
+        return self.openConnectUdpDefaultUntil(
+            target,
+            authority,
+            path_storage,
+            deadline,
+        );
+    }
+
+    fn openConnectUdpDefaultUntil(
+        self: *Connection,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        path_storage: []u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) ResponseTimeoutError!ConnectUdpSession {
+        const request_path = try http3.connect_udp.writeDefaultPath(
+            path_storage,
+            target,
+        );
+        return self.openConnectUdpPathUntil(
+            request_path,
+            authority,
+            deadline,
+        );
+    }
+
+    fn openConnectUdpPathUntil(
+        self: *Connection,
+        request_path: []const u8,
+        authority: []const u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) ResponseTimeoutError!ConnectUdpSession {
         const headers = [_]http2.Hpack.HeaderField{.{
             .name = http3.capsule.header_name,
             .value = http3.capsule.header_value_true,
@@ -5779,18 +5861,18 @@ pub const Connection = struct {
             try self.openExtendedConnectWithDeadline(.{
                 .method = "CONNECT",
                 .path = request_path,
-                .scheme = template.scheme,
+                .scheme = "https",
                 .protocol = http3.connect_udp.protocol,
-                .authority = template.authority,
+                .authority = authority,
                 .headers = &headers,
             }, absolute)
         else
             try self.openExtendedConnect(.{
                 .method = "CONNECT",
                 .path = request_path,
-                .scheme = template.scheme,
+                .scheme = "https",
                 .protocol = http3.connect_udp.protocol,
-                .authority = template.authority,
+                .authority = authority,
                 .headers = &headers,
             });
         var response_owned = true;
@@ -5886,6 +5968,89 @@ pub const Connection = struct {
             scope,
             variables,
         );
+        return self.openConnectIpPathUntil(
+            request_path,
+            template.authority(),
+            deadline,
+        );
+    }
+
+    /// Open the standards-defined default MASQUE IP path. The template form
+    /// remains for custom deployment routes.
+    pub fn openConnectIpDefault(
+        self: *Connection,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        path_storage: []u8,
+    ) Error!ConnectIpSession {
+        return self.openConnectIpDefaultUntil(
+            scope,
+            authority,
+            path_storage,
+            null,
+        ) catch |err| switch (err) {
+            error.Timeout => unreachable,
+            else => |other| return @errorCast(other),
+        };
+    }
+
+    pub fn openConnectIpDefaultWithTimeout(
+        self: *Connection,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        path_storage: []u8,
+        timeout: std.Io.Duration,
+    ) ResponseTimeoutError!ConnectIpSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectIpDefaultWithDeadline(
+            scope,
+            authority,
+            path_storage,
+            .fromNow(self.io, .{ .raw = timeout, .clock = .awake }),
+        );
+    }
+
+    pub fn openConnectIpDefaultWithDeadline(
+        self: *Connection,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        path_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) ResponseTimeoutError!ConnectIpSession {
+        _ = try deadline_policy.usableAwake(self.io, deadline);
+        return self.openConnectIpDefaultUntil(
+            scope,
+            authority,
+            path_storage,
+            deadline,
+        );
+    }
+
+    fn openConnectIpDefaultUntil(
+        self: *Connection,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        path_storage: []u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) ResponseTimeoutError!ConnectIpSession {
+        const request_path = try http3.connect_ip.writeDefaultPath(
+            path_storage,
+            scope,
+        );
+        return self.openConnectIpPathUntil(
+            request_path,
+            authority,
+            deadline,
+        );
+    }
+
+    fn openConnectIpPathUntil(
+        self: *Connection,
+        request_path: []const u8,
+        authority: []const u8,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) ResponseTimeoutError!ConnectIpSession {
+        if (!self.encryptedTransport()) return error.EncryptionRequired;
         const headers = [_]http2.Hpack.HeaderField{.{
             .name = http3.capsule.header_name,
             .value = http3.capsule.header_value_true,
@@ -5894,18 +6059,18 @@ pub const Connection = struct {
             try self.openExtendedConnectWithDeadline(.{
                 .method = "CONNECT",
                 .path = request_path,
-                .scheme = template.scheme(),
+                .scheme = "https",
                 .protocol = http3.connect_ip.protocol,
-                .authority = template.authority(),
+                .authority = authority,
                 .headers = &headers,
             }, absolute)
         else
             try self.openExtendedConnect(.{
                 .method = "CONNECT",
                 .path = request_path,
-                .scheme = template.scheme(),
+                .scheme = "https",
                 .protocol = http3.connect_ip.protocol,
-                .authority = template.authority(),
+                .authority = authority,
                 .headers = &headers,
             });
         var response_owned = true;

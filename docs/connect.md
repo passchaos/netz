@@ -115,8 +115,11 @@ split remains for interleaved work. The returned session exposes both planes:
 `sendCapsule*`/`receiveCapsule*` and `send*`/`receive*`.
 
 HTTP/1.1 and HTTP/2 return a capsule session directly from
-`openConnectUdp*`/`openConnectIp*`. CONNECT-IP sessions report both planes as
-one ordered event stream: `receiveEvent*` yields `.capsule` or `.payload`.
+`openConnectUdp*`/`openConnectIp*`. Their `openConnectUdpDefault*`/
+`openConnectIpDefault*` forms expand the standards-defined default path from
+the target and authority; the template forms remain for custom deployment
+routes. CONNECT-IP sessions report both planes as one ordered event stream:
+`receiveEvent*` yields `.capsule` or `.payload`.
 
 The minimal HTTP/3 client exchange:
 
@@ -134,20 +137,19 @@ var echoed = try udp.receiveIntoWithTimeout(
 );
 ```
 
-The HTTP/2 equivalent compiles the deployment template once:
+The HTTP/2 equivalent uses the default-path helper:
 
 ```zig
-const template = try netz.http3.connect_udp.UriTemplate.compile(
-    "https://proxy.example/.well-known/masque/udp/{target_host}/{target_port}/",
-);
-var udp = try connection.openConnectUdpWithTimeout(
-    template,
+var udp = try connection.openConnectUdpDefaultWithTimeout(
     .{ .host = "192.0.2.53", .port = 53 },
-    &.{},
+    "proxy.example",
     &path_storage,
     .fromSeconds(5),
 );
 ```
+
+For a custom deployment route, compile a template and call the template form
+(`openConnectUdpWithTimeout(template, target, variables, ...)`).
 
 ## 5. Server flow and relays
 
