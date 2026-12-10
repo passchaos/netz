@@ -1019,6 +1019,11 @@ pub const EarlyDataFlight = struct {
     }
 };
 
+/// Complete a certificate-verified QUIC client handshake over `endpoint` and
+/// return the established 1-RTT connection. Raw handshakes do not install a
+/// trust policy implicitly; configure `server_auth`/`system_store`/
+/// `system_environ`/`root_source` or call
+/// `client_trust.applyPlatformRootDefault` first.
 pub fn connect(endpoint: *quic.runtime.Endpoint, peer: net.IpAddress, options: ClientOptions) Error!EstablishedConnection {
     return connectFrom(
         endpoint,
@@ -1046,6 +1051,8 @@ pub fn connectWithDeadline(
     );
 }
 
+/// `connectWithDeadline` with a relative timeout converted once at the
+/// boundary.
 pub fn connectWithTimeout(
     endpoint: *quic.runtime.Endpoint,
     peer: net.IpAddress,
@@ -2035,6 +2042,9 @@ fn connectAttempt(
     );
 }
 
+/// Accept one QUIC client handshake on `endpoint` and return the established
+/// 1-RTT connection. `options.identity` supplies the certificate and signer;
+/// the caller owns endpoint receive servicing.
 pub fn accept(endpoint: *quic.runtime.Endpoint, options: ServerOptions) Error!EstablishedConnection {
     return acceptInternal(
         endpoint,
@@ -2060,6 +2070,8 @@ pub fn acceptWithDeadline(
     );
 }
 
+/// `acceptWithDeadline` with a relative timeout converted once at the
+/// boundary.
 pub fn acceptWithTimeout(
     endpoint: *quic.runtime.Endpoint,
     options: ServerOptions,
