@@ -585,6 +585,12 @@ pub const specs = [_]Spec{
         .description = "Run real-handshake WebTransport bidi/uni stream echo",
     },
     .{
+        .exe_name = "netz-webtransport-endpoint-sessions",
+        .path = "examples/webtransport/endpoint_sessions.zig",
+        .run_step = "run-webtransport-endpoint-sessions",
+        .description = "Run two WebTransport sessions on one QUIC connection",
+    },
+    .{
         .exe_name = "netz-bench-quic-short-packet",
         .path = "examples/benchmarks/bench_quic_short_packet.zig",
         .run_step = "bench-quic-short-packet",

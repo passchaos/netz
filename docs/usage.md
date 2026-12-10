@@ -482,8 +482,11 @@ server address is already resolved (the address-based form shown in
 
 Runnable: `zig build run-webtransport-handshake-stream` (streams plus a
 verified CLOSE code/reason), `zig build run-webtransport-datagram-echo`
-(unreliable DATAGRAMs), and `zig build run-webtransport-h2-capsule-echo`
-(HTTP/2 capsule streams with slice sends).
+(unreliable DATAGRAMs), `zig build run-webtransport-endpoint-sessions` (two
+sessions multiplexed on one QUIC connection through
+`EndpointClient`/`EndpointServer`), and
+`zig build run-webtransport-h2-capsule-echo` (HTTP/2 capsule streams with
+slice sends).
 
 ## 8. QUIC directly
 
