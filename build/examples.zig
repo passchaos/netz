@@ -520,6 +520,12 @@ pub const specs = [_]Spec{
         .description = "Run the WebSocket close handshake metadata example",
     },
     .{
+        .exe_name = "netz-websocket-h3-close-drain",
+        .path = "examples/websocket/h3_close_drain.zig",
+        .run_step = "run-websocket-h3-close-drain",
+        .description = "Drain an in-flight frame while closing a WebSocket over HTTP/3",
+    },
+    .{
         .exe_name = "netz-websocket-h3-echo",
         .path = "examples/websocket/websocket_h3_echo.zig",
         .run_step = "run-websocket-h3-echo",
