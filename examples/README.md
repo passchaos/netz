@@ -12,7 +12,7 @@ examples/
   http/          HTTP/1.1, HTTP/2 h2c, HTTP/3, unified client recipes
                  (forms, JSON, auth, download, multipart, cookies, redirects),
                  streaming and chunked bodies
-  quic/          preconfigured-key and real-handshake QUIC smoke tests
+  quic/          preconfigured-key, handshake, datagram, close and multipath smoke tests
   websocket/     WebSocket echo, WSS, RFC 8441/9220 and handshake auth
   mqtt/          finite MQTT broker and Mosquitto-style configuration runner
   grpc/          gRPC unary over HTTP/2 h2c

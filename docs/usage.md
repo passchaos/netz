@@ -481,6 +481,7 @@ zig build run-quic-echo
 zig build run-quic-handshake-echo
 zig build run-quic-datagram-echo
 zig build run-quic-close
+zig build run-quic-multipath
 ```
 
 `run-quic-handshake-echo` presents the deterministic test certificate and pins
@@ -504,6 +505,14 @@ without external fixtures.
   same caller-owned deadline.
 - One owner drives each connection; ACKs, timers and loss recovery are
   serviced by the receive path.
+- RFC 10069 multipath: `Connection.addPath` opens an extra path,
+  `sendPathNewConnectionId` binds a CID to it, and `sendOnPath` /
+  `sendManyProgressOnPath` send on it. The visitor's
+  `ReceivedPacketView.path_id` reports the carrying path; `quic.path.Scheduler`
+  is a minimal round-robin/backup cursor. `run-quic-multipath` splits one
+  STREAM across path 0 and path 1; see
+  [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) for the full
+  lifecycle and acceptance evidence.
 
 ## 9. Deadline, close and error conventions
 
