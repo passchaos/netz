@@ -208,6 +208,11 @@ browser gap. The native gate and churn gate still exercise both
 directions, DATAGRAM/stream exchange, mapped reset/stop codes, sibling
 survival, and close-code validation. This refreshes the external interop
 runtime-path evidence; capture-backed equal-wire throughput remains open. A
+socket-boundary traffic comparison at `f33636d0` (1 stream x 4 MiB, 25
+rounds) measured client-to-server UDP payload 108.27 MB for netz-net versus
+108.34 MB for wtransport-wtransport (within 0.07%), with netz server
+feedback 445,698 bytes versus 1,049,787 (2.36x fewer), so the logical lead
+is not from moving fewer bytes; kernel-capture equal-wire remains open. A
 2026-12-07 aarch64 macOS run used Firefox 161.0.1 extracted from the official
 dmg without a system-wide install. The reset-only matrix passed Origin 403,
 CONNECT, DATAGRAM `max_datagram_size` 1224/1175, bidi/uni, reset 71,
