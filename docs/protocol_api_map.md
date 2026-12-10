@@ -129,7 +129,11 @@ WebTransport keep their native entry points.
   sends CONNECTION_CLOSE(NO_ERROR). `closeWithDeadline`/`closeWithTimeout`
   bound that shutdown output with one awake-clock budget and still release the
   transport when the budget expires. `closeWithoutCloseNotify` retires locally
-  without another socket write.
+  without another socket write. Graceful GOAWAY observation is
+  cross-protocol: H2 `Connection.peerGoAwayLastStreamId()` and H3
+  `HandshakeClient.peerGoAwayId()`, plus `goAwayRetryDisposition(stream_id)`
+  on both, classify whether an unfinished request may have been processed;
+  `isReusable()` is false after a peer GOAWAY.
 
 ## TLS server authentication
 
