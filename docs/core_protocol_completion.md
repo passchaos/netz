@@ -166,6 +166,11 @@ directions ([log](evidence/core_protocol_acceptance/2026-12-10/external-http2-h2
 External RFC 10069
 interop remains open
 because no public peer implementing the published RFC was found.
+Picoquic HEAD (`6ba6804`, 2026-12-09) was later identified as a candidate:
+it implements the multipath draft with the same RFC 10069 codepoints
+(`initial_max_path_id` 0x3e and PATH_* 0x3e75-0x3e7c), so a
+draft-20/21 network interop harness is the concrete next step; see
+[the plan](rfc10069_multipath_plan.md#risks).
 
 A normative audit of the published RFC 10069 then closed the remaining
 MUST-level gaps: `initial_max_path_id` is capped at 2^32-1 with

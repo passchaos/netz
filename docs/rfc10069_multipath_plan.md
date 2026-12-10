@@ -219,6 +219,20 @@ it in the recovery queue would require candidate-index changes for a
 few-byte saving, with no wire-correctness benefit. External RFC 10069 interop
 remains blocked on the absence of a public peer.
 
+A candidate peer was identified on 2026-12-10: picoquic HEAD
+(`6ba6804`, 2026-12-09) implements the multipath draft with exactly the
+RFC 10069 codepoints - `initial_max_path_id` 0x3e, PATH_ABANDON 0x3e75,
+PATH_STATUS 0x3e76/0x3e77, PATH_NEW/RETIRE_CONNECTION_ID 0x3e78/0x3e79,
+MAX_PATH_ID 0x3e7a, PATHS_BLOCKED 0x3e7b and PATH_CIDS_BLOCKED 0x3e7c -
+matching netz's `src/quic/mod.zig` constants. Picoquic comments label the
+implementation draft-20; the published RFC is draft-21 with no wire change
+from draft-21, so the shared codepoints make a draft-20/21 interop attempt
+worthwhile. The remaining work is a network harness: the current netz
+multipath benchmark uses preconfigured 1-RTT keys, so the harness must use
+the full handshake with `initial_max_path_id` enabled and an application
+protocol that both sides speak (a minimal picoquic C peer against netz's
+handshake echo server is the smallest shape).
+
 ## Risks
 
 - Milestone 2 rewrites packet-number/nonce/recovery plumbing shared by every
