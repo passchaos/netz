@@ -1,0 +1,3 @@
+NETZ_HANDSHAKE_BENCH_PORT=4436
+record=multipath-negotiation role_pair=netz-client+netz-server run=1 local_max_path_id=1 peer_max_path_id=2 complete=true
+error: InvalidEcho

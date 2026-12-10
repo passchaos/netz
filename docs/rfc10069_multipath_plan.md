@@ -233,6 +233,17 @@ the full handshake with `initial_max_path_id` enabled and an application
 protocol that both sides speak (a minimal picoquic C peer against netz's
 handshake echo server is the smallest shape).
 
+The first external handshake succeeded at `8be35ce2`: the handshake bench
+gained a `--multipath` mode, and `picoquicdemo -M` completed the QUIC
+handshake with the netz echo server. netz logged `local_max_path_id=1
+peer_max_path_id=2`, so both endpoints parsed the other's
+`initial_max_path_id` transport parameter; the connection then reached the
+application echo and failed only on the demo payload (`InvalidEcho`).
+Evidence: `docs/evidence/rfc10069_interop/2026-12-10/README.md`. The next
+steps are a drain-mode server or a minimal picoquic client for a clean close,
+then `-A 0.0.0.0/0` path creation with netz `acceptPath` to exercise the
+PATH_* frame exchange across implementations.
+
 ## Risks
 
 - Milestone 2 rewrites packet-number/nonce/recovery plumbing shared by every
