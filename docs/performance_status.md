@@ -458,6 +458,14 @@ Netz-net is 1.88x faster than quic-go/quic-go at p50 and has the tightest
 p99; the netz server is the faster receiver. Evidence:
 `docs/evidence/linux_verify/2026-12-09/README.md`.
 
+At `a55283b9`, the same external gate measured p50 259,253 ns / 3,629
+connections/s for netz/netz, 285,970 for quic-go client + netz server,
+354,731 for netz client + quic-go server and 467,384 for quic-go/quic-go.
+Netz-net is 1.80x faster than quic-go/quic-go at p50 with the tightest p99;
+the server effect is about 26.9% and the client effect about 9.3%, so the
+lead holds after the later QUIC and HTTP/3 adoptions. Evidence:
+`docs/evidence/quic_handshake_head/2026-12-10/README.md`.
+
 Bulk QUIC versus the historical quicz reference: stream upload 311.69 versus
 228.77 MB/s, multi-stream 314.68 versus 244.85 MB/s, aggregate 730-901 versus
 503-533 MB/s, DATAGRAM 297.06 versus 228.01 MB/s. See
