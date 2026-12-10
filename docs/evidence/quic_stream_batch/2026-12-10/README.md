@@ -1,0 +1,80 @@
+# Multi-packet stream-write batching (adopted)
+
+Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
+ReleaseFast. Library revisions: `0fb81ee5` (batching) and `adf73d10`
+(packet-number offset sizing fix).
+
+## What changed
+
+`Connection.sendStreamUntil` used to stage one packet per `sendManyProgress`
+call and asserted `sent_count <= 1`. A multi-packet write therefore repeated
+the timer/ACK servicing and one socket submission per packet. The function now
+stages up to `stream_send_batch_packets` (16) packets within the stream's
+flow-control credit, submits them as one batch, and commits only the
+socket-visible prefix. FIN, flow-control tails, congestion prefixes and
+deadline errors keep their previous semantics; a single-packet write still
+submits a one-packet batch.
+
+The first A/B run exposed a real sizing bug: the staged frame sizes were
+computed with packet offset 0, so packets crossing the 2-byte to 4-byte packet
+number boundary exceeded the datagram and failed with `DatagramTooLarge`.
+`streamFrameFitsSendBudget` now takes the staged packet offset
+(`adf73d10`).
+
+## Method
+
+Two fixed binaries were built from the same source tree with
+`-Doptimize=ReleaseFast`: the baseline at `21e72122` and the candidate at
+`adf73d10`. The raw QUIC benchmark's `sendPayloads` normally writes one
+datagram-sized frame per call (`application_chunk_effective=1152`), which
+never exercises the batching path. For this A/B the benchmark was patched
+(temporary harness tooling, not part of the library change) to:
+
+- add `Config.bulk_chunk` and `--bulk-chunk`, with `effectiveChunk`
+  returning the requested chunk up to 64 KiB instead of the datagram cap;
+- route bulk payloads through `Connection.sendStreamWithDeadline` with the
+  full 16-KiB chunk instead of a single `sendWithDeadline` frame;
+- exclude the wire-invisible `bulk_chunk` flag from `validateRecord`'s
+  config comparison.
+
+Shape: four streams, 4 MiB per stream, 16-KiB write chunks, 1 warmup and 3
+measured samples per invocation, alternating baseline (B) and candidate (C)
+in ABBA order. Values are the final `record=result` `logical_MiB_s`.
+
+## Results
+
+| run | MiB/s |
+| --- | --- |
+| B1 | 96.659 |
+| C1 | 267.332 |
+| C2 | 260.086 |
+| B2 | 114.073 |
+| B3 | 97.105 |
+| C3 | 262.200 |
+| C4 | 267.449 |
+| B4 | 115.175 |
+| B5 | 104.853 |
+| C5 | 240.876 |
+| C6 | 237.875 |
+| B6 | 97.517 |
+
+Every candidate run (237.875-267.449) beats every baseline run
+(96.659-115.175): a strict sweep, about 2.6x the baseline median. The
+baseline's per-call timer/ACK servicing and one-packet submission dominate
+this shape; the candidate's staged batch amortizes both.
+
+## Verification
+
+The batching commits pass the focused roots on macOS aarch64:
+
+| Root | Result |
+| --- | --- |
+| QUIC | 1206 passed, 26 skipped (1232 total) |
+| HTTP/3 | 1012 passed, 4 skipped (1016 total) |
+| WebTransport | 804 passed, 2 skipped (806 total) |
+
+The QUIC root also asserts that a multi-packet write submits a single
+`netSend` batch (`failed.last_message_count > 1`) and that a deadline
+interrupt commits exactly the socket-visible prefix while the suffix remains
+reusable. The one-packet-per-call raw benchmark shape is unaffected because
+it uses `sendWithDeadline` rather than `sendStream`.

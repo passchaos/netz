@@ -278,8 +278,9 @@ and WebTransport before the packet-reserve and receive-batch work (roughly
 5-20% depending on shape and peer). CPU accounting attributed it to a
 saturated single thread: the netz upload client used 0.96-0.97 cores at
 61.6-63.7 MiB/s while the quic-go client used 1.67-1.81 cores at 63.7-67.1
-MiB/s against the same netz server. Seven send-path and receiver-cadence
-candidates were rejected with interleaved fixed-binary A/Bs:
+MiB/s against the same netz server. Send-path and receiver-cadence candidates
+were evaluated with interleaved fixed-binary A/Bs; adopted entries are marked
+and rejected ones are kept:
 
 - connected UDP send (omit the destination sockaddr): 60.85 versus 61.10;
 - inline nonblocking `sendmsg` before the event-loop op: 61.86 versus 61.60;
@@ -305,6 +306,13 @@ candidates were rejected with interleaved fixed-binary A/Bs:
   shape (232.8 versus 164.8, +41%). An earlier Debug-mode A/B that showed no
   win was discarded because that build mode is not the performance
   reference. Evidence: `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
+- multi-packet `sendStream` batching (adopted at `adf73d10`):
+  `sendStreamUntil` stages up to 16 packets per `sendManyProgress` call and
+  commits only the socket-visible prefix. A ReleaseFast fixed-binary A/B on
+  16-KiB write chunks (4 streams x 4 MiB) swept all six pairs at 237.9-267.4
+  versus 96.7-115.2 MiB/s (about 2.6x). The one-packet raw-benchmark shape is
+  unchanged because it uses `sendWithDeadline` rather than `sendStream`.
+  Evidence: `docs/evidence/quic_stream_batch/2026-12-10/README.md`.
 - receiver ACK cadence 1 instead of the default 2: 77.90 versus 82.51 MiB/s
   on the PMTUD 4-stream upload (the candidate lost four of five rounds); the
   default stays at two.
@@ -324,10 +332,12 @@ The queue handoff and blocking send path still offset the attempted overlap
 on macOS; the batched `sendmsg_x` candidate remains rejected because the
 64-datagram bursts suppress the wtransport receiver's high mode. On Linux,
 zio now submits each `netSend` batch with `sendmmsg`, which strictly improved
-the 64-MiB bulk upload. The post-PMTUD profile that placed 703 of 788 (89%)
-and 702 of 785 (90%) main-thread samples in the `sendmsg` syscall predates
-the Linux batching, so the remaining sender gap must be re-profiled on the
-current tree before choosing the next model. Larger
+the 64-MiB bulk upload, and multi-packet `sendStream` writes stage their
+fragments into one batch, which swept the 16-KiB bulk-write A/B. Callers that
+write one datagram per call still pay the per-call path. The post-PMTUD
+profile that placed 703 of 788 (89%) and 702 of 785 (90%) main-thread samples
+in the `sendmsg` syscall predates these changes, so the remaining sender gap
+must be re-profiled on the current tree before choosing the next model. Larger
 datagrams are
 now available through DPLPMTUD (on by default) and recover most of the
 HTTP/3 upload

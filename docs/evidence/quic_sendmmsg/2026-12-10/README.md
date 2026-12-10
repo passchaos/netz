@@ -188,6 +188,17 @@ batches four streams per call and is the shape that benefits from sendmmsg;
 raw single-stream writers remain bound by the synchronous per-call send
 path, which is a separate architectural item.
 
+A `perf` profile of the raw netz client sender is 47% user-space and 49.5%
+kernel. User time is spread across GHASH/decrypt (about 10%), receive, ACK
+and timer servicing (about 12%), and many small functions.
+`Connection.sendStreamUntil` stages one packet per `sendManyProgress` call
+and asserts `sent_count <= 1`, so a bulk write repeats the timer/ACK
+servicing and one socket submission per packet. Batching several staged
+packets per call is the next candidate: it requires changing the commit
+logic to sum the sent prefix, preserving FIN/flow-control/congestion
+semantics, and adding a bulk-write benchmark shape because the current raw
+benchmark caps each write to one datagram.
+
 ## Decision
 
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard

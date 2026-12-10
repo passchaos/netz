@@ -347,8 +347,11 @@ adopted pin measures the netz sender 39% ahead on upload and 50% ahead on
 download against the same quic-go peer, while the same-host netz receiver
 trails the quic-go receiver by 10-16%. Comparative `perf` profiles are
 structurally similar (77-78% user-space, 22% kernel) with no single hotspot,
-so receiver work is the next target. See
-[the sendmmsg evidence](evidence/quic_sendmmsg/2026-12-10/README.md).
+so receiver work is the next target. Multi-packet `sendStream` writes now
+stage up to 16 packets per batch: a 16-KiB chunk A/B (4 streams x 4 MiB)
+swept at 237.9-267.4 versus 96.7-115.2 MiB/s. See
+[the sendmmsg evidence](evidence/quic_sendmmsg/2026-12-10/README.md) and
+[the stream-batch evidence](evidence/quic_stream_batch/2026-12-10/README.md).
 
 The RFC 8441 WebSocket cross-pair gate also runs natively on aarch64 macOS
 after making its timeout, CPU enumeration and pinning handling portable. Five
