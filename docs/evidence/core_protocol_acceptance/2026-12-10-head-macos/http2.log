@@ -1,0 +1,1018 @@
+[traex-zig-guard 2026-12-10 20:18:56] waiting for the global TRAE Zig build slot
+[traex-zig-guard 2026-12-10 20:22:09] started Zig tree root=40248 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
+1/1014 test_scope.test_0...OK
+2/1014 http2.mod.test_0...OK
+3/1014 http2.mod.test_1...OK
+4/1014 http2.tests.test.HTTP/2 HPACK prefix integer covers the complete u64 range...OK
+5/1014 http2.tests.test.HTTP/2 HPACK prefix integer rejects values wider than u64...OK
+6/1014 http2.tests.test.HTTP/2 frame and settings roundtrip...OK
+7/1014 http2.tests.test.HTTP/2 payload helpers...OK
+8/1014 http2.tests.test.HTTP/2 PRIORITY payload helper...OK
+9/1014 http2.tests.test.HTTP/2 PRIORITY_UPDATE payload helper...OK
+10/1014 http2.tests.test.HTTP/2 PUSH_PROMISE payload helper...OK
+11/1014 http2.tests.test.HTTP/2 ORIGIN frame round trips and validates ASCII entries...OK
+12/1014 http2.tests.test.HTTP/2 ALTSVC frame validates connection and stream forms...OK
+13/1014 http2.tests.test.HTTP/2 SETTINGS validates RFC value bounds...OK
+14/1014 http2.tests.test.HTTP/2 ping and goaway payload helpers...OK
+15/1014 http2.tests.test.HTTP/2 window update payload helper...OK
+16/1014 http2.tests.test.HTTP/2 RST_STREAM payload helper...OK
+17/1014 http2.tests.test.HTTP/2 HPACK static table decode...OK
+18/1014 http2.tests.test.HTTP/2 HPACK static-only encode roundtrip...OK
+19/1014 http2.tests.test.HTTP/2 HPACK static lookup index preserves one-indexed table order...OK
+20/1014 http2.tests.test.HTTP/2 HPACK dynamic table keeps newest-index order without shifts...OK
+21/1014 http2.tests.test.HTTP/2 HPACK dynamic insertion uses one string allocation...OK
+22/1014 http2.tests.test.HTTP/2 HPACK decoder omits encoder lookup indexes...OK
+23/1014 http2.tests.test.HTTP/2 HPACK decoder table without lookup indexes is allocation-failure safe...OK
+24/1014 http2.tests.test.HTTP/2 HPACK contiguous dynamic storage is allocation-failure safe...OK
+25/1014 http2.tests.test.HTTP/2 HPACK dynamic lookup indexes survive eviction and clear...OK
+26/1014 http2.tests.test.HTTP/2 HPACK never-indexes sensitive fields automatically...OK
+27/1014 http2.tests.test.HTTP/2 HPACK Huffman and dynamic table state...OK
+28/1014 http2.tests.test.HTTP/2 HPACK retained encoder scratch reuses capacity...OK
+29/1014 http2.tests.test.HTTP/2 HPACK retained Huffman encode uses only warmed scratch...OK
+30/1014 http2.tests.test.HTTP/2 HPACK encoder clone isolates transactional state...OK
+31/1014 http2.tests.test.HTTP/2 HPACK encoder staging reuses cloned state capacity...OK
+32/1014 http2.tests.test.HTTP/2 HPACK decoder writes into caller storage...OK
+33/1014 http2.tests.test.HTTP/2 HPACK bounded decoder avoids output allocation after limit...OK
+34/1014 http2.tests.test.HTTP/2 HPACK oversized block preserves incremental indexing state...OK
+35/1014 http2.tests.test.HTTP/2 HPACK owned decode uses one allocation and is failure safe...OK
+36/1014 http2.tests.test.HTTP/2 HPACK owned decode preserves table state after output limits...OK
+37/1014 http2.tests.test.HTTP/2 HPACK compaction rebinds duplicate lookup keys...OK
+38/1014 http2.tests.test.HTTP/2 HPACK owned decoder distinguishes truncation from field limit...OK
+39/1014 http2.tests.test.HTTP/2 HPACK owned decode scratch fallback is allocation-failure safe...OK
+40/1014 http2.tests.test.HTTP/2 HPACK incremental name index does not set never-indexed...OK
+41/1014 http2.tests.test.HTTP/2 HPACK encoder emits table size updates and avoids low-value indexing...OK
+42/1014 http2.tests.test.HTTP/2 HPACK accepts legal size updates and rejects bad dynamic use...OK
+43/1014 internal.priority.test_0...OK
+44/1014 http2.hpack.tests.decoded_fields.test.HTTP/2 HPACK discard preserves dynamic state and malformed input errors...OK
+45/1014 http2.hpack.tests.decoded_fields.test.HTTP/2 HPACK discard releases large dynamic-entry scratch on all allocation failures...OK
+46/1014 http2.hpack.tests.decoded_fields.test.HTTP/2 HPACK decoded fields release all partial allocations...OK
+47/1014 http2.hpack.tests.decoded_fields.test.HTTP/2 HPACK decoded dynamic fields release copies on output growth failure...OK
+48/1014 http2.hpack.tests.decoded_fields.test.HTTP/2 HPACK truncated literal releases its decoded name...OK
+49/1014 http2.hpack.tests.decoded_fields.test.HTTP/2 HPACK decoded field cleanup covers every literal and index truncation...OK
+50/1014 http2.hpack.tests.decoded_fields.test.HTTP/2 HPACK decoded field cleanup preserves independent dynamic table storage...OK
+51/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool reuses one persistent connection...OK
+52/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool multiplexes same-origin URI batch...OK
+53/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool rejects mixed-origin and invalid trailer URI batches...OK
+54/1014 http2.runtime.client_pool_tests.test.HTTP/2 client connect timeout is available through direct and pool APIs...OK
+55/1014 http2.runtime.client_pool_tests.test.HTTP/2 pool parsed URI timeout rejects before dialing...OK
+56/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool retries stale reused idempotent connection once...OK
+57/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool retries stale idempotent URI batch once...OK
+58/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool caps leases and discards active streams...OK
+59/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool discards GOAWAY connections...OK
+60/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool replaces an idle authority at total capacity...OK
+61/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool expires idle connections...OK
+62/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool waits for a released connection...OK
+63/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool admits capacity waiters in FIFO order...OK
+64/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool wait times out and close wakes waiters...OK
+65/1014 http2.runtime.client_pool_tests.test.HTTP/2 pool request deadline spans capacity wait and response...OK
+66/1014 http2.runtime.client_pool_tests.test.HTTP/2 pool request timeout rejects a non-positive budget...OK
+67/1014 http2.runtime.client_pool_tests.test.HTTP/2 pool deadline rejects a non-awake clock before URI parsing...OK
+68/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool reuses verified TLS connection...OK
+69/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool resumes TLS 1.2 ticket after retirement...OK
+70/1014 http2.runtime.client_pool_tests.test.HTTP/2 client pool resumes TLS 1.3 ticket after retirement...OK
+71/1014 http2.client_pool.admission_tests.test.HTTP/2 pool TLS setup ticket clone retains the original deadline...OK
+72/1014 http2.client_pool.admission_tests.test.HTTP/2 pool bounded collector retires TLS without extra output...OK
+73/1014 http2.client_pool.admission_tests.test.HTTP/2 pool collector deadline retains connection and issued TLS ticket...OK
+74/1014 http2.client_pool.admission_tests.test.HTTP/2 pool closed TLS lease returns without output or waiting...OK
+75/1014 http2.client_pool.admission_tests.test.HTTP/2 pool completed TLS response returns under pool and ticket contention...OK
+76/1014 http2.client_pool.admission_tests.test.HTTP/2 pool returns a completed response before connection return lock...OK
+77/1014 http2.client_pool.admission_tests.test.HTTP/2 pool retirement between capacity check and enqueue wakes its caller...OK
+78/1014 http2.client_pool.admission_tests.test.HTTP/2 pool failed connection retirement returns under cleanup contention...OK
+79/1014 http2.client_pool.admission_tests.test.HTTP/2 pool waiter allocation failures preserve admission ownership...OK
+80/1014 http2.client_pool.admission_tests.test.HTTP/2 pool deadline bounds initial mutex admission and unused waiter cleanup...OK
+81/1014 http2.client_pool.admission_tests.test.HTTP/2 pool queued timeout and cancellation return before waiter cleanup lock...OK
+82/1014 http2.runtime.shared_client_pool_tests.test.HTTP/2 shared senders coalesce concurrent requests through one driver...OK
+83/1014 http2.runtime.shared_client_pool_tests.test.HTTP/2 shared senders coalesce independent bodyless deadlines...OK
+84/1014 http2.runtime.shared_client_pool_tests.test.HTTP/2 shared sender timeout preserves later-deadline sibling...OK
+85/1014 http2.runtime.shared_client_pool_tests.test.HTTP/2 shared task cancellation wakes blocked frame reader...OK
+86/1014 http2.runtime.shared_client_pool_tests.test.HTTP/2 shared task cancellation wakes pool capacity admission...OK
+87/1014 http2.runtime.shared_client_pool_tests.test.HTTP/2 shared streaming isolates callback failure and reuses connection...OK
+88/1014 http2.runtime.shared_client_pool_tests.test.HTTP/2 shared sender removes timed out queued command...OK
+89/1014 http2.runtime.test_0...OK
+90/1014 http2.runtime.tests.test_0...OK
+91/1014 http2.runtime.tests.test_1...OK
+92/1014 http2.runtime.tests.test_2...OK
+93/1014 http2.runtime.tests.test.HTTP/2 owned stream timeout closes the transport before the handshake...OK
+94/1014 http1.mod.test_0...OK
+95/1014 http1.mod.test_1...OK
+96/1014 http1.mod.test_2...OK
+97/1014 http1.runtime.test_0...OK
+98/1014 internal.tcp_connect.test_0...OK
+99/1014 tls.mod.test_0...OK
+100/1014 tls.stream.mod.test_0...OK
+101/1014 internal.stream_io.test_0...OK
+102/1014 internal.stream_io.timed_read.test_0...OK
+103/1014 tls.stream.record_stream.test_0...OK
+104/1014 http2.runtime.data_frame_budget.test.HTTP/2 DATA frame budget bounds empty frames for connection lifetime...OK
+105/1014 http2.runtime.data_frame_budget.test.HTTP/2 DATA frame budget releases consumed small payloads...OK
+106/1014 http2.runtime.data_frame_budget.test.HTTP/2 DATA frame budget ignores final frames and replenishes on large frames...OK
+107/1014 http2.runtime.data_frame_budget.test.HTTP/2 automatic DATA frame budget follows runtime window updates...OK
+108/1014 http2.runtime.push.test.push reservations use monotonic even stream IDs...OK
+109/1014 http2.runtime.push.test.lazy push state allocates transactionally on first reservation...OK
+110/1014 http2.runtime.push.test.lazy push state occupies one pointer...OK
+111/1014 http2.runtime.push.test.canceling a queued remote reservation frees its request...OK
+112/1014 http2.runtime.push.test.push reservation indexes track local remote and pending lifecycles...OK
+113/1014 http2.runtime.push.test.pending push notifications reuse consumed FIFO slots...OK
+114/1014 http2.runtime.priority.test.priority updates replace state and bound idle reservations...OK
+115/1014 http2.runtime.priority.test.lazy priority state allocates transactionally...OK
+116/1014 http2.runtime.priority.test.lazy priority state occupies one pointer...OK
+117/1014 http2.runtime.priority.test.priority idle capacity rejection does not allocate...OK
+118/1014 http2.runtime.priority.test.priority update identical replacement does not allocate...OK
+119/1014 http2.runtime.priority.test.priority state indexes survive swap removals and replacements...OK
+120/1014 http2.runtime.ping_enforcement.test.HTTP/2 PING enforcement distinguishes active and idle intervals...OK
+121/1014 http2.runtime.ping_enforcement.test.HTTP/2 PING enforcement output reset and unlimited strikes...OK
+122/1014 http2.runtime.ping_enforcement.test.HTTP/2 PING enforcement rejects negative intervals...OK
+123/1014 http2.runtime.settings.webtransport.test.HTTP/2 WebTransport settings state stays lazy and preserves snapshots...OK
+124/1014 http2.runtime.bdp.test.HTTP/2 BDP estimator grows, caps, and backs off probes...OK
+125/1014 http2.runtime.bdp.test.HTTP/2 BDP estimator ignores stale and unrelated PING ACKs...OK
+126/1014 http2.runtime.peer_metadata.test.peer metadata containers remain pointer-sized in connections...OK
+127/1014 http2.runtime.peer_metadata.test.origin metadata is allocation-failure safe...OK
+128/1014 http2.runtime.peer_metadata.test.alternative-service metadata is allocation-failure safe...OK
+129/1014 http2.runtime.connect.owned_accept.test.HTTP/2 owned stream admission closes transports on validation cancellation and handshake failure...OK
+130/1014 http2.runtime.push.receive_tests.test.HTTP/2 push before parent preserves content metadata...OK
+131/1014 http2.runtime.push.receive_order_tests.test.HTTP/2 push responses retain HPACK fields and can be read out of promise order...OK
+132/1014 http2.runtime.push.receive_order_tests.test.HTTP/2 push before parent advances stream and connection flow control once...OK
+133/1014 http2.runtime.push.receive_order_tests.test.HTTP/2 push HPACK follows a normal header deferred by PING...OK
+134/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 push byte quota cancels only its pushed stream...OK
+135/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 push DATA byte quota releases credit and preserves parent...OK
+136/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 push count quota preserves accepted push and parent...OK
+137/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 push peer reset remains visible after parent completion...OK
+138/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 push cancellation frees buffered response and keeps connection usable...OK
+139/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 push fragmented header timeout retains HPACK prefix for retry...OK
+140/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 push cancellation after fragmented header timeout drains HPACK for sibling...OK
+141/1014 http2.runtime.push.receive_lifecycle_tests.test.HTTP/2 canceled push oversized CONTINUATION still advances HPACK for sibling...OK
+142/1014 http2.runtime.push.receive_error_tests.test.HTTP/2 push corrupt HPACK closes with COMPRESSION_ERROR...OK
+143/1014 http2.runtime.push.receive_error_tests.test.HTTP/2 push cannot interleave a parent CONTINUATION sequence...OK
+144/1014 http2.runtime.push.receive_error_tests.test.HTTP/2 push DATA on a reserved stream closes the connection...OK
+145/1014 http2.runtime.push.receive_error_tests.test.HTTP/2 push WINDOW_UPDATE on a reserved stream closes the connection...OK
+146/1014 http2.runtime.push.receive_error_tests.test.HTTP/2 push zero WINDOW_UPDATE resets only the pushed stream...OK
+147/1014 http2.runtime.push.receive_error_tests.test.HTTP/2 push late DATA preserves an already completed response...OK
+148/1014 http2.runtime.push.receive_store_tests.test.HTTP/2 push receive ownership survives every allocation failure...OK
+149/1014 http.field_name.test_0...OK
+150/1014 http.field_value.test_0...OK
+151/1014 http.authority.mod.test_0...OK
+152/1014 http.authority.host.test_0...OK
+153/1014 http2.runtime.flow.credit.test.HTTP/2 independent response credit excludes rejected DATA and preserves earlier content...OK
+154/1014 http2.runtime.flow.credit.test.HTTP/2 independent response credit distinguishes adaptive grants from returned DATA...OK
+155/1014 http2.runtime.flow.capacity.test.HTTP/2 padding credit merges with low-watermark refills and final stream closure...OK
+156/1014 internal.stream_io.timed_write.test_0...OK
+157/1014 http2.runtime.client.authority.test.HTTP/2 IP authority brackets IPv6 and excludes socket scope metadata...OK
+158/1014 http2.runtime.client.authority.test.HTTP/2 IP authority replacement preserves ownership on OOM and aliasing...OK
+159/1014 http2.runtime.transport.output.test_0...OK
+160/1014 http2.runtime.headers.connection.test.HTTP/2 connection nominations beyond 256 are all stripped...OK
+161/1014 http2.runtime.headers.connection.test.HTTP/2 connection stripping is stack-first and transactional on OOM...OK
+162/1014 http2.runtime.headers.connection.test.HTTP/2 TE trailers is retained only for requests...OK
+163/1014 http2.runtime.headers.connection.test.HTTP/2 outbound conversion preserves canonical Early-Data...OK
+164/1014 internal.socket_address.test_0...OK
+165/1014 internal.socket_address.winsock.test_0...OK
+166/1014 http2.runtime.transport.output_tests.test.HTTP/2 transport deadline scatter output borrows TCP slices without allocation...OK
+167/1014 http2.runtime.transport.output_tests.test.HTTP/2 transport deadline scatter output retains one contiguous TLS transaction...OK
+168/1014 http2.runtime.transport.output_tests.test.HTTP/2 transport deadline scatter TLS allocation failure never submits output...OK
+169/1014 tls.stream.alpn_tests.test_0...OK
+170/1014 tls.server_identity_file.test_0...OK
+171/1014 http1.runtime.tests.test_0...OK
+172/1014 http1.runtime.write.test_0...OK
+173/1014 http2.runtime.connect.rejection_tests.test.HTTP/2 Extended CONNECT rejection discards late DATA FIN and HPACK trailers before next admission...OK
+174/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention owned copy OOM preserves current and following frames...OK
+175/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention real TCP copy OOM keeps received bytes after peer FIN...OK
+176/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention SETTINGS processing needs no secondary allocation...OK
+177/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention PING queue copy OOM retains application frame...OK
+178/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention SETTINGS validates all values before application...OK
+179/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention queued owning borrow transfers without allocation...OK
+180/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention direct copy retry commits the retained span once...OK
+181/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention shares one read ahead allocation across owned frames...OK
+182/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention shared rollover preserves owners and retries before read...OK
+183/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention owned block outlives its reader...OK
+184/1014 http2.runtime.frame.retention_tests.test.HTTP/2 frame retention duplex queue copies transactionally for ordinary readers...OK
+185/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete continuation overflow preserves aggregate HPACK reuse...OK
+186/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete continuation overflow preserves callback HPACK reuse...OK
+187/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete continuation overflow preserves duplex HPACK reuse...OK
+188/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete continuation overflow preserves server HPACK reuse...OK
+189/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete continuation overflow preserves push HPACK and parent...OK
+190/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete compressed block overflow preserves aggregate HPACK reuse...OK
+191/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete compressed block overflow preserves server HPACK reuse...OK
+192/1014 http2.runtime.headers.limit_reuse_tests.test.HTTP/2 complete continuation overflow refuses promise while preserving HPACK and parent...OK
+193/1014 http2.runtime.headers.reset_deadline_tests.test.HTTP/2 reset deadline bounds late HEADERS during PING...OK
+194/1014 http2.runtime.headers.reset_deadline_tests.test.HTTP/2 reset deadline bounds late HEADERS during response receive...OK
+195/1014 http2.runtime.headers.reset_deadline_tests.test.HTTP/2 reset deadline bounds late HEADERS during duplex receive...OK
+196/1014 http2.runtime.headers.reset_deadline_tests.test.HTTP/2 reset deadline completed late HEADERS preserve HPACK and reuse...OK
+197/1014 http2.runtime.headers.reset_deadline_tests.test.HTTP/2 reset deadline completed late HEADERS preserve duplex HPACK and reuse...OK
+198/1014 http2.runtime.reset.header_failure_tests.test.HTTP/2 late reset HEADERS allocation failure forbids connection reuse...OK
+199/1014 http2.runtime.reset.header_failure_tests.test.HTTP/2 late reset HEADERS sequence failure forbids connection reuse...OK
+200/1014 http2.runtime.reset.header_failure_tests.test.HTTP/2 late reset HEADERS exceeding output limits preserve dynamic-table synchronization...OK
+201/1014 http2.runtime.reset.header_failure_tests.test.HTTP/2 late reset HEADERS validates without allocating discarded field output...OK
+202/1014 http2.runtime.reset.header_failure_tests.test.HTTP/2 late reset HEADERS retains compression and unfinished assembly errors...OK
+203/1014 http2.runtime.reset.header_failure_tests.test.HTTP/2 late reset HEADERS retires deferred input without duplicate HPACK changes...OK
+204/1014 http2.runtime.reset.header_failure_tests.test.HTTP/2 late reset HEADERS terminal assembly overflow is discarded completely...OK
+205/1014 http2.runtime.request.batch_error_tests.test.HTTP/2 server batch classifies malformed request heads...OK
+206/1014 http2.runtime.request.batch_error_tests.test.HTTP/2 server batch classifies malformed trailers and preserves HPACK...OK
+207/1014 http2.runtime.request.batch_error_tests.test.HTTP/2 server batch emits one compression GOAWAY before stream cleanup...OK
+208/1014 http2.runtime.request.batch_error_tests.test.HTTP/2 server batch emits one GOAWAY for broken CONTINUATION...OK
+209/1014 http2.runtime.request.batch_error_tests.test.HTTP/2 server batch preserves callback rejection wire policy...OK
+210/1014 http2.runtime.request.batch_error_tests.test.HTTP/2 server batch refuses valid requests beyond its API capacity...OK
+211/1014 http2.runtime.request.batch_error_tests.test.HTTP/2 server batch rejects closed request frames with synchronized HPACK and credit...OK
+212/1014 http2.runtime.response.credit_lifecycle_tests.test.HTTP/2 independent aggregate retains DATA credit across adaptive growth...OK
+213/1014 http2.runtime.response.credit_lifecycle_tests.test.HTTP/2 independent streaming retains DATA credit across adaptive growth...OK
+214/1014 http2.runtime.response.credit_lifecycle_tests.test.HTTP/2 independent aggregate deadline returns DATA credit after adaptive growth...OK
+215/1014 http2.runtime.response.credit_lifecycle_tests.test.HTTP/2 independent streaming deadline returns DATA credit after adaptive growth...OK
+216/1014 http2.runtime.response.credit_lifecycle_tests.test.HTTP/2 independent callback rejection returns DATA credit after adaptive growth...OK
+217/1014 http2.runtime.response.credit_failure_tests.test.HTTP/2 failed single responses return earlier DATA credit without starving later streams...OK
+218/1014 http2.runtime.response.credit_failure_tests.test.HTTP/2 failed single responses exclude refills and adaptive grants from refunds...OK
+219/1014 http2.runtime.response.allocation_failure_tests.test_0...OK
+220/1014 http2.runtime.response.allocation_failure_tests.test.HTTP/2 response allocation failure retires discarded aggregate state...OK
+221/1014 http2.runtime.response.allocation_failure_tests.test.HTTP/2 response allocation failure retires discarded streaming state...OK
+222/1014 http2.runtime.response.allocation_failure_tests.test.HTTP/2 response allocation failure keeps TCP cancellation and credit consistent...OK
+223/1014 http2.runtime.response.allocation_failure_tests.test.HTTP/2 response reads reject a connection retired by timeout...OK
+224/1014 http2.runtime.response.forbidden_body_tests.test_0...OK
+225/1014 http2.runtime.response.forbidden_body_tests.test.HTTP/2 forbidden response body returns padding credit on successful drain...OK
+226/1014 http2.runtime.response.forbidden_body_tests.test.HTTP/2 forbidden response body preserves credit and HPACK after rejection...OK
+227/1014 http2.runtime.response.batch_trailer_sync_tests.test.HTTP/2 batch forbidden trailers preserve HPACK for healthy sibling and later response...OK
+228/1014 http2.runtime.response.batch_trailer_sync_tests.test.HTTP/2 batch forbidden trailers keep TCP decode order and reset codes...OK
+229/1014 http2.runtime.response.batch_trailer_sync_tests.test.HTTP/2 batch forbidden trailers synchronize unbounded readers...OK
+230/1014 http2.runtime.response.batch_trailer_failure_tests.test.HTTP/2 batch forbidden trailers retain compression and sequence error classification...OK
+231/1014 http2.runtime.response.batch_trailer_failure_tests.test.HTTP/2 batch forbidden trailers keep dynamic entries after field count and list limits...OK
+232/1014 http2.runtime.response.batch_trailer_failure_tests.test.HTTP/2 batch forbidden trailer decode allocation failure forbids reuse...OK
+233/1014 http2.runtime.response.padding_credit_tests.test.HTTP/2 successful response DATA owns content credit without padding overhead...OK
+234/1014 http2.runtime.response.padding_failure_tests.test.HTTP/2 padding refund partial write stops cleanup and later connection use...OK
+235/1014 http2.runtime.request.padding_credit_tests.test.HTTP/2 successful request DATA releases padding without refunding content...OK
+236/1014 http2.runtime.flow.tests.padding.test.HTTP/2 adaptive growth leaves room for pending padding refunds at maximum windows...OK
+237/1014 http2.runtime.flow.tests.padding.test.HTTP/2 padding credit counts Pad Length byte up to maximum padding...OK
+238/1014 http2.runtime.push.padding_credit_tests.test.HTTP/2 pushed DATA retains only content credit after padding release...OK
+239/1014 http2.runtime.push.credit_failure_tests.test.HTTP/2 failed pushes return prior DATA credit and preserve completed sibling...OK
+240/1014 http2.runtime.push.credit_failure_tests.test.HTTP/2 push cleanup excludes DATA credit already returned by parent refill...OK
+241/1014 http2.runtime.push.credit_refill_tests.test.HTTP/2 push refill clears parent and independent response credit before later rejection...OK
+242/1014 http2.runtime.push.credit_fault_tests.test.HTTP/2 push cancel allocation failure preserves promise and unreturned DATA...OK
+243/1014 http2.runtime.push.credit_fault_tests.test.HTTP/2 push failed refund or reset stops cleanup while finished sibling remains readable...OK
+244/1014 http2.runtime.push.credit_fault_tests.test.HTTP/2 late push headers and reset preserve completed response credit...OK
+245/1014 http2.runtime.push.credit_fault_tests.test.HTTP/2 push cancellation after peer close never writes reset after failed refund...OK
+246/1014 http2.runtime.push.credit_transport_tests.test.HTTP/2 push failures refund wire credit over TCP and authenticated TLS...OK
+247/1014 http2.runtime.push.late_credit_tests.test.HTTP/2 completed push late DATA refunds only its current payload...OK
+248/1014 http2.runtime.push.late_credit_tests.test.HTTP/2 completed push late DATA stops writes after partial refund or reset...OK
+249/1014 http2.runtime.request.body_length_tests.test.HTTP/2 request aggregate validates DATA length before retention...OK
+250/1014 http2.runtime.request.body_length_tests.test.HTTP/2 padded request validates content length and returns full credit...OK
+251/1014 http2.runtime.request.body_length_tests.test.HTTP/2 request callback validates DATA length before delivery...OK
+252/1014 http2.runtime.request.body_length_tests.test.HTTP/2 request batch classifies invalid DATA and cancels siblings...OK
+253/1014 http2.runtime.request.body_length_tests.test.HTTP/2 request duplex validates DATA length before events...OK
+254/1014 http2.runtime.request.body_length_tests.test.HTTP/2 serve rejects invalid request DATA before invoking handler...OK
+255/1014 http2.runtime.request.credit_failure_tests.test_0...OK
+256/1014 http2.runtime.request.credit_failure_tests.test.HTTP/2 failed request readers return prior DATA connection credit...OK
+257/1014 http2.runtime.request.credit_failure_tests.test.HTTP/2 failed request readers exclude refills and adaptive grants from refunds...OK
+258/1014 http2.runtime.request.allocation_failure_tests.test.HTTP/2 request allocation failure retires discarded aggregate state...OK
+259/1014 http2.runtime.request.allocation_failure_tests.test.HTTP/2 request allocation failure retires discarded streaming state...OK
+260/1014 http2.runtime.request.allocation_failure_tests.test.HTTP/2 request allocation failure retires discarded batch state...OK
+261/1014 http2.runtime.request.allocation_failure_tests.test.HTTP/2 request allocation failure keeps real TCP cancellation and credit consistent...OK
+262/1014 http2.runtime.request.allocation_failure_tests.test.HTTP/2 request allocation failure before admission preserves real TCP input...OK
+263/1014 http2.runtime.request.allocation_failure_tests.test.HTTP/2 request allocation failure from application callbacks remains stream local...OK
+264/1014 http2.runtime.request.allocation_failure_tests.test.HTTP/2 request allocation failure stops cancellation after a partial reset write...OK
+265/1014 http2.runtime.response.body_length_tests.test.HTTP/2 response rejects Content-Length overrun before END_STREAM...OK
+266/1014 http2.runtime.response.body_length_tests.test.HTTP/2 callback rejects Content-Length overrun before application delivery...OK
+267/1014 http2.runtime.response.body_length_tests.test.HTTP/2 batch rejects Content-Length violations before END_STREAM or retention...OK
+268/1014 http2.runtime.response.body_length_tests.test.HTTP/2 callback batch rejects Content-Length violations before delivery...OK
+269/1014 http2.runtime.response.body_length_tests.test.HTTP/2 independent batch isolates Content-Length violations from healthy siblings...OK
+270/1014 http2.runtime.response.body_length_tests.test.HTTP/2 independent callback batch validates Content-Length before delivery...OK
+271/1014 http2.runtime.response.body_length_tests.test.HTTP/2 duplex rejects Content-Length violations before DATA events...OK
+272/1014 http2.runtime.response.body_length_tests.test.HTTP/2 CONNECT rejection validates Content-Length before retention...OK
+273/1014 http2.runtime.frame.tests.io.test.HTTP/2 frame reader coalesces small frames in bounded storage...OK
+274/1014 http2.runtime.frame.tests.io.test.HTTP/2 frame reader grows exactly beyond default read-ahead...OK
+275/1014 http2.runtime.frame.tests.io.test.HTTP/2 frame reader retains only the latest envelope violation...OK
+276/1014 http2.runtime.frame.tests.wire.test.HTTP/2 frame wire validates envelope rules...OK
+277/1014 http2.runtime.frame.tests.wire.test.HTTP/2 frame wire classifies envelope error codes and scope...OK
+278/1014 http2.runtime.frame.tests.wire.test.HTTP/2 frame wire appends HEADERS and CONTINUATION transactionally...OK
+279/1014 http2.runtime.frame.tests.wire.test.HTTP/2 frame wire encodes bounded fixed frames...OK
+280/1014 http2.runtime.frame.tests.wire.test.HTTP/2 frame wire identifies client streams...OK
+281/1014 http2.runtime.flow.tests.window.test.HTTP/2 flow window blocks sends and rejects receive overflow...OK
+282/1014 http2.runtime.flow.tests.window.test.HTTP/2 zero-length DATA does not consume a negative window...OK
+283/1014 http2.runtime.flow.tests.window.test.HTTP/2 flow window enforces signed protocol bounds transactionally...OK
+284/1014 http2.runtime.flow.tests.data.test.HTTP/2 DATA termination preserves a committed adaptive window grant...OK
+285/1014 http2.runtime.flow.tests.data.test.HTTP/2 DATA termination rolls back a deferred adaptive window grant...OK
+286/1014 http2.runtime.flow.tests.data.test.HTTP/2 DATA adaptive write failure preserves local windows and retires connection...OK
+287/1014 http2.runtime.flow.tests.data.test.HTTP/2 DATA budget uses the committed adaptive window target...OK
+288/1014 http2.runtime.flow.tests.data.test.HTTP/2 DATA reports only adaptive connection credit actually granted...OK
+289/1014 http2.runtime.headers.tests.message.test.HTTP/2 response DATA length checks overruns and final short bodies before delivery...OK
+290/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers validate request targets and pseudo ordering...OK
+291/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers validate CONNECT authority and body semantics...OK
+292/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers parse duplicate content length atomically...OK
+293/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers enforce uncompressed list size...OK
+294/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers reject connection-specific fields and invalid trailers...OK
+295/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers enforce RFC 8470 Early-Data placement...OK
+296/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers validate methods request targets and authorities...OK
+297/1014 http2.runtime.headers.tests.message.test.HTTP/2 message headers validate names status and lookup fields...OK
+298/1014 http2.runtime.headers.value_reuse_tests.test.HTTP/2 field value rejection preserves request HPACK state and handler isolation...OK
+299/1014 http2.runtime.headers.value_reuse_tests.test.HTTP/2 field value rejection preserves response HPACK state and connection reuse...OK
+300/1014 http2.runtime.headers.value_reuse_tests.test.HTTP/2 field value preflight rejects before allocation stream IDs HPACK or I/O...OK
+301/1014 http2.runtime.tls_tests.test.HTTP/2 TLS serveConnection handles sequential requests...OK
+302/1014 http2.runtime.tls_tests.test.HTTP/2 TLS runtime negotiates h2 and exchanges a request...OK
+303/1014 http2.runtime.tls_tests.test.HTTP/2 negotiates TLS 1.2 and preserves h2 ALPN...OK
+304/1014 http2.runtime.tls_tests.test.HTTP/2 TLS client connects to resolved address with separate identity...OK
+305/1014 http2.runtime.tls_tests.test.HTTP/2 TLS listener rejects a client without h2 ALPN...OK
+306/1014 http2.runtime.tls_tests.test.HTTP/2 TLS runtime exposes a required authenticated client chain...OK
+307/1014 http2.runtime.tls_tests.test.HTTP/2 TLS listener bounds an idle transport handshake...OK
+308/1014 http2.runtime.tls_tests.test.HTTP/2 TLS client bounds an idle server handshake...OK
+309/1014 http2.runtime.push_tests.test.HTTP/2 explicit server push delivers promise and pushed response...OK
+310/1014 http2.runtime.push_tests.test.HTTP/2 push promises require monotonic server stream IDs...OK
+311/1014 http2.runtime.push_tests.test.HTTP/2 reserved push promises consume peer stream capacity...OK
+312/1014 http2.runtime.push_tests.test.HTTP/2 server push fragments large promised request headers...OK
+313/1014 http2.runtime.push_tests.test.HTTP/2 client cancels a reserved promised push...OK
+314/1014 http2.runtime.priority_tests.test.HTTP/2 PRIORITY_UPDATE before request is retained and replaced...OK
+315/1014 http2.runtime.priority_tests.test.HTTP/2 PRIORITY_UPDATE reprioritizes a promised push...OK
+316/1014 http2.runtime.priority_tests.test.HTTP/2 bounded PRIORITY_UPDATE resumes a partial frame...OK
+317/1014 http2.runtime.priority_tests.test.HTTP/2 PRIORITY_UPDATE enforces negotiation and target direction...OK
+318/1014 http2.runtime.priority_tests.test.HTTP/2 client opens lower streams before a pre-prioritized stream...OK
+319/1014 http2.runtime.priority_tests.test.HTTP/2 PRIORITY_UPDATE rejects server frames and idle pushes...OK
+320/1014 http2.runtime.priority_tests.test.HTTP/2 PRIORITY_UPDATE bounds speculative idle requests...OK
+321/1014 http2.runtime.priority.legacy_tests.test.HTTP/2 RFC9218 legacy signals are ignored when local policy or client SETTINGS disables them...OK
+322/1014 http2.runtime.priority.legacy_tests.test.HTTP/2 RFC9218 ignored legacy response signals preserve aggregate duplex and push HPACK...OK
+323/1014 http2.runtime.priority.legacy_tests.test.HTTP/2 RFC9218 ignored legacy fields retain stream and framing validation...OK
+324/1014 http2.runtime.priority.dictionary_tests.test.HTTP/2 Priority Dictionaries match request headers and live PRIORITY_UPDATE state...OK
+325/1014 http2.runtime.priority.metadata_tests.test.HTTP/2 Priority metadata combines repeated field lines and ignores whole malformed hints...OK
+326/1014 http2.runtime.priority.legacy_shutdown_tests.test.HTTP/2 RFC9218 graceful preadmission ignores legacy dependencies and preserves admitted request...OK
+327/1014 http2.runtime.streaming_response_tests.test.HTTP/2 streaming response consumes DATA without aggregation...OK
+328/1014 http2.runtime.streaming_response_tests.test.HTTP/2 streaming response callback failure cancels stream...OK
+329/1014 http2.runtime.streaming_response_tests.test.HTTP/2 streaming response enforces Content-Length...OK
+330/1014 http2.runtime.response_batch_tests.test.HTTP/2 response body batch streams interleaved DATA...OK
+331/1014 http2.runtime.response_batch_tests.test.HTTP/2 batch streaming request heads feed response body batch...OK
+332/1014 http2.runtime.response_batch_tests.test.HTTP/2 body request streaming response batch deadline is not renewed...OK
+333/1014 http2.runtime.response_batch_tests.test.HTTP/2 streaming response batch deadline covers continuation...OK
+334/1014 http2.runtime.response_batch_tests.test.HTTP/2 request body batch streams interleaved responses and trailers...OK
+335/1014 http2.runtime.response_batch_tests.test.HTTP/2 request body batch rolls back unsent trailer HPACK after reset...OK
+336/1014 http2.runtime.response_batch_tests.test.HTTP/2 per-stream batch deadline cancels one response and reuses sibling...OK
+337/1014 http2.runtime.response_batch_tests.test.HTTP/2 per-stream deadline cancels one upload and preserves sibling trailers...OK
+338/1014 http2.runtime.response_batch_tests.test.HTTP/2 response body batch resumes fairly under small windows...OK
+339/1014 http2.runtime.response_batch_tests.test.HTTP/2 response batch serves urgency and non-incremental order...OK
+340/1014 http2.runtime.response_batch_tests.test.HTTP/2 response batch shares incremental urgency and honors update...OK
+341/1014 http2.runtime.response_batch_tests.test.HTTP/2 response batch reprioritizes after flow-control wait...OK
+342/1014 http2.runtime.response_batch_tests.test.HTTP/2 response priority bypasses blocked urgent stream...OK
+343/1014 http2.runtime.response_batch_tests.test.HTTP/2 response body batch validation is transactional...OK
+344/1014 http2.runtime.response_batch_tests.test.HTTP/2 response body batch observes reset while flow blocked...OK
+345/1014 http2.runtime.response_batch_tests.test.HTTP/2 streaming response batch callback failure cancels every stream...OK
+346/1014 http2.runtime.response_batch_tests.test.HTTP/2 bounded body request streaming response callback Timeout remains reusable...OK
+347/1014 http2.runtime.informational_batch_tests.test.HTTP/2 batch informational observers correlate interleaved streams...OK
+348/1014 http2.runtime.informational_batch_tests.test.HTTP/2 batch informational limit is enforced per stream...OK
+349/1014 http2.runtime.response_writer_tests.test.HTTP/2 response writer streams with flow control and trailers...OK
+350/1014 http2.runtime.response_writer_tests.test.HTTP/2 response writer length errors are transactional...OK
+351/1014 http2.runtime.response_writer_tests.test.HTTP/2 response writer enforces empty 205 content...OK
+352/1014 http2.runtime.response_writer_tests.test.HTTP/2 response writer ends HEAD response at headers...OK
+353/1014 http2.runtime.response_writer_tests.test.HTTP/2 response writer deinit cancels unfinished response...OK
+354/1014 http2.runtime.request_writer_tests.test.HTTP/2 request writer streams with flow control and trailers...OK
+355/1014 http2.runtime.request_writer_tests.test.HTTP/2 request writer length errors are transactional...OK
+356/1014 http2.runtime.request_writer_tests.test.HTTP/2 request writer deinit cancels after body FIN...OK
+357/1014 http2.runtime.request_writer_tests.test.HTTP/2 request writer preserves early response while flow blocked...OK
+358/1014 http2.runtime.request_writer_tests.test.HTTP/2 early response ignores trailing NO_ERROR reset before reuse...OK
+359/1014 http2.runtime.request_writer_tests.test.HTTP/2 request writer reports peer reset while flow blocked...OK
+360/1014 http2.runtime.request_writer_tests.test.HTTP/2 request writer streams response preserved during upload...OK
+361/1014 http2.runtime.request_writer_tests.test.HTTP/2 duplex stream interleaves both halves and releases after both FINs...OK
+362/1014 http2.runtime.request_writer_tests.test.HTTP/2 duplex response HEADERS timeout resumes CONTINUATION...OK
+363/1014 http2.runtime.request_writer_tests.test.HTTP/2 duplex response can finish before request drains...OK
+364/1014 http2.runtime.request_writer_tests.test.HTTP/2 duplex flow-control writes report exact resumable progress...OK
+365/1014 http2.runtime.request_writer_tests.test.HTTP/2 client duplex deadline resumes request slices after flow control...OK
+366/1014 http2.runtime.request_writer_tests.test.HTTP/2 server duplex deadline resumes response slices after flow control...OK
+367/1014 http2.runtime.request_writer_tests.test.HTTP/2 tunnel deadline resumes exact bidirectional slice prefixes...OK
+368/1014 http2.runtime.request_writer_tests.test.HTTP/2 duplex request HEADERS timeout resumes CONTINUATION...OK
+369/1014 http2.runtime.request_writer_tests.test.HTTP/2 client duplex queues sibling response without livelock...OK
+370/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded PING times out when the peer stays silent...OK
+371/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded inbound PING preserves a partial frame...OK
+372/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 aggregate request timeout preserves a pre-admission frame...OK
+373/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 aggregate request deadline cancels admitted stream and fails closed...OK
+374/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 aggregate request timeout cancels fragmented sibling and active stream...OK
+375/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 streaming request timeout covers body and fails closed...OK
+376/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded streaming request callback errors cancel once...OK
+377/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 request readers reject invalid budgets before transport I/O...OK
+378/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 streaming request batch timeout preserves pre-admission frame...OK
+379/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 streaming request batch timeout after admission fails closed...OK
+380/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 streaming request batch deadline is not renewed by completion...OK
+381/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 streaming request batch deadline covers continuation...OK
+382/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded request batch callback Timeout remains reusable...OK
+383/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 aggregate response timeout cancels stream and fails closed...OK
+384/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 aggregate response deadline is not renewed by control frames...OK
+385/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 informational response shares aggregate deadline...OK
+386/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 URI deadline spans connection bootstrap and response...OK
+387/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 URI timeout rejects a non-positive budget...OK
+388/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 response deadline rejects a non-awake clock before writing...OK
+389/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 aggregate response deadline covers header continuations...OK
+390/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 request writer exposes final head within response timeout...OK
+391/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 split response reader honors an absolute deadline...OK
+392/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 streaming response deadline covers a partial body...OK
+393/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 streaming informational and final heads share body deadline...OK
+394/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded response head callback Timeout stays stream-local...OK
+395/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded control reads keep one absolute deadline...OK
+396/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded tunnel read resumes after timeout...OK
+397/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded PING uses one deadline across control frames...OK
+398/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded PING preserves interleaved response frames...OK
+399/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded PING preserves interleaved request frames...OK
+400/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 keep-alive skips an idle client unless opted in...OK
+401/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 keep-alive waits for receive inactivity before probing...OK
+402/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 keep-alive timeout preserves active response frames...OK
+403/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 keep-alive rejects non-positive timing budgets...OK
+404/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 keep-alive driver advances payload only after ACK...OK
+405/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 idle keep-alive succeeds over TLS when enabled...OK
+406/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded PING rejects non-positive durations before writing...OK
+407/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 PING deadline validates before writing...OK
+408/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 PING deadline bounds a stalled probe write...OK
+409/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 PING queue overflow preserves the consumed frame...OK
+410/1014 http2.runtime.ping_timeout_tests.test.HTTP/2 bounded PING succeeds over TLS...OK
+411/1014 http2.runtime.close_timeout_tests.test.HTTP/2 closeWithTimeout retires the connection on an expired budget...OK
+412/1014 http2.runtime.close_timeout_tests.test.HTTP/2 closeWithTimeout closes a cleartext lease...OK
+413/1014 http2.runtime.refusal_tests.test_0...OK
+414/1014 http2.runtime.refusal_tests.test.HTTP/2 aggregate body reader refuses interleaved queued sibling...OK
+415/1014 http2.runtime.refusal_tests.test.HTTP/2 streaming request reader skips refused stream...OK
+416/1014 http2.runtime.refusal_tests.test.HTTP/2 batch request reader replaces refused stream...OK
+417/1014 http2.runtime.refusal_tests.test.HTTP/2 Extended CONNECT reader skips refused stream...OK
+418/1014 http2.runtime.refusal_tests.test.HTTP/2 refuses excess fragmented request without leaking stream state...OK
+419/1014 http2.runtime.connect_udp_tests.test.HTTP/2 CONNECT-UDP carries fragmented DATAGRAM capsules...OK
+420/1014 http2.runtime.connect_udp_relay_tests.test.HTTP/2 CONNECT-UDP relay preserves UDP lifecycle...OK
+421/1014 http2.runtime.connect_udp_relay_tests.test.HTTP/2 CONNECT-UDP relay releases reader after cancel and deadline...OK
+422/1014 http2.runtime.connect_ip_tests.test.HTTP/2 CONNECT-IP rejects an unencrypted transport...OK
+423/1014 http2.runtime.connect_ip_tests.test.HTTP/2 TLS CONNECT-IP exchanges configuration and IP packets...OK
+424/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 listener accept deadline expires without a client...OK
+425/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c upgrade accept deadline expires without a client...OK
+426/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 TLS listener accept deadline expires without a client...OK
+427/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 listener timeout includes accept and bootstrap...OK
+428/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 server handshake times out before the client preface...OK
+429/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 cleartext server caller timeout bounds bootstrap...OK
+430/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 accepted stream timeout bounds cleartext bootstrap...OK
+431/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 server handshake deadline is absolute across a trickled preface...OK
+432/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 client handshake times out waiting for server SETTINGS...OK
+433/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 caller deadline spans TCP setup and SETTINGS handshake...OK
+434/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 caller deadline retains shorter connect timeout...OK
+435/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 connection timeout rejects a non-positive budget...OK
+436/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 server SETTINGS does not renew the client handshake deadline...OK
+437/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 control frames do not renew the client handshake deadline...OK
+438/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 handshake accepts a normal exchange with a nonzero budget...OK
+439/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 zero handshake timeout fails before bootstrap writes...OK
+440/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c server bounds the Upgrade request head...OK
+441/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c server bounds binary bootstrap after 101...OK
+442/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c server caller deadline spans request and bootstrap...OK
+443/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c client bounds the 101 response head...OK
+444/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c client bounds SETTINGS after 101...OK
+445/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c caller deadline spans 101 and binary bootstrap...OK
+446/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 h2c deadline preserves SETTINGS coalesced with 101...OK
+447/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 TLS server bounds bootstrap after transport handshake...OK
+448/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 TLS server caller timeout spans TLS and bootstrap...OK
+449/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 accepted TLS stream timeout bounds handshake...OK
+450/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 TLS client bounds bootstrap after transport handshake...OK
+451/1014 http2.runtime.handshake_timeout_tests.test.HTTP/2 prior-knowledge adoption rejects an expired timeout before ownership transfer...OK
+452/1014 http2.runtime.proxy_tests.test.HTTP/2 TLS proxy validates timeout and allocation before proxy I/O...OK
+453/1014 http2.runtime.proxy_tests.test.HTTP/2 TLS client preserves origin identity through HTTP CONNECT proxy...OK
+454/1014 http2.runtime.redirect_tests.test.HTTP2 URI redirect rewrites POST 303 to credential-preserving GET...OK
+455/1014 http2.runtime.redirect_tests.test.HTTP2 cross-origin 307 preserves body and drops credentials and trailers...OK
+456/1014 http2.runtime.redirect_tests.test.HTTP2 redirect timeout rejects zero budget before I/O...OK
+457/1014 http2.runtime.server_lifecycle_tests.test.HTTP/2 serveUntil isolates handshake errors and reuses its worker...OK
+458/1014 http2.runtime.unix_tests.test.HTTP/2 Unix listener accept deadline expires without a client...OK
+459/1014 http2.runtime.unix_tests.test.HTTP/2 client and server exchange over a Unix socket...OK
+460/1014 http2.runtime.unix_tests.test.HTTP/2 Unix server caller timeout bounds bootstrap...OK
+461/1014 http2.runtime.batch_deadline_tests.test.HTTP/2 response batch reorders out-of-order responses...OK
+462/1014 http2.runtime.batch_deadline_tests.test.HTTP/2 response batch deadline is not renewed by partial completion...OK
+463/1014 http2.runtime.batch_deadline_tests.test.HTTP/2 batch deadlines validate before stream or wire mutation...OK
+464/1014 http2.runtime.client_and_upgrade_tests.test.HTTP/2 client connects by host name...OK
+465/1014 http2.runtime.client_and_upgrade_tests.test.HTTP/2 client sends request to URI...OK
+466/1014 http2.runtime.client_and_upgrade_tests.test.HTTP/2 client sends request to bracketed IPv6 URI...OK
+467/1014 http2.runtime.client_and_upgrade_tests.test.HTTP/2 h2c upgrade carries request body and trailers on stream one...OK
+468/1014 http2.runtime.client_and_upgrade_tests.test.HTTP/2 server accepts body-bearing h2c upgrade request...OK
+469/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 local protocol error reset budget closes real connection...OK
+470/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 client ignores in-flight frames after local reset...OK
+471/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 client drains buffered sibling after reset peer close...OK
+472/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 ignores unknown extension connection frames...OK
+473/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 ignores WINDOW_UPDATE for inactive streams...OK
+474/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 stream window helpers reject connection stream id...OK
+475/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 reset retirement clears both stream windows...OK
+476/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 refusal write failure makes later request reads terminal...OK
+477/1014 http2.runtime.client_reset_and_refusal_tests.test.HTTP/2 refusal decode failure makes later request reads terminal...OK
+478/1014 http2.runtime.client_response_tests.test.HTTP/2 client answers PING while reading response...OK
+479/1014 http2.runtime.client_response_tests.test.HTTP/2 client skips informational responses before final response...OK
+480/1014 http2.runtime.client_response_tests.test.HTTP/2 response writers reject a stream after its final response...OK
+481/1014 http2.runtime.client_response_tests.test.HTTP/2 client observes bounded informational responses in order...OK
+482/1014 http2.runtime.client_response_tests.test.HTTP/2 client rejects 101 switching protocols response...OK
+483/1014 http2.runtime.client_response_tests.test.HTTP/2 client resets malformed response stream and reuses connection...OK
+484/1014 http2.runtime.client_response_tests.test.HTTP/2 streaming client resets malformed response and reuses connection...OK
+485/1014 http2.runtime.client_response_tests.test.HTTP/2 aggregate batch resets malformed member cancels sibling and reuses connection...OK
+486/1014 http2.runtime.client_response_tests.test.HTTP/2 streaming batch resets malformed member and cancels sibling...OK
+487/1014 http2.runtime.client_response_tests.test.HTTP/2 aggregate batch maps malformed HPACK to one GOAWAY...OK
+488/1014 http2.runtime.client_response_tests.test.HTTP/2 aggregate batch does not reset an already peer-reset member...OK
+489/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 concurrent handler batch answers PING while a handler waits...OK
+490/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 concurrent handler batch does not delay completion behind partial frame...OK
+491/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 runtime rejects malformed CONTINUATION sequence...OK
+492/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 serveOne maps malformed HPACK to COMPRESSION_ERROR GOAWAY...OK
+493/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 serveOne maps malformed CONTINUATION to PROTOCOL_ERROR GOAWAY...OK
+494/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 serveOne maps unterminated continuation flood to ENHANCE_YOUR_CALM GOAWAY...OK
+495/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 serveConcurrent maps malformed HPACK to COMPRESSION_ERROR GOAWAY...OK
+496/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 async std.Io server handles concurrent h2c clients...OK
+497/1014 http2.runtime.concurrent_and_malformed_tests.test.HTTP/2 serveConcurrent converts handler informational status per connection...OK
+498/1014 http2.runtime.concurrent_tests.test_0...OK
+499/1014 http2.runtime.concurrent_tests.test.HTTP/2 continuous concurrent serving multiplexes streams on one connection...OK
+500/1014 http2.runtime.concurrent_tests.test.HTTP/2 continuous concurrent serving writes head and body in one command...OK
+501/1014 http2.runtime.concurrent_tests.test.HTTP/2 combined response command suppresses HEAD bodies...OK
+502/1014 http2.runtime.concurrent_tests.test.HTTP/2 continuous concurrent serving handles repeated 32-stream batches...OK
+503/1014 http2.runtime.concurrent_tests.test.HTTP/2 concurrent oversize declared body stays stream-scoped...OK
+504/1014 http2.runtime.concurrent_tests.test.HTTP/2 concurrent bodyless request observes body EOF without waiting...OK
+505/1014 http2.runtime.connect_tunnel_tests.test.HTTP/2 CONNECT tunnel skips valid informational responses...OK
+506/1014 http2.runtime.connect_tunnel_tests.test.HTTP/2 CONNECT informational response omits automatic Date...OK
+507/1014 http2.runtime.connect_tunnel_tests.test.HTTP/2 CONNECT tunnel rejects content-length on informational response...OK
+508/1014 http2.runtime.connect_tunnel_tests.test.HTTP/2 runtime accepts multipart traditional CONNECT DATA tunnel...OK
+509/1014 http2.runtime.connect_tunnel_tests.test.HTTP/2 tunnel preserves a sibling response for its owner...OK
+510/1014 http2.runtime.connect_tunnel_tests.test.HTTP/2 tunnel releases concurrency only after both halves close...OK
+511/1014 http2.runtime.connect_tunnel_tests.test.HTTP/2 writers reject status-forbidden response bodies...OK
+512/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 runtime validates request content-length...OK
+513/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 request writer defaults content-length for known body...OK
+514/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 request writer defaults zero content-length for payload methods...OK
+515/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 runtime validates request content-length before accepting trailers...OK
+516/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 runtime validates response content-length and method body rules...OK
+517/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 client consumes framed 205 content and reuses connection...OK
+518/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 response writer defaults content-length for known body...OK
+519/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 server preserves explicit Date and can disable automatic Date...OK
+520/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 automatic Date appends without allocation after HPACK warmup...OK
+521/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 batch Date preflight reports only missing retained fields...OK
+522/1014 http2.runtime.content_length_and_date_tests.test.HTTP/2 client accepts zero Content-Length on successful CONNECT tunnel...OK
+523/1014 http2.runtime.control_readers_tests.test.HTTP/2 readPing ignores ACK frames...OK
+524/1014 http2.runtime.control_readers_tests.test.HTTP/2 ping helpers handle interleaved control frames...OK
+525/1014 http2.runtime.control_readers_tests.test.HTTP/2 wait helpers reject unbuffered application frames...OK
+526/1014 http2.runtime.control_readers_tests.test.HTTP/2 readWindowUpdate handles interleaved PING...OK
+527/1014 http2.runtime.control_readers_tests.test.HTTP/2 owned control readers release unexpected frames exactly once...OK
+528/1014 http2.runtime.control_readers_tests.test.HTTP/2 readWindowUpdate records interleaved GOAWAY...OK
+529/1014 http2.runtime.control_readers_tests.test.HTTP/2 readWindowUpdate enforces local error reset budget...OK
+530/1014 http2.runtime.control_readers_tests.test.HTTP/2 readGoAway handles interleaved PING...OK
+531/1014 http2.runtime.control_readers_tests.test.HTTP/2 readResetStream handles interleaved PING...OK
+532/1014 http2.runtime.extended_connect_tests.test.HTTP/2 CONNECT header assembly is stack-first with exact fallback...OK
+533/1014 http2.runtime.extended_connect_tests.test.HTTP/2 runtime supports RFC 8441 extended CONNECT...OK
+534/1014 http2.runtime.extended_connect_tests.test.HTTP/2 extended CONNECT deadline preserves one response budget...OK
+535/1014 http2.runtime.extended_connect_tests.test.HTTP/2 extended CONNECT deadline validates before stream mutation...OK
+536/1014 http2.runtime.extended_connect_tests.test.HTTP/2 extended CONNECT requires peer opt-in...OK
+537/1014 http2.runtime.flow_control_tests.test.HTTP/2 padded DATA charges full frame payload to receive windows...OK
+538/1014 http2.runtime.flow_control_tests.test.HTTP/2 empty DATA is legal while stream window is negative...OK
+539/1014 http2.runtime.flow_control_tests.test.HTTP/2 final DATA returns connection credit without stream update...OK
+540/1014 http2.runtime.flow_control_tests.test.HTTP/2 DATA send waits for WINDOW_UPDATE capacity...OK
+541/1014 http2.runtime.goaway_and_stream_state_tests.test.HTTP/2 rejects unexpected SETTINGS ACK...OK
+542/1014 http2.runtime.goaway_and_stream_state_tests.test.HTTP/2 sendGoAway enforces non-increasing boundaries...OK
+543/1014 http2.runtime.goaway_and_stream_state_tests.test.HTTP/2 readGoAway records monotonic peer boundary...OK
+544/1014 http2.runtime.goaway_and_stream_state_tests.test.HTTP/2 stream idle classification follows initiator cursors...OK
+545/1014 http2.runtime.goaway_and_stream_state_tests.test.HTTP/2 continues after RST_STREAM on a half-closed request...OK
+546/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown sends maximum GOAWAY ping and final boundary...OK
+547/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown admits request HEADERS before final GOAWAY...OK
+548/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown refuses overload and retires queued marker...OK
+549/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown preadmits dependent HPACK blocks in order...OK
+550/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown ignores stale PING ACK...OK
+551/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown rejects client role before writing...OK
+552/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown reserves its synchronization PING...OK
+553/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 completed graceful shutdown ignores expired wait budgets...OK
+554/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown write failure is terminal...OK
+555/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown deadline bounds a blocked GOAWAY write...OK
+556/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown fails closed when PING ACK write times out...OK
+557/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown bounds final GOAWAY write...OK
+558/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown timeout resumes one outstanding ping...OK
+559/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown narrows an existing local GOAWAY...OK
+560/1014 http2.runtime.graceful_shutdown_tests.test.HTTP/2 graceful shutdown ignores streams above final boundary...OK
+561/1014 http2.runtime.h2c_runtime_tests.test.HTTP/2 h2c runtime client and server exchange over TCP...OK
+562/1014 http2.runtime.h2c_runtime_tests.test.HTTP/2 server sends 100 Continue before reading an expected body...OK
+563/1014 http2.runtime.h2c_runtime_tests.test.HTTP/2 streaming server sends 100 Continue before body callbacks...OK
+564/1014 http2.runtime.h2c_runtime_tests.test.HTTP/2 aggregate empty exchange borrows wire frames after warmup...OK
+565/1014 http2.runtime.headers_priority_tests.test.HTTP/2 runtime reads and writes CONTINUATION header blocks...OK
+566/1014 http2.runtime.headers_priority_tests.test.HTTP/2 single-frame HEADERS bypass continuation scratch...OK
+567/1014 http2.runtime.headers_priority_tests.test.HTTP/2 runtime bounds CONTINUATION frame chains...OK
+568/1014 http2.runtime.headers_priority_tests.test.HTTP/2 runtime decodes padded priority HEADERS payloads...OK
+569/1014 http2.runtime.headers_priority_tests.test.HTTP/2 runtime resets HEADERS priority self dependency...OK
+570/1014 http2.runtime.headers_priority_tests.test.HTTP/2 runtime answers PING while reading request body...OK
+571/1014 http2.runtime.headers_priority_tests.test.HTTP/2 runtime ignores PRIORITY while reading request body...OK
+572/1014 http2.runtime.headers_priority_tests.test.HTTP/2 runtime handles pre-request stream frame ordering...OK
+573/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 runtime accumulates server ORIGIN entries...OK
+574/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 duplicate ORIGIN entry does not allocate...OK
+575/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 ORIGIN state enforces connection bound...OK
+576/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 runtime ignores invalid ORIGIN envelope and client origin...OK
+577/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 runtime receives connection and stream ALTSVC frames...OK
+578/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 ALTSVC identical replacement does not allocate...OK
+579/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 ALTSVC state enforces connection bound...OK
+580/1014 http2.runtime.origin_altsvc_tests.test.HTTP/2 zero advertisement bounds retain no peer metadata...OK
+581/1014 http2.runtime.partial_write_tests.test.HTTP/2 bodyless request batch partial HEADERS write fails closed...OK
+582/1014 http2.runtime.partial_write_tests.test.HTTP/2 single request partial HEADERS write fails closed...OK
+583/1014 http2.runtime.partial_write_tests.test.HTTP/2 single HEADERS encode failure preserves live HPACK state...OK
+584/1014 http2.runtime.partial_write_tests.test.HTTP/2 PUSH_PROMISE partial write rolls back state and fails closed...OK
+585/1014 http2.runtime.partial_write_tests.test.HTTP/2 partial DATA frame write fails connection closed...OK
+586/1014 http2.runtime.partial_write_tests.test.HTTP/2 partial extension control write fails connection closed...OK
+587/1014 http2.runtime.partial_write_tests.test.HTTP/2 application batch reset partial write fails closed...OK
+588/1014 http2.runtime.partial_write_tests.test.HTTP/2 adaptive window partial write fails closed without local commit...OK
+589/1014 http2.runtime.partial_write_tests.test.HTTP/2 internal error GOAWAY bypasses public fail-fast guard...OK
+590/1014 http2.runtime.pending_request_tests.test.HTTP/2 pending request queue reuses consumed slots...OK
+591/1014 http2.runtime.pending_request_tests.test.HTTP/2 pending request queue skips peer-reset tombstones...OK
+592/1014 http2.runtime.pending_request_tests.test.HTTP/2 pending request reset accounting preserves unrelated queue entries...OK
+593/1014 http2.runtime.pending_request_tests.test.HTTP/2 pending request reset tombstone reuses consumed slot without allocation...OK
+594/1014 http2.runtime.pending_request_tests.test.HTTP/2 readRequest skips queued sibling reset and preserves unrelated request...OK
+595/1014 http2.runtime.pending_request_tests.test.HTTP/2 readRequestStreaming skips queued sibling reset and preserves unrelated request...OK
+596/1014 http2.runtime.pending_request_tests.test.HTTP/2 pending accept reset overflow sends ENHANCE_YOUR_CALM GOAWAY...OK
+597/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 streaming request batch partial HEADERS write fails closed...OK
+598/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 body request streaming response batch partial HEADERS fails closed...OK
+599/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 request body batch partial DATA does not append cleanup resets...OK
+600/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 aggregate response batch borrows wire frames after warmup...OK
+601/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 request body batch crosses connection flow-control window...OK
+602/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 request body batch consumes an early response while another upload waits...OK
+603/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 request body batch deadline covers blocked upload...OK
+604/1014 http2.runtime.request_body_batch_tests.test.HTTP/2 request body batch streaming ignores duplicate reset and admits later request...OK
+605/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client maps SETTINGS on a stream to PROTOCOL_ERROR GOAWAY...OK
+606/1014 http2.runtime.protocol_error_tests.test.HTTP/2 server maps invalid initial SETTINGS envelope to GOAWAY...OK
+607/1014 http2.runtime.protocol_error_tests.test.HTTP/2 server maps invalid initial window setting to FLOW_CONTROL_ERROR...OK
+608/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client maps invalid peer settings to precise GOAWAY codes...OK
+609/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client maps malformed PING length to FRAME_SIZE_ERROR GOAWAY...OK
+610/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client resets zero WINDOW_UPDATE stream and keeps connection...OK
+611/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client maps malformed response HPACK to COMPRESSION_ERROR GOAWAY...OK
+612/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client maps cross-stream response CONTINUATION to PROTOCOL_ERROR GOAWAY...OK
+613/1014 http2.runtime.protocol_error_tests.test.HTTP/2 informational callback cannot reenter frame reader...OK
+614/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client rejects END_STREAM on informational response...OK
+615/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client rejects content-length on informational response...OK
+616/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client rejects PUSH_PROMISE after disabling push...OK
+617/1014 http2.runtime.protocol_error_tests.test.HTTP/2 validates PUSH_PROMISE parent and promised stream ids...OK
+618/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client fails active request rejected by GOAWAY...OK
+619/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client continues active request allowed by GOAWAY...OK
+620/1014 http2.runtime.protocol_error_tests.test.HTTP/2 client refuses new request after peer GOAWAY...OK
+621/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 local reset history honors capacity and retention duration...OK
+622/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 local reset history may be disabled...OK
+623/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 configured reset history controls late-frame tolerance...OK
+624/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 local protocol error reset budget emits terminal GOAWAY...OK
+625/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 excessive padded empty DATA emits terminal GOAWAY...OK
+626/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 application reset does not consume protocol error budget...OK
+627/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 local protocol error reset budget may be disabled...OK
+628/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 failed protocol error reset write is terminal and uncounted...OK
+629/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 abandoning peer request releases state after reset write failure...OK
+630/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 reset history allocation failure precedes wire write...OK
+631/1014 http2.runtime.reset_history_and_budget_tests.test.HTTP/2 refusal reserves reset history before consuming headers...OK
+632/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 sendWindowUpdate rejects idle streams...OK
+633/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 local initial window config seeds receive stream windows...OK
+634/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 peer max concurrent streams limits locally opened streams...OK
+635/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 available local stream capacity matches priority reservations...OK
+636/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 public peer capabilities track SETTINGS updates...OK
+637/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 client stream id allocation detects overflow...OK
+638/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 active stream releases skip empty indexes...OK
+639/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 local max concurrent streams limits peer opened streams...OK
+640/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 refused request advances observed but not processed boundary...OK
+641/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 SETTINGS_MAX_FRAME_SIZE controls outbound DATA splitting...OK
+642/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 readFrame enforces inbound SETTINGS_MAX_FRAME_SIZE before payload read...OK
+643/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 runtime rejects invalid local SETTINGS limits...OK
+644/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 local SETTINGS preserve maximum 32-bit header limits...OK
+645/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 constructors reject unrepresentable SETTINGS before I/O...OK
+646/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 runtime validates SETTINGS frame-size and window bounds...OK
+647/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 runtime applies independent local HPACK table limits...OK
+648/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 runtime enforces header list size limits...OK
+649/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 runtime decodes owned headers into one allocation...OK
+650/1014 http2.runtime.settings_and_capacity_tests.test.HTTP/2 runtime advertises configured initial SETTINGS...OK
+651/1014 http2.runtime.writer_deadline_tests.test.HTTP/2 request writer deadline reports committed flow-control prefix...OK
+652/1014 http2.runtime.writer_deadline_tests.test.HTTP/2 response writer deadline reports committed flow-control prefix...OK
+653/1014 http2.runtime.runtime_state_tests.test.HTTP/2 TLS options preserve stapled OCSP policy...OK
+654/1014 http2.runtime.runtime_state_tests.test.HTTP/2 TLS options forward native certificate environment...OK
+655/1014 http2.runtime.runtime_state_tests.test.HTTP/2 TLS options forward reusable native trust store...OK
+656/1014 http2.runtime.runtime_state_tests.test.HTTP/2 TLS options forward bundled root selection...OK
+657/1014 http2.runtime.runtime_state_tests.test.HTTP/2 connection keeps optional state compact...OK
+658/1014 http2.runtime.runtime_state_tests.test.HTTP/2 compact owned frame slot transfers ownership...OK
+659/1014 http2.runtime.runtime_state_tests.test.HTTP/2 compact duplex header slot uses stream zero as empty...OK
+660/1014 http2.runtime.runtime_state_tests.test.HTTP/2 lazy staged HPACK encoder rolls back allocation failure...OK
+661/1014 http2.runtime.runtime_state_tests.test.HTTP/2 lazy graceful HPACK clone rolls back allocation failure...OK
+662/1014 http2.runtime.runtime_state_tests.test.HTTP/2 lazy peer metadata creation is transactional...OK
+663/1014 http2.runtime.serve_batch_tests.test.HTTP/2 serveConnection handles sequential requests...OK
+664/1014 http2.runtime.serve_batch_tests.test.HTTP/2 serveOne converts handler informational status to final 500...OK
+665/1014 http2.runtime.serve_batch_tests.test.HTTP/2 concurrent handler batch converts informational status and isolates its error...OK
+666/1014 http2.runtime.serve_batch_tests.test.HTTP/2 concurrent handler batch writes responses in completion order...OK
+667/1014 http2.runtime.serve_batch_tests.test.HTTP/2 concurrent handler batch isolates handler errors...OK
+668/1014 http2.runtime.serve_batch_tests.test.HTTP/2 concurrent handler batch accepts an empty server batch...OK
+669/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 runtime rejects server-initiated request stream ids...OK
+670/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 runtime rejects reused or decreasing client stream ids...OK
+671/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 runtime exchanges request and response trailers...OK
+672/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 readRequest queues complete interleaved peer request...OK
+673/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 runtime rejects inbound connection-specific headers...OK
+674/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 serveOne resets malformed request stream and serves sibling...OK
+675/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 serveOne resets content-length mismatch after request DATA...OK
+676/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 high-level writers strip outbound connection-specific headers...OK
+677/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 high-level writer strips a late Connection nomination...OK
+678/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 stripConnectionHeaders compacts nominated hop-by-hop fields...OK
+679/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 high-level request writer preserves TE trailers...OK
+680/1014 http2.runtime.stream_and_header_tests.test.HTTP/2 runtime rejects invalid wire and outbound header names...OK
+681/1014 http2.runtime.settings.webtransport_tests.test.HTTP/2 WebTransport SETTINGS preserve independent acknowledged snapshots on both roles...OK
+682/1014 http2.runtime.settings.webtransport_tests.test.HTTP/2 WebTransport SETTINGS use assigned codepoints and reject invalid capability values...OK
+683/1014 http2.runtime.settings.webtransport_tests.test.HTTP/2 initial WebTransport quotas stay lazy until SETTINGS acknowledgement...OK
+684/1014 http2.runtime.settings.webtransport_tests.test.HTTP/2 WebTransport settings update rejects invalid admission without output allocation...OK
+685/1014 http2.runtime.settings.webtransport_tests.test.HTTP/2 WebTransport settings failed output leaves acknowledged and submitted quotas unchanged...OK
+686/1014 http2.runtime.stream_reset_tests.test.HTTP/2 runtime sends and receives RST_STREAM...OK
+687/1014 http2.runtime.stream_reset_tests.test.HTTP/2 sendResetStream rejects idle streams...OK
+688/1014 http2.runtime.stream_reset_tests.test.HTTP/2 writeData rejects idle streams...OK
+689/1014 http2.runtime.stream_reset_tests.test.HTTP/2 writeHeaders rejects wrong-direction idle streams...OK
+690/1014 http2.runtime.stream_reset_tests.test.HTTP/2 client request fails when response stream is reset...OK
+691/1014 http2.runtime.stream_reset_tests.test.HTTP/2 client rejects unexpected cross-stream response frames...OK
+692/1014 http2.runtime.stream_reset_tests.test.HTTP/2 server readRequest fails when request body stream is reset...OK
+693/1014 http2.runtime.streaming_request_and_rollback_tests.test.HTTP/2 streaming request consumes body without aggregation...OK
+694/1014 http2.runtime.streaming_request_and_rollback_tests.test.HTTP/2 streaming pending request cleans up callback failure...OK
+695/1014 http2.runtime.streaming_request_and_rollback_tests.test.HTTP/2 request batch rolls back staged HPACK state...OK
+696/1014 http2.runtime.streaming_request_and_rollback_tests.test.HTTP/2 request body batch rolls back staged HPACK state...OK
+697/1014 http2.runtime.streaming_request_and_rollback_tests.test.HTTP/2 response batch validates transactionally...OK
+698/1014 http2.runtime.streaming_request_and_rollback_tests.test.HTTP/2 response batch partial HEADERS write fails closed...OK
+699/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 DATA receive releases WINDOW_UPDATE capacity...OK
+700/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 SETTINGS_INITIAL_WINDOW_SIZE updates stream send windows...OK
+701/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 adaptive window queues behind initial SETTINGS ACK...OK
+702/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 adaptive window coalesces pending targets...OK
+703/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 user PING rejects the adaptive probe namespace...OK
+704/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 client connect handles interleaved PING before settings...OK
+705/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 server clears settings ACK on first control read...OK
+706/1014 http2.runtime.window_and_settings_tests.test.HTTP/2 client connect clears initial settings ACK wait...OK
+707/1014 http2.runtime.client.authority_tests.test.HTTP/2 IP authority validates budgets before allocation or network...OK
+708/1014 http2.runtime.client.authority_tests.test.HTTP/2 IP authority rejects conflicting Host without output or stream admission...OK
+709/1014 http2.runtime.client.authority_tests.test.HTTP/2 IP authority survives later handshake allocation failure...OK
+710/1014 http2.runtime.client.authority_tests.test.HTTP/2 IP authority covers IPv4 and IPv6 across every TCP constructor...OK
+711/1014 http2.runtime.client.authority_deadline_tests.test.HTTP/2 IP and host authority allocation cannot renew a connect deadline...OK
+712/1014 http2.runtime.client.authority_deadline_tests.test.HTTP/2 TLS ownership closes stream when deadline expires after TCP connect...OK
+713/1014 http2.runtime.client.upgrade_ownership_tests.test.HTTP/2 h2c stream ownership closes when deadline expires after TCP connect...OK
+714/1014 http2.runtime.client.upgrade_ownership_tests.test.HTTP/2 h2c stream ownership closes on expired or foreign-clock adopted deadlines...OK
+715/1014 http2.runtime.client.upgrade_ownership_tests.test.HTTP/2 h2c stream ownership closes on non-positive adopted timeouts...OK
+716/1014 http2.runtime.client.authority_uri_tests.test.HTTP/2 IP authority URI pool binding rejects a different Host...OK
+717/1014 http2.runtime.headers.authority_reuse_tests.test.HTTP/2 authority rejection preserves HPACK and accepts normalized sibling...OK
+718/1014 http2.runtime.client.host_connect.test.HTTP/2 host connection validates literal budgets and OOM before network admission...OK
+719/1014 http2.runtime.client.resolution_tests.test.HTTP2 native resolver policy routes named and URI connections...OK
+720/1014 http2.runtime.client.resolution_tests.test.HTTP2 native resolver policy preserves preflight and TLS propagation...OK
+721/1014 http2.runtime.client.resolution_tests.test.HTTP2 native resolver policy composes with source and interface binding...OK
+722/1014 http2.runtime.client.resolution_tests.test.HTTP2 native resolver policy projection opens a constrained H1 connection...OK
+723/1014 http2.runtime.connect.deadline_tests.test.HTTP/2 CONNECT deadline bounds blocked opening HEADERS and CONTINUATION...OK
+724/1014 http2.runtime.connect.deadline_tests.test.WebSocket RFC 8441 deadline bounds blocked acceptance HEADERS...OK
+725/1014 http2.runtime.connect.deadline_tests.test.WebSocket RFC 8441 deadline bounds blocked rejection HEADERS...OK
+726/1014 http2.runtime.connect.deadline_tests.test.WebSocket RFC 8441 deadline bounds blocked rejection DATA...OK
+727/1014 http2.runtime.connect.deadline_tests.test.WebSocket RFC 8441 deadline bounds pending stream destruction...OK
+728/1014 http2.runtime.connect.deadline_tests.test.HTTP/2 CONNECT deadline bounds blocked duplex DATA output...OK
+729/1014 http2.runtime.connect.deadline_tests.test.HTTP/2 CONNECT response deadline bounds blocked credit refund...OK
+730/1014 http2.runtime.connect.deadline_tests.test.HTTP/2 CONNECT response deadlines validate before output or stream mutation...OK
+731/1014 http2.runtime.connect.deadline_tests.test.HTTP/2 CONNECT staged output allocation failures preserve HPACK and admitted stream...OK
+732/1014 http2.runtime.connect.output_deadline_tests.test.HTTP/2 server accept bounds blocked cleartext initial SETTINGS output...OK
+733/1014 http2.runtime.connect.output_deadline_tests.test.HTTP/2 client connect bounds blocked cleartext preface output...OK
+734/1014 http2.runtime.connect.output_deadline_tests.test.HTTP/2 h2c server bounds blocked switching response output...OK
+735/1014 http2.runtime.connect.output_deadline_tests.test.HTTP/2 h2c client bounds blocked upgrade request output...OK
+736/1014 http2.runtime.connect.output_deadline_tests.test.HTTP/2 server accept bounds blocked initial SETTINGS output...OK
+737/1014 http2.runtime.connect.output_deadline_tests.test.HTTP/2 client connect bounds blocked preface output...OK
+738/1014 http2.runtime.connect.protocol_error_tests.test.HTTP/2 handshake protocol error bounds GOAWAY and preserves original cause...OK
+739/1014 http2.runtime.connect.protocol_error_tests.test.HTTP/2 handshake protocol error zero budget closes without GOAWAY...OK
+740/1014 http2.runtime.connect.protocol_error_tests.test.HTTP/2 handshake protocol error emits exact GOAWAY without allocation...OK
+741/1014 http2.runtime.connect.tls_protocol_error_tests.test.HTTP/2 handshake protocol error bounds TLS12 and TLS13 GOAWAY and close notify...OK
+742/1014 http2.runtime.control.extension_deadline_tests.test.HTTP/2 extension output deadlines bound every remaining control write...OK
+743/1014 http2.runtime.control.extension_deadline_tests.test.HTTP/2 extension deadlines validate before priority and credit mutation...OK
+744/1014 http2.runtime.control.extension_deadline_tests.test.HTTP/2 extension deadline APIs deliver ORIGIN and ALTSVC metadata...OK
+745/1014 http2.runtime.control.output_deadline_tests.test.HTTP/2 control output deadlines bound blocked GOAWAY and RST_STREAM...OK
+746/1014 http2.runtime.control.output_deadline_tests.test.HTTP/2 control output deadlines validate and allocate before state commit...OK
+747/1014 http2.runtime.control.output_deadline_tests.test.HTTP/2 control deadline APIs deliver RST_STREAM before GOAWAY...OK
+748/1014 http2.runtime.control.protocol_error_deadline_tests.test.HTTP/2 protocol error GOAWAY zero budget emits no terminal bytes...OK
+749/1014 http2.runtime.control.protocol_error_deadline_tests.test.HTTP/2 protocol error GOAWAY stops output after terminal write failure...OK
+750/1014 http2.runtime.control.protocol_error_deadline_tests.test.HTTP/2 protocol error GOAWAY bounds blocked output and preserves causes...OK
+751/1014 http2.runtime.control.protocol_error_deadline_tests.test.HTTP/2 protocol error reset bounds output and retires only rejected stream...OK
+752/1014 http2.runtime.control.tls_close_tests.test.HTTP/2 connection close bounds TLS12 and TLS13 close notify...OK
+753/1014 http2.runtime.control.tls_close_tests.test.HTTP/2 TLS connect without h2 ALPN bounds rejected close notify...OK
+754/1014 http2.runtime.push.output_deadline_tests.test.HTTP/2 push output deadlines bound blocked promise and response writes...OK
+755/1014 http2.runtime.push.output_deadline_tests.test.HTTP/2 push output deadlines validate before reservation or activation...OK
+756/1014 http2.runtime.push.output_deadline_tests.test.HTTP/2 pushed response deadline retires a promise after committed HEADERS...OK
+757/1014 http2.runtime.push.output_deadline_tests.test.HTTP/2 push deadline allocation failure keeps reservation and HPACK retryable...OK
+758/1014 http2.runtime.push.output_deadline_tests.test.HTTP/2 push deadline APIs round trip promised response...OK
+759/1014 http2.runtime.request.output_deadline_tests.test.HTTP/2 streaming request deadline bounds blocked opening HEADERS...OK
+760/1014 http2.runtime.request.output_deadline_tests.test.HTTP/2 streaming request deadline bounds early-response END_STREAM...OK
+761/1014 http2.runtime.request.complete_deadline_tests.test.HTTP/2 complete request deadline bounds every blocked output phase...OK
+762/1014 http2.runtime.request.complete_deadline_tests.test.HTTP/2 complete request deadline bounds upload flow control and cancellation...OK
+763/1014 http2.runtime.request.complete_deadline_tests.test.HTTP/2 complete request deadline rejects unusable budgets before mutation...OK
+764/1014 http2.runtime.request.complete_deadline_tests.test.HTTP/2 complete request allocation failure before output preserves channel reuse...OK
+765/1014 http2.runtime.request.complete_deadline_tests.test.HTTP/2 complete request cleanup separates premature timeout from OOM budget...OK
+766/1014 http2.runtime.request.cleanup_deadline_tests.test.HTTP/2 request discard cleanup bounds blocked cancellation after read timeout...OK
+767/1014 http2.runtime.request.cleanup_deadline_tests.test.HTTP/2 request discard cleanup zero budget skips resets and releases owners...OK
+768/1014 http2.runtime.request.cleanup_deadline_tests.test.HTTP/2 CONNECT abandonment bounds a blocked reset in both roles...OK
+769/1014 http2.runtime.request.cleanup_deadline_tests.test.HTTP/2 request cleanup budget never renews an expired or disabled deadline...OK
+770/1014 http2.runtime.request.cleanup_deadline_tests.test.HTTP/2 request callback cleanup stops resets after a partial refund...OK
+771/1014 http2.runtime.request.batch_output_deadline_tests.test.HTTP/2 batch output deadline bounds blocked opening HEADERS...OK
+772/1014 http2.runtime.request.batch_output_deadline_tests.test.HTTP/2 batch output deadline bounds shared and individual DATA bursts...OK
+773/1014 http2.runtime.request.batch_progress_tests.test.HTTP/2 batch zero-progress HEADERS expiry preserves a later stream...OK
+774/1014 http2.runtime.request.batch_progress_tests.test.HTTP/2 batch zero-progress DATA expiry rewinds offsets and preserves a later stream...OK
+775/1014 http2.runtime.request.batch_progress_tests.test.HTTP/2 batch zero-progress shared expiry rolls back unused stream IDs...OK
+776/1014 http2.runtime.request.batch_tls_deadline_tests.test.HTTP/2 batch output deadlines bound real TLS12 and TLS13 records...OK
+777/1014 http2.runtime.request.complete_early_response_tests.test.HTTP/2 complete request consumes an early terminal response and reuses the channel...OK
+778/1014 http2.runtime.request.complete_early_response_tests.test.HTTP/2 complete request preserves a response followed by server NO_ERROR reset...OK
+779/1014 http2.runtime.request.complete_early_response_tests.test.HTTP/2 complete request resumes exact upload after 1xx and early final headers...OK
+780/1014 http2.runtime.request.complete_early_response_tests.test.HTTP/2 complete request rejects an incomplete response reset without poisoning reuse...OK
+781/1014 http2.runtime.request.complete_early_response_tests.test.HTTP/2 complete request callback rejection cancels an unfinished upload after END_STREAM...OK
+782/1014 http2.runtime.request.upload_tests.test.HTTP/2 suspended complete upload preserves exact prefix credit and suffix...OK
+783/1014 http2.runtime.request.upload_tests.test.HTTP/2 early complete response honors zero terminal cleanup budget...OK
+784/1014 http2.runtime.request.upload_tests.test.HTTP/2 early complete response callback rejection bounds refund and cancellation together...OK
+785/1014 http2.runtime.request.upload_tests.test.HTTP/2 reset admission synchronization uses the next request deadline...OK
+786/1014 http2.runtime.request.upload_tests.test.HTTP/2 early complete response survives bounded blocked cancellation output...OK
+787/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked response start...OK
+788/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked aggregate response...OK
+789/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked informational response...OK
+790/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked duplex response start...OK
+791/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked duplex final HEADERS...OK
+792/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked request trailers...OK
+793/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked response trailers...OK
+794/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked duplex request trailers...OK
+795/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked duplex response trailers...OK
+796/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline bounds blocked explicit early-response FIN...OK
+797/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline preserves trailer half-close ownership...OK
+798/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 aggregate and informational deadlines preserve response ownership...OK
+799/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline validates before trailer or response mutation...OK
+800/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline rejects expired and non-awake budgets before state changes...OK
+801/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream output deadline rejects incomplete lengths and invalid trailers transactionally...OK
+802/1014 http2.runtime.response.output_deadline_tests.test.HTTP/2 stream response start allocation failure keeps admitted stream retryable...OK
+803/1014 http2.runtime.response.stream_roundtrip_tests.test.HTTP/2 stream output deadline round trip preserves request and response trailers...OK
+804/1014 http2.runtime.response.goaway_commitment_tests.test.gRPC ordinary aggregate GOAWAY does not replay final or informational response heads...OK
+805/1014 http2.runtime.response.goaway_commitment_tests.test.gRPC ordinary aggregate GOAWAY does not replay a suspended upload after response heads...OK
+806/1014 http2.runtime.response.goaway_commitment_tests.test.gRPC ordinary aggregate GOAWAY retries an unprocessed stream and completes an accepted stream...OK
+807/1014 http2.runtime.response.goaway_commitment_tests.test.HTTP/2 aggregate GOAWAY preserves commitment cleanup and peer retirement...OK
+808/1014 http2.runtime.response.goaway_commitment_tests.test.gRPC ordinary aggregate GOAWAY does not replay local DATA or window failures...OK
+809/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup bounds cancellation and destruction...OK
+810/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup retires partial reset without retry...OK
+811/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup honors disabled output and unsafe prefix...OK
+812/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup preserves buffered sibling responses...OK
+813/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup retires interrupted HPACK context...OK
+814/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup cancels a short declared request entity...OK
+815/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup releases ownership on reset history OOM...OK
+816/1014 http2.runtime.stream.termination_tests.test.HTTP/2 client stream terminal cleanup retires undecoded complete HPACK after OOM...OK
+817/1014 http2.runtime.stream.peer_termination_tests.test.HTTP/2 server stream terminal cleanup bounds reset abandonment and destruction...OK
+818/1014 http2.runtime.stream.peer_termination_tests.test.HTTP/2 server stream terminal cleanup releases failed and disabled reset state...OK
+819/1014 http2.runtime.stream.peer_termination_tests.test.HTTP/2 server stream terminal cleanup preserves an admitted sibling...OK
+820/1014 http2.runtime.stream.peer_termination_tests.test.HTTP/2 server stream terminal cleanup retires incomplete request trailers...OK
+821/1014 http2.runtime.stream.peer_termination_tests.test.HTTP/2 server stream terminal cleanup bounds real TLS12 and TLS13 resets...OK
+822/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex routes HPACK and DATA and isolates cancellation...OK
+823/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex preserves a partial shared header across timeout and another stream...OK
+824/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex cancel preserves another stream partial header...OK
+825/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex cancel of incomplete HPACK prevents sibling reuse...OK
+826/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex continuations do not exhaust deferred frame capacity...OK
+827/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex flow-control waits retain sibling headers once...OK
+828/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex decoded header limits remain stream scoped...OK
+829/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex ownership registration requires no allocation...OK
+830/1014 http2.runtime.duplex.client_tests.test.HTTP/2 multiplexed duplex deferred frame overflow prevents sibling reuse...OK
+831/1014 http2.runtime.duplex.client_tests.test.HTTP/2 extended CONNECT duplex multiplexes response heads and DATA...OK
+832/1014 http2.runtime.duplex.client_pump_tests.test.HTTP2 idle client pump applies zero and restored stream capacity...OK
+833/1014 http2.runtime.duplex.client_pump_tests.test.HTTP2 idle client pump expires without consuming input and resumes after read timeout...OK
+834/1014 http2.runtime.duplex.server_tests.test.HTTP/2 server duplex handles coexist under one frame reader...OK
+835/1014 http2.runtime.duplex.server_tests.test.HTTP/2 server duplex nextBody pulls DATA and trailers...OK
+836/1014 http2.runtime.duplex.server_tests.test.HTTP/2 server duplex nextBody surfaces peer reset...OK
+837/1014 http2.runtime.duplex.server_tests.test.HTTP/2 server duplex pump races command wake and routes streams...OK
+838/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex pump delivers a ready sibling while another stream is silent...OK
+839/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex pump retains partial headers and ordered HPACK for polled streams...OK
+840/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex pump command wake preserves a partial transport frame...OK
+841/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex pump publishes GOAWAY for every affected polled stream...OK
+842/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex pump task cancellation joins its frame read and retains input...OK
+843/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex pump simultaneous command wake and frame never lose or duplicate a frame...OK
+844/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex pump admission failure preserves partial input and reader ownership...OK
+845/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 duplex event poll bounds malformed DATA credit refund and preserves the protocol error...OK
+846/1014 http2.runtime.duplex.pump_tests.test.HTTP/2 batch cancellation interrupts an entered read with zero async capacity...OK
+847/1014 http2.runtime.frame.wake_tests.test.HTTP/2 buffered frame wake retains a completed read when wake admission fails...OK
+848/1014 http2.runtime.frame.wake_tests.test.HTTP/2 buffered frame wake returns late input and rearms parent cancellation...OK
+849/1014 http2.runtime.frame.wake_tests.test.HTTP/2 buffered frame wake rejects missing concurrency before reading...OK
+850/1014 http2.runtime.frame.wake_tests.test.HTTP/2 buffered frame wake preserves reader timeout protocol failure and EOF during join...OK
+851/1014 http2.runtime.frame.wake_tests.test.HTTP/2 buffered frame wake returns wake only after the canceled reader joins...OK
+852/1014 http2.runtime.ping_probe_tests.test.HTTP/2 background PING probe preserves application pumping and matches the exact ACK...OK
+853/1014 http2.runtime.ping_probe_tests.test.HTTP/2 background PING probe validates the write deadline before state...OK
+854/1014 http2.runtime.ping_enforcement_tests.test.HTTP/2 PING enforcement sends exact too_many_pings GOAWAY...OK
+855/1014 http2.runtime.ping_enforcement_tests.test.HTTP/2 response HEADERS reset peer PING strikes...OK
+856/1014 http2.runtime.duplex.response_capacity_tests.test.HTTP/2 deferred duplex stream credit preserves connection credit and padding...OK
+857/1014 http2.runtime.duplex.response_capacity_tests.test.HTTP/2 deferred duplex credit preserves buffered trailers after terminal close...OK
+858/1014 http2.runtime.duplex.response_capacity_tests.test.HTTP/2 deferred duplex credit stops control output after an uncertain prefix...OK
+859/1014 http2.runtime.duplex.batched_credit_tests.test.HTTP/2 batched deferred credit emits one connection and stream update per half window...OK
+860/1014 http2.runtime.duplex.batched_credit_tests.test.HTTP/2 batched deferred credit returns padding and flushes a full tiny window...OK
+861/1014 http2.runtime.duplex.batched_credit_tests.test.HTTP/2 batched deferred credit fails closed after uncertain output...OK
+862/1014 http2.runtime.duplex.batched_credit_tests.test.HTTP/2 batched deferred credit restores a full refill after terminal close...OK
+863/1014 grpc.channel.test_0...OK
+864/1014 grpc.compression.test_0...OK
+865/1014 grpc.status_details.test_0...OK
+866/1014 grpc.web.test_0...OK
+867/1014 grpc.web.cors.mod.test_0...OK
+868/1014 http2.socks5_runtime.test.HTTP/2 SOCKS5 TLS validates timeout and origin allocation before proxy I/O...OK
+869/1014 grpc.channel.connectivity.test_0...OK
+870/1014 grpc.channel.health_gate.test_0...OK
+871/1014 grpc.channel.health_gate.sync.test_0...OK
+872/1014 grpc.fault.test_0...OK
+873/1014 grpc.orca.test_0...OK
+874/1014 grpc.channel.cluster_impl.test_0...OK
+875/1014 grpc.response_metadata.test_0...OK
+876/1014 internal.owned_result_deadline.test_0...OK
+877/1014 grpc.health.reconnecting.test_0...OK
+878/1014 grpc.health.test_0...OK
+879/1014 grpc.service_config.ServiceConfig.test_0...OK
+880/1014 grpc.channel.locality.test_0...OK
+881/1014 grpc.channel.health_gate.admission.test_0...OK
+882/1014 grpc.response_metadata.tests.test_0...OK
+883/1014 grpc.web.http1.mod.test_0...OK
+884/1014 grpc.web.http2.mod.test_0...OK
+885/1014 grpc.web.http2.tests.test.gRPC-Web HTTP/2 dispatch handles CORS and rejects requests with one peer stream slot...OK
+886/1014 grpc.web.http2.tests.test.gRPC-Web HTTP/2 allocation failures release admitted request ownership...OK
+887/1014 grpc.mod.test_0...OK
+888/1014 grpc.xds.mod.test_0...OK
+889/1014 grpc.channel.shared.test_0...OK
+890/1014 grpc.orca.oob.test_0...OK
+891/1014 grpc.runtime_tests.test_0...OK
+892/1014 grpc.stream.mod.test_0...OK
+893/1014 grpc.channel.shared.update.tests.test_0...OK
+894/1014 grpc.channel.shared.retention.tests.test_0...OK
+895/1014 grpc.channel.shared.resolution.tests.test_0...OK
+896/1014 grpc.channel.shared.stream.tests.test_0...OK
+897/1014 grpc.xds.ads.test_0...OK
+898/1014 grpc.xds.tls_material.test_0...OK
+899/1014 grpc.xds.eds.test_0...OK
+900/1014 grpc.xds.cds.test_0...OK
+901/1014 grpc.xds.routing.mod.test_0...OK
+902/1014 grpc.xds.rds.test_0...OK
+903/1014 grpc.xds.lds.test_0...OK
+904/1014 grpc.xds.client_target.test_0...OK
+905/1014 grpc.xds.lrs.test_0...OK
+906/1014 grpc.xds.sds.test_0...OK
+907/1014 grpc.xds.runtime.test_0...OK
+908/1014 grpc.xds.lds.rbac.test_0...OK
+909/1014 grpc.xds.routing.template.test_0...OK
+910/1014 grpc.xds.ads.delta.test_0...OK
+911/1014 http2.client_pool.test.HTTP/2 client pool validates idle limits...OK
+912/1014 http2.client_pool.test.HTTP/2 parsed URI pool admission preserves validation...OK
+913/1014 http2.client_pool.test.HTTP/2 stale retry policy accepts only idempotent methods...OK
+914/1014 http2.client_pool.test_0...OK
+915/1014 internal.pool_returns.test_0...OK
+916/1014 internal.retired_capacity.test_0...OK
+917/1014 internal.owned_fifo_admission.test_0...OK
+918/1014 http2.client_pool.redirect_tests.test.HTTP2 pool redirects across authorities and retains both connections...OK
+919/1014 http2.client_pool.redirect_tests.test.HTTP2 pool redirect rejects zero timeout before I/O...OK
+920/1014 http2.runtime.concurrent.informational_tests.test.HTTP/2 concurrent informational responses compose with bodies and trailers...OK
+921/1014 http2.runtime.concurrent.informational_tests.test.HTTP/2 concurrent inline expired commands preserve response state...OK
+922/1014 http2.runtime.concurrent.completion_tests.test.HTTP/2 concurrent command cancellation joins borrowed stack before return...OK
+923/1014 http2.runtime.concurrent.completion_tests.test.HTTP/2 concurrent command cancellation reports actual committed response...OK
+924/1014 http2.runtime.concurrent.completion_tests.test.HTTP/2 concurrent command owner rejects expired queued response before sending...OK
+925/1014 http2.runtime.concurrent.completion_tests.test.HTTP/2 concurrent output counterparts retain timeout admission and terminal ownership...OK
+926/1014 http2.runtime.concurrent.body_retry_tests.test.HTTP/2 concurrent DATA retry retains confirmed TCP prefix and original deadline...OK
+927/1014 http2.runtime.concurrent.body_retry_tests.test.HTTP/2 concurrent compound response retry retains one HEADERS and exact DATA...OK
+928/1014 http2.runtime.concurrent.body_retry_tests.test.HTTP/2 concurrent DATA retry resumes after inbound progress without replay...OK
+929/1014 http2.runtime.concurrent.body_retry_tests.test.HTTP/2 concurrent compound response retry resumes after inbound progress...OK
+930/1014 http3.mod.test_0...OK
+931/1014 http3.mod.test_1...OK
+932/1014 http3.mod.test_2...OK
+933/1014 http3.mod.test_3...OK
+934/1014 http3.mod.test_4...OK
+935/1014 quic.mod.test_0...OK
+936/1014 quic.mod.test_1...OK
+937/1014 quic.mod.test_2...OK
+938/1014 quic.runtime.test_0...OK
+939/1014 quic.runtime.test_1...OK
+940/1014 quic.protection.test_0...OK
+941/1014 quic.tls_client_hello.test_0...OK
+942/1014 quic.tls.mod.test_0...OK
+943/1014 quic.handshake.test_0...OK
+944/1014 quic.client_trust.test_0...OK
+945/1014 quic.zero_rtt.mod.test_0...OK
+946/1014 quic.one_rtt.test_0...OK
+947/1014 quic.packet_space.test_0...OK
+948/1014 quic.stream.test_0...OK
+949/1014 quic.recovery.test_0...OK
+950/1014 quic.endpoint_dispatcher.test_0...OK
+951/1014 quic.endpoint_server.test_0...OK
+952/1014 quic.connection_id.test_0...OK
+953/1014 quic.congestion.test_0...OK
+954/1014 quic.pacing.test_0...OK
+955/1014 quic.path_validation.test_0...OK
+956/1014 quic.pmtu.test_0...OK
+957/1014 quic.address_validation_token.test_0...OK
+958/1014 quic.observability.qlog.mod.test_0...OK
+959/1014 quic.load_balancing.quic_lb.mod.test_0...OK
+960/1014 quic.resumption.mod.test_0...OK
+961/1014 quic.endpoint_server.tests.test_0...OK
+962/1014 quic.handshake.client_authentication.test_0...OK
+963/1014 quic.resumption.ticket.mod.test_0...OK
+964/1014 quic.endpoint_dispatcher.tests.test_0...OK
+965/1014 quic.one_rtt.tests.mod.test_0...OK
+966/1014 quic.one_rtt.tests.mod.test_1...OK
+967/1014 quic.handshake.tests.test_0...OK
+968/1014 http3.settings.test_0...OK
+969/1014 http3.runtime.test_0...OK
+970/1014 http3.origin_pool.test_0...OK
+971/1014 http3.runtime.tests.test_0...OK
+972/1014 http3.runtime.tests.test_1...OK
+973/1014 http3.runtime.development.tests.send.test_0...OK
+974/1014 http3.runtime.datagram.test_0...OK
+975/1014 http3.runtime.datagram.test_1...OK
+976/1014 http3.runtime.stream.reader_tests.test_0...OK
+977/1014 http3.runtime.client.happy_eyeballs_tests.test_0...OK
+978/1014 http3.runtime.client.complete_request.test_0...OK
+979/1014 http3.runtime.shared_handshake_client_pool.stream_command.test_0...OK
+980/1014 http3.runtime.concurrent_tests.test_0...OK
+981/1014 http3.runtime.receive.field_value_tests.test_0...OK
+982/1014 http2.runtime.headers.refusal_isolation_tests.test.HTTP/2 capacity refusal isolates request field validation errors...OK
+983/1014 http2.runtime.headers.refusal_isolation_tests.test.HTTP/2 capacity refusal isolates complete field and continuation limits...OK
+984/1014 http2.runtime.headers.refusal_isolation_tests.test.HTTP/2 capacity refusal preserves connection errors after output limits...OK
+985/1014 http2.runtime.response_scheduler.test.scheduler selects lowest urgency and skips blocked streams...OK
+986/1014 http2.runtime.response_scheduler.test.scheduler serializes non-incremental streams by stream ID...OK
+987/1014 http2.runtime.response_scheduler.test.scheduler shares one urgency across incremental streams...OK
+988/1014 http2.runtime.response_scheduler.test.scheduler returns null without a sendable stream...OK
+989/1014 http2.runtime.response_scheduler.test.scheduler single pass replaces exclusive stream on lower urgency...OK
+990/1014 http2.runtime.request.credit_reset_tests.test.HTTP/2 request batch resets preserve shifted sibling DATA credit and replacement admission...OK
+991/1014 http2.runtime.response.forbidden_failure_tests.test.HTTP/2 forbidden response body faults preserve padding credit and terminal policy...OK
+992/1014 http2.runtime.response.forbidden_failure_tests.test.HTTP/2 forbidden response body compression and continuation failures retire reuse...OK
+993/1014 http2.runtime.response.forbidden_failure_tests.test.HTTP/2 forbidden response body failed padding refund forbids later cleanup writes...OK
+994/1014 http2.runtime.response.forbidden_transport_tests.test.HTTP/2 forbidden response body restores four-byte windows over TCP and TLS...OK
+995/1014 http2.runtime.response.forbidden_transport_tests.test.HTTP/2 padded content restores transport windows without returning content credit...OK
+996/1014 http2.runtime.response.timeout_cleanup_tests.test.HTTP/2 response timeout cleanup bounds a blocked cancellation and retires state...OK
+997/1014 http2.runtime.response.timeout_cleanup_tests.test.HTTP/2 response OOM cleanup retains the earlier operation deadline...OK
+998/1014 http2.runtime.response.timeout_cleanup_tests.test.HTTP/2 response timeout cleanup rejects later writes after a partial reset...OK
+999/1014 http2.runtime.response.timeout_cleanup_tests.test.HTTP/2 response timeout cleanup can skip the control write...OK
+1000/1014 http2.runtime.response.timeout_cleanup_tests.test.HTTP/2 response timeout cleanup shares refund budget and forbids reset after failure...OK
+1001/1014 http2.runtime.response.timeout_cleanup_transport_tests.test.HTTP/2 response timeout sends cancellation after partial body over TCP and TLS...OK
+1002/1014 http2.runtime.response.connect_allocation_tests.test.HTTP/2 CONNECT response allocation failure retires consumed state and prior DATA credit...OK
+1003/1014 http2.runtime.response.cleanup_failure_tests.test.HTTP/2 response callback OutOfMemory remains stream local at head DATA and FIN...OK
+1004/1014 http2.runtime.response.cleanup_failure_tests.test.HTTP/2 response callback cleanup failure never writes after a partial refund or reset...OK
+1005/1014 http2.runtime.response.cleanup_failure_tests.test.HTTP/2 response allocation cleanup never writes after a partial credit refund...OK
+1006/1014 http2.runtime.response.trailer_sync_tests.test.HTTP/2 short response body decodes trailer HPACK before stream rejection...OK
+1007/1014 http.mod.test_0...OK
+1008/1014 http.client_pool.test_0...OK
+1009/1014 http.digest.test_0...OK
+1010/1014 http.multipart.test_0...OK
+1011/1014 http.cookies.mod.test_0...OK
+1012/1014 http.client.test_0...OK
+1013/1014 http.client_tests.test_0...OK
+1014/1014 http.cookies.syntax.test_0...OK
+All 1014 tests passed.
+[traex-zig-guard 2026-12-10 20:23:25] finished Zig tree root=40248 peak=4558MiB result=0

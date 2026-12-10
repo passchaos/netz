@@ -1,0 +1,25 @@
+=== http1 ===
+rc=0
+All 512 tests passed.
+[traex-zig-guard 2026-12-10 20:18:56] finished Zig tree root=18742 peak=81MiB result=0
+=== http2 ===
+rc=0
+All 1014 tests passed.
+[traex-zig-guard 2026-12-10 20:23:25] finished Zig tree root=40248 peak=4558MiB result=0
+=== http3 ===
+rc=0
+1013 passed; 4 skipped; 0 failed.
+[traex-zig-guard 2026-12-10 20:39:54] finished Zig tree root=31184 peak=4040MiB result=0
+=== quic ===
+rc=0
+1206 passed; 26 skipped; 0 failed.
+[traex-zig-guard 2026-12-10 20:48:15] finished Zig tree root=70407 peak=3755MiB result=0
+=== websocket ===
+rc=0
+574 passed; 1 skipped; 0 failed.
+[traex-zig-guard 2026-12-10 20:53:32] finished Zig tree root=93409 peak=4306MiB result=0
+=== webtransport ===
+rc=0
+804 passed; 2 skipped; 0 failed.
+[traex-zig-guard 2026-12-10 21:10:56] finished Zig tree root=95203 peak=4486MiB result=0
+ALL_DONE
