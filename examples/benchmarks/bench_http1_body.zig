@@ -23,6 +23,15 @@ const ServerBackend = enum {
     thread,
 };
 
+/// Where the measured client loop runs. `main` runs it on the thread that
+/// created the client runtime (zio task context, io_uring). `thread` runs it
+/// on a spawned thread that shares the same backend but has no zio executor,
+/// so every operation takes the blocking poll + direct-syscall path.
+const ClientBackend = enum {
+    main,
+    thread,
+};
+
 const Options = struct {
     mode: Mode = .fixed,
     body_bytes: usize = default_body_bytes,
@@ -31,6 +40,7 @@ const Options = struct {
     iterations: usize = default_iterations,
     stats: bool = false,
     server_backend: ServerBackend = .main,
+    client_backend: ClientBackend = .main,
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -211,40 +221,76 @@ pub fn main(init: std.process.Init) !void {
     );
     defer client.close();
 
-    const Context = struct {
-        bytes: usize = 0,
+    const ClientRun = struct {
+        client: *netz.http1.runtime.Client,
+        options: Options,
+        payload: []const u8,
+        chunks: []const []const u8,
+        io: std.Io,
+        elapsed: u64 = 0,
         checksum: u64 = 0,
+        err: ?anyerror = null,
 
-        fn consume(self: *@This(), data: []const u8) !void {
-            self.bytes += data.len;
-            if (data.len != 0) {
-                self.checksum +%= data[0];
-                self.checksum +%= data[data.len - 1];
+        const Context = struct {
+            bytes: usize = 0,
+            checksum: u64 = 0,
+
+            fn consume(self: *@This(), data: []const u8) !void {
+                self.bytes += data.len;
+                if (data.len != 0) {
+                    self.checksum +%= data[0];
+                    self.checksum +%= data[data.len - 1];
+                }
             }
+        };
+
+        fn run(self: *@This()) void {
+            self.runFallible() catch |err| {
+                self.err = err;
+            };
+        }
+
+        fn runFallible(self: *@This()) !void {
+            for (0..self.options.warmup_iterations) |_| {
+                self.checksum +%= try exchange(
+                    self.client,
+                    self.options,
+                    self.payload,
+                    self.chunks,
+                    Context,
+                );
+            }
+
+            const started = nowNs(self.io);
+            for (0..self.options.iterations) |_| {
+                self.checksum +%= try exchange(
+                    self.client,
+                    self.options,
+                    self.payload,
+                    self.chunks,
+                    Context,
+                );
+            }
+            self.elapsed = nowNs(self.io) -| started;
         }
     };
-    var checksum: u64 = 0;
-    for (0..options.warmup_iterations) |_| {
-        checksum +%= try exchange(
-            &client,
-            options,
-            payload,
-            chunks,
-            Context,
-        );
+    var client_run = ClientRun{
+        .client = &client,
+        .options = options,
+        .payload = payload,
+        .chunks = chunks,
+        .io = io,
+    };
+    var client_thread: ?std.Thread = null;
+    if (options.client_backend == .thread) {
+        client_thread = try std.Thread.spawn(.{}, ClientRun.run, .{&client_run});
+    } else {
+        client_run.run();
     }
-
-    const started = nowNs(io);
-    for (0..options.iterations) |_| {
-        checksum +%= try exchange(
-            &client,
-            options,
-            payload,
-            chunks,
-            Context,
-        );
-    }
-    const elapsed = nowNs(io) -| started;
+    if (client_thread) |thread| thread.join();
+    if (client_run.err) |err| return err;
+    const checksum = client_run.checksum;
+    const elapsed = client_run.elapsed;
 
     server_thread.join();
     server_joined = true;
@@ -265,6 +311,7 @@ pub fn main(init: std.process.Init) !void {
         \\HTTP/1 streaming body benchmark
         \\  io backend: zio-std-io
         \\  server backend: {s}
+        \\  client backend: {s}
         \\  mode: {s}
         \\  body bytes/direction: {d}
         \\  chunk bytes: {d}
@@ -276,6 +323,7 @@ pub fn main(init: std.process.Init) !void {
         \\
     , .{
         @tagName(options.server_backend),
+        @tagName(options.client_backend),
         @tagName(options.mode),
         options.body_bytes,
         options.chunk_bytes,
@@ -289,10 +337,11 @@ pub fn main(init: std.process.Init) !void {
         "record=config implementation=netz protocol=http1 transport=tcp " ++
             "workload=streaming-body benchmark_scope=same-application-shape " ++
             "client_io=zio-std-io server_io=zio-std-io server_backend={s} " ++
-            "connection_scope=persistent mode={s} body_bytes={d} " ++
+            "client_backend={s} connection_scope=persistent mode={s} body_bytes={d} " ++
             "chunk_bytes={d} warmup={d} iterations={d}\n",
         .{
             @tagName(options.server_backend),
+            @tagName(options.client_backend),
             @tagName(options.mode),
             options.body_bytes,
             options.chunk_bytes,
@@ -304,13 +353,14 @@ pub fn main(init: std.process.Init) !void {
         "record=result implementation=netz protocol=http1 transport=tcp " ++
             "workload=streaming-body benchmark_scope=same-application-shape " ++
             "client_io=zio-std-io server_io=zio-std-io server_backend={s} " ++
-            "connection_scope=persistent mode={s} body_bytes={d} " ++
+            "client_backend={s} connection_scope=persistent mode={s} body_bytes={d} " ++
             "chunk_bytes={d} warmup={d} iterations={d} " ++
             "measured_body_bytes={d} server_received_requests={d} " ++
             "elapsed_ns={d} ns_per_roundtrip={d} " ++
             "aggregate_MiB_s={d} complete=true\n",
         .{
             @tagName(options.server_backend),
+            @tagName(options.client_backend),
             @tagName(options.mode),
             options.body_bytes,
             options.chunk_bytes,
@@ -416,6 +466,10 @@ fn parseOptions(init: std.process.Init) !Options {
             options.server_backend = .main;
         } else if (std.mem.eql(u8, arg, "--server-backend=thread")) {
             options.server_backend = .thread;
+        } else if (std.mem.eql(u8, arg, "--client-backend=main")) {
+            options.client_backend = .main;
+        } else if (std.mem.eql(u8, arg, "--client-backend=thread")) {
+            options.client_backend = .thread;
         } else {
             return error.InvalidArguments;
         }
