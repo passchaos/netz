@@ -117,6 +117,11 @@ the adopted revision retains the gain. The full zio Linux suite passes
 769/769, and the Linux netz roots pass: QUIC 1230/1232 (2 skipped), HTTP/3
 1016/1016 and WebTransport 806/806.
 
+The same pinned binaries with `--pmtud` (the library default; the benchmark
+pins it off for the fixed-shape comparison) measured 283.1 and 286.5 MiB/s
+on the bulk shape versus 240.7 and 254.8 with PMTUD off, so the production
+default is about 13% above the fixed-shape number.
+
 ## Decision
 
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard
