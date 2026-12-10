@@ -312,6 +312,8 @@ Use the manual accept/serve loop when a handler needs the connection itself,
 such as `Connection.peerAddress()` or TLS metadata. See
 `zig build run-http-server-serve-until`.
 
+- HTTP/2 h2c: `zig build run-http2-h2c`.
+- HTTP/3 (real QUIC/TLS handshake): `zig build run-http3-handshake`.
 - Multi-connection HTTP/3 server: `http3.runtime.EndpointServer` owns one UDP
   socket and admits several QUIC/TLS connections; `serveHandlersUntil` runs
   bounded workers for complete requests (with `stop_after_responses` or a
@@ -323,8 +325,6 @@ such as `Connection.peerAddress()` or TLS metadata. See
   matching responses as one transport write, and
   `consumeRequestBatch(consumed_bytes)` releases the borrowed batch. See
   `zig build run-http1-pipeline`.
-- HTTP/2 h2c: `zig build run-http2-h2c`.
-- HTTP/3 (real QUIC/TLS handshake): `zig build run-http3-handshake`.
 - One TLS port for H2 and H1: accept with `netz.tls.alpn_server.Server`,
   read `accepted.tls.negotiatedAlpn()`, then transfer the connection to
   `netz.http2.runtime.adoptNegotiatedTlsServer` or
