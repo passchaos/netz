@@ -440,6 +440,12 @@ pub const specs = [_]Spec{
         .description = "Run a local real-handshake QUIC STREAM echo smoke test",
     },
     .{
+        .exe_name = "netz-quic-retry",
+        .path = "examples/quic/quic_retry.zig",
+        .run_step = "run-quic-retry",
+        .description = "Run the QUIC Retry address-validation example",
+    },
+    .{
         .exe_name = "netz-quic-datagram-echo",
         .path = "examples/quic/quic_datagram_echo.zig",
         .run_step = "run-quic-datagram-echo",

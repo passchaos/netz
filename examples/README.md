@@ -68,7 +68,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-quic-echo` |
 | 2. Composition | `run-quic-handshake-echo` |
-| 3. Advanced | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath` |
+| 3. Advanced | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath`, `run-quic-retry` |
 
 ### WebSocket
 
@@ -93,8 +93,8 @@ absolute-form forward proxy; TLS and certificate verification, including
 HTTP/3 client certificates; streaming and
 duplex bodies with trailers on HTTP/1.1, HTTP/2 and HTTP/3; HTTP/2 and HTTP/3
 server push including CANCEL_PUSH; h2c prior knowledge and the HTTP/1.1
-Upgrade switch; QUIC 0-RTT resumption, 1-RTT key updates
-and batched packet submission; HTTP/3 early requests; multi-connection HTTP/3
+Upgrade switch; QUIC 0-RTT resumption, 1-RTT key updates, Retry address
+validation and batched packet submission; HTTP/3 early requests; multi-connection HTTP/3
 handler serving; HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry
 classification; HTTP/2 and HTTP/3 RFC 9218 priorities; RFC 10069 multipath
 aggregation and failover; RFC 9298 CONNECT-UDP relay over the HTTP/1.1
@@ -197,6 +197,7 @@ streams, `docs/connect.md` for CONNECT-UDP/CONNECT-IP (MASQUE), and
 ```sh
 zig build run-quic-echo
 zig build run-quic-handshake-echo
+zig build run-quic-retry
 zig build run-quic-datagram-echo
 zig build run-quic-close
 zig build run-quic-0rtt
@@ -206,7 +207,9 @@ zig build run-quic-multipath
 ```
 
 `run-quic-echo` uses preconfigured keys; `run-quic-handshake-echo` adds the
-QUIC/TLS handshake and certificate verification; `run-quic-0rtt` issues and
+QUIC/TLS handshake and certificate verification; `run-quic-retry` answers the
+first Initial with a Retry token, validates it against a bounded replay
+filter, and reports `retry_processed` on both peers; `run-quic-0rtt` issues and
 caches a session ticket, then resumes with a 0-RTT PING and verifies
 `early_data_status = .accepted`; `run-quic-key-update` rotates the client
 1-RTT send keys, follows the new phase on the server, and prints both
