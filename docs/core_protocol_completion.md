@@ -131,7 +131,9 @@ the download timing fix: HTTP/1.1 511/511, HTTP/2 1014/1014, HTTP/3 1013/1017
 (4 skipped), QUIC 1206/1232 (26 skipped), WebSocket 574/575 (1 skipped) and
 WebTransport 804/806 (2 skipped) on aarch64 macOS. The
 `interop-http3-quic-go` and `interop-webtransport-wtransport` gates passed at
-the same revisions. See
+the same revisions, and the Linux host also passed
+`interop-websocket-h3-quic-go` (RFC 9220, both roles over QUIC v1/v2) and
+`interop-quic-quinn` (both roles against the published Quinn crate). See
 [the acceptance evidence](evidence/core_protocol_acceptance/2026-12-10-head/README.md).
 
 ## Recheck at `5e4989da` (2026-12-10)

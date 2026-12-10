@@ -19,13 +19,16 @@ Every root exited 0. The skips are the documented platform gates: the Linux
 distinct-loopback-alias tests and AF_PACKET capture tests do not run on
 macOS, and the remaining skips match the 2026-12-10 recheck at `5e4989da`.
 
-The independent-peer gates (HTTP/3 quic-go v1/v2, Quinn, wtransport,
-Hyper H1/H2, h2spec, WebSocket Hyper H2/H3) were last rerun at `a00bcad7`
-and are not re-run here; the recent changes touch the QUIC recovery queue,
-the HTTP/3 buffered response reader and the benchmark harness, all covered
-by the roots above plus the `interop-http3-quic-go` and
-`interop-webtransport-wtransport` gates that ran with the corresponding
-binary builds.
+The independent-peer gates that cover the changed code were re-run at this
+revision: `interop-websocket-h3-quic-go` passed over QUIC v1 and v2 in both
+roles (Extended CONNECT, origin, subprotocol, masked fragmented text,
+permessage-deflate without context takeover, ping/pong, close 1000/done and
+key updates on both peers), and `interop-quic-quinn` passed in both roles
+against the published Quinn crate (QUIC v1, DATAGRAM, bidirectional streams,
+small datagrams, oversized rejection, sibling streams and peer close). The
+`interop-http3-quic-go` and `interop-webtransport-wtransport` gates also
+passed with the corresponding binary builds. The Hyper, h2spec and curl
+gates predate the QUIC-only changes and remain recorded at `a00bcad7`.
 
 Logs: [macos-http1.log](macos-http1.log), [macos-http2.log](macos-http2.log),
 [macos-http3.log](macos-http3.log), [macos-quic.log](macos-quic.log),
