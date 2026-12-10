@@ -11,7 +11,8 @@ versions. HTTP/1.0 and HTTP/0.9 are not supported.
 If you are building an application, start with the
 [usage guide](docs/usage.md): it maps common tasks to the recommended HTTP,
 WebSocket, WebTransport and QUIC entry points and links a runnable example for
-each.
+each. The progressive [examples index](examples/README.md) groups every
+runnable recipe by protocol and level.
 
 The architecture and performance rules are defined in
 [docs/architecture.md](docs/architecture.md): feature completeness, correctness,
