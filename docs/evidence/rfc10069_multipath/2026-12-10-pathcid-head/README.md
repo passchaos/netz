@@ -37,3 +37,12 @@ sent), so the gain is real aggregation rather than a path-0-only run.
 
 The path-CID fix does not regress the batched aggregation strict win; no
 scheduler change is indicated.
+
+## Per-packet recheck
+
+The same HEAD binary with `--batch 1` and 8 rounds measured single
+85.48-90.48 versus dual 139.71-148.65 MiB/s; every dual round beats every
+single round, means 88.71 versus 144.24 MiB/s (ratio 1.626). The absolute
+values are above the `49d15d33` record (68.21 versus 123.37) with host state;
+the strict ordering and aggregation direction hold. Raw output:
+[packet.log](packet.log).

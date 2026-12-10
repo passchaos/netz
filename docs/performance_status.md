@@ -724,7 +724,9 @@ host: single 231.69-251.28 versus dual 257.01-307.18 MiB/s, every dual round
 above every single round, means 242.13 versus 289.91 (1.197). Absolute values
 drifted down with host load; the strict ordering and ratio hold, and the
 per-path stats split the dual transfer almost evenly across both paths.
-Evidence:
+With `--batch 1` the same HEAD binary measured single 85.48-90.48 versus dual
+139.71-148.65 MiB/s, every dual round ahead (means 88.71 versus 144.24,
+1.626). Evidence:
 `docs/evidence/rfc10069_multipath/2026-12-10-pathcid-head/README.md`.
 
 ### Capture-backed per-path accounting (2026-12-10)
