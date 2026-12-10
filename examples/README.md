@@ -84,7 +84,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-h2-endpoint` |
+| 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-h2-endpoint`, `run-webtransport-h2-reconnecting` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel,
@@ -102,7 +102,8 @@ Context ID 0 IP packets over TLS HTTP/1.1, TLS HTTP/2 and HTTP/3; WebSocket
 close handshakes, RFC 7692 compression on
 H1, H2 and H3, caller-supplied byte-stream framing and RFC 8441/9220;
 WebTransport streams, DATAGRAMs, close metadata, multi-session endpoint
-multiplexing on HTTP/3 and HTTP/2, and HTTP/2 capsule streams. Advanced HTTP
+multiplexing on HTTP/3 and HTTP/2, HTTP/2 capsule streams, and reconnecting
+HTTP/2 transport generations. Advanced HTTP
 policies (redirects, proxies, pooling, Alt-Svc, SOCKS5, content coding,
 cookies, forms, digests) are in the HTTP section; benchmarks live in
 `examples/benchmarks/`.
@@ -236,6 +237,7 @@ zig build run-webtransport-handshake-stream
 zig build run-webtransport-datagram-echo
 zig build run-webtransport-h2-capsule-echo
 zig build run-webtransport-h2-endpoint
+zig build run-webtransport-h2-reconnecting
 zig build run-webtransport-endpoint-sessions
 zig build run-webtransport-endpoint-serve
 ```
@@ -251,8 +253,10 @@ them independently. The fifth drives the same endpoint layer through
 DATAGRAM and stops the loop through its shutdown event.
 `run-webtransport-h2-endpoint` is the HTTP/2 capsule counterpart: one
 TLS/h2 connection owned by `h2.EndpointServer`, one accepted Session and one
-echoed DATAGRAM. See
-`docs/usage.md` section 7,
+echoed DATAGRAM. `run-webtransport-h2-reconnecting` rotates the TLS/h2
+transport after the first generation: the old handle reports its terminal
+state, and a later `connect` lands on a new connection generation through
+`h2.ReconnectingEndpointClient`. See `docs/usage.md` section 7,
 `docs/webtransport_close_metadata.md` and
 `docs/webtransport_http2_capsules.md`.
 
