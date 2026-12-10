@@ -1484,7 +1484,19 @@ fn connectAttempt(
                 .initial_source_connection_id = options.local_connection_id,
             },
             server_datagram.bytes,
-        ) catch break;
+        ) catch {
+            // After the first Version Negotiation the client has already
+            // switched versions. A multi-datagram Initial flight can make the
+            // server answer a later original-version packet with another VN;
+            // ignore it and keep waiting for the server's Initial.
+            if (version_negotiation_processed and
+                isVersionNegotiationDatagram(server_datagram.bytes))
+            {
+                server_datagram.deinit(endpoint.allocator);
+                continue;
+            }
+            break;
+        };
         const processed = quic.retry_flow.processClient(
             endpoint.allocator,
             .{

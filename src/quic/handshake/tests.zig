@@ -1561,6 +1561,10 @@ test "QUIC integrated client restarts after Version Negotiation" {
                 .versions = &supported_versions,
             });
             try endpoint.sendBytes(first_initial.from, vn.items);
+            // A multi-datagram Initial flight can make the server answer a
+            // later packet with another VN after the client already retried.
+            // The client must ignore the duplicate instead of failing.
+            try endpoint.sendBytes(first_initial.from, vn.items);
 
             var established = try handshake.accept(endpoint, .{
                 .version = .version_2,
