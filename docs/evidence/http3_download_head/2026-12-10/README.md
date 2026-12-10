@@ -118,6 +118,17 @@ run), same binaries as the matrix:
 - netz sends 42.8% fewer feedback bytes and 46.7% fewer feedback packets
   (7,453 versus 13,983), consistent with the measured ACK cadence.
 
+Upload (same 64 MiB logical per run):
+
+| implementation | client-to-server packets / IP bytes | server-to-client packets / IP bytes | total IP bytes |
+| --- | --- | --- | --- |
+| netz/netz | 58,446 / 71,384,689 | 5,473 / 373,950 | 71,758,639 |
+| quic-go/quic-go | 58,305 / 70,630,501 | 14,827 / 933,746 | 71,564,247 |
+
+- netz sends 1.07% more client-to-server data bytes and 0.27% more total IP
+  bytes, so the logical upload lead is not from moving fewer bytes.
+- netz server feedback is 2.50x fewer bytes and 2.71x fewer packets.
+
 ## Conclusion
 
 The receiver deficit recorded at the `4117b94` sendmmsg matrix (10-16%

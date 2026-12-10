@@ -351,7 +351,10 @@ A kernel loopback capture of the same 4-stream download (64 MiB logical per
 run) measured netz-net 73,036,522 total IP bytes versus quic-go-quic-go
 71,475,255 (netz 2.2% more), so the logical download lead is not from moving
 fewer bytes; netz sends 42.8% fewer feedback bytes (508,056 versus 887,773)
-and 46.7% fewer feedback packets. Evidence: the same file.
+and 46.7% fewer feedback packets. The upload capture measures netz-net
+71,758,639 versus 71,564,247 total IP bytes (netz 0.27% more) with 2.50x
+fewer feedback bytes, so the upload lead is likewise not from moving fewer
+bytes. Evidence: the same file.
 
 The high-level `writeBodyFragment` path now caps its first fragment at
 `currentSendDatagramSize() - 128`, so a 1200-byte datagram carries a
