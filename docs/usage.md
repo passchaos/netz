@@ -105,6 +105,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   `Connection.acceptConnectTunnel` writes 200 Connection Established and
   hands off the transport. The same `Tunnel` read/write rules apply. See
   `zig build run-http1-connect-tunnel`.
+- Absolute-form forward proxy: `Client.requestForwardProxyUri*` sends
+  `GET http://origin/... HTTP/1.1` with proxy-only headers appended;
+  `startForwardProxyUri*` returns the streaming `RequestWriter` form. The
+  target URI must use `http`; HTTPS uses CONNECT plus TLS. See
+  `zig build run-http1-forward-proxy`.
 - HTTP/3 early request (0-RTT): a `HandshakeClient` configured with
   `.auto_resumption` caches the server ticket from the response pump; after
   `Cache.beginEarlyData` returns a lease, `HandshakeClient.requestWithEarlyData`
