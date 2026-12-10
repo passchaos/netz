@@ -3,7 +3,9 @@
 These examples mirror the shape of the `~/Work/hyper` and
 `~/Work/tungstenite-rs` examples: start a small local server, connect a client,
 print the exchange, then exit. They are self-contained and do not require
-external network access.
+external network access; the exception is `run-http3-fetch`, which defaults to
+a public HTTPS origin and accepts an explicit URI argument for local or remote
+targets.
 
 ## Layout
 
