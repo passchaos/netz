@@ -181,8 +181,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   sides to validate request IDs and apply peer snapshots transactionally; it
   must outlive the Session. HTTP/1.1 and HTTP/2 require TLS: `openConnectIp*`
   and `acceptConnectIpDefault` return a capsule session whose
-  `receiveEvent*` reports `.capsule` and `.payload` in one ordered stream. See
-  `zig build run-http2-connect-ip` and `zig build run-http3-connect-ip`.
+  `receiveEvent*` reports `.capsule` and `.payload` in one ordered stream.
+  HTTP/1.1 uses the Upgrade mapping and can pin the server key through the
+  vail TLS client (`connectVailTlsHost`). See
+  `zig build run-http1-connect-ip`, `zig build run-http2-connect-ip` and
+  `zig build run-http3-connect-ip`.
 - Deadlines: `requestUriWithTimeout` and `requestUriWithDeadline` cover the
   complete exchange (DNS/TCP, TLS, upload and response), not just connect. See
   `zig build run-http-timeouts`.
@@ -326,6 +329,7 @@ Common client recipes, each a runnable local example:
 | RFC 9298 CONNECT-UDP relay over HTTP/1.1 Upgrade | `zig build run-http1-connect-udp` |
 | RFC 9298 CONNECT-UDP relay over HTTP/2 Capsules | `zig build run-http2-connect-udp` |
 | RFC 9298 CONNECT-UDP relay over HTTP/3 DATAGRAMs | `zig build run-http3-connect-udp` |
+| RFC 9484 CONNECT-IP tunnel over TLS HTTP/1.1 | `zig build run-http1-connect-ip` |
 | RFC 9484 CONNECT-IP tunnel over TLS HTTP/2 | `zig build run-http2-connect-ip` |
 | RFC 9484 CONNECT-IP tunnel over HTTP/3 | `zig build run-http3-connect-ip` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |

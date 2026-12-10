@@ -58,6 +58,12 @@ pub const specs = [_]Spec{
         .description = "Run the RFC 9298 CONNECT-UDP relay example over HTTP/1.1",
     },
     .{
+        .exe_name = "netz-http1-connect-ip",
+        .path = "examples/http/http1_connect_ip.zig",
+        .run_step = "run-http1-connect-ip",
+        .description = "Run the RFC 9484 CONNECT-IP tunnel example over TLS HTTP/1.1",
+    },
+    .{
         .exe_name = "netz-http-large-body-stream",
         .path = "examples/http/large_body_stream.zig",
         .run_step = "run-http-large-body-stream",
