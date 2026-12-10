@@ -333,6 +333,17 @@ remains same-application-shape and unpinned on macOS, and the absolute values
 are not comparable with the Linux rerun. See
 [the macOS HTTP/3 benchmark evidence](evidence/http3_quic_go/2026-12-08-bench-macos.json).
 
+On Linux, zio now submits each `netSend` batch with `sendmmsg` (zio
+`4117b94`), and the fixed-binary ReleaseFast A/B swept the 64-MiB bulk
+upload (candidate 247.9-262.5 versus baseline 217.1-232.9 MiB/s); the
+production PMTUD default reached 283-287 MiB/s. The 2x2 refresh at the
+adopted pin measures the netz sender 39% ahead on upload and 50% ahead on
+download against the same quic-go peer, while the same-host netz receiver
+trails the quic-go receiver by 10-16%. Comparative `perf` profiles are
+structurally similar (77-78% user-space, 22% kernel) with no single hotspot,
+so receiver work is the next target. See
+[the sendmmsg evidence](evidence/quic_sendmmsg/2026-12-10/README.md).
+
 The RFC 8441 WebSocket cross-pair gate also runs natively on aarch64 macOS
 after making its timeout, CPU enumeration and pinning handling portable. Five
 checked runs with 20 warmups and 1,000 4-KiB binary echoes measured a
