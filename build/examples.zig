@@ -27,6 +27,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/1 Expect: 100-continue example",
     },
     .{
+        .exe_name = "netz-http1-upgrade",
+        .path = "examples/http/http1_upgrade.zig",
+        .run_step = "run-http1-upgrade",
+        .description = "Run the HTTP/1.1 generic Upgrade tunnel example",
+    },
+    .{
         .exe_name = "netz-http-unified-client",
         .path = "examples/http/unified_client.zig",
         .run_step = "run-http-unified-client",

@@ -94,6 +94,12 @@ std.debug.print("{t} {d}: {s}\n", .{
   `RequestWriter`; call `waitForContinue()` before writing the body. The
   server's `readRequest` auto-answers the expect handshake. See
   `zig build run-http1-continue`.
+- Generic HTTP/1.1 Upgrade: `Client.openUpgrade*` writes the Upgrade request
+  and returns a `Tunnel` after validating 101; `Connection.acceptUpgrade`
+  sends 101 and hands off the same byte stream. Bytes the parser read ahead
+  stay available through `Tunnel.read`, and the `Tunnel` borrows the owning
+  client/connection, so keep it alive until the tunnel is done. See
+  `zig build run-http1-upgrade`.
 - HTTP/3 early request (0-RTT): a `HandshakeClient` configured with
   `.auto_resumption` caches the server ticket from the response pump; after
   `Cache.beginEarlyData` returns a lease, `HandshakeClient.requestWithEarlyData`
