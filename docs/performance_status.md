@@ -135,6 +135,15 @@ is CPU-bound processing them. ACK thresholds 4 and 8 did not improve the
 download (8 halved it), so smooth ACK decimation or cheaper sender-side ACK
 processing are the next candidates. Evidence: the same file.
 
+At `aebc3427`, the recovery queue retires an acknowledged prefix with a head
+index and compacts once per 256 retirements instead of moving the live queue
+on every ACK, removing the `Queue.applyAck` memmove that was 9.54% of the
+sender's CPU. A fixed-binary A/B pinned to CPUs 28-30 swept the four-stream
+shapes: download 146.5 versus 138.0 MiB/s (+6.2%) and upload 179.9 versus
+156.7 (+14.7%) at the median of per-invocation medians; the single-stream
+shapes improved their medians by 2.9-7.1%. Evidence:
+`docs/evidence/quic_ack_queue_retire/2026-12-10/README.md`.
+
 At `1e3b1a1d`, a one-chunk HTTP/3 body batch routes through the fragment
 path instead of the multi-chunk batch preflight. A fixed-binary ReleaseFast
 A/B swept the single-stream 4-MiB upload at 272.3-283.7 versus 184.9-203.8
