@@ -233,8 +233,9 @@ bounds idle/leased/connecting sockets. `max_idle_per_origin` must not exceed
 Alt-Svc dispatcher route; `.http3 = .{}` is valid and uses inherited trust,
 generated connection IDs, and the default H3 limits.
 
-Runnable: `zig build run-http-unified-client` (one-shot plus pooled reuse) and
-`zig build run-http-duplex` (incremental bodies and trailers).
+Runnable: `zig build run-http-unified-client` (one-shot plus pooled reuse),
+`zig build run-http-duplex` (incremental bodies and trailers over HTTP/1),
+and `zig build run-http3-duplex` (the same unified handle over HTTP/3).
 
 Common client recipes, each a runnable local example:
 

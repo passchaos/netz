@@ -249,6 +249,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/3 server GOAWAY graceful-shutdown example",
     },
     .{
+        .exe_name = "netz-http3-duplex",
+        .path = "examples/http/http3_duplex.zig",
+        .run_step = "run-http3-duplex",
+        .description = "Run unified duplex request/response streaming over HTTP/3",
+    },
+    .{
         .exe_name = "netz-websocket-echo",
         .path = "examples/websocket/websocket_echo.zig",
         .run_step = "run-websocket-echo",
