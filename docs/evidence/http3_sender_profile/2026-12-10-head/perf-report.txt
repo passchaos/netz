@@ -1,0 +1,120 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 4K of event 'cpu_core/cycles/P'
+# Event count (approx.): 25022682784
+#
+# Overhead  Command          Shared Object              Symbol                                                                                                                               
+# ........  ...............  .........................  .....................................................................................................................................
+#
+     4.03%  netz-http3-quic  netz-http3-quic-go-server  [.] http3_quic_go_server.runBenchmark
+            |          
+             --3.91%--http3_quic_go_server.runBenchmark
+                       main
+                       __libc_start_call_main
+                       __libc_start_main@@GLIBC_2.34
+                       _start
+
+     3.21%  netz-http3-quic  netz-http3-quic-go-server  [.] compiler_rt.memcpy.memcpyFast
+            |          
+             --3.13%--compiler_rt.memcpy.memcpyFast
+                       |          
+                       |--2.24%--quic.mod.Frame.writeAssumeCapacity
+                       |          quic.one_rtt.writeRetransmittableFramesAssumeCapacity
+                       |          quic.one_rtt.connection.Connection.sendManyProgress
+                       |          http3_quic_go_server.runBenchmark
+                       |          main
+                       |          __libc_start_call_main
+                       |          __libc_start_main@@GLIBC_2.34
+                       |          _start
+                       |          
+                        --0.67%--quic.one_rtt.connection.Connection.applyReceivedFramesForDestinationOrClose__anon_58064
+                                  http3.runtime.handshake_server_session.HandshakeServerSession.receiveAttachedConnectDatagramPacket
+                                  http3_quic_go_server.runBenchmark
+                                  main
+                                  __libc_start_call_main
+                                  __libc_start_main@@GLIBC_2.34
+                                  _start
+
+     2.91%  netz-http3-quic  netz-http3-quic-go-server  [.] quic.protection.PreparedPacketProtectionKeys.protect
+            |          
+             --2.83%--quic.protection.PreparedPacketProtectionKeys.protect
+                       quic.one_rtt.connection.Connection.sealCurrentShortPacketInto
+                       |          
+                        --2.77%--quic.one_rtt.connection.Connection.sendManyProgress
+                                  http3_quic_go_server.runBenchmark
+                                  main
+                                  __libc_start_call_main
+                                  __libc_start_main@@GLIBC_2.34
+                                  _start
+
+     2.76%  netz-http3-quic  netz-http3-quic-go-server  [.] quic.one_rtt.connection.Connection.sendManyProgress
+            |          
+             --2.64%--quic.one_rtt.connection.Connection.sendManyProgress
+                       http3_quic_go_server.runBenchmark
+                       main
+                       __libc_start_call_main
+                       __libc_start_main@@GLIBC_2.34
+                       _start
+
+     2.21%  netz-http3-quic  netz-http3-quic-go-server  [.] crypto.aead.ghash.hashBlocks__anon_40819
+            |          
+             --2.17%--crypto.aead.ghash.hashBlocks__anon_40819
+                       |          
+                        --2.15%--crypto.aead.ghash.create
+                                  quic.protection.PreparedPacketProtectionKeys.protect
+                                  quic.one_rtt.connection.Connection.sealCurrentShortPacketInto
+                                  |          
+                                   --2.13%--quic.one_rtt.connection.Connection.sendManyProgress
+                                             http3_quic_go_server.runBenchmark
+                                             main
+                                             __libc_start_call_main
+                                             __libc_start_main@@GLIBC_2.34
+                                             _start
+
+     1.83%  netz-http3-quic  netz-http3-quic-go-server  [.] quic.one_rtt.connection.Connection.retransmitPacketThresholdLosses
+            |
+            ---quic.one_rtt.connection.Connection.retransmitPacketThresholdLosses
+               http3.runtime.receive.cursor.Connection.visitRawDatagram__anon_55301.Adapter.visit
+               http3.runtime.handshake_server_session.HandshakeServerSession.receiveAttachedConnectDatagramPacket
+               http3_quic_go_server.runBenchmark
+               main
+               __libc_start_call_main
+               __libc_start_main@@GLIBC_2.34
+               _start
+
+     1.07%  netz-http3-quic  [unknown]                  [k] 0xffffffffc2bf4411
+            |
+            ---0xffffffffc2bf4414
+               |          
+                --0.89%--0xffffffffc2c1002e
+                          0xffffffff837ea663
+
+     1.06%  netz-http3-quic  netz-http3-quic-go-server  [.] io.netSendImpl
+            |          
+             --0.66%--io.netSendImpl
+                       quic.runtime.Endpoint.sendManyBytesProgressWithEcn
+                       quic.one_rtt.connection.Connection.sendManyProgress
+                       http3_quic_go_server.runBenchmark
+                       main
+                       __libc_start_call_main
+                       __libc_start_main@@GLIBC_2.34
+                       _start
+
+     1.06%  netz-http3-quic  [unknown]                  [k] 0xffffffffc2c1167f
+            |
+            ---0xffffffffc2c11682
+               0xffffffffc2bf4023
+               0xffffffffc2bf449c
+               0xffffffffc2c1002e
+               0xffffffff837ea663
+
+     1.04%  netz-http3-quic  [unknown]                  [k] 0xffffffff83a70a7b
+            |
+            ---0xffffffff83a70a7d
+               |          
+                --0.74%--0xffffffffc2c189eb
+                          0xffffffffc2bf4023
+                          0xffffffffc2bf449c

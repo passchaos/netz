@@ -238,6 +238,15 @@ is CPU-bound processing them. ACK thresholds 4 and 8 did not improve the
 download (8 halved it), so smooth ACK decimation or cheaper sender-side ACK
 processing are the next candidates. Evidence: the same file.
 
+A HEAD profile at `85872f62`, after the ACK retirement, shows the ACK and
+recovery subtree at about 5-6% of sender self time with no dominant
+function: loss detection is the largest at 1.83%, each recovery-queue
+operation is below 0.9%, and AEAD, frame encoding and the harness dominate
+the rest. The ACK-retirement fix removed the previous 9.54% hotspot, so no
+further single ACK-path optimization is indicated; thinning ACKs remains
+rejected because it hurt the peer sender. Evidence:
+`docs/evidence/http3_sender_profile/2026-12-10-head/README.md`.
+
 At `aebc3427`, the recovery queue retires an acknowledged prefix with a head
 index and compacts once per 256 retirements instead of moving the live queue
 on every ACK, removing the `Queue.applyAck` memmove that was 9.54% of the
