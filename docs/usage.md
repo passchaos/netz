@@ -421,8 +421,10 @@ try client.sendClose(.normal_closure, "bye");
 
 Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-wss-echo` (WSS with a pinned server key),
-`zig build run-websocket-h2-echo` (RFC 8441 over cleartext HTTP/2), and
-`zig build run-websocket-h3-echo` (RFC 9220 over QUIC/TLS).
+`zig build run-websocket-h2-echo` (RFC 8441 over cleartext HTTP/2),
+`zig build run-websocket-h3-echo` (RFC 9220 over QUIC/TLS),
+`zig build run-websocket-auth` (opening-handshake authentication) and
+`zig build run-websocket-compression` (RFC 7692 permessage-deflate).
 
 ## 7. WebTransport
 
@@ -529,12 +531,14 @@ server address is already resolved (the address-based form shown in
   `zig build run-webtransport-h2-endpoint`.
 
 Runnable: `zig build run-webtransport-handshake-stream` (streams plus a
-verified CLOSE code/reason), `zig build run-webtransport-datagram-echo`
+verified DRAIN and CLOSE code/reason), `zig build run-webtransport-datagram-echo`
 (unreliable DATAGRAMs), `zig build run-webtransport-endpoint-sessions` (two
 sessions multiplexed on one QUIC connection through
-`EndpointClient`/`EndpointServer`), and
+`EndpointClient`/`EndpointServer`), `zig build run-webtransport-endpoint-serve`
+(the callback-driven `serveUntil` loop),
 `zig build run-webtransport-h2-capsule-echo` (HTTP/2 capsule streams with
-slice sends).
+slice sends) and `zig build run-webtransport-h2-endpoint` (HTTP/2 capsule
+sessions through the endpoint layer).
 
 ## 8. QUIC directly
 
@@ -546,6 +550,8 @@ zig build run-quic-echo
 zig build run-quic-handshake-echo
 zig build run-quic-datagram-echo
 zig build run-quic-close
+zig build run-quic-0rtt
+zig build run-quic-key-update
 zig build run-quic-multipath
 ```
 
