@@ -475,7 +475,9 @@ server address is already resolved (the address-based form shown in
   endpoint facades stage one command buffer.
 - DATAGRAMs: `sendDatagram(s)`, `receiveDatagram(s)Into` with deadlines.
 - Session termination: a peer CLOSE is reported as a session event; close
-  metadata remains valid until deinit. See
+  metadata remains valid until deinit. `drain()` sends the advisory
+  WT_DRAIN_SESSION capsule, which arrives as a `.draining` event before the
+  terminal close. See
   [webtransport_close_metadata.md](webtransport_close_metadata.md).
 - HTTP/2 capsule WebTransport is available under `webtransport.h2`; see
   [webtransport_http2_capsules.md](webtransport_http2_capsules.md).

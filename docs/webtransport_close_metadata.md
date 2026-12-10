@@ -36,6 +36,7 @@ control checks and the independent wtransport client/server matrix.
 retains the original failure, source fingerprints and external role results.
 These are lifetime and protocol checks, not performance measurements.
 
-Runnable: `zig build run-webtransport-handshake-stream` sends a CLOSE with
-code `0x1234` and reason `streams done` after its stream exchange; the server
-verifies the delivered event metadata before the example exits.
+Runnable: `zig build run-webtransport-handshake-stream` sends an advisory
+WT_DRAIN_SESSION followed by a CLOSE with code `0x1234` and reason
+`streams done` after its stream exchange; the server verifies the `.draining`
+event, then the delivered close metadata, before the example exits.

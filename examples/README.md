@@ -153,9 +153,10 @@ zig build run-webtransport-h2-capsule-echo
 zig build run-webtransport-endpoint-sessions
 ```
 
-The first example is the HTTP/3 handshake-backed stream path; it also sends a
-WebTransport CLOSE and verifies the server observes the application code and
-reason. The second adds DATAGRAMs; the third is the HTTP/2 capsule mapping.
+The first example is the HTTP/3 handshake-backed stream path; it also sends
+an advisory WT_DRAIN_SESSION followed by a WebTransport CLOSE and verifies the
+server observes the drain event, the application code and the reason. The
+second adds DATAGRAMs; the third is the HTTP/2 capsule mapping.
 The fourth opens two sessions over one QUIC connection through
 `EndpointClient`/`EndpointServer`, echoes one DATAGRAM per session and closes
 them independently. See `docs/usage.md` section 7,

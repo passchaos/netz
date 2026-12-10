@@ -93,15 +93,20 @@ pub fn main(init: std.process.Init) !void {
                 true,
             );
 
-            // Wait for the client's WebTransport CLOSE capsule and verify the
-            // application code and reason survive the session event. A
-            // `draining` event can precede the close capsule, so keep
-            // receiving until the terminal event.
+            // Wait for the client's advisory WT_DRAIN_SESSION and the terminal
+            // WebTransport CLOSE capsule, and verify the application code and
+            // reason survive the session event. A `draining` event can precede
+            // the close capsule, so keep receiving until the terminal event.
+            var saw_drain = false;
             var event = try session.receiveSessionEvent();
             while (true) {
                 switch (event) {
-                    .draining => event = try session.receiveSessionEvent(),
+                    .draining => {
+                        saw_drain = true;
+                        event = try session.receiveSessionEvent();
+                    },
                     .closed => |close| {
+                        if (!saw_drain) return error.MissingDrain;
                         if (close.code != 0x1234 or
                             !std.mem.eql(u8, close.reason, "streams done"))
                         {
@@ -173,12 +178,15 @@ pub fn main(init: std.process.Init) !void {
         return error.UnexpectedStream;
     }
 
+    // Advisory drain first, then the terminal close; the server verifies both
+    // capsules arrive in order on the CONNECT stream.
+    try client.drain();
     try client.close(0x1234, "streams done");
     server_task.await(io);
     if (shared.err) |err| return err;
     std.debug.print(
         "WebTransport handshake streams ok: bidi={d}, uni={d}, " ++
-            "server_uni={d}; close code=0x{x} observed by server\n",
+            "server_uni={d}; drain then close code=0x{x} observed by server\n",
         .{ bidi, uni, uni_response.stream_id, @as(u32, 0x1234) },
     );
 }
