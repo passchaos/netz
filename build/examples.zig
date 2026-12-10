@@ -296,6 +296,12 @@ pub const specs = [_]Spec{
         .description = "Drive CONNECT-IP through the shared H3 endpoint dispatcher",
     },
     .{
+        .exe_name = "netz-http3-connect-ip-denied",
+        .path = "examples/http/http3_connect_ip_denied.zig",
+        .run_step = "run-http3-connect-ip-denied",
+        .description = "Deny one CONNECT-IP scope and reuse the H3 connection",
+    },
+    .{
         .exe_name = "netz-http3-mutual-tls",
         .path = "examples/http/http3_mutual_tls.zig",
         .run_step = "run-http3-mutual-tls",

@@ -29,7 +29,7 @@ and framing.
   `Content-Length`. A non-2xx response rejects the association with
   `error.InvalidStatus`; the connection itself remains usable. CONNECT-IP
   additionally requires an encrypted transport. See
-  `run-http3-connect-udp-denied`.
+  `run-http3-connect-udp-denied` and `run-http3-connect-ip-denied`.
 
 Applications still own target resolution, authorization, and forwarding
 policy. The library validates protocol shape and framing; it does not decide
