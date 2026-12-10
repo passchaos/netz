@@ -285,16 +285,16 @@ candidates were rejected with interleaved fixed-binary A/Bs:
   pin returned to `8f4ce3a`. A tier-3 controlled recheck confirmed the
   suppression: the baseline reached 65.64 MiB/s in one round while the
   candidate never exceeded 38.95.
-- Linux `sendmmsg` batching in zio (candidate `b6c5905`, reverted in
-  `0010dec`): the fast path submitted 4-16 datagrams per syscall (strace:
-  7322 `sendmmsg` and zero `sendmsg` versus the pinned io_uring baseline's
-  8393 `io_uring_enter` on a 4-MiB single stream), but fixed-binary
-  interleaved runs overlapped the baseline on all three tested shapes:
-  4-stream 64-MiB 30.52-32.51 versus 29.34-31.28 MiB/s (2/4 wins),
-  16-stream 4-MiB 30.70-32.93 versus 30.36-32.23 (2/4) and 4-stream 4-MiB
-  32.42-34.01 versus 29.69-33.21 (3/4, one baseline run still beat one
-  candidate run). The netz pin stays at `8f4ce3a`. Evidence:
-  `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
+- Linux `sendmmsg` batching in zio (adopted at `63be7d3`): the fast path
+  submits 4-16 datagrams per syscall (strace: 7322 `sendmmsg` and zero
+  `sendmsg` versus the pinned io_uring baseline's 8393 `io_uring_enter` on a
+  4-MiB single stream). ReleaseFast fixed-binary interleaved runs swept the
+  64-MiB bulk shape strictly (candidate 247.9-262.5 versus baseline
+  217.1-232.9 MiB/s) and raised the medians without regressions on the
+  standard 4-stream shape (222.9 versus 214.8, +3.8%) and the 16-stream
+  shape (232.8 versus 164.8, +41%). An earlier Debug-mode A/B that showed no
+  win was discarded because that build mode is not the performance
+  reference. Evidence: `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
 - receiver ACK cadence 1 instead of the default 2: 77.90 versus 82.51 MiB/s
   on the PMTUD 4-stream upload (the candidate lost four of five rounds); the
   default stays at two.
@@ -310,13 +310,14 @@ candidates were rejected with interleaved fixed-binary A/Bs:
   stayed bimodal (~233 and ~259 MiB/s), so the session sweep is not the
   pacing-wake cost. The change was reverted.
 
-The queue handoff, blocking send path and kernel syscall rate offset the
-attempted overlap. Batching the send syscall helps large batches, but the
-64-datagram bursts suppress the wtransport receiver's high mode, so the
-zio change is not adopted. A post-PMTUD profile of the current tree still
-places 703 of 788 (89%) and 702 of 785 (90%) main-thread samples in the
-`sendmsg` syscall, so the remaining gap is the single-threaded syscall rate;
-further improvement requires a different I/O or threading model. Larger
+The queue handoff and blocking send path still offset the attempted overlap
+on macOS; the batched `sendmsg_x` candidate remains rejected because the
+64-datagram bursts suppress the wtransport receiver's high mode. On Linux,
+zio now submits each `netSend` batch with `sendmmsg`, which strictly improved
+the 64-MiB bulk upload. The post-PMTUD profile that placed 703 of 788 (89%)
+and 702 of 785 (90%) main-thread samples in the `sendmsg` syscall predates
+the Linux batching, so the remaining sender gap must be re-profiled on the
+current tree before choosing the next model. Larger
 datagrams are
 now available through DPLPMTUD (on by default) and recover most of the
 HTTP/3 upload

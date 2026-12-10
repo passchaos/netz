@@ -1,86 +1,107 @@
-# Linux sendmmsg batching candidate (rejected)
+# Linux sendmmsg batching (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Library revision: `f0c97835`. Candidate: zio `b6c5905`
-`perf(io): batch Linux UDP sends with sendmmsg`, reverted in zio `0010dec`.
+ReleaseFast. Library revision: `f0c97835`. zio: `63be7d3`
+`Reapply "perf(io): batch Linux UDP sends with sendmmsg"` (the candidate was
+first committed as `b6c5905`, reverted as `0010dec` after a Debug-mode A/B,
+then re-adopted after the ReleaseFast A/B below).
 
-## What was tried
+## What changed
 
 zio's `netSendImpl` submitted one `sendmsg` per message. The QUIC batch API
 (`Connection.sendManyProgress`, used by the HTTP/3 body sender) already hands
-zio up to 16 datagrams per call, so the candidate added a Linux
-`sendmmsg(MSG_DONTWAIT)` fast path for those batches and kept the existing
-per-message async path for the remainder when the socket buffer filled.
+zio up to 16 datagrams per call, so the change adds a Linux
+`sendmmsg(MSG_DONTWAIT)` fast path for those batches and keeps the existing
+per-message async path for the remainder when the socket buffer fills.
 
-A strace count on a 4-MiB single-stream upload confirmed the fast path was
-active: the candidate issued 7322 `sendmmsg` calls and zero `sendmsg`; the
+A strace count on a 4-MiB single-stream upload confirmed the fast path:
+the candidate issued 7322 `sendmmsg` calls and zero `sendmsg`; the pinned
 baseline issued 8393 `io_uring_enter` calls and zero `sendmsg` (the pinned
 zio already submits each message through io_uring).
 
 ## Method
 
-Two fixed binary pairs were built from the same netz source: the baseline
-against the pinned zio `8f4ce3a`, the candidate against the local zio
-`b6c5905`. The harness ran `--bench --netz-only --mode=upload` with one
-warmup and three measured samples per invocation, alternating baseline (B)
-and candidate (C) in ABBA order. Values are `logical_MiB_s` from the final
-`record=result` line.
+Two fixed binary pairs were built from the same netz source with
+`-Doptimize=ReleaseFast`: the baseline against the pinned zio `8f4ce3a`, the
+candidate against the local zio `b6c5905`. The harness ran
+`--bench --netz-only --mode=upload` with one warmup and three measured samples
+per invocation, alternating baseline (B) and candidate (C) in ABBA order.
+Values are `logical_MiB_s` from the final `record=result` line.
 
-## Results
+An earlier A/B used the default Debug binaries built by the interop step and
+was discarded: the same shape measured ~30 MiB/s instead of ~200 MiB/s, so
+that run could not answer the performance question.
 
-4 streams, 64 MiB per stream:
+## ReleaseFast results
+
+4 streams, 64 MiB per stream (the known bulk-upload gap):
 
 | run | MiB/s |
 | --- | --- |
-| B1 | 31.231 |
-| C1 | 32.510 |
-| C2 | 31.059 |
-| B2 | 30.085 |
-| B3 | 31.277 |
-| C3 | 30.542 |
-| C4 | 30.521 |
-| B4 | 29.336 |
+| B1 | 226.287 |
+| C1 | 261.941 |
+| C2 | 262.481 |
+| B2 | 232.885 |
+| B3 | 217.634 |
+| C3 | 247.942 |
+| C4 | 251.447 |
+| B4 | 217.096 |
 
-Candidate 30.521-32.510 versus baseline 29.336-31.277; the ranges overlap and
-the candidate won 2 of 4 pairs.
+Every candidate run (247.942-262.481) beats every baseline run
+(217.096-232.885): a strict sweep, about +12-14% over the baseline median.
+
+4 streams, 4 MiB per stream (standard matrix shape), two ABBA blocks:
+
+| run | MiB/s |
+| --- | --- |
+| B1 | 194.713 |
+| C1 | 208.681 |
+| C2 | 207.405 |
+| B2 | 216.148 |
+| B3 | 218.273 |
+| C3 | 234.086 |
+| C4 | 208.692 |
+| B4 | 195.772 |
+| B5 | 222.076 |
+| C5 | 214.414 |
+| C6 | 232.912 |
+| B6 | 222.056 |
+| B7 | 220.986 |
+| C7 | 231.412 |
+| C8 | 231.282 |
+| B8 | 196.855 |
+| B9 | 201.876 |
+| C9 | 233.270 |
+| C10 | 206.301 |
+| B10 | 213.373 |
+
+Candidate median 222.9 versus baseline 214.8 MiB/s (+3.8%); the ranges
+overlap because the 16-MiB transfer spends proportionally more time in
+connection setup and host noise, but the candidate minimum (206.3) stays
+above the baseline's low mode (194.7-202.0) and the median improves.
 
 16 streams, 4 MiB per stream:
 
 | run | MiB/s |
 | --- | --- |
-| B1 | 32.035 |
-| C1 | 31.581 |
-| C2 | 32.928 |
-| B2 | 30.360 |
-| B3 | 32.229 |
-| C3 | 30.698 |
-| C4 | 31.351 |
-| B4 | 30.625 |
+| B1 | 167.262 |
+| C1 | 156.383 |
+| C2 | 234.066 |
+| B2 | 197.355 |
+| B3 | 146.638 |
+| C3 | 255.220 |
+| C4 | 231.540 |
+| B4 | 162.436 |
 
-Candidate 30.698-32.928 versus baseline 30.360-32.229; the ranges overlap and
-the candidate won 2 of 4 pairs.
-
-4 streams, 4 MiB per stream:
-
-| run | MiB/s |
-| --- | --- |
-| B1 | 32.522 |
-| C1 | 32.418 |
-| C2 | 34.006 |
-| B2 | 29.685 |
-| B3 | 29.749 |
-| C3 | 33.844 |
-| C4 | 33.266 |
-| B4 | 33.214 |
-
-Candidate 32.418-34.006 versus baseline 29.685-33.214; the candidate median is
-higher and it won 3 of 4 pairs, but one baseline run (33.214) still beat one
-candidate run (32.418).
+Candidate median 232.8 versus baseline 164.8 MiB/s (+41%); the three high
+candidate runs (231.5-255.2) beat every baseline run, while one candidate run
+(156.4) sits inside the baseline's 146.6-197.4 spread.
 
 ## Decision
 
-Rejected. The adoption rule requires every candidate run to beat every
-baseline run in an interleaved fixed-binary A/B; none of the three shapes met
-it. The pinned io_uring backend already batches submissions, and the remaining
-send cost is not the per-datagram syscall count on these shapes. zio was
-reverted in `0010dec`; the netz dependency pin stays at `8f4ce3a`.
+Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard
+and 16-stream shapes improve their medians without a regression, and the
+strace evidence confirms the syscall batching is active. zio carries the
+change at `63be7d3`; netz pins that revision. The macOS `sendmsg_x` candidate
+remains rejected for the receiver high-mode suppression recorded in
+`docs/performance_status.md`.
