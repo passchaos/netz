@@ -293,6 +293,23 @@ binary also wins 6/6 (10 warmup + 100 measured): 229,171-234,636 versus
 247,350-254,492 ns, about 8% ahead; one pair ran at ~410-450 us on both
 sides and is host noise.
 
+## Capture-backed wire accounting (2026-12-10)
+
+Kernel loopback capture (`tcpdump -i lo -s 96`, TCP) around the 16-KiB
+fixed-body benchmark with 20 warmup + 100,000 measured exchanges per binary
+(1,638,400,000 payload bytes per direction), pinned to CPUs 0-1:
+
+| implementation | client-to-server packets / wire bytes | server-to-client packets / wire bytes |
+| --- | --- | --- |
+| netz (default coalescing) | 99,678 / 1,647,528,281 | 99,679 / 1,645,933,547 |
+| Hyper | 99,764 / 1,648,949,775 | 99,766 / 1,647,370,178 |
+
+- Payload per direction is identical (1,638,400,000 bytes); netz moves
+  0.086-0.087% fewer wire bytes and 0.09% fewer packets (slightly smaller
+  headers), so the 16-KiB lead is not from moving fewer application bytes.
+- Same-run ns/round-trip: netz 10,224 versus Hyper 12,251 (sequential, not
+  interleaved; the interleaved A/B above is the adoption evidence).
+
 ## Conclusion
 
 The macOS 16-KiB parity does not hold on Linux by default: the small-body

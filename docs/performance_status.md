@@ -82,7 +82,12 @@ same-session A/B on the flipped-default binary, run without any flag,
 measured 10,257-10,791 (mean 10,422) versus 12,845-13,418 ns (mean 13,103),
 about 20% ahead; with the benchmark's default embedding (client on the main
 zio executor, server blocking) it wins 8/8 again at 10,034-10,731 (mean
-10,421) versus 12,443-13,117 ns (mean 12,667), about 18% ahead. The 1-MiB
+10,421) versus 12,443-13,117 ns (mean 12,667), about 18% ahead. A kernel
+loopback capture of the 16-KiB shape (100,020 exchanges, 1,638,400,000
+payload bytes per direction) measured netz 1,647,528,281 / 1,645,933,547
+wire bytes versus Hyper 1,648,949,775 / 1,647,370,178: netz moves 0.09%
+fewer bytes with identical payload, so the lead is not from moving fewer
+bytes. The 1-MiB
 control also wins 6/6 (about 3.6% lower), so the
 16-KiB deficit is now a
 lead. At `fe7fa226` the streaming head read prefetches up to 16 KiB of body
