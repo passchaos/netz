@@ -158,38 +158,19 @@ test "HTTP/3 CONNECT-IP keeps Capsules and DATAGRAM packets on one Session" {
     try client.ensureSettingsSentOnce();
     _ = try client.receivePeerSettingsWithDeadline(deadline);
     var path_storage: [160]u8 = undefined;
-    const stream_id = try client.startConnectIp(
-        .{},
-        "localhost",
-        &path_storage,
-    );
-
-    var session: ?runtime.ConnectIpClientSession = null;
-    while (session == null) {
-        var event = (try client.receiveResponseEventWithDeadline(
-            stream_id,
-            deadline,
-        )) orelse continue;
-        defer event.deinit(allocator);
-        switch (event) {
-            .head => |head| switch (head) {
-                .request => return error.TestUnexpectedResult,
-                .response => |response| {
-                    session = try client.acceptConnectIpResponse(
-                        stream_id,
-                        response,
-                    );
-                },
-            },
-            else => return error.TestUnexpectedResult,
-        }
-    }
-    var ip = session.?;
+    // The blocking helper drives the attached response reader until the
+    // CONNECT-IP response head is accepted.
     var configuration = http3.connect_ip.ConfigurationState.init(
         allocator,
         .{},
     );
     defer configuration.deinit();
+    var ip = try client.openConnectIpWithTimeout(
+        .{},
+        "localhost",
+        &path_storage,
+        .fromSeconds(5),
+    );
     try ip.bindConfigurationState(&configuration);
     defer ip.deinit();
 

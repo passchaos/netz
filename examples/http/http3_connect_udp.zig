@@ -229,27 +229,15 @@ pub fn main() !void {
     try client.ensureSettingsSentOnce();
     _ = try client.receivePeerSettingsWithDeadline(deadline);
 
+    // The blocking helper starts the request, services the connection until
+    // the detached response head arrives, and returns the ready session.
     var path_storage: [160]u8 = undefined;
-    const stream_id = try client.startConnectUdp(
+    var udp = try client.openConnectUdpWithTimeout(
         .{ .host = "127.0.0.1", .port = echo_socket.address.ip4.port },
         "localhost",
         &path_storage,
+        .fromSeconds(5),
     );
-
-    // A detached CONNECT response is not a normal request stream: poll the
-    // routed head while servicing connection timers.
-    var response_head: ?netz.http3.DecodedResponseHead = null;
-    while (response_head == null) {
-        response_head = try client.pollDetachedResponseHead(stream_id);
-        if (response_head == null) {
-            try client.established.connection
-                .servicePacketServicingTimersDeadline(deadline);
-        }
-    }
-    var head = response_head.?;
-    defer head.deinit(allocator);
-
-    var udp = try client.acceptConnectUdpResponse(stream_id, head);
     defer udp.deinit();
     std.debug.print(
         "client association ready (max payload {d} bytes)\n",

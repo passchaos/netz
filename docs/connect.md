@@ -97,17 +97,21 @@ HTTP/3 CONNECT-UDP:
 
 1. Set `.enable_connect_protocol = true` and `.h3_datagram = true` in
    `http3.Settings` on both ends.
-2. `startConnectUdp(target, authority, storage)` (or
-   `startConnectUdpWithTemplate`).
-3. Poll `pollDetachedResponseHead` while servicing connection timers, then
-   adopt the 2xx with `acceptConnectUdpResponse`.
-4. The returned `ConnectUdpClientSession` exposes `send*`/`receive*` for
+2. `openConnectUdp(target, authority, storage)` (or the `WithTimeout`,
+   `WithDeadline`, `WithTemplate` and `WithTemplateWithTimeout/WithDeadline`
+   forms) starts the request, drives the connection until the detached
+   response head arrives, validates it and returns the ready session.
+3. The returned `ConnectUdpClientSession` exposes `send*`/`receive*` for
    Context ID 0 payloads.
+4. To interleave other requests while the response is outstanding, use
+   `startConnectUdp*`, poll `pollDetachedResponseHead` while servicing
+   connection timers, then adopt the 2xx with `acceptConnectUdpResponse`.
 
 HTTP/3 CONNECT-IP keeps the CONNECT stream attached for configuration
-Capsules, so the response head arrives through
-`receiveResponseEventWithDeadline(stream_id, deadline)` and is adopted with
-`acceptConnectIpResponse`. The returned session exposes both planes:
+Capsules. `openConnectIp*`/`openConnectIpWithTemplate*` drive the attached
+response reader and return the ready session; the lower-level
+`startConnectIp*` + `receiveResponseEventWithDeadline` + `acceptConnectIpResponse`
+split remains for interleaved work. The returned session exposes both planes:
 `sendCapsule*`/`receiveCapsule*` and `send*`/`receive*`.
 
 HTTP/1.1 and HTTP/2 return a capsule session directly from

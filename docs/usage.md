@@ -154,11 +154,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   servers read `HandshakeServerSession.peerPriority(stream_id)`. See
   `run-http2-priority` and `run-http3-priority`.
 - RFC 9298 CONNECT-UDP: enable `.enable_connect_protocol` and `.h3_datagram`
-  in `http3.Settings`, call
-  `HandshakeClient.startConnectUdp(target, authority, storage)` (or
-  `startConnectUdpWithTemplate` for a deployment URI Template), poll
-  `pollDetachedResponseHead` while servicing connection timers, then adopt the
-  2xx with `acceptConnectUdpResponse`. The returned
+  in `http3.Settings`, then call `HandshakeClient.openConnectUdp` (or
+  `openConnectUdpWithTimeout`/`WithDeadline`, and the `WithTemplate` forms)
+  to start the request and return the ready session. The lower-level
+  `startConnectUdp` + `pollDetachedResponseHead` + `acceptConnectUdpResponse`
+  split remains for interleaving other requests. The returned
   `ConnectUdpClientSession` sends and receives Context ID 0 payloads with
   `send*`/`receive*`. Servers validate the default path with
   `HandshakeServerSession.acceptConnectUdp` (or `acceptConnectUdpForTarget`
@@ -174,8 +174,9 @@ std.debug.print("{t} {d}: {s}\n", .{
   `https` behind TLS. See `zig build run-http1-connect-udp`,
   `zig build run-http2-connect-udp` and `zig build run-http3-connect-udp`, and
   [connect.md](connect.md) for the full MASQUE guide.
-- RFC 9484 CONNECT-IP: `HandshakeClient.startConnectIp(scope, authority,
-  storage)` opens one association that carries reliable configuration Capsules
+- RFC 9484 CONNECT-IP: `HandshakeClient.openConnectIp(scope, authority,
+  storage)` (or the `WithTimeout`/`WithDeadline`/`WithTemplate` forms) opens
+  one association that carries reliable configuration Capsules
   (`sendCapsule*`/`receiveCapsule*` for ADDRESS_REQUEST, ADDRESS_ASSIGN and
   ROUTE_ADVERTISEMENT) beside Context ID 0 IP packets (`send*`/`receive*`).
   Servers accept with `HandshakeServerSession.acceptConnectIp` (or

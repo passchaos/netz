@@ -6005,6 +6005,143 @@ pub const HandshakeClient = struct {
         );
     }
 
+    /// Blocking convenience over `startConnectIp` and the attached response
+    /// reader. The returned Session keeps the CONNECT stream attached for
+    /// configuration Capsules. Use `startConnectIp*` directly to interleave
+    /// other work while the response head is outstanding.
+    pub fn openConnectIp(
+        self: *HandshakeClient,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        path_storage: []u8,
+    ) Error!ConnectIpClientSession {
+        const stream_id = try self.startConnectIp(scope, authority, path_storage);
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectIpResponse(stream_id, null) catch |err| switch (err) {
+            error.Timeout => unreachable,
+            else => |other| return @errorCast(other),
+        };
+    }
+
+    pub fn openConnectIpWithTimeout(
+        self: *HandshakeClient,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        path_storage: []u8,
+        timeout: std.Io.Duration,
+    ) ReceiveTimeoutError!ConnectIpClientSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectIpWithDeadline(
+            scope,
+            authority,
+            path_storage,
+            .fromNow(self.connectionIo(), .{
+                .raw = timeout,
+                .clock = .awake,
+            }),
+        );
+    }
+
+    pub fn openConnectIpWithDeadline(
+        self: *HandshakeClient,
+        scope: http3.connect_ip.Scope,
+        authority: []const u8,
+        path_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!ConnectIpClientSession {
+        _ = try deadline_policy.usableAwake(self.connectionIo(), deadline);
+        const stream_id = try self.startConnectIp(scope, authority, path_storage);
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectIpResponse(stream_id, deadline);
+    }
+
+    pub fn openConnectIpWithTemplate(
+        self: *HandshakeClient,
+        template: http3.connect_ip.UriTemplate,
+        scope: http3.connect_ip.Scope,
+        variables: []const http3.connect_ip.Variable,
+        path_storage: []u8,
+    ) Error!ConnectIpClientSession {
+        const stream_id = try self.startConnectIpWithTemplate(
+            template,
+            scope,
+            variables,
+            path_storage,
+        );
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectIpResponse(stream_id, null) catch |err| switch (err) {
+            error.Timeout => unreachable,
+            else => |other| return @errorCast(other),
+        };
+    }
+
+    pub fn openConnectIpWithTemplateWithTimeout(
+        self: *HandshakeClient,
+        template: http3.connect_ip.UriTemplate,
+        scope: http3.connect_ip.Scope,
+        variables: []const http3.connect_ip.Variable,
+        path_storage: []u8,
+        timeout: std.Io.Duration,
+    ) ReceiveTimeoutError!ConnectIpClientSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectIpWithTemplateWithDeadline(
+            template,
+            scope,
+            variables,
+            path_storage,
+            .fromNow(self.connectionIo(), .{
+                .raw = timeout,
+                .clock = .awake,
+            }),
+        );
+    }
+
+    pub fn openConnectIpWithTemplateWithDeadline(
+        self: *HandshakeClient,
+        template: http3.connect_ip.UriTemplate,
+        scope: http3.connect_ip.Scope,
+        variables: []const http3.connect_ip.Variable,
+        path_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!ConnectIpClientSession {
+        _ = try deadline_policy.usableAwake(self.connectionIo(), deadline);
+        const stream_id = try self.startConnectIpWithTemplate(
+            template,
+            scope,
+            variables,
+            path_storage,
+        );
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectIpResponse(stream_id, deadline);
+    }
+
+    fn waitConnectIpResponse(
+        self: *HandshakeClient,
+        stream_id: u62,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!ConnectIpClientSession {
+        while (true) {
+            var event = if (deadline) |absolute|
+                (try self.receiveResponseEventWithDeadline(
+                    stream_id,
+                    absolute,
+                )) orelse continue
+            else
+                (try self.receiveResponseEvent(stream_id)) orelse continue;
+            defer event.deinit(self.allocator);
+            switch (event) {
+                .head => |head| switch (head) {
+                    .response => |response| return self.acceptConnectIpResponse(
+                        stream_id,
+                        response,
+                    ),
+                    .request => return error.UnexpectedStream,
+                },
+                else => return error.UnexpectedStream,
+            }
+        }
+    }
+
     pub fn startConnectUdpWithTemplate(
         self: *HandshakeClient,
         template: http3.connect_udp.UriTemplate,
@@ -6044,6 +6181,148 @@ pub const HandshakeClient = struct {
             self,
             stream_id,
         );
+    }
+
+    /// Blocking convenience over `startConnectUdp` and detached response
+    /// polling. Use `startConnectUdp*` directly to interleave other requests
+    /// while the response head is outstanding.
+    pub fn openConnectUdp(
+        self: *HandshakeClient,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        path_storage: []u8,
+    ) Error!ConnectUdpClientSession {
+        const stream_id = try self.startConnectUdp(target, authority, path_storage);
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectUdpResponse(stream_id, null) catch |err| switch (err) {
+            error.Timeout => unreachable,
+            else => |other| return @errorCast(other),
+        };
+    }
+
+    pub fn openConnectUdpWithTimeout(
+        self: *HandshakeClient,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        path_storage: []u8,
+        timeout: std.Io.Duration,
+    ) ReceiveTimeoutError!ConnectUdpClientSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectUdpWithDeadline(
+            target,
+            authority,
+            path_storage,
+            .fromNow(self.connectionIo(), .{
+                .raw = timeout,
+                .clock = .awake,
+            }),
+        );
+    }
+
+    pub fn openConnectUdpWithDeadline(
+        self: *HandshakeClient,
+        target: http3.connect_udp.Target,
+        authority: []const u8,
+        path_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!ConnectUdpClientSession {
+        _ = try deadline_policy.usableAwake(self.connectionIo(), deadline);
+        const stream_id = try self.startConnectUdp(target, authority, path_storage);
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectUdpResponse(stream_id, deadline);
+    }
+
+    pub fn openConnectUdpWithTemplate(
+        self: *HandshakeClient,
+        template: http3.connect_udp.UriTemplate,
+        target: http3.connect_udp.Target,
+        variables: []const http3.connect_udp.Variable,
+        path_storage: []u8,
+    ) Error!ConnectUdpClientSession {
+        const stream_id = try self.startConnectUdpWithTemplate(
+            template,
+            target,
+            variables,
+            path_storage,
+        );
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectUdpResponse(stream_id, null) catch |err| switch (err) {
+            error.Timeout => unreachable,
+            else => |other| return @errorCast(other),
+        };
+    }
+
+    pub fn openConnectUdpWithTemplateWithTimeout(
+        self: *HandshakeClient,
+        template: http3.connect_udp.UriTemplate,
+        target: http3.connect_udp.Target,
+        variables: []const http3.connect_udp.Variable,
+        path_storage: []u8,
+        timeout: std.Io.Duration,
+    ) ReceiveTimeoutError!ConnectUdpClientSession {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.openConnectUdpWithTemplateWithDeadline(
+            template,
+            target,
+            variables,
+            path_storage,
+            .fromNow(self.connectionIo(), .{
+                .raw = timeout,
+                .clock = .awake,
+            }),
+        );
+    }
+
+    pub fn openConnectUdpWithTemplateWithDeadline(
+        self: *HandshakeClient,
+        template: http3.connect_udp.UriTemplate,
+        target: http3.connect_udp.Target,
+        variables: []const http3.connect_udp.Variable,
+        path_storage: []u8,
+        deadline: std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!ConnectUdpClientSession {
+        _ = try deadline_policy.usableAwake(self.connectionIo(), deadline);
+        const stream_id = try self.startConnectUdpWithTemplate(
+            template,
+            target,
+            variables,
+            path_storage,
+        );
+        errdefer self.cancelConnectOpen(stream_id);
+        return self.waitConnectUdpResponse(stream_id, deadline);
+    }
+
+    fn waitConnectUdpResponse(
+        self: *HandshakeClient,
+        stream_id: u62,
+        deadline: ?std.Io.Clock.Timestamp,
+    ) ReceiveTimeoutError!ConnectUdpClientSession {
+        var response_head: ?http3.DecodedResponseHead = null;
+        while (response_head == null) {
+            response_head = try self.pollDetachedResponseHead(stream_id);
+            if (response_head == null) {
+                if (deadline) |absolute| {
+                    try self.established.connection
+                        .servicePacketServicingTimersDeadline(absolute);
+                } else {
+                    try self.established.connection
+                        .servicePacketServicingTimers();
+                }
+            }
+        }
+        var head = response_head.?;
+        defer head.deinit(self.allocator);
+        return self.acceptConnectUdpResponse(stream_id, head);
+    }
+
+    /// Undo a provisional CONNECT association when the blocking open path
+    /// fails before the response is accepted.
+    fn cancelConnectOpen(self: *HandshakeClient, stream_id: u62) void {
+        self.cancelPendingConnectDatagramAssociation(stream_id);
+        self.cancelRequest(
+            stream_id,
+            http3.ApplicationErrorCode.request_cancelled,
+        ) catch {};
     }
 
     pub fn maxConnectDatagramPayloadSize(

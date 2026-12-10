@@ -202,42 +202,23 @@ pub fn main() !void {
     try client.ensureSettingsSentOnce();
     _ = try client.receivePeerSettingsWithDeadline(deadline);
 
-    var path_storage: [160]u8 = undefined;
-    const stream_id = try client.startConnectIp(
-        .{},
-        "localhost",
-        &path_storage,
-    );
-
-    // CONNECT-IP keeps the CONNECT stream attached for configuration
-    // Capsules, so the response head arrives through the streaming reader.
-    var ip_session: ?netz.http3.runtime.ConnectIpClientSession = null;
-    while (ip_session == null) {
-        var event = (try client.receiveResponseEventWithDeadline(
-            stream_id,
-            deadline,
-        )) orelse continue;
-        defer event.deinit(allocator);
-        switch (event) {
-            .head => |head| switch (head) {
-                .response => |response| {
-                    ip_session = try client.acceptConnectIpResponse(
-                        stream_id,
-                        response,
-                    );
-                },
-                .request => return error.UnexpectedResponse,
-            },
-            else => return error.UnexpectedResponse,
-        }
-    }
     // The bound state must outlive the Session that references it.
     var configuration = netz.http3.connect_ip.ConfigurationState.init(
         allocator,
         .{},
     );
     defer configuration.deinit();
-    var ip = ip_session.?;
+
+    // CONNECT-IP keeps the CONNECT stream attached for configuration
+    // Capsules; the blocking helper drives the response head and returns the
+    // ready session.
+    var path_storage: [160]u8 = undefined;
+    var ip = try client.openConnectIpWithTimeout(
+        .{},
+        "localhost",
+        &path_storage,
+        .fromSeconds(5),
+    );
     defer ip.deinit();
     try ip.bindConfigurationState(&configuration);
 

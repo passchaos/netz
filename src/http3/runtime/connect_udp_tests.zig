@@ -224,30 +224,6 @@ test "HTTP/3 typed CONNECT-UDP exchanges Context ID zero payloads" {
     });
     try client.ensureSettingsSentOnce();
     _ = try client.receivePeerSettingsWithDeadline(deadline);
-    const ClientFlow = struct {
-        fn accept(
-            client_value: *runtime.HandshakeClient,
-            stream_id_value: u62,
-            flow_deadline: std.Io.Clock.Timestamp,
-        ) !runtime.ConnectUdpClientSession {
-            var response_head: ?http3.DecodedResponseHead = null;
-            while (response_head == null) {
-                response_head = try client_value.pollDetachedResponseHead(
-                    stream_id_value,
-                );
-                if (response_head == null) {
-                    try client_value.established.connection
-                        .servicePacketServicingTimersDeadline(flow_deadline);
-                }
-            }
-            var head_value = response_head.?;
-            defer head_value.deinit(client_value.allocator);
-            return client_value.acceptConnectUdpResponse(
-                stream_id_value,
-                head_value,
-            );
-        }
-    };
     var path_storage: [160]u8 = undefined;
     const next_stream_id = client.next_stream_id;
     try std.testing.expectError(
@@ -259,27 +235,16 @@ test "HTTP/3 typed CONNECT-UDP exchanges Context ID zero payloads" {
         ),
     );
     try std.testing.expectEqual(next_stream_id, client.next_stream_id);
-    const stream_id = try client.startConnectUdp(
+    // The blocking helper starts the request, services the connection until
+    // the detached response head arrives, and accepts the association.
+    var udp = try client.openConnectUdpWithTimeout(
         .{ .host = "dns.example", .port = 53 },
         "localhost",
         &path_storage,
+        .fromSeconds(5),
     );
-    accepted.waitTimeout(io, .{ .duration = .{
-        .raw = .fromSeconds(2),
-        .clock = .awake,
-    } }) catch |err| {
-        thread.join();
-        joined = true;
-        if (worker.err) |server_err| return server_err;
-        return err;
-    };
-    var udp = ClientFlow.accept(&client, stream_id, deadline) catch |err| {
-        thread.join();
-        joined = true;
-        if (worker.err) |server_err| return server_err;
-        return err;
-    };
     defer udp.deinit();
+    const stream_id = udp.stream_id;
     try std.testing.expectEqual(
         client.maxConnectDatagramPayloadSize(stream_id).? - 1,
         udp.maxPayloadSize().?,
@@ -317,24 +282,15 @@ test "HTTP/3 typed CONNECT-UDP exchanges Context ID zero payloads" {
         incoming.payload,
     );
 
-    accepted.reset();
     const template = try http3.connect_udp.UriTemplate.compile(
         "https://localhost/masque{?target_host,target_port,token}",
     );
-    const custom_stream_id = try client.startConnectUdpWithTemplate(
+    var custom = try client.openConnectUdpWithTemplateWithTimeout(
         template,
         .{ .host = "dns.example", .port = 5353 },
         &.{.{ .name = "token", .value = "a/b" }},
         &path_storage,
-    );
-    try accepted.waitTimeout(io, .{ .duration = .{
-        .raw = .fromSeconds(2),
-        .clock = .awake,
-    } });
-    var custom = try ClientFlow.accept(
-        &client,
-        custom_stream_id,
-        deadline,
+        .fromSeconds(5),
     );
     defer custom.deinit();
     try custom.sendWithDeadline("client-custom", deadline);

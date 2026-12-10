@@ -34,16 +34,18 @@ unified `netz.http` H3 route uses the handshake layer, and
 RFC 9298 CONNECT-UDP is an HTTP/3 (and HTTP/1.1/HTTP/2) extension rather than
 a separate transport. `http3.connect_udp` owns the transport-neutral model,
 the default MASQUE URI Template and Context ID framing. HTTP/3 entry points
-are `HandshakeClient.startConnectUdp*`/`acceptConnectUdpResponse` and
+are `HandshakeClient.openConnectUdp*` (blocking, including the template
+forms) or the lower-level `startConnectUdp*`/`acceptConnectUdpResponse`, plus
 `HandshakeServerSession.acceptConnectUdp*`/`connectUdpSession`; HTTP/1.1 and
 HTTP/2 use `Client.openConnectUdp*` and `Connection.acceptConnectUdp*`, with
 `http3.connect_udp.relay.run` forwarding Context ID 0 DATAGRAM Capsules to a
 caller-owned UDP socket. HTTP/1.1 requests use the absolute-form GET/Upgrade
 mapping and require an `http` template in cleartext, `https` behind TLS. `http3.runtime.ConnectUdpDispatcherRelay` relays many
 associations over one shared HTTP/3 `EndpointServer`. RFC 9484 CONNECT-IP follows the same shape under
-`http3.connect_ip`: `HandshakeClient.startConnectIp*`/
-`acceptConnectIpResponse` and `HandshakeServerSession.acceptConnectIp*`/
-`connectIpSession` keep the CONNECT stream attached for configuration
+`http3.connect_ip`: `HandshakeClient.openConnectIp*` (blocking, including the
+template forms) or the lower-level `startConnectIp*`/
+`acceptConnectIpResponse`, plus `HandshakeServerSession.acceptConnectIp*`/
+`connectIpSession`, keep the CONNECT stream attached for configuration
 Capsules while Context ID 0 IP packets use QUIC DATAGRAMs. HTTP/1.1 and HTTP/2
 require TLS and expose the same model through `Client.openConnectIp*`,
 `Connection.acceptConnectIp*` and a capsule session whose `receiveEvent*`
