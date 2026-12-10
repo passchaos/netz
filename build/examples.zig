@@ -669,6 +669,12 @@ pub const specs = [_]Spec{
         .description = "Run the callback-driven WebTransport serveUntil loop",
     },
     .{
+        .exe_name = "netz-webtransport-h2-endpoint",
+        .path = "examples/webtransport/h2_endpoint_sessions.zig",
+        .run_step = "run-webtransport-h2-endpoint",
+        .description = "Run WebTransport over HTTP/2 through the endpoint layer",
+    },
+    .{
         .exe_name = "netz-bench-quic-short-packet",
         .path = "examples/benchmarks/bench_quic_short_packet.zig",
         .run_step = "bench-quic-short-packet",

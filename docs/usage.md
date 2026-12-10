@@ -511,8 +511,12 @@ server address is already resolved (the address-based form shown in
   WT_DRAIN_SESSION capsule, which arrives as a `.draining` event before the
   terminal close. See
   [webtransport_close_metadata.md](webtransport_close_metadata.md).
-- HTTP/2 capsule WebTransport is available under `webtransport.h2`; see
-  [webtransport_http2_capsules.md](webtransport_http2_capsules.md).
+- HTTP/2 capsule WebTransport is available under `webtransport.h2`; the
+  `runtime` helpers drive one Session, and `h2.EndpointClient`/`h2.EndpointServer`
+  own a negotiated HTTP/2 connection and multiplex Sessions through
+  generation-checked handles. See
+  [webtransport_http2_capsules.md](webtransport_http2_capsules.md) and
+  `zig build run-webtransport-h2-endpoint`.
 
 Runnable: `zig build run-webtransport-handshake-stream` (streams plus a
 verified CLOSE code/reason), `zig build run-webtransport-datagram-echo`

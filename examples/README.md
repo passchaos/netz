@@ -42,7 +42,7 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-stream-adapter` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-stream-adapter` | `run-webtransport-handshake-stream`, `run-webtransport-h2-endpoint`, `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel
@@ -56,7 +56,8 @@ aggregation
 and failover; WebSocket close
 handshakes, RFC 7692 compression, caller-supplied byte-stream framing and RFC
 8441/9220; WebTransport streams, DATAGRAMs, close metadata, multi-session
-endpoint multiplexing and HTTP/2 capsules. Advanced HTTP policies (redirects,
+endpoint multiplexing on HTTP/3 and HTTP/2 capsules, and HTTP/2 capsule
+streams. Advanced HTTP policies (redirects,
 proxies, pooling, Alt-Svc, SOCKS5, content coding, cookies, forms, digests)
 are in the HTTP section; benchmarks live in `examples/benchmarks/`.
 
@@ -166,6 +167,7 @@ transports and `docs/websocket_zig_parity.md` for the protocol surface.
 zig build run-webtransport-handshake-stream
 zig build run-webtransport-datagram-echo
 zig build run-webtransport-h2-capsule-echo
+zig build run-webtransport-h2-endpoint
 zig build run-webtransport-endpoint-sessions
 zig build run-webtransport-endpoint-serve
 ```
@@ -178,7 +180,10 @@ The fourth opens two sessions over one QUIC connection through
 `EndpointClient`/`EndpointServer`, echoes one DATAGRAM per session and closes
 them independently. The fifth drives the same endpoint layer through
 `EndpointServer.serveUntil`: the handler accepts the CONNECT, echoes one
-DATAGRAM and stops the loop through its shutdown event. See
+DATAGRAM and stops the loop through its shutdown event.
+`run-webtransport-h2-endpoint` is the HTTP/2 capsule counterpart: one
+TLS/h2 connection owned by `h2.EndpointServer`, one accepted Session and one
+echoed DATAGRAM. See
 `docs/usage.md` section 7,
 `docs/webtransport_close_metadata.md` and
 `docs/webtransport_http2_capsules.md`.
