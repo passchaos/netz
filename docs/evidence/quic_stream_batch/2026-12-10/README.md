@@ -73,8 +73,14 @@ The batching commits pass the focused roots on macOS aarch64:
 | HTTP/3 | 1012 passed, 4 skipped (1016 total) |
 | WebTransport | 804 passed, 2 skipped (806 total) |
 
+The same roots pass on the Linux x86_64 host at `36e6c103`, where the send
+path also uses zio's `sendmmsg` fast path: QUIC 1230/1232 (2 skipped),
+HTTP/3 1016/1016 and WebTransport 806/806.
+
 The QUIC root also asserts that a multi-packet write submits a single
 `netSend` batch (`failed.last_message_count > 1`) and that a deadline
 interrupt commits exactly the socket-visible prefix while the suffix remains
 reusable. The one-packet-per-call raw benchmark shape is unaffected because
-it uses `sendWithDeadline` rather than `sendStream`.
+it uses `sendWithDeadline` rather than `sendStream`. The zero-copy
+`sendStreamSlices` path keeps its own per-packet loop and is a follow-up if
+the slices shape needs the same batching.
