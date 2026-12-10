@@ -213,6 +213,12 @@ pub const specs = [_]Spec{
         .description = "Run the local HTTP/3 client/server handshake example",
     },
     .{
+        .exe_name = "netz-http3-push",
+        .path = "examples/http/http3_push.zig",
+        .run_step = "run-http3-push",
+        .description = "Run the HTTP/3 server-push example",
+    },
+    .{
         .exe_name = "netz-websocket-echo",
         .path = "examples/websocket/websocket_echo.zig",
         .run_step = "run-websocket-echo",
