@@ -347,6 +347,12 @@ the receiver is 5.9% ahead on download and 1.0-2.4% on upload, and the
 sender is 88.9% and 63.4-65.6% ahead. Evidence:
 `docs/evidence/http3_download_head/2026-12-10/README.md`.
 
+A kernel loopback capture of the same 4-stream download (64 MiB logical per
+run) measured netz-net 73,036,522 total IP bytes versus quic-go-quic-go
+71,475,255 (netz 2.2% more), so the logical download lead is not from moving
+fewer bytes; netz sends 42.8% fewer feedback bytes (508,056 versus 887,773)
+and 46.7% fewer feedback packets. Evidence: the same file.
+
 The high-level `writeBodyFragment` path now caps its first fragment at
 `currentSendDatagramSize() - 128`, so a 1200-byte datagram carries a
 ~1072-byte STREAM frame instead of the ~600-byte frame produced by the old

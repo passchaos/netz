@@ -101,6 +101,23 @@ threshold experiments remain rejected. Reducing it further requires larger
 zio receive batches or an ACK coalescing policy with latency analysis, not
 another threshold change.
 
+## Capture-backed wire accounting (2026-12-10)
+
+Kernel loopback capture (`tcpdump -i lo -s 96`, UDP only) around the
+4-stream 4-MiB download harness (1 warmup + 3 measured, 64 MiB logical per
+run), same binaries as the matrix:
+
+| implementation | server-to-client packets / IP bytes | client-to-server packets / IP bytes | total IP bytes |
+| --- | --- | --- | --- |
+| netz/netz | 59,381 / 72,528,466 | 7,453 / 508,056 | 73,036,522 |
+| quic-go/quic-go | 58,264 / 70,587,482 | 13,983 / 887,773 | 71,475,255 |
+
+- netz sends 2.75% more server-to-client data bytes and 2.2% more total IP
+  bytes for the same 64 MiB logical payload, so the logical download lead is
+  not from moving fewer bytes.
+- netz sends 42.8% fewer feedback bytes and 46.7% fewer feedback packets
+  (7,453 versus 13,983), consistent with the measured ACK cadence.
+
 ## Conclusion
 
 The receiver deficit recorded at the `4117b94` sendmmsg matrix (10-16%
