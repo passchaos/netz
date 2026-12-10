@@ -201,6 +201,12 @@ pub const specs = [_]Spec{
         .description = "Run unified duplex request/response streaming over h2c",
     },
     .{
+        .exe_name = "netz-http2-priority",
+        .path = "examples/http/http2_priority.zig",
+        .run_step = "run-http2-priority",
+        .description = "Run the HTTP/2 RFC 9218 PRIORITY_UPDATE example",
+    },
+    .{
         .exe_name = "netz-http-duplex",
         .path = "examples/http/http_duplex.zig",
         .run_step = "run-http-duplex",
