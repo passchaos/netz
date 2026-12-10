@@ -122,6 +122,24 @@ pins it off for the fixed-shape comparison) measured 283.1 and 286.5 MiB/s
 on the bulk shape versus 240.7 and 254.8 with PMTUD off, so the production
 default is about 13% above the fixed-shape number.
 
+## Cross-pair refresh
+
+The balanced upload 2x2 was rerun at the adopted pin with Go 1.24.13
+(`http3_quic_go_bench_matrix.sh`, two repeats of four rotations, 24 samples
+per cell, 4 streams x 4 MiB):
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | 208.67 | 122.02 | 235.17 |
+| netz-client+quic-go-server | 233.13 | 202.88 | 255.83 |
+| quic-go-client+netz-server | 179.08 | 166.88 | 190.06 |
+| quic-go-client+quic-go-server | 167.44 | 156.45 | 174.72 |
+
+The netz client sender leads the quic-go control by 39% (233.13 versus
+167.44), and the netz-net pair is 1.25x the control. The netz-net minimum
+(122.02) is shared-host variance; the fixed-binary A/B above is the adoption
+basis, not this cross-day matrix.
+
 ## Decision
 
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard
