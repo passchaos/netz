@@ -422,6 +422,8 @@ fn h3FailureAffectsAlternative(err: anyerror) bool {
     };
 }
 
+/// Follow redirects for one complete request through the pool. The chain
+/// shares one deadline; preserving redirects require a replayable body source.
 pub fn requestUriFollowingRedirects(
     pool: anytype,
     uri_text: []const u8,
@@ -438,6 +440,8 @@ pub fn requestUriFollowingRedirects(
     return result.takeResponse();
 }
 
+/// `requestUriFollowingRedirects` that also returns the final URI and the
+/// redirect-chain metadata.
 pub fn requestUriFollowingRedirectsDetailed(
     pool: anytype,
     uri_text: []const u8,
@@ -453,6 +457,8 @@ pub fn requestUriFollowingRedirectsDetailed(
     );
 }
 
+/// `requestUriFollowingRedirects` with a relative timeout converted once at
+/// the boundary.
 pub fn requestUriFollowingRedirectsWithTimeout(
     pool: anytype,
     uri_text: []const u8,
@@ -470,6 +476,8 @@ pub fn requestUriFollowingRedirectsWithTimeout(
     );
 }
 
+/// `requestUriFollowingRedirects` bounded by one absolute awake-clock
+/// deadline shared by the whole chain.
 pub fn requestUriFollowingRedirectsWithDeadline(
     pool: anytype,
     uri_text: []const u8,
@@ -487,6 +495,8 @@ pub fn requestUriFollowingRedirectsWithDeadline(
     return result.takeResponse();
 }
 
+/// `requestUriFollowingRedirectsDetailed` with a relative timeout converted
+/// once at the boundary.
 pub fn requestUriFollowingRedirectsDetailedWithTimeout(
     pool: anytype,
     uri_text: []const u8,
@@ -504,6 +514,8 @@ pub fn requestUriFollowingRedirectsDetailedWithTimeout(
     );
 }
 
+/// `requestUriFollowingRedirectsDetailed` bounded by one absolute
+/// awake-clock deadline shared by the whole chain.
 pub fn requestUriFollowingRedirectsDetailedWithDeadline(
     pool: anytype,
     uri_text: []const u8,
