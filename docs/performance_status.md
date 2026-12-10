@@ -126,8 +126,14 @@ cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to
 3,264 `recvmmsg` plus 685 `io_uring_enter`) but did not improve throughput:
 the single-stream shapes regressed from the extra shallow-queue attempt and
 the four-stream shapes stayed inside the baseline range. The candidate was
-rejected and zio remains at `4117b94`; the remaining receiver gap is
-user-space per-packet work. Evidence: the same file.
+rejected and zio remains at `4117b94`. A call-graph profile at `e450eacf`
+then shows the remaining download gap is feedback-bound rather than
+receive-CPU-bound: the netz and quic-go clients use similar CPU per sample
+(74 versus 69 ms) while the netz client sends about three times more
+feedback datagrams (7,012 versus 2,387 per four rounds), and the netz sender
+is CPU-bound processing them. ACK thresholds 4 and 8 did not improve the
+download (8 halved it), so smooth ACK decimation or cheaper sender-side ACK
+processing are the next candidates. Evidence: the same file.
 
 At `1e3b1a1d`, a one-chunk HTTP/3 body batch routes through the fragment
 path instead of the multi-chunk batch preflight. A fixed-binary ReleaseFast

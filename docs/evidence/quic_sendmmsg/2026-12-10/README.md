@@ -182,6 +182,22 @@ share. Top user symbols are the benchmark's one-time `PayloadSet.init`
 protocol-hot; the receive/ACK syscall path and the stream-buffer-to-caller
 copy are the next candidates, not a single parser or crypto function.
 
+A later call-graph profile at `e450eacf` refines the receiver picture. The
+client's CPU per 4 x 4-MiB sample is close to the quic-go client's (74 ms
+versus 69 ms of task-clock), so the throughput gap is not raw receive CPU.
+The user-space cost is concentrated in the response routing subtree (about
+15% of samples: stream reassembly growth `realloc` copies about 4.4%,
+payload insertion about 1.9%, bitmap growth about 1%, routing checks about
+4%) and short-packet decrypt/parse (about 7%). The netz client also
+sends about three times more feedback datagrams than the quic-go client
+(7,012 versus 2,387 per four rounds at the same shape), and the netz sender
+is CPU-bound while processing them. ACK-threshold diagnostics at 4 and 8
+did not improve the download (8 halved throughput), so the remaining gap is
+an ACK/pacing interaction with the sender rather than a single receiver
+hotspot. The next candidates are smooth ACK decimation with timers (as
+quic-go does) or cheaper sender-side ACK processing, not more receive-side
+batching.
+
 ## Raw QUIC cross-pair check
 
 `zig build bench-quic-quic-go -Doptimize=ReleaseFast` also passes at the pin
