@@ -90,6 +90,10 @@ std.debug.print("{t} {d}: {s}\n", .{
 - Duplex handles stream one exchange: write the request body and call
   `finishBody()` before `readResponse()`; reading before the body is finished
   returns `error.InvalidWriterState`.
+- `Expect: 100-continue`: the native H1 `Client.startRequest` returns a
+  `RequestWriter`; call `waitForContinue()` before writing the body. The
+  server's `readRequest` auto-answers the expect handshake. See
+  `zig build run-http1-continue`.
 - Redirects: `requestUriFollowingRedirects*`; the chain shares one deadline.
 - Trust: platform roots by default. `.tls.server_verifier` pins a key,
   `.tls.system_store` trusts a private CA for H1/H2 and H3, and
