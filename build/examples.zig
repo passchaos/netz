@@ -113,6 +113,12 @@ pub const specs = [_]Spec{
         .run_step = "run-http2-priority",
         .description = "Run the HTTP/2 RFC 9218 PRIORITY_UPDATE example",
     },
+    .{
+        .exe_name = "netz-http2-serve",
+        .path = "examples/http/http2_serve.zig",
+        .run_step = "run-http2-serve",
+        .description = "Run the HTTP/2 bounded serveConnection handler loop",
+    },
 
     // HTTP/3 examples
     .{

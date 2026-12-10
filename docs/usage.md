@@ -313,6 +313,10 @@ such as `Connection.peerAddress()` or TLS metadata. See
 `zig build run-http-server-serve-until`.
 
 - HTTP/2 h2c: `zig build run-http2-h2c`.
+- HTTP/2 server loop: `Server.serveConnection(context, handler,
+  max_requests)` accepts one connection, runs owned-request handlers and sends
+  GOAWAY after the bound; `serveConcurrent` runs handlers concurrently while
+  the connection stays the sole frame reader. See `zig build run-http2-serve`.
 - HTTP/3 (real QUIC/TLS handshake): `zig build run-http3-handshake`.
 - Multi-connection HTTP/3 server: `http3.runtime.EndpointServer` owns one UDP
   socket and admits several QUIC/TLS connections; `serveHandlersUntil` runs
