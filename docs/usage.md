@@ -179,10 +179,12 @@ std.debug.print("{t} {d}: {s}\n", .{
   caller-owned UDP socket. The HTTP/1.1 mapping is an absolute-form GET plus
   `Upgrade: connect-udp`; its template scheme must be `http` in cleartext and
   `https` behind TLS. H1/H2 also expose `openConnectUdpDefault*`, which expands
-  the standards-defined default path from the target and authority. See
-  `zig build run-http1-connect-udp`, `zig build run-http2-connect-udp` and
-  `zig build run-http3-connect-udp`, and [connect.md](connect.md) for the full
-  MASQUE guide.
+  the standards-defined default path from the target and authority. A non-2xx
+  response surfaces as `error.InvalidStatus` from the blocking helper, and the
+  connection remains usable for the next association. See
+  `zig build run-http1-connect-udp`, `zig build run-http2-connect-udp`,
+  `zig build run-http3-connect-udp` and `zig build run-http3-connect-udp-denied`,
+  and [connect.md](connect.md) for the full MASQUE guide.
 - RFC 9484 CONNECT-IP: `HandshakeClient.openConnectIp(scope, authority,
   storage)` (or the `WithTimeout`/`WithDeadline`/`WithTemplate` forms) opens
   one association that carries reliable configuration Capsules

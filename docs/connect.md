@@ -26,7 +26,10 @@ and framing.
 - CONNECT-UDP enforces the 65,527-byte UDP ceiling. CONNECT-IP accepts
   ordinary IPv4 and non-jumbogram IPv6 packets up to 65,575 bytes.
 - A successful response is 2xx with `Capsule-Protocol: ?1` and no
-  `Content-Length`. CONNECT-IP additionally requires an encrypted transport.
+  `Content-Length`. A non-2xx response rejects the association with
+  `error.InvalidStatus`; the connection itself remains usable. CONNECT-IP
+  additionally requires an encrypted transport. See
+  `run-http3-connect-udp-denied`.
 
 Applications still own target resolution, authorization, and forwarding
 policy. The library validates protocol shape and framing; it does not decide

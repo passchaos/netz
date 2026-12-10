@@ -278,6 +278,12 @@ pub const specs = [_]Spec{
         .description = "Relay CONNECT-UDP through the shared H3 endpoint dispatcher",
     },
     .{
+        .exe_name = "netz-http3-connect-udp-denied",
+        .path = "examples/http/http3_connect_udp_denied.zig",
+        .run_step = "run-http3-connect-udp-denied",
+        .description = "Deny one CONNECT-UDP target and reuse the H3 connection",
+    },
+    .{
         .exe_name = "netz-http3-connect-ip",
         .path = "examples/http/http3_connect_ip.zig",
         .run_step = "run-http3-connect-ip",
