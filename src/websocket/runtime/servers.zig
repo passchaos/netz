@@ -24,6 +24,8 @@ pub const Server = struct {
     http: http1_runtime.Server,
     limits: Limits = .{},
 
+    /// Bind a cleartext WebSocket listener. The server accepts RFC 6455
+    /// upgrades and returns connections that own their TCP stream.
     pub fn listen(allocator: std.mem.Allocator, io: std.Io, bind_address: net.IpAddress, limits: Limits) Error!Server {
         return initWithListener(
             allocator,
@@ -339,6 +341,7 @@ pub const UnixServer = struct {
     http: http1_runtime.UnixServer,
     limits: Limits = .{},
 
+    /// Bind a cleartext WebSocket listener on a Unix-domain socket.
     pub fn listen(
         allocator: std.mem.Allocator,
         io: std.Io,
@@ -576,6 +579,8 @@ pub const TlsServer = struct {
     tls: tls_stream.ServerOptions,
     tcp_nodelay: bool,
 
+    /// Bind a WSS listener. `TlsListenOptions` supplies the certificate
+    /// identity and ALPN; WSS upgrades require the `http/1.1` ALPN.
     pub fn listen(
         allocator: std.mem.Allocator,
         io: std.Io,

@@ -564,6 +564,9 @@ pub const Client = struct {
         return count;
     }
 
+    /// Bind a multi-session WebTransport endpoint client. Each opened session
+    /// borrows the endpoint's single QUIC connection; `max_sessions` bounds
+    /// concurrent CONNECT sessions.
     pub fn connect(
         allocator: std.mem.Allocator,
         io: std.Io,

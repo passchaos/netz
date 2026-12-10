@@ -1190,6 +1190,10 @@ pub const Client = struct {
         );
     }
 
+    /// Open a WS/WSS connection from one URI. Host, port, TLS SNI and the
+    /// opening handshake are derived from `uri_text`; `ConnectOptions`
+    /// selects subprotocols, extensions, proxy/SOCKS5 routes and TLS
+    /// identity. The caller owns the returned connection and must close it.
     pub fn connectUri(
         allocator: std.mem.Allocator,
         io: std.Io,

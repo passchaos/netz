@@ -88,6 +88,9 @@ pub const HandshakeClientSession = struct {
         return application_protocol.selected(self.response.headers);
     }
 
+    /// Open one WebTransport session on an existing authenticated HTTP/3
+    /// connection. The caller retains `h3` on failure and transfers ownership
+    /// on success; the returned session owns its stream/control state.
     pub fn connectSession(
         h3: *http3.runtime.HandshakeClient,
         options: ConnectOptions,
