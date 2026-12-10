@@ -363,12 +363,17 @@ keeps the buffered aggregate path (overlapping 214.3-220.1 versus
 212.3-224.0). The recovery queue now retires acknowledged prefixes with a
 head index and compacts once per 256 retirements instead of moving the live
 queue on every ACK, sweeping the four-stream shapes at 146.5 versus 138.0
-MiB/s download and 179.9 versus 156.7 upload. See
+MiB/s download and 179.9 versus 156.7 upload. The buffered HTTP/3 response
+set now reserves its configured per-stream bound once a stream passes
+64 KiB, sweeping the four-stream download at 171.2-177.3 versus
+160.2-165.4 MiB/s (+5.4%) while the streaming single-stream path and uploads
+are unchanged. See
 [the sendmmsg evidence](evidence/quic_sendmmsg/2026-12-10/README.md),
 [the stream-batch evidence](evidence/quic_stream_batch/2026-12-10/README.md),
 [the one-chunk evidence](evidence/http3_body_one_chunk/2026-12-10/README.md),
 [the response-slice evidence](evidence/http3_response_slices/2026-12-10/README.md)
-and [the ACK-retire evidence](evidence/quic_ack_queue_retire/2026-12-10/README.md).
+[the ACK-retire evidence](evidence/quic_ack_queue_retire/2026-12-10/README.md)
+and [the buffered-growth evidence](evidence/http3_response_buffer_growth/2026-12-10/README.md).
 
 The RFC 8441 WebSocket cross-pair gate also runs natively on aarch64 macOS
 after making its timeout, CPU enumeration and pinning handling portable. Five

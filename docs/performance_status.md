@@ -154,6 +154,15 @@ shapes: download 146.5 versus 138.0 MiB/s (+6.2%) and upload 179.9 versus
 shapes improved their medians by 2.9-7.1%. Evidence:
 `docs/evidence/quic_ack_queue_retire/2026-12-10/README.md`.
 
+At `cd9a1f71`, the HTTP/3 buffered response set reserves its configured
+per-stream bound once a stream passes 64 KiB instead of growing
+geometrically to the full body, removing the realloc copies that were about
+4.4% of the download client's CPU. The four-stream download A/B swept every
+candidate invocation median (171.2-177.3) above every baseline median
+(160.2-165.4 MiB/s), +5.4% at the median of medians, while the streaming
+single-stream path and the upload controls were unchanged. Evidence:
+`docs/evidence/http3_response_buffer_growth/2026-12-10/README.md`.
+
 At `1e3b1a1d`, a one-chunk HTTP/3 body batch routes through the fragment
 path instead of the multi-chunk batch preflight. A fixed-binary ReleaseFast
 A/B swept the single-stream 4-MiB upload at 272.3-283.7 versus 184.9-203.8
