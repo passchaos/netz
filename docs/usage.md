@@ -56,7 +56,7 @@ const io = backend.io();
 | Incremental request/response bodies | `Client.connectUri` + `Connection.startRequest`, or `Pool.startRequest` |
 | HTTP server | `http1.runtime.Server`, `http2.runtime.Server`, `http3.runtime.HandshakeServer` (TLS) or `http3.runtime.Server` (established QUIC); `netz.streaming.http3.Server` aliases the latter |
 | WebSocket client/server | `websocket.runtime.Client/Server`; custom transports use `websocket.stream_connection` |
-| WebTransport | `webtransport.runtime.Client/Server` (HTTP/3) or the HTTP/2 capsule adapter |
+| WebTransport | `webtransport.runtime.HandshakeClientSession/HandshakeServer` (QUIC/TLS), `Client/Server` (established connection), `EndpointClient/EndpointServer` (multi-session, dispatcher-owned), or the HTTP/2 capsule adapter |
 | Raw QUIC | `quic.handshake.*` plus `quic.one_rtt.Connection` |
 
 ## 4. HTTP client quick start
@@ -547,6 +547,14 @@ without external fixtures.
 - Close semantics: H1/H2 send close-notify/GOAWAY; direct H3 sends
   CONNECTION_CLOSE(NO_ERROR). `closeWithTimeout` bounds shutdown output and
   still releases the transport when the budget expires.
+- Graceful GOAWAY: `HandshakeServerSession.sendGoAway(id)` announces a
+  shutdown bound (a client-initiated bidirectional stream ID);
+  `HandshakeServerSession.serve` runs a bounded request loop and then sends
+  the two-phase GOAWAY sequence. A client reads `peerGoAwayId()`, classifies
+  unfinished streams with `goAwayRetryDisposition(stream_id)`
+  (`safe_to_retry` means the peer guaranteed no processing) and must not
+  reuse the connection (`isReusable()` is false). See
+  `zig build run-http3-goaway`.
 - Errors are module-level unions (for example `netz.http.Error`,
   `netz.websocket.Error`, `netz.webtransport.Error`). Protocol violations are
   distinct from transport unavailability, so fallback policies never treat

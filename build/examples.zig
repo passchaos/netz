@@ -231,6 +231,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/3 0-RTT early-request example",
     },
     .{
+        .exe_name = "netz-http3-goaway",
+        .path = "examples/http/http3_goaway.zig",
+        .run_step = "run-http3-goaway",
+        .description = "Run the HTTP/3 server GOAWAY graceful-shutdown example",
+    },
+    .{
         .exe_name = "netz-websocket-echo",
         .path = "examples/websocket/websocket_echo.zig",
         .run_step = "run-websocket-echo",
