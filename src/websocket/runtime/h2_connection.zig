@@ -2960,6 +2960,12 @@ pub const H2Connection = struct {
         return self.permessage_deflate;
     }
 
+    /// Subprotocol selected during the opening handshake, or null when the
+    /// peer did not select one.
+    pub fn selectedProtocol(self: *const H2Connection) ?[]const u8 {
+        return self.selected_protocol;
+    }
+
     pub fn closeReceived(self: *const H2Connection) bool {
         return self.receiveFailed() or self.close_received.load(.acquire);
     }

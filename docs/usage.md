@@ -409,6 +409,8 @@ try client.sendClose(.normal_closure, "bye");
 - Version-specific entry points: `runtime.Client`/`Server` are RFC 6455,
   `runtime.H2Client`/`H2Server` are RFC 8441, and `runtime.H3Client`/`H3Server`
   are RFC 9220 (the H3 connection wrappers stay under `runtime.h3`).
+  Established connections on all three transports expose `selectedProtocol()`
+  and `compressionNegotiated()`.
 - After either side starts the closing handshake, only the Close frame may be
   sent; other writes return `error.ConnectionClosed`. `closeSent()` and
   `closeReceived()` expose the handshake state on H1, H2 and H3.

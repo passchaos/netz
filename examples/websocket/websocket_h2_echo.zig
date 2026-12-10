@@ -47,6 +47,11 @@ pub fn main() !void {
                 .{ .protocols = &.{"echo.v1"} },
             );
             defer connection.close();
+            const selected = connection.selectedProtocol() orelse
+                return error.MissingSubprotocol;
+            if (!std.mem.eql(u8, selected, "echo.v1")) {
+                return error.UnexpectedSubprotocol;
+            }
             var message = try connection.receiveMessage();
             defer message.deinit(self.server.allocator);
             std.debug.print(
@@ -81,6 +86,11 @@ pub fn main() !void {
         },
     );
     defer connection.close();
+    const selected = connection.selectedProtocol() orelse
+        return error.MissingSubprotocol;
+    if (!std.mem.eql(u8, selected, "echo.v1")) {
+        return error.UnexpectedSubprotocol;
+    }
     try connection.sendText("hello over RFC 8441");
     var reply = try connection.receiveMessage();
     defer reply.deinit(allocator);
