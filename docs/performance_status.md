@@ -81,8 +81,10 @@ again, 10,825-11,274 versus 11,863-12,236 ns (about 8% lower); the 64-KiB
 control wins 4/4 (about 3%) and the 1-MiB control is neutral (means 232,690
 versus 232,794 ns). The final same-session A/B against Hyper wins 8/8:
 9,906-10,447 (mean 10,102) versus 12,234-12,811 ns (mean 12,503), about 24%
-ahead, with one send, one receive and one poll per side per exchange.
-Evidence: `docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
+ahead, with one send, one receive and one poll per side per exchange. The
+1-MiB shape with the same binary also wins 6/6, 229,171-234,636 versus
+247,350-254,492 ns (about 8% ahead). Evidence:
+`docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
 
 ## HTTP/2 versus Hyper 1.11.0
 

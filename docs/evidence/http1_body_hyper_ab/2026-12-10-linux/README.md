@@ -272,7 +272,10 @@ Same-session A/B against Hyper (odd netz-first, one untimed warmup each):
 
 netz wins 8/8: 9,906-10,447 (mean 10,102) versus 12,234-12,811 (mean
 12,503), about 24% ahead. The 16-KiB shape that started this record at a
-1.42x deficit is now a 1.24x lead.
+1.42x deficit is now a 1.24x lead. The 1-MiB shape with the same final
+binary also wins 6/6 (10 warmup + 100 measured): 229,171-234,636 versus
+247,350-254,492 ns, about 8% ahead; one pair ran at ~410-450 us on both
+sides and is host noise.
 
 ## Conclusion
 
