@@ -133,7 +133,11 @@ WebTransport keep their native entry points.
   cross-protocol: H2 `Connection.peerGoAwayLastStreamId()` and H3
   `HandshakeClient.peerGoAwayId()`, plus `goAwayRetryDisposition(stream_id)`
   on both, classify whether an unfinished request may have been processed;
-  `isReusable()` is false after a peer GOAWAY.
+  `isReusable()` is false after a peer GOAWAY. HTTP/1 failed request reads keep
+  a final-error path: `Connection.respondAndClose(response, deadline)` writes
+  the status even when the exchange is unusable, forces `Connection: close`,
+  drains bounded input and closes; `drainAndClose` assumes the response was
+  already written.
 
 ## TLS server authentication
 
