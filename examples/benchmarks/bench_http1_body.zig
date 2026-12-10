@@ -41,7 +41,7 @@ const Options = struct {
     stats: bool = false,
     server_backend: ServerBackend = .main,
     client_backend: ClientBackend = .main,
-    coalesce_head: bool = false,
+    coalesce_head: bool = true,
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -479,6 +479,8 @@ fn parseOptions(init: std.process.Init) !Options {
             options.client_backend = .thread;
         } else if (std.mem.eql(u8, arg, "--coalesce-head")) {
             options.coalesce_head = true;
+        } else if (std.mem.eql(u8, arg, "--no-coalesce-head")) {
+            options.coalesce_head = false;
         } else {
             return error.InvalidArguments;
         }

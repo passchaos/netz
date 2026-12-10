@@ -61,8 +61,8 @@ pub const StreamingRequestOptions = struct {
     /// head is not on the wire when the start call returns; call `flushHead`
     /// before waiting if the peer must observe headers first. Ignored for
     /// chunked/suppressed framing, 100-continue requests and deadline-bounded
-    /// starts.
-    coalesce_head: bool = false,
+    /// starts. Set false to keep the historical eager head write.
+    coalesce_head: bool = true,
 };
 
 pub const StreamingResponseOptions = struct {
@@ -85,8 +85,9 @@ pub const StreamingResponseOptions = struct {
     /// head is not on the wire when the start call returns; call `flushHead`
     /// before waiting if the peer must observe headers first (for example an
     /// event stream). Ignored for chunked/suppressed framing and
-    /// deadline-bounded starts.
-    coalesce_head: bool = false,
+    /// deadline-bounded starts. Set false to keep the historical eager head
+    /// write.
+    coalesce_head: bool = true,
 };
 
 pub const StreamingFraming = union(enum) {
