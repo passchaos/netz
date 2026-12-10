@@ -99,6 +99,24 @@ Candidate median 232.8 versus baseline 164.8 MiB/s (+41%); the three high
 candidate runs (231.5-255.2) beat every baseline run, while one candidate run
 (156.4) sits inside the baseline's 146.6-197.4 spread.
 
+## Final pinned verification
+
+The final netz pin (`2e29fb21`, zio `4117b94`) was rebuilt with
+`-Doptimize=ReleaseFast` and re-ran the bulk shape against the original
+baseline:
+
+| run | MiB/s |
+| --- | --- |
+| B1 | 219.123 |
+| C1 | 267.226 |
+| C2 | 267.647 |
+| B2 | 228.974 |
+
+Every pinned candidate run beats every baseline run (~+17-22%), confirming
+the adopted revision retains the gain. The full zio Linux suite passes
+769/769, and the Linux netz roots pass: QUIC 1230/1232 (2 skipped), HTTP/3
+1016/1016 and WebTransport 806/806.
+
 ## Decision
 
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard
