@@ -56,6 +56,13 @@ pub const StreamingRequestOptions = struct {
     /// supplied later to `finishTrailers`; repeated names are announced once.
     trailer_names: []const []const u8 = &.{},
     header_name_casing: HeaderNameCasing = .preserve,
+    /// Defer the serialized head until the first body write or `finish`, so a
+    /// fixed-length message reaches the transport as one vectored write. The
+    /// head is not on the wire when the start call returns; call `flushHead`
+    /// before waiting if the peer must observe headers first. Ignored for
+    /// chunked/suppressed framing, 100-continue requests and deadline-bounded
+    /// starts.
+    coalesce_head: bool = false,
 };
 
 pub const StreamingResponseOptions = struct {
@@ -73,6 +80,13 @@ pub const StreamingResponseOptions = struct {
     request_accepts_trailers: bool = false,
     header_name_casing: HeaderNameCasing = .preserve,
     request_method: ?http1.Method = null,
+    /// Defer the serialized head until the first body write or `finish`, so a
+    /// fixed-length response reaches the transport as one vectored write. The
+    /// head is not on the wire when the start call returns; call `flushHead`
+    /// before waiting if the peer must observe headers first (for example an
+    /// event stream). Ignored for chunked/suppressed framing and
+    /// deadline-bounded starts.
+    coalesce_head: bool = false,
 };
 
 pub const StreamingFraming = union(enum) {

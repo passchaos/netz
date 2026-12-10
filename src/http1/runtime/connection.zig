@@ -1128,31 +1128,38 @@ pub const Connection = struct {
             &self.write_scratch,
         );
         const announced_trailers = self.write_scratch.trailerHeaders();
-        const active_transport = self.transport();
-        var committed: usize = 0;
-        const output = if (deadline) |absolute|
-            active_transport.writeAllWithDeadline(prepared.head, &committed, absolute)
-        else
-            active_transport.writeAll(prepared.head);
-        output catch |err| {
-            self.writer_state.phase = .unusable;
-            return err;
-        };
-        return .{
-            .body = StreamingBodyWriter.initWithDeadline(
-                self.allocator,
-                &self.writer_state,
-                generation,
-                self,
-                connectionWriteSlices,
-                &self.write_scratch,
-                prepared,
-                announced_trailers,
-                true,
-                self.io,
-                @import("writer_output.zig").connection,
-            ),
-        };
+        const defer_head = options.coalesce_head and deadline == null and
+            switch (prepared.framing) {
+                .fixed => true,
+                else => false,
+            };
+        if (!defer_head) {
+            const active_transport = self.transport();
+            var committed: usize = 0;
+            const output = if (deadline) |absolute|
+                active_transport.writeAllWithDeadline(prepared.head, &committed, absolute)
+            else
+                active_transport.writeAll(prepared.head);
+            output catch |err| {
+                self.writer_state.phase = .unusable;
+                return err;
+            };
+        }
+        var body = StreamingBodyWriter.initWithDeadline(
+            self.allocator,
+            &self.writer_state,
+            generation,
+            self,
+            connectionWriteSlices,
+            &self.write_scratch,
+            prepared,
+            announced_trailers,
+            true,
+            self.io,
+            @import("writer_output.zig").connection,
+        );
+        if (defer_head) body.deferHead(prepared.head);
+        return .{ .body = body };
     }
 
     /// Validate and flush several pipelined responses as one transport write.

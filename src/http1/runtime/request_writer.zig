@@ -32,6 +32,12 @@ pub const RequestWriter = struct {
         self.body.deinit();
     }
 
+    /// Send a head deferred by `coalesce_head` without waiting for a body
+    /// write or `finish`.
+    pub fn flushHead(self: *RequestWriter) Error!void {
+        try self.body.flushHead();
+    }
+
     pub fn write(
         self: *RequestWriter,
         data: []const u8,

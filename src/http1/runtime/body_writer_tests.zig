@@ -686,3 +686,114 @@ test "HTTP/1 abandoned request writer makes connection unusable" {
     client.close();
     thread.join();
 }
+
+test "HTTP/1 coalesced head flushes with the body, at finish and on demand" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    var server = try runtime.Server.listen(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        limits,
+    );
+    defer server.deinit();
+
+    const Shared = struct {
+        server: *runtime.Server,
+        err: ?anyerror = null,
+
+        fn run(shared: *@This()) void {
+            runFallible(shared.server) catch |err| {
+                shared.err = err;
+            };
+        }
+
+        fn runFallible(server_ptr: *runtime.Server) !void {
+            var connection = try server_ptr.accept();
+            defer connection.close();
+
+            var first = try connection.readRequest(.{});
+            defer first.deinit(server_ptr.allocator);
+            try std.testing.expectEqualStrings("/coalesced", first.request.target);
+            try std.testing.expectEqualStrings("hello world", first.request.body);
+            try connection.writeResponse(.{ .body = "one" });
+
+            var second = try connection.readRequest(.{});
+            defer second.deinit(server_ptr.allocator);
+            try std.testing.expectEqualStrings("/empty", second.request.target);
+            try std.testing.expectEqual(@as(usize, 0), second.request.body.len);
+            try connection.writeResponse(.{ .body = "two" });
+
+            var third = try connection.readRequest(.{});
+            defer third.deinit(server_ptr.allocator);
+            try std.testing.expectEqualStrings("/flushed", third.request.target);
+            try std.testing.expectEqualStrings("flush", third.request.body);
+            try connection.writeResponse(.{
+                .headers = &.{.{
+                    .name = "Connection",
+                    .value = "close",
+                }},
+                .body = "three",
+            });
+        }
+    };
+
+    var shared = Shared{ .server = &server };
+    const thread = try std.Thread.spawn(.{}, Shared.run, .{&shared});
+
+    var client = try runtime.Client.connect(
+        allocator,
+        io,
+        server.address(),
+        limits,
+    );
+    defer client.close();
+
+    var first = try client.startRequest(.{
+        .method = .POST,
+        .target = "/coalesced",
+        .host = "localhost",
+        .body_length = 11,
+        .coalesce_head = true,
+    });
+    defer first.deinit();
+    try first.write("hello world");
+    try first.finish();
+    var first_response = try first.readResponse();
+    defer first_response.deinit(allocator);
+    try std.testing.expectEqualStrings("one", first_response.response.body);
+
+    var second = try client.startRequest(.{
+        .method = .POST,
+        .target = "/empty",
+        .host = "localhost",
+        .body_length = 0,
+        .coalesce_head = true,
+    });
+    defer second.deinit();
+    try second.finish();
+    var second_response = try second.readResponse();
+    defer second_response.deinit(allocator);
+    try std.testing.expectEqualStrings("two", second_response.response.body);
+
+    var third = try client.startRequest(.{
+        .method = .POST,
+        .target = "/flushed",
+        .host = "localhost",
+        .body_length = 5,
+        .coalesce_head = true,
+    });
+    defer third.deinit();
+    try third.flushHead();
+    try third.write("flush");
+    try third.finish();
+    var third_response = try third.readResponse();
+    defer third_response.deinit(allocator);
+    try std.testing.expectEqualStrings("three", third_response.response.body);
+
+    thread.join();
+    if (shared.err) |err| return err;
+}

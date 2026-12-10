@@ -41,6 +41,7 @@ const Options = struct {
     stats: bool = false,
     server_backend: ServerBackend = .main,
     client_backend: ClientBackend = .main,
+    coalesce_head: bool = false,
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -165,6 +166,7 @@ pub fn main(init: std.process.Init) !void {
                     else
                         null,
                     .request_method = request.method,
+                    .coalesce_head = shared.options.coalesce_head,
                 });
                 defer response.deinit();
                 if (shared.options.mode == .fixed) {
@@ -312,6 +314,7 @@ pub fn main(init: std.process.Init) !void {
         \\  io backend: zio-std-io
         \\  server backend: {s}
         \\  client backend: {s}
+        \\  coalesce head: {}
         \\  mode: {s}
         \\  body bytes/direction: {d}
         \\  chunk bytes: {d}
@@ -324,6 +327,7 @@ pub fn main(init: std.process.Init) !void {
     , .{
         @tagName(options.server_backend),
         @tagName(options.client_backend),
+        options.coalesce_head,
         @tagName(options.mode),
         options.body_bytes,
         options.chunk_bytes,
@@ -337,11 +341,12 @@ pub fn main(init: std.process.Init) !void {
         "record=config implementation=netz protocol=http1 transport=tcp " ++
             "workload=streaming-body benchmark_scope=same-application-shape " ++
             "client_io=zio-std-io server_io=zio-std-io server_backend={s} " ++
-            "client_backend={s} connection_scope=persistent mode={s} body_bytes={d} " ++
+            "client_backend={s} coalesce_head={} connection_scope=persistent mode={s} body_bytes={d} " ++
             "chunk_bytes={d} warmup={d} iterations={d}\n",
         .{
             @tagName(options.server_backend),
             @tagName(options.client_backend),
+            options.coalesce_head,
             @tagName(options.mode),
             options.body_bytes,
             options.chunk_bytes,
@@ -353,7 +358,7 @@ pub fn main(init: std.process.Init) !void {
         "record=result implementation=netz protocol=http1 transport=tcp " ++
             "workload=streaming-body benchmark_scope=same-application-shape " ++
             "client_io=zio-std-io server_io=zio-std-io server_backend={s} " ++
-            "client_backend={s} connection_scope=persistent mode={s} body_bytes={d} " ++
+            "client_backend={s} coalesce_head={} connection_scope=persistent mode={s} body_bytes={d} " ++
             "chunk_bytes={d} warmup={d} iterations={d} " ++
             "measured_body_bytes={d} server_received_requests={d} " ++
             "elapsed_ns={d} ns_per_roundtrip={d} " ++
@@ -361,6 +366,7 @@ pub fn main(init: std.process.Init) !void {
         .{
             @tagName(options.server_backend),
             @tagName(options.client_backend),
+            options.coalesce_head,
             @tagName(options.mode),
             options.body_bytes,
             options.chunk_bytes,
@@ -391,6 +397,7 @@ fn exchange(
             options.body_bytes
         else
             null,
+        .coalesce_head = options.coalesce_head,
     });
     defer writer.deinit();
     if (options.mode == .fixed) {
@@ -470,6 +477,8 @@ fn parseOptions(init: std.process.Init) !Options {
             options.client_backend = .main;
         } else if (std.mem.eql(u8, arg, "--client-backend=thread")) {
             options.client_backend = .thread;
+        } else if (std.mem.eql(u8, arg, "--coalesce-head")) {
+            options.coalesce_head = true;
         } else {
             return error.InvalidArguments;
         }

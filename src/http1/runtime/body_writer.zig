@@ -2,6 +2,9 @@ const std = @import("std");
 const http1 = @import("../mod.zig");
 const runtime_write = @import("write.zig");
 
+/// Stack part capacity for prepending a deferred head to a chunk list.
+const max_coalesced_parts: usize = 64;
+
 pub const State = struct {
     phase: Phase = .idle,
     generation: u64 = 0,
@@ -117,6 +120,10 @@ pub fn Writer(comptime RuntimeError: type) type {
         body_finished: bool = false,
         owns_state: bool = true,
         known_written: usize = 0,
+        /// Serialized head borrowed from the connection scratch. Non-empty
+        /// only when the start call opted into head/body coalescing and has
+        /// not flushed it yet.
+        pending_head: []const u8 = &.{},
 
         const Self = @This();
 
@@ -184,6 +191,30 @@ pub fn Writer(comptime RuntimeError: type) type {
             }
             self.owns_state = false;
             self.body_finished = true;
+            self.pending_head = &.{};
+        }
+
+        /// Hold the already-serialized head until the first body write or
+        /// `finish`, so a fixed-length message reaches the transport as one
+        /// vectored write. The slice must stay valid until then; callers pass
+        /// the connection scratch, which is not reset until the next message.
+        pub fn deferHead(self: *Self, head: []const u8) void {
+            if (head.len == 0) return;
+            self.pending_head = head;
+        }
+
+        /// Write a deferred head immediately. Needed when the caller wants the
+        /// peer to observe headers before the body is ready.
+        pub fn flushHead(self: *Self) RuntimeError!void {
+            try self.ensureWritable();
+            try self.flushHeadUntil(null);
+        }
+
+        fn flushHeadUntil(self: *Self, deadline: ?std.Io.Clock.Timestamp) RuntimeError!void {
+            if (self.pending_head.len == 0) return;
+            var committed: usize = 0;
+            try self.writeParts(&.{self.pending_head}, &committed, deadline);
+            self.pending_head = &.{};
         }
 
         pub fn write(self: *Self, data: []const u8) RuntimeError!void {
@@ -207,12 +238,23 @@ pub fn Writer(comptime RuntimeError: type) type {
             switch (self.framing) {
                 .fixed => {
                     var committed: usize = 0;
-                    self.writeParts(&.{data}, &committed, deadline) catch |err| {
-                        self.commit(@min(data.len, committed));
-                        return err;
-                    };
+                    if (self.pending_head.len != 0 and deadline == null) {
+                        const head_len = self.pending_head.len;
+                        self.writeParts(&.{ self.pending_head, data }, &committed, null) catch |err| {
+                            self.commit(@min(data.len, committed -| head_len));
+                            return err;
+                        };
+                        self.pending_head = &.{};
+                    } else {
+                        try self.flushHeadUntil(deadline);
+                        self.writeParts(&.{data}, &committed, deadline) catch |err| {
+                            self.commit(@min(data.len, committed));
+                            return err;
+                        };
+                    }
                 },
                 .chunked => {
+                    try self.flushHeadUntil(deadline);
                     var chunk_head_buffer: [runtime_write.chunk_header_buffer_len]u8 = undefined;
                     const chunk_head = std.fmt.bufPrint(
                         &chunk_head_buffer,
@@ -269,12 +311,28 @@ pub fn Writer(comptime RuntimeError: type) type {
             switch (self.framing) {
                 .fixed => {
                     var committed: usize = 0;
-                    self.writeParts(chunks, &committed, deadline) catch |err| {
-                        self.commit(@min(additional, committed));
-                        return err;
-                    };
+                    if (self.pending_head.len != 0 and deadline == null and
+                        chunks.len + 1 <= max_coalesced_parts)
+                    {
+                        const head_len = self.pending_head.len;
+                        var parts_buffer: [max_coalesced_parts][]const u8 = undefined;
+                        parts_buffer[0] = self.pending_head;
+                        @memcpy(parts_buffer[1..][0..chunks.len], chunks);
+                        self.writeParts(parts_buffer[0 .. chunks.len + 1], &committed, null) catch |err| {
+                            self.commit(@min(additional, committed -| head_len));
+                            return err;
+                        };
+                        self.pending_head = &.{};
+                    } else {
+                        try self.flushHeadUntil(deadline);
+                        self.writeParts(chunks, &committed, deadline) catch |err| {
+                            self.commit(@min(additional, committed));
+                            return err;
+                        };
+                    }
                 },
                 .chunked => {
+                    try self.flushHeadUntil(deadline);
                     const streaming = try self.scratch.streamingChunkScratch(
                         self.allocator,
                     );
@@ -351,6 +409,7 @@ pub fn Writer(comptime RuntimeError: type) type {
         fn finishTrailersUntil(self: *Self, trailers: []const http1.Header, deadline: ?std.Io.Clock.Timestamp) RuntimeError!void {
             try self.ensureWritable();
             try self.reserveLength(0, true);
+            try self.flushHeadUntil(deadline);
             switch (self.framing) {
                 .fixed => {
                     if (trailers.len != 0) return error.InvalidTrailer;
@@ -389,6 +448,7 @@ pub fn Writer(comptime RuntimeError: type) type {
             else
                 .unusable;
             self.owns_state = false;
+            self.pending_head = &.{};
         }
 
         /// Record a transport/parser failure after any part of the exchange may
@@ -400,6 +460,7 @@ pub fn Writer(comptime RuntimeError: type) type {
             }
             self.owns_state = false;
             self.body_finished = true;
+            self.pending_head = &.{};
         }
 
         pub fn ensureExchangeActive(self: Self) RuntimeError!void {

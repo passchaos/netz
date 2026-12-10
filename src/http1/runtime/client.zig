@@ -1668,32 +1668,42 @@ pub const Client = struct {
             &self.write_scratch,
         );
         const announced_trailers = self.write_scratch.trailerHeaders();
-        var committed: usize = 0;
-        const output = if (deadline) |absolute|
-            self.transport().writeAllWithDeadline(prepared.head, &committed, absolute)
-        else
-            self.transport().writeAll(prepared.head);
-        output catch |err| {
-            self.writer_state.phase = .unusable;
-            return err;
+        const expects_continue = requestShouldSendContinue(prepared.head);
+        const defer_head = options.coalesce_head and deadline == null and
+            !expects_continue and switch (prepared.framing) {
+            .fixed => true,
+            else => false,
         };
+        if (!defer_head) {
+            var committed: usize = 0;
+            const output = if (deadline) |absolute|
+                self.transport().writeAllWithDeadline(prepared.head, &committed, absolute)
+            else
+                self.transport().writeAll(prepared.head);
+            output catch |err| {
+                self.writer_state.phase = .unusable;
+                return err;
+            };
+        }
+        var body = StreamingBodyWriter.initWithDeadline(
+            self.allocator,
+            &self.writer_state,
+            generation,
+            self,
+            clientWriteSlices,
+            &self.write_scratch,
+            prepared,
+            announced_trailers,
+            false,
+            self.io,
+            @import("writer_output.zig").client,
+        );
+        if (defer_head) body.deferHead(prepared.head);
         return .{
             .client = self,
             .method = options.method,
-            .expects_continue = requestShouldSendContinue(prepared.head),
-            .body = StreamingBodyWriter.initWithDeadline(
-                self.allocator,
-                &self.writer_state,
-                generation,
-                self,
-                clientWriteSlices,
-                &self.write_scratch,
-                prepared,
-                announced_trailers,
-                false,
-                self.io,
-                @import("writer_output.zig").client,
-            ),
+            .expects_continue = expects_continue,
+            .body = body,
         };
     }
 
