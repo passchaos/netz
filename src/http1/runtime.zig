@@ -1,3 +1,8 @@
+//! HTTP/1.1 runtime: TCP/Unix/TLS listeners, persistent connections, request
+//! and response writers, streaming/pull bodies, trailers, CONNECT/UDP
+//! tunnels, and client pooling. Use `netz.http` for the unified H1/H2/H3
+//! client.
+
 const std = @import("std");
 const content_digest = @import("../http/digest.zig");
 pub const builtin = @import("builtin");

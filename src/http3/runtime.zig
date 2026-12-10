@@ -1,3 +1,9 @@
+//! HTTP/3 runtime: QUIC/TLS handshake-backed clients and servers, endpoint
+//! dispatch, QPACK/control streams, concurrent serving, push, streaming
+//! bodies, CONNECT datagrams and HTTP/2-capsule adapters. `HandshakeClient`/
+//! `HandshakeServer` own the TLS handshake; `Client`/`Server` speak HTTP/3
+//! over an established QUIC connection.
+
 const std = @import("std");
 const content_digest = @import("../http/digest.zig");
 const RuntimeModule = @This();

@@ -1,3 +1,7 @@
+//! HTTP/2 runtime: connection and stream state, flow control, frame I/O,
+//! concurrent serving, shared request ownership, push, CONNECT and duplex
+//! streams. Use `netz.http` for the unified client and pool.
+
 const content_digest = @import("../http/digest.zig");
 const std = @import("std");
 pub const test_socket = @import("../internal/test_socket.zig");

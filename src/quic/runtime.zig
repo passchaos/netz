@@ -1,3 +1,8 @@
+//! QUIC runtime: UDP endpoint binding, the shared connection dispatcher,
+//! lightweight server/client wrappers, packet send/receive batching, ECN and
+//! socket traffic accounting. Established connection state lives in
+//! `one_rtt.Connection`; TLS handshakes live in `handshake`.
+
 const std = @import("std");
 const secure_random = @import("../internal/secure_random.zig");
 const cancellation = @import("../internal/cancellation.zig");

@@ -1,3 +1,9 @@
+//! WebTransport runtime: protected (`Client`/`Server`), QUIC/TLS handshake
+//! (`HandshakeClientSession`/`HandshakeServer`) and multi-session endpoint
+//! (`EndpointClient`/`EndpointServer`) clients and servers. Sessions own
+//! streams, DATAGRAMs and close metadata; the HTTP/2 capsule variant lives in
+//! `webtransport.h2`.
+
 const std = @import("std");
 const builtin = @import("builtin");
 const webtransport = @import("mod.zig");

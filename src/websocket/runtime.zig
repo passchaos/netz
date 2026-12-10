@@ -1,3 +1,8 @@
+//! WebSocket runtime: RFC 6455 client/server connections over TCP/TLS or a
+//! caller-supplied byte stream, RFC 8441 `H2Client`/`H2Server`, and RFC 9220
+//! `H3Client`/`H3Server`. Message, frame, close and compression state are
+//! owned by each connection.
+
 const std = @import("std");
 const io_interruption = @import("../internal/io_interruption.zig");
 const endpoint_host = @import("../internal/endpoint_host.zig");
