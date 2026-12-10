@@ -173,6 +173,15 @@ and 22% kernel, with top self symbols in the benchmark's payload verification
 the next step is call-graph attribution of the receive path before choosing
 a candidate.
 
+A separate `perf` profile of the netz download client receiver (4 streams x
+4 MiB) is 55% user-space and 44% kernel, twice the upload receiver's kernel
+share. Top user symbols are the benchmark's one-time `PayloadSet.init`
+(11.9%), `memmove`/`memcpy` (7.6%), short-packet decryption (3.4%), GHASH
+(4.0%), HTTP/3 frame parsing (3.6%), and the zio poll/executor paths (about
+7%). The download receiver is therefore syscall- and copy-heavy rather than
+protocol-hot; the receive/ACK syscall path and the stream-buffer-to-caller
+copy are the next candidates, not a single parser or crypto function.
+
 ## Raw QUIC cross-pair check
 
 `zig build bench-quic-quic-go -Doptimize=ReleaseFast` also passes at the pin
