@@ -237,12 +237,21 @@ The first external handshake succeeded at `8be35ce2`: the handshake bench
 gained a `--multipath` mode, and `picoquicdemo -M` completed the QUIC
 handshake with the netz echo server. netz logged `local_max_path_id=1
 peer_max_path_id=2`, so both endpoints parsed the other's
-`initial_max_path_id` transport parameter; the connection then reached the
-application echo and failed only on the demo payload (`InvalidEcho`).
-Evidence: `docs/evidence/rfc10069_interop/2026-12-10/README.md`. The next
-steps are a drain-mode server or a minimal picoquic client for a clean close,
-then `-A 0.0.0.0/0` path creation with netz `acceptPath` to exercise the
-PATH_* frame exchange across implementations.
+`initial_max_path_id` transport parameter. A drain mode then let the demo
+connection close cleanly and exercised proactive path-CID issuance:
+`record=interop-path-cid result=ok`, and picoquic's qlog received
+`path_new_connection_id path_id=1 connection_id=6d78303163696431`, proving
+PATH_NEW_CONNECTION_ID interop. The demo did not send a PATH_CHALLENGE, so
+path 1 remains unvalidated; a client shape that opens the alternative path
+is the next step for PATH_CHALLENGE/PATH_RESPONSE and PATH_ACK.
+
+The interop also found and fixed a real RFC gap: `sendPathNewConnectionId`
+used to send the frame on the target path and rejected unused paths with
+`PathNotValidated`. RFC 10069 section 3.2.1 recommends issuing CIDs for
+unused path IDs and shows the frame traveling on path 0; the function now
+keeps the target path when validated and otherwise sends on the first open
+path. The 73 focused RFC 10069 tests and the 35-test alias gate pass.
+Evidence: `docs/evidence/rfc10069_interop/2026-12-10/README.md`.
 
 ## Risks
 

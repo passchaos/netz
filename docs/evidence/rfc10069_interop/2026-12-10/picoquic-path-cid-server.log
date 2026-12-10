@@ -1,0 +1,5 @@
+NETZ_HANDSHAKE_BENCH_PORT=4440
+record=multipath-negotiation role_pair=netz-client+netz-server run=1 local_max_path_id=1 peer_max_path_id=2 complete=true
+record=interop-path-cid result=ok complete=true
+record=interop-drain received_bytes=17 echoed_bytes=17 path0_rx_bytes=350 path1_present=true path1_validated=false path1_rx_bytes=0 complete=true
+record=server-complete implementation=netz protocol=quic-v1 mode=handshake role_pair=netz-client+netz-server endpoint_role=server run=1 warmup=0 iterations=1 client_io=zio-std-io server_io=zio-std-io timeout_ms=10000 connections=1 echo_bytes=32 checksum=0 echo_verified=true peer_close=true complete=true

@@ -17,6 +17,10 @@ const Config = struct {
     trust_cache: bool = true,
     prepared_p256_certificate: ?[]const u8 = null,
     multipath: bool = false,
+    /// Echo arbitrary peer bytes instead of validating the benchmark marker,
+    /// and tolerate any peer close. Used for external interop peers whose
+    /// application payload differs.
+    drain: bool = false,
 
     fn parse(args: []const []const u8) !Config {
         var role_pair: ?[]const u8 = null;
@@ -49,6 +53,8 @@ const Config = struct {
                 result.prepared_p256_certificate = value;
             } else if (std.mem.eql(u8, arg, "--multipath")) {
                 result.multipath = true;
+            } else if (std.mem.eql(u8, arg, "--drain")) {
+                result.drain = true;
             } else {
                 return error.InvalidArgument;
             }
@@ -317,7 +323,27 @@ fn runServer(
                 },
             );
         }
-        try serverEchoAndWaitClose(&established.connection, round, config);
+        if (config.drain) {
+            // Accept a peer-initiated path proactively and issue a path-bound
+            // CID before validation (RFC 10069 section 3.2), so the external
+            // peer can open path 1 with this CID.
+            if (config.multipath) {
+                _ = established.connection.acceptPath(1, null) catch {};
+                const token = [_]u8{0x71} ** 16;
+                const cid_result = established.connection.sendPathNewConnectionId(
+                    1,
+                    "mx01cid1",
+                    token,
+                );
+                std.debug.print(
+                    "record=interop-path-cid result={s} complete=true\n",
+                    .{if (cid_result) |_| "ok" else |err| @errorName(err)},
+                );
+            }
+            try serverDrainAndWaitClose(&established.connection, config);
+        } else {
+            try serverEchoAndWaitClose(&established.connection, round, config);
+        }
         checksum +%= @intCast(round);
     }
     std.debug.print(
@@ -405,6 +431,66 @@ fn serverEchoAndWaitClose(
     {
         return error.UnexpectedPeerClose;
     }
+}
+
+/// Echo arbitrary peer bytes on stream 0 and tolerate any peer close. This
+/// lets external interop peers with a different application protocol finish
+/// cleanly while the transport-level behavior is observed.
+fn serverDrainAndWaitClose(
+    connection: *netz.quic.one_rtt.Connection,
+    config: Config,
+) !void {
+    const deadline = std.Io.Clock.Timestamp.fromNow(
+        connection.endpoint.io,
+        .{ .clock = .awake, .raw = config.timeout() },
+    );
+    var received: u64 = 0;
+    var echoed: u64 = 0;
+    var fin_sent = false;
+    while (connection.peerCloseInfo() == null) {
+        if (connection.availableReceivedStream(0)) |available| {
+            if (available.len != 0) {
+                try connection.send(&.{.{ .stream = .{
+                    .stream_id = 0,
+                    .offset = echoed,
+                    .data = available,
+                    .fin = false,
+                } }});
+                try connection.releaseReceivedCapacity(0, available.len);
+                received += available.len;
+                echoed += available.len;
+            }
+        }
+        if (!fin_sent and connection.receivedStreamComplete(0)) {
+            try connection.send(&.{.{ .stream = .{
+                .stream_id = 0,
+                .offset = echoed,
+                .data = &.{},
+                .fin = true,
+            } }});
+            fin_sent = true;
+        }
+        connection.servicePacketServicingTimersDeadline(deadline) catch |err|
+            switch (err) {
+                error.ConnectionClosed, error.Timeout => break,
+                else => return err,
+            };
+    }
+    const path0 = connection.pathStats(0);
+    const path1 = connection.pathStats(1);
+    std.debug.print(
+        "record=interop-drain received_bytes={d} echoed_bytes={d} " ++
+            "path0_rx_bytes={d} path1_present={} path1_validated={} " ++
+            "path1_rx_bytes={d} complete=true\n",
+        .{
+            received,
+            echoed,
+            if (path0) |stats| stats.bytes_received else 0,
+            path1 != null,
+            if (path1) |stats| stats.validated else false,
+            if (path1) |stats| stats.bytes_received else 0,
+        },
+    );
 }
 
 fn receiveExactStream(

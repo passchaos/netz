@@ -2779,7 +2779,9 @@ pub const Connection = struct {
         if (path_id == 0) return error.InvalidPathId;
         const path = self.pathState(path_id) orelse return error.InvalidPathId;
         if (path.abandoned) return error.PathAbandoned;
-        if (!path.validated) return error.PathNotValidated;
+        // RFC 10069 section 3.2: proactively issue a CID for an unused path ID
+        // before validation, so the peer can open the path with this CID.
+        // Application frames on the path still require validation.
         if (connection_id.len == 0 or
             connection_id.len > quic.connection_id.max_connection_id_len)
         {
@@ -2803,7 +2805,15 @@ pub const Connection = struct {
             .connection_id = connection_id,
             .stateless_reset_token = stateless_reset_token,
         } }};
-        return self.sendOnPath(path_id, &frames);
+        // RFC 10069 section 3.2.1 sends this frame on an existing open path
+        // (the path ID is frame metadata), so a CID for an unused path can be
+        // pre-provisioned before that path is validated. A validated target
+        // path keeps carrying its own CID frame.
+        const send_path = if (path.validated)
+            path_id
+        else
+            self.firstOpenPathId() orelse return error.PathAbandoned;
+        return self.sendOnPath(send_path, &frames);
     }
 
     /// Raise the local RFC 10069 path-ID ceiling and advertise it with
