@@ -361,8 +361,8 @@ serve-loop, and pooled-client paths share this rule, including pool eviction
 when a later response field carries `close`. This matches Hyper's `get_all`
 handling for connection-close reuse decisions rather than inspecting only the
 first field.
-When the serve loop must add `close` or HTTP/1.0 `keep-alive`, it now appends a
-missing token instead of replacing existing `Connection` fields. Hop-by-hop
+When the serve loop must add `close`, it appends a missing token instead of
+replacing existing `Connection` fields. Hop-by-hop
 extension declarations such as `Connection: x-hop` therefore remain attached
 to their fields, while `close` still wins across the combined repeated list.
 
@@ -420,28 +420,15 @@ zig test -ODebug \
   --test-filter 'HTTP/1 invalid-header compatibility' ...
 ```
 
-Client response parsing also exposes an opt-in
-`ParseOptions.allow_http_0_9_responses`, matching Hyper's
-`http09_responses` switch while retaining a strict default. The aggregate and
-callback-streaming clients classify fragmented `H`, `HT`, `HTT`, and `HTTP`
-prefixes before falling back to a headerless response, so a split HTTP/1.x
-status line is never mistaken for legacy body data and malformed `HTTP/...`
-still fails the normal parser. Accepted HTTP/0.9 data is represented as a 200
-close-delimited response, remains subject to the configured body and absolute
-deadline limits, rejects empty EOF, and permanently retires the connection.
-The response-head timeout covers classification until the first unambiguous
-legacy body byte; caller-owned whole-response deadlines continue through the
-EOF-delimited body.
-Runtime clients accept this legacy response form only for GET requests. The
-lower-level `parseResponse` option is intentionally request-context-free, so
-callers using that codec directly remain responsible for applying method
-semantics.
-The representation is receive-only: every request and response writer rejects
-`.http_0_9`.
+HTTP/0.9 and HTTP/1.0 are outside the supported version surface:
+`http1.Version` accepts only `HTTP/1.1`, and client response parsing rejects
+headerless or legacy-version responses instead of treating them as body data.
+Close-delimited HTTP/1.1 responses remain supported and retire the connection
+at EOF.
 
 Aggregate EOF-delimited response reads now share
-`src/http1/runtime/message/close_delimited.zig` across buffered HTTP/1,
-non-buffered HTTP/1, and opt-in HTTP/0.9. The body budget includes bytes already
+`src/http1/runtime/message/close_delimited.zig` across buffered HTTP/1 and
+non-buffered HTTP/1. The body budget includes bytes already
 coalesced after the response head, so peer EOF cannot bypass a small
 `max_body_bytes` limit. Every later read is bounded to the remaining quota plus
 one overflow-detection byte; the total is checked before retaining bytes or
@@ -453,9 +440,9 @@ Real TCP, standard TLS and certificate-pinned native TLS clients become
 unusable after overflow. A warmed pool rejects an overflowing reused socket
 without applying its stale-connection retry policy, releases its connection
 slot, and completes a later request through a fresh connection. Deterministic
-cases also cover HTTP/1.0 and non-chunked Transfer-Encoding precedence over
+cases also cover non-chunked Transfer-Encoding precedence over
 Content-Length, plus exact and maximum-word-size collector budgets.
-The focused HTTP/1, HTTP/0.9, TLS and connection-pool Debug gate passes
+The focused HTTP/1, TLS and connection-pool Debug gate passes
 440/440 tests; public-module checks pass 2/2.
 
 The streaming chunked-body reader now applies the same opt-in obs-fold policy
@@ -691,7 +678,7 @@ the originating-method-aware persistence rule in
 aborts both socket directions while retaining TLS ownership for cleanup.
 Ordinary CONNECT/Upgrade rejection responses remain reusable only when the
 request and response permit persistence and the complete framed entity has
-been consumed; HTTP/1.0 defaults, Connection close and EOF-delimited entities
+been consumed; Connection close and EOF-delimited entities
 retire the connection. Regressions in `src/http1/runtime/handoff_tests.zig`
 cover buffered upgraded bytes, informational prefixes, exact later HTTP
 requests after chunked rejection/trailers, allocator-free refusal of further
@@ -1443,7 +1430,7 @@ Invalid, overflowing or conflicting lengths cannot move the known head-only
 boundary; a valid representation length remains available to callers.
 Streaming HEAD/204/304 responses preserve subsequent pipelined responses under
 both one-byte and coalesced reads. Successful CONNECT leaves its first tunnel
-bytes intact even with unusable framing fields, including HTTP/1.0 responses.
+bytes intact even with unusable framing fields.
 Ordinary GET and unsuccessful CONNECT retain strict body-framing validation.
 
 The same response surface now exposes zero-allocation `headers()` and
@@ -2429,7 +2416,7 @@ available to an explicit buffered-reader retry. At the exact limit, a single
 stack byte distinguishes EOF from overflow without allocating or retaining
 the excess byte. Zero-length and maximum word-sized limits keep the same
 behavior. Focused tests verify repeated OOM, unchanged absolute deadlines
-across local read interruptions, buffered HTTP/1 and opt-in HTTP/0.9 responses,
+across local read interruptions, buffered HTTP/1 responses,
 and 20-KiB bodies over native TLS 1.2/1.3 and standard TLS 1.3. Authenticated
 TLS EOF requirements and high-level client/pool retirement remain unchanged.
 
@@ -3022,10 +3009,11 @@ the response-head parser's `close_delimited` framing instead of relying on a
 runtime-only correction. Incremental callers use response-head parsing until
 EOF proves the full image. The shared policy lives in
 `src/http1/response_framing.zig`; codec and streaming tests check exact body and
-handoff boundaries, with real TCP checks for client retirement. The Hyper gate
-also emits unknown-length HTTP/1.0 bodies over cleartext and rustls, and verifies
-aggregate/streaming metadata and refusal of subsequent HTTP requests. Existing
-CONNECT and Upgrade gates continue to exchange buffered tunnel bytes.
+handoff boundaries, with real TCP checks for client retirement. Close-delimited
+HTTP/1.1 responses remain covered by the in-repo HTTP/1 runtime tests; the
+Hyper gate verifies aggregate/streaming metadata and refusal of subsequent
+HTTP requests. Existing CONNECT and Upgrade gates continue to exchange buffered
+tunnel bytes.
 
 The shared `fuzz-parsers` target exercises strict borrowed and owned HTTP/1
 request/response parsing and chunked decoding; HTTP/2 frame envelopes, known
