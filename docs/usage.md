@@ -281,6 +281,11 @@ Common client recipes, each a runnable local example:
 | Routed server with graceful shutdown | `zig build run-http-server-routes` |
 | Managed `serveUntil` loop with shutdown event | `zig build run-http-server-serve-until` |
 | Stream an upload from a Reader (`curl -T`) | `zig build run-http-upload-reader` |
+| HTTP/1.1 generic Upgrade tunnel | `zig build run-http1-upgrade` |
+| HTTP/1.1 CONNECT tunnel | `zig build run-http1-connect-tunnel` |
+| HTTP/1.1 pipelined request batch | `zig build run-http1-pipeline` |
+| Answer a failed request read with a 4xx | `zig build run-http1-respond-close` |
+| Absolute-form HTTP forward proxy | `zig build run-http1-forward-proxy` |
 
 ## 5. HTTP server quick start
 
