@@ -1,10 +1,12 @@
 # Linux sendmmsg batching (adopted)
 
 Date: 2026-12-10. Host: Linux x86_64 (shared validation host), Zig 0.16.0,
-ReleaseFast. Library revision: `f0c97835`. zio: `63be7d3`
-`Reapply "perf(io): batch Linux UDP sends with sendmmsg"` (the candidate was
-first committed as `b6c5905`, reverted as `0010dec` after a Debug-mode A/B,
-then re-adopted after the ReleaseFast A/B below).
+ReleaseFast. Library revision: `f0c97835`. zio: `4117b94`
+`fix(io): decode sendmmsg errors with the Linux syscall errno` (the candidate
+was first committed as `b6c5905`, reverted as `0010dec` after a Debug-mode
+A/B, re-applied as `63be7d3` after the ReleaseFast A/B below, and fixed as
+`4117b94` when the full zio Linux suite caught the raw-syscall errno
+decoding).
 
 ## What changed
 
@@ -102,6 +104,6 @@ candidate runs (231.5-255.2) beat every baseline run, while one candidate run
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard
 and 16-stream shapes improve their medians without a regression, and the
 strace evidence confirms the syscall batching is active. zio carries the
-change at `63be7d3`; netz pins that revision. The macOS `sendmsg_x` candidate
+change at `4117b94`; netz pins that revision. The macOS `sendmsg_x` candidate
 remains rejected for the receiver high-mode suppression recorded in
 `docs/performance_status.md`.

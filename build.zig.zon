@@ -10,8 +10,8 @@
         .vort = .{ .path = "../vort" },
         .webpkiz = .{ .path = "../webpkiz" },
         .zio = .{
-            .url = "git+https://github.com/passchaos/zio#63be7d3c71f001a22c052a4f1e47a6e2e34f9296",
-            .hash = "zio-0.19.1-xHbVVDJ0LAAfcg3S-8raaHi2wZxgSYKVEB7S3gNaOr9u",
+            .url = "git+https://github.com/passchaos/zio#4117b9482e97d67e58c9fc1ffb8cae91665f73e9",
+            .hash = "zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou",
         },
         .pbz = .{ .path = "../pbz" },
         .regexz = .{ .path = "../regexz" },

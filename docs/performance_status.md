@@ -285,7 +285,7 @@ candidates were rejected with interleaved fixed-binary A/Bs:
   pin returned to `8f4ce3a`. A tier-3 controlled recheck confirmed the
   suppression: the baseline reached 65.64 MiB/s in one round while the
   candidate never exceeded 38.95.
-- Linux `sendmmsg` batching in zio (adopted at `63be7d3`): the fast path
+- Linux `sendmmsg` batching in zio (adopted at `4117b94`): the fast path
   submits 4-16 datagrams per syscall (strace: 7322 `sendmmsg` and zero
   `sendmsg` versus the pinned io_uring baseline's 8393 `io_uring_enter` on a
   4-MiB single stream). ReleaseFast fixed-binary interleaved runs swept the
