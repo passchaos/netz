@@ -200,6 +200,12 @@ pub const specs = [_]Spec{
         .description = "Run the multi-connection HTTP/3 handler supervisor",
     },
     .{
+        .exe_name = "netz-http3-endpoint-stream",
+        .path = "examples/http/http3_endpoint_stream.zig",
+        .run_step = "run-http3-endpoint-stream",
+        .description = "Run the session-level HTTP/3 endpoint streaming echo",
+    },
+    .{
         .exe_name = "netz-http3-fetch",
         .path = "examples/http/http3_fetch.zig",
         .run_step = "run-http3-fetch",
