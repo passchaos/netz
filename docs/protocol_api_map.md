@@ -44,7 +44,10 @@ associations over one shared HTTP/3 `EndpointServer`. RFC 9484 CONNECT-IP follow
 `http3.connect_ip`: `HandshakeClient.startConnectIp*`/
 `acceptConnectIpResponse` and `HandshakeServerSession.acceptConnectIp*`/
 `connectIpSession` keep the CONNECT stream attached for configuration
-Capsules while Context ID 0 IP packets use QUIC DATAGRAMs.
+Capsules while Context ID 0 IP packets use QUIC DATAGRAMs. HTTP/1.1 and HTTP/2
+require TLS and expose the same model through `Client.openConnectIp*`,
+`Connection.acceptConnectIp*` and a capsule session whose `receiveEvent*`
+returns `.capsule` and `.payload` events in arrival order.
 
 WebSocket follows the same version split: `Client`/`Server` are RFC 6455,
 `H2Client`/`H2Server` are RFC 8441 over HTTP/2, and `H3Client`/`H3Server` are

@@ -155,6 +155,12 @@ pub const specs = [_]Spec{
         .run_step = "run-http2-connect-udp",
         .description = "Run the RFC 9298 CONNECT-UDP relay example over HTTP/2",
     },
+    .{
+        .exe_name = "netz-http2-connect-ip",
+        .path = "examples/http/http2_connect_ip.zig",
+        .run_step = "run-http2-connect-ip",
+        .description = "Run the RFC 9484 CONNECT-IP tunnel example over TLS HTTP/2",
+    },
 
     // HTTP/3 examples
     .{
