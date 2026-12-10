@@ -718,6 +718,15 @@ recovery-queue ACK retirement and receive batching turned the batch-16 dual
 case into a strict win; the earlier 1.052 overlap is superseded. Evidence:
 `docs/evidence/rfc10069_multipath/2026-12-10-head/README.md`.
 
+A post-fix recheck at `35de69ae`, after `4c0e726d` allowed path-CID issuance
+on an open path before validation, repeated the batch-16 shape on the same
+host: single 231.69-251.28 versus dual 257.01-307.18 MiB/s, every dual round
+above every single round, means 242.13 versus 289.91 (1.197). Absolute values
+drifted down with host load; the strict ordering and ratio hold, and the
+per-path stats split the dual transfer almost evenly across both paths.
+Evidence:
+`docs/evidence/rfc10069_multipath/2026-12-10-pathcid-head/README.md`.
+
 ### Capture-backed per-path accounting (2026-12-10)
 
 `PathStats` exposes cumulative per-path packets/bytes, and the benchmark's

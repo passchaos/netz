@@ -1,0 +1,37 @@
+alias_ports server=48035 client_a=41831 client_b=60692
+alias_stats mode=single path0_sent=8816773 path0_recv=188608 path1_sent=0 path1_recv=0
+round=0 mode=single bytes=8388608 batch=16 seconds=0.033999 mib_s=235.30
+alias_ports server=42252 client_a=45346 client_b=52968
+alias_stats mode=dual path0_sent=4542539 path0_recv=98382 path1_sent=4544709 path1_recv=98268
+round=0 mode=dual bytes=8388608 batch=16 seconds=0.031128 mib_s=257.01
+alias_ports server=57528 client_a=37745 client_b=57143
+alias_stats mode=dual path0_sent=4417859 path0_recv=90454 path1_sent=4432497 path1_recv=89128
+round=1 mode=dual bytes=8388608 batch=16 seconds=0.026798 mib_s=298.53
+alias_ports server=59813 client_a=51944 client_b=54047
+alias_stats mode=single path0_sent=8843800 path0_recv=201655 path1_sent=0 path1_recv=0
+round=1 mode=single bytes=8388608 batch=16 seconds=0.032586 mib_s=245.50
+alias_ports server=46032 client_a=41776 client_b=51340
+alias_stats mode=single path0_sent=9098789 path0_recv=218594 path1_sent=0 path1_recv=0
+round=2 mode=single bytes=8388608 batch=16 seconds=0.034530 mib_s=231.69
+alias_ports server=41686 client_a=34204 client_b=42319
+alias_stats mode=dual path0_sent=4411625 path0_recv=87879 path1_sent=4457433 path1_recv=86590
+round=2 mode=dual bytes=8388608 batch=16 seconds=0.027401 mib_s=291.96
+alias_ports server=34121 client_a=57455 client_b=45005
+alias_stats mode=dual path0_sent=4378660 path0_recv=83544 path1_sent=4393261 path1_recv=84932
+round=3 mode=dual bytes=8388608 batch=16 seconds=0.027100 mib_s=295.20
+alias_ports server=40984 client_a=49639 client_b=60430
+alias_stats mode=single path0_sent=8802220 path0_recv=194165 path1_sent=0 path1_recv=0
+round=3 mode=single bytes=8388608 batch=16 seconds=0.031837 mib_s=251.28
+alias_ports server=38510 client_a=57394 client_b=42297
+alias_stats mode=single path0_sent=8754403 path0_recv=184848 path1_sent=0 path1_recv=0
+round=4 mode=single bytes=8388608 batch=16 seconds=0.032731 mib_s=244.42
+alias_ports server=52314 client_a=54893 client_b=59391
+alias_stats mode=dual path0_sent=4376331 path0_recv=82230 path1_sent=4390962 path1_recv=86715
+round=4 mode=dual bytes=8388608 batch=16 seconds=0.026044 mib_s=307.18
+alias_ports server=34757 client_a=51830 client_b=47856
+alias_stats mode=dual path0_sent=4372650 path0_recv=83494 path1_sent=4368553 path1_recv=84857
+round=5 mode=dual bytes=8388608 batch=16 seconds=0.027625 mib_s=289.59
+alias_ports server=54681 client_a=52803 client_b=60763
+alias_stats mode=single path0_sent=8764798 path0_recv=184561 path1_sent=0 path1_recv=0
+round=5 mode=single bytes=8388608 batch=16 seconds=0.032710 mib_s=244.57
+mean single=242.13 MiB/s dual=289.91 MiB/s ratio=1.197
