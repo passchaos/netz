@@ -40,7 +40,7 @@ pub fn main(init: std.process.Init) !void {
         .enable_pacing = false,
     });
     defer connection.deinit();
-    connection.congestion.congestion_window = std.math.maxInt(usize);
+    connection.path0.congestion.congestion_window = std.math.maxInt(usize);
 
     var registry = try netz.webtransport.StreamRegistry.init(
         allocator,

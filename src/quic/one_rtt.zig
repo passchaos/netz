@@ -2104,9 +2104,9 @@ pub const testing = struct {
         packet_count: usize,
     ) Error!void {
         if (packet_count < 3) return error.InvalidPacketNumber;
-        connection.rtt_stats.updateAt(100_000_000, 0, true, 0);
+        connection.path0.rtt_stats.updateAt(100_000_000, 0, true, 0);
         for (0..packet_count) |packet_number| {
-            try connection.path0.sent.sentAtWithDatagramSizeAndPathEpoch(
+            try connection.path0.space.sent.sentAtWithDatagramSizeAndPathEpoch(
                 @intCast(packet_number),
                 true,
                 1200,
@@ -2120,7 +2120,7 @@ pub const testing = struct {
             .gap = 0,
             .ack_range_length = @intCast(packet_count - 3),
         }};
-        _ = try connection.path0.sent.applyAckDetailed(.{
+        _ = try connection.path0.space.sent.applyAckDetailed(.{
             .largest_acknowledged = @intCast(packet_count - 1),
             .ack_delay = 0,
             .first_ack_range = 0,

@@ -112,8 +112,8 @@ pub fn main(init: std.process.Init) !void {
     // This sender-only benchmark intentionally does not process ACKs. Remove
     // cwnd as the limiting variable so measurements isolate state bookkeeping,
     // packet protection, and socket batching.
-    sequential.congestion.congestion_window = std.math.maxInt(usize);
-    batched.congestion.congestion_window = std.math.maxInt(usize);
+    sequential.path0.congestion.congestion_window = std.math.maxInt(usize);
+    batched.path0.congestion.congestion_window = std.math.maxInt(usize);
     try runSequential(
         &sequential,
         &packets,
@@ -221,8 +221,8 @@ fn runDatagramBenchmark(
         },
     );
     defer batched.deinit();
-    sequential.congestion.congestion_window = std.math.maxInt(usize);
-    batched.congestion.congestion_window = std.math.maxInt(usize);
+    sequential.path0.congestion.congestion_window = std.math.maxInt(usize);
+    batched.path0.congestion.congestion_window = std.math.maxInt(usize);
 
     try runDatagramSequential(
         &sequential,

@@ -72,8 +72,8 @@ pub fn main() !void {
     // variable, matching the transport-only nature of quicz's
     // `quic_bench_datagram.zig` reference while still exercising real packet
     // protection, UDP send/receive, frame parsing, and DATAGRAM queueing.
-    client.congestion.congestion_window = std.math.maxInt(usize);
-    server.congestion.congestion_window = std.math.maxInt(usize);
+    client.path0.congestion.congestion_window = std.math.maxInt(usize);
+    server.path0.congestion.congestion_window = std.math.maxInt(usize);
 
     var done = std.atomic.Value(bool).init(false);
     var bytes_received = std.atomic.Value(usize).init(0);
