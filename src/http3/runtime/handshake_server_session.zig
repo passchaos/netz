@@ -4260,6 +4260,16 @@ pub const HandshakeServerSession = struct {
         return selection.result();
     }
 
+    /// Return the RFC 9218 priority retained for `stream_id`. A
+    /// PRIORITY_UPDATE received before the request HEADERS replaces the
+    /// header signal, matching HTTP/2 `Connection.peerPriority`.
+    pub fn peerPriority(
+        self: HandshakeServerSession,
+        stream_id: u62,
+    ) http3.Priority {
+        return self.request_lifecycle.priority(stream_id);
+    }
+
     fn effectiveResponsePriority(
         self: HandshakeServerSession,
         stream_id: u62,

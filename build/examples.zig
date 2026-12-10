@@ -273,6 +273,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/3 PUSH_PROMISE/CANCEL_PUSH example",
     },
     .{
+        .exe_name = "netz-http3-priority",
+        .path = "examples/http/http3_priority.zig",
+        .run_step = "run-http3-priority",
+        .description = "Run the HTTP/3 RFC 9218 PRIORITY_UPDATE example",
+    },
+    .{
         .exe_name = "netz-websocket-echo",
         .path = "examples/websocket/websocket_echo.zig",
         .run_step = "run-websocket-echo",

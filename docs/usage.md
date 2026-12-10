@@ -123,8 +123,10 @@ std.debug.print("{t} {d}: {s}\n", .{
 - RFC 9218 priorities: HTTP/2 `Connection.sendPriorityUpdate(stream_id,
   priority)` accepts a request stream before it opens; the peer reads the
   retained signal with `peerPriority(stream_id)` and the raw field with
-  `peerPriorityFieldValue(stream_id)`. H3 clients send
-  `HandshakeClient.sendPriorityUpdate`. See `run-http2-priority`.
+  `peerPriorityFieldValue(stream_id)`. H3 clients use
+  `HandshakeClient.sendPriorityUpdate` before the request stream opens and
+  servers read `HandshakeServerSession.peerPriority(stream_id)`. See
+  `run-http2-priority` and `run-http3-priority`.
 - Deadlines: `requestUriWithTimeout` and `requestUriWithDeadline` cover the
   complete exchange (DNS/TCP, TLS, upload and response), not just connect. See
   `zig build run-http-timeouts`.
