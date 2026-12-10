@@ -40,13 +40,13 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake; TLS and certificate
 verification; streaming and duplex bodies with trailers; HTTP/2 and HTTP/3
-server push; QUIC 0-RTT resumption and HTTP/3 early requests; HTTP/3 GOAWAY
-graceful shutdown and retry classification; RFC 10069
+server push; QUIC 0-RTT resumption and 1-RTT key updates; HTTP/3 early
+requests; HTTP/3 GOAWAY graceful shutdown and retry classification; RFC 10069
 multipath aggregation and failover; WebSocket close handshakes and RFC
 8441/9220; WebTransport streams, DATAGRAMs, close metadata, multi-session
 endpoint multiplexing and HTTP/2 capsules. Advanced HTTP policies
@@ -108,13 +108,16 @@ zig build run-quic-handshake-echo
 zig build run-quic-datagram-echo
 zig build run-quic-close
 zig build run-quic-0rtt
+zig build run-quic-key-update
 zig build run-quic-multipath
 ```
 
 `run-quic-echo` uses preconfigured keys; `run-quic-handshake-echo` adds the
 QUIC/TLS handshake and certificate verification; `run-quic-0rtt` issues and
 caches a session ticket, then resumes with a 0-RTT PING and verifies
-`early_data_status = .accepted`; `run-quic-multipath` splits one STREAM across
+`early_data_status = .accepted`; `run-quic-key-update` rotates the client
+1-RTT send keys, follows the new phase on the server, and prints both
+key-update counters; `run-quic-multipath` splits one STREAM across
 two RFC 10069 paths and prints the path that carried each packet.
 `zig build run-quic-multipath -- --failover` sends the first half on path 1,
 abandons it with PATH_ABANDON, and finishes on path 0. See

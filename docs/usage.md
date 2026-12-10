@@ -515,6 +515,11 @@ without external fixtures.
   [quicz_parity.md](quicz_parity.md). Accepted, rejected and not-offered
   outcomes are readable through `earlyDataStatus()` on HTTP/3 handshake
   clients/servers and on the H3 HTTP, WebSocket and WebTransport facades.
+- 1-RTT key update: `EstablishedConnection.initiateKeyUpdate` rotates the send
+  keys; receiving a peer update advances the local receive phase and, per
+  RFC 9001 section 6.2, the local send phase before acknowledging. Read
+  `localKeyUpdateCount()`, `peerKeyUpdateCount()` and
+  `keyUpdateAwaitingAck()`. See `zig build run-quic-key-update`.
 - TLS trust: the low-level `quic.handshake.ClientOptions` leaves certificate
   verification disabled when `server_auth`, `system_store`, `system_environ`
   and a non-default `root_source` are all unset. URI-level facades (unified
