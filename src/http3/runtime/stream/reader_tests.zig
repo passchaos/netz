@@ -583,3 +583,61 @@ test "HTTP/3 incremental reader retries blocked HEADERS transactionally" {
     try std.testing.expect(head == .head);
     try std.testing.expectEqual(@as(u16, 204), head.head.response.status);
 }
+
+test "HTTP/3 response reader borrows DATA before consuming the accepted prefix" {
+    const allocator = std.testing.allocator;
+    var table = http3.Qpack.DynamicTable.init(allocator, 0);
+    defer table.deinit();
+    var bytes: std.ArrayList(u8) = .empty;
+    defer bytes.deinit(allocator);
+    var block: std.ArrayList(u8) = .empty;
+    defer block.deinit(allocator);
+    try http3.Qpack.encodeDynamicBlock(&block, allocator, &.{
+        .{ .name = ":status", .value = "200" },
+    }, table);
+    try (http3.Frame{
+        .frame_type = http3.FrameType.headers,
+        .payload = block.items,
+        .consumed = 0,
+    }).write(&bytes, allocator);
+    try (http3.Frame{
+        .frame_type = http3.FrameType.data,
+        .payload = "hello world",
+        .consumed = 0,
+    }).write(&bytes, allocator);
+
+    var reader = Reader.initResponse(allocator, 0, 128, .{});
+    defer reader.deinit();
+    try reader.insert(.{ .stream_id = 0, .data = bytes.items, .fin = true });
+    var head = (try reader.next(table)) orelse
+        return error.TestUnexpectedResult;
+    defer head.deinit(allocator);
+    try std.testing.expect(head == .head);
+    var available = (try reader.next(table)) orelse
+        return error.TestUnexpectedResult;
+    defer available.deinit(allocator);
+    try std.testing.expect(available == .data_available);
+
+    // Borrowing does not consume: the bytes stay buffered and body_read is
+    // unchanged until the caller accepts a prefix.
+    const borrowed = try reader.dataSlice();
+    try std.testing.expectEqualStrings("hello world", borrowed);
+    try std.testing.expectEqual(@as(usize, 0), reader.body_read);
+    try std.testing.expectError(
+        error.NothingAvailable,
+        reader.consumeData(borrowed.len + 1),
+    );
+
+    // The borrowed slice is only valid until consumeData; inspect it first.
+    try reader.consumeData(5);
+    try std.testing.expectEqual(@as(usize, 5), reader.body_read);
+    const remaining = try reader.dataSlice();
+    try std.testing.expectEqualStrings(" world", remaining);
+    try reader.consumeData(remaining.len);
+    try std.testing.expectEqual(@as(usize, 11), reader.body_read);
+
+    var finished = (try reader.next(table)) orelse
+        return error.TestUnexpectedResult;
+    defer finished.deinit(allocator);
+    try std.testing.expect(finished == .finished);
+}
