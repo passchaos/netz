@@ -28,55 +28,114 @@ Run all example compile checks:
 zig build examples
 ```
 
-Run individual examples:
+## Learning path
+
+Start with `docs/usage.md` for the execution model and the cross-protocol
+entry-point table in `docs/protocol_api_map.md`. The examples follow three
+levels: a minimal exchange, a composition of the protocol's real features, and
+an advanced lifecycle or edge case.
+
+| Level | HTTP | QUIC | WebSocket | WebTransport |
+| --- | --- | --- | --- | --- |
+| 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
+| 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http3-multipath`, `run-http3-fetch` | `run-quic-datagram-echo`, `run-quic-close` | `run-websocket-auth` | `run-webtransport-handshake-stream -Doptimize=ReleaseFast` |
+
+## HTTP
 
 ```sh
+zig build run-http1-hello
+zig build run-http2-h2c
+zig build run-http3-handshake
 zig build run-http-unified-client
-zig build run-http-client-forms
-zig build run-http-client-auth
-zig build run-http-client-json
-zig build run-http-download
-zig build run-http-large-body-stream
-zig build run-http-upload-multipart
-zig build run-http-cookie-session
-zig build run-http-redirects
+zig build run-http-server-routes
+zig build run-http-server-serve-until
+zig build run-http-pool-alt-svc-h3
+zig build run-http-h3-prefer
+zig build run-http-alpn-server
+zig build run-http-h2-tls
 zig build run-http-https-client
 zig build run-http-custom-resolver
 zig build run-http-proxy-client
-zig build run-http-h2-tls
-zig build run-http-alpn-server
-zig build run-http-mutual-tls
-zig build run-http-custom-ca
-zig build run-http-content-coding
 zig build run-http-timeouts
+zig build run-http-redirects
 zig build run-http-unix-socket
-zig build run-http-h3-prefer
-zig build run-http-pool-alt-svc-h3
-zig build run-http-server-routes
-zig build run-http-server-serve-until
-zig build run-http-upload-reader
-zig build run-http1-hello
-zig build run-http2-h2c
-zig build run-http-duplex
 zig build run-http-streaming
+zig build run-http-duplex
 zig build run-http-chunked
-zig build run-http3-handshake
-zig build run-http3-multipath
+zig build run-http-upload-reader
+zig build run-http-large-body-stream
+zig build run-http-download
+zig build run-http-upload-multipart
+zig build run-http-content-coding
+zig build run-http-client-forms
+zig build run-http-client-json
+zig build run-http-client-auth
+zig build run-http-cookie-session
+zig build run-http-custom-ca
+zig build run-http-mutual-tls
 zig build run-http3-fetch
+zig build run-http3-multipath
+```
+
+See `docs/usage.md` for client/server quick starts, `docs/http-overview.md`
+for unified client and pool ownership, `docs/http_bodies.md` for Reader
+sources and replay, `docs/http_streaming.md` for duplex and concurrent
+streams, and `docs/http_protocol_policy.md` for H3 selection and fallback.
+
+## QUIC
+
+```sh
 zig build run-quic-echo
 zig build run-quic-handshake-echo
 zig build run-quic-datagram-echo
 zig build run-quic-close
+```
+
+`run-quic-echo` uses preconfigured keys; `run-quic-handshake-echo` adds the
+QUIC/TLS handshake and certificate verification. See `docs/quicz_parity.md`
+and `docs/protocol_api_map.md` for ownership and deadline rules.
+
+## WebSocket
+
+```sh
 zig build run-websocket-echo
 zig build run-websocket-auth
 zig build run-websocket-wss-echo
 zig build run-websocket-h2-echo
 zig build run-websocket-h3-echo
-zig build run-mqtt-broker
-zig build run-grpc-h2c
+```
+
+`run-websocket-h2-echo` is RFC 8441 over HTTP/2; `run-websocket-h3-echo` is
+RFC 9220 over HTTP/3. See `docs/websocket_stream_adapter.md` for custom
+transports and `docs/websocket_zig_parity.md` for the protocol surface.
+
+## WebTransport
+
+```sh
 zig build run-webtransport-handshake-stream
 zig build run-webtransport-datagram-echo
 zig build run-webtransport-h2-capsule-echo
+```
+
+The first example is the HTTP/3 handshake-backed stream path; the second adds
+DATAGRAMs; the third is the HTTP/2 capsule mapping. See `docs/usage.md`
+section 7 and `docs/webtransport_http2_capsules.md`.
+
+## MQTT and gRPC
+
+```sh
+zig build run-mqtt-broker
+zig build run-grpc-h2c
+```
+
+## Benchmarks
+
+The benchmark examples are release-mode measurements, not smoke tests. Pin a
+CPU on Linux (`taskset -c 0`) and keep other builds off the machine while
+recording.
+
+```sh
 taskset -c 0 zig build bench-http1-pipeline -Doptimize=ReleaseFast
 taskset -c 0 zig build bench-http1-pipeline -Doptimize=ReleaseFast -- \
   --write-strategy=auto
