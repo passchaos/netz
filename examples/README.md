@@ -1113,6 +1113,66 @@ bidirectional association prefix implemented by wtransport. `run-webtransport-h2
 draft-15 HTTP/2 capsule form: one client virtual stream sent from slices is
 echoed by the server, then both sides drain and close the session.
 
+## Complete benchmark step list
+
+The table lists every `bench-*` step defined by the examples index; the
+sections above describe the headline workloads in detail.
+
+| Step | Purpose |
+| --- | --- |
+| `bench-http1-parse` | Benchmark HTTP/1 borrowed head parsing against owned parsing |
+| `bench-http1-pipeline` | Benchmark HTTP/1 persistent 16-request pipelines |
+| `bench-http1-body` | Benchmark HTTP/1 fixed or chunked streaming bodies |
+| `bench-http-content-coding` | Benchmark bounded HTTP Content-Encoding decode |
+| `bench-http2-hpack` | Benchmark HTTP/2 HPACK stateful compression against stateless helpers |
+| `bench-http2-h2c` | Benchmark HTTP/2 h2c persistent request/response round trips |
+| `bench-http2-body` | Benchmark HTTP/2 h2c fixed-body round trips |
+| `bench-http2-flow` | Benchmark flow-controlled parallel HTTP/2 responses |
+| `bench-http3-dev` | Benchmark HTTP/3 cleartext development request/response round trips |
+| `bench-http3-handshake-transfer` | Benchmark HTTP/3 real-handshake paced transfer throughput |
+| `bench-http3-capsule` | Benchmark HTTP/3 Capsule Protocol parsing and caller-buffer encoding |
+| `bench-connect-udp-capsule` | Benchmark CONNECT-UDP Capsule Session send and receive paths |
+| `bench-http3-qpack` | Benchmark HTTP/3 QPACK dynamic field-section encoding |
+| `bench-grpc-shared` | Benchmark shared gRPC persistent ping-pong and RPC creation |
+| `bench-grpc-unary` | Benchmark ordinary gRPC unary persistent round trips |
+| `bench-quic-datagram` | Benchmark raw QUIC DATAGRAM throughput |
+| `bench-quic-handshake-stream` | Benchmark real-handshake raw QUIC STREAM throughput |
+| `bench-quic-stream-ids` | Benchmark active QUIC receive-stream ID enumeration |
+| `bench-quic-endpoint-cid-sync` | Benchmark shared-endpoint CID route synchronization |
+| `bench-quic-connection-router` | Benchmark shared-endpoint CID routing |
+| `bench-quic-endpoint-timers` | Benchmark shared-endpoint timer scheduler scaling |
+| `bench-quic-endpoint-pending` | Benchmark shared-endpoint pending packet lookup scaling |
+| `bench-quic-short-packet` | Benchmark QUIC short packet in-place sealing against allocating sealing |
+| `bench-quic-padding-parse` | Benchmark long QUIC PADDING frame parsing |
+| `bench-quic-lb` | Benchmark draft-21 QUIC-LB encrypted server routing |
+| `bench-quic-udp-batch` | Benchmark QUIC UDP_SEGMENT batches against sendmmsg |
+| `bench-quic-one-rtt-send` | Benchmark QUIC 1-RTT batched protection and send |
+| `bench-quic-one-rtt-receive` | Benchmark QUIC 1-RTT UDP_GRO batch receive |
+| `bench-quic-ack-ranges` | Benchmark QUIC ACK range generation with caller storage |
+| `bench-quic-stream-window` | Benchmark bounded QUIC receive stream compaction |
+| `bench-quic-ticket-keyring` | Benchmark stateless QUIC session ticket seal/open |
+| `bench-websocket-frame` | Benchmark WebSocket caller-buffer and streaming frame encoding |
+| `bench-websocket-receive-buffer` | Benchmark eager versus amortized WebSocket receive-buffer consumption |
+| `bench-websocket-echo` | Benchmark persistent WebSocket 4 KiB binary echo |
+| `bench-websocket-h2-echo` | Benchmark RFC 8441 WebSocket 4 KiB binary echo |
+| `bench-websocket-h3-echo` | Benchmark RFC 9220 WebSocket 4 KiB binary echo |
+| `bench-webtransport-datagram` | Benchmark WebTransport datagram round trips over HTTP/3 |
+| `bench-webtransport-stream` | Benchmark incremental WebTransport stream transfer |
+| `bench-webtransport-stream-batch` | Benchmark WebTransport steady stream-batch staging |
+| `bench-mqtt-router` | Benchmark MQTT router trie matching against a linear scan |
+| `bench-mqtt-router-match` | Sample MQTT router match and shared-selection latency with harnessz |
+| `bench-mqtt-broker` | Run the external MQTT 5 TCP broker fanout workload |
+| `bench-mqtt-websocket` | Benchmark MQTT-over-WebSocket QoS 1 publish/PUBACK round trips |
+| `bench-mqtt-tls` | Benchmark MQTT-over-TLS QoS 1 publish/PUBACK round trips |
+| `bench-mqtt-retained` | Benchmark MQTT retained-message exact and wildcard lookup |
+| `bench-mqtt-acl` | Benchmark MQTT ACL-file authorization across many rules |
+| `bench-mqtt-shared-properties` | Benchmark shared MQTT Session metadata allocations and logical ownership |
+| `bench-mqtt-commit-log` | Measure MQTT snapshot serialization, journal append and fsync costs |
+| `bench-mqtt-session` | Benchmark MQTT persistent-session resume, queue and drain |
+| `bench-mqtt-deadline` | Benchmark complete QoS 1/2 delivery through deadline Session replay |
+| `bench-mqtt-will` | Benchmark MQTT Will Delay scheduling and polling |
+| `bench-io-deadline` | Benchmark zio-backed timed I/O deadline overhead |
+
 ## I/O backend note
 
 Zig 0.16 and netz provide these related layers:
