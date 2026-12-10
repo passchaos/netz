@@ -221,7 +221,9 @@ session (odd netz-first, one untimed warmup each):
 
 netz wins 8/8: 11,019-11,621 (mean 11,314) versus 12,783-13,369 (mean
 13,114), about 14% ahead. The 16-KiB shape that was a 1.37-1.42x deficit is
-now a lead.
+now a lead. A second same-session A/B on the flipped-default binary, run
+without any flag, measured netz 10,257-10,791 (mean 10,422) versus Hyper
+12,845-13,418 (mean 13,103), netz 8/8, about 20% ahead.
 
 1-MiB fixed body control (5 warmup + 20 measured, 6 pairs): coalescing wins
 6/6, 234,724-242,015 versus 242,874-249,992 ns, about 3.6% lower.

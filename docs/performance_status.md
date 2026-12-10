@@ -77,8 +77,11 @@ round trips drop 8/8 from 17,275-17,985 to 10,718-11,417 ns (about 37%), and
 the default-versus-eager A/B on the flipped-default binary wins 8/8 again
 (10,187-10,811 versus 18,189-18,768 ns, about 43%). The
 coalesced binary beats Hyper 8/8 in the same session: 11,019-11,621 (mean
-11,314) versus 12,783-13,369 ns (mean 13,114), about 14% ahead. The 1-MiB
-control also wins 6/6 (about 3.6% lower), so the 16-KiB deficit is now a
+11,314) versus 12,783-13,369 ns (mean 13,114), about 14% ahead; a second
+same-session A/B on the flipped-default binary, run without any flag,
+measured 10,257-10,791 (mean 10,422) versus 12,845-13,418 ns (mean 13,103),
+about 20% ahead. The 1-MiB control also wins 6/6 (about 3.6% lower), so the
+16-KiB deficit is now a
 lead. At `fe7fa226` the streaming head read prefetches up to 16 KiB of body
 data beyond `max_head_bytes` (the head limit itself is unchanged), so the
 coalesced message completes in one read per side. The 16-KiB shape wins 8/8
