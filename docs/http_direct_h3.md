@@ -110,5 +110,14 @@ and managed 0-RTT replay, use the existing
 [`Pool.Options.http3`](http_client_pool.md) configuration. `Pool.Options.client`
 configures primary H1/H2/H3 leases and accepts both H3 policies.
 
+Early data has two supported paths. The unified pool manages Alt-Svc 0-RTT
+replay through `Pool.Options.http3`. The native
+`http3.runtime.HandshakeClient.connectWithEarlyRequest` path takes a
+caller-prepared `PreparedEarlyRequest` plus a QUIC resumption cache and
+`EarlyDataLease`; it is the low-level form used when the request is prepared
+before the handshake. The unified client rejects a raw early-data offer during
+initialization and only exposes the managed path. The transport-level ticket
+and 0-RTT flow is demonstrated by `run-quic-0rtt`.
+
 Focused loopback evidence is in
 [the direct H3 delivery record](evidence/http_direct_h3/2026-11-20/README.md).
