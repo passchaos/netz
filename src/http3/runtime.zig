@@ -1721,6 +1721,9 @@ pub const EndpointServer = struct {
     /// callbacks execute serially with borrowed event storage, which keeps all
     /// QUIC and QPACK mutation on this task while allowing applications to
     /// inspect a stable session and emit streaming or aggregate responses.
+    /// Callbacks run with the session dispatcher-bound, so they must use the
+    /// nonblocking `tryStartResponse`/`readRequestDataOnce`/`trySendResponseBody`
+    /// methods; the blocking forms return `error.InvalidDispatcherState`.
     pub fn serveUntil(
         self: *EndpointServer,
         comptime Context: type,

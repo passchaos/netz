@@ -330,8 +330,10 @@ such as `Connection.peerAddress()` or TLS metadata. See
   socket and admits several QUIC/TLS connections; `serveHandlersUntil` runs
   bounded workers for complete requests (with `stop_after_responses` or a
   shutdown event), while `serveUntil` keeps direct session access for
-  streaming and Extended CONNECT. See `run-http3-endpoint-handlers` and
-  `run-http3-endpoint-stream`.
+  streaming and Extended CONNECT. `serveUntil` callbacks are dispatcher-bound,
+  so they must use the nonblocking `tryStartResponse`/`readRequestDataOnce`/
+  `trySendResponseBody` session methods instead of the blocking forms. See
+  `run-http3-endpoint-handlers` and `run-http3-endpoint-stream`.
 - HTTP/1.1 pipelining: `Connection.readRequestBatchInto` parses a fixed
   batch of pipelined requests without per-request allocation and returns the
   consumed byte length; `Connection.writeResponses` validates and flushes the
