@@ -3999,6 +3999,37 @@ pub const HandshakeServerSession = struct {
         committed_chunks.* = 0;
         if (self.dispatcher_bound) return error.InvalidDispatcherState;
         _ = try deadline_policy.usableAwake(self.connectionIo(), deadline);
+        if (chunks.len == 1) {
+            // A single response contribution is the fragment API's shape.
+            // Reuse that path so one-chunk batch callers do not pay the
+            // multi-chunk preflight and staging machinery for one packet.
+            var state: BodyWriteState = .{};
+            while (!state.complete) {
+                _ = try deadline_policy.usableAwake(
+                    self.connectionIo(),
+                    deadline,
+                );
+                self.tryWriteResponseBody(
+                    chunks[0].stream_id,
+                    chunks[0].data,
+                    chunks[0].fin,
+                    &state,
+                ) catch |err| switch (err) {
+                    error.FlowControlBlocked, error.CongestionLimited => {
+                        try self.receiveBatchProgressForSendUntil(deadline);
+                        continue;
+                    },
+                    error.PacingLimited => {
+                        try self.established.connection
+                            .waitForPacingAvailabilityWithDeadline(deadline);
+                        continue;
+                    },
+                    else => return err,
+                };
+            }
+            committed_chunks.* = 1;
+            return;
+        }
         return sendConnectionBodyBatchPacedWithDeadline(
             &self.established.connection,
             &self.outbound_bodies,
