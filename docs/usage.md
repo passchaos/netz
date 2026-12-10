@@ -370,7 +370,8 @@ try client.sendClose(.normal_closure, "bye");
   adapter. Text payloads are UTF-8 validated before any bytes are written.
 - For caller-supplied byte streams use `websocket.stream_connection`; its
   bounded forms require `read_deadline_fn`/`write_deadline_fn` and otherwise
-  return `error.DeadlineUnsupported`.
+  return `error.DeadlineUnsupported`. See
+  `zig build run-websocket-stream-adapter`.
 - WSS TLS: `.vail_tls = .{ .server_verifier = ..., .identity = ..., .alpn_protocols = &.{"http/1.1"} }`
   on the client and `TlsListenOptions.alpn_protocols` on the server. WSS is an
   HTTP/1.1 Upgrade, so a negotiated protocol other than `http/1.1` fails with

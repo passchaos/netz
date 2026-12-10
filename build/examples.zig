@@ -279,6 +279,12 @@ pub const specs = [_]Spec{
         .description = "Run the WebSocket RFC 7692 permessage-deflate example",
     },
     .{
+        .exe_name = "netz-websocket-stream-adapter",
+        .path = "examples/websocket/websocket_stream_adapter.zig",
+        .run_step = "run-websocket-stream-adapter",
+        .description = "Run WebSocket framing over a caller-supplied byte stream",
+    },
+    .{
         .exe_name = "netz-websocket-wss-echo",
         .path = "examples/websocket/wss_echo.zig",
         .run_step = "run-websocket-wss-echo",

@@ -42,7 +42,7 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-stream-adapter` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake and generic Upgrade
@@ -52,8 +52,9 @@ and HTTP/3; HTTP/2 and HTTP/3
 server push; QUIC 0-RTT resumption and 1-RTT key updates; HTTP/3 early
 requests; HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry
 classification; RFC 10069
-multipath aggregation and failover; WebSocket close handshakes and RFC
-8441/9220; WebTransport streams, DATAGRAMs, close metadata, multi-session
+multipath aggregation and failover; WebSocket close handshakes, RFC 7692
+compression, caller-supplied byte-stream framing and RFC 8441/9220;
+WebTransport streams, DATAGRAMs, close metadata, multi-session
 endpoint multiplexing and HTTP/2 capsules. Advanced HTTP policies
 (redirects, proxies, pooling, Alt-Svc, SOCKS5, content coding, cookies, forms,
 digests) are in the HTTP section; benchmarks live in `examples/benchmarks/`.
@@ -139,6 +140,7 @@ abandons it with PATH_ABANDON, and finishes on path 0. See
 zig build run-websocket-echo
 zig build run-websocket-auth
 zig build run-websocket-compression
+zig build run-websocket-stream-adapter
 zig build run-websocket-wss-echo
 zig build run-websocket-h2-echo
 zig build run-websocket-h3-echo
@@ -147,7 +149,9 @@ zig build run-websocket-h3-echo
 `run-websocket-h2-echo` is RFC 8441 over HTTP/2; `run-websocket-h3-echo` is
 RFC 9220 over HTTP/3. `run-websocket-compression` negotiates RFC 7692
 permessage-deflate with bounded windows and round-trips a compressible
-message through both negotiated contexts. See
+message through both negotiated contexts. `run-websocket-stream-adapter`
+completes the HTTP/1.1 Upgrade itself and applies RFC 6455 framing over the
+resulting caller-owned `Tunnel`. See
 `docs/websocket_stream_adapter.md` for custom
 transports and `docs/websocket_zig_parity.md` for the protocol surface.
 
