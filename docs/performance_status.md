@@ -542,8 +542,15 @@ Linux x86_64, 8 MiB per run, corrected at `49d15d33`:
 
 The Linux per-packet result confirms the macOS aggregation gain (every dual
 run 90.77-162.18 versus every single run 62.17-76.90). UDP GSO raises the
-batched absolute ceiling above 250 MiB/s and dual batching now shows a mean
-gain, but round-level variance prevents a strict win claim.
+batched absolute ceiling above 250 MiB/s and dual batching showed a mean gain
+with round-level variance at `49d15d33`.
+
+A HEAD refresh at `25e9b197` on CPUs 0-1 measures batch 8 single 284.20 /
+dual 322.32 MiB/s (1.134, one overlapping round) and batch 16 single 262.89 /
+dual 318.13 (1.210, every dual round above every single round). The
+recovery-queue ACK retirement and receive batching turned the batch-16 dual
+case into a strict win; the earlier 1.052 overlap is superseded. Evidence:
+`docs/evidence/rfc10069_multipath/2026-12-10-head/README.md`.
 
 ### Capture-backed per-path accounting (2026-12-10)
 
