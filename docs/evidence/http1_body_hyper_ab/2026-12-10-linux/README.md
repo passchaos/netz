@@ -3,6 +3,11 @@
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
 Revision: `341ae73c`. Hyper fixture: the checked-in `tools/hyper_http1_body`
 crate built with `cargo build --release --offline --locked` (Hyper 1.11.0).
+The Linux host's local Hyper checkout is at `084473f7` (version 1.11.0);
+the Hyper gate's stricter `67ace648` pin could not be re-run at HEAD because
+the shared checkout is a different 1.11.0 commit. The pipeline code path is
+unchanged since the recorded 1.112x gate, so the body comparisons here are
+the 1.11.0-version results from `084473f7`.
 
 ## Workload
 
