@@ -123,6 +123,17 @@ current source and appropriate runtime evidence before being closed.
 - Delivery: make required external peer and native platform gates repeatable
   for the source revision being accepted.
 
+## Recheck at `8d3d098d` (2026-12-10)
+
+The six focused protocol roots pass at the performance head after the HTTP/3
+response slices, recovery-queue ACK retirement, buffered response growth and
+the download timing fix: HTTP/1.1 511/511, HTTP/2 1014/1014, HTTP/3 1013/1017
+(4 skipped), QUIC 1206/1232 (26 skipped), WebSocket 574/575 (1 skipped) and
+WebTransport 804/806 (2 skipped) on aarch64 macOS. The
+`interop-http3-quic-go` and `interop-webtransport-wtransport` gates passed at
+the same revisions. See
+[the acceptance evidence](evidence/core_protocol_acceptance/2026-12-10-head/README.md).
+
 ## Recheck at `5e4989da` (2026-12-10)
 
 The six focused protocol roots pass on the current tree after the RFC 10069
