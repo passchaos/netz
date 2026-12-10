@@ -200,6 +200,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/3 0-RTT early-request example",
     },
     .{
+        .exe_name = "netz-http3-0rtt-rejected",
+        .path = "examples/http/http3_0rtt_rejected.zig",
+        .run_step = "run-http3-0rtt-rejected",
+        .description = "Run the HTTP/3 0-RTT rejection and 1-RTT replay example",
+    },
+    .{
         .exe_name = "netz-http3-goaway",
         .path = "examples/http/http3_goaway.zig",
         .run_step = "run-http3-goaway",

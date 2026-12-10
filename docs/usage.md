@@ -129,7 +129,10 @@ std.debug.print("{t} {d}: {s}\n", .{
   `Cache.beginEarlyData` returns a lease, `HandshakeClient.requestWithEarlyData`
   sends one safe request in 0-RTT and reports `disposition`/`retry_reason`,
   replaying once over 1-RTT after TLS rejection or a 425. See
-  `zig build run-http3-0rtt` and the RFC 8470 notes in [coverage.md](coverage.md).
+  `zig build run-http3-0rtt`, `zig build run-http3-0rtt-rejected` (server
+  rejects early data; the request is replayed once over 1-RTT with
+  `retry_reason = .early_data_rejected`), and the RFC 8470 notes in
+  [coverage.md](coverage.md).
 - Redirects: `requestUriFollowingRedirects*`; the chain shares one deadline.
 - Trust: platform roots by default. `.tls.server_verifier` pins a key,
   `.tls.system_store` trusts a private CA for H1/H2 and H3, and
@@ -338,6 +341,7 @@ Common client recipes, each a runnable local example:
 | HTTP/2 over TLS (`curl --http2`) | `zig build run-http-h2-tls` |
 | `prefer_http3` selection (`curl --http3`) | `zig build run-http-h3-prefer` |
 | HTTP/3 0-RTT early request | `zig build run-http3-0rtt` |
+| HTTP/3 0-RTT rejection and replay | `zig build run-http3-0rtt-rejected` |
 | RFC 9298 CONNECT-UDP relay over HTTP/1.1 Upgrade | `zig build run-http1-connect-udp` |
 | RFC 9298 CONNECT-UDP relay over HTTP/2 Capsules | `zig build run-http2-connect-udp` |
 | RFC 9298 CONNECT-UDP relay over HTTP/3 DATAGRAMs | `zig build run-http3-connect-udp` |
