@@ -61,6 +61,7 @@ so this is host variance rather than a regression.
 
 ## Verification
 
-`zig build test-http3 -j1` passes 1012/1016 (4 skipped) on macOS aarch64 with
-the fast path. The change only triggers when `chunks.len == 1`; multi-chunk
-batches and the fragment API's own callers are unchanged.
+`zig build test-http3 -j1` passes 1012/1016 (4 skipped) on macOS aarch64 and
+1016/1016 on Linux x86_64 at `1f5a9af5` with the fast path. The change only
+triggers when `chunks.len == 1`; multi-chunk batches and the fragment API's
+own callers are unchanged.
