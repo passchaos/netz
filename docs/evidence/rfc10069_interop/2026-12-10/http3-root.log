@@ -1,0 +1,1028 @@
+1/1017 test_scope.test_0...OK
+2/1017 http3.mod.test_0...OK
+3/1017 http3.mod.test_1...OK
+4/1017 http3.mod.test_2...OK
+5/1017 http3.mod.test_3...OK
+6/1017 http3.mod.test_4...OK
+7/1017 http3.tests.test.HTTP/3 parses Alt-Svc HTTP/3 advertisements...OK
+8/1017 http3.tests.test.HTTP/3 normalizes request origins for reuse policy...OK
+9/1017 http3.tests.test.HTTP/3 RFC 9412 ORIGIN frames accumulate canonical origins...OK
+10/1017 http3.tests.test.HTTP/3 ORIGIN ignores invalid origins and rejects malformed framing...OK
+11/1017 http3.tests.test.HTTP/3 ORIGIN state update is transactional on allocation failure...OK
+12/1017 http3.tests.test.HTTP/3 control stream buffers a split ORIGIN frame...OK
+13/1017 http3.tests.test.HTTP/3 incomplete control frame avoids state snapshot allocation...OK
+14/1017 http3.tests.test.HTTP/3 ORIGIN state enforces its connection memory bound...OK
+15/1017 http3.tests.test.HTTP/3 owns canonical origin keys for connection pools...OK
+16/1017 http3.tests.test.HTTP/3 frame settings and qpack literal block...OK
+17/1017 http3.tests.test.HTTP/3 settings identifier zero is an ignorable extension...OK
+18/1017 http3.tests.test.HTTP/3 frame header parses before payload arrives...OK
+19/1017 http3.tests.test.HTTP/3 unidirectional stream prefixes write fixed bytes...OK
+20/1017 http3.tests.test.HTTP/3 rejects reserved HTTP/2 frame types...OK
+21/1017 http3.tests.test.HTTP/3 generic frame codec rejects WebTransport stream prefix...OK
+22/1017 http3.tests.test.HTTP/3 priority field and PRIORITY_UPDATE frame...OK
+23/1017 http3.tests.test.HTTP/3 per-element priority state is allocation-failure safe...OK
+24/1017 http3.tests.test.HTTP/3 identical priority update replacement does not allocate...OK
+25/1017 http3.tests.test.HTTP/3 priority state is bounded and request removal repairs indexes...OK
+26/1017 http3.tests.test.HTTP/3 priority state rejects a zero bound...OK
+27/1017 http3.tests.test.HTTP/3 control stream rejects request frames...OK
+28/1017 http3.tests.test.HTTP/3 control stream enforces SETTINGS first and GOAWAY monotonicity...OK
+29/1017 http3.tests.test.HTTP/3 push control frames and state...OK
+30/1017 http3.tests.test.HTTP/3 single-varint control frames avoid temporary payload allocation...OK
+31/1017 http3.tests.test.HTTP/3 PUSH_PROMISE frame payload and limit validation...OK
+32/1017 http3.tests.test.HTTP/3 enforces SETTINGS_MAX_FIELD_SECTION_SIZE...OK
+33/1017 http3.tests.test.HTTP/3 per-ID push cancellation is allocation-failure safe...OK
+34/1017 http3.tests.test.HTTP/3 sequential push cancellation history remains allocation-free...OK
+35/1017 http3.tests.test.HTTP/3 rejects malformed structured frame payloads...OK
+36/1017 http3.tests.test.HTTP/3 datagram...OK
+37/1017 http3.tests.test.HTTP/3 datagram bounds the Quarter Stream ID...OK
+38/1017 http3.tests.test.HTTP/3 request encode decode...OK
+39/1017 http3.tests.test.HTTP/3 request context accepts OPTIONS asterisk only...OK
+40/1017 http3.tests.test.HTTP/3 dynamic QPACK request decode preserves message semantics and acknowledgment count...OK
+41/1017 http3.tests.test.HTTP/3 dynamic QPACK response counts informational and final acknowledgments...OK
+42/1017 http3.tests.test.HTTP/3 aggregate response decodes push promises and counts their acknowledgments...OK
+43/1017 http3.tests.test.HTTP/3 dynamic heads decode before DATA and own fields...OK
+44/1017 http3.tests.test.HTTP/3 owned header fields use one allocation per materialized field...OK
+45/1017 http3.tests.test.HTTP/3 dynamic head decoding is transactional under allocation failure...OK
+46/1017 http3.tests.test.HTTP/3 dynamic QPACK message decode is transactional under allocation failure...OK
+47/1017 http3.tests.test.HTTP/3 message aggregates DATA frames and trailing HEADERS...OK
+48/1017 http3.tests.test.HTTP/3 response permits PUSH_PROMISE after trailing HEADERS...OK
+49/1017 http3.tests.test.HTTP/3 message rejects bad frame order and content length...OK
+50/1017 http3.tests.test.HTTP/3 validates pseudo headers and connection-specific fields...OK
+51/1017 http3.tests.test.HTTP/3 response encode decode...OK
+52/1017 http3.tests.test.HTTP/3 response honors HEAD and CONNECT request semantics...OK
+53/1017 http3.tests.test.H3 handshake options expose flat native and session accessors...OK
+54/1017 http3.settings.test_0...OK
+55/1017 http3.runtime.test_0...OK
+56/1017 quic.mod.test_0...OK
+57/1017 quic.mod.test_1...OK
+58/1017 quic.mod.test_2...OK
+59/1017 quic.handshake.test_0...OK
+60/1017 http3.runtime.client.test.HTTP/3 typed early requests require safe methods by default...OK
+61/1017 quic.tls.mod.test_0...OK
+62/1017 quic.tls_client_hello.test_0...OK
+63/1017 quic.resumption.mod.test_0...OK
+64/1017 quic.resumption.ticket.mod.test_0...OK
+65/1017 quic.zero_rtt.mod.test_0...OK
+66/1017 quic.protection.test_0...OK
+67/1017 quic.congestion.test_0...OK
+68/1017 quic.one_rtt.test_0...OK
+69/1017 http3.runtime.datagram.test_0...OK
+70/1017 http3.runtime.datagram.test_1...OK
+71/1017 http3.runtime.datagram.early.test.HTTP/3 early CONNECT datagrams bound count and bytes across associations...OK
+72/1017 http3.runtime.datagram.early.test.HTTP/3 early CONNECT datagram history is compact and bounded...OK
+73/1017 quic.path_validation.test_0...OK
+74/1017 quic.pmtu.test_0...OK
+75/1017 quic.pacing.test_0...OK
+76/1017 quic.packet_space.test_0...OK
+77/1017 http3.runtime.receive.policy.test.HTTP/3 receive policy bounds zio datagram batches...OK
+78/1017 http3.settings.tests.test.HTTP/3 typed settings state tracks negotiation...OK
+79/1017 http3.settings.tests.test.HTTP/3 SETTINGS frame write is transactional and exactly reserved...OK
+80/1017 http3.settings.tests.test.HTTP/3 accepted early data rejects reduced remembered settings...OK
+81/1017 http3.settings.tests.test.HTTP/3 WebTransport enable families are independent of SETTINGS order...OK
+82/1017 http3.settings.tests.test.HTTP/3 WebTransport newer session limits win in every wire permutation...OK
+83/1017 http3.settings.tests.test.HTTP/3 WebTransport selected advertisement round trips without invented support...OK
+84/1017 http3.settings.tests.test.HTTP/3 accepted early data cannot silently lose a WebTransport wire family...OK
+85/1017 http3.settings.tests.test.HTTP/3 WebTransport modern enable value above one is a settings error...OK
+86/1017 http.authority.mod.test_0...OK
+87/1017 http.authority.host.test_0...OK
+88/1017 http3.runtime.datagram.tests.connection_close.test.HTTP/3 CONNECT datagram connection-close discard is scoped per association...OK
+89/1017 http3.runtime.datagram.tests.connection_close.test.HTTP/3 CONNECT datagram discard can apply after connection-close observation...OK
+90/1017 http3.runtime.datagram.tests.early.test.HTTP/3 early CONNECT datagrams promote in order under accepted queue limits...OK
+91/1017 http3.runtime.datagram.tests.early.test.HTTP/3 early CONNECT datagrams discard rejection expiry and connection close...OK
+92/1017 http3.runtime.datagram.tests.early.test.HTTP/3 early CONNECT datagram reservation rolls back and commits without reordering...OK
+93/1017 http3.runtime.datagram.tests.early.test.HTTP/3 early CONNECT datagrams expire while acceptance is pending...OK
+94/1017 http3.runtime.datagram.tests.early.test.HTTP/3 early CONNECT datagram promotion is transactional on allocation failure...OK
+95/1017 http3.runtime.datagram.tests.registry.test.HTTP/3 CONNECT datagram association detaches explicitly...OK
+96/1017 http3.runtime.datagram.tests.registry.test.HTTP/3 CONNECT datagram registry demultiplexes and bounds FIFO queues...OK
+97/1017 http3.runtime.datagram.tests.registry.test.HTTP/3 CONNECT datagram caller buffer preserves queue semantics...OK
+98/1017 http3.runtime.datagram.tests.registry.test.HTTP/3 CONNECT datagram registry isolates unknown associations...OK
+99/1017 http3.runtime.datagram.tests.registry.test.HTTP/3 CONNECT datagram batch uses stable exact backing storage...OK
+100/1017 http3.runtime.datagram.tests.registry.test.HTTP/3 CONNECT datagram queue allocation failure is transactional...OK
+101/1017 http3.runtime.datagram.tests.registry.test.HTTP/3 CONNECT datagram terminal state drains payloads first...OK
+102/1017 http3.runtime.datagram.tests.pacing.test.HTTP/3 CONNECT DATAGRAM pacing wait observes peer connection close...OK
+103/1017 http3.runtime.datagram.tests.pacing.test.HTTP/3 CONNECT DATAGRAM pacing wait observes peer STOP_SENDING...OK
+104/1017 http3.runtime.datagram.tests.pacing.test.HTTP/3 CONNECT DATAGRAM pacing wait resumes at a local timer...OK
+105/1017 http3.runtime.datagram.tests.pacing.test.HTTP/3 CONNECT DATAGRAM pacing wait preserves sibling datagrams and detached DATA...OK
+106/1017 http3.runtime.datagram.tests.pacing.test.HTTP/3 CONNECT DATAGRAM pacing wait retains caller timeout without peer traffic...OK
+107/1017 http3.runtime.datagram.tests.feedback.test.HTTP/3 CONNECT DATAGRAM pacing wait preserves queued QPACK feedback at STOP_SENDING...OK
+108/1017 http3.runtime.datagram.tests.feedback.test.HTTP/3 CONNECT DATAGRAM wait retains its deadline while QPACK feedback is blocked...OK
+109/1017 http3.runtime.datagram.tests.feedback.test.HTTP/3 CONNECT DATAGRAM batch preserves its prefix with QPACK feedback and STOP_SENDING...OK
+110/1017 http3.runtime.datagram.tests.feedback.test.HTTP/3 CONNECT DATAGRAM pacing wake resumes QPACK feedback without another peer packet...OK
+111/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM caller buffer survives QPACK feedback backpressure...OK
+112/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM owning receive survives QPACK feedback backpressure...OK
+113/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM batch receive preserves its prefix under QPACK backpressure...OK
+114/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM short receive buffer retains payload despite QPACK backpressure...OK
+115/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM receive services QPACK pacing wake without new peer traffic...OK
+116/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM receive delivers fresh payload before newly queued QPACK feedback...OK
+117/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM receive preserves a fulfilled payload before connection close with QPACK...OK
+118/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM attached client receive preserves data under QPACK backpressure...OK
+119/1017 http3.runtime.datagram.tests.receive_feedback.test.HTTP/3 CONNECT DATAGRAM receive retains sibling payloads and Capsule bytes under QPACK pacing...OK
+120/1017 http3.runtime.datagram.tests.preflight.test.HTTP/3 CONNECT DATAGRAM rejected callback send clears batch progress...OK
+121/1017 http3.runtime.datagram.tests.preflight.test.HTTP/3 CONNECT DATAGRAM dispatcher rejection clears receive progress...OK
+122/1017 http3.runtime.datagram.tests.preflight.test.HTTP/3 CONNECT DATAGRAM callback receive rejects before protocol inspection...OK
+123/1017 http3.runtime.datagram.tests.preflight.test.HTTP/3 CONNECT DATAGRAM all callback receive forms reject before inspection...OK
+124/1017 http3.runtime.datagram.tests.preflight.test.HTTP/3 CONNECT DATAGRAM invalid receive preflight never invokes protocol callbacks...OK
+125/1017 http3.runtime.datagram.tests.preflight.test.HTTP/3 CONNECT DATAGRAM fulfilled input uses nonblocking buffered inspection...OK
+126/1017 http3.runtime.datagram.tests.preflight.test.HTTP/3 CONNECT DATAGRAM buffered inspection still propagates protocol rejection...OK
+127/1017 quic.runtime.test_0...OK
+128/1017 quic.runtime.test_1...OK
+129/1017 quic.stream.test_0...OK
+130/1017 http3.runtime.qpack.encoder.test_0...OK
+131/1017 http3.runtime.stream.buffered.response.test.HTTP/3 buffered response streams index reassembly entries...OK
+132/1017 http3.runtime.stream.buffered.response.test.HTTP/3 buffered response drops unbufferable field section from header...OK
+133/1017 http3.runtime.stream.buffered.response.test.HTTP/3 buffered response transfers prepared storage without copying...OK
+134/1017 http3.runtime.stream.buffered.response.test.HTTP/3 buffered response preserves prepared fallback on allocation failure...OK
+135/1017 http3.runtime.stream.buffered.response.test.HTTP/3 buffered response rejects first blocked stream at zero budget...OK
+136/1017 http3.runtime.stream.buffered.response.test.HTTP/3 buffered response reset is transactional under allocation failure...OK
+137/1017 http3.runtime.receive.cursor.test.HTTP/3 connection cursor deadline validation preserves retained batch...OK
+138/1017 http3.runtime.receive.cursor.test.HTTP/3 connection cursor disables raw batching at one datagram...OK
+139/1017 http3.runtime.receive.cursor.test.HTTP/3 connection cursor batches zio UDP but applies one packet at a time...OK
+140/1017 http3.runtime.stream.lifecycle.test.HTTP/3 client GOAWAY classifies request replay safety...OK
+141/1017 http3.runtime.stream.lifecycle.client.test.HTTP/3 client request lifecycle indexes outstanding streams...OK
+142/1017 http3.runtime.stream.lifecycle.client.test.HTTP/3 client request lifecycle preserves custom method identity...OK
+143/1017 http3.runtime.stream.lifecycle.client.test.HTTP/3 client request lifecycle does not mark uncommitted opens...OK
+144/1017 http3.runtime.stream.lifecycle.client.test.HTTP/3 client request lifecycle finish is allocation free...OK
+145/1017 http3.runtime.stream.lifecycle.client.test.HTTP/3 client standard request methods need no owned string...OK
+146/1017 http3.runtime.stream.lifecycle.client.test.HTTP/3 client request lifecycle rolls back every custom method allocation failure...OK
+147/1017 http3.runtime.stream.outbound_body.test.HTTP/3 outbound body set indexes open streaming bodies...OK
+148/1017 http3.runtime.stream.outbound_body.test.HTTP/3 outbound body set reserves multiple heads transactionally...OK
+149/1017 quic.connection_id.test_0...OK
+150/1017 quic.observability.qlog.mod.test_0...OK
+151/1017 quic.recovery.test_0...OK
+152/1017 http3.qpack.dynamic_table.test.QPACK dynamic exact index keeps combined-hash collisions distinct...OK
+153/1017 http3.qpack.dynamic_table.test.QPACK dynamic table indexes survive long insert/evict churn...OK
+154/1017 http3.runtime.body_batch.test_0...OK
+155/1017 http3.runtime.stream.buffered.request.test.HTTP/3 buffered request streams index reassembly entries...OK
+156/1017 http3.runtime.stream.buffered.request.test.HTTP/3 buffered request drops unbufferable field section from header...OK
+157/1017 http3.runtime.stream.buffered.request.test.HTTP/3 buffered request transfers prepared storage without copying...OK
+158/1017 http3.runtime.stream.buffered.request.test.HTTP/3 buffered request preserves prepared fallback on allocation failure...OK
+159/1017 http3.runtime.stream.buffered.request.test.HTTP/3 buffered request rejects first blocked stream at zero budget...OK
+160/1017 http3.runtime.stream.lifecycle.server.test.HTTP/3 server request lifecycle indexes active streams...OK
+161/1017 http3.runtime.stream.lifecycle.server.test.HTTP/3 server request lifecycle owns shutdown drain boundaries...OK
+162/1017 http3.runtime.stream.lifecycle.server.test.HTTP/3 server request lifecycle mark failure is transactional...OK
+163/1017 http3.runtime.error.test.HTTP/3 runtime errors map only peer protocol failures to close codes...OK
+164/1017 http3.runtime.error.test.HTTP/3 runtime maps malformed messages only to stream errors...OK
+165/1017 quic.handshake.client_authentication.test_0...OK
+166/1017 quic.load_balancing.quic_lb.mod.test_0...OK
+167/1017 internal.tcp_connect.test_0...OK
+168/1017 internal.stream_io.test_0...OK
+169/1017 internal.stream_io.timed_read.test_0...OK
+170/1017 internal.progress_deadline.test_0...OK
+171/1017 http3.qpack.integer.test.QPACK prefix integer accepts maximum usize without wrapping...OK
+172/1017 http3.qpack.integer.test.QPACK prefix integer rejects values wider than usize...OK
+173/1017 http3.runtime.stream.frame_limits.test.HTTP/3 field section frame preflight uses exact buffer ownership...OK
+174/1017 internal.priority.test_0...OK
+175/1017 http3.runtime.server.response.test.HTTP/3 automatic Date response view is stack-first and preserves explicit fields...OK
+176/1017 http3.runtime.server.response.test.HTTP/3 automatic Date response view allocates only beyond stack capacity...OK
+177/1017 http3.runtime.send.packetizer.test.HTTP/3 packetizer preserves stream bytes FIN and MTU across batches...OK
+178/1017 http3.runtime.send.packetizer.test.HTTP/3 packetizer completes planning before its first send...OK
+179/1017 http3.runtime.send.packetizer.test.HTTP/3 connection packetizer piggybacks delayed ACK when space permits...OK
+180/1017 http3.runtime.send.body.test.HTTP/3 paced body-part cursor groups across slice boundaries...OK
+181/1017 http3.runtime.send.body.test.HTTP/3 paced body-part cursor preserves a retry snapshot...OK
+182/1017 http3.runtime.send.body.test.HTTP/3 paced body-part cursor bounds descriptor batches...OK
+183/1017 http3.runtime.send.body.test.HTTP/3 paced body-part cursor accepts only empty parts...OK
+184/1017 http3.runtime.send.body.test.HTTP/3 paced body-part cursor collapses the eight-slice benchmark shape...OK
+185/1017 http.field_name.test_0...OK
+186/1017 http.field_value.test_0...OK
+187/1017 http3.runtime.body_batch.tests.test.HTTP/3 body batch keeps DATA prefixes isolated...OK
+188/1017 http3.runtime.body_batch.tests.test.HTTP/3 body batch borrows complete body behind DATA prefix...OK
+189/1017 http3.runtime.body_batch.tests.test.HTTP/3 body parts borrow slices in one DATA frame...OK
+190/1017 http3.runtime.body_batch.tests.test.HTTP/3 body parts compact only the minimum leading slice prefix...OK
+191/1017 http3.runtime.body_batch.tests.test.HTTP/3 body parts reject a required copy larger than prefix scratch...OK
+192/1017 http3.runtime.body_batch.tests.test.HTTP/3 body batch copies only packet-boundary body prefix...OK
+193/1017 http3.runtime.body_batch.tests.test.HTTP/3 body batch accepts exact prefix frame and rejects smaller limit...OK
+194/1017 http3.runtime.body_batch.tests.test.HTTP/3 body batch leaves empty DATA and FIN to fallback...OK
+195/1017 http3.runtime.body_batch.tests.test.HTTP/3 body batch allocation failure is transactional...OK
+196/1017 http3.runtime.body_batch.tests.test.HTTP/3 body batch rejects an overflowing final stream offset...OK
+197/1017 http3.runtime.qpack.tests.encoder_lifecycle.test.HTTP/3 QPACK pending reference budget falls back to literals and recovers after feedback...OK
+198/1017 http3.runtime.qpack.tests.encoder_lifecycle.test.HTTP/3 QPACK rollback checkpoint survives acknowledgments that shift older sections...OK
+199/1017 http3.runtime.qpack.tests.encoder_lifecycle.test.HTTP/3 QPACK unsent later section rollback preserves an earlier section on the same stream...OK
+200/1017 quic.one_rtt.tests.mod.test_0...OK
+201/1017 quic.one_rtt.tests.mod.test_1...OK
+202/1017 quic.handshake.tests.test_0...OK
+203/1017 quic.client_trust.test_0...OK
+204/1017 quic.endpoint_dispatcher.test_0...OK
+205/1017 quic.endpoint_server.test_0...OK
+206/1017 quic.address_validation_token.test_0...OK
+207/1017 quic.endpoint_server.tests.test_0...OK
+208/1017 quic.endpoint_dispatcher.tests.test_0...OK
+209/1017 http3.runtime.shared_handshake_client_pool.endpoint_adoption_tests.test.HTTP3 endpoint adoption rejects a different IO context and preserves caller ownership...OK
+210/1017 http3.runtime.shared_handshake_client_pool.endpoint_adoption_tests.test.HTTP3 endpoint adoption rejects a different IO backend without taking ownership...OK
+211/1017 http3.runtime.shared_handshake_client_pool.endpoint_adoption_tests.test.HTTP3 endpoint adoption accepts a copy of its exact IO context...OK
+212/1017 http3.runtime.shared_handshake_client_pool.endpoint_adoption_tests.test.HTTP3 endpoint adoption checks IO before pool allocation...OK
+213/1017 http3.runtime.interface_adoption_tests.test.HTTP3 network interface adoption rejects an unconstrained endpoint and preserves ownership...OK
+214/1017 http3.runtime.interface_adoption_tests.test.HTTP3 network interface adoption accepts an already constrained endpoint...OK
+215/1017 http3.runtime.tests.test_0...OK
+216/1017 http3.runtime.tests.test_1...OK
+217/1017 http3.runtime.development.tests.message.test.HTTP/3 development request batch initialization is transactional...OK
+218/1017 http3.runtime.development.tests.send.test_0...OK
+219/1017 http3.runtime.development.tests.send.test.HTTP/3 development send splits STREAM offsets and final FIN exactly...OK
+220/1017 http3.runtime.development.tests.send.test.HTTP/3 development DATAGRAM retention is transactional on OOM...OK
+221/1017 http3.runtime.development.tests.send.test.HTTP/3 development datagram routing splits coalesced frames...OK
+222/1017 http3.runtime.datagram.tests.routing.test.HTTP/3 CONNECT datagram routing preserves first terminal...OK
+223/1017 http3.runtime.datagram.tests.routing.test.HTTP/3 CONNECT datagram routing maps terminal errors...OK
+224/1017 http3.runtime.handshake_client_pool.test.HTTP/3 handshake client pool reuses one authenticated connection...OK
+225/1017 http3.runtime.handshake_client_pool.test.HTTP/3 handshake client pool enforces checked-out capacity...OK
+226/1017 http3.runtime.handshake_client_pool.test.HTTP/3 handshake client pool timeout and close wake waiters...OK
+227/1017 http3.runtime.handshake_client_pool.test.HTTP/3 handshake client pool discards GOAWAY leases...OK
+228/1017 http3.runtime.handshake_client_pool.test.HTTP/3 handshake client pool releases failed reservations...OK
+229/1017 http3.runtime.handshake_client_pool.test.HTTP/3 handshake client pool zero idle capacity releases totals...OK
+230/1017 http3.runtime.qpack.state_tests.test.HTTP/3 peer uni classification waits for reordered FIN and retires empty streams...OK
+231/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK decoder state reassembles split and reordered encoder instructions...OK
+232/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK decoder state retains a partial instruction and acknowledges field section...OK
+233/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK decoder state rejects capacity overflow and critical stream FIN...OK
+234/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK state rejects duplicate peer critical streams...OK
+235/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK encoder state waits for insert acknowledgment before dynamic reference...OK
+236/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK encoder binds once to peer SETTINGS capacity...OK
+237/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK encoder spends the peer blocked-stream budget...OK
+238/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK Section Ack releases speculative blocked streams...OK
+239/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK Stream Cancellation releases blocked-stream credit...OK
+240/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK encoder state protects referenced entries from eviction...OK
+241/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK stream cancellation compacts pending sections stably...OK
+242/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK stream cancellation without references is a no-op...OK
+243/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK pending section index repairs shifted streams...OK
+244/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK encoder state rejects invalid decoder feedback...OK
+245/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK encoder state is transactional under allocation failure...OK
+246/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK large reference scratch OOM rolls back encoder state...OK
+247/1017 http3.runtime.qpack.state_tests.test.HTTP/3 QPACK large reference reserve OOM rolls back encoder state...OK
+248/1017 http3.runtime.qpack.state_tests.test.HTTP/3 speculative QPACK encoding is allocation-failure safe...OK
+249/1017 http3.runtime.qpack.tests.writer.test.HTTP/3 dynamic request writer inserts first and compresses after decoder feedback...OK
+250/1017 http3.runtime.qpack.tests.writer.test.HTTP/3 dynamic response writer tracks informational final and trailer sections...OK
+251/1017 http3.runtime.qpack.tests.writer.test.HTTP/3 streaming request head adds and validates content length...OK
+252/1017 http3.runtime.qpack.tests.writer.test.HTTP/3 streaming response head enforces bodyless status...OK
+253/1017 http3.runtime.qpack.tests.writer.test.HTTP/3 dynamic writer is leak-free under allocation failure...OK
+254/1017 http3.runtime.qpack.tests.writer.test.HTTP/3 dynamic HEADERS reuse one output allocation...OK
+255/1017 http3.runtime.qpack.tests.integration.test.HTTP/3 protected runtime sends a speculative QPACK request...OK
+256/1017 http3.runtime.qpack.tests.integration.test.HTTP/3 protected runtime reuses acknowledged dynamic QPACK entries...OK
+257/1017 http3.runtime.qpack.tests.request_transport.test.HTTP/3 protected server decodes dynamic QPACK request and sends feedback...OK
+258/1017 http3.runtime.qpack.tests.request_transport.test.HTTP/3 protected server resumes multiple blocked QPACK requests...OK
+259/1017 http3.runtime.qpack.tests.request_transport.test.HTTP/3 protected server closes when zero blocked streams are advertised...OK
+260/1017 http3.runtime.qpack.tests.response_transport.test.HTTP/3 protected client decodes dynamic QPACK response and sends feedback...OK
+261/1017 http3.runtime.qpack.tests.response_transport.test.HTTP/3 protected client closes when zero blocked streams are advertised...OK
+262/1017 http3.runtime.control.receive_tests.test.HTTP/3 promised push ID set preserves sparse membership compactly...OK
+263/1017 http3.runtime.control.receive_tests.test.HTTP/3 GOAWAY validates role-specific identifiers...OK
+264/1017 http3.runtime.control.receive_tests.test.HTTP/3 client rejects server-only control frames...OK
+265/1017 http3.runtime.control.receive_tests.test.HTTP/3 role-aware control extensions avoid state snapshots...OK
+266/1017 http3.runtime.control.receive_tests.test.HTTP/3 role-aware control rejects oversized priority declaration transactionally...OK
+267/1017 http3.runtime.control.receive_tests.test.HTTP/3 client rejects split server-only control frame transactionally...OK
+268/1017 http3.runtime.control.receive_tests.test.HTTP/3 server validates every batched priority update transactionally...OK
+269/1017 http3.runtime.control.receive_tests.test.HTTP/3 ignored priority update cannot precede SETTINGS...OK
+270/1017 http3.runtime.control.receive_tests.test.HTTP/3 server rejects unpromised CANCEL_PUSH transactionally...OK
+271/1017 http3.runtime.control.receive_tests.test.HTTP/3 runtime rejects closed critical streams...OK
+272/1017 http3.runtime.control.receive_tests.test.HTTP/3 runtime rejects non-empty QPACK critical streams...OK
+273/1017 http3.runtime.control.receive_tests.test.HTTP/3 runtime rejects critical stream reset requests...OK
+274/1017 http3.runtime.control.tests.integration.test.HTTP/3 connection control frames advance control stream offset...OK
+275/1017 http3.runtime.control.tests.integration.test.HTTP/3 protected runtime sends and accumulates RFC 9412 origins...OK
+276/1017 http3.runtime.control.tests.integration.test.HTTP/3 protected client sends persistent priority updates...OK
+277/1017 http3.runtime.control.tests.integration.test.HTTP/3 protected client advertises and cancels server push IDs...OK
+278/1017 http3.runtime.control.send_tests.test.HTTP/3 control frame splitting uses caller storage transactionally...OK
+279/1017 http3.runtime.control.send_tests.test.HTTP/3 protected critical streams reuse send scratch...OK
+280/1017 http3.runtime.control.send_tests.test.HTTP/3 connection SETTINGS allocation failure rolls back state...OK
+281/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 server request priorities move into active lifecycle...OK
+282/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router handles duplicate reset idempotently...OK
+283/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router classifies reordered peer uni streams by prefix...OK
+284/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router returns QPACK receive credit to QUIC...OK
+285/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 aggregate request returns copied receive credit before FIN...OK
+286/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router retires empty and unknown uni streams...OK
+287/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router preserves reordered and consumed WebTransport uni prefix...OK
+288/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router preserves reordered WebTransport bidi prefix...OK
+289/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router preserves reset WebTransport uni stream...OK
+290/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router ignores late STREAM after QUIC reclamation...OK
+291/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request reset automatically registers QUIC retirement...OK
+292/1017 http3.runtime.receive.routing.tests.request.test.HTTP/3 request router enforces blocked budget across buffered and streaming sets...OK
+293/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response reset preserves buffered stream when QPACK feedback allocation fails...OK
+294/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router requests QPACK insert-count feedback...OK
+295/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router classifies reordered peer uni streams by prefix...OK
+296/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router returns QPACK receive credit to QUIC...OK
+297/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router returns control receive credit to QUIC...OK
+298/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 aggregate response returns copied receive credit before FIN...OK
+299/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router retires empty and unknown uni streams...OK
+300/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router preserves reordered and consumed WebTransport uni prefix...OK
+301/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router preserves reset WebTransport uni stream...OK
+302/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router preserves reordered WebTransport bidi reset...OK
+303/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 fragmented push prefix credits QUIC once and reset retires stream...OK
+304/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router enforces blocked budget across buffered and streaming sets...OK
+305/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 response router distinguishes allocated extension and future IDs...OK
+306/1017 http3.runtime.receive.routing.tests.response.test.HTTP/3 buffered blocked budget stops at unread DATA...OK
+307/1017 http3.runtime.receive.tests.connection_error.test.HTTP/3 protocol failures install exact connection close codes...OK
+308/1017 http3.runtime.receive.tests.connection_error.test.HTTP/3 protected protocol failures emit exact application close...OK
+309/1017 http3.runtime.receive.tests.runtime_close.test.HTTP/3 protected client closes when peer stops a critical stream...OK
+310/1017 http3.runtime.receive.tests.runtime_close.test.HTTP/3 protected client closes on invalid SETTINGS...OK
+311/1017 http3.runtime.receive.tests.runtime_close.test.HTTP/3 protected client closes on WebTransport frame on control stream...OK
+312/1017 http3.runtime.receive.tests.runtime_close.test.HTTP/3 protected client closes on invalid QPACK encoder instruction...OK
+313/1017 http3.runtime.receive.tests.runtime_close.test.HTTP/3 protected client closes on duplicate QPACK encoder streams...OK
+314/1017 http3.runtime.receive.tests.runtime_close.test.HTTP/3 protected server closes on unpromised CANCEL_PUSH...OK
+315/1017 http3.runtime.receive.tests.runtime_close.test.HTTP/3 protected server closes on ORIGIN request frame...OK
+316/1017 http3.runtime.send.tests.body.test.HTTP/3 response capacity accounts separately for flow and packet overhead...OK
+317/1017 http3.runtime.send.tests.body.test.HTTP/3 direction-aware paced defaults adapt to the packet budget...OK
+318/1017 http3.runtime.send.tests.body.test.HTTP/3 body batch validates transport progress before commit...OK
+319/1017 http3.runtime.send.tests.body.test.HTTP/3 protected DATA send retries without allocation...OK
+320/1017 http3.runtime.send.tests.body.test.HTTP/3 protected body batch sends and rejects duplicate streams...OK
+321/1017 http3.runtime.send.tests.paced_body.test.HTTP/3 paced DATA deadline keeps complete committed prefix and connection usable...OK
+322/1017 http3.runtime.send.tests.message.test.HTTP/3 Push send scratch rolls back QPACK references on allocation failure...OK
+323/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 stateful packetizer fails closed after a visible prefix...OK
+324/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 stateful packetizer deadline preserves zero progress and closes after visible prefix...OK
+325/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 protected sender rejects reuse after a visible prefix...OK
+326/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 protected sender deadline rejects reuse after a completed batch...OK
+327/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 protected sender detects a prior completed packet batch...OK
+328/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 zero-progress send failure remains retryable...OK
+329/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 protected sender retires sealed packets after interceptor allocation failure...OK
+330/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 protected body batch commits only a visible prefix...OK
+331/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 protected body deadline resumes after a complete packet batch...OK
+332/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 stateful body batch returns socket-visible error prefix...OK
+333/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 stateful body batch preflights later oversized packet...OK
+334/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 deadline body batch retains socket-visible error prefix...OK
+335/1017 http3.runtime.send.tests.partial_send.test.HTTP/3 protected send state reuses batch scratch...OK
+336/1017 http3.runtime.send.tests.protected_batch_deadline.test.HTTP/3 protected batch deadline preserves actual DATA prefix and suffix reuse...OK
+337/1017 http3.runtime.send.tests.protected_batch_deadline.test.HTTP/3 protected batch deadline preserves network error with committed prefix...OK
+338/1017 http3.runtime.send.tests.development_deadline.test.HTTP/3 development socket deadline cancels actual blocked send and joins...OK
+339/1017 http3.runtime.send.tests.development_deadline.test.HTTP/3 development socket deadline preserves actual network error...OK
+340/1017 http3.runtime.send.tests.development_deadline.test.HTTP/3 development socket deadline keeps completed RESET STOP race successful...OK
+341/1017 http3.runtime.send.tests.development_deadline.test.HTTP/3 development socket deadline keeps original budget across head packets...OK
+342/1017 http3.runtime.send.tests.development_deadline.test.HTTP/3 development socket deadline rolls back head and DATA on unavailable watcher...OK
+343/1017 http3.runtime.send.tests.development_deadline.test.HTTP/3 development socket deadline rejects expired and foreign clocks before send...OK
+344/1017 http3.runtime.stream.reader_tests.test_0...OK
+345/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental reader rejects unbufferable field section from header...OK
+346/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental reader enforces cumulative body budget...OK
+347/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental reader streams DATA through bounded window...OK
+348/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental response reader emits informational and detects truncation...OK
+349/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental request reader distinguishes missing head and truncated frame...OK
+350/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental message reader rejects misplaced registered frames...OK
+351/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental message reader skips unknown extension frames...OK
+352/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental response reader permits PUSH_PROMISE after trailers...OK
+353/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental response reader owns dynamic PUSH_PROMISE before final head...OK
+354/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental response reader detects dynamic PUSH_PROMISE cancellation...OK
+355/1017 http3.runtime.stream.reader_tests.test.HTTP/3 incremental reader retries blocked HEADERS transactionally...OK
+356/1017 http3.runtime.stream.reader_tests.test.HTTP/3 response reader borrows DATA before consuming the accepted prefix...OK
+357/1017 http3.runtime.stream.set_tests.test.HTTP/3 streaming request reset queue reuses consumed FIFO slots...OK
+358/1017 http3.runtime.stream.set_tests.test.HTTP/3 targeted request reset preserves unrelated FIFO entries...OK
+359/1017 http3.runtime.stream.set_tests.test.HTTP/3 streaming request reset preparation is idempotent...OK
+360/1017 http3.runtime.stream.set_tests.test.HTTP/3 streaming message set indexes active readers...OK
+361/1017 http3.runtime.stream.set_tests.test.HTTP/3 streaming request polling rotates between busy streams...OK
+362/1017 http3.runtime.stream.set_tests.test.HTTP/3 streaming response polling skips idle and stale cursors...OK
+363/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 push stream set binds promise and streams response...OK
+364/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 push stream set retains response until promise arrives...OK
+365/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 push polling rotates across busy streams...OK
+366/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 push polling skips unpromised and stale cursor streams...OK
+367/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 push cancellation queue reuses consumed FIFO slots...OK
+368/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 completed push history preserves sparse IDs compactly...OK
+369/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 cancelled promise drains one late push stream...OK
+370/1017 http3.runtime.stream.push.state_tests.test.HTTP/3 cancelled dynamic push requires decoder stream cancellation...OK
+371/1017 http3.runtime.stream.push.tests.control.test.HTTP/3 protected client sends priority update for promised push...OK
+372/1017 http3.runtime.stream.push.tests.events.test.HTTP/3 protected client streams owned push promise events...OK
+373/1017 http3.runtime.stream.push.tests.events.test.HTTP/3 protected client retains pending push cancellation on send failure...OK
+374/1017 http3.runtime.stream.push.tests.events.test.HTTP/3 protected client resumes pending push cancellation after deadline...OK
+375/1017 http3.runtime.stream.push.tests.events.test.HTTP/3 protected client streams promised push response...OK
+376/1017 http3.runtime.stream.push.tests.aggregate.test.HTTP/3 protected client aggregates promised push response...OK
+377/1017 http3.runtime.stream.push.tests.aggregate.test.HTTP/3 protected aggregate response rolls back promise on malformed final head...OK
+378/1017 http3.runtime.stream.push.tests.aggregate.test.HTTP/3 protected aggregate response queues QPACK ack across send failure...OK
+379/1017 http3.runtime.stream.push.tests.aggregate.test.HTTP/3 protected streaming response preflights QPACK ack...OK
+380/1017 http3.runtime.stream.push.tests.aggregate.test.HTTP/3 protected aggregate push deadline preserves progress...OK
+381/1017 http3.runtime.stream.push.tests.aggregate_state.test.HTTP/3 push aggregate transfers owned response without copying...OK
+382/1017 http3.runtime.stream.push.tests.aggregate_state.test.HTTP/3 push aggregate rejects unfinished state...OK
+383/1017 http3.runtime.stream.push.tests.aggregate_state.test.HTTP/3 push aggregate transfers response ownership without allocation...OK
+384/1017 http3.runtime.stream.push.tests.aggregate_state.test.HTTP/3 push aggregate preserves state when body transfer is OOM...OK
+385/1017 http3.runtime.stream.push.tests.send.test.HTTP/3 protected server sends promised push response...OK
+386/1017 http3.runtime.stream.push.tests.send.test.HTTP/3 handshake paced push crosses small connection and stream windows...OK
+387/1017 http3.runtime.stream.push.tests.send.test.HTTP/3 handshake paced push stops after client cancellation...OK
+388/1017 http3.runtime.stream.push.tests.send.test.HTTP/3 handshake paced push timeout retires only its streams...OK
+389/1017 http3.runtime.stream.push.tests.send.test.HTTP/3 protected server paced push timeout retires only its streams...OK
+390/1017 http3.runtime.server.tests.protected.test.HTTP/3 protected runtime exchanges request and response over QUIC 1-RTT...OK
+391/1017 http3.runtime.server.tests.protected.test.HTTP/3 protected server retains interleaved request streams...OK
+392/1017 http3.runtime.server.tests.gro.test.HTTP/3 protected server drains GRO request batch one packet at a time...OK
+393/1017 http3.runtime.server.tests.gro.test.HTTP/3 protected client drains GRO response batch one packet at a time...OK
+394/1017 http3.runtime.server.tests.limits.test.HTTP/3 protected server bounds concurrent request streams...OK
+395/1017 http3.runtime.server.tests.limits.test.HTTP/3 runtime rejects blocked-stream limit above retention bound...OK
+396/1017 http3.runtime.server.tests.lifecycle.test.HTTP/3 protected cancellation clears request state on send failure...OK
+397/1017 http3.runtime.server.tests.lifecycle.test.HTTP/3 protected aggregate request queues QPACK ack across send failure...OK
+398/1017 http3.runtime.server.tests.lifecycle.test.HTTP/3 protected streaming request preflights QPACK ack...OK
+399/1017 http3.runtime.server.tests.lifecycle.test.HTTP/3 protected server surfaces request reset and clears reassembly...OK
+400/1017 http3.runtime.server.tests.lifecycle.test.HTTP/3 protected server performs two-phase graceful shutdown...OK
+401/1017 http3.runtime.server.tests.streaming.test.HTTP/3 protected runtime streams request and response DATA chunks...OK
+402/1017 http3.runtime.server.tests.streaming.test.HTTP/3 protected server streams interleaved requests through small windows...OK
+403/1017 http3.runtime.server.tests.receive.test.HTTP/3 protected server polls buffered request events...OK
+404/1017 http3.runtime.server.tests.receive.test.HTTP/3 protected aggregate request deadline preserves progress...OK
+405/1017 http3.runtime.server.tests.receive.test.HTTP/3 protected server reports streamed request reset with stream id...OK
+406/1017 http3.runtime.server.complete_response_tests.test.HTTP/3 complete response crosses fixed windows with informational fields and trailers...OK
+407/1017 http3.runtime.server.complete_response_tests.test.HTTP/3 complete response validates every field before output and retains zero-byte owner...OK
+408/1017 http3.runtime.server.complete_response_tests.test.HTTP/3 complete response queues refused cancellation and retries before a sibling...OK
+409/1017 http3.runtime.server.complete_response_tests.test.HTTP/3 complete response timeout retires its stream and preserves siblings...OK
+410/1017 http3.runtime.server.complete_response_tests.test.HTTP/3 complete response retains cancellation until an incomplete upload terminates...OK
+411/1017 http3.runtime.server.complete_response_tests.test.HTTP/3 response cancellation survives acknowledged reset reclamation...OK
+412/1017 http3.runtime.client.tests.protected.test.HTTP/3 protected client retains interleaved responses...OK
+413/1017 http3.runtime.client.tests.protected.test.HTTP/3 protected client reports next response reset without lifecycle allocation...OK
+414/1017 http3.runtime.client.tests.protected.test.HTTP/3 protected client polls interleaved streaming responses...OK
+415/1017 http3.runtime.client.tests.deadline.test.HTTP/3 protected response deadlines preserve aggregate and streaming progress...OK
+416/1017 http3.runtime.client.tests.deadline.test.HTTP/3 protected peer SETTINGS deadline retains early response...OK
+417/1017 http3.runtime.client.resolver_tests.test.HTTP3 application resolver bypasses literal URI and Alt-Svc routes...OK
+418/1017 http3.runtime.client.resolver_tests.test.HTTP3 application resolver maps its deadline timeout...OK
+419/1017 http3.runtime.client.resolver_tests.test.HTTP3 address attempt timeout cannot extend total deadline...OK
+420/1017 http3.runtime.client.happy_eyeballs_tests.test_0...OK
+421/1017 http3.runtime.client.happy_eyeballs_tests.test.HTTP3 owning Happy Eyeballs races dual-family URI handshakes...OK
+422/1017 http3.runtime.client.happy_eyeballs_tests.test.HTTP3 Happy Eyeballs validates policy and alternate bind family...OK
+423/1017 http3.runtime.client.happy_eyeballs_tests.test.HTTP3 Happy Eyeballs offers zero RTT only on the first attempt...OK
+424/1017 http3.runtime.client.happy_eyeballs_tests.test.HTTP3 Alt-Svc timeout forms reject non-positive budgets before routing...OK
+425/1017 http3.runtime.client.race_admission_tests.test.HTTP3 connection race admission preserves handshake timeout before allocation...OK
+426/1017 http3.runtime.client.race_admission_tests.test.HTTP3 connection race admission rejects a resolver result at the expired deadline...OK
+427/1017 http3.runtime.client.race_storage_tests.test.HTTP3 connection race storage keeps handshake configuration out of candidate allocations...race storage context_bytes=3008 candidates=1 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=8 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=9 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=64 small_bytes=0 large_bytes=0 allocations=0/0
+OK
+428/1017 http3.runtime.client.race_storage_tests.test.HTTP3 connection race storage retains handshake configuration through canceled result cleanup...OK
+429/1017 http3.runtime.client.race_pool_tests.test.HTTP3 connection race pool bounds handshake result storage by concurrent attempts...race pool result_bytes=20208 candidates=1/64 max_in_flight=1 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20208 candidates=2/64 max_in_flight=2 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20208 candidates=8/64 max_in_flight=8 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20208 candidates=9/64 max_in_flight=9 allocated_bytes=182448/182448 allocations=1/1
+race pool result_bytes=20208 candidates=64/64 max_in_flight=64 allocated_bytes=1298464/1298464 allocations=2/2
+OK
+430/1017 http3.runtime.client.owned_head_tests.test.HTTP/3 owned request head preflight leaves unallocated streams unowned...OK
+431/1017 http3.runtime.client.owned_head_tests.test.HTTP/3 owned request head submits FIN for an empty ordinary request...OK
+432/1017 http3.runtime.client.complete_request.test_0...OK
+433/1017 http3.runtime.qpack.tests.cancellation.test.HTTP/3 local request cancellation accepts a delayed QPACK Section Ack...OK
+434/1017 http3.runtime.qpack.tests.cancellation.test.HTTP/3 local request cancellation retains QPACK entries until peer cancellation...OK
+435/1017 http3.runtime.qpack.tests.cancellation.test.HTTP/3 cancellation signals QPACK abandonment before response HEADERS...OK
+436/1017 http3.runtime.qpack.tests.cancellation.test.HTTP/3 request completion retains QPACK references for delayed peer acknowledgment...OK
+437/1017 http3.runtime.qpack.tests.cancellation.test.HTTP/3 QPACK feedback one-byte prefix remains retryable and preserves queued instructions...OK
+438/1017 http3.runtime.qpack.tests.decoder_progress.test.HTTP/3 QPACK decoder acknowledges committed inserts across every allocation failure...OK
+439/1017 http3.runtime.qpack.tests.decoder_progress.test.HTTP/3 QPACK decoder resumes an OOM batch without losing or duplicating insert feedback...OK
+440/1017 http3.runtime.qpack.tests.decoder_progress.test.HTTP/3 QPACK decoder preserves successful insert feedback before an invalid later instruction...OK
+441/1017 http3.runtime.connect_udp_tests.test.HTTP/3 typed CONNECT-UDP exchanges Context ID zero payloads...OK
+442/1017 http3.runtime.connect_udp_dispatcher_relay_tests.test.HTTP/3 dispatcher relay fairly serves two CONNECT-UDP sessions...OK
+443/1017 http3.runtime.connect_ip_tests.test.HTTP/3 CONNECT-IP keeps Capsules and DATAGRAM packets on one Session...OK
+444/1017 http3.runtime.connect_ip_dispatcher_tests.test.HTTP/3 endpoint dispatcher CONNECT-IP polls both planes...OK
+445/1017 http3.runtime.client.batch_tests.test.HTTP/3 handshake batch correlates reversed responses and isolates deadline...OK
+446/1017 http3.runtime.redirect_tests.test.HTTP3 URI redirect establishes fresh authenticated connection...OK
+447/1017 http3.runtime.redirect_tests.test.HTTP3 redirect timeout rejects zero budget before I/O...OK
+448/1017 http3.runtime.client.tests.streaming.test.HTTP/3 protected client streams large response through small window...OK
+449/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool waits on a shared connection budget under one deadline...OK
+450/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 unbounded request reclaims a shared connection slot...OK
+451/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 URI connect timeout validates and preserves one deadline...OK
+452/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 direct and URI deadline APIs reject expired deadlines...OK
+453/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 request timeout rejects a non-positive budget...OK
+454/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool releases a timed-out URI handshake reservation...OK
+455/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool acquire deadline bounds a custom connector...OK
+456/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool request timeout rejects a non-positive budget...OK
+457/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool refuses Alt-Svc without an explicit route connector...OK
+458/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool requires redirect-aware Alt-Svc isolation hook...OK
+459/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool preserves origin over Alt-Svc routing and reuses QUIC...OK
+460/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 pool coalesces only certificate-authorized ORIGIN entries and honors 421...OK
+461/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 handshake client pool replaces idle capacity across origins...OK
+462/1017 http3.runtime.handshake_client_pool_tests.test.HTTP/3 handshake client pool admits capacity waiters in FIFO order...OK
+463/1017 http3.runtime.handshake_client_pool.admission_tests.test.HTTP/3 pool deadline bounds initial mutex admission and unused waiter cleanup...OK
+464/1017 http3.runtime.handshake_client_pool.admission_tests.test.HTTP/3 pool queued timeout and cancellation return before waiter cleanup lock...OK
+465/1017 http3.runtime.handshake_client_pool.retirement_tests.test.HTTP/3 pool closing during connect destroys the client before retiring once...OK
+466/1017 http3.runtime.handshake_client_pool.retirement_tests.test.HTTP/3 pool failed connection retirement returns under cleanup contention...OK
+467/1017 http3.runtime.handshake_client_pool.retirement_tests.test.HTTP/3 pool bounds final connection admission and retires a completed client once...OK
+468/1017 http3.runtime.handshake_client_pool.return_tests.test.HTTP/3 pool deadline close retains published client while an admitted publisher is pending...OK
+469/1017 http3.runtime.handshake_client_pool.return_tests.test.HTTP/3 pool deadline close preserves a checked out lease until its owner returns...OK
+470/1017 http3.runtime.handshake_client_pool.return_tests.test.HTTP/3 pool collector delay preserves the original returned connection idle age...OK
+471/1017 http3.runtime.handshake_client_pool.return_tests.test.HTTP/3 pool connection return preserves client ownership under occupied pool mutex...OK
+472/1017 http3.runtime.handshake_client_pool.return_tests.test.HTTP/3 pool late return after close retires resource and lease counts once...OK
+473/1017 http3.runtime.handshake_client_pool.batch_tests.test.HTTP/3 exclusive pool batches direct and Alt-Svc URI requests on one connection...OK
+474/1017 http3.runtime.handshake_client_pool.shared_tests.test.HTTP/3 cloneable senders coalesce requests through one pool driver...OK
+475/1017 http3.runtime.handshake_client_pool.shared_route_tests.test.HTTP/3 shared route drivers avoid cross-origin head-of-line blocking...OK
+476/1017 http3.runtime.handshake_client_pool.shared_authority_tests.test.HTTP/3 active route coalesces normalized authorized ORIGIN and honors 421...OK
+477/1017 http3.runtime.handshake_client_pool_redirect_tests.test.HTTP/3 pool follows same-origin redirect on one connection...OK
+478/1017 http3.runtime.handshake_client_pool_redirect_tests.test.HTTP/3 pool redirects across origins with isolated credentials...OK
+479/1017 http3.runtime.handshake_client_pool_redirect_tests.test.HTTP/3 pool blocks configured client identity across origins...OK
+480/1017 http3.runtime.handshake_client_pool_redirect_tests.test.HTTP/3 pool redirect rejects zero timeout before I/O...OK
+481/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool routes two origins through one endpoint...OK
+482/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool migrates from IPv4 to IPv6 on zio...OK
+483/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool migrates from IPv6 to IPv4 on zio...OK
+484/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool validates migration endpoint options...OK
+485/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool restores the original path after migration timeout on zio...OK
+486/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool releases failed handshake capacity...OK
+487/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool batches two streaming uploads...OK
+488/1017 http3.runtime.shared_handshake_client_pool_tests.test.HTTP/3 shared pool enforces leased capacity...OK
+489/1017 http3.runtime.shared_handshake_client_pool_socks5_tests.test.shared HTTP3 SOCKS5 releases failed pending domain routes...OK
+490/1017 http3.runtime.shared_handshake_client_pool_happy_eyeballs_tests.test.HTTP/3 shared synchronous acquire races both endpoint families...OK
+491/1017 http3.runtime.shared_handshake_client_pool_happy_eyeballs_tests.test.HTTP/3 shared Happy Eyeballs deadline cancels every route...OK
+492/1017 http3.runtime.shared_handshake_client_pool.completion_wait_tests.test.HTTP/3 shared synchronous acquire wakes on resolver completion...OK
+493/1017 http3.runtime.shared_handshake_client_pool.completion_wait_tests.test.HTTP/3 shared synchronous acquire cancels its resolver and endpoint wait...OK
+494/1017 http3.runtime.shared_handshake_client_pool.acquisition_deadline_tests.test.HTTP/3 shared acquisition deadline cancels a slow synchronous resolver...OK
+495/1017 http3.runtime.shared_handshake_client_pool.acquisition_deadline_tests.test.HTTP/3 shared acquisition deadline wakes a request driver before its request budget...OK
+496/1017 http3.runtime.shared_handshake_client_pool_request_tests.test.HTTP/3 shared endpoint transactions multiplex one lease...OK
+497/1017 http3.runtime.shared_handshake_client_pool_stream_tests.test.HTTP/3 shared endpoint stream transaction writes and reads incrementally...OK
+498/1017 http3.runtime.shared_handshake_client_pool_stream_dispatcher_tests.test.HTTP/3 shared dispatcher streams a request and response...OK
+499/1017 http3.runtime.shared_handshake_client_pool_dispatcher_tests.test.HTTP/3 shared endpoint dispatcher drives routes and isolated deadlines...OK
+500/1017 http3.runtime.shared_handshake_client_pool_dispatcher_tests.test.HTTP/3 shared endpoint dispatcher retries accepted 425 once...OK
+501/1017 http3.runtime.shared_handshake_client_pool_dispatcher_tests.test.HTTP/3 shared endpoint dispatcher returns retry 425 without looping...OK
+502/1017 http3.runtime.shared_handshake_client_pool_dispatcher_tests.test.HTTP/3 shared endpoint dispatcher replays TLS-rejected early data...OK
+503/1017 http3.runtime.shared_handshake_client_pool_dispatcher_tests.test.HTTP/3 shared endpoint replays early data after address timeout...OK
+504/1017 http3.runtime.shared_handshake_client_pool_handshake_progress_tests.test.HTTP/3 shared endpoint pending handshake does not block established response...OK
+505/1017 http3.runtime.shared_handshake_client_pool_concurrent_handshake_tests.test.HTTP/3 shared endpoint starts independent route handshakes concurrently...OK
+506/1017 http3.runtime.shared_handshake_client_pool_concurrent_handshake_tests.test.HTTP/3 shared endpoint promotes concurrent route handshakes...OK
+507/1017 http3.runtime.shared_handshake_client_pool.alt_svc_tests.test.HTTP/3 shared pool scopes Alt-Svc tickets coalesces ORIGIN and applies 421...OK
+508/1017 http3.runtime.shared_handshake_client_pool_redirect_tests.test.HTTP/3 shared pool transaction reuses one redirect connection...OK
+509/1017 http3.runtime.shared_handshake_client_pool_redirect_tests.test.HTTP/3 shared pool transaction isolates cross-origin replay...OK
+510/1017 http3.runtime.shared_handshake_client_pool_redirect_tests.test.HTTP/3 shared pool transaction blocks cross-origin client identity...OK
+511/1017 http3.runtime.shared_handshake_client_pool_redirect_tests.test.HTTP/3 shared pool redirect rejects zero timeout before I/O...OK
+512/1017 http3.runtime.development_streaming_tests.test.HTTP/3 dev streaming roundtrip isolates two peers using stream zero...OK
+513/1017 http3.runtime.development_streaming_tests.test.HTTP/3 dev streaming timeout preserves request and response progress...OK
+514/1017 http3.runtime.development_streaming_tests.test.HTTP/3 dev streaming rejects invalid timeout and deadline...OK
+515/1017 http3.runtime.development_streaming_tests.test.HTTP/3 dev streaming enforces content length and terminal state...OK
+516/1017 http3.runtime.development_streaming_tests.test.HTTP/3 dev streaming keeps extended CONNECT directions open...OK
+517/1017 http3.runtime.development_streaming_tests.test.HTTP/3 dev streaming cancellation uses valid local final sizes...OK
+518/1017 http3.runtime.development_streaming_tests.test.HTTP/3 dev informational response reset retires prefix offset...OK
+519/1017 http3.runtime.development_server_tests.test.HTTP/3 dev runtime fragments large final headers within UDP MTU...OK
+520/1017 http3.runtime.development_server_tests.test.HTTP/3 dev aggregate request preserves ready state across allocation failure...OK
+521/1017 http3.runtime.development_server_tests.test.HTTP/3 dev runtime serves concurrent clients end to end...OK
+522/1017 http3.runtime.development_server_tests.test.HTTP/3 dev concurrent handler converts informational status and isolates its error...OK
+523/1017 http3.runtime.development_server_tests.test.HTTP/3 dev runtime correlates handler failure with owned request...OK
+524/1017 http3.runtime.development.server_peer.state_tests.test.HTTP/3 dev streaming adoption preserves partial aggregate request...OK
+525/1017 http3.runtime.development.server_peer.state_tests.test.HTTP/3 head polling retires only unadmitted resets...OK
+526/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 client handshakes through one endpoint socket owner...OK
+527/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 source-driven client handshake has a total timeout...OK
+528/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 sessions consume dispatcher packets without socket races...OK
+529/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 clients poll dispatcher-routed responses without socket races...OK
+530/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 borrowed response packet preserves any-response FIN across pacing...OK
+531/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 push once poll preserves FIN across pacing...OK
+532/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 request once send preserves its stream across pacing...OK
+533/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 dispatcher shutdown retries GOAWAY transactionally...OK
+534/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 dispatcher server ORIGIN retries transactionally...OK
+535/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 tryStartRequest stream limit is transactional and nonblocking...OK
+536/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 dispatcher-bound abandon never waits for pacing...OK
+537/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 request body parts remain transactional across pacing...OK
+538/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 request body batch preserves every stream across pacing...OK
+539/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 flow-blocked request retry retains response semantics...OK
+540/1017 http3.runtime.endpoint_dispatcher_tests.test.HTTP/3 streaming request once sends retry every stage...OK
+541/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint request polling defers paced feedback...OK
+542/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint malformed request cancellation is retryable...OK
+543/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint server exposes bounded callback loop API...OK
+544/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint batch receive retains requests beyond caller storage...OK
+545/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 handshake server rejects a non-positive recovery drain budget...OK
+546/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint callback refreshes timers after application sends...OK
+547/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint transport callback refreshes timers after adapter sends...OK
+548/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint request poll mirrors automatic stream-credit retry timer...OK
+549/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint request poll refreshes timers before returning an error...OK
+550/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint packet error replaces stale timer with close expiry...OK
+551/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint server validates receive deadlines...OK
+552/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint reports an admission timeout as a typed failure...OK
+553/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint server rotates ready request sessions fairly...OK
+554/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint server owns concurrent handshakes and requests...OK
+555/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint total connection limit releases on removal...OK
+556/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint transport loop observes shutdown while idle...OK
+557/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint request loop observes shutdown while idle...OK
+558/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint callback loop serves concurrent connections...OK
+559/1017 http3.runtime.endpoint_server_tests.test.HTTP/3 endpoint removes a connection when its close timer expires...OK
+560/1017 http3.runtime.endpoint_handler_supervisor_tests.test.HTTP/3 endpoint handler supervisor observes shutdown while idle...OK
+561/1017 http3.runtime.endpoint_handler_supervisor_tests.test.HTTP/3 endpoint handler supervisor runs owned requests concurrently...OK
+562/1017 http3.runtime.endpoint_handler_supervisor_tests.test.HTTP/3 endpoint handler supervisor isolates handler failure...OK
+563/1017 http3.runtime.endpoint_handler_supervisor_tests.test.HTTP/3 endpoint replay policy sends 425 before handler side effects...OK
+564/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake server timeout bounds the first Initial wait...OK
+565/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake serveConnection handles bounded persistent requests...OK
+566/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake serveOne converts handler informational status to final 500...OK
+567/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake server automatically retires completed request streams...OK
+568/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake client automatically retires completed response streams...OK
+569/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake server request deadlines preserve progress...OK
+570/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake client rejects DATA on a HEAD response...OK
+571/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake serveOne propagates handler failure...OK
+572/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake admission owns generated CID and Initial lifecycle...OK
+573/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 routed Initial timeout validates before consuming event...OK
+574/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake supervisor exposes bounded idle receive...OK
+575/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake supervisor bounds and reports failed workers...OK
+576/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake supervisor expires a silent pending worker...OK
+577/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 admission worker enforces its absolute deadline...OK
+578/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake supervisor establishes concurrent clients...OK
+579/1017 http3.runtime.handshake_server_serve_tests.test.HTTP/3 handshake server rejects a non-HTTP/3 ALPN...OK
+580/1017 http3.runtime.cancellation_tests.test.HTTP/3 handshake server observes response cancellation and reuses connection...OK
+581/1017 http3.runtime.cancellation_tests.test.HTTP/3 handshake client resets malformed response and reuses connection...OK
+582/1017 http3.runtime.cancellation_tests.test.HTTP/3 handshake client closes on malformed QPACK response...OK
+583/1017 http3.runtime.cancellation_tests.test.HTTP/3 handshake server resets malformed request and accepts sibling...OK
+584/1017 http3.runtime.cancellation_tests.test.HTTP/3 handshake streaming response error preserves sibling...OK
+585/1017 http3.runtime.cancellation_tests.test.HTTP/3 handshake server aborts incomplete request and accepts sibling...OK
+586/1017 http3.runtime.cancellation_tests.test.HTTP/3 handshake client resets response without headers and preserves sibling...OK
+587/1017 http3.runtime.early_data_tests.test.HTTP/3 handshake streaming accepted early request exposes provenance...OK
+588/1017 http3.runtime.early_data_tests.test.HTTP/3 early-data request retries accepted 425 once in 1-RTT...OK
+589/1017 http3.runtime.early_data_tests.test.HTTP/3 early-data request returns accepted non-425 without replay...OK
+590/1017 http3.runtime.early_data_tests.test.HTTP/3 early-data request returns the 1-RTT 425 without a loop...OK
+591/1017 http3.runtime.early_data_tests.test.HTTP/3 early-data request replays TLS rejection in 1-RTT...OK
+592/1017 http3.runtime.early_data_tests.test.HTTP/3 early-data zero timeout preserves allocation and ticket state...OK
+593/1017 http3.runtime.early_data_tests.test.HTTP/3 malformed post-handshake ticket fail-closes response pump...OK
+594/1017 http3.runtime.informational_tests.test.HTTP/3 incremental response reader bounds informational heads...OK
+595/1017 http3.runtime.informational_tests.test.HTTP/3 protected client observes and bounds informational responses...OK
+596/1017 http3.runtime.informational_tests.test.HTTP/3 authenticated informational deadline variants validate and deliver...OK
+597/1017 http3.runtime.informational_tests.test.HTTP/3 protected receive-next correlates informational responses...OK
+598/1017 http3.runtime.informational_tests.test.HTTP/3 protected aggregate push correlates informational responses...OK
+599/1017 http3.runtime.informational_tests.test.HTTP/3 protected push 1xx overflow stops only the push stream...OK
+600/1017 http3.runtime.informational_tests.test.HTTP/3 streaming server sends 100 Continue before request body reads...OK
+601/1017 http3.runtime.informational_tests.test.HTTP/3 aggregate server sends 100 Continue before waiting for body...OK
+602/1017 http3.runtime.informational_tests.test.HTTP/3 aggregate server skips 100 Continue when the head ends the stream...OK
+603/1017 http3.runtime.informational_tests.test.HTTP/3 aggregate server omits 100 Continue without an Expect field...OK
+604/1017 http3.runtime.informational_tests.test.HTTP/3 aggregate 100 Continue is not repeated after a timeout...OK
+605/1017 http3.runtime.recovery_tests.test.HTTP/3 client recovery drain ignores pure receive credit...OK
+606/1017 http3.runtime.response_scheduler.tests.integration.test.HTTP/3 authenticated response preserves automatic Date beyond former field limit...OK
+607/1017 http3.runtime.response_scheduler.tests.integration.test.HTTP/3 handshake recovery drain retransmits a dropped final response...OK
+608/1017 http3.runtime.response_scheduler.tests.integration.test.HTTP/3 zio client drives recovery after its final ACK is dropped...OK
+609/1017 http3.runtime.response_scheduler.tests.integration.test.HTTP/3 handshake server schedules response bodies by priority...OK
+610/1017 http3.runtime.response_scheduler.tests.integration.test.HTTP/3 handshake scheduler shares incremental response bodies...OK
+611/1017 http3.runtime.response_scheduler.tests.integration.test.HTTP/3 handshake scheduler bypasses a blocked urgent response...OK
+612/1017 http3.runtime.response_scheduler.tests.integration.test.HTTP/3 handshake response scheduler honors live priority update...OK
+613/1017 http3.runtime.response_scheduler.tests.protected.test.HTTP/3 protected response scheduler honors request priority...OK
+614/1017 internal.testing.deadline_send_io.test_0...OK
+615/1017 http3.runtime.response_scheduler.core.test_0...OK
+616/1017 http3.runtime.client.uri.test.HTTP/3 URI address collection exceeds former 32 result limit...OK
+617/1017 http3.runtime.client.uri.test.HTTP/3 URI address collection remains intact on spill OOM...OK
+618/1017 http3.runtime.client.uri.test.HTTP/3 URI hostname resolution drains async lookup...OK
+619/1017 http3.runtime.client.uri.test.HTTP/3 URI lookup collector drains more results than queue capacity...OK
+620/1017 http3.runtime.client.uri.test.HTTP/3 URI lookup collector preserves an empty closed queue...OK
+621/1017 http3.runtime.client.uri.test.HTTP/3 URI endpoint parses authorities for handshake clients...OK
+622/1017 quic.initial_exchange.flight.test_0...OK
+623/1017 internal.owned_result_deadline.test_0...OK
+624/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler selects lowest sendable urgency...OK
+625/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler serializes non-incremental responses by stream ID...OK
+626/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler shares incremental responses...OK
+627/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler returns null without a sendable response...OK
+628/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler clamps response batch packet preference...OK
+629/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler iterator visits selected responses circularly...OK
+630/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler single pass replaces exclusive urgency...OK
+631/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler incremental selection matches array selection...OK
+632/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler delay budget supports bytes or packets...OK
+633/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler common workspace is allocation free...OK
+634/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler large workspace cleans up every allocation failure...OK
+635/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler large workspace uses at most two allocations...OK
+636/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler large workspace rejects duplicates...OK
+637/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler staged packets retain response indices...OK
+638/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler commit counts only sent final chunks...OK
+639/1017 http3.runtime.response_scheduler.core.tests.test.HTTP/3 scheduler stages a bounded circular selected pass...OK
+640/1017 http3.runtime.endpoint_handler_supervisor.test.HTTP/3 endpoint handler collector preserves early-data provenance...OK
+641/1017 http3.runtime.endpoint_handler_supervisor.test.HTTP/3 replay-risk policy bypasses ordinary requests...OK
+642/1017 http3.runtime.endpoint_dispatcher.control_retry_tests.test.HTTP/3 dispatcher client control frames retry transactionally...OK
+643/1017 http3.runtime.development.request_buffer.test.HTTP/3 development request buffer rejects mixed streams transactionally...OK
+644/1017 http3.runtime.development.request_buffer.test.HTTP/3 development request buffer drops unbufferable field section header...OK
+645/1017 http3.runtime.development.streams.test.HTTP/3 development peer cursors retire without live ID reuse...OK
+646/1017 http3.runtime.development.streams.test.HTTP/3 retired development peer drops incomplete stream prefix...OK
+647/1017 http3.runtime.development.datagram_queue.test.HTTP/3 development datagram queue bounds count bytes and ownership...OK
+648/1017 http3.origin_pool.test_0...OK
+649/1017 internal.retired_capacity.test_0...OK
+650/1017 internal.owned_fifo_admission.test_0...OK
+651/1017 http3.origin_pool.tests.test.HTTP/3 origin pool releases and acquires by normalized origin...OK
+652/1017 http3.origin_pool.tests.test.HTTP/3 origin pool matching prefers exact then oldest authorized origin...OK
+653/1017 http3.origin_pool.tests.test.HTTP/3 origin pool preserves global LRU across swap removal...OK
+654/1017 http3.origin_pool.tests.test.HTTP/3 origin pool breaks equal-time LRU ties by release order...OK
+655/1017 http3.origin_pool.tests.test.HTTP/3 origin pool accepts owned origin keys...OK
+656/1017 http3.origin_pool.tests.test.HTTP/3 origin pool releaseKey is transactional on allocation failure...OK
+657/1017 http3.origin_pool.tests.test.HTTP/3 origin pool disabled release does not allocate...OK
+658/1017 http3.origin_pool.tests.test.HTTP/3 origin pool enforces expiry and capacity...OK
+659/1017 http3.origin_pool.tests.test.HTTP/3 origin pool prunes expired idle handles explicitly...OK
+660/1017 http3.origin_pool.tests.test.HTTP/3 origin pool release ignores expired capacity occupants...OK
+661/1017 http3.runtime.handshake_client_pool.shared.route.test.shared HTTP/3 route key normalizes origins and isolates route policy...OK
+662/1017 http3.runtime.handshake_client_pool.shared.route.test.shared HTTP/3 route key recognizes canonical IPv6 and escaped host aliases...OK
+663/1017 http3.runtime.shared_handshake_client_pool.stream_command.test_0...OK
+664/1017 http3.runtime.shared_handshake_client_pool.stream_command.tests.test.stream response callbacks preserve interims and complete once across poll and read...OK
+665/1017 http3.runtime.shared_handshake_client_pool.stream_command.tests.test.stream blocking body write waits for queue capacity...OK
+666/1017 http3.runtime.shared_handshake_client_pool.stream_command.tests.test.H3 streaming queue blocking write splits oversized contributions and closes once...OK
+667/1017 http3.runtime.shared_handshake_client_pool.stream_command.tests.test.H3 streaming queue timeout preserves accepted prefix for suffix retry...OK
+668/1017 http3.runtime.shared_handshake_client_pool.stream_command.tests.test.H3 streaming queue expired writes and repeated message ends accept nothing...OK
+669/1017 http3.runtime.shared_handshake_client_pool.stream_command.tests.test.H3 streaming queue validates complete body length before accepting a prefix...OK
+670/1017 http3.runtime.shared_handshake_client_pool.stream_command.tests.test.H3 streaming queue cancellation joins the writer and retains copied prefix ownership...OK
+671/1017 http3.runtime.handshake_client_pool.Pool(http3.runtime).test.HTTP/3 handshake client pool validates idle limits...OK
+672/1017 internal.pool_returns.test_0...OK
+673/1017 http3.runtime.handshake_client_pool.default_connector.test.HTTP/3 redirect options clear origin-bound handshake inputs...OK
+674/1017 internal.secure_random.deadline.test_0...OK
+675/1017 http3.runtime.handshake_client_pool.Pool(internal.retired_capacity.h3_test_support.Runtime).test.HTTP/3 handshake client pool validates idle limits...OK
+676/1017 http3.capsule.test.HTTP/3 capsule writes and parses generic DATAGRAM capsules...OK
+677/1017 http3.capsule.test.HTTP/3 capsule validates Capsule-Protocol header...OK
+678/1017 http3.capsule.test.HTTP/3 capsule supports caller-buffer encoding...OK
+679/1017 http3.capsule.test.HTTP/3 capsule iterator stops before incomplete suffix...OK
+680/1017 http3.capsule.test.HTTP/3 capsule rejects truncated values and detects reserved pattern...OK
+681/1017 http3.capsule.test.HTTP/3 capsule handles large values...OK
+682/1017 http3.connect_ip.scope.test.CONNECT-IP scope applies prefix protocol and ICMP policy to packets...OK
+683/1017 http3.connect_ip.scope.test.CONNECT-IP reg-name scope requires or consumes DNS results...OK
+684/1017 http3.connect_ip.scope.test.CONNECT-IP scoped protocol keeps unresolved fragments indeterminate...OK
+685/1017 http3.connect_udp.template.test.CONNECT-UDP URI Template expands RFC 9298 examples...OK
+686/1017 http3.connect_udp.template.test.CONNECT-UDP URI Template rejects forbidden and ambiguous forms...OK
+687/1017 http3.connect_ip.packet.test.CONNECT-IP parses strict IPv4 packets and updates TTL checksum...OK
+688/1017 http3.connect_ip.packet.test.CONNECT-IP rejects malformed IPv4 length and header fields...OK
+689/1017 http3.connect_ip.packet.test.CONNECT-IP walks IPv6 options to the outer protocol...OK
+690/1017 http3.connect_ip.packet.test.CONNECT-IP reports unresolved non-initial IPv6 extension fragments...OK
+691/1017 http3.connect_ip.packet.test.CONNECT-IP leaves encrypted ESP upper protocol unresolved...OK
+692/1017 http3.connect_ip.packet.test.CONNECT-IP rejects truncated IPv6 extensions and jumbograms...OK
+693/1017 http3.connect_udp.Protocol(http3.mod).test.CONNECT-UDP default target path round trips...OK
+694/1017 http3.connect_udp.Protocol(http3.mod).test.CONNECT-UDP validates request response and Context ID zero...OK
+695/1017 http3.connect_udp.Protocol(http3.mod).test.CONNECT-UDP malformed datagram aborts its request stream...OK
+696/1017 webtransport.runtime.endpoint_client.test_0...OK
+697/1017 webtransport.mod.test_0...OK
+698/1017 webtransport.mod.test_1...OK
+699/1017 webtransport.application_protocol.test_0...OK
+700/1017 webtransport.flow_control.test_0...OK
+701/1017 webtransport.runtime.stream.test_0...OK
+702/1017 webtransport.h2.mod.test_0...OK
+703/1017 webtransport.runtime.test_0...OK
+704/1017 webtransport.runtime.owner.test_0...OK
+705/1017 webtransport.runtime.tests.test_0...OK
+706/1017 webtransport.runtime.tests.test_1...OK
+707/1017 webtransport.runtime.tests.test_2...OK
+708/1017 webtransport.runtime.tests.test_3...OK
+709/1017 webtransport.runtime.tests.test_4...OK
+710/1017 webtransport.runtime.tests.test_5...OK
+711/1017 webtransport.runtime.tests.test_6...OK
+712/1017 webtransport.runtime.tests.test_7...OK
+713/1017 webtransport.runtime.tests.test_8...OK
+714/1017 webtransport.runtime.tests.test_9...OK
+715/1017 webtransport.runtime.tests.test_10...OK
+716/1017 webtransport.runtime.tests.test_11...OK
+717/1017 webtransport.runtime.tests.test_12...OK
+718/1017 webtransport.h2.capsule.test_0...OK
+719/1017 webtransport.h2.reader.test_0...OK
+720/1017 webtransport.h2.state.test_0...OK
+721/1017 webtransport.h2.endpoint_client.test_0...OK
+722/1017 webtransport.h2.endpoint_client.reconnecting.test_0...OK
+723/1017 webtransport.h2.endpoint_server.test_0...OK
+724/1017 webtransport.h2.endpoint_listener.test_0...OK
+725/1017 webtransport.h2.endpoint_listener.runtime.test_0...OK
+726/1017 webtransport.runtime.endpoint_client.flow_tests.test_0...OK
+727/1017 webtransport.runtime.association.tests.discovery.test_0...OK
+728/1017 webtransport.runtime.association.tests.invalid_session_id.test_0...OK
+729/1017 webtransport.runtime.association.tests.truncated.test_0...OK
+730/1017 webtransport.runtime.connect.application_protocol.test_0...OK
+731/1017 webtransport.runtime.connect.negotiation.test_0...OK
+732/1017 webtransport.runtime.stream_incremental.test_0...OK
+733/1017 webtransport.runtime.stream_incremental.test_1...OK
+734/1017 webtransport.runtime.session_control_tests.test_0...OK
+735/1017 webtransport.runtime.flow.receive.test_0...OK
+736/1017 webtransport.runtime.flow.write.test_0...OK
+737/1017 webtransport.runtime.flow.send.test_0...OK
+738/1017 webtransport.runtime.flow.streams.test_0...OK
+739/1017 webtransport.runtime.flow.grant.test_0...OK
+740/1017 webtransport.runtime.flow.datagram.test_0...OK
+741/1017 webtransport.runtime.stream.reset.test_0...OK
+742/1017 webtransport.runtime.connect.admission_tests.test_0...OK
+743/1017 webtransport.runtime.flow.datagram.tests.test_0...OK
+744/1017 http3.runtime.client.complete_request_tests.test.HTTP/3 complete request preflight rejects body and trailers before admission...OK
+745/1017 http3.runtime.client.complete_request_tests.test.HTTP/3 complete request crosses fixed windows with exact head body trailers and reuse...OK
+746/1017 http3.runtime.client.complete_request_tests.test.HTTP/3 complete request timeout retires partial upload and preserves siblings...OK
+747/1017 http3.runtime.client.complete_request_tests.test.HTTP/3 complete request empty body trailers retains a finite send cursor...OK
+748/1017 http3.runtime.client.happy_eyeballs.deadline_tests.test.HTTP3 Happy Eyeballs total deadline bounds startup and pending handshakes...OK
+749/1017 http3.runtime.client.happy_eyeballs.deadline_tests.test.HTTP3 Happy Eyeballs cancellation joins both emitted handshakes...OK
+750/1017 http3.runtime.stream.fin_tests.test.HTTP/3 reader known FIN preserves valid multi-frame DATA and trailers...OK
+751/1017 http3.runtime.stream.fin_tests.test.HTTP/3 reader rejects known final DATA violations before delivery...OK
+752/1017 http3.runtime.stream.fin_tests.test.HTTP/3 reader rechecks final DATA after FIN arrives during partial delivery...OK
+753/1017 http3.runtime.stream.fin_runtime_tests.test.HTTP/3 late FIN DATA errors install exact wire policy before delivery...OK
+754/1017 http3.runtime.stream.fin_request_runtime_tests.test.HTTP/3 request late FIN short content resets stream before DATA delivery...OK
+755/1017 http3.runtime.stream.fin_request_runtime_tests.test.HTTP/3 request late FIN truncated DATA closes connection before delivery...OK
+756/1017 http3.runtime.stream.fin_push_runtime_tests.test.HTTP/3 push late FIN short content retires push and preserves parent and sibling...OK
+757/1017 http3.runtime.stream.fin_push_runtime_tests.test.HTTP/3 push late FIN truncated DATA closes connection before delivery...OK
+758/1017 http3.runtime.stream.fin_protected_tests.test.HTTP/3 protected late FIN DATA errors preserve exact stream and connection scope...OK
+759/1017 http3.runtime.development.data_error_tests.test.HTTP/3 development known FIN DATA errors have exact wire and state scope...OK
+760/1017 http3.runtime.development.data_error_tests.test.HTTP/3 development late FIN DATA errors terminate without lock reentry...OK
+761/1017 http3.runtime.development.data_error_tests.test.HTTP/3 development message error respects finished local directions...OK
+762/1017 http3.runtime.development.data_error_tests.test.HTTP/3 development DATA API state errors preserve wire and reader state...OK
+763/1017 http3.runtime.client.entropy_tests.test.HTTP3 secure entropy rejects pending cancellation before backend work...OK
+764/1017 http3.runtime.client.entropy_tests.test.HTTP3 secure entropy joins protected backend work then delivers cancellation...OK
+765/1017 http3.runtime.client.entropy_tests.test.HTTP3 secure entropy restores caller protection after success and entropy failure...OK
+766/1017 http3.runtime.client.entropy_tests.test.HTTP3 secure entropy preserves an enclosing cancellation guard...OK
+767/1017 http3.runtime.client.entropy_tests.test.HTTP3 secure entropy zio cancellation at offload entry returns Canceled...OK
+768/1017 http3.runtime.client.entropy_tests.test.HTTP3 secure entropy default pool connectors preserve cancellation and entropy errors...OK
+769/1017 http3.runtime.client.pool_startup_tests.test.HTTP3 startup entropy default pool origin starts the complete connection budget...OK
+770/1017 http3.runtime.client.pool_startup_tests.test.HTTP3 startup entropy default pool redirect starts the complete connection budget...OK
+771/1017 http3.runtime.client.pool_startup_tests.test.HTTP3 startup entropy default pool Alt-Svc starts the complete connection budget...OK
+772/1017 http3.runtime.client.pool_startup_tests.test.HTTP3 startup entropy default pool Alt-Svc redirect starts the complete connection budget...OK
+773/1017 http3.runtime.client.pool_startup_tests.test.HTTP3 startup entropy default pool early Alt-Svc starts the complete connection budget...OK
+774/1017 http3.runtime.client.pool_startup_tests.test.HTTP3 startup entropy default pool custom transport keeps only timely failures...OK
+775/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver common deadline survives zero async budget...OK
+776/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver proxy deadline survives zero async budget...OK
+777/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver H3 deadline survives zero async budget...OK
+778/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver common drains more addresses than its queue with zero async budget...OK
+779/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver proxy drains more addresses than its queue with zero async budget...OK
+780/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver H3 drains more addresses than its queue with zero async budget...OK
+781/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver common refuses unavailable concurrency before DNS...OK
+782/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver proxy refuses unavailable concurrency before DNS...OK
+783/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver H3 refuses unavailable concurrency before DNS...OK
+784/1017 http3.runtime.client.system_resolver_tests.test.HTTP3 system resolver application callback delegates DNS admission and timeout...OK
+785/1017 http3.runtime.body_streaming_tests.test.HTTP/3 handshake client drains GRO response batch one packet at a time...OK
+786/1017 http3.runtime.body_streaming_tests.test.HTTP/3 handshake client batches request DATA across streams...OK
+787/1017 http3.runtime.body_streaming_tests.test.HTTP/3 detached progress timeout validates budget before state...OK
+788/1017 http3.runtime.body_streaming_tests.test.HTTP/3 handshake body parts deadline resumes exact slice prefix...OK
+789/1017 http3.runtime.body_streaming_tests.test.HTTP/3 handshake runtime streams request and response DATA chunks...OK
+790/1017 http3.runtime.body_streaming_tests.test.HTTP/3 handshake server streams large request through small window...OK
+791/1017 http3.runtime.body_streaming_tests.test.HTTP/3 handshake client streams dynamic response through small window...OK
+792/1017 http3.runtime.body_streaming_tests.test.HTTP/3 default stream frame data derives from the connection datagram...OK
+793/1017 http3.runtime.concurrent_tests.test_0...OK
+794/1017 http3.runtime.concurrent_tests.test.HTTP/3 continuous concurrent serving streams bodies and responses...OK
+795/1017 http3.runtime.concurrent_tests.test.HTTP/3 continuous concurrent serving emits response trailers...OK
+796/1017 http3.runtime.concurrent_tests.test.HTTP/3 continuous concurrent serving suppress-body responses...OK
+797/1017 http3.runtime.concurrent_tests.test.HTTP/3 continuous concurrent serving observes peer cancellation...OK
+798/1017 http3.runtime.concurrent_tests.test.HTTP/3 continuous concurrent serving HEAD returns headers without DATA...OK
+799/1017 http3.runtime.concurrent_tests.test.HTTP/3 continuous concurrent serving writes head and body in one command...OK
+800/1017 http3.runtime.concurrent_tests.test.HTTP/3 handshake concurrent serving reads a POST body...OK
+801/1017 http3.runtime.concurrent_tests.test.HTTP/3 handshake concurrent serving bounds a large POST body...OK
+802/1017 http3.runtime.concurrent_tests.test.HTTP/3 handshake completes on the zio runtime...OK
+803/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 CONNECT datagrams round trip over a detached handshake stream...OK
+804/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 detached response head registers preceding push promise...OK
+805/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 detached response head reports terminal missing headers...OK
+806/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 detached response head closes on terminal truncated frame...OK
+807/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 paced request send preserves detached CONNECT during backpressure...OK
+808/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 CONNECT datagram invalid QSID closes the connection...OK
+809/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 CONNECT datagrams preserve terminal frame ordering...OK
+810/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 CONNECT datagram routing isolates GRO packet copies...OK
+811/1017 http3.runtime.connect_datagram_tests.test.HTTP/3 CONNECT datagram validates transport-dropped payloads...OK
+812/1017 http3.runtime.development_runtime_tests.test.HTTP/3 runtime exchanges request and response over QUIC UDP frame endpoint...OK
+813/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev request deadline validates and resumes a partial STREAM...OK
+814/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev runtime assembles split STREAM request and response...OK
+815/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev client assembles split STREAM response...OK
+816/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev client deadline validation does not send...OK
+817/1017 http3.runtime.development_runtime_tests.test.HTTP/3 development body deadline distinguishes retry from fail close...OK
+818/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev client bounded requests deliver informational responses...OK
+819/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev client fails closed after partial response timeout...OK
+820/1017 http3.runtime.development_runtime_tests.test.HTTP/3 development server aggregate response fails closed after send attempt...OK
+821/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev runtime enforces stream reassembly limit...OK
+822/1017 http3.runtime.development_runtime_tests.test.HTTP/3 dev runtime receives requests with std.Io async batch...OK
+823/1017 http3.runtime.early_request_tests.test.HTTP/3 established client rejects untyped early bidirectional stream...OK
+824/1017 http3.runtime.early_request_tests.test.HTTP/3 established client rejects unknown early unidirectional streams...OK
+825/1017 http3.runtime.early_request_tests.test.HTTP/3 handshake adopts accepted typed early request...OK
+826/1017 http3.runtime.early_request_tests.test.HTTP/3 rejected typed early request remains explicit and replayable...OK
+827/1017 http3.runtime.early_request_tests.test.HTTP/3 typed early request remains replayable after Version Negotiation...OK
+828/1017 http3.runtime.early_request_tests.test.HTTP/3 typed early request rejects mismatched local settings before connect...OK
+829/1017 http3.runtime.early_request_tests.test.HTTP/3 accepted early request rejects reduced peer settings...OK
+830/1017 http3.runtime.handshake_deadline_tests.test.HTTP/3 aggregate deadlines bound request and response head sends...OK
+831/1017 http3.runtime.handshake_deadline_tests.test.HTTP/3 streaming head deadlines validate before state mutation...OK
+832/1017 http3.runtime.handshake_deadline_tests.test.HTTP/3 request deadline bounds bidirectional stream admission...OK
+833/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client sends priority update before request...OK
+834/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client advertises and cancels server push IDs...OK
+835/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client streams promised push response...OK
+836/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client sends priority update for promised push...OK
+837/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client retains interleaved responses...OK
+838/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client response deadline preserves progress...OK
+839/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client next-response deadlines preserve progress...OK
+840/1017 http3.runtime.push_and_response_deadline_tests.test.HTTP/3 handshake client push deadlines preserve progress...OK
+841/1017 http3.runtime.qpack_and_expect_tests.test.HTTP/3 handshake runtime reuses acknowledged dynamic QPACK entries...OK
+842/1017 http3.runtime.qpack_and_expect_tests.test.HTTP/3 handshake request failures keep stream cursors and QPACK transactional...OK
+843/1017 http3.runtime.qpack_and_expect_tests.test.HTTP/3 handshake runtime decodes dynamic QPACK request and sends feedback...OK
+844/1017 http3.runtime.qpack_and_expect_tests.test.HTTP/3 Expect parsing accepts case-insensitive comma lists...OK
+845/1017 http3.runtime.request.cancel_deadline_tests.test.HTTP/3 server cancellation deadline retains request under pacing...OK
+846/1017 http3.runtime.request.cancel_deadline_tests.test.HTTP/3 client cancellation deadline retains response owner under pacing...OK
+847/1017 http3.runtime.request.cancel_deadline_tests.test.HTTP/3 cancellation deadlines reject zero budgets and foreign clocks...OK
+848/1017 http3.runtime.request.cancel_deadline_tests.test.HTTP/3 deadline cancellation keeps endpoint owner guards...OK
+849/1017 http3.runtime.request.cancel_deadline_tests.test.HTTP/3 rejection deadline validates before request mutation...OK
+850/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 response scheduler delay respects caller deadline...OK
+851/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 detached response FIN distinguishes missing head from truncated frame...OK
+852/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 handshake sessions resolve direction-aware paced body defaults...OK
+853/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 handshake options reject invalid SETTINGS before I/O...OK
+854/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 handshake server rejects requests beyond local GOAWAY...OK
+855/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 protected server rejects requests beyond local GOAWAY...OK
+856/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 protected request zero-progress failures preserve retry state...OK
+857/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 protected runtime rejects server-initiated bidirectional message streams...OK
+858/1017 http3.runtime.runtime_scheduler_and_errors_tests.test.HTTP/3 handshake runtime establishes QUIC and exchanges request response...OK
+859/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 handshake client requests from URI endpoint...OK
+860/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 URI request deadline covers the response...OK
+861/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 handshake client requests via Alt-Svc target...OK
+862/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 handshake server retains interleaved request streams...OK
+863/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 handshake client cancellation reaches server...OK
+864/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 handshake server ORIGIN deadline is transactional...OK
+865/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 handshake server performs two-phase graceful shutdown...OK
+866/1017 http3.runtime.uri_and_shutdown_tests.test.HTTP/3 serveConnection shutdown deadline covers GOAWAY send...OK
+867/1017 http3.runtime.request.finish_rejected_deadline_tests.test.HTTP/3 rejected-request deadline retains STOP_SENDING under pacing...OK
+868/1017 http3.runtime.request.finish_rejected_deadline_tests.test.HTTP/3 rejected-request deadline validates guards before output...OK
+869/1017 http3.runtime.request.finish_rejected_deadline_tests.test.HTTP/3 rejected-request cleanup rejects unknown streams...OK
+870/1017 http3.runtime.receive.request_failure_retry_tests.test.HTTP/3 default failed-request polling preserves socket errors and retries the original cause...OK
+871/1017 http3.runtime.receive.request_failure_retry_tests.test.HTTP/3 default failed-request owning poll preserves the connection through socket failure...OK
+872/1017 http3.runtime.receive.request_failure_retry_tests.test.HTTP/3 default failed-request queue transfers cancellation ownership to explicit polling...OK
+873/1017 http3.runtime.receive.request_failure_retry_tests.test.HTTP/3 default failed-request polling keeps a healthy sibling readable while cancellation is paced...OK
+874/1017 http3.runtime.receive.request_failure_retry_tests.test.HTTP/3 default failed-request polling retains independent failures for targeted requests...OK
+875/1017 http3.runtime.receive.request_failure_retry_tests.test.HTTP/3 default failed-request ownership is reserved before decoding...OK
+876/1017 http3.runtime.receive.request_failure_retry_tests.test.HTTP/3 default failed-request owning receive retains cancellation at its deadline...OK
+877/1017 http3.runtime.receive.field_value_tests.test_0...OK
+878/1017 http3.runtime.receive.field_value_tests.test.HTTP/3 field value rejection preserves QPACK state and healthy request streams...OK
+879/1017 http3.runtime.receive.field_value_tests.test.HTTP/3 field value rejection preserves QPACK state and healthy response streams...OK
+880/1017 http3.runtime.receive.priority_metadata_tests.test.HTTP/3 Priority metadata preserves protected requests responses and shared QPACK...OK
+881/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response targeted polling preserves socket errors and request ownership...OK
+882/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response owning polling keeps the connection reusable after socket failure...OK
+883/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response multiplexed polling retries the original cause...OK
+884/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response polling transfers retained cancellation ownership...OK
+885/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response polling keeps a healthy response readable while cancellation is paced...OK
+886/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response explicit polling transfers a fresh parser failure before cancellation...OK
+887/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response default polling reserves ownership before decoding...OK
+888/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response polling leaves allocation failures retryable with their original bytes...OK
+889/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response polling keeps malformed QPACK at connection scope...OK
+890/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response owning receives retain cancellation across their deadline...OK
+891/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response targeted polling preserves independent parser causes...OK
+892/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response caller cancellation retires retained ownership...OK
+893/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response connection termination retires retained cancellation...OK
+894/1017 http3.runtime.receive.response_failure_retry_tests.test.HTTP/3 failed-response explicit polling returns owned healthy events...OK
+895/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA failures retain request cancellation after socket errors...OK
+896/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA failures retain response cancellation after socket errors...OK
+897/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA failures keep healthy siblings readable under cancellation pacing...OK
+898/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA failures leave rejection allocation retryable...OK
+899/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA failures preserve framing scope even when close writes fail...OK
+900/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA access rejects API state without cancelling messages...OK
+901/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA reads report consumed bytes before receive credit can fail...OK
+902/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA failures bypass failed reader credit while siblings progress...OK
+903/1017 http3.runtime.receive.message_data_tests.test.HTTP/3 message DATA caller cancellation retires retained request rejection...OK
+904/1017 http3.runtime.receive.failure_ownership_tests.test.HTTP/3 transferred request failure suspends its reader until cancellation...OK
+905/1017 http3.runtime.receive.failure_ownership_tests.test.HTTP/3 transferred response failure suspends its reader until cancellation...OK
+906/1017 http3.runtime.receive.failure_ownership_tests.test.HTTP/3 completed request cancellation releases QUIC credit after reset acknowledgment...OK
+907/1017 http3.runtime.receive.failure_ownership_tests.test.HTTP/3 incomplete request cancellation releases QUIC credit when late FIN arrives...OK
+908/1017 http3.runtime.receive.failure_ownership_tests.test.HTTP/3 malformed request rejection returns QUIC credit without an admitted request...OK
+909/1017 http3.runtime.receive.failure_ownership_tests.test.HTTP/3 malformed request caller cancellation keeps rejection owned after socket failure...OK
+910/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push polls retain stream cancellation after a socket error...OK
+911/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push reports the cause while cancellation is paced and selects a healthy sibling...OK
+912/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push explicit results transfer fresh and retained rejection ownership...OK
+913/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push local allocation failures preserve parser bytes and connection scope...OK
+914/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push QPACK remains a connection error in explicit polling...OK
+915/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push DATA readers retain cancellation across socket failure and pacing...OK
+916/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push owning receive retains cancellation at its deadline...OK
+917/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push peer RESET retires retained rejection without resurrecting its stream...OK
+918/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push explicit CANCEL_PUSH takes over retained rejection...OK
+919/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push caller rejection completes after a racing peer RESET...OK
+920/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push cancellation queues QPACK feedback once across its socket failure...OK
+921/1017 http3.runtime.stream.push.failure_tests.test.HTTP/3 failed push connection termination clears retained rejection...OK
+922/1017 http3.runtime.receive.authority_tests.test.HTTP/3 authority rejection preserves QPACK and accepts normalized sibling...OK
+923/1017 http3.runtime.concurrent.informational_tests.test.HTTP/3 concurrent informational 304 head preserves representation length...OK
+924/1017 http3.runtime.concurrent.informational_tests.test.HTTP/3 concurrent informational development sends retain ordered offsets...OK
+925/1017 http3.runtime.concurrent.informational_tests.test.HTTP/3 concurrent inline expired commands preserve response state...OK
+926/1017 http3.runtime.concurrent.informational_tests.test.HTTP/3 concurrent informational prefix survives failed literal head preflight...OK
+927/1017 http3.runtime.concurrent.informational_tests.test.HTTP/3 concurrent informational responses compose with bodies and trailers...OK
+928/1017 http3.runtime.concurrent.command_admission_tests.test.HTTP/3 concurrent command rechecks original deadline before inline mutation...OK
+929/1017 http3.runtime.concurrent.command_admission_tests.test.HTTP/3 concurrent command adapters retain one deadline across every mutation...OK
+930/1017 http3.runtime.concurrent.command_admission_tests.test.HTTP/3 concurrent DATA public progress survives partial timeout and suffix retry...OK
+931/1017 http3.runtime.concurrent.command_completion_tests.test.HTTP/3 concurrent command timeout joins skipped stack command before return...OK
+932/1017 http3.runtime.concurrent.command_completion_tests.test.HTTP/3 concurrent command cancellation joins skipped stack command before return...OK
+933/1017 http3.runtime.concurrent.command_completion_tests.test.HTTP/3 concurrent command timeout reports racing complete response success...OK
+934/1017 http3.runtime.concurrent.command_completion_tests.test.HTTP/3 concurrent command cancellation reports racing complete response success...OK
+935/1017 http3.runtime.concurrent.body_retry_tests.test.HTTP/3 concurrent DATA public owner retry preserves its committed prefix...OK
+936/1017 http3.runtime.concurrent.body_write_tests.test.HTTP/3 concurrent DATA retry sends only the uncommitted suffix under the original budget...OK
+937/1017 http3.runtime.concurrent.body_write_tests.test.HTTP/3 concurrent DATA completed FIN survives a late error without duplicate output...OK
+938/1017 http3.runtime.concurrent.body_write_tests.test.HTTP/3 concurrent DATA unknown-prefix failure forbids a suffix retry...OK
+939/1017 http3.runtime.concurrent.body_write_tests.test.HTTP/3 concurrent DATA empty FIN retries once after zero-byte backpressure...OK
+940/1017 http3.runtime.concurrent.data_progress_tests.test.HTTP/3 concurrent DATA native socket prefix timeout retains progress and connection reuse...OK
+941/1017 http3.runtime.concurrent.actual_completion_tests.test.HTTP/3 concurrent command owner rejects native expired queued response...OK
+942/1017 http3.connect_ip_tests.test.CONNECT-IP default scope path follows RFC 9484...OK
+943/1017 http3.connect_ip_tests.test.CONNECT-IP scope rejects malformed and non-network prefixes...OK
+944/1017 http3.connect_ip_tests.test.CONNECT-IP custom URI Templates expand optional scope variables...OK
+945/1017 http3.connect_ip_tests.test.CONNECT-IP validates HTTP negotiation and Context ID zero...OK
+946/1017 http3.connect_ip_tests.test.CONNECT-IP address request and assignment Capsules round trip...OK
+947/1017 http3.connect_ip_tests.test.CONNECT-IP address Capsules reject invalid IDs versions and prefixes...OK
+948/1017 http3.connect_ip_tests.test.CONNECT-IP route advertisements enforce canonical ordering...OK
+949/1017 http3.connect_ip_tests.test.CONNECT-IP payload receive validates skipped configuration...OK
+950/1017 http3.connect_ip_tests.test.CONNECT-IP Capsule Session commits Request ID after timed retry...OK
+951/1017 http3.connect_ip_tests.test.CONNECT-IP payload receive applies skipped configuration...OK
+952/1017 http3.connect_ip_tests.test.CONNECT-IP configuration OOM is retryable without stream reset...OK
+953/1017 http3.connect_ip_tests.test.CONNECT-IP configuration state applies snapshots transactionally...OK
+954/1017 http3.connect_ip_tests.test.CONNECT-IP configuration state commits sent snapshots transactionally...OK
+955/1017 http3.connect_ip_tests.test.CONNECT-IP packet policy admits unresolved fragments only on wildcard routes...OK
+956/1017 http3.connect_ip_tests.test.CONNECT-IP configuration state bounds peer IDs and route rollback...OK
+957/1017 http3.connect_ip_tests.test.CONNECT-IP configuration OOM preserves live route snapshot...OK
+958/1017 http3.codec.header_capacity_tests.test.HTTP/3 request and response writers exceed former 64 field limit...OK
+959/1017 http3.codec.header_capacity_tests.test.HTTP/3 dynamic and streaming writers exceed former 64 field limit...OK
+960/1017 http3.codec.header_capacity_tests.test.HTTP/3 large header assembly fails transactionally on allocation...OK
+961/1017 http3.codec.header_capacity_tests.test.HTTP/3 informational and Push Promise writers exceed former field limit...OK
+962/1017 http3.control_frame_limits_tests.test.HTTP/3 control stream rejects invalid declarations before payload...OK
+963/1017 http3.control_frame_limits_tests.test.HTTP/3 PRIORITY_UPDATE payload cap is configurable and transactional...OK
+964/1017 http3.control_frame_limits_tests.test.HTTP/3 unknown control payload skips without allocation...OK
+965/1017 http3.control_frame_limits_tests.test.HTTP/3 unknown control skipping rolls back with batched errors...OK
+966/1017 http3.control_frame_limits_tests.test.HTTP/3 skipped control batch is allocation-failure safe...OK
+967/1017 http3.informational_tests.test.HTTP/3 aggregate decoder observes bounded informational responses...OK
+968/1017 http3.informational_tests.test.HTTP/3 response-head decoder observes and bounds informational heads...OK
+969/1017 http3.informational_tests.test.HTTP/3 aggregate decoder rejects informational content length...OK
+970/1017 http3.qpack.tests.test.HTTP/3 QPACK static name references and literal fallback...OK
+971/1017 http3.qpack.tests.test.HTTP/3 QPACK literal encoder preserves never-indexed fields...OK
+972/1017 http3.qpack.tests.test.HTTP/3 QPACK literal block write is transactional and exactly reserved...OK
+973/1017 http3.qpack.tests.test.HTTP/3 QPACK static table name index preserves RFC lookup order...OK
+974/1017 http3.qpack.tests.test.HTTP/3 QPACK static table fast-matches pseudo headers...OK
+975/1017 http3.qpack.tests.test.HTTP/3 QPACK static table fast-matches common request headers...OK
+976/1017 http3.qpack.tests.test.HTTP/3 QPACK static table fast-matches common response headers...OK
+977/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic table applies RFC 9204 Appendix B encoder stream...OK
+978/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic match prefers exact then newest name before limit...OK
+979/1017 http3.qpack.tests.test.HTTP/3 QPACK lookup indexes remain coherent across eviction and clear...OK
+980/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic entry stores name and value contiguously...OK
+981/1017 http3.qpack.tests.test.HTTP/3 QPACK lookup indexes are allocation-failure safe...OK
+982/1017 http3.qpack.tests.test.HTTP/3 QPACK large encode scratch is allocation-failure safe...OK
+983/1017 http3.qpack.tests.test.HTTP/3 QPACK large dynamic block preserves unique reference order...OK
+984/1017 http3.qpack.tests.test.HTTP/3 QPACK large mixed dynamic block uses general encoding...OK
+985/1017 http3.qpack.tests.test.HTTP/3 QPACK small dynamic block keeps allocation-free scratch...OK
+986/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic block rolls back output and references on OOM...OK
+987/1017 http3.qpack.tests.test.HTTP/3 QPACK large reference scratch OOM precedes output mutation...OK
+988/1017 http3.qpack.tests.test.HTTP/3 QPACK large reference reserve OOM precedes output mutation...OK
+989/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic table evicts by capacity and rejects invalid instructions...OK
+990/1017 http3.qpack.tests.test.HTTP/3 QPACK encoder instructions round trip Huffman strings...OK
+991/1017 http3.qpack.tests.test.HTTP/3 QPACK compound encoders are transactional and exactly reserved...OK
+992/1017 http3.qpack.tests.test.HTTP/3 QPACK Required Insert Count wraps per RFC 9204...OK
+993/1017 http3.qpack.tests.test.HTTP/3 QPACK field section prefix uses prefix integers at boundaries...OK
+994/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic block crosses the 8-bit prefix value 63...OK
+995/1017 http3.qpack.tests.test.HTTP/3 QPACK literal-only dynamic block keeps a zero Base...OK
+996/1017 http3.qpack.tests.test.HTTP/3 QPACK prefix excludes shadowed dynamic name matches...OK
+997/1017 http3.qpack.tests.test.HTTP/3 QPACK field section prefix detects blocking without allocation...OK
+998/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic block decodes RFC 9204 Appendix B post-base fields...OK
+999/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic block round trips and reduces wire size...OK
+1000/1017 http3.qpack.tests.test.HTTP/3 QPACK exact dynamic field decodes with one string allocation...OK
+1001/1017 http3.qpack.tests.test.HTTP/3 QPACK owned dynamic decode is allocation-failure safe...OK
+1002/1017 http3.qpack.tests.test.HTTP/3 QPACK large owned dynamic decode is allocation-failure safe...OK
+1003/1017 http3.qpack.tests.test.HTTP/3 QPACK owned dynamic decode allocates one final field section...OK
+1004/1017 http3.qpack.tests.test.HTTP/3 QPACK owned decoders allocate one final field section...OK
+1005/1017 http3.qpack.tests.test.HTTP/3 QPACK bounded decode rejects before field allocation...OK
+1006/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic block distinguishes blocked and evicted references...OK
+1007/1017 http3.qpack.tests.test.HTTP/3 QPACK rejects dynamic references beyond declared insert count...OK
+1008/1017 http3.qpack.tests.test.HTTP/3 QPACK rejects non-minimal required insert count...OK
+1009/1017 http3.qpack.tests.test.HTTP/3 QPACK normalizes malformed field-section wire errors...OK
+1010/1017 http3.qpack.tests.test.HTTP/3 QPACK decoder instructions round trip and reject zero increment...OK
+1011/1017 http3.qpack.tests.test.HTTP/3 QPACK dynamic decode is transactional under allocation failure...OK
+1012/1017 http3.priority_dictionary_tests.test.HTTP/3 Priority Dictionaries survive control cloning and request lifecycle admission...OK
+1013/1017 http3.priority_metadata_tests.test.HTTP/3 malformed Priority metadata remains available across request response and trailers...OK
+1014/1017 http3.priority_metadata_tests.test.HTTP/3 Priority metadata still enforces HTTP field and content-length validity...OK
+1015/1017 http3.origin_normalization_tests.test.HTTP/3 origin identity keys and pool indexes share canonical hosts...OK
+1016/1017 http3.origin_normalization_tests.test.HTTP/3 ORIGIN normalization deduplicates and removes every equivalent alias...OK
+1017/1017 http3.origin_normalization_tests.test.HTTP/3 canonical origin key allocation failures retain ownership...OK
+All 1017 tests passed.
+http3_exit=0

@@ -192,7 +192,11 @@ audit and remaining SHOULD-level notes are in
 
 - Full QUIC root at `bba575e2`, after the RFC 10069 path-CID fix: **1230
   passed, 2 skipped, 0 failed**
-  ([log](evidence/rfc10069_interop/2026-12-10/quic-root.log)).
+  ([log](evidence/rfc10069_interop/2026-12-10/quic-root.log)). The HTTP/3
+  root (**1017/1017**) and WebTransport root (**806/806**) also pass at
+  `015cb8ed`
+  ([HTTP/3 log](evidence/rfc10069_interop/2026-12-10/http3-root.log),
+  [WebTransport log](evidence/rfc10069_interop/2026-12-10/wt-root.log)).
 - Full `test-lib` at `f33636d0`, the first full run after HTTP/1 head/body
   coalescing became the default: only the two known gRPC LRS
   `source-limit` host-load flakes failed (`error=Canceled phase=accepting`);
