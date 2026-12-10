@@ -718,11 +718,19 @@ fn receiveBenchmarkResponses(
     expect_body: bool,
     deadline: std.Io.Clock.Timestamp,
 ) !void {
-    for (stream_ids[0..config.streams], 0..) |stream_id, index| {
-        var head_seen = false;
-        var offset: usize = 0;
-        var checksum: u64 = 0;
-        while (true) {
+    const State = struct {
+        head_seen: bool = false,
+        offset: usize = 0,
+        checksum: u64 = 0,
+        done: bool = false,
+    };
+    var states = [_]State{.{}} ** benchmark.max_streams;
+    var complete: usize = 0;
+    // Round-robin one event per stream so every stream keeps draining its
+    // receive window instead of serializing whole bodies stream by stream.
+    while (complete < config.streams) {
+        for (stream_ids[0..config.streams], 0..) |stream_id, index| {
+            if (states[index].done) continue;
             const event_opt = try client.receiveResponseEventWithDeadline(
                 stream_id,
                 deadline,
@@ -730,11 +738,12 @@ fn receiveBenchmarkResponses(
             if (event_opt == null) continue;
             var event = event_opt.?;
             defer event.deinit(allocator);
+            const state = &states[index];
             switch (event) {
                 .head => |head| switch (head) {
                     .request => return error.UnexpectedResponseStream,
                     .response => |response| {
-                        if (head_seen or response.status != 200 or
+                        if (state.head_seen or response.status != 200 or
                             try benchmark.parseHeaderInt(response.headers, "x-netz-bench-round") != round or
                             try benchmark.parseHeaderInt(response.headers, "x-netz-bench-stream-index") != index or
                             try benchmark.parseHeaderInt(response.headers, "x-netz-bench-streams") != config.streams or
@@ -743,35 +752,38 @@ fn receiveBenchmarkResponses(
                         {
                             return error.InvalidResponse;
                         }
-                        head_seen = true;
+                        state.head_seen = true;
                     },
                 },
                 .data_available => {
-                    if (!head_seen or !expect_body) return error.InvalidResponseBody;
+                    if (!state.head_seen or !expect_body) {
+                        return error.InvalidResponseBody;
+                    }
                     const slice = (try client.responseDataSlice(stream_id)) orelse
                         continue;
                     if (slice.len == 0) continue;
                     try benchmark.verifyStreamPayload(
                         slice,
                         index,
-                        offset,
-                        &checksum,
+                        state.offset,
+                        &state.checksum,
                     );
                     try client.consumeResponseData(stream_id, slice.len);
-                    offset += slice.len;
+                    state.offset += slice.len;
                 },
                 .finished => {
-                    if (!head_seen) return error.InvalidResponse;
+                    if (!state.head_seen) return error.InvalidResponse;
                     if (expect_body) {
-                        if (offset != config.body_bytes or
-                            checksum != payloads.checksums[index])
+                        if (state.offset != config.body_bytes or
+                            state.checksum != payloads.checksums[index])
                         {
                             return error.InvalidResponseBody;
                         }
-                    } else if (offset != 0) {
+                    } else if (state.offset != 0) {
                         return error.InvalidResponseBody;
                     }
-                    break;
+                    state.done = true;
+                    complete += 1;
                 },
                 .trailers => return error.InvalidResponse,
                 .push_promise => return error.UnexpectedPush,
