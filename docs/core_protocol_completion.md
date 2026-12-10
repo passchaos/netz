@@ -34,9 +34,18 @@ cover the advertised platform/backend combinations separately from compilation.
 
 ## Current work
 
-The overall functional acceptance remains open. Existing parity documents
-record delivered features and historical results; their open claims require
-current source and appropriate runtime evidence before being closed.
+The functional acceptance for the six protocols is verified at the current
+head: all six roots pass, the independent-peer gates (quic-go, Quinn,
+wtransport, Hyper, h2spec, curl/nghttp2) pass, Chrome and Firefox browser
+interop pass, and RFC 10069 multipath is accepted by internal closed-loop
+evidence (focused RFC 10069 tests, the distinct-loopback-alias gate, the
+aggregation A/B and capture-backed per-path accounting; external peer
+cross-validation is not required per the 2026-12-10 project decision).
+Remaining open items are external breadth that the goal does not require:
+independent draft-15 browser protocol interop, the Firefox STOP_SENDING
+limitation, and browser/proxy deployment breadth. Existing parity documents
+record delivered features and historical results; the sections below carry
+the current evidence.
 
 - Focused acceptance: the 2026-12-08 run passes all six protocol roots
   (HTTP/1.1 511, HTTP/2 1014, HTTP/3 1009 + 4 skipped, QUIC 1160 + 25 skipped,

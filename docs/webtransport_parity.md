@@ -1414,6 +1414,13 @@ host-dependent. macOS runs unpinned. See
 `docs/evidence/quic_pacing_receive_service/2026-12-08.json`, and
 `docs/evidence/quic_unauthenticated_short_packet_discard/2026-12-08.json`.
 
+The later same-run parity and capture-backed comparisons supersede that
+host-dependent picture: at `05a8d772` and `15027b8d` every netz-net sample
+beats every wtransport sample (about +29-37%), and the kernel capture shows
+netz moves 1.1% fewer total IP bytes with 2.43x fewer feedback bytes for the
+same 100 MiB. See
+`docs/evidence/webtransport_wtransport_parity/2026-12-10/README.md`.
+
 Same-implementation controls now run after the benchmark advertises
 `reset_stream_at` and the netz server accepts the netz benchmark user agent.
 In one host window, netz-net measured an 80.97-ms median (49.4 MiB/s) versus
