@@ -1467,6 +1467,9 @@ pub const HandshakeSessionOptions = struct {
 /// table state is connection-local and does not exist before the new HTTP/3
 /// session is constructed. The encoded bytes and frame slice are owned by
 /// this value and must outlive the QUIC handshake that borrows `offer.frames`.
+/// RFC 8470 replay policy for a request prepared before handshake
+/// authentication completes. The default permits only registered safe
+/// methods; `allow_unsafe_replay` is an explicit application decision.
 pub const EarlyRequestReplayPolicy = enum {
     /// RFC 8470 default: only methods with registered safe semantics may be
     /// sent before handshake authentication completes.
@@ -1475,6 +1478,8 @@ pub const EarlyRequestReplayPolicy = enum {
     allow_unsafe_replay,
 };
 
+/// Options for `PreparedEarlyRequest.init`; `replay_policy` selects the RFC
+/// 8470 method gate.
 pub const PreparedEarlyRequestOptions = struct {
     replay_policy: EarlyRequestReplayPolicy = .safe_methods_only,
 };
@@ -1492,6 +1497,10 @@ pub const PreparedEarlyRequest = struct {
     request_bytes: []u8,
     frames: [4]quic.Frame,
 
+    /// Encode one complete request for 0-RTT using literal/static QPACK only.
+    /// `local_settings` and `remembered_peer_settings` must match the settings
+    /// used by the resumption handshake; the returned value owns the encoded
+    /// bytes and must outlive the QUIC handshake that borrows `frames`.
     pub fn init(
         allocator: std.mem.Allocator,
         request: http3.Request,
