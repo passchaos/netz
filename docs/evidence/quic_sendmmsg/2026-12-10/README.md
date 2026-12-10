@@ -173,6 +173,21 @@ and 22% kernel, with top self symbols in the benchmark's payload verification
 the next step is call-graph attribution of the receive path before choosing
 a candidate.
 
+## Raw QUIC cross-pair check
+
+`zig build bench-quic-quic-go -Doptimize=ReleaseFast` also passes at the pin
+with verified checksums (log:
+[raw-quic-cross-pairs.log](raw-quic-cross-pairs.log)). Its netz client
+writes one datagram-sized chunk per `sendStream` call
+(`application_chunk_effective=1152`), so every `netSend` batch contains one
+datagram and the sendmmsg path cannot batch across packets. The cross-pair
+numbers are high-variance and the harness has no same-implementation
+controls (upload 4-stream medians: netz client 125.11, quic-go client
+202.65 MiB/s), so they are not used for attribution. The HTTP/3 body path
+batches four streams per call and is the shape that benefits from sendmmsg;
+raw single-stream writers remain bound by the synchronous per-call send
+path, which is a separate architectural item.
+
 ## Decision
 
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard
