@@ -6,6 +6,10 @@ const direct_body_read_bytes: usize = 64 * 1024;
 // Four 16-KiB chunks fit in one read for the common streaming shape while the
 // persistent per-connection allocation remains bounded and reusable.
 const buffered_read_ahead_bytes: usize = 64 * 1024;
+// The head read may prefetch this much body data beyond max_head_bytes, so a
+// coalesced head+body message completes in one socket read. The head-length
+// limit itself is unchanged: findHeadEnd still enforces max_head_bytes.
+const head_read_prefetch_bytes: usize = 16 * 1024;
 
 pub fn Reader(comptime RuntimeError: type) type {
     return struct {
@@ -490,7 +494,7 @@ pub fn Reader(comptime RuntimeError: type) type {
                 self.limits.max_head_bytes,
             );
             while (head_end == null) {
-                try self.readHeadMore(self.limits.max_head_bytes);
+                try self.readHeadMore(self.headReadCap());
                 head_end = try findHeadEnd(
                     self.buffered(),
                     self.limits.max_head_bytes,
@@ -513,6 +517,14 @@ pub fn Reader(comptime RuntimeError: type) type {
                 max_buffer_bytes,
                 self.read_head_some orelse self.read_some,
             );
+        }
+
+        fn headReadCap(self: Self) usize {
+            return std.math.add(
+                usize,
+                self.limits.max_head_bytes,
+                head_read_prefetch_bytes,
+            ) catch std.math.maxInt(usize);
         }
 
         fn readBody(
