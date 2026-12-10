@@ -222,15 +222,65 @@ now a lead.
 `strace` over 2,100 coalesced 16-KiB exchanges (both sides blocking) counts
 poll 8,401, recvfrom 8,400, sendmsg 4,200 and writev 14: the sends drop to
 one per side per exchange, while the receives remain two per side because the
-streaming head read is still capped at `max_head_bytes` (4 KiB here). The
-next candidate is a larger head-read prefetch so a 16-KiB message completes
-in one read per side.
+streaming head read is still capped at `max_head_bytes` (4 KiB here).
+
+## Head-read prefetch at `fe7fa226` (2026-12-10)
+
+The coalesced write means the peer's first read already holds head and body,
+but the streaming head read was capped at `max_head_bytes`, so the body still
+needed a second read. `fe7fa226` lets the head read prefetch up to 16 KiB of
+body data beyond `max_head_bytes`; the head-length limit itself is unchanged
+(`findHeadEnd` still enforces it) and the read-ahead remains bounded by the
+existing 64-KiB `buffered_read_ahead_bytes`.
+
+16-KiB fixed body, both sides blocking, coalesced, 8 interleaved pairs
+(odd base-first, even prefetch-first):
+
+| Pair | no prefetch ns | prefetch ns |
+| --- | --- | --- |
+| 1 | 12,139 | 10,884 |
+| 2 | 12,146 | 11,034 |
+| 3 | 11,965 | 10,825 |
+| 4 | 11,907 | 10,949 |
+| 5 | 11,962 | 11,165 |
+| 6 | 12,236 | 10,901 |
+| 7 | 11,863 | 11,215 |
+| 8 | 11,917 | 11,274 |
+
+Prefetch wins 8/8: 10,825-11,274 versus 11,863-12,236 ns, about 8% lower at
+the mean. The 64-KiB control (10 warmup + 100 measured, 4 pairs) wins 4/4:
+20,423-20,992 versus 21,167-21,521 ns, about 3% lower. The 1-MiB control at
+100 measured exchanges per run is neutral: means 232,690 versus 232,794 ns,
+4/6 wins, so the prefetch does not regress the bandwidth-bound shape.
+
+`strace` over 2,100 coalesced 16-KiB exchanges now counts poll 4,201,
+sendmsg 4,200, recvfrom 4,200 and writev 14: one send, one receive and one
+poll per side per exchange, the same message IO shape as Hyper.
+
+Same-session A/B against Hyper (odd netz-first, one untimed warmup each):
+
+| Pair | netz ns | Hyper ns |
+| --- | --- | --- |
+| 1 | 10,142 | 12,756 |
+| 2 | 10,447 | 12,597 |
+| 3 | 9,912 | 12,524 |
+| 4 | 9,906 | 12,383 |
+| 5 | 9,990 | 12,234 |
+| 6 | 10,104 | 12,435 |
+| 7 | 10,284 | 12,287 |
+| 8 | 10,034 | 12,811 |
+
+netz wins 8/8: 9,906-10,447 (mean 10,102) versus 12,234-12,811 (mean
+12,503), about 24% ahead. The 16-KiB shape that started this record at a
+1.42x deficit is now a 1.24x lead.
 
 ## Conclusion
 
 The macOS 16-KiB parity does not hold on Linux by default: the small-body
 exchange was a measured netz deficit (about 1.37x at the mean even in netz's
 fastest executor placement). Coalescing the head with the first fixed-length
-body write closes and reverses it: netz is about 14% ahead of Hyper in the
-same-session A/B, while the 1-MiB body remains ahead. The option is opt-in
-until the streaming callers that need an eager head are audited.
+body write plus the bounded head-read prefetch closes and reverses it: netz
+is about 24% ahead of Hyper in the same-session A/B, with one send, one
+receive and one poll per side per exchange, while the 1-MiB body remains
+ahead and neutral under the prefetch. The coalescing option is opt-in until
+the streaming callers that need an eager head are audited.

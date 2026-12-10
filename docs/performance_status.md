@@ -74,10 +74,15 @@ trips drop 8/8 from 17,275-17,985 to 10,718-11,417 ns (about 37%), and the
 coalesced binary beats Hyper 8/8 in the same session: 11,019-11,621 (mean
 11,314) versus 12,783-13,369 ns (mean 13,114), about 14% ahead. The 1-MiB
 control also wins 6/6 (about 3.6% lower), so the 16-KiB deficit is now a
-lead. The remaining receive cost is two reads per side because the streaming
-head read is capped at `max_head_bytes`; a larger prefetch is the next
-candidate. Evidence:
-`docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
+lead. At `fe7fa226` the streaming head read prefetches up to 16 KiB of body
+data beyond `max_head_bytes` (the head limit itself is unchanged), so the
+coalesced message completes in one read per side. The 16-KiB shape wins 8/8
+again, 10,825-11,274 versus 11,863-12,236 ns (about 8% lower); the 64-KiB
+control wins 4/4 (about 3%) and the 1-MiB control is neutral (means 232,690
+versus 232,794 ns). The final same-session A/B against Hyper wins 8/8:
+9,906-10,447 (mean 10,102) versus 12,234-12,811 ns (mean 12,503), about 24%
+ahead, with one send, one receive and one poll per side per exchange.
+Evidence: `docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
 
 ## HTTP/2 versus Hyper 1.11.0
 
