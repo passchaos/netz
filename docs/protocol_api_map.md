@@ -38,7 +38,10 @@ the default MASQUE URI Template and Context ID framing. Typed entry points are
 `HandshakeServerSession.acceptConnectUdp*`/`connectUdpSession` on the server;
 `http3.runtime.ConnectUdpDispatcherRelay` relays many associations over one
 shared `EndpointServer`. RFC 9484 CONNECT-IP follows the same shape under
-`http3.connect_ip`.
+`http3.connect_ip`: `HandshakeClient.startConnectIp*`/
+`acceptConnectIpResponse` and `HandshakeServerSession.acceptConnectIp*`/
+`connectIpSession` keep the CONNECT stream attached for configuration
+Capsules while Context ID 0 IP packets use QUIC DATAGRAMs.
 
 WebSocket follows the same version split: `Client`/`Server` are RFC 6455,
 `H2Client`/`H2Server` are RFC 8441 over HTTP/2, and `H3Client`/`H3Server` are
