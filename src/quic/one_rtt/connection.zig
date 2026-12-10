@@ -144,6 +144,11 @@ const zero_rtt = runtime.zero_rtt;
 /// address validation after all retransmissions.
 const path_unstable_or_poor_error_code: u64 = 0x3e76;
 
+/// Maximum STREAM packets staged per `sendStream` call. Submitting them as
+/// one batch amortizes timer/ACK servicing and socket submissions for bulk
+/// writes; single-packet writes keep the previous one-packet batch.
+const stream_send_batch_packets: usize = 16;
+
 pub const Connection = struct {
     stable_id: StableConnectionId,
     endpoint: *quic.runtime.Endpoint,
@@ -1449,58 +1454,78 @@ pub const Connection = struct {
                 offset,
                 committed_out.*,
             ) catch return error.InvalidFrameLength;
-            var count = self.streamPayloadSendAvailable(
-                stream_id,
-                current_offset,
-                remaining.len,
-            );
-            if (remaining.len != 0) {
-                if (count == 0) count = 1;
-                const congestion_available = self.congestionAvailable();
-                const full = quic.Frame{ .stream = .{
+
+            var frames_storage: [stream_send_batch_packets][1]quic.Frame = undefined;
+            var packets: [stream_send_batch_packets][]const quic.Frame = undefined;
+            var packet_bytes: [stream_send_batch_packets]usize = undefined;
+            var staged_packets: usize = 0;
+            var staged_bytes: usize = 0;
+            if (remaining.len == 0) {
+                // FIN-only packet: an empty STREAM frame carries the FIN.
+                frames_storage[0][0] = .{ .stream = .{
                     .stream_id = stream_id,
                     .offset = current_offset,
-                    .data = remaining[0..count],
-                    .fin = fin and count == remaining.len,
+                    .data = &.{},
+                    .fin = true,
                 } };
-                if (!(try self.streamFrameFitsSendBudget(
-                    full,
-                    congestion_available,
-                ))) {
-                    var lower: usize = 1;
-                    var upper = count -| 1;
-                    while (lower < upper) {
-                        const middle = lower + (upper - lower + 1) / 2;
-                        const candidate = quic.Frame{ .stream = .{
-                            .stream_id = stream_id,
-                            .offset = current_offset,
-                            .data = remaining[0..middle],
-                            .fin = fin and middle == remaining.len,
-                        } };
-                        if (try self.streamFrameFitsSendBudget(
-                            candidate,
-                            congestion_available,
-                        )) {
-                            lower = middle;
-                        } else {
-                            upper = middle - 1;
-                        }
+                packets[0] = &frames_storage[0];
+                packet_bytes[0] = 0;
+                staged_packets = 1;
+            } else {
+                const available = self.streamPayloadSendAvailable(
+                    stream_id,
+                    current_offset,
+                    remaining.len,
+                );
+                const congestion_available = self.congestionAvailable();
+                while (staged_packets < stream_send_batch_packets) {
+                    var count = if (available > staged_bytes)
+                        @min(
+                            remaining.len - staged_bytes,
+                            available - staged_bytes,
+                        )
+                    else
+                        0;
+                    if (count == 0) {
+                        // Emit a one-byte probe so flow-control or congestion
+                        // progress can be signalled, matching the single-packet
+                        // path. Only probe when nothing is staged; otherwise
+                        // send the staged prefix first.
+                        if (staged_packets != 0) break;
+                        count = 1;
                     }
-                    count = lower;
+                    const frame_offset = std.math.add(
+                        u64,
+                        current_offset,
+                        staged_bytes,
+                    ) catch return error.InvalidFrameLength;
+                    const frame_data = remaining[staged_bytes..][0..count];
+                    const frame_fin = fin and
+                        staged_bytes + count == remaining.len;
+                    count = try self.streamFrameBudgetCount(
+                        stream_id,
+                        frame_offset,
+                        frame_data,
+                        frame_fin,
+                        congestion_available,
+                    );
+                    frames_storage[staged_packets][0] = .{ .stream = .{
+                        .stream_id = stream_id,
+                        .offset = frame_offset,
+                        .data = frame_data[0..count],
+                        .fin = frame_fin and count == frame_data.len,
+                    } };
+                    packets[staged_packets] = &frames_storage[staged_packets];
+                    packet_bytes[staged_packets] = count;
+                    staged_packets += 1;
+                    staged_bytes += count;
+                    if (staged_bytes == remaining.len) break;
                 }
             }
-            const frame = quic.Frame{ .stream = .{
-                .stream_id = stream_id,
-                .offset = current_offset,
-                .data = remaining[0..count],
-                .fin = fin and count == remaining.len,
-            } };
 
-            const frames = [_]quic.Frame{frame};
-            const packets = [_][]const quic.Frame{&frames};
             var result: ConnectionBatchSendResult = .{ .sent_count = 0, .protected_count = 0 };
             var send_failure: ?send_deadline.Error = null;
-            send_deadline.manyOptional(self, &packets, &result, now_ns, deadline) catch |err| switch (err) {
+            send_deadline.manyOptional(self, packets[0..staged_packets], &result, now_ns, deadline) catch |err| switch (err) {
                 error.FlowControlBlocked, error.CongestionLimited => {
                     if (deadline) |value| {
                         self.servicePacketServicingTimersDeadline(value) catch |progress_err|
@@ -1537,7 +1562,7 @@ pub const Connection = struct {
                 },
                 else => |other| send_failure = other,
             };
-            if (result.sent_count > 1 or
+            if (result.sent_count > staged_packets or
                 result.sent_count > result.protected_count)
             {
                 return error.Unexpected;
@@ -1547,15 +1572,62 @@ pub const Connection = struct {
                 if (result.send_error) |err| return err;
                 return error.Unexpected;
             }
-            if (data.len == 0) {
-                if (send_failure) |err| return err;
-                if (result.send_error) |err| return err;
-                return;
+            var sent_bytes: usize = 0;
+            for (packet_bytes[0..result.sent_count]) |bytes| {
+                sent_bytes += bytes;
             }
-            committed_out.* += count;
+            committed_out.* += sent_bytes;
             if (send_failure) |err| return err;
             if (result.send_error) |err| return err;
+            if (data.len == 0) return;
         }
+    }
+
+    /// Largest prefix of `data` whose STREAM frame fits the current
+    /// congestion budget and the path datagram size. The flow-control count
+    /// is already applied by the caller; this only enforces the send budget.
+    fn streamFrameBudgetCount(
+        self: Connection,
+        stream_id: u64,
+        offset: u64,
+        data: []const u8,
+        fin: bool,
+        congestion_available: usize,
+    ) Error!usize {
+        const count = data.len;
+        if (count == 0) return 0;
+        const full = quic.Frame{ .stream = .{
+            .stream_id = stream_id,
+            .offset = offset,
+            .data = data,
+            .fin = fin,
+        } };
+        if (try self.streamFrameFitsSendBudget(
+            full,
+            congestion_available,
+        )) {
+            return count;
+        }
+        var lower: usize = 1;
+        var upper = count -| 1;
+        while (lower < upper) {
+            const middle = lower + (upper - lower + 1) / 2;
+            const candidate = quic.Frame{ .stream = .{
+                .stream_id = stream_id,
+                .offset = offset,
+                .data = data[0..middle],
+                .fin = fin and middle == data.len,
+            } };
+            if (try self.streamFrameFitsSendBudget(
+                candidate,
+                congestion_available,
+            )) {
+                lower = middle;
+            } else {
+                upper = middle - 1;
+            }
+        }
+        return lower;
     }
 
     fn streamFrameFitsSendBudget(

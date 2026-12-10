@@ -3703,6 +3703,11 @@ test "QUIC bounded stream send reports socket-visible prefix" {
     );
     try std.testing.expect(committed > 0);
     try std.testing.expect(committed < payload.len);
+    // The payload spans multiple datagrams, so `sendStream` stages one batch
+    // and submits it with a single netSend call. The fixture sends only the
+    // first message before failing, and the committed prefix must be exactly
+    // that message.
+    try std.testing.expect(failed.last_message_count > 1);
     try std.testing.expectEqual(
         @as(?u64, committed),
         one_rtt.testing.sendStreamUsed(&client, 0),

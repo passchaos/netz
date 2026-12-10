@@ -10,6 +10,10 @@ pub const Probe = struct {
     hold: std.Io.Event = .unset,
     joined: std.atomic.Value(bool) = .init(false),
     expected_messages: usize = 2,
+    /// When false, accept any batch size and only require that the first
+    /// message is emitted. Used by deadline tests that exercise a batched
+    /// stream write while still proving the socket prefix is joined.
+    exact_messages: bool = true,
     emit_prefix: bool = true,
     send_calls: std.atomic.Value(usize) = .init(0),
     forced_error: ?std.Io.net.Socket.SendError = null,
@@ -73,7 +77,11 @@ pub const Probe = struct {
         const base = self.backend.io();
         _ = self.send_calls.fetchAdd(1, .monotonic);
         if (!self.armed.swap(false, .acq_rel)) return base.vtable.netSend(base.userdata, socket, messages, flags);
-        if (messages.len != self.expected_messages) return .{ error.Unexpected, 0 };
+        if (self.exact_messages and
+            messages.len != self.expected_messages)
+        {
+            return .{ error.Unexpected, 0 };
+        }
         if (!self.emit_prefix) {
             self.emitted.set(base);
             self.hold.wait(base) catch |err| {
