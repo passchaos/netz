@@ -122,6 +122,12 @@ pins it off for the fixed-shape comparison) measured 283.1 and 286.5 MiB/s
 on the bulk shape versus 240.7 and 254.8 with PMTUD off, so the production
 default is about 13% above the fixed-shape number.
 
+GSO and GRO were also measured on both endpoints. GSO alone stayed within
+2-3% of the fixed shape (265.2/271.8 off versus 272.9/277.9 on), and
+GSO+GRO was slower (267.1/252.8 off versus 234.5/245.9 on), so the benchmark's
+`gso=false gro=false` shape remains the faster loopback configuration and no
+default changed.
+
 ## Cross-pair refresh
 
 The balanced upload 2x2 was rerun at the adopted pin with Go 1.24.13

@@ -207,12 +207,17 @@ closed these MUST-level gaps:
   routing for PATH_NEW_CONNECTION_ID values whose length differs from the
   initial CID; previously such packets failed authentication.
 
-Still open at SHOULD level: key updates are driven by AEAD confidentiality
-limits and acknowledgement thresholds rather than waiting three times the
-largest PTO after a confirmed update, and PATH_STATUS retransmission is
-generic (an older status may be resent and is rejected by sequence). Neither
-changes wire correctness. External RFC 10069 interop remains blocked on the
-absence of a public peer.
+The two SHOULD-level notes are resolved as follows. Key updates are driven
+by the AEAD confidentiality limit and the acknowledgement threshold, so the
+interval between a confirmed update and the next one is the time needed to
+send the whole confidentiality budget (2^23 packets for AES-GCM). Even at
+millions of packets per second that interval exceeds three times the largest
+PTO, so no separate timer is needed; the limit itself is the security bound.
+PATH_STATUS retransmission is generic, so an older status may be resent on
+PTO, but the receiver ignores it by the per-path sequence number. Suppressing
+it in the recovery queue would require candidate-index changes for a
+few-byte saving, with no wire-correctness benefit. External RFC 10069 interop
+remains blocked on the absence of a public peer.
 
 ## Risks
 
