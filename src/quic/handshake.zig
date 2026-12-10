@@ -97,6 +97,9 @@ pub const ClientOptions = struct {
     keylog: ?*quic.keylog.Log = null,
     resumption_session: ?*const quic.resumption.Session = null,
     resumption_now_ms: ?u64 = null,
+    /// Origin bound to the resumed ticket. Required when
+    /// `resumption_session`/`early_data` is set and `auto_resumption` is not;
+    /// the HTTP/3 early-request helpers default it from the lease.
     resumption_server_id: ?[]const u8 = null,
     auto_resumption: ?quic.resumption.ticket.handshake.ClientAutoResume = null,
     early_data: ?quic.zero_rtt.handshake.ClientOffer = null,

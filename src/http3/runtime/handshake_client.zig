@@ -389,6 +389,8 @@ pub const HandshakeClient = struct {
     /// Establish a connection with one complete typed HTTP/3 request in the
     /// QUIC 0-RTT flight. The returned disposition is explicit so applications
     /// decide whether a rejected request is safe to replay under 1-RTT.
+    /// The lease supplies the ticket origin; `resumption_now_ms` remains the
+    /// required clock input when it is not derived from `auto_resumption`.
     pub fn connectWithEarlyRequest(
         allocator: std.mem.Allocator,
         io: std.Io,
@@ -498,6 +500,12 @@ pub const HandshakeClient = struct {
         try early_request.validateTransportLimits(limits, options, lease);
         var early_options = options;
         early_options.handshake.early_data = early_request.offer(cache, lease);
+        // The lease already names the ticket's origin; callers only have to
+        // supply the clock input for ticket-age validation.
+        if (early_options.handshake.resumption_server_id == null) {
+            early_options.handshake.resumption_server_id =
+                lease.session.server_id;
+        }
         var client = try connectBefore(
             allocator,
             io,
@@ -512,21 +520,21 @@ pub const HandshakeClient = struct {
         const disposition = try client.adoptEarlyRequest(
             early_request,
         );
-        if (options.handshake.resumption_server_id) |server_id| {
-            if (options.handshake.resumption_now_ms) |now_ms| {
-                try client.configureSessionTicketCache(
-                    cache,
-                    server_id,
-                    now_ms,
-                );
-            }
+        if (options.handshake.resumption_now_ms) |now_ms| {
+            try client.configureSessionTicketCache(
+                cache,
+                early_options.handshake.resumption_server_id.?,
+                now_ms,
+            );
         }
         return .{ .client = client, .disposition = disposition };
     }
 
     /// Send one complete request in 0-RTT when possible and return its final
     /// result. RFC 8470 retries a TLS-rejected early request or a 425
-    /// response exactly once after the handshake, never in early data.
+    /// response exactly once after the handshake, never in early data. The
+    /// lease supplies the ticket origin; set `resumption_now_ms` for
+    /// deterministic ticket-age validation.
     pub fn requestWithEarlyData(
         allocator: std.mem.Allocator,
         io: std.Io,

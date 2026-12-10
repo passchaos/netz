@@ -213,10 +213,9 @@ pub fn main(init: std.process.Init) !void {
 
     var early_options = client_options;
     early_options.handshake.auto_resumption = null;
-    // The early-data lease is resolved by `requestWithEarlyData`, but the QUIC
-    // layer still needs the origin and clock used to validate the ticket.
+    // The lease already names the origin; only the ticket-age clock input is
+    // still required for the QUIC resumption validation.
     early_options.handshake.resumption_now_ms = 1_500;
-    early_options.handshake.resumption_server_id = "localhost:443";
     early_options.handshake.random = [_]u8{0xa4} ** 32;
     early_options.handshake.x25519_secret_key = [_]u8{0xa5} ** 32;
     early_options.handshake.original_destination_connection_id = &[_]u8{
