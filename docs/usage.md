@@ -450,10 +450,10 @@ Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-h2-echo` (RFC 8441 over cleartext HTTP/2),
 `zig build run-websocket-h3-echo` (RFC 9220 over QUIC/TLS),
 `zig build run-websocket-auth` (opening-handshake authentication),
-`zig build run-websocket-compression` (RFC 7692 permessage-deflate over H1)
-and `zig build run-websocket-h3-compression` (the same extension over RFC
-9220). Established connections expose `compressionNegotiated()` on H1, H2 and
-H3.
+`zig build run-websocket-compression` (RFC 7692 permessage-deflate over H1),
+`zig build run-websocket-h2-compression` (the same extension over RFC 8441)
+and `zig build run-websocket-h3-compression` (over RFC 9220). Established
+connections expose `compressionNegotiated()` on H1, H2 and H3.
 
 ## 7. WebTransport
 

@@ -442,6 +442,12 @@ pub const specs = [_]Spec{
         .description = "Run RFC 7692 compression over RFC 9220 WebSocket",
     },
     .{
+        .exe_name = "netz-websocket-h2-compression",
+        .path = "examples/websocket/websocket_h2_compression.zig",
+        .run_step = "run-websocket-h2-compression",
+        .description = "Run RFC 7692 compression over RFC 8441 WebSocket",
+    },
+    .{
         .exe_name = "netz-websocket-wss-echo",
         .path = "examples/websocket/wss_echo.zig",
         .run_step = "run-websocket-wss-echo",
