@@ -115,6 +115,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   `response.decodeContentAlloc(allocator, max_output)` or
   `decodeContentInto(out, scratch)` to decode gzip/deflate/br/zstd bodies. See
   `zig build run-http-content-coding`.
+- Server push: HTTP/2 clients opt in with `.enable_push = true`, then read a
+  promise and its response with `readPushPromise`/`readPushedResponse`; H3
+  clients send `sendMaxPushId`, then consume `receivePush()` or decline a
+  promised push with `cancelPush(push_id)`. See `run-http2-push`,
+  `run-http3-push` and `run-http3-push-cancel`.
 - Deadlines: `requestUriWithTimeout` and `requestUriWithDeadline` cover the
   complete exchange (DNS/TCP, TLS, upload and response), not just connect. See
   `zig build run-http-timeouts`.

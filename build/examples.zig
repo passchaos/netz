@@ -261,6 +261,12 @@ pub const specs = [_]Spec{
         .description = "Run unified duplex request/response streaming over HTTP/3",
     },
     .{
+        .exe_name = "netz-http3-push-cancel",
+        .path = "examples/http/http3_push_cancel.zig",
+        .run_step = "run-http3-push-cancel",
+        .description = "Run the HTTP/3 PUSH_PROMISE/CANCEL_PUSH example",
+    },
+    .{
         .exe_name = "netz-websocket-echo",
         .path = "examples/websocket/websocket_echo.zig",
         .run_step = "run-websocket-echo",
