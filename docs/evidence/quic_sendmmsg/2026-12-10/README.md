@@ -140,6 +140,29 @@ The netz client sender leads the quic-go control by 39% (233.13 versus
 (122.02) is shared-host variance; the fixed-binary A/B above is the adoption
 basis, not this cross-day matrix.
 
+The same matrix in the download direction (netz server sender):
+
+| role pair | median | min | max |
+| --- | --- | --- | --- |
+| netz-client+netz-server | 204.62 | 183.34 | 224.61 |
+| netz-client+quic-go-server | 148.64 | 94.46 | 164.72 |
+| quic-go-client+netz-server | 242.51 | 217.17 | 262.38 |
+| quic-go-client+quic-go-server | 161.12 | 88.13 | 162.79 |
+
+Against the same quic-go client, the netz server sender is 50% ahead
+(242.51 versus 161.12), and the netz-net download median rises from the
+2026-12-09 matrix's 174.08 to 204.62. The remaining same-host interaction is
+on the receiver: against the same netz server, the netz client receiver
+(204.62) is about 16% below the quic-go client receiver (242.51), and the
+upload matrix shows the analogous 10% gap on the netz server receiver.
+
+A `perf` profile of the netz server receiver during a 64-MiB upload is 77%
+user-space and 22% kernel; the top self symbols are GHASH (about 3%),
+`memcpy` (1.9%), short-packet decryption (2.2%), and stream insertion (1.3%).
+The receiver is CPU-bound across many small functions rather than a single
+hotspot, so the next performance step is a comparative receiver profile
+against quic-go before choosing a candidate.
+
 ## Decision
 
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard

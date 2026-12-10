@@ -111,6 +111,16 @@ explicitly keeps PMTUD off for this shape) measured download 69.42, 72.04,
 unchanged and the deltas are within run variance. Evidence:
 `docs/evidence/http3_quic_go_matrix/2026-12-09-standard/`.
 
+On the Linux x86_64 host at the adopted sendmmsg pin (`4117b94`, 2026-12-10),
+the same 4-MiB 2x2 (24 samples per cell, Go 1.24.13, PMTUD off) measured
+upload 208.67 (netz/netz), 233.13, 179.08 and 167.44, and download 204.62,
+148.64, 242.51 and 161.12 logical MiB/s. The netz sender is 39% ahead on
+upload and 50% ahead on download against the same peer, while the same-host
+netz receiver trails the quic-go receiver by 10-16%; a `perf` profile of the
+receiver is 77% user-space with no single hotspot. Receiver work is the next
+Linux target. Evidence:
+`docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
+
 With DPLPMTUD enabled on the netz endpoints (`--pmtud`; now the library
 default), the
 same 4-MiB 2x2 (12 samples per cell) measures download medians 81.08
