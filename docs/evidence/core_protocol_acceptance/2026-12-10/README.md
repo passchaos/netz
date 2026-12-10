@@ -95,7 +95,9 @@ both roles over QUIC v1/v2 with bodies/trailers, cancellation, redirect and
 pairs with DATAGRAM, bidi/uni, reset/stop, oversized rejection and reuse; and
 Quinn passed with DATAGRAM, a stream sibling, boundary bytes and oversized
 rejection. These runs exercise the Linux `sendmmsg` batch path against
-independent implementations.
+independent implementations. The HTTP/3 quic-go gate also passed on macOS
+aarch64 at the same pin (both roles, v1/v2, informational responses), so the
+RFC 10069 handshake-validation changes hold on both native platforms.
 
 The RFC 10069 multipath gates and cross-platform aggregation evidence are
 recorded in
