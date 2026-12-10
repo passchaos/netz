@@ -350,6 +350,10 @@ such as `Connection.peerAddress()` or TLS metadata. See
   (H3), `exportKeyingMaterial()`, `initiateKeyUpdate()` and
   `keyUpdateCounts()`. See `zig build run-http-https-client`.
 - Incremental request and response bodies: `zig build run-http-streaming`.
+- Incremental HTTP/2 request bodies: `Connection.readRequestStreaming(context,
+  consume)` delivers DATA chunks as they arrive and returns the owned headers
+  and trailers; the client pairs `startRequest` with `write`/`finishTrailers`.
+  See `zig build run-http2-streaming`.
 - Chunked uploads with trailers: `zig build run-http-chunked`.
 - Concurrent handlers and pull bodies: see [http_streaming.md](http_streaming.md).
 

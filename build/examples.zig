@@ -96,6 +96,12 @@ pub const specs = [_]Spec{
         .description = "Run unified duplex request/response streaming over h2c",
     },
     .{
+        .exe_name = "netz-http2-streaming",
+        .path = "examples/http/http2_streaming.zig",
+        .run_step = "run-http2-streaming",
+        .description = "Run incremental HTTP/2 request bodies with trailers",
+    },
+    .{
         .exe_name = "netz-http2-priority",
         .path = "examples/http/http2_priority.zig",
         .run_step = "run-http2-priority",
