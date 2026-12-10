@@ -183,8 +183,9 @@ std.debug.print("{t} {d}: {s}\n", .{
   response surfaces as `error.InvalidStatus` from the blocking helper, and the
   connection remains usable for the next association. See
   `zig build run-http1-connect-udp`, `zig build run-http2-connect-udp`,
-  `zig build run-http3-connect-udp` and `zig build run-http3-connect-udp-denied`,
-  and [connect.md](connect.md) for the full MASQUE guide.
+  `zig build run-http2-connect-udp-denied`, `zig build run-http3-connect-udp`
+  and `zig build run-http3-connect-udp-denied`, and
+  [connect.md](connect.md) for the full MASQUE guide.
 - RFC 9484 CONNECT-IP: `HandshakeClient.openConnectIp(scope, authority,
   storage)` (or the `WithTimeout`/`WithDeadline`/`WithTemplate` forms) opens
   one association that carries reliable configuration Capsules
