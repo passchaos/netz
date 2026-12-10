@@ -84,6 +84,9 @@ Runnable examples are under `examples/` and are wired into the build:
 
 ```sh
 zig build examples
+# Static check: specs are unique, paths exist, and every run/bench step is
+# listed in its protocol's examples/README.md section. Also part of `test`.
+zig build verify-examples-index
 zig build run-http1-hello
 zig build run-http2-h2c
 zig build run-http3-handshake

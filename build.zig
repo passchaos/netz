@@ -469,6 +469,16 @@ pub fn build(b: *std.Build) void {
     );
     const example_specs = examples.specs;
     const examples_step = b.step("examples", "Build all examples");
+    const verify_examples_index = b.addSystemCommand(&.{
+        "python3",
+        "tools/ci/verify_examples_index.py",
+    });
+    const verify_examples_index_step = b.step(
+        "verify-examples-index",
+        "Verify example specs, files, and README section coverage",
+    );
+    verify_examples_index_step.dependOn(&verify_examples_index.step);
+    test_step.dependOn(&verify_examples_index.step);
     const h3_multipath_probe = b.addExecutable(.{
         .name = "netz-h3-multipath-probe",
         .root_module = b.createModule(.{
