@@ -648,6 +648,12 @@ pub const specs = [_]Spec{
         .description = "Negotiate a WebTransport application protocol over HTTP/3",
     },
     .{
+        .exe_name = "netz-webtransport-connect-rejected",
+        .path = "examples/webtransport/connect_rejected.zig",
+        .run_step = "run-webtransport-connect-rejected",
+        .description = "Inspect a rejected WebTransport Extended CONNECT response",
+    },
+    .{
         .exe_name = "netz-webtransport-key-update",
         .path = "examples/webtransport/key_update.zig",
         .run_step = "run-webtransport-key-update",

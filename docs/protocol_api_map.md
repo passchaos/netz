@@ -24,6 +24,10 @@ protected single-session layer over an already-established HTTP/3 connection
 `HandshakeServer` add the QUIC/TLS handshake, and `EndpointClient`/
 `EndpointServer` own multiple sessions over one endpoint. The HTTP/2 capsule
 variant follows the same client/server/endpoint split under `webtransport.h2`.
+`HandshakeClientSession.connectAttempt*` preserves a non-2xx Extended CONNECT
+response for application inspection (`status()`/`body()`/`responseHeader()`);
+on the server, `PendingSession.rejectWithBody` consumes the pending session and
+returns the rejected request owner. See `run-webtransport-connect-rejected`.
 
 HTTP/3 has the same protected/handshake split: `runtime.Client`/`Server`
 speak HTTP/3 over an established QUIC connection, while

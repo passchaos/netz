@@ -626,6 +626,11 @@ server address is already resolved (the address-based form shown in
   result with `applicationProtocol()` on the client session or the server's
   accepted session. See `run-webtransport-application-protocol` and
   [webtransport_application_protocol.md](webtransport_application_protocol.md).
+- Rejection: `HandshakeClientSession.connectAttempt*` preserves a non-2xx
+  Extended CONNECT response for `status()`/`body()`/`responseHeader()`
+  inspection instead of failing the transport. On the server,
+  `PendingSession.rejectWithBody` consumes the pending session and returns the
+  rejected request owner. See `run-webtransport-connect-rejected`.
 - Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
   key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and
   `keyUpdateAwaitingAck()` report the phase state on clients, servers and
