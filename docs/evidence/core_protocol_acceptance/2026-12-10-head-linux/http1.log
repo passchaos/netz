@@ -1,0 +1,522 @@
+1/512 test_scope.test_0...OK
+2/512 http1.mod.test_0...OK
+3/512 http1.mod.test_1...OK
+4/512 http1.mod.test_2...OK
+5/512 http1.tests.test.HTTP/1 request parse and serialize...OK
+6/512 http1.tests.test.HTTP/1 methods accept case-sensitive RFC token extensions...OK
+7/512 http1.tests.test.HTTP/1 low-level request writers validate framing before output...OK
+8/512 http1.tests.test.HTTP/1 low-level response writers validate framing before output...OK
+9/512 http1.tests.test.HTTP/1 owned headers cross the single-pass stack boundary...OK
+10/512 http1.tests.test.HTTP/1 borrowed request heads parse pipelines without allocation...OK
+11/512 http1.tests.test.HTTP/1 repeated Connection fields all affect message semantics...OK
+12/512 http1.tests.test.HTTP/1 request trailer capability combines repeated TE fields...OK
+13/512 http1.tests.test.HTTP/1 parser preserves exact header-name spelling across borrowed and owned heads...OK
+14/512 http1.tests.test.HTTP/1 borrowed response heads honor method context...OK
+15/512 http1.tests.test.HTTP/1 borrowed heads expose unknown chunked and close-delimited lengths...OK
+16/512 http1.tests.test.HTTP/1 borrowed heads validate storage host and folding...OK
+17/512 http1.tests.test.HTTP/1 strict borrowed heads defer malformed fields until line completion...OK
+18/512 http1.tests.test.HTTP/1 strict borrowed field scan matches compatibility parser...OK
+19/512 http1.tests.test.HTTP/1 validates header field syntax...OK
+20/512 http1.tests.test.HTTP/1 header name lookup table matches RFC token grammar...OK
+21/512 http1.tests.test.HTTP/1 optionally unfolds obsolete folded fields...OK
+22/512 http1.tests.test.HTTP/1 validates start-line components...OK
+23/512 http1.tests.test.HTTP/1 response status lines require the reason separator...OK
+24/512 http1.tests.test.HTTP/1 request target length is caller-configurable...OK
+25/512 http1.tests.test.HTTP/1 Hyper-shaped parser compatibility switches remain scoped...OK
+26/512 http1.tests.test.HTTP/1 invalid-header compatibility skips only non-fatal lines...OK
+27/512 http1.tests.test.HTTP/1 validates Host authority rules...OK
+28/512 http1.tests.test.HTTP/1 parses absolute-form authority as the effective Host...OK
+29/512 http1.tests.test.HTTP/1 writers reject forbidden response bodies...OK
+30/512 http1.tests.test.HTTP/1 304 responses may describe transfer coding without a body...OK
+31/512 http1.tests.test.HTTP/1 chunked codec...OK
+32/512 http1.tests.test.HTTP/1 duplicate trailers survive aggregate chunked codec at exact limit...OK
+33/512 http1.tests.test.HTTP/1 chunked trailers reject forbidden fields...OK
+34/512 http1.tests.test.HTTP/1 chunked extensions are bounded...OK
+35/512 http1.tests.test.HTTP/1 aggregate chunked parser validates extension grammar...OK
+36/512 http1.tests.test.HTTP/1 parser decodes chunked transfer bodies...OK
+37/512 http1.tests.test.HTTP/1 request TE plus CL is chunked but must close in either order...OK
+38/512 http1.tests.test.HTTP/1 parser preserves exact chunked trailer field-name spelling...OK
+39/512 http1.tests.test.HTTP/1 parser rejects ambiguous body lengths...OK
+40/512 http1.tests.test.HTTP/1 Transfer-Encoding grammar is quote aware and strict...OK
+41/512 http1.tests.test.HTTP/1 response TE plus CL is sanitized and one-shot in either order...OK
+42/512 http1.tests.test.HTTP/1 response body framing helpers...OK
+43/512 http1.tests.test.HTTP/1 response parsing honors request method body rules...OK
+44/512 http1.tests.test.HTTP/1 enforces RFC 8470 Early-Data placement...OK
+45/512 http1.runtime.test_0...OK
+46/512 http1.response_framing_tests.test.HTTP/1 EOF response metadata forbids persistent reuse...OK
+47/512 http1.response_framing_tests.test.HTTP/1 response persistence metadata agrees across owned and borrowed parsers...OK
+48/512 http1.response_framing_tests.test.HTTP/1 response boundary consumes EOF bodies and preserves handoff suffixes...OK
+49/512 http1.head.tests.test.HTTP/1 owned heads parse framing without body bytes and release folded fields on every allocation failure...OK
+50/512 http1.head.folded_tests.test.HTTP/1 folded fields reject fatal bytes even in ignored continuation groups...OK
+51/512 http1.head.folded_tests.test.HTTP/1 folded fields fit a linear allocation budget under repeated continuations...OK
+52/512 http1.head.folded_tests.test.HTTP/1 folded fields replace empty continuations with whitespace...OK
+53/512 http1.head.folded_tests.test.HTTP/1 folded fields discard safe invalid groups without consuming the next field...OK
+54/512 http.field_value.test_0...OK
+55/512 http1.chunk_extension.test.HTTP/1 chunk extension grammar accepts tokens and quoted strings...OK
+56/512 http1.runtime.tests.test_0...OK
+57/512 http1.runtime.tls_tests.test.HTTP/1 TLS server exchanges persistent requests...OK
+58/512 http1.runtime.tls_tests.test.HTTP/1 negotiates TLS 1.2 with ALPN and serves a request...OK
+59/512 http1.runtime.tls_tests.test.HTTP/1 vail TLS client exposes mTLS metadata and key updates...OK
+60/512 http1.runtime.tls_tests.test.HTTP/1 vail TLS options preserve stapled OCSP policy...OK
+61/512 http1.runtime.client.endpoint_tests.test.HTTP1 named endpoint retains IPv6 network interface and local address constraints...OK
+62/512 http1.runtime.client.endpoint_tests.test.HTTP1 named endpoint validates identity budgets and OOM before network admission...OK
+63/512 http1.runtime.client.endpoint_tests.test.HTTP1 named endpoint accepts IPv6 and formats default authority...OK
+64/512 http1.runtime.client.endpoint_tests.test.HTTP1 named endpoint TLS accepts IPv6 identities and request authority overrides...OK
+65/512 http1.runtime.client.endpoint_tests.test.HTTP1 TLS address endpoint formats IPv6 identities and request authority overrides...OK
+66/512 http1.runtime.client.resolution_tests.test.HTTP1 native resolver policy routes named and URI connections...OK
+67/512 http1.runtime.client.resolution_tests.test.HTTP1 native resolver policy preserves preflight and TLS propagation...OK
+68/512 http1.runtime.client.resolution_tests.test.HTTP1 native resolver policy composes with source and interface binding...OK
+69/512 http1.runtime.client.race_admission_tests.test.HTTP1 connection race admission rejects settled budgets before allocation...OK
+70/512 http1.runtime.client.race_admission_tests.test.HTTP1 connection race admission stops a canceled worker before transport entry...OK
+71/512 http1.runtime.client.race_storage_tests.test.HTTP1 connection race storage keeps large contexts out of candidate allocations...race storage context_bytes=4096 candidates=1 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=4096 candidates=8 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=4096 candidates=9 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=4096 candidates=64 small_bytes=0 large_bytes=0 allocations=0/0
+OK
+72/512 http1.runtime.client.race_storage_tests.test.HTTP1 connection race storage retains large context through canceled result cleanup...OK
+73/512 http1.runtime.client.race_pool_tests.test.HTTP1 connection race pool bounds large result storage by concurrent attempts...race pool result_bytes=4096 candidates=1/64 max_in_flight=1 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=4096 candidates=2/64 max_in_flight=2 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=4096 candidates=8/64 max_in_flight=8 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=4096 candidates=9/64 max_in_flight=9 allocated_bytes=37152/37152 allocations=1/1
+race pool result_bytes=4096 candidates=64/64 max_in_flight=64 allocated_bytes=265248/265248 allocations=2/2
+OK
+74/512 http1.runtime.client.race_pool_tests.test.HTTP1 connection race pool preserves indices and owned success after repeated reuse...OK
+75/512 http1.runtime.client.race_pool_tests.test.HTTP1 connection race pool accepts large fixed arrays with bounded concurrency...OK
+76/512 http1.runtime.client.deadline_wait_tests.test.HTTP1 absolute deadline wait rechecks early sleep completion...OK
+77/512 http1.runtime.client.deadline_wait_tests.test.HTTP1 absolute deadline wait preserves cancellation after an early wake...OK
+78/512 http1.runtime.client_and_continue_tests.test.HTTP/1 client connects by host name...OK
+79/512 http1.runtime.client_and_continue_tests.test.HTTP/1 client sends request to URI...OK
+80/512 http1.runtime.client_and_continue_tests.test.HTTP/1 client sends request to bracketed IPv6 URI...OK
+81/512 http1.runtime.client_and_continue_tests.test.HTTP/1 server sends 100 Continue before reading expected body...OK
+82/512 http1.runtime.client_and_continue_tests.test.HTTP/1 server suppresses 100 Continue for invalid request head...OK
+83/512 http1.runtime.client_and_continue_tests.test.HTTP/1 unbuffered server validates full head before 100 Continue...OK
+84/512 http1.runtime.client_and_continue_tests.test.HTTP/1 server sends 100 Continue even when body was pre-read...OK
+85/512 http1.runtime.client_and_continue_tests.test.HTTP/1 client skips interim responses before final response...OK
+86/512 http1.runtime.client_and_continue_tests.test.HTTP/1 client observes informational response heads in order...OK
+87/512 http1.runtime.client_and_continue_tests.test.HTTP/1 aggregate request rejects informational callback reentry...OK
+88/512 http1.runtime.client_and_continue_tests.test.HTTP/1 client bounds informational response chains...OK
+89/512 http1.runtime.client_and_continue_tests.test.HTTP/1 streaming client waits for 100 Continue before body...OK
+90/512 http1.runtime.client_and_continue_tests.test.HTTP/1 streaming client returns final response before expected body...OK
+91/512 http1.runtime.tunnel_tests.test.HTTP/1 runtime opens CONNECT tunnel...OK
+92/512 http1.runtime.tunnel_tests.test.HTTP/1 TLS tunnels close the write half and retain reads...OK
+93/512 http1.runtime.tunnel_tests.test.HTTP/1 tunnel write-half close failure is terminal...OK
+94/512 http1.runtime.tunnel_tests.test.HTTP/1 TLS post-close-notify shutdown treats disconnected peer as complete...OK
+95/512 http1.runtime.tunnel_tests.test.HTTP/1 tunnel deadline preserves buffered bytes and recovers after timeout...OK
+96/512 http1.runtime.tunnel_tests.test.HTTP/1 runtime hands off generic Upgrade with buffered bytes...OK
+97/512 http1.runtime.tunnel_tests.test.CONNECT-UDP tunnel adapter timeout rejects non-positive budgets...OK
+98/512 http1.runtime.write_strategy_tests.test.HTTP/1 write strategy controls complete message transport shape...OK
+99/512 http1.runtime.write_strategy_tests.test.HTTP/1 flatten strategy applies to streaming chunks...OK
+100/512 http1.runtime.write_strategy_tests.test.HTTP/1 response batch write strategy overrides the automatic threshold...OK
+101/512 http1.runtime.write_strategy_tests.test.HTTP/1 flatten allocation failure is retryable before transport...OK
+102/512 http1.runtime.write_strategy_tests.test.HTTP/1 aggregate write failures make connections unusable...OK
+103/512 http1.runtime.write_strategy_tests.test.HTTP/1 TLS key updates require an idle HTTP exchange...OK
+104/512 http1.runtime.write_strategy_tests.test.HTTP/1 large response batch write failure makes connection unusable...OK
+105/512 http1.runtime.write_strategy_tests.test.HTTP/1 aggregate 100 Continue partial write is terminal...OK
+106/512 http1.runtime.write_strategy_tests.test.HTTP/1 aggregate write validation errors remain retryable...OK
+107/512 http1.runtime.write_strategy_tests.test.HTTP/1 response batch borrows fixed bodies after validation...OK
+108/512 http1.runtime.write_strategy_tests.test.HTTP/1 response batch retains chunk framing beside borrowed bodies...OK
+109/512 http1.runtime.uri_and_serve_tests.test.HTTP/1 connections keep optional write scratch compact...OK
+110/512 http1.runtime.uri_and_serve_tests.test.URI endpoint handles bracketed IPv6 literals...OK
+111/512 http1.runtime.uri_and_serve_tests.test.URI endpoint retains host and authority in one allocation...OK
+112/512 http1.runtime.uri_and_serve_tests.test.HTTP/1 serve response derives trailer capability from request...OK
+113/512 http1.runtime.uri_and_serve_tests.test.HTTP/1 serve loop preserves hop-by-hop Connection options...OK
+114/512 http1.runtime.uri_and_serve_tests.test.HTTP/1 runtime accepts matching absolute-form target...OK
+115/512 http1.runtime.uri_and_serve_tests.test.HTTP/1 runtime client and server exchange over TCP...OK
+116/512 http1.runtime.uri_and_serve_tests.test.HTTP/1 runtime preserves extension methods end to end...OK
+117/512 http1.runtime.finite_server_tests.test.HTTP/1 finite server joins an entered reader after later accept failure with zero async capacity...OK
+118/512 http1.runtime.finite_server_tests.test.HTTP/1 finite server closes accepted socket when worker admission is unavailable...OK
+119/512 http1.runtime.finite_server_tests.test.HTTP/1 finite server cancels prior readers when later worker admission fails...OK
+120/512 http1.runtime.finite_server_tests.test.HTTP/1 finite server caller cancellation joins both blocked readers...OK
+121/512 http1.runtime.message_batch_tests.test.HTTP/1 buffered reader transfers exact message buffer ownership...OK
+122/512 http1.runtime.message_batch_tests.test.HTTP/1 borrowed pipeline batch preserves bodies until consume...OK
+123/512 http1.runtime.message_batch_tests.test.HTTP/1 borrowed pipeline batch decodes chunked bodies in place...OK
+124/512 http1.runtime.message_batch_tests.test.HTTP/1 borrowed chunked batch validation is transactional...OK
+125/512 http1.runtime.message_batch_tests.test.HTTP/1 borrowed chunked batch reads fragmented transport...OK
+126/512 http1.runtime.message_batch_tests.test.HTTP/1 borrowed pipeline batch enforces limits before I/O...OK
+127/512 http1.runtime.message_batch_tests.test.HTTP/1 response batch validation is transactional...OK
+128/512 http1.runtime.close_and_drain_tests.test.HTTP/1 drainAndClose delivers an error response before closing...OK
+129/512 http1.runtime.close_and_drain_tests.test.HTTP/1 respondAndClose answers after a failed request read...OK
+130/512 http1.runtime.close_timeout_tests.test.HTTP/1 closeWithTimeout retires the client on an expired budget...OK
+131/512 http1.runtime.close_timeout_tests.test.HTTP/1 closeWithTimeout closes a cleartext client...OK
+132/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 async std.Io server handles concurrent clients...OK
+133/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 serveConnection handles keep-alive requests...OK
+134/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 serveConnection can disable keep-alive without consuming pipeline suffix...OK
+135/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 serveConnection adds close for request close...OK
+136/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 serveConnection retires TE plus CL requests before pipeline suffix...OK
+137/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 runtime reuses persistent connection and preserves pipelined bytes...OK
+138/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 client reuses default HTTP/1.1 persistent connection...OK
+139/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 client keeps pipelined response after HEAD response headers...OK
+140/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 runtime writes duplicate request trailers with chunked framing...OK
+141/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 runtime writes duplicate response trailers with chunked framing...OK
+142/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 runtime honors explicit transfer-encoding chunked writes...OK
+143/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 client reads close-delimited response body...OK
+144/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 client treats non-chunked response transfer coding as close-delimited...OK
+145/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 status-forbidden body preserves pipelined response without request context...OK
+146/512 http1.runtime.keep_alive_and_pipeline_tests.test.HTTP/1 client consumes framed 205 content before next response...OK
+147/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 runtime does not default Content-Length for status-forbidden responses...OK
+148/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 runtime does not default Connection close on writes...OK
+149/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 request writers default Content-Length by method...OK
+150/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 request writer omits zero Content-Length for bodyless safe methods...OK
+151/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 runtime validates outbound request and response framing before writing...OK
+152/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 buffered aggregate chunk limit ignores pipeline suffix...OK
+153/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 non-buffered request reader preserves pipelined bytes on socket...OK
+154/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 non-buffered chunked reader preserves pipelined bytes on socket...OK
+155/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 non-buffered chunked reader accepts exact and zero body limits...OK
+156/512 http1.runtime.writer_framing_and_reader_tests.test.HTTP/1 native nonblocking peek distinguishes idle data and EOF...OK
+157/512 http1.runtime.writer_deadline_tests.test.HTTP/1 streaming deadlines compose request and response chunks trailers and reuse...OK
+158/512 http1.runtime.writer_deadline_tests.test.HTTP/1 streaming deadlines retain exact body progress after partial timed output...OK
+159/512 http1.runtime.writer_deadline_tests.test.HTTP/1 streaming deadlines reject expired setup writes finish and continue without I/O...OK
+160/512 http1.runtime.writer_deadline_tests.test.HTTP/1 streaming deadlines bound the body of an early final response while waiting for Continue...OK
+161/512 http1.runtime.writer_deadline_tests.test.HTTP/1 streaming deadlines preserve Continue observation and retry after pre-expiry...OK
+162/512 http1.runtime.writer_deadline_tests.test.HTTP/1 streaming deadlines cover native TLS12 native TLS13 and standard TLS13...OK
+163/512 http1.runtime.message.continue_retry_tests.test.HTTP1 automatic Continue is emitted once across request decode allocation retries...OK
+164/512 http1.runtime.message.continue_retry_tests.test.HTTP1 Continue retry transfers to streaming and borrowed batch readers...OK
+165/512 http1.runtime.message.continue_retry_tests.test.HTTP1 automatic Continue survives a canceled body read and resets on semantic consumption...OK
+166/512 http1.runtime.message.continue_body_retry_tests.test.HTTP1 TCP and TLS Continue survives body allocation retries without replay...OK
+167/512 http1.runtime.message.allocation_retry_tests.test.HTTP1 buffered request allocation failure preserves input for exact retry...OK
+168/512 http1.runtime.message.allocation_retry_tests.test.HTTP1 buffered response decode OOM restores the message ahead of its pipeline suffix...OK
+169/512 http1.runtime.message.tls_allocation_retry_tests.test.HTTP1 TLS12 and TLS13 request retries retain body bytes and later requests...OK
+170/512 http1.runtime.message.eof_allocation_tests.test.HTTP1 buffered EOF allocation retries preserve exact body...OK
+171/512 http1.runtime.message.eof_tls_allocation_tests.test.HTTP1 EOF body allocation retries preserve native and standard TLS plaintext...OK
+172/512 http1.runtime.write.test_0...OK
+173/512 http1.runtime.message.batch.test.HTTP/1 chunked batch compaction preserves aliased input and suffix...OK
+174/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing rejects ambiguous head framing...OK
+175/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing recognizes quoted transfer parameters without phantom codings...OK
+176/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing validates transfer parameters before reading a body...OK
+177/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing counts decoded chunk payload only...OK
+178/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing rejects malformed chunk extensions...OK
+179/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing bounds chunk extensions and trailers independently...OK
+180/512 http1.runtime.message.tests.framing.test.HTTP/1 aggregate framing bounds cumulative chunk wire overhead...OK
+181/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing enforces exact head limits...OK
+182/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing applies method response semantics...OK
+183/512 http1.runtime.message.tests.framing.test.HTTP/1 message framing validates automatic continue eligibility...OK
+184/512 http1.runtime.transfer_encoding_tests.test.HTTP/1 transfer parameters preserve response boundaries and persistent reuse...OK
+185/512 http1.runtime.transfer_encoding_tests.test.HTTP/1 transfer parameters fail before waiting for response EOF...OK
+186/512 http1.runtime.transfer_encoding_tests.test.HTTP/1 transfer parameters preserve unbuffered response boundaries...OK
+187/512 http1.runtime.transfer_encoding_tests.test.HTTP/1 transfer parameters preserve pipelined aggregate streaming and batch requests...OK
+188/512 http1.runtime.header_compatibility_tests.test.HTTP/1 compatible response heads preserve body boundaries and connection reuse...OK
+189/512 http1.runtime.header_compatibility_tests.test.HTTP/1 compatible unbuffered response heads retain the next response...OK
+190/512 http1.runtime.header_compatibility_tests.test.HTTP/1 compatible heads retain strict default and borrowed parser policies...OK
+191/512 http1.runtime.header_compatibility_tests.test.HTTP/1 compatible owning request readers unfold fields and preserve pipelined requests...OK
+192/512 http1.runtime.header_compatibility_tests.test.HTTP/1 compatible streaming response releases unfolded values on consumer failure...OK
+193/512 http1.runtime.header_compatibility_tests.test.HTTP/1 compatible readers reject fatal bytes in discarded folded groups...OK
+194/512 http1.runtime.message.close_delimited.test.HTTP/1 EOF body collector allocation failure leaves unretained input unread...OK
+195/512 http1.runtime.message.close_delimited.test.HTTP/1 EOF body collector interruptions retain progress and the original deadline...OK
+196/512 http1.runtime.message.close_delimited.test.HTTP/1 EOF body collector rejects overflow with one unallocated lookahead byte...OK
+197/512 http1.runtime.message.close_delimited.test.HTTP/1 EOF body collector handles exact and maximum word-sized budgets...OK
+198/512 http1.runtime.message.close_delimited.test.HTTP/1 EOF body collector zero budget probes EOF without allocation...OK
+199/512 http1.runtime.unix_tests.test.HTTP/1 Unix listener accept deadline expires without a client...OK
+200/512 http1.runtime.unix_tests.test.HTTP/1 client and server exchange over a Unix socket...OK
+201/512 http1.runtime.unix_tests.test.HTTP/1 Unix client rejects an empty Host before I/O...OK
+202/512 http1.runtime.body_reader_tests.test.HTTP/1 chunked reader batches transport reads across chunk boundaries...OK
+203/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming chunked reader bounds a complete size line...OK
+204/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming request reads fixed body without aggregation...OK
+205/512 http1.runtime.body_reader_tests.test.HTTP/1 duplicate trailers survive streaming decode at exact limit...OK
+206/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming requests retain TE plus CL must-close semantics...OK
+207/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming request optionally unfolds chunked trailers...OK
+208/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming request rejects connection-control trailers...OK
+209/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming response makes TE plus CL one-shot...OK
+210/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming response observes informational heads...OK
+211/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming response optionally unfolds chunked trailers...OK
+212/512 http1.runtime.body_reader_tests.test.HTTP/1 client exposes streaming response trailer compatibility...OK
+213/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming response reads chunked trailers and writer handoff...OK
+214/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming response supports close-delimited bodies...OK
+215/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming callback failure poisons connection...OK
+216/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming request callback failure poisons connection...OK
+217/512 http1.runtime.body_reader_tests.test.HTTP/1 streaming reader enforces length before begin callback...OK
+218/512 http1.runtime.body_pull_tests.test.HTTP/1 pull body reader exposes chunked trailers...OK
+219/512 http1.runtime.body_pull_tests.test.HTTP/1 pull body reader cancellation closes the connection...OK
+220/512 http1.runtime.body_pull_tests.test.HTTP/1 pull body reader enforces max_body_bytes...OK
+221/512 http1.runtime.body_pull_tests.test.HTTP/1 pull body head exposes a content decoder...OK
+222/512 http1.runtime.body_pull_tests.test.HTTP/1 pull body reader streams keeps alive and handles 100-continue...OK
+223/512 http1.runtime.body_pull_tests.test.HTTP/1 pull reader construction requires independent producer...OK
+224/512 http1.runtime.body_pull_tests.test.HTTP/1 pull producer rejected admission releases allocation...OK
+225/512 http1.runtime.close_delimited_limit_tests.test.HTTP/1 EOF-delimited overflow retires TCP and TLS clients...OK
+226/512 http1.runtime.close_delimited_limit_tests.test.HTTP/1 EOF-delimited overflow on a pooled connection is not retried...OK
+227/512 http1.runtime.close_delimited_limit_tests.test.HTTP/1 coalesced EOF-delimited body cannot bypass its limit...OK
+228/512 http1.runtime.close_delimited_limit_tests.test.HTTP/1 coalesced EOF-delimited body fails before more I/O or allocation...OK
+229/512 http1.runtime.close_delimited_limit_tests.test.HTTP/1 EOF-delimited exact and zero body limits remain valid...OK
+230/512 http1.runtime.body_writer_tests.test.HTTP/1 fixed-length request writer streams and reuses connection...OK
+231/512 http1.runtime.body_writer_tests.test.HTTP/1 chunked request writer streams announced trailers...OK
+232/512 http1.runtime.body_writer_tests.test.HTTP/1 body writer batches borrowed chunk boundaries...OK
+233/512 http1.runtime.body_writer_tests.test.HTTP/1 chunked response writer streams announced trailers...OK
+234/512 http1.runtime.body_writer_tests.test.HTTP/1 body writer length errors are transactional...OK
+235/512 http1.runtime.body_writer_tests.test.HTTP/1 response writer suppresses forbidden bodies...OK
+236/512 http1.runtime.body_writer_tests.test.HTTP/1 streaming 205 rejects content and preserves reuse...OK
+237/512 http1.runtime.body_writer_tests.test.HTTP/1 abandoned request writer makes connection unusable...OK
+238/512 http1.runtime.body_writer_tests.test.HTTP/1 coalesced head flushes with the body, at finish and on demand...OK
+239/512 http1.runtime.header_timeout_tests.test.HTTP/1 request head timeout starts before the first byte...OK
+240/512 http1.runtime.header_timeout_tests.test.HTTP/1 request head timeout is absolute across trickled bytes...OK
+241/512 http1.runtime.header_timeout_tests.test.HTTP/1 explicit request deadline resumes a partial head...OK
+242/512 http1.runtime.header_timeout_tests.test.HTTP/1 buffered stream request deadline resumes a partial body...OK
+243/512 http1.runtime.header_timeout_tests.test.HTTP/1 request head timeout resets for each persistent request...OK
+244/512 http1.runtime.header_timeout_tests.test.HTTP/1 request head timeout excludes a slow body...OK
+245/512 http1.runtime.header_timeout_tests.test.HTTP/1 pipelined batch gives each unbuffered head a fresh deadline...OK
+246/512 http1.runtime.header_timeout_tests.test.HTTP/1 streaming request head timeout covers TLS records...OK
+247/512 http1.runtime.header_timeout_tests.test.HTTP/1 TLS listener bounds an idle transport handshake...OK
+248/512 http1.runtime.header_timeout_tests.test.HTTP/1 TLS server caller timeout bounds transport handshake...OK
+249/512 http1.runtime.header_timeout_tests.test.HTTP/1 low-level timeout wrappers reject zero before I/O...OK
+250/512 http1.runtime.response_timeout_tests.test.HTTP/1 client response head timeout starts before first byte...OK
+251/512 http1.runtime.response_timeout_tests.test.HTTP/1 complete response deadline bounds a fixed body...OK
+252/512 http1.runtime.response_timeout_tests.test.HTTP/1 URI deadline spans connection and complete response...OK
+253/512 http1.runtime.response_timeout_tests.test.HTTP/1 URI timeout rejects a non-positive budget...OK
+254/512 http1.runtime.response_timeout_tests.test.HTTP/1 response deadline rejects a non-awake clock before writing...OK
+255/512 http1.runtime.response_timeout_tests.test.HTTP/1 complete response deadline bounds chunk framing...OK
+256/512 http1.runtime.response_timeout_tests.test.HTTP/1 streaming response deadline bounds body delivery...OK
+257/512 http1.runtime.response_timeout_tests.test.HTTP/1 streaming informational response shares body deadline...OK
+258/512 http1.runtime.response_timeout_tests.test.HTTP/1 standalone response reader honors head timeout...OK
+259/512 http1.runtime.response_timeout_tests.test.HTTP/1 buffered response bypasses zero head timeout...OK
+260/512 http1.runtime.response_timeout_tests.test.HTTP/1 buffered response deadline retains pipelined bytes...OK
+261/512 http1.runtime.response_timeout_tests.test.HTTP/1 buffered response resumes after body deadline...OK
+262/512 http1.runtime.response_timeout_tests.test.HTTP/1 buffered observed response shares one deadline...OK
+263/512 http1.runtime.response_timeout_tests.test.HTTP/1 client response head timeout is absolute across trickled bytes...OK
+264/512 http1.runtime.response_timeout_tests.test.HTTP/1 response head timeout resets for persistent exchanges...OK
+265/512 http1.runtime.response_timeout_tests.test.HTTP/1 response head timeout spans informational responses...OK
+266/512 http1.runtime.response_timeout_tests.test.HTTP/1 client informational response shares request deadline...OK
+267/512 http1.runtime.response_timeout_tests.test.HTTP/1 response head timeout excludes a slow body...OK
+268/512 http1.runtime.response_timeout_tests.test.HTTP/1 streaming response head timeout excludes a slow body...OK
+269/512 http1.runtime.response_timeout_tests.test.HTTP/1 Expect Continue uses one response head budget...OK
+270/512 http1.runtime.response_timeout_tests.test.HTTP/1 final response receives a fresh budget after 100 Continue...OK
+271/512 http1.runtime.response_timeout_tests.test.HTTP/1 CONNECT and Upgrade honor response head timeout...OK
+272/512 http1.runtime.response_timeout_tests.test.HTTP/1 TLS client response head timeout covers records...OK
+273/512 http1.runtime.proxy_tests.test.HTTP1 forward proxy sends strict absolute-form requests persistently...OK
+274/512 http1.runtime.proxy_tests.test.HTTP1 HTTPS proxy CONNECT isolates headers and authenticates origin TLS...OK
+275/512 http1.runtime.proxy_tests.test.HTTP1 proxy helpers reject invalid endpoints and budgets before I/O...OK
+276/512 http1.runtime.redirect_tests.test.HTTP URI redirect rewrites POST 303 to credential-preserving GET...OK
+277/512 http1.runtime.redirect_tests.test.HTTP cross-origin redirect strips credentials and preserves representation headers...OK
+278/512 http1.runtime.redirect_tests.test.HTTP 307 redirect preserves method body and content headers...OK
+279/512 http1.runtime.redirect_tests.test.HTTPS redirect authenticates every origin...OK
+280/512 http1.runtime.redirect_tests.test.HTTP redirects retain forward proxy and isolate credentials...OK
+281/512 http1.runtime.redirect_tests.test.HTTP redirect timeout rejects zero budget before I/O...OK
+282/512 http1.runtime.handoff_timeout_tests.test.HTTP/1 bounded CONNECT and Upgrade retire silent peers...OK
+283/512 http1.runtime.handoff_timeout_tests.test.HTTP/1 TLS stream adoption owns invalid timeout cleanup...OK
+284/512 http1.runtime.handoff_timeout_tests.test.HTTP/1 bounded CONNECT write fails closed under backpressure...OK
+285/512 http1.runtime.handoff_tests.test.HTTP/1 handoff invalid 101 retires HTTP and aborts the upgraded peer...OK
+286/512 http1.runtime.handoff_tests.test.HTTP/1 handoff successful CONNECT retires aggregate clients across 2xx...OK
+287/512 http1.runtime.handoff_tests.test.HTTP/1 handoff rejection respects response connection and EOF boundaries...OK
+288/512 http1.runtime.handoff_tests.test.HTTP/1 handoff ordinary framed rejection preserves the next HTTP exchange...OK
+289/512 http1.runtime.handoff_tests.test.HTTP/1 handoff CONNECT rejection respects a caller's Connection close...OK
+290/512 http1.runtime.handoff_tests.test.HTTP/1 handoff pool discards switched clients instead of caching them...OK
+291/512 http1.runtime.handoff_tests.test.HTTP/1 handoff TLS invalid 101 aborts both client backends without releasing their owners...OK
+292/512 http1.runtime.response_reuse_tests.test.HTTP/1 streaming response persistence metadata follows framing and method...OK
+293/512 http1.runtime.response_reuse_tests.test.HTTP/1 EOF response keeps public metadata aligned with aggregate and streaming clients...OK
+294/512 http1.runtime.graceful_shutdown_tests.test.HTTP/1 graceful shutdown exits before an idle request read...OK
+295/512 http1.runtime.graceful_shutdown_tests.test.HTTP/1 graceful shutdown drains the active request and closes...OK
+296/512 http1.runtime.graceful_shutdown_tests.test.HTTP/1 TLS graceful shutdown drains the active request...OK
+297/512 http1.runtime.graceful_shutdown_tests.test.HTTP/1 TLS server handles concurrent clients...OK
+298/512 http1.runtime.graceful_shutdown_tests.test.HTTP/1 graceful shutdown overrides conflicting keep-alive header...OK
+299/512 http1.runtime.tls_client_deadline_tests.test.HTTP1 TLS ownership closes stream when deadline expires after TCP connect...OK
+300/512 http1.runtime.tls_client_deadline_tests.test.HTTP1 TLS connection deadline bounds a silent handshake...OK
+301/512 http1.runtime.tls_client_deadline_tests.test.HTTP1 connection deadline retains shorter connect timeout...OK
+302/512 http1.runtime.tls_client_deadline_tests.test.HTTP1 connection timeout rejects a non-positive budget...OK
+303/512 http1.runtime.tls_client_deadline_tests.test.standard TLS client deadline preserves buffered plaintext...OK
+304/512 http1.runtime.tls_client.write_retry_tests.test.standard TLS bounded write rejects changed pending input and accepts a relocated larger retry...OK
+305/512 http1.runtime.tls_client.write_retry_tests.test.standard TLS explicit pending write completion releases retry identity...OK
+306/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 TCP listener accept deadline expires without a client...OK
+307/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveOne rejects an informational handler result as final...OK
+308/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 direct response writes retain informational then final sequence...OK
+309/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serve loop stops after protocol-switching responses...OK
+310/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveOne returns 400 for a malformed request head...OK
+311/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveOne returns 414 for an oversized request target...OK
+312/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveOne does not reflect malformed request trailers...OK
+313/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveUntil returns 431 for too many headers and reuses worker...OK
+314/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveOne returns 431 for an oversized request head...OK
+315/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveUntil isolates malformed requests and reuses its worker...OK
+316/512 http1.runtime.server_lifecycle_tests.test.HTTP/1 serveUntil can stop on a handler error...OK
+317/512 http1.runtime.half_close_tests.test.HTTP/1 serve retires cleanly after peer send half-close...OK
+318/512 http1.runtime.half_close_tests.test.HTTP/1 serve completes fixed request body before clean half-close...OK
+319/512 http1.runtime.half_close_tests.test.HTTP/1 serve honors its one-request bound after peer half-close...OK
+320/512 http1.runtime.half_close_tests.test.HTTP/1 serve drains complete pipeline before clean half-close...OK
+321/512 http1.runtime.half_close_tests.test.HTTP/1 serve preserves truncated request errors after half-close...OK
+322/512 http1.runtime.half_close_tests.test.HTTP/1 public serveOne retains empty EOF error...OK
+323/512 http1.runtime.half_close_tests.test.HTTP/1 public readRequest retains empty EOF error...OK
+324/512 http1.runtime.half_close_tests.test.HTTP/1 persistent serve treats empty peer close as zero requests...OK
+325/512 http1.runtime.half_close_tests.test.HTTP/1 serve does not hide handler ConnectionClosed...OK
+326/512 http1.runtime.half_close_tests.test.HTTP/1 serveUntil ignores clean request-boundary EOF...OK
+327/512 http1.runtime.tls_close_tests.test.HTTP/1 TLS serve retires after authenticated client close notify...OK
+328/512 http1.runtime.tls_close_tests.test.HTTP/1 TLS serve rejects request truncation before close notify...OK
+329/512 http1.runtime.tls_close_tests.test.HTTP/1 TLS serve permits raw EOF only at an empty request boundary...OK
+330/512 http1.runtime.tls_close_tests.test.HTTP/1 TLS serve never hides a truncated TLS record at an empty boundary...OK
+331/512 http1.runtime.tls_close_tests.test.HTTP/1 close-delimited HTTPS body requires close notify...OK
+332/512 http1.runtime.tls_server_api_tests.test.HTTP/1 TLS listener accept deadline expires without a client...OK
+333/512 http1.runtime.tls_server_api_tests.test.HTTP/1 TLS server adopts an accepted stream...OK
+334/512 http1.runtime.tls_server_api_tests.test.HTTP/1 TLS server serves one request...OK
+335/512 http1.runtime.tls_server_api_tests.test.HTTP/1 TLS server serves a persistent connection...OK
+336/512 http1.runtime.tls_server_api_tests.test.HTTP/1 adopts an ALPN-negotiated TLS server connection...OK
+337/512 http1.runtime.tls_server_api_tests.test.HTTP/1 ALPN adoption fails closed for a negotiated h2 connection...OK
+338/512 http1.runtime.tls_server_api_tests.test.HTTP/1 TLS listener rejects non-HTTP/1.1 ALPN offers...OK
+339/512 http1.runtime.tls_server_api_tests.test.HTTP/1 client without ALPN is rejected by an ALPN dispatcher...OK
+340/512 http1.runtime.date_tests.test.HTTP/1 server adds Date to ordinary and streaming final responses...OK
+341/512 http1.runtime.date_tests.test.HTTP/1 server Date can be disabled...OK
+342/512 http1.runtime.date_tests.test.HTTP/1 server batch adds one Date per final response...OK
+343/512 http1.runtime.date_tests.test.HTTP/1 pure response codec does not add Date...OK
+344/512 http1.runtime.date_tests.test.HTTP/1 server Date is final-response only...OK
+345/512 http1.runtime.date_tests.test.HTTP/1 server Date reuses warmed response scratch without allocation...OK
+346/512 http1.runtime.date_tests.test.HTTP/1 server Date follows response header casing...OK
+347/512 http1.runtime.connect_udp_tests.test.HTTP/1 CONNECT-UDP resumes fragmented capsules after timeout...OK
+348/512 http1.runtime.connect_udp_tests.test.HTTP/1 CONNECT-UDP aborts a 101 without Capsule-Protocol...OK
+349/512 http1.runtime.connect_udp_relay_tests.test.HTTP/1 CONNECT-UDP relay preserves datagrams and peer half-close...OK
+350/512 http1.runtime.connect_ip_tests.test.HTTP/1 CONNECT-IP rejects an unencrypted transport...OK
+351/512 http1.runtime.connect_ip_tests.test.HTTP/1 TLS CONNECT-IP exchanges configuration and IP packets...OK
+352/512 internal.tcp_connect.test_0...OK
+353/512 tls.mod.test_0...OK
+354/512 tls.stream.mod.test_0...OK
+355/512 internal.stream_io.test_0...OK
+356/512 internal.stream_io.timed_read.test_0...OK
+357/512 tls.stream.record_stream.test_0...OK
+358/512 http1.runtime.redirect.test.HTTP redirect resolves relative Location and rejects downgrade loop...OK
+359/512 http1.runtime.redirect.test.HTTP redirect method and header policy is explicit...OK
+360/512 http3.mod.test_0...OK
+361/512 http3.mod.test_1...OK
+362/512 http3.mod.test_2...OK
+363/512 http3.mod.test_3...OK
+364/512 http3.mod.test_4...OK
+365/512 quic.mod.test_0...OK
+366/512 quic.mod.test_1...OK
+367/512 quic.mod.test_2...OK
+368/512 internal.stream_io.timed_write.test_0...OK
+369/512 http.authority.host.test_0...OK
+370/512 internal.socket_address.test_0...OK
+371/512 internal.socket_address.winsock.test_0...OK
+372/512 quic.runtime.test_0...OK
+373/512 quic.runtime.test_1...OK
+374/512 quic.protection.test_0...OK
+375/512 quic.tls_client_hello.test_0...OK
+376/512 quic.tls.mod.test_0...OK
+377/512 quic.handshake.test_0...OK
+378/512 quic.client_trust.test_0...OK
+379/512 quic.zero_rtt.mod.test_0...OK
+380/512 quic.one_rtt.test_0...OK
+381/512 quic.packet_space.test_0...OK
+382/512 quic.stream.test_0...OK
+383/512 quic.recovery.test_0...OK
+384/512 quic.endpoint_dispatcher.test_0...OK
+385/512 quic.endpoint_server.test_0...OK
+386/512 quic.connection_id.test_0...OK
+387/512 quic.congestion.test_0...OK
+388/512 quic.pacing.test_0...OK
+389/512 quic.path_validation.test_0...OK
+390/512 quic.pmtu.test_0...OK
+391/512 quic.address_validation_token.test_0...OK
+392/512 quic.observability.qlog.mod.test_0...OK
+393/512 quic.load_balancing.quic_lb.mod.test_0...OK
+394/512 quic.resumption.mod.test_0...OK
+395/512 quic.endpoint_server.tests.test_0...OK
+396/512 quic.handshake.client_authentication.test_0...OK
+397/512 quic.resumption.ticket.mod.test_0...OK
+398/512 quic.endpoint_dispatcher.tests.test_0...OK
+399/512 quic.one_rtt.tests.mod.test_0...OK
+400/512 quic.one_rtt.tests.mod.test_1...OK
+401/512 quic.handshake.tests.test_0...OK
+402/512 http3.settings.test_0...OK
+403/512 http3.runtime.test_0...OK
+404/512 http3.origin_pool.test_0...OK
+405/512 http3.runtime.tests.test_0...OK
+406/512 http3.runtime.tests.test_1...OK
+407/512 http3.runtime.development.tests.send.test_0...OK
+408/512 http3.runtime.datagram.test_0...OK
+409/512 http3.runtime.datagram.test_1...OK
+410/512 http3.runtime.stream.reader_tests.test_0...OK
+411/512 http3.runtime.client.happy_eyeballs_tests.test_0...OK
+412/512 http3.runtime.client.complete_request.test_0...OK
+413/512 http3.runtime.shared_handshake_client_pool.stream_command.test_0...OK
+414/512 http3.runtime.concurrent_tests.test_0...OK
+415/512 http3.runtime.receive.field_value_tests.test_0...OK
+416/512 tls.stream.alpn_tests.test_0...OK
+417/512 tls.server_identity_file.test_0...OK
+418/512 internal.owned_result_deadline.test_0...OK
+419/512 http1.client_pool.test.HTTP/1 client pool validates idle limits...OK
+420/512 http1.client_pool.test.HTTP/1 pool host keys normalize DNS case...OK
+421/512 http1.client_pool.test_0...OK
+422/512 internal.pool_returns.test_0...OK
+423/512 internal.retired_capacity.test_0...OK
+424/512 internal.owned_fifo_admission.test_0...OK
+425/512 http1.client_pool.redirect_tests.test.HTTP1 pool follows redirect on one reused connection...OK
+426/512 http1.client_pool.redirect_tests.test.HTTP1 pool redirect rejects zero timeout before I/O...OK
+427/512 http1.runtime.write.tests.test.HTTP/1 streaming framing honors explicit Trailer declarations...OK
+428/512 http1.runtime.write.tests.test.HTTP/1 aggregate framing honors explicit Trailer declarations...OK
+429/512 http1.runtime.write.tests.test.HTTP/1 runtime request writer normalizes TE connection semantics...OK
+430/512 http1.runtime.write.tests.test.HTTP/1 runtime writers reject unsafe Connection options...OK
+431/512 http1.runtime.write.tests.test.HTTP/1 response writers enforce empty 205 content...OK
+432/512 http1.runtime.write.tests.test.HTTP/1 304 response writers preserve metadata transfer coding...OK
+433/512 http1.runtime.write.tests.test.HTTP/1 request writers enforce empty TRACE content...OK
+434/512 http1.runtime.write.tests.test.HTTP/1 request writers validate 100-continue expectations...OK
+435/512 http1.runtime.write.tests.test.HTTP/1 runtime response writers preserve an empty reason separator...OK
+436/512 http1.runtime.write.tests.test.HTTP/1 writer preserves or title-cases request and response fields...OK
+437/512 http1.runtime.write.tests.test.HTTP/1 duplicate trailers encode as separate runtime field lines...OK
+438/512 http1.runtime.write.tests.test.HTTP/1 streaming terminator rejects malformed trailers before encoding...OK
+439/512 http1.runtime.write.tests.test.HTTP/1 write scratch allocates batch state lazily...OK
+440/512 http1.runtime.write.tests.test.HTTP/1 request preparation uses stack-first header descriptors...OK
+441/512 http1.runtime.write.tests.test.HTTP/1 header staging uses stack and one exact overflow allocation...OK
+442/512 http1.runtime.write.tests.test.HTTP/1 Content-Length staging fits the largest usize...OK
+443/512 http1.runtime.write.tests.test.HTTP/1 write scratch allocates multi-chunk state lazily...OK
+444/512 http1.runtime.write.tests.test.HTTP/1 write scratch allocates trailer state only when requested...OK
+445/512 http1.runtime.write.tests.test.HTTP/1 Trailer value staging uses stack and exact fallback...OK
+446/512 http1.runtime.write.tests.test.HTTP/1 complete trailers need no persistent trailer scratch...OK
+447/512 http1.runtime.write.tests.test.HTTP/1 warmed response batch reuses lazy scratch...OK
+448/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool reuses one persistent connection...OK
+449/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool discards unsolicited read-ahead response...OK
+450/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool discards kernel-queued unsolicited response...OK
+451/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool rechecks an idle socket before checkout...OK
+452/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool discards kernel-queued EOF...OK
+453/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool discards a CONNECT handoff...OK
+454/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool discards an aggregate partial-write failure...OK
+455/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool normalizes explicit default port keys...OK
+456/512 http1.runtime.client_pool_tests.test.HTTP/1 client connect timeout is available through direct and pool APIs...OK
+457/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool retries a stale idempotent connection...OK
+458/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool discards close in any Connection response field...OK
+459/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool retires TE plus CL response connection...OK
+460/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool reuses verified TLS connection...OK
+461/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool resumes TLS 1.2 ticket after retirement...OK
+462/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool resumes TLS 1.3 ticket after retirement...OK
+463/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool discards TLS-buffered unsolicited response...OK
+464/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool serves concurrent leases per authority...OK
+465/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool caps checked-out connections...OK
+466/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool releases failed connection reservation...OK
+467/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool waits for an idle lease within one deadline...OK
+468/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool admits capacity waiters in FIFO order...OK
+469/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool acquisition timeout preserves capacity...OK
+470/512 http1.runtime.client_pool_tests.test.HTTP/1 pool request deadline spans capacity wait and response...OK
+471/512 http1.runtime.client_pool_tests.test.HTTP/1 pool request timeout rejects a non-positive budget...OK
+472/512 http1.runtime.client_pool_tests.test.HTTP/1 pool deadline rejects a non-awake clock before URI parsing...OK
+473/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool close wakes blocked acquisition...OK
+474/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool enforces per-authority idle limit...OK
+475/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool zero idle capacity disables reuse...OK
+476/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool expires idle connections...OK
+477/512 http1.runtime.client_pool_tests.test.HTTP/1 client pool replaces an idle authority at total capacity...OK
+478/512 http1.client_pool.admission_tests.test.HTTP/1 pool TLS setup ticket clone retains the original deadline...OK
+479/512 http1.client_pool.admission_tests.test.HTTP/1 pool bounded collector retires TLS without extra output...OK
+480/512 http1.client_pool.admission_tests.test.HTTP/1 pool collector deadline retains connection and issued TLS ticket...OK
+481/512 http1.client_pool.admission_tests.test.HTTP/1 pool closed TLS lease returns without output or waiting...OK
+482/512 http1.client_pool.admission_tests.test.HTTP/1 pool completed TLS response returns under pool and ticket contention...OK
+483/512 http1.client_pool.admission_tests.test.HTTP/1 pool returns a completed response before connection return lock...OK
+484/512 http1.client_pool.admission_tests.test.HTTP/1 pool retirement between capacity check and enqueue wakes its caller...OK
+485/512 http1.client_pool.admission_tests.test.HTTP/1 pool failed connection retirement returns under cleanup contention...OK
+486/512 http1.client_pool.admission_tests.test.HTTP/1 pool waiter allocation failures preserve admission ownership...OK
+487/512 http1.client_pool.admission_tests.test.HTTP/1 pool deadline bounds initial mutex admission and unused waiter cleanup...OK
+488/512 http1.client_pool.admission_tests.test.HTTP/1 pool queued timeout and cancellation return before waiter cleanup lock...OK
+489/512 http1.head.body_framing_tests.test.HTTP/1 bodyless response heads ignore unusable length metadata at the wire boundary...OK
+490/512 http1.head.body_framing_tests.test.HTTP/1 bodyless responses prioritize head termination over transfer coding...OK
+491/512 http1.head.body_framing_tests.test.HTTP/1 streaming bodyless responses preserve the next pipeline message...OK
+492/512 http1.head.body_framing_tests.test.HTTP/1 bodyless metadata retains valid representation lengths and strict GET framing...OK
+493/512 http1.head.body_framing_tests.test.HTTP/1 bodyless folded response length preserves owned metadata and framing...OK
+494/512 http1.head.body_framing_tests.test.HTTP/1 real TCP bodyless streaming response preserves pipelined reuse...OK
+495/512 http1.head.body_framing_tests.test.HTTP/1 bodyless CONNECT leaves exact tunnel bytes with invalid framing fields...OK
+496/512 http1.chunk_size_tests.test.HTTP/1 pure chunked decoding bounds cumulative size metadata...OK
+497/512 http1.chunk_size_tests.test.HTTP/1 streaming chunked readers bound cumulative size metadata...OK
+498/512 http1.chunk_size_tests.test.HTTP/1 chunked metadata budget includes the final zero chunk...OK
+499/512 http1.chunk_size_tests.test.HTTP/1 chunked size line permits split CRLF at its exclusive bound...OK
+500/512 http1.chunk_size_tests.test.HTTP/1 chunked metadata permits many minimal chunks and independent trailers...OK
+501/512 http1.chunk_size_tests.test.HTTP/1 real TCP streaming metadata rejection retires the connection...OK
+502/512 http1.chunk_size_tests.test.HTTP/1 chunked canonical size digits do not consume padding allowance...OK
+503/512 http1.chunk_size_tests.test.HTTP/1 streaming chunk metadata allowance resets between pipeline messages...OK
+504/512 http.mod.test_0...OK
+505/512 http.client_pool.test_0...OK
+506/512 http.digest.test_0...OK
+507/512 http.multipart.test_0...OK
+508/512 http.authority.mod.test_0...OK
+509/512 http.cookies.mod.test_0...OK
+510/512 http.client.test_0...OK
+511/512 http.client_tests.test_0...OK
+512/512 http.cookies.syntax.test_0...OK
+All 512 tests passed.

@@ -55,6 +55,12 @@ the current evidence.
   one HTTP/3 concurrent-command timing test flaked under load and passed on an
   immediate same-binary rerun. See
   [the acceptance evidence](evidence/core_protocol_acceptance/2026-12-08/README.md).
+- HEAD acceptance: the 2026-12-10 Linux x86_64 run at `5137a977` passes all
+  six roots (HTTP/1.1 512, HTTP/2 1023, HTTP/3 1017, QUIC 1230 + 2 skipped,
+  WebSocket 575, WebTransport 806), after the RFC 10069 path-CID fix, the
+  per-path receive routing, the HTTP/1 coalescing/prefetch defaults and the
+  HPACK work. See
+  [the HEAD evidence](evidence/core_protocol_acceptance/2026-12-10-head-linux/README.md).
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
 - Independent HTTP/1.1 and HTTP/2 peers: the 2026-12-07 aarch64 macOS

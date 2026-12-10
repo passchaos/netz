@@ -1,0 +1,1233 @@
+1/1232 test_scope.test_0...OK
+2/1232 quic.mod.test_0...OK
+3/1232 quic.mod.test_1...OK
+4/1232 quic.mod.test_2...OK
+5/1232 quic.tests.test.QUIC long initial header parse...OK
+6/1232 quic.tests.test.QUIC version negotiation packet roundtrip...OK
+7/1232 quic.tests.test.QUIC version negotiation packet rejects malformed inputs...OK
+8/1232 quic.tests.test.QUIC Retry packet matches RFC vector and verifies integrity...OK
+9/1232 quic.tests.test.QUIC Retry packet supports version 2 type mapping...OK
+10/1232 quic.tests.test.QUIC Retry rejects unsupported versions...OK
+11/1232 quic.tests.test.QUIC transport parameter parser...OK
+12/1232 quic.tests.test.QUIC typed transport parameters roundtrip and validate...OK
+13/1232 quic.tests.test.QUIC typed transport parameters parse known fields without allocation...OK
+14/1232 quic.tests.test.QUIC typed transport parameter parser spills only excess unknown IDs...OK
+15/1232 quic.tests.test.QUIC integer transport parameters accept the full RFC 9000 range...OK
+16/1232 quic.tests.test.QUIC multipath initial_max_path_id round trips and validates...OK
+17/1232 quic.tests.test.QUIC RFC 10069 multipath frame codec round trips...OK
+18/1232 quic.tests.test.QUIC Version Information applies sender-specific available versions...OK
+19/1232 quic.tests.test.QUIC reserved transport parameters grease unknown handling...OK
+20/1232 quic.tests.test.QUIC source-aware transport parameter encoder rejects client server-only fields...OK
+21/1232 quic.tests.test.QUIC server transport parameters include preferred address...OK
+22/1232 quic.tests.test.QUIC stream and crypto frame codec...OK
+23/1232 quic.tests.test.QUIC ack close datagram and padding frames...OK
+24/1232 quic.tests.test.QUIC ACK_FREQUENCY and IMMEDIATE_ACK frames...OK
+25/1232 quic.tests.test.QUIC frame packet context rules follow RFC 9000...OK
+26/1232 quic.tests.test.QUIC frame payload close-error classification...OK
+27/1232 quic.tests.test.QUIC frame type uses shortest varint encoding...OK
+28/1232 quic.tests.test.QUIC STREAM frame permits empty non-FIN frames...OK
+29/1232 quic.tests.test.QUIC stream-count control frames reject values above RFC limit...OK
+30/1232 quic.tests.test.QUIC MAX_DATA frame writes fixed frame type byte...OK
+31/1232 quic.tests.test.QUIC stream flow-control frames write fixed frame type bytes...OK
+32/1232 quic.tests.test.QUIC stream reset control frames write fixed frame type bytes...OK
+33/1232 quic.tests.test.QUIC NEW_TOKEN frame writes fixed frame type byte...OK
+34/1232 quic.tests.test.QUIC NEW_CONNECTION_ID frame writes fixed frame type byte...OK
+35/1232 quic.tests.test.QUIC ACK frame owned parser preserves sparse ranges...OK
+36/1232 quic.tests.test.QUIC ACK frame parser writes ranges into caller storage...OK
+37/1232 quic.tests.test.QUIC ACK frame codec rejects invalid ranges...OK
+38/1232 quic.tests.test.QUIC ACK_ECN frame codec rejects invalid ranges...OK
+39/1232 quic.tests.test.QUIC frame wire lengths match encoders for every variant...OK
+40/1232 quic.runtime.test_0...OK
+41/1232 quic.runtime.test_1...OK
+42/1232 quic.protection.test_0...OK
+43/1232 quic.crypto_stream.test.QUIC CRYPTO stream frames split and reassemble out of order...OK
+44/1232 quic.crypto_stream.test.QUIC CRYPTO reassembler exposes only contiguous bytes...OK
+45/1232 quic.crypto_stream.test.QUIC CRYPTO reassembler ignores empty no-op frames...OK
+46/1232 quic.crypto_stream.test.QUIC ordered CRYPTO reassembly keeps an implicit dense prefix...OK
+47/1232 quic.crypto_stream.test.QUIC CRYPTO gap bitmap materialization is transactional...OK
+48/1232 quic.crypto_stream.test.QUIC CRYPTO reassembler rejects conflicting duplicate bytes...OK
+49/1232 quic.crypto_stream.test.QUIC CRYPTO stream writer skips empty payloads...OK
+50/1232 quic.initial_exchange.test.QUIC Initial CRYPTO bytes exchange over UDP endpoint...OK
+51/1232 quic.initial_exchange.test.QUIC Initial CRYPTO sender pads datagrams to requested minimum...OK
+52/1232 quic.initial_exchange.test.QUIC Initial CRYPTO exchange supports QUIC v2 packet protection...OK
+53/1232 quic.initial_exchange.test.QUIC long-header CRYPTO receive rejects forbidden frame contexts...OK
+54/1232 quic.initial_exchange.test.QUIC coalesced Initial and Handshake CRYPTO exchange over UDP endpoint...OK
+55/1232 quic.tls_client_hello.test_0...OK
+56/1232 quic.tls.mod.test_0...OK
+57/1232 quic.handshake.test_0...OK
+58/1232 quic.client_trust.test_0...OK
+59/1232 quic.client_trust.test.explicit H3 trust wins over the TCP policy...OK
+60/1232 quic.client_trust.test.TCP trust material is inherited when H3 leaves it unset...OK
+61/1232 quic.client_trust.test.TCP CA bundle without explicit H3 trust fails closed...OK
+62/1232 quic.client_trust.test.explicit H3 root source overrides a TCP CA bundle...OK
+63/1232 quic.client_trust.test.default policy loads platform roots instead of skipping verification...OK
+64/1232 quic.zero_rtt.mod.test_0...OK
+65/1232 quic.one_rtt.test.QUIC ACK membership handles sparse ranges...OK
+66/1232 quic.one_rtt.test_0...OK
+67/1232 quic.packet_space.test_0...OK
+68/1232 quic.stream.test_0...OK
+69/1232 quic.flow_control.test.QUIC send flow reserves bytes and reports blocked...OK
+70/1232 quic.flow_control.test.QUIC receive flow emits MAX_DATA after consumption threshold...OK
+71/1232 quic.flow_control.test.QUIC receive flow optionally autotunes receive window...OK
+72/1232 quic.flow_control.test.QUIC receive flow consumes and expands near varint ceiling safely...OK
+73/1232 quic.flow_control.test.QUIC receive flow skips saturated consume work...OK
+74/1232 quic.flow_control.test.QUIC stream flow produces stream-specific frames...OK
+75/1232 quic.recovery.test_0...OK
+76/1232 quic.connection_router.test.QUIC connection router maps and retires connection IDs...OK
+77/1232 quic.connection_router.test.QUIC connection router routes short and long header datagrams...OK
+78/1232 quic.connection_router.test.QUIC connection router probes short-header CID lengths without revalidation...OK
+79/1232 quic.connection_router.test.QUIC connection router leaves peer-address policy to authenticated connection...OK
+80/1232 quic.connection_router.test.QUIC connection router validates CID lengths...OK
+81/1232 quic.endpoint_dispatcher.test_0...OK
+82/1232 quic.endpoint_dispatcher.test.QUIC endpoint receive timeout compares same-clock deadlines directly...OK
+83/1232 quic.endpoint_dispatcher.test.QUIC endpoint receive timeout compares cross-clock remaining time...OK
+84/1232 quic.endpoint_dispatcher.test.QUIC dispatcher buffered datagram FIFO advances a head index...OK
+85/1232 quic.endpoint_server.test_0...OK
+86/1232 quic.endpoint_server.test.QUIC endpoint server preserves simultaneous multi-endpoint datagrams...OK
+87/1232 quic.endpoint_server.test.QUIC endpoint server transfers a pending view to owning receive...OK
+88/1232 quic.endpoint_server.test.QUIC endpoint server stateless reset rate limit is stable...OK
+89/1232 quic.endpoint_server.test.QUIC endpoint server skips handshake maintenance when idle...OK
+90/1232 quic.endpoint_server.test.QUIC endpoint server records automatic CID maintenance failures...OK
+91/1232 quic.owned_receive_race.test.owning endpoint race preserves both ready datagrams on zio...OK
+92/1232 quic.handshake_inbox.test.QUIC pending handshake inbox is bounded filtered and FIFO...OK
+93/1232 quic.handshake_inbox.test.QUIC pending handshake inbox wakes and closes waiters...OK
+94/1232 quic.handshake_inbox.test.QUIC pending handshake datagram source maps close...OK
+95/1232 quic.endpoint_timers.test.QUIC endpoint timers arm update earliest and disarm...OK
+96/1232 quic.endpoint_timers.test.QUIC endpoint timers retain cached earliest moved by swapRemove...OK
+97/1232 quic.endpoint_timers.test.QUIC endpoint timers retain earliest for non-later update...OK
+98/1232 quic.endpoint_timers.test.QUIC endpoint timers skip service for unarmed connections...OK
+99/1232 quic.endpoint_timers.test.QUIC endpoint timers service connection and refresh deadline...OK
+100/1232 quic.endpoint_timers.test.QUIC endpoint timers snapshot bounded due connections once...OK
+101/1232 quic.endpoint_timers.test.QUIC endpoint timers reject an all-future snapshot...OK
+102/1232 quic.connection_id.test_0...OK
+103/1232 quic.stateless_reset.test.QUIC stateless reset token derives from static key and connection ID...OK
+104/1232 quic.stateless_reset.test.QUIC stateless reset encodes and matches trailing token...OK
+105/1232 quic.stateless_reset.test.QUIC stateless reset encodes random packet from static key and CID...OK
+106/1232 quic.stateless_reset.test.QUIC stateless reset validates minimum size and short header prefix...OK
+107/1232 quic.congestion.test_0...OK
+108/1232 quic.pacing.test_0...OK
+109/1232 quic.hystart.test.QUIC HyStart++ enters CSS on sustained RTT growth...OK
+110/1232 quic.hystart.test.QUIC HyStart++ rejects jitter and resumes standard slow start...OK
+111/1232 quic.hystart.test.QUIC HyStart++ exits after five CSS rounds...OK
+112/1232 quic.hystart.test.QUIC disabled HyStart++ preserves regular slow-start growth...OK
+113/1232 quic.path_validation.test_0...OK
+114/1232 quic.rtt.test.QUIC RTT estimator initializes and computes PTO...OK
+115/1232 quic.rtt.test.QUIC RTT estimator accepts a caller-supplied PTO ACK delay...OK
+116/1232 quic.rtt.test.QUIC RTT estimator applies capped ACK delay after handshake...OK
+117/1232 quic.rtt.test.QUIC RTT estimator loss and persistent congestion thresholds...OK
+118/1232 quic.rtt.test.QUIC RTT estimator tracks sample epochs across persistent congestion...OK
+119/1232 quic.rtt.test.QUIC ACK delay decoding applies negotiated exponent...OK
+120/1232 quic.rtt.test.QUIC ACK delay encoding applies local exponent...OK
+121/1232 quic.pmtu.test_0...OK
+122/1232 quic.address_validation_token.test_0...OK
+123/1232 quic.retry_flow.test.QUIC Retry flow issues and validates address-bound Retry datagram...OK
+124/1232 quic.retry_flow.test.QUIC Retry flow rejects wrong integrity ODCID or token binding...OK
+125/1232 quic.retry_flow.test.QUIC client Retry processing builds retried Initial inputs...OK
+126/1232 quic.retry_flow.test.QUIC client Retry processing rejects stale or misrouted Retry packets...OK
+127/1232 quic.version_negotiation.test.QUIC client Version Negotiation selects mutual version once...OK
+128/1232 quic.version_negotiation.test.QUIC client Version Negotiation ignores reserved versions when selecting...OK
+129/1232 quic.version_negotiation.test.QUIC client Version Negotiation ignores unsafe or mismatched packets...OK
+130/1232 quic.version_negotiation.test.QUIC client Version Negotiation rejects no mutual version...OK
+131/1232 quic.version_negotiation.test.QUIC client Version Negotiation ignores mismatched packets without allocation...OK
+132/1232 quic.observability.qlog.mod.test_0...OK
+133/1232 quic.observability.keylog.mod.test.NSS keylog emits exact lowercase traffic-secret lines...OK
+134/1232 quic.observability.keylog.mod.test.NSS keylog propagates sink failure...OK
+135/1232 quic.observability.keylog.mod.test.NSS keylog preserves a 48-byte SHA-384 traffic secret...OK
+136/1232 quic.load_balancing.quic_lb.mod.test_0...OK
+137/1232 quic.resumption.mod.test_0...OK
+138/1232 quic.varint.test.QUIC varint roundtrips...OK
+139/1232 quic.varint.test.QUIC varint encodes into caller storage...OK
+140/1232 quic.resumption.tests.test.resumption cache deep-copies inputs and returns owned sessions...OK
+141/1232 quic.resumption.tests.test.resumption cache isolates origins and ALPNs...OK
+142/1232 quic.resumption.tests.test.resumption cache uses LRU eviction and protects active leases...OK
+143/1232 quic.resumption.tests.test.resumption early-data lease is exclusive and one shot after consume...OK
+144/1232 quic.resumption.tests.test.resumption cache stats expose lease and early-data state...OK
+145/1232 quic.resumption.tests.test.resumption cache expires tickets and validates lifetime...OK
+146/1232 quic.resumption.tests.test.resumption lease deinit releases unused reservations...OK
+147/1232 quic.resumption.tests.test.resumption cache will not evict active leases...OK
+148/1232 quic.resumption.tests.test.resumption cache drops expired hits during lookup...OK
+149/1232 quic.resumption.tests.test.resumption cache indexes survive eviction moving an active lease...OK
+150/1232 quic.resumption.tests.test.resumption lease IDs do not collide after counter wrap...OK
+151/1232 quic.resumption.tests.test.resumption cache is transactional under every allocation failure...OK
+152/1232 quic.resumption.parameters.test.0-RTT snapshot remembers only permitted transport parameters...OK
+153/1232 quic.resumption.parameters.test.0-RTT snapshot rejects reduced and removed parameters...OK
+154/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB draft-21 unencrypted vectors...OK
+155/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB draft-21 encrypted vectors...OK
+156/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB draft-21 odd-length encryption example...OK
+157/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB validates configuration and buffers before mutation...OK
+158/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB validates rotation and encoded length while decoding...OK
+159/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB supports every permitted routing-block length...OK
+160/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB random low bits are preserved without length encoding...OK
+161/1232 quic.load_balancing.quic_lb.tests.test.QUIC-LB appends server-use bytes outside the encrypted routing block...OK
+162/1232 quic.observability.qlog.tests.test.qlog emits RFC 7464 records with escaped text and hex group IDs...OK
+163/1232 quic.observability.qlog.tests.test.qlog streams packets beyond the reference fixed frame buffer...OK
+164/1232 quic.observability.qlog.tests.test.qlog preserves ACK range and ECN details through the codec adapter...OK
+165/1232 quic.observability.qlog.tests.test.qlog codec adapter reports insufficient ACK range storage...OK
+166/1232 quic.observability.qlog.tests.test.qlog codec adapter rejects invalid ACK delay exponents...OK
+167/1232 quic.observability.qlog.tests.test.qlog codec adapter covers every QUIC frame variant...OK
+168/1232 quic.observability.qlog.tests.test.qlog rejects regressed timestamps before writing another record...OK
+169/1232 quic.observability.qlog.tests.test.qlog rejects invalid UTF-8 and ACK ranges before starting a record...OK
+170/1232 quic.observability.qlog.tests.test.qlog rejects relative timestamps before the trace reference...OK
+171/1232 quic.observability.qlog.tests.test.qlog propagates sink failures...OK
+172/1232 quic.observability.qlog.tests.test.qlog marks failed records incomplete instead of advancing time...OK
+173/1232 quic.observability.qlog.tests.test.qlog event encoding performs no heap allocation...OK
+174/1232 quic.observability.qlog.tests.test.qlog encoder covers every event and frame variant...OK
+175/1232 quic.observability.qlog.tests.test.qlog observer bounds packet scratch with a sticky error...OK
+176/1232 quic.observability.qlog.tests.test.qlog observer records the RFC 10069 path id on packets...OK
+177/1232 quic.handshake.retransmit.test.handshake PTO receives from an injected datagram source...OK
+178/1232 quic.resumption.ticket.mod.test_0...OK
+179/1232 quic.zero_rtt.handshake.test.0-RTT handshake keys are PSK and ClientHello bound...OK
+180/1232 quic.zero_rtt.handshake.test.0-RTT handshake acceptance validates remembered transport parameters...OK
+181/1232 quic.ecn.test.QUIC ECN path state resets per path...OK
+182/1232 quic.ecn.test.QUIC ECN disabled policy never marks...OK
+183/1232 quic.resumption.ticket.tests.test.stateless ticket keyring seals context-bound rotating tickets...OK
+184/1232 quic.resumption.ticket.tests.test.stateless ticket keyring bounds retained rotation history...OK
+185/1232 quic.resumption.ticket.tests.test.NewSessionTicket codec round-trips QUIC early-data permission...OK
+186/1232 quic.resumption.ticket.tests.test.NewSessionTicket codec rejects invalid QUIC early-data values...OK
+187/1232 quic.resumption.ticket.tests.test.session ticket PSK derivation is nonce and transcript bound...OK
+188/1232 quic.resumption.ticket.tests.test.server ticket store owns, expires, and evicts LRU entries...OK
+189/1232 quic.resumption.ticket.tests.test.server ticket store index tracks replacements...OK
+190/1232 quic.resumption.ticket.tests.test.server ticket store caches earliest expiry and future issue time...OK
+191/1232 quic.resumption.ticket.tests.test.NewSessionTicket encoding is transactional under allocation failure...OK
+192/1232 quic.resumption.ticket.tests.test.server ticket store is transactional under allocation failure...OK
+193/1232 quic.resumption.ticket.tests.test.integrated handshake uses server-Finished application traffic secrets...OK
+194/1232 quic.resumption.ticket.tests.test.integrated handshake issues caches and automatically resumes a ticket...OK
+195/1232 quic.resumption.ticket.tests.test.integrated handshake resumes stateless tickets across key rotation...OK
+196/1232 quic.handshake.client_authentication.test_0...OK
+197/1232 quic.zero_rtt.replay_filter.test.0-RTT replay filter rejects duplicates and expires bounded entries...OK
+198/1232 quic.zero_rtt.replay_filter.test.0-RTT replay filter prunes expired entries explicitly...OK
+199/1232 quic.zero_rtt.replay_filter.test.0-RTT replay filter exports and restores snapshots...OK
+200/1232 quic.zero_rtt.replay_filter.test.0-RTT replay filter snapshot restore skips expired and duplicate entries...OK
+201/1232 quic.one_rtt.prepared_keys.test.prepared key set owns AES directions together...OK
+202/1232 quic.one_rtt.prepared_keys.test.prepared key set allocation failure leaves no ownership...OK
+203/1232 quic.one_rtt.key_phase_order.test.QUIC key phase ordering tracks reordered current packets...OK
+204/1232 quic.one_rtt.handshake_status.test.QUIC handshake status tracks reliable HANDSHAKE_DONE delivery...OK
+205/1232 quic.one_rtt.fixed_bit.test.disabled fixed-bit generator retains the RFC 9000 value...OK
+206/1232 quic.one_rtt.pto_jitter.test.PTO jitter is stable, bounded, and applied before backoff...OK
+207/1232 quic.one_rtt.pto_jitter.test.PTO jitter zero preserves exact values and clamps safely...OK
+208/1232 quic.one_rtt.pto_jitter.test.PTO jitter validates percentage without entropy when disabled...OK
+209/1232 quic.one_rtt.pto_jitter.test.PTO jitter handles maximum percentage and saturating bounds...OK
+210/1232 quic.one_rtt.pto_jitter.test.PTO jitter seed decorrelates equal recovery epochs...OK
+211/1232 quic.one_rtt.pto_jitter.test.PTO jitter covers one and fifty percent deterministic bounds...OK
+212/1232 quic.one_rtt.datagram_receive.test.caller-buffer target consumes only its first DATAGRAM...OK
+213/1232 quic.one_rtt.datagram_receive.test.caller-buffer target consumes an oversized DATAGRAM...OK
+214/1232 quic.one_rtt.datagram_receive.test.caller-buffer target fills a batch and leaves later frames queued...OK
+215/1232 quic.one_rtt.datagram_receive.test.borrowed visitor target consumes without copying...OK
+216/1232 quic.one_rtt.scratch.test.QUIC one-RTT scratch reserves reusable packet state...OK
+217/1232 quic.one_rtt.scratch.test.QUIC one-RTT scratch initialization rolls back every allocation...OK
+218/1232 quic.one_rtt.scratch.test.QUIC one-RTT scratch adopts existing receive storage...OK
+219/1232 quic.one_rtt.scratch.test.QUIC one-RTT adopted scratch rolls back every allocation failure...OK
+220/1232 quic.recovery.payload_cache.test.recovery payload cache reuses logical prefixes...OK
+221/1232 quic.recovery.payload_cache.test.recovery payload cache spills by class and is byte bounded...OK
+222/1232 quic.recovery.payload_cache.test.recovery payload cache lets one class use the byte budget...OK
+223/1232 quic.recovery.payload_cache.test.recovery payload cache keeps size classes isolated...OK
+224/1232 quic.handshake.retry.test.integrated Retry policy defaults to the server connection ID...OK
+225/1232 quic.handshake.retry.test.integrated Retry policy preserves the negotiated QUIC version...OK
+226/1232 quic.handshake.retry.test.client Initial response filter requires CRYPTO offset zero in v1 and v2...OK
+227/1232 quic.handshake.datagram_reader.test.QUIC handshake reader reuses endpoint receive storage...OK
+228/1232 quic.handshake.datagram_reader.test.QUIC handshake reader preserves an outstanding borrow...OK
+229/1232 quic.handshake.datagram_reader.test.QUIC handshake reader preserves owning source semantics...OK
+230/1232 quic.handshake.datagram_reader.test.QUIC handshake reader transfers storage to established receive scratch...OK
+231/1232 quic.handshake.transcript.test.QUIC transcript snapshots match one-shot hashes...OK
+232/1232 quic.initial_exchange.flight.test_0...OK
+233/1232 quic.stream.received_bitmap.test.QUIC receive bitmap matches byte model across range and prefix operations...OK
+234/1232 quic.one_rtt.close_packet.test.close reason prefix accounts for exact protected packet overhead...OK
+235/1232 quic.one_rtt.close_packet.test.close reason prefix preserves valid UTF-8 boundaries...OK
+236/1232 quic.handshake.transport_limits.test.QUIC generated receive advertisement fits endpoint capacity...OK
+237/1232 quic.handshake.transport_limits.test.QUIC raw receive advertisement cannot exceed endpoint capacity...OK
+238/1232 internal.owned_result_deadline.test_0...OK
+239/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight stays within MTU and reassembles...OK
+240/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight wire length matches emitted datagrams...OK
+241/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight reports protected suffix after partial socket send...OK
+242/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight rejects impossible budgets before send...OK
+243/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight validates endpoint MTU before protection...OK
+244/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight validates complete packet-number range before protection...OK
+245/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight rejects excessive packetization...OK
+246/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight heap metadata fallback exceeds stack capacity...OK
+247/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO packet sizing matches the MTU without speculative seals...OK
+248/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight reassembles reordered packets...OK
+249/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO flight discards unauthenticated continuation...OK
+250/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO handshake discard mode preserves authenticated errors...OK
+251/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO one-shot opener preserves authentication errors...OK
+252/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO opener accepts a packet slice from validated padded datagram...OK
+253/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO opener accepts a nonzero first packet number...OK
+254/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO payload extraction skips ACK without allocation...OK
+255/1232 quic.initial_exchange.flight_tests.test.Initial CRYPTO payload extraction rejects forbidden frames...OK
+256/1232 quic.handshake.trust_completion_tests.test.QUIC trust completion preserves allocation failure within budget...OK
+257/1232 quic.handshake.trust_completion_tests.test.QUIC trust completion expired bundled-source failure returns HandshakeTimeout...OK
+258/1232 quic.handshake.trust_completion_tests.test.QUIC trust completion canceled bundled-source failure returns Canceled...OK
+259/1232 quic.address_validation_token.tests.test.QUIC address validation token validates kind lifetime version and peer address...OK
+260/1232 quic.address_validation_token.tests.test.QUIC Retry address token binds ODCID and RSCID...OK
+261/1232 quic.address_validation_token.tests.test.QUIC address validation token validates rotated secrets...OK
+262/1232 quic.address_validation_token.tests.test.QUIC address validation replay filter rejects duplicate fingerprints...OK
+263/1232 quic.address_validation_token.tests.test.shared QUIC address validation replay filter admits one concurrent caller...OK
+264/1232 quic.address_validation_token.tests.test.shared QUIC address validation replay filter rejects zero capacity...OK
+265/1232 quic.address_validation_token.tests.test.QUIC address validation replay filter disabled remember skips fingerprints...OK
+266/1232 quic.address_validation_token.tests.test.QUIC address validation replay filter evicts oldest fingerprint...OK
+267/1232 quic.address_validation_token.tests.test.QUIC address validation replay filter exports and restores snapshots...OK
+268/1232 quic.address_validation_token.tests.test.QUIC address validation replay filter restores newest unique snapshot fingerprints...OK
+269/1232 quic.pmtu.tests.test.QUIC PMTUD disabled state does not probe...OK
+270/1232 quic.pmtu.tests.test.QUIC PMTUD disabled state still recovers from a black hole...OK
+271/1232 quic.pmtu.tests.test.QUIC PMTUD retains size-only probe API compatibility...OK
+272/1232 quic.pmtu.tests.test.QUIC PMTUD validates maximum probe immediately...OK
+273/1232 quic.pmtu.tests.test.QUIC PMTUD lowers ceiling after repeated losses...OK
+274/1232 quic.pmtu.tests.test.QUIC PMTUD converges on mid-path MTU...OK
+275/1232 quic.pmtu.tests.test.QUIC PMTUD successful lower probe preserves failed upper bound...OK
+276/1232 quic.pmtu.tests.test.QUIC PMTUD reset restores search state...OK
+277/1232 quic.pmtu.tests.test.QUIC PMTUD black-hole detection requires four discontiguous bursts...OK
+278/1232 quic.pmtu.tests.test.QUIC PMTUD black-hole evidence clears on acknowledged MTU-sized packet...OK
+279/1232 quic.pmtu.tests.test.QUIC PMTUD successful smaller datagram prunes only disproven bursts...OK
+280/1232 quic.pmtu.tests.test.QUIC PMTUD completed search rearms after raise timer...OK
+281/1232 quic.pmtu.tests.test.QUIC PMTUD rejects a burst containing a base-sized loss...OK
+282/1232 quic.pmtu.tests.test.QUIC PMTUD probe loss separates ordinary loss bursts...OK
+283/1232 quic.pmtu.tests.test.QUIC PMTUD raise timer respects peer ceiling...OK
+284/1232 quic.pmtu.tests.test.QUIC PMTUD raise timer retries configured ceiling after failure...OK
+285/1232 quic.path_validation.tests.test.QUIC path validation state queues responses and validates challenges...OK
+286/1232 quic.path_validation.tests.test.QUIC path validation pending queues pop FIFO without shifting...OK
+287/1232 quic.path_validation.tests.test.QUIC path validation bounds pending peer responses...OK
+288/1232 quic.path_validation.tests.test.QUIC path receive preflight caps unique challenges per packet...OK
+289/1232 quic.path_validation.tests.test.QUIC path receive preflight avoids allocation without path frames...OK
+290/1232 quic.path_validation.tests.test.QUIC path receive preflight ignores duplicate response transactionally...OK
+291/1232 quic.path_validation.tests.test.QUIC path validation drains response frames into caller storage...OK
+292/1232 quic.path_validation.tests.test.QUIC path validation peeks responses without consuming...OK
+293/1232 quic.path_validation.tests.test.QUIC path validation drains challenge frames into caller storage...OK
+294/1232 quic.path_validation.tests.test.QUIC path validation retries and fails timed-out challenges...OK
+295/1232 quic.path_validation.tests.test.QUIC path validation removes matched responses without preserving order...OK
+296/1232 quic.path_validation.tests.test.QUIC path validation timeout scan handles swapped challenges...OK
+297/1232 quic.path_validation.tests.test.QUIC path validation timeout allocation failure is transactional...OK
+298/1232 quic.path_validation.tests.test.QUIC path validation suppresses duplicate pending and outstanding challenges...OK
+299/1232 quic.path_validation.tests.test.QUIC path validation indexes track queued outstanding and timed-out challenges...OK
+300/1232 quic.pacing.tests.test.QUIC pacer permits initial burst and computes exact deadline...OK
+301/1232 quic.pacing.tests.test.QUIC pacer keeps optional rate state compact...OK
+302/1232 quic.pacing.tests.test.QUIC pacer reports its effective byte rate...OK
+303/1232 quic.pacing.tests.test.QUIC pacer deadline uses current budget fast path...OK
+304/1232 quic.pacing.tests.test.QUIC pacer deadline starts after future last-send timestamp...OK
+305/1232 quic.pacing.tests.test.QUIC pacer replenishes and caps burst credit...OK
+306/1232 quic.pacing.tests.test.QUIC pacer maximum rate caps credit and deadline...OK
+307/1232 quic.pacing.tests.test.QUIC pacer keeps congestion rate when lower than maximum rate...OK
+308/1232 quic.pacing.tests.test.QUIC pacer changes rate without repricing earned credit...OK
+309/1232 quic.pacing.tests.test.QUIC pacer rate update preserves future accounting timestamp...OK
+310/1232 quic.pacing.tests.test.QUIC pacer maximum rate remains active without RTT...OK
+311/1232 quic.pacing.tests.test.QUIC disabled pacer never gates and reset restores burst...OK
+312/1232 quic.pacing.tests.test.QUIC pacer saturates extreme arithmetic...OK
+313/1232 quic.congestion.tests.test.QUIC congestion controller gates sends and grows on ACK...OK
+314/1232 quic.congestion.tests.test.QUIC congestion controller does not grow for underutilized ACK...OK
+315/1232 quic.congestion.tests.test.QUIC CUBIC excludes application-limited time from its epoch...OK
+316/1232 quic.congestion.tests.test.QUIC congestion controller reduces on loss...OK
+317/1232 quic.congestion.tests.test.QUIC congestion controller suppresses repeated recovery losses and ACK growth...OK
+318/1232 quic.congestion.tests.test.QUIC congestion controller skips zero-byte ACK loss and PTO events...OK
+319/1232 quic.congestion.tests.test.QUIC congestion controller reacts to explicit ECN congestion once per recovery...OK
+320/1232 quic.congestion.tests.test.QUIC congestion controller resets on persistent congestion...OK
+321/1232 quic.congestion.tests.test.QUIC CUBIC records RFC 9438 loss state and fast convergence...OK
+322/1232 quic.congestion.tests.test.QUIC CUBIC outgrows NewReno on a high bandwidth-delay path...OK
+323/1232 quic.congestion.tests.test.QUIC CUBIC untimed ACKs retain conservative progress...OK
+324/1232 quic.congestion.tests.test.QUIC untimed NewReno loss keeps untimed ACK progress...OK
+325/1232 quic.congestion.tests.test.QUIC CUBIC HyStart++ reduces CSS growth and exits slow start...OK
+326/1232 quic.congestion.tests.test.QUIC CUBIC can disable HyStart++...OK
+327/1232 quic.connection_id.tests.test.QUIC peer CID pool stores retires and consumes IDs...OK
+328/1232 quic.connection_id.tests.test.QUIC peer CID rotation retires and releases the previous ID...OK
+329/1232 quic.connection_id.tests.test.QUIC peer CID rotation rolls back when retirement queue is full...OK
+330/1232 quic.connection_id.tests.test.QUIC peer CID pool permits only the initial ID to be empty...OK
+331/1232 quic.connection_id.tests.test.QUIC peer CID pool detects stateless reset token...OK
+332/1232 quic.connection_id.tests.test.QUIC peer CID pool enables initial reset token after negotiation...OK
+333/1232 quic.connection_id.tests.test.QUIC peer CID pool selects replacement when preferred CID was retired...OK
+334/1232 quic.connection_id.tests.test.QUIC peer CID pool validates duplicate IDs tokens and active limit...OK
+335/1232 quic.connection_id.tests.test.QUIC peer CID pool rejects retire_prior_to above sequence...OK
+336/1232 quic.connection_id.tests.test.QUIC peer CID pool queues retire frames for retire_prior_to...OK
+337/1232 quic.connection_id.tests.test.QUIC peer CID retire queue reuses consumed slots after wrap...OK
+338/1232 quic.connection_id.tests.test.QUIC local CID pool rejects retiring packet DCID...OK
+339/1232 quic.connection_id.tests.test.QUIC local CID pool accepts repeated retirement...OK
+340/1232 quic.connection_id.tests.test.QUIC local CID pool issues and retires NEW_CONNECTION_ID frames...OK
+341/1232 quic.connection_id.tests.test.QUIC local CID pool rejects sequence numbers outside varint range before mutation...OK
+342/1232 quic.connection_id.tests.test.QUIC local CID pool issues replacement with retire_prior_to...OK
+343/1232 quic.connection_id.tests.test.QUIC local CID pool rejects invalid retire_prior_to before mutation...OK
+344/1232 quic.connection_id.tests.test.QUIC local CID pool keeps retire_prior_to monotonic across issuance...OK
+345/1232 quic.connection_id.tests.test.QUIC local CID pool rejects duplicate IDs and reset tokens before mutation...OK
+346/1232 quic.connection_id.tests.test.QUIC local CID pool derives stateless reset tokens from static key...OK
+347/1232 quic.connection_id.tests.test.QUIC local CID pool registers preferred address at sequence one...OK
+348/1232 quic.connection_id.tests.test.QUIC local CID pool exposes every active route into caller storage...OK
+349/1232 quic.connection_id.tests.test.QUIC local CID pool issues draft-21 QUIC-LB IDs with reset tokens...OK
+350/1232 quic.connection_id.tests.test.QUIC local CID pool QUIC-LB issuance is transactional on failure...OK
+351/1232 quic.endpoint_server.tests.test_0...OK
+352/1232 quic.endpoint_server.tests.test.QUIC endpoint server rejects invalid admission limits...OK
+353/1232 quic.endpoint_server.tests.test.QUIC endpoint server owns address token replay history by default...OK
+354/1232 quic.endpoint_server.tests.test.QUIC endpoint server keeps automatic stateless reset opt in...OK
+355/1232 quic.endpoint_server.tests.test.QUIC endpoint server sends and rate limits automatic stateless resets...OK
+356/1232 quic.endpoint_server.tests.test.QUIC endpoint server resets unknown packets in visitor and batch receives...OK
+357/1232 quic.endpoint_server.tests.test.QUIC endpoint server idle batch receive preserves caller deadline...OK
+358/1232 quic.endpoint_server.tests.test.QUIC endpoint server routes two authenticated connections on one socket...OK
+359/1232 quic.endpoint_server.tests.test.QUIC endpoint server routes preferred address CID and path validation...OK
+360/1232 quic.endpoint_server.tests.test.QUIC endpoint server migrates to a distinct preferred endpoint...OK
+361/1232 quic.endpoint_server.tests.test.QUIC endpoint server migrates to a distinct IPv6 preferred endpoint...OK
+362/1232 quic.endpoint_server.tests.test.QUIC endpoint server validates dual-stack preferred IPv4 path...OK
+363/1232 quic.endpoint_server.tests.test.QUIC endpoint server validates dual-stack preferred IPv6 path...OK
+364/1232 quic.endpoint_server.tests.test.QUIC endpoint server advertises dual-stack preferred address...OK
+365/1232 quic.endpoint_server.tests.test.QUIC multi-endpoint visitor preserves transport state after callback error...OK
+366/1232 quic.endpoint_server.tests.test.QUIC endpoint server resets a client after connection state loss...OK
+367/1232 internal.progress_deadline.test_0...OK
+368/1232 quic.endpoint_server.closing_handshake_tests.test.QUIC closing handshake keeps a retransmitted Initial out of admission...OK
+369/1232 quic.endpoint_server.closing_handshake_tests.test.HTTP/3 closing handshake keeps a retransmitted Initial out of admission...OK
+370/1232 quic.endpoint_server.closing_handshake_tests.test.QUIC closing handshake retries a socket-rejected fatal close...OK
+371/1232 http3.runtime.test_0...OK
+372/1232 http3.mod.test_0...OK
+373/1232 http3.mod.test_1...OK
+374/1232 http3.mod.test_2...OK
+375/1232 http3.mod.test_3...OK
+376/1232 http3.mod.test_4...OK
+377/1232 http3.settings.test_0...OK
+378/1232 http3.runtime.datagram.test_0...OK
+379/1232 http3.runtime.datagram.test_1...OK
+380/1232 internal.tcp_connect.test_0...OK
+381/1232 internal.stream_io.test_0...OK
+382/1232 internal.stream_io.timed_read.test_0...OK
+383/1232 http3.runtime.qpack.encoder.test_0...OK
+384/1232 http3.runtime.body_batch.test_0...OK
+385/1232 internal.priority.test_0...OK
+386/1232 http3.origin_pool.test_0...OK
+387/1232 http3.runtime.tests.test_0...OK
+388/1232 http3.runtime.tests.test_1...OK
+389/1232 http3.runtime.development.tests.send.test_0...OK
+390/1232 http3.runtime.stream.reader_tests.test_0...OK
+391/1232 http3.runtime.client.happy_eyeballs_tests.test_0...OK
+392/1232 http3.runtime.client.complete_request.test_0...OK
+393/1232 http3.runtime.shared_handshake_client_pool.stream_command.test_0...OK
+394/1232 http3.runtime.concurrent_tests.test_0...OK
+395/1232 http3.runtime.receive.field_value_tests.test_0...OK
+396/1232 quic.endpoint_dispatcher.tests.test_0...OK
+397/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher owns CID routing across connections...OK
+398/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher consumes a short packet from a detached endpoint...OK
+399/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher admits its owned secondary endpoint...OK
+400/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher immediately repairs packet-threshold loss...OK
+401/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher visits warmed routed packets without allocation...OK
+402/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher visits a ready datagram batch without allocation...OK
+403/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher preserves visitor errors...OK
+404/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher retains batch suffix after visitor error...OK
+405/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher visitor falls back for key updates...OK
+406/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher polls stream credit without owning receive...OK
+407/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher synchronizes local CID rotation...OK
+408/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher rejects cross-connection CID collisions transactionally...OK
+409/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher leaves no CID route after send failure...OK
+410/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher batches derived CID replenishment...OK
+411/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher preserves unknown Initials and discards late long headers...OK
+412/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher admits only bounded unknown Initials...OK
+413/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher defers batched Initial suffix until admission...OK
+414/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher wakes deadline receive for transport timers...OK
+415/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher batches each due connection once...OK
+416/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher public batch bounds due timers before receive...OK
+417/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher timer batch continues past paced connection...OK
+418/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher negotiates versions before Initial admission...OK
+419/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher routes and promotes a pending handshake...OK
+420/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher drains a coalesced packet after promotion...OK
+421/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher visits an externally received datagram...OK
+422/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher ready index allocation failure is transactional...OK
+423/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher promotion preserves pending routes when ready index allocation fails...OK
+424/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher indexes pending packets for direct registrations...OK
+425/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher bounds pending admission and generates CIDs...OK
+426/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher routes a pending preferred address CID...OK
+427/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher routes generated preferred CID during handshake...OK
+428/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher retains early application packets until promotion...OK
+429/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher caller timeout coexists with transport timers...OK
+430/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher validates caller-owned deadlines...OK
+431/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher releases failed routed datagram once...OK
+432/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher rate limits close responses...OK
+433/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher keeps draining connections silent...OK
+434/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher atomically replaces connection storage...OK
+435/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher consumes unknown server tuple for client...OK
+436/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher consumes disabled client migration before AEAD...OK
+437/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher consumes authentication failure until AEAD limit...OK
+438/1232 quic.endpoint_dispatcher.tests.test.QUIC endpoint dispatcher propagates authenticated reserved bits...OK
+439/1232 quic.endpoint_dispatcher.closing_tests.test.QUIC closing handshake preserves aliases and releases bounded capacity at expiry...OK
+440/1232 quic.endpoint_dispatcher.closing_tests.test.QUIC closing handshake rate limit and amplification budget preserve the final packet...OK
+441/1232 quic.endpoint_dispatcher.closing_tests.test.QUIC closing handshake socket failure retains a response for the next permitted turn...OK
+442/1232 quic.endpoint_dispatcher.closing_tests.test.QUIC closing handshake batch receive consumes retries without new admissions...OK
+443/1232 quic.endpoint_dispatcher.closing_tests.test.QUIC closing handshake peer close retains silent draining routes...OK
+444/1232 quic.recovery.tests.test.QUIC recovery queue groups retransmissions and ACKs any copy...OK
+445/1232 quic.recovery.tests.test.QUIC recovery queue keeps initial packet number allocation-free...OK
+446/1232 quic.recovery.tests.test.QUIC recovery queue exposes stable uninitialized payload ownership...OK
+447/1232 quic.recovery.tests.test.QUIC recovery queue identifies pending stream terminal frames...OK
+448/1232 quic.recovery.tests.test.QUIC recovery abandons one stream without losing sibling frames...OK
+449/1232 quic.recovery.tests.test.QUIC recovery retains only frames needed by reliable reset prefix...OK
+450/1232 quic.recovery.tests.test.QUIC recovery drops stale closed-stream controls only...OK
+451/1232 quic.recovery.tests.test.QUIC recovery delivery drain ignores pure receive credit...OK
+452/1232 quic.recovery.tests.test.QUIC recovery uninitialized tracking rejects empty payload transactionally...OK
+453/1232 quic.recovery.tests.test.QUIC recovery duplicate check allows rolled-back packet retry...OK
+454/1232 quic.recovery.tests.test.QUIC recovery queue reuses payload buckets after ACK...OK
+455/1232 quic.recovery.tests.test.QUIC recovery payload cache uses overflow and stays byte bounded...OK
+456/1232 quic.recovery.tests.test.QUIC recovery queue keeps stable group identity across retransmissions...OK
+457/1232 quic.recovery.tests.test.QUIC recovery queue forgets middle retransmission without losing newest...OK
+458/1232 quic.recovery.tests.test.QUIC recovery lookups survive ordered removals and ACK compaction...OK
+459/1232 quic.recovery.tests.test.QUIC recovery queue selects PTO candidates by pending group...OK
+460/1232 quic.recovery.tests.test.QUIC recovery queue applies ACK ranges...OK
+461/1232 quic.recovery.tests.test.QUIC recovery queue applies one contiguous ACK range...OK
+462/1232 quic.recovery.tests.test.QUIC recovery single-range ACK falls back for out-of-order originals...OK
+463/1232 quic.recovery.tests.test.QUIC recovery single-range ACK falls back after original is forgotten...OK
+464/1232 quic.recovery.tests.test.QUIC recovery queue compacts ACKed ranges without reordering survivors...OK
+465/1232 quic.recovery.tests.test.QUIC recovery queue applies large ACK range sets in one pass...OK
+466/1232 quic.recovery.tests.test.QUIC recovery sorted range merge matches conservative membership scan...OK
+467/1232 quic.recovery.tests.test.QUIC recovery sorted range merge matches generated ACK patterns...OK
+468/1232 quic.recovery.tests.test.QUIC recovery multi-range ACK falls back for retransmission copies...OK
+469/1232 quic.recovery.tests.test.QUIC recovery applies large ACK range sets without allocation...OK
+470/1232 quic.recovery.tests.test.QUIC recovery rejects invalid large ACK transactionally...OK
+471/1232 quic.recovery.tests.test.QUIC recovery queue schedules packet-threshold loss once per newest copy...OK
+472/1232 quic.recovery.tests.test.QUIC recovery queue locates candidate by any packet number copy...OK
+473/1232 quic.stream.tests.test.QUIC send stream state writes offset STREAM frames...OK
+474/1232 quic.stream.tests.test.QUIC send stream state skips empty non-FIN writes...OK
+475/1232 quic.stream.tests.test.QUIC receive stream state reassembles out of order and tracks FIN...OK
+476/1232 quic.stream.tests.test.QUIC ordered receive stream keeps an implicit dense prefix...OK
+477/1232 quic.stream.tests.test.QUIC receive stream materializes bitmap only for a gap...OK
+478/1232 quic.stream.tests.test.QUIC receive stream keeps dense state after bitmap materialization failure...OK
+479/1232 quic.stream.tests.test.QUIC dense receive bitmap clone and compaction stay implicit...OK
+480/1232 quic.stream.tests.test.QUIC receive stream transfers complete buffer ownership...OK
+481/1232 quic.stream.tests.test.QUIC receive stream rejects inconsistent final size...OK
+482/1232 quic.stream.tests.test.QUIC receive stream rejects conflicting duplicate bytes...OK
+483/1232 quic.stream.tests.test.QUIC receive stream keeps final size transactional on conflict...OK
+484/1232 quic.stream.tests.test.QUIC receive stream slides consumed storage across large offsets...OK
+485/1232 quic.stream.tests.test.QUIC receive stream compacts non-word-aligned bitmap with sparse tail...OK
+486/1232 quic.stream.tests.test.QUIC receive stream compacts a retained consumed prefix at its window edge...OK
+487/1232 quic.stream.tests.test.QUIC receive stream clips overlap at sliding window boundary...OK
+488/1232 quic.stream.tests.test.QUIC receive stream preflight validates without copying retained body...OK
+489/1232 quic.stream.tests.test.QUIC receive stream preflight checks packet-local overlap and FIN...OK
+490/1232 quic.stream.tests.test.QUIC receive stream preflight fast path counts adjacent frames...OK
+491/1232 quic.stream.tests.test.QUIC receive preflight frames use caller storage and spill safely...OK
+492/1232 quic.stream.tests.test.QUIC receive preflight shares packet frames across stream shadows...OK
+493/1232 quic.stream.tests.test.QUIC receive stream advances through sparse tail after gap fill...OK
+494/1232 quic.packet_space.tests.test.RFC 10069 per-path packet number spaces stay independent...OK
+495/1232 quic.packet_space.tests.test.RFC 10069 per-path packet number space rejects exhaustion...OK
+496/1232 quic.packet_space.tests.test.QUIC sent packet metadata stays compact...OK
+497/1232 quic.packet_space.tests.test.QUIC packet space generates ACK ranges...OK
+498/1232 quic.packet_space.tests.test.QUIC packet space tracks retained packet count incrementally...OK
+499/1232 quic.packet_space.tests.test.QUIC packet space skips prune scan before oldest range...OK
+500/1232 quic.packet_space.tests.test.QUIC packet space skips Not-ECT receive ECN counters...OK
+501/1232 quic.packet_space.tests.test.QUIC packet space records first ACK range without scanning...OK
+502/1232 quic.packet_space.tests.test.QUIC packet space extends newest ACK range before scanning...OK
+503/1232 quic.packet_space.tests.test.QUIC packet space commits prevalidated ordered packets with ECN...OK
+504/1232 quic.packet_space.tests.test.QUIC packet space rejects oldest ACK range duplicates before scanning...OK
+505/1232 quic.packet_space.tests.test.QUIC packet space builds ACK ranges into caller storage...OK
+506/1232 quic.packet_space.tests.test.QUIC packet space drops duplicate and too-old packet numbers...OK
+507/1232 quic.packet_space.tests.test.QUIC packet space fast-rejects below oldest retained range...OK
+508/1232 quic.packet_space.tests.test.QUIC sent packet tracker preserves exact lookup behavior...OK
+509/1232 quic.packet_space.tests.test.QUIC sent packet tracker indexes only unordered packet history...OK
+510/1232 quic.packet_space.tests.test.QUIC sent packet coverage endpoint fast path preserves gap validation...OK
+511/1232 quic.packet_space.tests.test.QUIC sent packet tracker forgets pre-reserved tail...OK
+512/1232 quic.packet_space.tests.test.QUIC sent packet tracker forget rolls back sent ECT counters...OK
+513/1232 quic.packet_space.tests.test.QUIC sent packet tracker exposes ACKed ECT beyond counter watermark...OK
+514/1232 quic.packet_space.tests.test.QUIC sent packet tracker retains ACKed ECT watermark after metadata compaction...OK
+515/1232 quic.packet_space.tests.test.QUIC sent packet tracker finds newest packet after pre-reservation...OK
+516/1232 quic.packet_space.tests.test.QUIC sent packet tracker rejects ACKs before sent metadata...OK
+517/1232 quic.packet_space.tests.test.QUIC sent packet tracker validates large ACK sets without allocation...OK
+518/1232 quic.packet_space.tests.test.QUIC sent packet tracker streaming validation rejects generated holes...OK
+519/1232 quic.packet_space.tests.test.QUIC sent packet tracker streaming validation spans retired metadata...OK
+520/1232 quic.packet_space.tests.test.QUIC sent packet tracker applies ACK ranges...OK
+521/1232 quic.packet_space.tests.test.QUIC cumulative ACK cursor skips resolved packet prefix...OK
+522/1232 quic.packet_space.tests.test.QUIC sent packet tracker validated ACK token rejects a different frame...OK
+523/1232 quic.packet_space.tests.test.QUIC sent packet tracker compacts cumulative ACK metadata...OK
+524/1232 quic.packet_space.tests.test.QUIC sent packet tracker retires lost packets behind acknowledged history...OK
+525/1232 quic.packet_space.tests.test.QUIC sent packet tracker retains a trailing lost run...OK
+526/1232 quic.packet_space.tests.test.QUIC sent packet tracker preserves non-probe ACK PMTU evidence after compaction...OK
+527/1232 quic.packet_space.tests.test.QUIC sent packet tracker ACK PMTU evidence keeps highest qualifying packet...OK
+528/1232 quic.packet_space.tests.test.QUIC sent packet tracker ACK PMTU evidence keeps strongest datagram...OK
+529/1232 quic.packet_space.tests.test.QUIC sent packet tracker skips packet-threshold scan before first packet...OK
+530/1232 quic.packet_space.tests.test.QUIC sent packet tracker applies many ACK ranges in one decoded set...OK
+531/1232 quic.packet_space.tests.test.QUIC sent packet tracker falls back for unsorted packet metadata...OK
+532/1232 quic.packet_space.tests.test.QUIC sent packet tracker rejects ACK for never-sent packets...OK
+533/1232 quic.packet_space.tests.test.QUIC sent packet tracker derives RTT sample from largest ACK...OK
+534/1232 quic.packet_space.tests.test.QUIC sent packet tracker skips RTT samples for old ACKs...OK
+535/1232 quic.packet_space.tests.test.QUIC sent packet tracker accepts non-eliciting largest ACK when range newly ACKs eliciting data...OK
+536/1232 quic.packet_space.tests.test.QUIC sent packet tracker lower-bounds sorted ACK RTT scans...OK
+537/1232 quic.packet_space.tests.test.QUIC sent packet tracker validates ACK_ECN counters...OK
+538/1232 quic.packet_space.tests.test.QUIC sent packet tracker reports ACK_ECN CE congestion deltas...OK
+539/1232 quic.packet_space.tests.test.QUIC sent packet tracker rejects ACK_ECN counters that miss newly acked ECT packets...OK
+540/1232 quic.packet_space.tests.test.QUIC sent packet tracker rejects mixed-path ACK_ECN that only covers current-path ECT packets...OK
+541/1232 quic.packet_space.tests.test.QUIC sent packet tracker separates retired and current path ACK effects...OK
+542/1232 quic.packet_space.tests.test.QUIC sent packet tracker reports mixed-path ACK totals separately...OK
+543/1232 quic.packet_space.tests.test.QUIC sent packet tracker separates retired path loss effects...OK
+544/1232 quic.packet_space.tests.test.QUIC sent packet tracker tolerates reordered ACK_ECN frames...OK
+545/1232 quic.packet_space.tests.test.QUIC sent packet tracker flags plain ACK for newly acked ECT packet...OK
+546/1232 quic.packet_space.tests.test.QUIC sent packet tracker detects time-threshold loss...OK
+547/1232 quic.packet_space.tests.test.QUIC sent packet tracker skips time-threshold scan before first packet...OK
+548/1232 quic.packet_space.tests.test.QUIC sent packet tracker reports latest ack-eliciting in-flight send time...OK
+549/1232 quic.packet_space.tests.test.QUIC sent packet tracker excludes PMTU from ordinary PTO anchor...OK
+550/1232 quic.packet_space.tests.test.QUIC sent packet tracker repairs cached PTO base on ACK loss and forget...OK
+551/1232 quic.packet_space.tests.test.QUIC sent packet tracker accounts non-eliciting in-flight packets...OK
+552/1232 quic.packet_space.tests.test.QUIC sent packet tracker finds persistent congestion periods...OK
+553/1232 quic.packet_space.tests.test.QUIC persistent congestion period requires ack-eliciting boundaries...OK
+554/1232 quic.packet_space.tests.test.QUIC sent packet tracker keeps unsorted loss scans conservative...OK
+555/1232 quic.packet_space.tests.test.QUIC sent packet tracker detects packet-threshold loss...OK
+556/1232 quic.one_rtt.tests.reset_prefix.test.QUIC reset prefix is submitted with an unwritten stream reset in one packet...OK
+557/1232 quic.one_rtt.tests.reset_prefix.test.QUIC reset prefix keeps atomic cancellation retryable after socket failure...OK
+558/1232 quic.one_rtt.tests.reset_prefix.test.QUIC reset prefix is preserved by automatic STOP_SENDING response...OK
+559/1232 quic.one_rtt.tests.reset_prefix.test.QUIC reset prefix allocation failure and invalid prefix preserve stream cursor...OK
+560/1232 quic.one_rtt.tests.reset_prefix.test.QUIC reset prefix preflight accepts an earlier header packet in one batch...OK
+561/1232 quic.one_rtt.tests.mod.test_0...OK
+562/1232 quic.one_rtt.tests.mod.test_1...OK
+563/1232 quic.one_rtt.tests.send_deadline_tests.test.QUIC send deadline actual UDP prefix retains recovery and consumes unsent packet numbers...OK
+564/1232 quic.one_rtt.tests.send_deadline_tests.test.QUIC send deadline actual UDP prefix preserves the network error after timer expiry...OK
+565/1232 quic.one_rtt.tests.send_deadline_tests.test.QUIC send deadline actual complete UDP packet succeeds after racing expiry...OK
+566/1232 quic.one_rtt.tests.send_deadline_tests.test.QUIC send deadline unavailable watcher leaves packet numbers and socket untouched...OK
+567/1232 quic.one_rtt.tests.send_deadline_tests.test.QUIC send deadline cancels occupied socket lock and rolls back protected unsent state...OK
+568/1232 quic.one_rtt.tests.send_deadline_tests.test.QUIC send deadline relative budgets reject before protection and clear batch progress...OK
+569/1232 quic.one_rtt.tests.stream_socket_deadline_tests.test.QUIC stream socket deadline joins actual prefix and permits suffix reuse...OK
+570/1232 quic.one_rtt.tests.datagram_socket_deadline_tests.test.QUIC datagram socket deadline retains actual payload prefix and fresh nonces...OK
+571/1232 quic.one_rtt.tests.datagram_socket_deadline_tests.test.QUIC datagram socket deadline preserves network errors after actual prefix...OK
+572/1232 quic.one_rtt.tests.datagram_socket_deadline_tests.test.QUIC datagram socket deadline rejects budgets and unavailable watcher before protection...OK
+573/1232 quic.one_rtt.tests.receive_target.test.QUIC stream receive target admission rejects local unidirectional waits...OK
+574/1232 quic.one_rtt.tests.closed_streams.test.QUIC closed stream set merges ordered and out-of-order sequences...OK
+575/1232 quic.one_rtt.tests.closed_streams.test.QUIC closed stream set retains sparse gaps exactly...OK
+576/1232 quic.one_rtt.tests.closed_streams.test.QUIC closed stream set joins sparse ranges into its prefix...OK
+577/1232 quic.one_rtt.tests.closed_streams.test.QUIC closed stream set prepares only new sparse ranges...OK
+578/1232 quic.one_rtt.tests.closed_streams.test.QUIC closed stream set collapses many sparse ranges in one prefix pass...OK
+579/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue drops oldest without shifting...OK
+580/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue bounds payload bytes and reuses eviction...OK
+581/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue discards wrapped packet entries stably...OK
+582/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue OOM keeps caller ownership...OK
+583/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM byte-budget replacement is transactional on OOM...OK
+584/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue OOM while reserving recycle metadata is safe...OK
+585/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue capacity one replaces in place...OK
+586/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue reserves its exact bound once...OK
+587/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue reuses popped exact-size payload...OK
+588/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue reuses a complete steady-state burst...OK
+589/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue safely replaces recycled size...OK
+590/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue keeps drop-oldest accounting with recycle...OK
+591/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue overwrites full equal-size slot without allocation...OK
+592/1232 quic.one_rtt.tests.datagram_queue.test.QUIC DATAGRAM receive queue bounds recycled and owned storage together...OK
+593/1232 quic.one_rtt.tests.datagram_receive.test.QUIC 1-RTT caller-buffer DATAGRAM receive preserves ordering and storage...OK
+594/1232 quic.one_rtt.tests.datagram_receive.test.QUIC 1-RTT caller-buffer DATAGRAM receive rejects disabled negotiation...OK
+595/1232 quic.one_rtt.tests.datagram_receive.test.QUIC 1-RTT caller-buffer DATAGRAM receive bypasses disabled queue...OK
+596/1232 quic.one_rtt.tests.datagram_receive.test.QUIC caller-buffer DATAGRAM batch accepts GRO segments...OK
+597/1232 quic.one_rtt.tests.datagram_receive.test.QUIC connection single receive preserves mixed GRO suffix...OK
+598/1232 quic.one_rtt.tests.datagram_receive.test.QUIC 1-RTT caller-buffer DATAGRAM waits for whole-packet validation...OK
+599/1232 quic.one_rtt.tests.datagram_send.test.QUIC 1-RTT DATAGRAM response piggybacks pending ACK...OK
+600/1232 quic.one_rtt.tests.datagram_send.test.QUIC 1-RTT full-size DATAGRAM falls back with ACK still pending...OK
+601/1232 quic.one_rtt.tests.frame_traits.test.QUIC 1-RTT frame traits classify ACK padding and close...OK
+602/1232 quic.one_rtt.tests.frame_traits.test.QUIC 1-RTT frame traits distinguish unreliable and probing frames...OK
+603/1232 quic.one_rtt.tests.frame_traits.test.QUIC 1-RTT frame traits aggregate stream bytes and ACK watermark...OK
+604/1232 quic.one_rtt.tests.frame_traits.test.QUIC 1-RTT frame traits identify fully retransmittable payloads...OK
+605/1232 quic.one_rtt.tests.frame_traits.test.QUIC 1-RTT frame traits report current retransmission while accumulating...OK
+606/1232 quic.one_rtt.tests.basic.test.QUIC peer stream identifier predicate honors role direction and limit...OK
+607/1232 quic.one_rtt.tests.basic.test.QUIC local close information is available before peer acknowledgement...OK
+608/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT single STREAM receive and key update support every traffic suite...OK
+609/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT consumes a preloaded coalesced-handshake suffix first...OK
+610/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT batch send protects consecutive packets...OK
+611/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT batch progress retains protected count after interceptor allocation failure...OK
+612/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT caller-buffer single send matches wire and allocates nothing...OK
+613/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT caller-buffer single send rejects short storage before I/O...OK
+614/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT compatibility single send allocates once...OK
+615/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection greases and accepts the fixed bit...OK
+616/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT receive pumps discard late long-header packets...OK
+617/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT blocking receive discards unauthenticated short packets...OK
+618/1232 quic.one_rtt.tests.basic.test.QUIC timer-servicing receive honors caller timeout...OK
+619/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT batch send preflights storage and all packets...OK
+620/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT batch send allocating wrapper uses one allocation...OK
+621/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT batch send reports a socket-sent prefix...OK
+622/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT STREAM frame exchange over UDP endpoint...OK
+623/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT spin bit follows enabled single-path policy...OK
+624/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT spin bit ignores reordered lower packet numbers...OK
+625/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT spin bit remains disabled by default...OK
+626/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection receives a UDP GRO packet batch...OK
+627/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT timer-aware receive preserves UDP GRO batch...OK
+628/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT timer-aware state-only receive applies UDP GRO batch...OK
+629/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT state-only GRO receive reuses connection storage...OK
+630/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection sends ACK and marks sent packet acknowledged...OK
+631/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection exposes stable stats counters...OK
+632/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection delivers FIN-only stream packet...OK
+633/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT pollStream reports data FIN and reset once...OK
+634/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT reset after FIN preserves the first delivered terminal event...OK
+635/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT optionally drains buffered stream data before reset...OK
+636/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT reset-first default hides buffered data from polling...OK
+637/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 multipath frames require negotiation...OK
+638/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 path registry gates negotiation and limits...OK
+639/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 sendOnPath uses the path space and nonce...OK
+640/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 per-path receive acknowledges with PATH_ACK...OK
+641/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 per-path PTO retransmits on the same path...OK
+642/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 sendManyOnPath batches on the path peer...OK
+643/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 PATH_ACK marks and retransmits path losses...OK
+644/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 CID binding routes receives to the path...OK
+645/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 PATH_STATUS updates peer backup state...OK
+646/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 PATH_ABANDON stops both sides...OK
+647/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 scheduler round-robins eligible paths...OK
+648/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 path-bound CIDs carry path traffic...OK
+649/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 PATH_RETIRE_CONNECTION_ID drops the path CID...OK
+650/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 aggregates one stream across two paths...OK
+651/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 dual-path stream survives loss and reordering...OK
+652/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 corrupted path datagram recovers by PTO...OK
+653/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 abandon migrates unacknowledged path data...OK
+654/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 PATH_ACK ECN bleaching disables marking...OK
+655/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 enforces per-path CID issuance limit...OK
+656/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 visitor receives report the path...OK
+657/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 fails over to the initial path after abandon...OK
+658/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 PMTU state is per path...OK
+659/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 sendManyProgressOnPath batches per path...OK
+660/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 abandons the initial path over another path...OK
+661/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 MAX_PATH_ID raises the peer path ceiling...OK
+662/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 per-path anti-amplification bounds unvalidated paths...OK
+663/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 path-bound local endpoints keep 4-tuples separate...OK
+664/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 distinct loopback addresses carry separate paths...OK
+665/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 path validation gates application frames...OK
+666/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 disable_active_migration blocks handshake-address paths...OK
+667/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 failed path validation abandons the path...OK
+668/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RFC 10069 PATH_NEW_CONNECTION_ID retires prior CIDs...OK
+669/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT partial reset delivery preserves fair polling...OK
+670/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT partial reset delivery excludes reordered late data...OK
+671/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT stats include byte-bounded datagram queue drops...OK
+672/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT padding-only packets are in flight but non-eliciting...OK
+673/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection accounts only new overlapping stream bytes...OK
+674/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection charges sparse stream gaps to MAX_DATA...OK
+675/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT sparse MAX_DATA preflight is packet transactional...OK
+676/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT RESET_STREAM charges only remaining highest offset...OK
+677/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection drops duplicate packet numbers before frame effects...OK
+678/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection preflights ACK frames before receive-side effects...OK
+679/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection preflights stream frames before receive-side effects...OK
+680/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection rejects invalid unidirectional stream controls before effects...OK
+681/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection preflights CID frames before receive-side effects...OK
+682/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection rejects role errors and ignores unmatched path responses...OK
+683/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT receivePacketAt updates RTT from ACK...OK
+684/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection updates RTT from ACK samples...OK
+685/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection decodes peer ACK delay...OK
+686/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT closing state can retransmit close...OK
+687/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT draining state drops subsequent packets...OK
+688/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT receive closes on frame payload errors...OK
+689/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection models idle timeout deadlines...OK
+690/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT idle timeout restarts only on first ack-eliciting send...OK
+691/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT idle timeout is raised to three application PTOs...OK
+692/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT idle negotiation ignores a disabled peer value...OK
+693/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT PTO jitter validates configuration and keeps armed deadline stable...OK
+694/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT idle floor follows current RTT base PTO...OK
+695/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT idle floor converts nanoseconds with ceiling...OK
+696/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT keep-alive sends one PING after peer silence...OK
+697/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT keep-alive waits for handshake confirmation...OK
+698/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT next timer deadline selects earliest work...OK
+699/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT next timer deadline includes key discard...OK
+700/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection selects and exposes CUBIC congestion control...OK
+701/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT STREAM send keeps rollback credit on stack...OK
+702/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT pacing gates in-flight packets transactionally...OK
+703/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT trySend reports pacing without waiting...OK
+704/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT can disable pacing...OK
+705/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT send paths reject packet number exhaustion before mutation...OK
+706/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection rejects ACK for unsent packet numbers...OK
+707/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection sends ACK_ECN for received ECN-marked packets...OK
+708/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT receivePacket records socket ECN marks...OK
+709/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT send automatically marks eligible packets ECT(0)...OK
+710/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT automatic ECN batch marks only an all-eligible batch...OK
+711/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT automatic ECN disabled policy keeps convenience sends Not-ECT...OK
+712/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT automatic ECN unavailable falls back without changing explicit sends...OK
+713/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT automatic ECN batch fallback rewrites every packet ledger...OK
+714/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT connection validates ACK_ECN counters...OK
+715/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT plain ACK fails only automatic ECN on the current path...OK
+716/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT legacy ECN disable remains an explicit-send compatibility latch...OK
+717/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT ACK_ECN CE increase enters congestion recovery...OK
+718/1232 quic.one_rtt.tests.basic.test.QUIC 1-RTT ACK_ECN CE increase respects congestion recovery...OK
+719/1232 quic.one_rtt.tests.basic.test.QUIC single-packet service applies stream data without owned packet...OK
+720/1232 quic.one_rtt.tests.basic.test.QUIC packet visitor exposes borrowed frames after transport apply...OK
+721/1232 quic.one_rtt.tests.basic.test.QUIC stream packet reserve fits a full-size STREAM frame...OK
+722/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection performs key update and clears ACK gate...OK
+723/1232 quic.one_rtt.tests.crypto_path.test.QUIC peer key update gate tracks sent acknowledgement, not ACK of local phase...OK
+724/1232 quic.one_rtt.tests.crypto_path.test.QUIC v2 1-RTT connection uses versioned key updates...OK
+725/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT automatically updates before the AEAD confidentiality limit...OK
+726/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT closes at the AEAD integrity limit...OK
+727/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT closes on authenticated short-header reserved bits...OK
+728/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection accepts delayed previous-key packets until discard...OK
+729/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT enforces key phase packet number ordering...OK
+730/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection sends and validates PMTU probes...OK
+731/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT timer automatically sends an initially ready PMTU probe...OK
+732/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PMTU send oversize lowers the probe ceiling...OK
+733/1232 quic.one_rtt.tests.crypto_path.test.QUIC dispatcher raise timer automatically resumes PMTU probing...OK
+734/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PTO does not retransmit a PMTU probe as ordinary data...OK
+735/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT lone PMTU probe keeps a loss-time deadline...OK
+736/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT lone PMTU timer does not mark ordinary pre-ACK traffic lost...OK
+737/1232 quic.one_rtt.tests.crypto_path.test.QUIC PMTU probes reuse connection packet construction storage...OK
+738/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PMTUD gates ordinary sends until probe succeeds...OK
+739/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PMTUD gates retransmission after path reset...OK
+740/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PMTU probe loss lowers next probe size...OK
+741/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PMTU black-hole evidence evaluates complete loss bursts...OK
+742/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PMTU ACK prunes smaller black-hole bursts...OK
+743/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT passive black-hole recovery works without active PMTUD...OK
+744/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT ignores stale PMTU probe ACK after path reset...OK
+745/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PMTU probe loss does not reduce congestion window...OK
+746/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT packet-threshold probe loss releases bytes_in_flight without cwnd reduction...OK
+747/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT time-threshold probe loss API does not attempt oversized ordinary retransmission...OK
+748/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection enforces anti-amplification budget...OK
+749/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT anti-amplification credit services expired PTO...OK
+750/1232 quic.one_rtt.tests.crypto_path.test.QUIC PATH_CHALLENGE commits only after an anti-amplification-blocked send succeeds...OK
+751/1232 quic.one_rtt.tests.crypto_path.test.QUIC PATH_CHALLENGE batch preserves every pending item on send failure...OK
+752/1232 quic.one_rtt.tests.crypto_path.test.QUIC blocked PATH_CHALLENGE timer remains armed until credit arrives...OK
+753/1232 quic.one_rtt.tests.crypto_path.test.QUIC PATH_CHALLENGE timer does not wait for pacing...OK
+754/1232 quic.one_rtt.tests.crypto_path.test.QUIC congestion-blocked PATH_CHALLENGE retains retry deadline...OK
+755/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection enforces congestion send window...OK
+756/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT routed datagrams dispatch to separate connections...OK
+757/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT path validation timeout retries then fails...OK
+758/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT beginPeerMigration obeys disable_active_migration...OK
+759/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT duplicate migration challenge leaves current path unchanged...OK
+760/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT receive commits NAT rebinding after non-probing packet...OK
+761/1232 quic.one_rtt.tests.crypto_path.test.QUIC server port migration allows user dynamic scopes but rejects system scope...OK
+762/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT spin bit keeps independent candidate path state...OK
+763/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT receive starts validation for new peer IP...OK
+764/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT owning receive skips a new client IP when migration is disabled...OK
+765/1232 quic.one_rtt.tests.crypto_path.test.QUIC client drops unknown server tuples before decrypting...OK
+766/1232 quic.one_rtt.tests.crypto_path.test.QUIC client owning batch and visitor skip unknown server tuple...OK
+767/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT migration resets path state and validates on PATH_RESPONSE...OK
+768/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT delayed old-path response cannot validate current path...OK
+769/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT late old-path ACK cannot mutate new-path recovery state...OK
+770/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT old-path loss does not reduce new-path congestion...OK
+771/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT late old-path plain ACK does not fail fresh path ECN...OK
+772/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT late old-path ACK_ECN still advances baseline without validating fresh path...OK
+773/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT preferred address migration selects address and CID...OK
+774/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT owns preferred address connection ID...OK
+775/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT validates preferred endpoint ownership...OK
+776/1232 quic.one_rtt.tests.crypto_path.test.QUIC client validates preferred address from IPv4 to IPv6...OK
+777/1232 quic.one_rtt.tests.crypto_path.test.QUIC client validates preferred address from IPv6 to IPv4...OK
+778/1232 quic.one_rtt.tests.crypto_path.test.QUIC invalid packet cannot switch local send endpoint...OK
+779/1232 quic.one_rtt.tests.crypto_path.test.QUIC failed preferred-address validation restores last validated address and CID...OK
+780/1232 quic.one_rtt.tests.crypto_path.test.QUIC preferred-address migration abort restores path transactionally...OK
+781/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection exchanges PATH_CHALLENGE and PATH_RESPONSE...OK
+782/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PATH_RESPONSE returns to probing source address...OK
+783/1232 quic.one_rtt.tests.crypto_path.test.QUIC client drops PATH_CHALLENGE from unknown server tuple...OK
+784/1232 quic.one_rtt.tests.crypto_path.test.QUIC candidate PATH_RESPONSE waits for its own amplification credit...OK
+785/1232 quic.one_rtt.tests.crypto_path.test.QUIC candidate amplification credit transfers when path becomes active...OK
+786/1232 quic.one_rtt.tests.crypto_path.test.QUIC late PATH_RESPONSE validates only its challenge path epoch...OK
+787/1232 quic.one_rtt.tests.crypto_path.test.QUIC superseded path timeout cannot retry on current path...OK
+788/1232 quic.one_rtt.tests.crypto_path.test.QUIC one PATH_RESPONSE retires redundant current-path challenges...OK
+789/1232 quic.one_rtt.tests.crypto_path.test.QUIC failed consecutive migration restores most recently validated path...OK
+790/1232 quic.one_rtt.tests.crypto_path.test.QUIC candidate path budget is bounded without evicting referenced tuples...OK
+791/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection batches PATH_CHALLENGE and PATH_RESPONSE frames...OK
+792/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT bounds pending PATH_RESPONSE state...OK
+793/1232 quic.one_rtt.tests.crypto_path.test.QUIC dispatcher schedules PATH_RESPONSE without receive-side wait...OK
+794/1232 quic.one_rtt.tests.crypto_path.test.QUIC queued PATH_RESPONSE retains exact source across migration...OK
+795/1232 quic.one_rtt.tests.crypto_path.test.QUIC owning new path preserves PATH_RESPONSE queued with non-probing frame...OK
+796/1232 quic.one_rtt.tests.crypto_path.test.QUIC visiting new path preserves PATH_RESPONSE queued with non-probing frame...OK
+797/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT PATH_RESPONSE targets use cursor discard...OK
+798/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT connection handles NEW and RETIRE connection IDs...OK
+799/1232 quic.one_rtt.tests.crypto_path.test.QUIC peer CID selection survives moving a connection value...OK
+800/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT replacement CID can retire prior IDs at peer active limit...OK
+801/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT derives local CID stateless reset tokens from config key...OK
+802/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT sends QUIC-LB connection IDs with derived reset tokens...OK
+803/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT QUIC-LB issuance rolls back when sending fails...OK
+804/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT preflights RETIRE_CONNECTION_ID for packet destination CID...OK
+805/1232 quic.one_rtt.tests.crypto_path.test.QUIC 1-RTT queues RETIRE_CONNECTION_ID for retired peer IDs...OK
+806/1232 quic.one_rtt.tests.crypto_path.test.OneRttConfig enables DPLPMTUD by default...OK
+807/1232 quic.one_rtt.tests.crypto_path.test.OneRttConfig.apply caps the datagram at the DPLPMTUD probe size...OK
+808/1232 quic.one_rtt.tests.handshake_status.test.QUIC HANDSHAKE_DONE augmentation uses stack storage for common batches...OK
+809/1232 quic.one_rtt.tests.handshake_status.test.QUIC HANDSHAKE_DONE augmentation falls back transactionally...OK
+810/1232 quic.one_rtt.tests.handshake_status.test.QUIC pending ACK augmentation uses stack storage for HTTP3 batches...OK
+811/1232 quic.one_rtt.tests.handshake_status.test.QUIC pending ACK augmentation falls back transactionally...OK
+812/1232 quic.one_rtt.tests.handshake_status.test.QUIC first server 1-RTT send does not allocate frame augmentation...OK
+813/1232 quic.one_rtt.tests.handshake_status.test.QUIC integrated handshake coalesces HANDSHAKE_DONE after application frame...OK
+814/1232 quic.one_rtt.tests.handshake_status.test.QUIC HANDSHAKE_DONE survives PTO loss and confirms on ACK...OK
+815/1232 quic.one_rtt.tests.handshake_status.test.QUIC client confirms when a valid ACK reaches its first 1-RTT packet...OK
+816/1232 quic.one_rtt.tests.handshake_status.test.QUIC client ignores reordered ACK below its first 1-RTT packet...OK
+817/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT validates configured stream-count limits...OK
+818/1232 quic.one_rtt.tests.lifecycle.test.QUIC stable connection IDs survive moves and path migration...OK
+819/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT installs maximum pacing rate...OK
+820/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT stateless reset enters draining...OK
+821/1232 quic.one_rtt.tests.lifecycle.test.QUIC routed receive detects stateless reset before decrypt...OK
+822/1232 quic.one_rtt.tests.lifecycle.test.QUIC routed receive drops after stateless reset...OK
+823/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT rejects invalid NEW_CONNECTION_ID lifecycle updates...OK
+824/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT handles server-only NEW_TOKEN and HANDSHAKE_DONE roles...OK
+825/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT generic send validates role and extension-gated frames...OK
+826/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT connection closes with transport and application close frames...OK
+827/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT close bypasses a saturated congestion window...OK
+828/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT application close truncates reason within path MTU...OK
+829/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT local close installs state when socket send fails...OK
+830/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT local close allocates reason before packet emission...OK
+831/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT close lifecycle expires after three PTOs...OK
+832/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT default local close arms three-PTO expiry...OK
+833/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT default peer close arms three-PTO draining expiry...OK
+834/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT connection handles RESET_STREAM final size...OK
+835/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT connection answers STOP_SENDING with RESET_STREAM...OK
+836/1232 quic.one_rtt.tests.lifecycle.test.QUIC STOP_SENDING defers paced automatic reset...OK
+837/1232 quic.one_rtt.tests.lifecycle.test.QUIC STREAMS_BLOCKED response is dispatcher retryable...OK
+838/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT connection applies sparse ACK ranges from peer...OK
+839/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT response piggybacks pending ACK...OK
+840/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT one-attempt response preserves pending ACK on failure...OK
+841/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT opens local stream ids without eager state...OK
+842/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT accepts peer frames for implicitly opened local streams...OK
+843/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT rejects peer frames for unopened local streams...OK
+844/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT ACK of ACK prunes received packet history...OK
+845/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT connection retransmits PTO payload and clears recovery on ACK...OK
+846/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT PTO service sends up to two probes...OK
+847/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT PTO batch sends pacing-limited prefix...OK
+848/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT stateful batch commits stream flow and recovery...OK
+849/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT future packet length includes pending handshake done...OK
+850/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT stateful batch splits at AEAD key generation boundary...OK
+851/1232 quic.one_rtt.tests.lifecycle.test.QUIC 1-RTT stateful batch stops at pacing deadline...OK
+852/1232 quic.one_rtt.tests.recovery_flow.test.QUIC server anti-amplification batch retains only sent wire bytes...OK
+853/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT stateful batch rolls back unsent suffix and skips nonces...OK
+854/1232 quic.one_rtt.tests.recovery_flow.test.QUIC stateful sends charge only new highest stream offsets...OK
+855/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT stateful batch keeps direct recovery payload bytes...OK
+856/1232 quic.one_rtt.tests.recovery_flow.test.QUIC stateful batch omits DATAGRAM bytes from mixed recovery payload...OK
+857/1232 quic.one_rtt.tests.recovery_flow.test.QUIC imported 0-RTT DATAGRAM retains only a PING probe...OK
+858/1232 quic.one_rtt.tests.recovery_flow.test.QUIC accepted 0-RTT receive provenance survives 1-RTT continuation...OK
+859/1232 quic.one_rtt.tests.recovery_flow.test.QUIC imported 0-RTT copies preserve application packet numbers...OK
+860/1232 quic.one_rtt.tests.recovery_flow.test.QUIC imported 0-RTT charges highest offsets transactionally...OK
+861/1232 quic.one_rtt.tests.recovery_flow.test.QUIC sparse 0-RTT import retires protected holes without tracking them...OK
+862/1232 quic.one_rtt.tests.recovery_flow.test.QUIC sparse 0-RTT import rejects unordered or out-of-range packet numbers...OK
+863/1232 quic.one_rtt.tests.recovery_flow.test.QUIC rejected 0-RTT copies advance packet numbers without stream state...OK
+864/1232 quic.one_rtt.tests.recovery_flow.test.QUIC DATAGRAM recovery probes without retransmitting unreliable payload...OK
+865/1232 quic.one_rtt.tests.recovery_flow.test.QUIC negotiated PTO requests an immediate ACK for unreliable flight...OK
+866/1232 quic.one_rtt.tests.recovery_flow.test.QUIC negotiated PTO batch appends IMMEDIATE_ACK to every probe...OK
+867/1232 quic.one_rtt.tests.recovery_flow.test.QUIC negotiated PTO preserves a full datagram without IMMEDIATE_ACK...OK
+868/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded DATAGRAM send waits for ACK congestion credit...OK
+869/1232 quic.one_rtt.tests.recovery_flow.test.QUIC DATAGRAM batch validates all input and commits socket prefix...OK
+870/1232 quic.one_rtt.tests.recovery_flow.test.QUIC DATAGRAM batch continues across transport batch windows...OK
+871/1232 quic.one_rtt.tests.recovery_flow.test.QUIC DATAGRAM batch packs payloads into the MTU...OK
+872/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT single send builds frames in recovery ownership...OK
+873/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT PTO batch commits a socket-sent prefix before returning error...OK
+874/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT PTO batch retires sealed nonces after zero socket progress...OK
+875/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT PTO retransmits unacked response stream packets after partial ACK...OK
+876/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection exposes PTO backoff deadlines and services timer...OK
+877/1232 quic.one_rtt.tests.recovery_flow.test.QUIC orphaned recovery group exposes a stable immediate PTO...OK
+878/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT jitter remains stable across PTO backoff and ACK rearm...OK
+879/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT timer-aware GRO receive fires PTO before peer response...OK
+880/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT loss detection timer reports earliest loss or PTO deadline...OK
+881/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection retransmits time-threshold losses...OK
+882/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT ACK processing detects time-threshold losses...OK
+883/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection retransmits packet-threshold losses...OK
+884/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT ACK does not grow an underutilized congestion window...OK
+885/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT timer-servicing receive drains packet-threshold retransmissions...OK
+886/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT ACK-driven recovery defers transactionally when paced...OK
+887/1232 quic.one_rtt.tests.recovery_flow.test.QUIC held-packet flush failure cannot roll back visible successor...OK
+888/1232 quic.one_rtt.tests.recovery_flow.test.QUIC single packet socket failure skips sealed nonce only...OK
+889/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection applies persistent congestion response...OK
+890/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection emits DATA_BLOCKED and applies MAX_DATA...OK
+891/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded send acknowledges flow-control progress packets...OK
+892/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded stream send consumes positive credit tails...OK
+893/1232 quic.one_rtt.tests.recovery_flow.test.QUIC STREAM sender retains payload when only the header fits capacity...OK
+894/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded stream send reports socket-visible prefix...OK
+895/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded stream slices cross boundaries and resume exact suffix...OK
+896/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded stream slices report credit-spanning timeout prefix...OK
+897/1232 quic.one_rtt.tests.recovery_flow.test.QUIC ordinary send preserves final size validation after credit planning...OK
+898/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection handles stream-level flow control...OK
+899/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection enforces stream count limits and MAX_STREAMS...OK
+900/1232 quic.one_rtt.tests.recovery_flow.test.QUIC socket-free stream open polling preserves blocked cursors...OK
+901/1232 quic.one_rtt.tests.recovery_flow.test.QUIC socket-free stream open polling rejects closed and idle connections...OK
+902/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded stream open waits for cumulative MAX_STREAMS credit...OK
+903/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded stream open does not outwait pacing deadline...OK
+904/1232 quic.one_rtt.tests.recovery_flow.test.QUIC one-shot STREAM sends never wait for blocked notifications...OK
+905/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded pacing wait rejects a later wake without sleeping...OK
+906/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded receive does not outwait timer pacing...OK
+907/1232 quic.one_rtt.tests.recovery_flow.test.QUIC batch stream-data blocked notification uses caller timestamp...OK
+908/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded stream open failures preserve the next ID...OK
+909/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection releases completed peer stream credit once...OK
+910/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded STOP_SENDING validates deadline before commit...OK
+911/1232 quic.one_rtt.tests.recovery_flow.test.QUIC deferred peer stream credit retries from connection timer...OK
+912/1232 quic.one_rtt.tests.recovery_flow.test.QUIC committed receive credit retries from connection timer...OK
+913/1232 quic.one_rtt.tests.recovery_flow.test.QUIC bounded receive credit preserves flow state across pacing timeout...OK
+914/1232 quic.one_rtt.tests.recovery_flow.test.QUIC committed receive credit batches streams fairly...OK
+915/1232 quic.one_rtt.tests.recovery_flow.test.QUIC STOP_SENDING automatically restores only connection credit...OK
+916/1232 quic.one_rtt.tests.recovery_flow.test.QUIC stopped reset settles final-size connection credit across gaps...OK
+917/1232 quic.one_rtt.tests.recovery_flow.test.QUIC discarded reset restores only connection credit...OK
+918/1232 quic.one_rtt.tests.recovery_flow.test.QUIC automatic stopped connection credit retries from timer...OK
+919/1232 quic.one_rtt.tests.recovery_flow.test.QUIC committed receive credit batch respects send MTU...OK
+920/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection releases reset and unidirectional peer stream credit...OK
+921/1232 quic.one_rtt.tests.recovery_flow.test.QUIC application retirement consumes a fully received peer stream...OK
+922/1232 quic.one_rtt.tests.recovery_flow.test.QUIC empty FIN retains independent recovery until acknowledged...OK
+923/1232 quic.one_rtt.tests.recovery_flow.test.QUIC local stream retirement waits for FIN ACK and ignores late frames...OK
+924/1232 quic.one_rtt.tests.recovery_flow.test.QUIC local stream retirement waits for peer FIN...OK
+925/1232 quic.one_rtt.tests.recovery_flow.test.QUIC closed local unidirectional stream keeps direction validation...OK
+926/1232 quic.one_rtt.tests.recovery_flow.test.QUIC local stream retirement batches closed-range capacity after ACK...OK
+927/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection compacts long peer stream churn into closed ranges...OK
+928/1232 quic.one_rtt.tests.recovery_flow.test.QUIC receive stream ID pagination remains stable after reclamation...OK
+929/1232 quic.one_rtt.tests.recovery_flow.test.QUIC stream poll cursor follows entry moved by reclamation...OK
+930/1232 quic.one_rtt.tests.recovery_flow.test.QUIC peer reset reclamation returns discarded connection flow credit...OK
+931/1232 quic.one_rtt.tests.recovery_flow.test.QUIC closed peer stream keeps direction validation before ignore...OK
+932/1232 quic.one_rtt.tests.recovery_flow.test.QUIC acknowledged send half ignores late peer control until receive closes...OK
+933/1232 quic.one_rtt.tests.recovery_flow.test.QUIC reset stops recovery of superseded STREAM data...OK
+934/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection batches completed peer stream credit...OK
+935/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT connection rejects peer-created streams beyond receive limit...OK
+936/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT DATAGRAM send receive and queue limits...OK
+937/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT DATAGRAM enforces negotiation and frame-size limits...OK
+938/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT ACK_FREQUENCY and IMMEDIATE_ACK state...OK
+939/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT rejects invalid requested ACK delays transactionally...OK
+940/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT ACK_FREQUENCY gates automatic ACK emission...OK
+941/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT appends and retransmits negotiated ACK_FREQUENCY...OK
+942/1232 quic.one_rtt.tests.recovery_flow.test.QUIC ACK_FREQUENCY custom delay conservatively updates PTO...OK
+943/1232 quic.one_rtt.tests.recovery_flow.test.QUIC ACK_FREQUENCY retransmission copy commits requested PTO delay...OK
+944/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT explicit ACK_FREQUENCY supersedes an automatic request...OK
+945/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT automatic ACK_FREQUENCY retries after socket failure...OK
+946/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT automatic ACK_FREQUENCY requires peer negotiation...OK
+947/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT local ACK policy initializes cadence and rejects excessive delay...OK
+948/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT qlog observer records packet and recovery events...OK
+949/1232 quic.one_rtt.tests.recovery_flow.test.QUIC 1-RTT qlog observer reports sticky failures without rolling back send...OK
+950/1232 quic.one_rtt.tests.recovery_flow.test.ACK decimation raises the bulk threshold after the configured count...OK
+951/1232 quic.one_rtt.tests.reliable_reset.test.QUIC reliable reset waits for its prefix and ignores later increases...OK
+952/1232 quic.one_rtt.tests.reliable_reset.test.QUIC reliable reset negotiation and sender downgrade are enforced...OK
+953/1232 quic.one_rtt.tests.reliable_reset.test.QUIC reliable reset rejects conflicting reset identity transactionally...OK
+954/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel deadline rejects expired budgets before state allocation...OK
+955/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel deadline commits both halves in one packet...OK
+956/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel deadline preserves both halves across pacing timeout...OK
+957/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel deadline preserves both halves across congestion timeout...OK
+958/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel deadline services queued ACK congestion progress...OK
+959/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel deadline retries atomic socket failure...OK
+960/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel deadline preserves an already committed FIN...OK
+961/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel preserves a committed reset while canceling the other half...OK
+962/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel reliable downgrade retains the committed reset error code...OK
+963/1232 quic.one_rtt.tests.stream_cancel.test.QUIC stream cancel after a committed reset preserves receive ownership on backpressure...OK
+964/1232 quic.one_rtt.tests.scratch.test.QUIC one-RTT connection omits plaintext staging scratch...OK
+965/1232 quic.one_rtt.tests.scratch.test.QUIC one-RTT in-place initialization owns adopted receive storage...OK
+966/1232 quic.one_rtt.tests.scratch.test.QUIC one-RTT in-place initialization rolls back allocation failures...OK
+967/1232 quic.one_rtt.tests.scratch.test.QUIC one-RTT initialization consumes adopted receive storage on validation failure...OK
+968/1232 quic.one_rtt.tests.scratch.test.QUIC mixed send encodes directly into protected scratch...OK
+969/1232 quic.one_rtt.tests.scratch.test.QUIC one-RTT connection reuses protected send scratch...OK
+970/1232 quic.one_rtt.tests.scratch.test.QUIC one-RTT connection reuses receive scratch...OK
+971/1232 quic.one_rtt.tests.stateless_reset_receive.test.QUIC ordinary receive authenticates before reset token comparison...OK
+972/1232 quic.one_rtt.tests.stateless_reset_receive.test.QUIC owning receive detects stateless reset only after authentication failure...OK
+973/1232 quic.one_rtt.tests.stateless_reset_receive.test.QUIC timer-aware borrowed visitor detects stateless reset...OK
+974/1232 quic.one_rtt.tests.stateless_reset_receive.test.QUIC batch service detects stateless reset after in-place decrypt failure...OK
+975/1232 quic.one_rtt.tests.stateless_reset_receive.test.QUIC ordinary routed receive detects stateless reset after decrypt failure...OK
+976/1232 quic.one_rtt.tests.stateless_reset_receive.test.QUIC initial peer CID without negotiated token rejects zero suffix...OK
+977/1232 quic.one_rtt.tests.stateless_reset_receive.test.QUIC server rejects a peer stateless reset transport token...OK
+978/1232 internal.testing.deadline_send_io.test_0...OK
+979/1232 quic.zero_rtt.tests.test.QUIC 0-RTT long-header frame exchange enforces packet context...OK
+980/1232 quic.zero_rtt.tests.test.QUIC early-data sender consumes lease after first successful packet...OK
+981/1232 quic.zero_rtt.tests.test.QUIC early-data sender preserves lease when send validation fails...OK
+982/1232 quic.zero_rtt.tests.test.QUIC early-data sender retires a sealed nonce after socket failure...OK
+983/1232 quic.zero_rtt.tests.test.QUIC 0-RTT progress reports a protected packet after zero socket progress...OK
+984/1232 quic.zero_rtt.handshake_tests.test.QUIC integrated handshake accepts authenticated 0-RTT stream data...OK
+985/1232 quic.zero_rtt.handshake_tests.test.QUIC integrated handshake accepts ChaCha20 0-RTT and 1-RTT data...OK
+986/1232 quic.zero_rtt.handshake_tests.test.QUIC integrated handshake accepts AES-256 SHA-384 0-RTT and 1-RTT...OK
+987/1232 quic.zero_rtt.handshake_tests.test.QUIC integrated handshake preserves retransmitted 0-RTT packet numbers...OK
+988/1232 quic.zero_rtt.handshake_tests.test.QUIC integrated handshake retires socket-rejected 0-RTT packet number...OK
+989/1232 quic.zero_rtt.handshake_tests.test.QUIC ticket age skew rejects 0-RTT but resumes with PSK...OK
+990/1232 quic.zero_rtt.handshake_tests.test.QUIC Version Negotiation reports prior 0-RTT offer as rejected...OK
+991/1232 quic.zero_rtt.handshake_tests.test.QUIC integrated handshake rejects 0-RTT but resumes with PSK...OK
+992/1232 quic.zero_rtt.handshake_tests.test.QUIC integrated server replay gate rejects a repeated early-data key...OK
+993/1232 quic.client_trust.effective_policy_tests.test.QUIC effective trust inherits TCP verifier despite an inactive CA bundle...OK
+994/1232 quic.client_trust.effective_policy_tests.test.QUIC effective trust still rejects an active TCP CA bundle...OK
+995/1232 quic.client_trust.precedence_tests.test.QUIC trust precedence explicit verifier isolates TCP trust defaults...OK
+996/1232 quic.client_trust.precedence_tests.test.QUIC trust precedence explicit store isolates TCP trust defaults...OK
+997/1232 quic.client_trust.precedence_tests.test.QUIC trust precedence explicit environment isolates TCP trust defaults...OK
+998/1232 quic.client_trust.precedence_tests.test.QUIC trust precedence bundled roots isolate TCP trust defaults...OK
+999/1232 quic.client_trust.precedence_tests.test.QUIC trust precedence platform roots isolate TCP trust defaults...OK
+1000/1232 quic.client_trust.precedence_tests.test.QUIC trust precedence client identity inherits independently of explicit peer trust...OK
+1001/1232 quic.client_trust.loading_tests.test.QUIC trust load preserves cancellation while opening configured roots...OK
+1002/1232 quic.client_trust.loading_tests.test.QUIC trust load rejects pending cancellation before default roots...OK
+1003/1232 quic.client_trust.loading_tests.test.QUIC trust load deadline cancels and joins blocked loading...OK
+1004/1232 quic.handshake.default_limits_tests.test.QUIC default CRYPTO limit admits fragmented large certificate chains and client authentication...OK
+1005/1232 quic.handshake.default_limits_tests.test.QUIC Handshake CRYPTO flight packetizes contiguous MTU-bounded ranges...OK
+1006/1232 quic.handshake.default_limits_tests.test.QUIC default CRYPTO limit retains explicit smaller and final-span bounds...OK
+1007/1232 quic.handshake.default_limits_tests.test.QUIC client probes while the server assembles a flight beyond the initial amplification budget...OK
+1008/1232 quic.handshake.certificate_ownership_tests.test.QUIC compressed Certificate remains owned after the client handshake...OK
+1009/1232 quic.handshake.certificate_ownership_tests.test.QUIC client verifies native roots from SSL_CERT_FILE...OK
+1010/1232 quic.handshake.certificate_ownership_tests.test.QUIC client verifies caller-owned roots from PEM file...OK
+1011/1232 quic.handshake.certificate_ownership_tests.test.QUIC trust precedence caller-owned CA survives conflicting TCP verifier...OK
+1012/1232 quic.handshake.certificate_ownership_tests.test.QUIC trust precedence SSL_CERT_FILE survives conflicting TCP verifier...OK
+1013/1232 quic.handshake.certificate_ownership_tests.test.QUIC effective trust authenticates with inherited TCP verifier over inactive CA bundle...OK
+1014/1232 quic.handshake.failure_tests.test.QUIC TLS rejection emits exact Initial close codes...OK
+1015/1232 quic.handshake.failure_tests.test.QUIC TLS rejection reaches the client before its handshake deadline...OK
+1016/1232 quic.handshake.failure_tests.test.QUIC TLS rejection close emitter preserves its wire error...OK
+1017/1232 quic.handshake.failure_tests.test.QUIC TLS rejection uses Initial or Handshake keys on the client...OK
+1018/1232 quic.handshake.failure_tests.test.QUIC TLS rejection stops Initial and Handshake CRYPTO extraction...OK
+1019/1232 quic.handshake.failure_tests.test.QUIC TLS rejection verifies client Finished before closing with a fresh packet number...OK
+1020/1232 quic.handshake.failure_tests.test.QUIC TLS rejection guards preserve local errors and close ownership...OK
+1021/1232 quic.handshake.tests.test.QUIC server accept timeout bounds the first Initial wait...OK
+1022/1232 quic.handshake.tests.test.QUIC client timeout bounds an unresponsive peer...OK
+1023/1232 quic.handshake.tests.test.QUIC Initial deadline validation consumes owned datagram...OK
+1024/1232 quic.handshake.tests.test.QUIC server handshake respects pre-validation amplification limit...OK
+1025/1232 quic.handshake.tests.test.QUIC server deadline retains stricter recovery bound...OK
+1026/1232 quic.handshake.tests.test.QUIC integrated handshake establishes 1-RTT stream exchange...OK
+1027/1232 quic.handshake.tests.test.QUIC integrated handshake enables spin bit on established traffic...OK
+1028/1232 quic.handshake.tests.test.QUIC server handshake consumes a dispatcher-owned Initial...OK
+1029/1232 quic.handshake.tests.test.QUIC server handshake receives its later flight from one socket owner...OK
+1030/1232 quic.handshake.tests.test.QUIC client handshake receives through one socket owner...OK
+1031/1232 quic.handshake.tests.test.QUIC server handshake consumes an invalid injected Initial...OK
+1032/1232 quic.handshake.tests.test.QUIC integrated handshake recovers dropped client and server flights...OK
+1033/1232 quic.handshake.tests.test.QUIC integrated AES-256 SHA-384 handshake exchanges 1-RTT...OK
+1034/1232 quic.handshake.tests.test.QUIC integrated secp256r1-only handshake exchanges 1-RTT...OK
+1035/1232 quic.handshake.tests.test.QUIC integrated handshake emits matching NSS key logs on both roles...OK
+1036/1232 quic.handshake.tests.test.QUIC AES-256 SHA-384 key logs preserve 48-byte traffic secrets...OK
+1037/1232 quic.handshake.tests.test_0...OK
+1038/1232 quic.handshake.tests.test.QUIC integrated handshake propagates keylog sink failures...OK
+1039/1232 quic.handshake.tests.test.QUIC integrated client restarts after Version Negotiation...OK
+1040/1232 quic.handshake.tests.test.QUIC integrated server automatically handles Version Negotiation...OK
+1041/1232 quic.handshake.tests.test.QUIC integrated client rejects mismatched Version Information after VN...OK
+1042/1232 quic.handshake.tests.test.QUIC client Initial carries address validation token...OK
+1043/1232 quic.handshake.tests.test.QUIC server address validation replay gate marks only valid NEW_TOKEN...OK
+1044/1232 quic.handshake.tests.test.QUIC server Retry replay gate preserves exact CID binding...OK
+1045/1232 quic.handshake.tests.test.QUIC integrated handshake succeeds after validated Retry...OK
+1046/1232 quic.handshake.tests.test.QUIC integrated client automatically processes one valid Retry...OK
+1047/1232 quic.handshake.tests.test.QUIC automatic Retry suppresses replayed 0-RTT but resumes PSK...OK
+1048/1232 quic.handshake.tests.test.QUIC integrated server automatically issues Retry...OK
+1049/1232 quic.handshake.tests.test.QUIC automatic server Retry discards queued pre-Retry 0-RTT...OK
+1050/1232 quic.handshake.tests.test.QUIC integrated client ignores an invalid Retry before a valid Retry...OK
+1051/1232 quic.handshake.tests.test.QUIC integrated server rejects invalid first client Initial datagrams...OK
+1052/1232 quic.handshake.tests.test.QUIC integrated server ignores unauthenticated Initial before client...OK
+1053/1232 quic.handshake.tests.test.QUIC integrated client ignores unauthenticated server Initial...OK
+1054/1232 quic.handshake.tests.test.QUIC integrated handshake applies negotiated transport parameters over QUIC v2...OK
+1055/1232 quic.handshake.tests.test.preconfigured QUIC validates externally negotiated metadata...OK
+1056/1232 quic.handshake.tests.test.preconfigured QUIC propagates established PTO jitter...OK
+1057/1232 quic.handshake.tests.test.preconfigured QUIC propagates automatic ECN policy...OK
+1058/1232 quic.handshake.tests.test.preconfigured QUIC propagates reset partial delivery policy...OK
+1059/1232 quic.handshake.tests.test.QUIC server selects a later PSK identity without accepting its 0-RTT...OK
+1060/1232 quic.handshake.tests.test.raw transport parameters configure QUIC Bit greasing...OK
+1061/1232 quic.handshake.tests.test.QUIC handshake protocol violations use the available encryption level...OK
+1062/1232 quic.handshake.tests.test.QUIC client filters non-target datagrams while waiting for server Initial...OK
+1063/1232 quic.handshake.tests.test.QUIC server finds Client Finished behind coalesced Initial...OK
+1064/1232 quic.handshake.tests.test.QUIC server waits past unauthenticated client Handshake datagram...OK
+1065/1232 quic.handshake.tests.test.QUIC handshake receive skips non-handshake coalesced tail packets...OK
+1066/1232 quic.handshake.tests.test.QUIC handshake receive skips many CRYPTO-less Handshake packets...OK
+1067/1232 quic.handshake.tests.test.QUIC handshake discards unauthenticated 0-RTT before frame parsing...OK
+1068/1232 quic.handshake.tests.test.QUIC server accepts Initial packets and datagram padding after ClientHello...OK
+1069/1232 quic.handshake.tests.test.QUIC server Version Information may omit its chosen version...OK
+1070/1232 quic.handshake.tests.test.QUIC server with a zero-length CID cannot provide a preferred address...OK
+1071/1232 quic.handshake.tests.test.QUIC RFC 10069 initial_max_path_id requires non-zero connection IDs...OK
+1072/1232 quic.handshake.tests.test.QUIC early-data flight skips protected PN after zero socket progress...OK
+1073/1232 quic.handshake.tests.test.QUIC handshake one-RTT config propagates local ACK policy...OK
+1074/1232 quic.handshake.tests.test.QUIC handshake one-RTT config propagates DATAGRAM queue limits...OK
+1075/1232 quic.handshake.tests.test.QUIC handshake one-RTT config propagates pacing policy...OK
+1076/1232 quic.handshake.tests.test.QUIC server transport parameters bind reset token to local CID...OK
+1077/1232 quic.handshake.tests.test.QUIC handshake one-RTT config propagates spin-bit policy...OK
+1078/1232 quic.handshake.tests.test.QUIC client accepts an RFC 8879 compressed server Certificate...OK
+1079/1232 quic.handshake.tests.test.QUIC server emits a caller-prepared RFC 8879 compressed Certificate...OK
+1080/1232 quic.handshake.tests.test.QUIC client probes while a server Handshake flight is incomplete...OK
+1081/1232 quic.handshake.retransmit_tests.test.handshake PTO retries with fresh packet numbers...OK
+1082/1232 quic.handshake.retransmit_tests.test.server handshake flight records an unused close packet number...OK
+1083/1232 quic.handshake.retransmit_tests.test.server handshake flight has no close packet number past QUIC maximum...OK
+1084/1232 quic.handshake.retransmit_tests.test.handshake Initial flight retires a partial batch packet-number range...OK
+1085/1232 quic.handshake.retransmit_tests.test.handshake Initial flight retires sealed range after zero socket progress...OK
+1086/1232 quic.handshake.retransmit_tests.test.server partial Initial flight defers Handshake and accounts sent prefix...OK
+1087/1232 quic.handshake.retransmit_tests.test.server Handshake socket failure retries after visible Initial flight...OK
+1088/1232 quic.handshake.retransmit_tests.test.handshake PTO exhausts a bounded retry budget...OK
+1089/1232 quic.handshake.retransmit_tests.test.handshake max duration can extend past retry count...OK
+1090/1232 quic.handshake.retransmit_tests.test.passive handshake wait uses the full bounded PTO budget...OK
+1091/1232 quic.handshake.retransmit_tests.test.passive handshake wait can use explicit max duration...OK
+1092/1232 quic.handshake.retransmit_tests.test.handshake caller deadline bounds active retransmission budget...OK
+1093/1232 quic.handshake.retransmit_tests.test.QUIC server prefix sender resumes at the unacknowledged CRYPTO offset...OK
+1094/1232 quic.handshake.retransmit_tests.test.QUIC server prefix sender retransmits a missing middle CRYPTO range...OK
+1095/1232 quic.handshake.key_exchange_tests.test.QUIC integrated secp384r1-only handshake exchanges 1-RTT...OK
+1096/1232 quic.handshake.key_exchange_tests.test.QUIC integrated X25519MLKEM768-only handshake exchanges 1-RTT...OK
+1097/1232 quic.handshake.key_exchange_tests.test.QUIC secp256r1MLKEM768 handshake fragments at 1200-byte MTU...OK
+1098/1232 quic.handshake.key_exchange_tests.test.QUIC secp384r1MLKEM1024 handshake fragments at 1200-byte MTU...OK
+1099/1232 quic.handshake.prepared_verifier_tests.test.QUIC handshake uses matching prepared P-256 verifier...OK
+1100/1232 quic.handshake.prepared_verifier_tests.test.QUIC handshake rejects mismatched prepared P-256 verifier...OK
+1101/1232 quic.resumption.handshake_tests.test.QUIC integrated PSK-DHE handshake resumes from an owned session...OK
+1102/1232 quic.resumption.handshake_tests.test.QUIC integrated server falls back when PSK identity is unknown...OK
+1103/1232 quic.resumption.handshake_tests.test.QUIC integrated server rejects a matching identity with bad binder...OK
+1104/1232 quic.resumption.handshake_tests.test.QUIC integrated client rejects resumption identity and ALPN mismatch...OK
+1105/1232 quic.tls.handshake_tests.test.QUIC integrated mutual TLS proves both Ed25519 identities...OK
+1106/1232 quic.tls.handshake_tests.test.QUIC AES-256 SHA-384 mutual TLS proves both Ed25519 identities...OK
+1107/1232 quic.tls.handshake_tests.test.QUIC integrated mutual TLS requires a client certificate...OK
+1108/1232 quic.tls.handshake_tests.test.QUIC integrated mutual TLS proves both P-384 identities...OK
+1109/1232 quic.tls.client_hello_tests.test.QUIC TLS ClientHello encodes and parses QUIC extensions...OK
+1110/1232 quic.tls.client_hello_tests.test.QUIC TLS ClientHello travels over Initial CRYPTO exchange...OK
+1111/1232 quic.tls.client_hello_tests.test.QUIC TLS ServerHello and handshake secrets derive on both sides...OK
+1112/1232 quic.tls.client_hello_tests.test.QUIC TLS ServerHello preserves a later PSK identity selection...OK
+1113/1232 quic.tls.client_hello_tests.test.QUIC TLS ClientHello offers X25519 and P-256 and server selects P-256...OK
+1114/1232 quic.tls.client_hello_tests.test.QUIC TLS QUIC keys use version-specific packet-protection labels...OK
+1115/1232 quic.tls.client_hello_tests.test.QUIC TLS versioned packet-protection derivation rejects unsupported versions...OK
+1116/1232 quic.tls.client_hello_tests.test.QUIC TLS runtime SHA-384 secrets derive AES-256 packet keys and Finished...OK
+1117/1232 quic.tls.client_hello_tests.test.QUIC TLS ClientHello and ServerHello exchange over protected Initial packets...OK
+1118/1232 quic.tls.client_hello_tests.test.QUIC TLS EncryptedExtensions and Finished verify data...OK
+1119/1232 quic.tls.client_hello_tests.test.QUIC TLS server handshake flight travels over Handshake packet...OK
+1120/1232 quic.tls.client_hello_tests.test.QUIC TLS ClientHello advertises default and custom compress_certificate...OK
+1121/1232 quic.tls.key_exchange_tests.test.QUIC TLS secp384r1 key shares round-trip without truncation...OK
+1122/1232 quic.tls.key_exchange_tests.test.QUIC TLS X25519MLKEM768 codecs enforce asymmetric share lengths...OK
+1123/1232 quic.tls.key_exchange_tests.test.QUIC TLS secp256r1MLKEM768 codecs preserve registered layout...OK
+1124/1232 quic.tls.key_exchange_tests.test.QUIC TLS secp384r1MLKEM1024 codecs preserve registered layout...OK
+1125/1232 quic.protection.tests.test.QUIC initial secrets match RFC 9001 Appendix A.1...OK
+1126/1232 quic.protection.tests.test.QUIC AES header protection mask matches RFC 9001 Appendix A.2 sample...OK
+1127/1232 quic.protection.tests.test.QUIC AES payload protection roundtrip...OK
+1128/1232 quic.protection.tests.test.QUIC ChaCha20 short packet seal open and key update roundtrip...OK
+1129/1232 quic.protection.tests.test.QUIC Initial packets reject a negotiated ChaCha traffic key...OK
+1130/1232 quic.protection.tests.test.QUIC AES-256-GCM SHA-384 short packet and key update roundtrip...OK
+1131/1232 quic.protection.tests.test.QUIC key derivation rejects TLS suites without QUIC protection...OK
+1132/1232 quic.protection.tests.test.QUIC AES key update derives next traffic keys and retains header protection...OK
+1133/1232 quic.protection.tests.test.QUIC v2 Initial secrets use v2 salt and labels...OK
+1134/1232 quic.protection.tests.test.QUIC v2 key phase state retains v2 update labels...OK
+1135/1232 quic.protection.tests.test.QUIC versioned key derivation rejects unsupported versions...OK
+1136/1232 quic.protection.tests.test.QUIC key phase state advances and expires retained previous keys...OK
+1137/1232 quic.protection.tests.test.QUIC packet number length follows RFC 9000 adaptive encoding...OK
+1138/1232 quic.protection.tests.test.QUIC packet number length grows for tiny unpadded payloads...OK
+1139/1232 quic.protection.tests.test.QUIC packet number writer emits shortest big-endian suffix...OK
+1140/1232 quic.protection.tests.test.QUIC packet number reconstruction validates bounds...OK
+1141/1232 quic.protection.tests.test.QUIC RFC 10069 PPN nonce composes path ID and packet number...OK
+1142/1232 quic.protection.tests.test.QUIC RFC 10069 path-adjusted keys seal and open per path...OK
+1143/1232 quic.protection.tests.test.QUIC Initial packet seal/open roundtrip...OK
+1144/1232 quic.protection.tests.test.QUIC v2 Initial and Handshake packet seal/open roundtrip...OK
+1145/1232 quic.protection.tests.test.QUIC long packet in-place sealing matches allocating wrappers...OK
+1146/1232 quic.protection.tests.test.QUIC 0-RTT long packet seal/open roundtrip...OK
+1147/1232 quic.protection.tests.test.QUIC Handshake packet seal/open roundtrip...OK
+1148/1232 quic.protection.tests.test.QUIC allocating long packet open owns one co-located storage...OK
+1149/1232 quic.protection.tests.test.QUIC protected long packet peek splits coalesced Initial and Handshake...OK
+1150/1232 quic.protection.tests.test.QUIC 1-RTT short packet seal/open roundtrip...OK
+1151/1232 quic.protection.tests.test.QUIC short packet in-place sealing matches allocating wrapper...OK
+1152/1232 quic.protection.tests.test.QUIC short packet payload can be sealed in final storage...OK
+1153/1232 quic.protection.tests.test.QUIC short packet final-storage sealing supports every traffic suite...OK
+1154/1232 quic.protection.tests.test.QUIC prepared short packet protection matches value-key paths...OK
+1155/1232 quic.protection.tests.test.QUIC prepared packet keys store one header schedule...OK
+1156/1232 quic.protection.tests.test.QUIC prepared short packet protection replaces key generations...OK
+1157/1232 quic.protection.tests.test.QUIC prepared packet protection replaces cipher suites...OK
+1158/1232 quic.protection.tests.test.QUIC short packet in-place open matches owning open...OK
+1159/1232 quic.protection.tests.test.QUIC short packet key phase peek does not mutate ciphertext...OK
+1160/1232 quic.protection.tests.test.QUIC current-key in-place open preserves mismatched phase bytes...OK
+1161/1232 quic.protection.tests.test.QUIC short packet in-place sealing reuses caller storage...OK
+1162/1232 quic.protection.tests.test.QUIC allocating short packet wrapper performs one allocation...OK
+1163/1232 quic.protection.tests.test.QUIC short packet preserves spin bit...OK
+1164/1232 quic.protection.tests.test.QUIC short packet zero fixed bit requires RFC 9287 policy...OK
+1165/1232 quic.protection.tests.test.QUIC packet protection rejects reserved header bits after unprotect...OK
+1166/1232 quic.protection.tests.test.QUIC unauthenticated open error classifier excludes protocol errors...OK
+1167/1232 quic.protection.tests.test.QUIC protected long packets reject a missing fixed bit before AEAD...OK
+1168/1232 quic.protection.tests.test.QUIC protected long packets accept negotiated zero fixed bits...OK
+1169/1232 quic.protection.tests.test.QUIC protected long packets reject oversized connection IDs before AEAD...OK
+1170/1232 quic.protection.tests.test.QUIC protected long packets reject unsupported versions...OK
+1171/1232 quic.protection.tests.test.QUIC protected long packet samples stay inside packet length...OK
+1172/1232 quic.protection.tests.test.QUIC short packet key update opens next and retained previous generations...OK
+1173/1232 quic.protection.tests.test.QUIC v2 key update profile is explicit and symmetric...OK
+1174/1232 quic.runtime.tests.test.QUIC parsed datagram receive honors timeout and deadline...OK
+1175/1232 quic.runtime.tests.test.QUIC raw endpoint deadline receives validate and deliver...OK
+1176/1232 quic.runtime.tests.test.QUIC UDP endpoint sends and receives frame datagrams...OK
+1177/1232 quic.runtime.tests.test.QUIC UDP endpoint round-trips ECN marks...OK
+1178/1232 quic.runtime.tests.test.QUIC UDP endpoint builds Version Negotiation for unsupported versions...OK
+1179/1232 quic.runtime.tests.test.QUIC UDP endpoint ignores non-triggering Version Negotiation inputs...OK
+1180/1232 quic.runtime.tests.test.QUIC UDP endpoint sends Version Negotiation before returning next datagram...OK
+1181/1232 quic.runtime.tests.test.QUIC Version Negotiation receive keeps one absolute deadline...OK
+1182/1232 quic.runtime.tests.test.QUIC UDP endpoint sends common Version Negotiation without allocation...OK
+1183/1232 quic.runtime.tests.test.QUIC UDP endpoint sends bounded stateless reset without allocation...OK
+1184/1232 quic.runtime.tests.test.QUIC UDP endpoint receives many datagrams with std.Io async...OK
+1185/1232 quic.runtime.tests.test.QUIC UDP endpoint sends many datagrams in one batch...OK
+1186/1232 quic.runtime.tests.test.QUIC UDP endpoint batches datagrams across destinations...OK
+1187/1232 quic.runtime.tests.test.QUIC UDP socket traffic counts successful single and batch I/O...OK
+1188/1232 quic.runtime.tests.test.QUIC UDP single send treats a complete datagram as success despite a trailing error...OK
+1189/1232 quic.runtime.tests.test.QUIC UDP endpoint receives into caller storage...OK
+1190/1232 quic.runtime.tests.test.QUIC UDP endpoint receives plain batch into caller storage...OK
+1191/1232 quic.runtime.tests.test.QUIC UDP endpoint drains ready datagrams into caller storage...OK
+1192/1232 quic.runtime.tests.test.QUIC UDP endpoint batch preserves independent ECN control messages...OK
+1193/1232 quic.runtime.tests.test.QUIC UDP endpoint receives GRO batch into caller storage...OK
+1194/1232 quic.runtime.tests.test.QUIC caller batch leaves pending GRO suffix queued on short buffer...OK
+1195/1232 quic.runtime.tests.test.QUIC UDP GSO planner requires a contiguous equal-sized prefix...OK
+1196/1232 quic.runtime.tests.test.QUIC UDP GSO control message encodes native segment size...OK
+1197/1232 quic.runtime.tests.test.QUIC UDP receive control decodes ECN and GRO segment size...OK
+1198/1232 quic.runtime.tests.test.QUIC caller batch validates GRO metadata without ownership...OK
+1199/1232 quic.runtime.tests.test.QUIC UDP endpoint segments a contiguous GSO super-packet...OK
+1200/1232 quic.runtime.tests.test.QUIC UDP timed receive preserves one GRO owning batch...OK
+1201/1232 quic.runtime.tests.test.QUIC UDP GRO shared storage survives frame-datagram ownership transfer...OK
+1202/1232 quic.runtime.tests.test.QUIC UDP receive ignores asynchronous message oversize...OK
+1203/1232 quic.runtime.tests.test.QUIC endpoint pending receive queue reuses consumed slots...OK
+1204/1232 quic.runtime.tests.test.QUIC endpoint preserves a received batch prefix before socket error...OK
+1205/1232 quic.runtime.tests.test.QUIC UDP endpoint disables rejected GSO and retries send-many...OK
+1206/1232 quic.runtime.tests.test.QUIC UDP socket traffic commits only a partially sent batch prefix...OK
+1207/1232 quic.runtime.tests.test.QUIC addressed UDP batch reports a partially sent prefix...OK
+1208/1232 quic.runtime.tests.test.QUIC endpoint send interceptor drops selected single and batch datagrams...OK
+1209/1232 quic.runtime.tests.test.QUIC endpoint send interceptor reorders one datagram pair...OK
+1210/1232 quic.runtime.tests.test.QUIC endpoint hold interceptor publishes state only after allocation...OK
+1211/1232 quic.runtime.tests.test.QUIC endpoint send interceptor corrupts an owned datagram copy...OK
+1212/1232 quic.runtime.tests.test.QUIC UDP endpoint routes protected short datagrams by DCID...OK
+1213/1232 quic.runtime.tests.test.QUIC endpoint serializes concurrent sends from shared connections...OK
+1214/1232 quic.runtime.receive_deadline_admission_tests.test.QUIC receive caller-owned deadlines reject expiry before I/O admission...OK
+1215/1232 quic.runtime.receive_deadline_admission_tests.test.QUIC receive caller-owned deadlines preserve live-budget admission errors...OK
+1216/1232 quic.runtime.receive_deadline_admission_tests.test.QUIC receive caller-owned deadlines bound socket ownership admission...OK
+1217/1232 quic.runtime.receive_deadline_admission_tests.test.QUIC receive caller-owned deadlines retain queued input on expiry...OK
+1218/1232 quic.runtime.receive_deadline_admission_tests.test.QUIC receive caller-owned deadlines translate raw clocks without renewing budget...OK
+1219/1232 quic.runtime.network_interface_tests.test.QUIC network interface binds IPv4 and IPv6 send and receive sockets...OK
+1220/1232 quic.runtime.network_interface_tests.test.QUIC network interface rejects invalid configuration without leaking sockets...OK
+1221/1232 quic.runtime.network_interface_tests.test.QUIC network interface rejects foreign backends before UDP bind...OK
+1222/1232 quic.runtime.interface_adoption_tests.test.QUIC network interface adoption rejects an unconstrained association and preserves ownership...OK
+1223/1232 quic.runtime.interface_adoption_tests.test.QUIC network interface adoption accepts an existing exact constraint by index...OK
+1224/1232 quic.runtime.interface_adoption_tests.test.QUIC network interface adoption rejects a foreign backend before native handle access...OK
+1225/1232 quic.runtime.interface_adoption_tests.test.QUIC network interface adoption checks receive filtering without rewriting it...SKIP
+1226/1232 quic.runtime.interface_adoption_tests.test.QUIC network interface adoption rejects a receive list containing another interface...SKIP
+1227/1232 quic.runtime.receive_cancel_tests.test.QUIC UDP batch preserves received prefix and rearms cancellation...OK
+1228/1232 quic.socks5_endpoint_tests.test.SOCKS5 QUIC endpoint preserves framing progress and ownership...OK
+1229/1232 quic.socks5_endpoint_tests.test.SOCKS5 QUIC endpoint routes one logical peer by proxy DNS...OK
+1230/1232 quic.socks5_endpoint_tests.test.SOCKS5 QUIC endpoint retains bounded shared domain routes...OK
+1231/1232 quic.socks5_endpoint_tests.test.SOCKS5 QUIC dispatcher restores routed logical peer...OK
+1232/1232 quic.socks5_preferred_address_tests.test.SOCKS5 QUIC migrates from IPv4 relay to IPv6 preferred address...OK
+1230 passed; 2 skipped; 0 failed.

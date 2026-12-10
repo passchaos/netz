@@ -1,0 +1,809 @@
+1/806 test_scope.test_0...OK
+2/806 webtransport.mod.test_0...OK
+3/806 webtransport.mod.test_1...OK
+4/806 webtransport.tests.test.WebTransport capsule and stream headers...OK
+5/806 webtransport.tests.test.WebTransport close capsule enforces the reason byte limit...OK
+6/806 webtransport.tests.test.WebTransport list encoders are transactional on allocation failure...OK
+7/806 webtransport.tests.test.DRAIN_WEBTRANSPORT_SESSION capsule requires an empty payload...OK
+8/806 webtransport.tests.test.WebTransport stream registry enforces IDs limits and lifecycle...OK
+9/806 webtransport.tests.test.WebTransport application error mapping skips reserved HTTP/3 codes...OK
+10/806 webtransport.tests.test.WebTransport datagram maps quarter stream id...OK
+11/806 webtransport.tests.test.WebTransport session state tracks lifecycle and datagram counters...OK
+12/806 webtransport.tests.test.WebTransport settings negotiation and datagram budget...OK
+13/806 webtransport.tests.test.WebTransport negotiation selects only the highest common wire family...OK
+14/806 webtransport.h2.mod.test_0...OK
+15/806 webtransport.runtime.test_0...OK
+16/806 webtransport.settings.flow_tests.test.WebTransport explicit initial quotas preserve zero and validate bounds...OK
+17/806 webtransport.settings.flow_tests.test.WebTransport explicit initial quotas cannot rewrite an established transport...OK
+18/806 webtransport.settings.flow_tests.test.WebTransport explicit initial quotas reject stateless adapters before allocation...OK
+19/806 webtransport.settings.flow_tests.test.WebTransport required Session flow control validates local intent before transport allocation...OK
+20/806 webtransport.flow_control.test_0...OK
+21/806 webtransport.application_protocol.test_0...OK
+22/806 webtransport.runtime.negotiation_tests.test.WebTransport negotiation rejects disjoint versions before allocating transport IDs...OK
+23/806 http3.mod.test_0...OK
+24/806 http3.mod.test_1...OK
+25/806 http3.mod.test_2...OK
+26/806 http3.mod.test_3...OK
+27/806 http3.mod.test_4...OK
+28/806 http3.settings.test_0...OK
+29/806 quic.mod.test_0...OK
+30/806 quic.mod.test_1...OK
+31/806 quic.mod.test_2...OK
+32/806 quic.runtime.test_0...OK
+33/806 quic.runtime.test_1...OK
+34/806 quic.packet_space.test_0...OK
+35/806 http3.runtime.test_0...OK
+36/806 webtransport.stream.test.WebTransport stream priority validates send direction and lifecycle...OK
+37/806 webtransport.stream.test.WebTransport bidirectional stream header writes transactionally...OK
+38/806 webtransport.stream.test.WebTransport stream registry batch epochs track membership...OK
+39/806 webtransport.stream.test.WebTransport local stream preflight commits without allocation...OK
+40/806 webtransport.stream.test.WebTransport external local registration preserves open cursor...OK
+41/806 quic.handshake.test_0...OK
+42/806 quic.stream.test_0...OK
+43/806 http3.runtime.qpack.encoder.test_0...OK
+44/806 http3.runtime.datagram.test_0...OK
+45/806 http3.runtime.datagram.test_1...OK
+46/806 quic.one_rtt.test_0...OK
+47/806 quic.tls.mod.test_0...OK
+48/806 quic.zero_rtt.mod.test_0...OK
+49/806 quic.resumption.mod.test_0...OK
+50/806 quic.path_validation.test_0...OK
+51/806 quic.connection_id.test_0...OK
+52/806 quic.protection.test_0...OK
+53/806 quic.congestion.test_0...OK
+54/806 quic.observability.qlog.mod.test_0...OK
+55/806 quic.pacing.test_0...OK
+56/806 quic.recovery.test_0...OK
+57/806 quic.pmtu.test_0...OK
+58/806 http3.runtime.body_batch.test_0...OK
+59/806 quic.endpoint_dispatcher.test_0...OK
+60/806 quic.handshake.client_authentication.test_0...OK
+61/806 quic.tls_client_hello.test_0...OK
+62/806 quic.load_balancing.quic_lb.mod.test_0...OK
+63/806 quic.resumption.ticket.mod.test_0...OK
+64/806 internal.tcp_connect.test_0...OK
+65/806 internal.stream_io.test_0...OK
+66/806 internal.stream_io.timed_read.test_0...OK
+67/806 webtransport.runtime.stream.test_0...OK
+68/806 webtransport.runtime.stream_incremental.test_0...OK
+69/806 webtransport.runtime.stream_incremental.test_1...OK
+70/806 webtransport.runtime.flow.write.test_0...OK
+71/806 webtransport.runtime.owner.test_0...OK
+72/806 webtransport.runtime.flow.streams.test_0...OK
+73/806 webtransport.runtime.flow.send.test_0...OK
+74/806 internal.progress_deadline.test_0...OK
+75/806 webtransport.capsule.test_0...OK
+76/806 webtransport.runtime.flow.grant.test_0...OK
+77/806 internal.priority.test_0...OK
+78/806 webtransport.runtime.flow.receive.test_0...OK
+79/806 http.authority.mod.test_0...OK
+80/806 http.authority.host.test_0...OK
+81/806 webtransport.runtime.connect.negotiation.test.WebTransport modern negotiation requires both directions of every transport capability...OK
+82/806 webtransport.runtime.connect.negotiation.test_0...OK
+83/806 http.field_name.test_0...OK
+84/806 http.field_value.test_0...OK
+85/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow charges highest offsets across streams without overlap...OK
+86/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow reconciles reset final size and rolls back association...OK
+87/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow reset cannot truncate its association header...OK
+88/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow zero data credit still permits stream association...OK
+89/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow excess body rejects CONNECT before delivering data...OK
+90/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow reset charges lost bytes before transport retirement...OK
+91/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow reverse direction carries no second header...OK
+92/806 webtransport.runtime.flow.receive.tests.test.WebTransport receive flow automatic grant retries after socket submission fails...OK
+93/806 webtransport.runtime.stream.reset.test_0...OK
+94/806 webtransport.runtime.stream.reset.tests.test.WebTransport reset prefix cancels unwritten bidi and uni streams with zero data credit...OK
+95/806 webtransport.runtime.stream.reset.tests.test.WebTransport reset prefix recovers a lost association before delivering reset...OK
+96/806 webtransport.runtime.stream.reset.tests.test.WebTransport reset prefix survives STOP for an implicitly opened lower stream...OK
+97/806 webtransport.runtime.stream.reset.tests.test.WebTransport reset prefix opening preserves callback receive ownership...OK
+98/806 webtransport.runtime.flow.grant.tests.test.WebTransport flow combined grants commit all limits in one socket submission...OK
+99/806 webtransport.capsule.tests.test.WebTransport flow capsules match independent fixed wire vectors...OK
+100/806 webtransport.capsule.tests.test.WebTransport flow capsules round trip every QUIC varint boundary...OK
+101/806 webtransport.capsule.tests.test.WebTransport flow capsules reject incomplete values and trailing fields...OK
+102/806 webtransport.capsule.tests.test.WebTransport capsule writers preflight complete caller output...OK
+103/806 webtransport.capsule.tests.test.WebTransport caller-buffer capsule encoding preserves existing capsule kinds...OK
+104/806 webtransport.runtime.flow.send.tests.test.WebTransport send flow complete one-attempt sends preserve credit on failure...OK
+105/806 webtransport.runtime.flow.send.tests.test.WebTransport send flow fair one-attempt writes clamp scatter and contiguous bodies...OK
+106/806 webtransport.runtime.flow.send.tests.test.WebTransport send flow cross-stream partial batch commits one shared budget...OK
+107/806 webtransport.runtime.flow.streams.tests.test.WebTransport flow stream grants sustain bidi and uni sessions with one retained slot...OK
+108/806 webtransport.runtime.flow.streams.tests.test.WebTransport flow lost stream grant recovers while owning reader waits for next stream...OK
+109/806 webtransport.runtime.flow.streams.tests.test.WebTransport flow pending reset survives transport reclaim and returns stream credit once...OK
+110/806 webtransport.runtime.flow.streams.tests.test.WebTransport flow complete readers replenish stream grants while awaiting next message...OK
+111/806 webtransport.runtime.flow.streams.tests.test.WebTransport flow cached STOP remains observable after QUIC send table is reclaimed...OK
+112/806 webtransport.runtime.flow.streams.tests.test.WebTransport flow maintenance reacquires sender after retired sibling swap removal...OK
+113/806 internal.testing.deadline_send_io.test_0...OK
+114/806 webtransport.runtime.flow.write.tests.test.WebTransport send flow deadline reports exact prefix and resumes after automatic grant...OK
+115/806 webtransport.runtime.flow.write.tests.test.WebTransport send flow zero data credit permits association FIN and waits for body grant...OK
+116/806 webtransport.runtime.flow.write.tests.test.WebTransport send flow server waits for client grant on a unidirectional stream...OK
+117/806 webtransport.runtime.flow.write.tests.test.WebTransport send flow waiting for data grant retains DRAIN notification...OK
+118/806 webtransport.runtime.flow.write.tests.test.WebTransport send flow rejects duplicate grant while waiting for data credit...OK
+119/806 webtransport.runtime.flow.write.tests.test.WebTransport send flow batch deadline waits for one shared byte budget...OK
+120/806 webtransport.runtime.flow.write.tests.test.WebTransport send flow multi-packet socket failure reports only submitted credit...OK
+121/806 webtransport.runtime.owner.tests.test.WebTransport operation admission rejects callback sends before buffered CLOSE...OK
+122/806 webtransport.runtime.owner.tests.test.WebTransport operation admission rejects callback receives before flow cleanup...OK
+123/806 webtransport.runtime.owner.tests.test.WebTransport operation admission rejects dispatcher receives before flow cleanup...OK
+124/806 webtransport.runtime.owner.tests.test.WebTransport operation admission defers lifecycle cleanup during a borrowed callback...OK
+125/806 webtransport.runtime.owner.tests.test.WebTransport operation admission preserves Session events during a borrowed callback...OK
+126/806 webtransport.runtime.owner.tests.test.WebTransport operation admission keeps local CLOSE and DRAIN retry state untouched...OK
+127/806 webtransport.runtime.owner.tests.test.WebTransport operation admission rejects dispatcher Session waits before cleanup...OK
+128/806 webtransport.runtime.owner.stream_tests.test.WebTransport stream reader admission rejects dispatcher before buffered incremental delivery...OK
+129/806 webtransport.runtime.owner.stream_tests.test.WebTransport stream reader admission rejects dispatcher before buffered whole stream delivery...OK
+130/806 webtransport.runtime.owner.stream_tests.test.WebTransport stream reader admission rejects before facade flow cleanup...OK
+131/806 webtransport.runtime.owner.stream_tests.test.WebTransport stream reader admission guards composable flow readers before buffered CLOSE...OK
+132/806 webtransport.runtime.flow.datagram.test_0...OK
+133/806 webtransport.runtime.flow.datagram.tests.test_0...OK
+134/806 webtransport.runtime.flow.datagram.tests.test.WebTransport flow datagram waits service stream grants for owned and caller buffers...OK
+135/806 webtransport.runtime.flow.datagram.tests.test.WebTransport flow HTTP3 receive hook preserves custom maintenance errors...OK
+136/806 webtransport.runtime.flow.datagram.tests.test.WebTransport flow unnegotiated datagram waits ignore MAX and reject HTTP2 capsules...OK
+137/806 webtransport.runtime.flow.datagram.tests.test.WebTransport flow datagram wait closes connection on forbidden CONNECT frame...OK
+138/806 webtransport.runtime.flow.datagram.send_wait_tests.test.WebTransport DATAGRAM backpressure wait observes CLOSE on either endpoint role...OK
+139/806 webtransport.runtime.flow.datagram.send_wait_tests.test.WebTransport DATAGRAM partial batch stops its uncommitted suffix after CLOSE...OK
+140/806 webtransport.runtime.flow.datagram.send_wait_tests.test.WebTransport DATAGRAM pacing wait resumes at its wakeup and preserves DRAIN...OK
+141/806 webtransport.runtime.flow.datagram.send_wait_tests.test.WebTransport shared DATAGRAM congestion wait retains CLOSE and sibling events...OK
+142/806 webtransport.runtime.flow.datagram.unbounded_send_tests.test.WebTransport ordinary DATAGRAM pacing wait observes peer CLOSE before send...OK
+143/806 webtransport.runtime.flow.datagram.unbounded_send_tests.test.WebTransport ordinary DATAGRAM batch congestion wait observes peer CLOSE...OK
+144/806 webtransport.runtime.flow.datagram.unbounded_send_tests.test.WebTransport ordinary DATAGRAM batch pacing wait observes peer CLOSE...OK
+145/806 webtransport.runtime.flow.datagram.unbounded_send_tests.test.WebTransport ordinary DATAGRAM retains congestion backpressure without reading...OK
+146/806 webtransport.runtime.flow.datagram.unbounded_send_tests.test.WebTransport ordinary DATAGRAM pacing timer resumes with no peer traffic...OK
+147/806 webtransport.runtime.flow.datagram.unbounded_send_tests.test.WebTransport ordinary DATAGRAM batch preserves its committed prefix at CLOSE...OK
+148/806 webtransport.runtime.flow.datagram.unbounded_send_tests.test.WebTransport ordinary shared DATAGRAM wait preserves sibling events...OK
+149/806 webtransport.runtime.flow.datagram.receive_feedback_tests.test.WebTransport DATAGRAM receive preserves payloads under QPACK feedback backpressure...OK
+150/806 webtransport.runtime.endpoint_client.test.WebTransport endpoint option normalization preserves resolver...OK
+151/806 webtransport.runtime.endpoint_client.test.WebTransport endpoint URI routes through configured SOCKS5...OK
+152/806 webtransport.runtime.endpoint_client.test_0...OK
+153/806 webtransport.runtime.endpoint_client.receive_credit_tests.test.WebTransport shared client reads sibling streams while MAX_DATA feedback fails...OK
+154/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client rejects coalesced data after CLOSE and preserves sibling...OK
+155/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client retries post-CLOSE cancellation without replying FIN...OK
+156/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client rejects late data after its close reply FIN...OK
+157/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client tears down associated streams after peer CLOSE...OK
+158/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client removal rejects pending data before FIN...OK
+159/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client hides data and cleans streams after local CLOSE...OK
+160/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client defers paced cancellation while sibling progresses...OK
+161/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client cancels malformed capsules and preserves sibling...OK
+162/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client retries malformed Capsule rejection after send failure...OK
+163/806 webtransport.runtime.endpoint_client.terminal_tests.test.WebTransport endpoint client removal resumes pending malformed Capsule rejection...OK
+164/806 webtransport.runtime.endpoint_client.connection_close_tests.test.WebTransport endpoint client bounds connection close before state access...OK
+165/806 webtransport.runtime.endpoint_client.connection_close_tests.test.WebTransport endpoint client closes all sessions and queues on local QUIC close...OK
+166/806 webtransport.runtime.endpoint_client.connection_close_tests.test.WebTransport endpoint client drops buffered events after peer QUIC close...OK
+167/806 webtransport.runtime.endpoint_client.flow_tests.test_0...OK
+168/806 webtransport.runtime.endpoint_client.flow_tests.test.WebTransport endpoint client routes flow grants to one shared session...OK
+169/806 webtransport.runtime.endpoint_client.flow_tests.test.WebTransport endpoint client receive flow violation leaves sibling session open...OK
+170/806 webtransport.runtime.endpoint_client.flow_tests.test.WebTransport endpoint client send flow grants preserve independent shared budgets...OK
+171/806 webtransport.runtime.endpoint_client.flow_tests.test.WebTransport endpoint existing transport rejects mismatched initial quotas before CONNECT...OK
+172/806 webtransport.runtime.endpoint_client.flow_tests.test.WebTransport endpoint client retired stream grants stay within one shared session...OK
+173/806 http3.socks5_runtime.test_0...OK
+174/806 internal.secure_random.deadline.test_0...OK
+175/806 quic.client_trust.test_0...OK
+176/806 quic.initial_exchange.flight.test_0...OK
+177/806 quic.address_validation_token.test_0...OK
+178/806 internal.owned_result_deadline.test_0...OK
+179/806 internal.stream_io.timed_write.test_0...OK
+180/806 webtransport.runtime.connect.headers.test.WebTransport CONNECT headers are stack-first with exact fallback...OK
+181/806 webtransport.runtime.connect.headers.test.WebTransport CONNECT header fallback is transactional on OOM...OK
+182/806 webtransport.runtime.connect.headers.test.WebTransport CONNECT protocol fields and responses are validated...OK
+183/806 webtransport.runtime.connect.headers.test.WebTransport additional CONNECT fields reject reserved overrides...OK
+184/806 webtransport.runtime.connect.headers.test.WebTransport Origin policy defaults to same-origin or absent...OK
+185/806 webtransport.runtime.connect.headers.test.WebTransport Origin policy handles exact allowlists and ambiguity...OK
+186/806 webtransport.runtime.connect.headers.test.WebTransport CONNECT token is bound to the negotiated wire family...OK
+187/806 webtransport.runtime.connect.application_protocol.test_0...OK
+188/806 webtransport.runtime.connect.application_protocol.tests.test.WebTransport application protocol runtime selects client preference and exposes decoded values...OK
+189/806 webtransport.runtime.connect.application_protocol.tests.test.WebTransport application protocol no-common server decision remains retryable before status 200...OK
+190/806 webtransport.runtime.connect.application_protocol.tests.test.WebTransport application protocol rejects bad success responses with scoped ALPN resets...OK
+191/806 webtransport.runtime.connect.application_protocol.tests.test.WebTransport application protocol optional malformed response is ignored...OK
+192/806 webtransport.runtime.connect.application_protocol.tests.test.WebTransport application protocol endpoint rejection preserves an existing Session...OK
+193/806 webtransport.runtime.connect.application_protocol.tests.test.WebTransport application protocol dispatcher keeps failed ALPN cancellation retryable...OK
+194/806 webtransport.runtime.connect.pending_request.test.WebTransport pending CONNECT metadata allocation is transactional...OK
+195/806 webtransport.runtime.connect.pending_request.test.WebTransport GOAWAY preserves an already-started CONNECT across backpressure...OK
+196/806 webtransport.runtime.connect.session_capacity.test.WebTransport endpoint client uses local and peer Session minimum...OK
+197/806 webtransport.runtime.connect.session_capacity.test.WebTransport pooling policy respects negotiated version and both flow intents...OK
+198/806 webtransport.runtime.stream.receive_credit_tests.test.WebTransport buffered read commits data without an unbounded credit pacing wait...OK
+199/806 webtransport.runtime.stream.receive_credit_tests.test.WebTransport buffered CLOSE capsule commits without waiting for credit pacing...OK
+200/806 webtransport.runtime.stream.receive_credit_tests.test.WebTransport received data and association commit while flow feedback is backpressured...OK
+201/806 webtransport.runtime.stream.read_buffer_tests.test.WebTransport stream read buffer admission preserves whole reader after empty poll...OK
+202/806 webtransport.runtime.stream.read_buffer_tests.test.WebTransport stream read buffer admission precedes facade lifecycle rejection...OK
+203/806 webtransport.runtime.stream.read_buffer_tests.test.WebTransport stream read buffer admission preserves RESET and zero byte FIN events...OK
+204/806 webtransport.runtime.stream.read_buffer_tests.test.WebTransport stream read buffer admission retains callback owner precedence...OK
+205/806 webtransport.runtime.stream.read_target_tests.test.WebTransport stream read target admission permits local unidirectional STOP events...OK
+206/806 webtransport.runtime.stream.read_target_tests.test.WebTransport stream read target admission preserves whole data while delivering STOP...OK
+207/806 webtransport.runtime.stream.read_target_tests.test.WebTransport stream read target admission preserves reverse bidirectional RESET...OK
+208/806 webtransport.runtime.stream.closed_extension_tests.test.WebTransport closed extension routing ignores late local bidi after final association teardown...OK
+209/806 webtransport.runtime.stream_incremental.tests.test.WebTransport shared endpoint leaves sibling Session stream for owner...OK
+210/806 webtransport.runtime.stream_incremental.tests.test.WebTransport incremental poll rejects wrong-session bidi before sibling...OK
+211/806 webtransport.runtime.stream_incremental.tests.test.WebTransport incremental read consumes one UDP GRO stream batch...OK
+212/806 webtransport.runtime.stream_incremental.tests.test.WebTransport UDP GRO batch preserves incremental stream rotation...OK
+213/806 webtransport.runtime.stream_incremental.tests.test.WebTransport incremental polling rotates across busy streams...OK
+214/806 webtransport.runtime.stream_incremental.tests.test.WebTransport stopped receive drains connection credit only...OK
+215/806 webtransport.runtime.stream_incremental.tests.test.WebTransport targeted read drains stopped sibling...OK
+216/806 webtransport.runtime.stream_incremental.tests.test.WebTransport reliable reset maps application bytes to QUIC offsets...OK
+217/806 webtransport.runtime.stream_incremental.tests.test.WebTransport reset event restores final-size connection credit...OK
+218/806 webtransport.runtime.stream_incremental.tests.test.WebTransport reliable reset delivers its prefix before reset...OK
+219/806 webtransport.runtime.stream_incremental.tests.test.WebTransport targeted sibling preserves reset after transport reclaim...OK
+220/806 webtransport.runtime.stream_incremental.tests.test.WebTransport incremental deadlines preserve buffered stream events...OK
+221/806 quic.endpoint_dispatcher.tests.test_0...OK
+222/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport registry accepts peers without legacy stream settings...OK
+223/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport whole-stream lengths preserve checked final size...OK
+224/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport whole-stream oversize advances sibling and permits incremental drain...OK
+225/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport whole-stream poll rejects wrong-session uni and advances sibling...OK
+226/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport whole-stream deadline preserves ready stream before retirement...OK
+227/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport whole-stream poll drains stopped sibling...OK
+228/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport whole-stream stopped reset remains observable...OK
+229/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport local unidirectional FIN requests transport retirement...OK
+230/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport complete stream send batches consecutive packets...OK
+231/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport complete stream batch commits only socket prefix...OK
+232/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport stream slice batch commits only socket prefix...OK
+233/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport deadline send reports committed prefix and resumes after credit...OK
+234/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport stream slices report cross-slice committed prefix...OK
+235/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport stream slice write fills one packet across boundaries...OK
+236/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport stream deadline rejects wrong clock without mutation...OK
+237/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport bounded write and finish preserve retryable stream state...OK
+238/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport bounded reset preserves retryable stream state...OK
+239/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport single-attempt send atomically includes prefix payload and FIN...OK
+240/806 webtransport.runtime.stream.tests.handshake_stream.test.WebTransport single-attempt slices are atomic and preserve boundaries...OK
+241/806 webtransport.runtime.endpoint_client.reset_credit_tests.test.WebTransport shared client maintenance settles reset credit only for its session...OK
+242/806 webtransport.runtime.connect.handshake_tests.test.WebTransport modern pending CONNECT waits for SETTINGS and retains long caller metadata...OK
+243/806 webtransport.runtime.connect.handshake_tests.test.WebTransport modern pending CONNECT rejects missing transport support without opening a request...OK
+244/806 webtransport.runtime.connect.handshake_tests.test.WebTransport modern session streams allow the client to omit ENABLE_CONNECT_PROTOCOL...OK
+245/806 webtransport.runtime.connect.handshake_tests.test.WebTransport malformed modern CONNECT sends MESSAGE_ERROR and leaves HTTP3 siblings usable...OK
+246/806 webtransport.runtime.connect.handshake_tests.test.WebTransport routed malformed CONNECT retries failed MESSAGE_ERROR cancellation...OK
+247/806 quic.one_rtt.tests.mod.test_0...OK
+248/806 quic.one_rtt.tests.mod.test_1...OK
+249/806 quic.handshake.tests.test_0...OK
+250/806 http3.runtime.tests.test_0...OK
+251/806 http3.runtime.tests.test_1...OK
+252/806 http3.runtime.development.tests.send.test_0...OK
+253/806 http3.runtime.stream.reader_tests.test_0...OK
+254/806 http3.runtime.client.happy_eyeballs_tests.test_0...OK
+255/806 http3.runtime.client.complete_request.test_0...OK
+256/806 http3.runtime.shared_handshake_client_pool.stream_command.test_0...OK
+257/806 http3.runtime.concurrent_tests.test_0...OK
+258/806 http3.runtime.receive.field_value_tests.test_0...OK
+259/806 quic.endpoint_server.test_0...OK
+260/806 quic.endpoint_server.tests.test_0...OK
+261/806 http3.origin_pool.test_0...OK
+262/806 webtransport.application_protocol.tests.test.WebTransport application protocol fields preserve escaped string values and preference order...OK
+263/806 webtransport.application_protocol.tests.test.WebTransport application protocols ignore valid RFC9651 parameters of every value type...OK
+264/806 webtransport.application_protocol.tests.test.WebTransport application protocol fields ignore the entire malformed or non-string value...OK
+265/806 webtransport.application_protocol.tests.test.WebTransport application protocol lists combine field lines and single selection rejects duplication...OK
+266/806 webtransport.application_protocol.tests.test.WebTransport application protocol validation precedes allocation and short decoding is atomic...OK
+267/806 webtransport.application_protocol.tests.test.WebTransport application protocol request snapshots validate before allocation and own values...OK
+268/806 webtransport.flow_control.tests.test.WebTransport flow negotiation requires intent from both endpoints...OK
+269/806 webtransport.flow_control.tests.test.WebTransport flow zero stream credit requires an explicit increasing grant...OK
+270/806 webtransport.flow_control.tests.test.WebTransport flow charges body highest offsets and reset final size...OK
+271/806 webtransport.flow_control.tests.test.WebTransport flow rejects duplicate decreasing and oversized peer limits...OK
+272/806 webtransport.flow_control.tests.test.WebTransport flow grants remain transactional before capsule submission...OK
+273/806 webtransport.flow_control.tests.test.WebTransport flow automatic data grants preserve the receive policy window...OK
+274/806 webtransport.flow_control.tests.test.WebTransport flow retired peer streams replenish cumulative opening windows...OK
+275/806 webtransport.flow_control.tests.test.WebTransport flow keeps independent session budgets and advisory blocked values...OK
+276/806 webtransport.flow_control.tests.test.WebTransport flow rejects HTTP2-only capsules even without negotiation...OK
+277/806 webtransport.flow_control.tests.test.WebTransport flow SETTINGS reject impossible initial stream counts...OK
+278/806 webtransport.runtime.datagram.send.test.WebTransport DATAGRAM payload limits are exact across varint boundaries...OK
+279/806 webtransport.runtime.datagram.send.test.WebTransport development DATAGRAM deadline rechecks before UDP send...OK
+280/806 webtransport.runtime.datagram.send.test.WebTransport development DATAGRAM batch commits only socket prefix...OK
+281/806 webtransport.runtime.datagram.send.test.WebTransport protected DATAGRAM deadline rechecks before UDP send...OK
+282/806 webtransport.runtime.datagram.send.test.WebTransport lightweight protected DATAGRAM retires a sealed nonce after zero socket progress...OK
+283/806 webtransport.runtime.datagram.send.test.WebTransport lightweight protected DATAGRAM batch preserves nonce and socket prefix...OK
+284/806 webtransport.runtime.tests.test_0...OK
+285/806 webtransport.runtime.tests.test_1...OK
+286/806 webtransport.runtime.tests.test.WebTransport pending close uses inline then exact heap storage...OK
+287/806 webtransport.runtime.tests.test_2...OK
+288/806 webtransport.runtime.tests.test.WebTransport URI connect rejects non-HTTPS and userinfo before I/O...OK
+289/806 webtransport.runtime.tests.test.WebTransport declared rejection body retains one exact allocation...OK
+290/806 webtransport.runtime.tests.test.WebTransport DATAGRAM waiter recovers a lost control packet...OK
+291/806 webtransport.runtime.tests.test.WebTransport cleartext accept validates CONNECT session id direction...OK
+292/806 webtransport.runtime.tests.test.WebTransport development runtime exposes pending admission metadata...OK
+293/806 webtransport.runtime.tests.test.WebTransport development runtime sends explicit rejection...OK
+294/806 webtransport.runtime.tests.test.WebTransport development rejected CONNECT enforces body limit...OK
+295/806 webtransport.runtime.tests.test.WebTransport protected runtime sends explicit rejection entity...OK
+296/806 webtransport.runtime.tests.test.WebTransport protected pending deinit retires request capacity...OK
+297/806 webtransport.runtime.tests.test.WebTransport runtime CONNECT and datagrams over HTTP/3 dev runtime...OK
+298/806 webtransport.runtime.tests.test.WebTransport development close deadline fails closed after a visible prefix...OK
+299/806 webtransport.runtime.tests.test.WebTransport development server close deadline preserves zero-progress state...OK
+300/806 webtransport.runtime.tests.test.WebTransport protected runtime CONNECT and datagrams over QUIC 1-RTT...OK
+301/806 webtransport.runtime.tests.test.WebTransport protected session DATA slices resume exact suffix...OK
+302/806 webtransport.runtime.tests.test.WebTransport protected control receive deadlines preserve parser state...OK
+303/806 webtransport.runtime.tests.test.WebTransport protected control deadlines reject invalid budgets...OK
+304/806 webtransport.runtime.tests.test.WebTransport stateful preconfigured runtime exchanges associated streams...OK
+305/806 webtransport.runtime.tests.test.WebTransport handshake runtime CONNECT and datagrams over QUIC handshake...OK
+306/806 webtransport.runtime.tests.test.WebTransport handshake session DATA slices resume exact suffix...OK
+307/806 webtransport.runtime.tests.test.WebTransport bounded DATAGRAM send waits for congestion ACK...OK
+308/806 webtransport.runtime.tests.test.WebTransport handshake session receives datagrams with std.Io async batch...OK
+309/806 webtransport.runtime.tests.test.WebTransport owning and caller-buffer DATAGRAM batches retain partial progress...OK
+310/806 webtransport.runtime.tests.test_3...OK
+311/806 webtransport.runtime.tests.test_4...OK
+312/806 webtransport.runtime.tests.test_5...OK
+313/806 webtransport.runtime.tests.test_6...OK
+314/806 webtransport.runtime.tests.test_7...OK
+315/806 webtransport.runtime.tests.test_8...OK
+316/806 webtransport.runtime.tests.test_9...OK
+317/806 webtransport.runtime.tests.test_10...OK
+318/806 webtransport.runtime.tests.test_11...OK
+319/806 webtransport.runtime.tests.test_12...OK
+320/806 webtransport.runtime.tests.test.WebTransport protected datagram timeout rejects non-positive budgets before receive...OK
+321/806 webtransport.h2.capsule.test_0...OK
+322/806 webtransport.h2.reader.test_0...OK
+323/806 webtransport.h2.state.test_0...OK
+324/806 webtransport.h2.runtime_tests.test.WebTransport HTTP2 TLS runtime exchanges virtual streams datagrams reset STOP and close...OK
+325/806 webtransport.h2.runtime_tests.test.WebTransport HTTP2 Init dictionary merges known integers and ignores valid unknown members...OK
+326/806 webtransport.h2.runtime_tests.test.WebTransport HTTP2 TLS send waits for credit and retains unrelated datagrams...OK
+327/806 webtransport.h2.runtime_tests.test.WebTransport HTTP2 invalid CONNECT and Init reject only their streams...OK
+328/806 webtransport.h2.runtime_tests.test.WebTransport HTTP2 duplex Sessions route rejection and sibling capsules...OK
+329/806 webtransport.h2.session_write_tests.test.WebTransport HTTP2 encoded writes retain transaction and exact suffix across deadlines...OK
+330/806 webtransport.h2.session_write_tests.test.WebTransport HTTP2 slice sends encode one stream capsule...OK
+331/806 webtransport.h2.session_write_tests.test.WebTransport HTTP2 empty slice send encodes a fin-only stream capsule...OK
+332/806 webtransport.h2.endpoint.slice_storage_tests.test.WebTransport HTTP2 sliced jobs own caller payload across abandonment...OK
+333/806 webtransport.h2.endpoint.slice_storage_tests.test.WebTransport HTTP2 sliced jobs release all allocations on staging failure...OK
+334/806 webtransport.h2.endpoint.slice_storage_tests.test.WebTransport HTTP2 sliced EndpointClient admission copies once and skips expired staging...webtransport.h2.endpoint_client.EndpointClient caller staging allocations: contiguous=2 sliced=2
+OK
+335/806 webtransport.h2.endpoint.slice_storage_tests.test.WebTransport HTTP2 sliced EndpointServer admission copies once and skips expired staging...webtransport.h2.endpoint_server.EndpointServer caller staging allocations: contiguous=2 sliced=2
+OK
+336/806 webtransport.h2.endpoint_client.test_0...OK
+337/806 webtransport.h2.endpoint_client.reconnecting.test_0...OK
+338/806 webtransport.h2.endpoint_server.test_0...OK
+339/806 webtransport.h2.endpoint_listener.test_0...OK
+340/806 webtransport.h2.endpoint_listener.runtime.test_0...OK
+341/806 webtransport.h2.endpoint_listener.admission_tests.test.WebTransport HTTP2 EndpointListener exits its accept worker after canceled owner admission...OK
+342/806 webtransport.h2.endpoint_listener.handshake_tests.test.WebTransport HTTP2 EndpointListener connection budget releases a silent HTTP2 peer and retries...OK
+343/806 webtransport.h2.endpoint_listener.handshake_tests.test.WebTransport HTTP2 EndpointListener connection budget releases a silent TLS peer...OK
+344/806 webtransport.h2.endpoint_listener.handshake_tests.test.WebTransport HTTP2 EndpointListener connection budget is not renewed for managed owner allocation...OK
+345/806 webtransport.h2.endpoint_listener.handshake_tests.test.WebTransport HTTP2 EndpointListener rejects a nonpositive connection budget...OK
+346/806 webtransport.h2.endpoint_listener.deadline_tests.test.WebTransport HTTP2 EndpointListener admission bounds every lookup and receive budget...OK
+347/806 webtransport.h2.endpoint_listener.receive_lifetime_tests.test.WebTransport HTTP2 EndpointListener receive keeps its deadline after a wake and contended reacquisition...OK
+348/806 webtransport.h2.endpoint_listener.receive_lifetime_tests.test.WebTransport HTTP2 EndpointListener close retains state until a waiting receiver exits...OK
+349/806 webtransport.h2.endpoint_server.tests.test.WebTransport HTTP2 EndpointServer owns admission Sessions and capacity...OK
+350/806 webtransport.h2.endpoint_server.admission_tests.test.WebTransport HTTP2 EndpointServer queue admission keeps all operation deadlines and ownership...OK
+351/806 webtransport.h2.endpoint_server.waiter_tests.test.WebTransport HTTP2 EndpointServer request waiters have independent capacity and cancellation releases it...OK
+352/806 webtransport.h2.endpoint_server.waiter_tests.test.WebTransport HTTP2 EndpointServer expires request waiter reservations before new admission...OK
+353/806 webtransport.h2.endpoint_server.waiter_tests.test.WebTransport HTTP2 EndpointServer owner rejects stale queued work by deadline before lookup...OK
+354/806 webtransport.h2.endpoint_server.cleanup_tests.test.WebTransport HTTP2 pending request drop bypasses a held mutex and full queue without allocation...OK
+355/806 webtransport.h2.endpoint_server.cleanup_tests.test.WebTransport HTTP2 pending request drop remains safe after server owner shutdown...OK
+356/806 webtransport.h2.endpoint_server.init_tests.test.WebTransport HTTP2 EndpointServer initialization owns rollback across deadline cancellation and allocation failures...OK
+357/806 webtransport.h2.endpoint_server.init_tests.test.WebTransport HTTP2 EndpointServer initialization allocation sweep reclaims every provisional table...OK
+358/806 webtransport.h2.endpoint_server.init_tests.test.WebTransport HTTP2 EndpointServer initWithTimeout closes the transport on a zero budget...OK
+359/806 http2.mod.test_0...OK
+360/806 http2.mod.test_1...OK
+361/806 http2.runtime.test_0...OK
+362/806 http1.mod.test_0...OK
+363/806 http1.mod.test_1...OK
+364/806 http1.mod.test_2...OK
+365/806 http1.runtime.test_0...OK
+366/806 tls.mod.test_0...OK
+367/806 tls.stream.mod.test_0...OK
+368/806 tls.stream.record_stream.test_0...OK
+369/806 webtransport.h2.endpoint_listener.core.test.WebTransport HTTP2 EndpointListener installation preserves reservation after timeout or cancellation...OK
+370/806 http2.runtime.settings.webtransport.test.HTTP/2 WebTransport settings state stays lazy and preserves snapshots...OK
+371/806 http2.runtime.transport.output.test_0...OK
+372/806 tls.stream.alpn_tests.test_0...OK
+373/806 tls.server_identity_file.test_0...OK
+374/806 http1.runtime.tests.test_0...OK
+375/806 http1.runtime.write.test_0...OK
+376/806 http2.runtime.tests.test_0...OK
+377/806 http2.runtime.tests.test_1...OK
+378/806 http2.runtime.tests.test_2...OK
+379/806 http2.runtime.response.allocation_failure_tests.test_0...OK
+380/806 http2.runtime.response.forbidden_body_tests.test_0...OK
+381/806 http2.runtime.request.credit_failure_tests.test_0...OK
+382/806 http2.runtime.refusal_tests.test_0...OK
+383/806 http2.runtime.concurrent_tests.test_0...OK
+384/806 internal.socket_address.test_0...OK
+385/806 internal.socket_address.winsock.test_0...OK
+386/806 webtransport.h2.endpoint_listener.tests.test.WebTransport HTTP2 EndpointListener owns multiple TLS connections...OK
+387/806 webtransport.h2.endpoint_listener.tests.test.WebTransport HTTP2 EndpointListener preserves the h2c encryption boundary...OK
+388/806 webtransport.h2.endpoint_listener.tests.test.WebTransport HTTP2 EndpointListener isolates a slow TLS handshake...OK
+389/806 webtransport.h2.endpoint_listener.tests.test.WebTransport HTTP2 EndpointListener initialization is transactional...OK
+390/806 webtransport.h2.endpoint_client.reconnecting.proxy_tests.test.WebTransport HTTP2 reconnects through HTTP CONNECT proxy...OK
+391/806 webtransport.h2.endpoint_client.reconnecting.proxy_tests.test.WebTransport HTTP2 reconnects through SOCKS5 remote DNS proxy...OK
+392/806 webtransport.h2.endpoint_client.reconnecting.tests.test.WebTransport HTTP2 ReconnectingEndpointClient reconnects only future Sessions...OK
+393/806 webtransport.h2.endpoint_client.reconnecting.tests.test.WebTransport HTTP2 ReconnectingEndpointClient initialization is transactional...OK
+394/806 webtransport.h2.endpoint_client.reconnecting.tests.test.WebTransport HTTP2 ReconnectingEndpointClient bounds retryable connect failure...OK
+395/806 webtransport.h2.endpoint_client.reconnecting.admission_tests.test.WebTransport HTTP2 reconnecting state admission bounds every public deadline and cancellation...OK
+396/806 webtransport.h2.endpoint_client.reconnecting.admission_tests.test.WebTransport HTTP2 reconnecting state lookups keep deadlines and release activity without relocking...OK
+397/806 webtransport.h2.endpoint_client.reconnecting.admission_lifetime_tests.test.WebTransport HTTP2 reconnecting close waits for activity notification before destroying state...OK
+398/806 webtransport.h2.endpoint_client.reconnecting.completion_tests.test.WebTransport HTTP2 reconnecting completion never waits beyond failed publication and recovers...OK
+399/806 webtransport.h2.endpoint_client.tests.test.WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable handles...OK
+400/806 webtransport.h2.endpoint_client.admission_tests.test.WebTransport HTTP2 EndpointClient queue admission keeps all operation deadlines and ownership...OK
+401/806 webtransport.h2.endpoint_client.admission_tests.test.WebTransport HTTP2 EndpointClient queue cancellation and capacity rejection preserve job ownership...OK
+402/806 webtransport.h2.endpoint_client.job_tests.test.WebTransport HTTP2 EndpointClient owner rejects expired commands before Session lookup...OK
+403/806 webtransport.h2.endpoint_client.job_tests.test.WebTransport HTTP2 EndpointClient completed job wins later abandonment and retains its owned event...OK
+404/806 webtransport.h2.endpoint_client.preparation_tests.test.WebTransport HTTP2 EndpointClient command preparation uses the original deadline before queue commit...OK
+405/806 webtransport.h2.endpoint_client.preparation_tests.test.WebTransport HTTP2 EndpointClient initWithTimeout closes the transport on a zero budget...OK
+406/806 webtransport.h2.endpoint_client.cleanup_tests.test.WebTransport HTTP2 cleanup requests coalesce and preserve the current Session generation...OK
+407/806 webtransport.h2.endpoint_client.cleanup_tests.test.WebTransport HTTP2 dropped result cleanup bypasses a held mutex and full queue without allocation...OK
+408/806 webtransport.h2.endpoint_client.cleanup_tests.test.WebTransport HTTP2 dropped result remains safe after endpoint owner shutdown...OK
+409/806 webtransport.h2.state_tests.test.WebTransport HTTP2 state exchanges bidirectional streams in both endpoint roles...OK
+410/806 webtransport.h2.state_tests.test.WebTransport HTTP2 state enforces unidirectional ownership and cumulative implicit openings...OK
+411/806 webtransport.h2.state_tests.test.WebTransport HTTP2 state applies session and per-stream credit transactionally...OK
+412/806 webtransport.h2.state_tests.test.WebTransport HTTP2 reset Reliable Size equals the ordered received prefix...OK
+413/806 webtransport.h2.state_tests.test.WebTransport HTTP2 STOP requires a reset and rejects later contradictory grants...OK
+414/806 webtransport.h2.state_tests.test.WebTransport HTTP2 state retires long stream churn into compact closed-ID prefixes...OK
+415/806 webtransport.h2.state_tests.test.WebTransport HTTP2 state clean close, receive close and draining retain transport semantics...OK
+416/806 webtransport.h2.reader_tests.test.WebTransport HTTP2 reader resumes every fragmented envelope and payload boundary...OK
+417/806 webtransport.h2.reader_tests.test.WebTransport HTTP2 reader skips unknown capsules without allocation before a known successor...OK
+418/806 webtransport.h2.reader_tests.test.WebTransport HTTP2 reader keeps the body cursor retryable after allocation failure...OK
+419/806 webtransport.h2.reader_tests.test.WebTransport HTTP2 reader rejects excessive declared payload before body allocation...OK
+420/806 webtransport.h2.reader_tests.test.WebTransport HTTP2 reader yields each consecutive capsule and preserves FIN boundaries...OK
+421/806 webtransport.h2.reader_tests.test.WebTransport HTTP2 reader retains malformed payload failure across later input and FIN...OK
+422/806 webtransport.h2.reader_tests.test.WebTransport HTTP2 reader skips padding and eight-byte unknown lengths without allocating...OK
+423/806 webtransport.h2.capsule_tests.test.WebTransport HTTP2 capsules match independent stream and reset wire vectors...OK
+424/806 webtransport.h2.capsule_tests.test.WebTransport HTTP2 capsule errors distinguish incomplete envelopes from malformed payloads...OK
+425/806 webtransport.h2.capsule_tests.test.WebTransport HTTP2 capsule writers retain caller storage on invalid input and OOM...OK
+426/806 webtransport.h2.capsule_tests.test.WebTransport HTTP2 capsule stream identifiers and application errors retain all wire bits...OK
+427/806 webtransport.h2.capsule_tests.test.WebTransport HTTP2 common capsule kinds retain standard DATAGRAM CLOSE and flow encoding...OK
+428/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE completes with a one-byte frame budget...OK
+429/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny removal closes its CONNECT before release...OK
+430/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE preserves a submitted DATA header after failure...OK
+431/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE progresses from endpoint polling...OK
+432/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE cancels its partial frame when the peer closes...OK
+433/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE frees pending heap storage on teardown...OK
+434/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE releases pending data on connection termination...OK
+435/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE prioritizes post-CLOSE rejection over its pending frame...OK
+436/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny removal keeps forbidden CONNECT errors at connection scope...OK
+437/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny removal resumes the original heap-backed CLOSE...OK
+438/806 webtransport.runtime.endpoint_server.close_tests.test.WebTransport shared server tiny CLOSE replies with FIN when the peer closes before any write...OK
+439/806 webtransport.runtime.endpoint_server.stream_control_tests.test.WebTransport shared server cancellation preserves buffered CLOSE and sibling usability...OK
+440/806 webtransport.runtime.endpoint_server.stream_control_tests.test.WebTransport shared server cancellation preserves DRAIN and ordered CLOSE...OK
+441/806 webtransport.runtime.endpoint_server.stream_control_tests.test.WebTransport shared server cancellation leaves buffered CLOSE intact on allocation failure...OK
+442/806 webtransport.runtime.endpoint_server.stream_control_tests.test.WebTransport shared server cancellation retains retry state through backpressure and socket failure...OK
+443/806 webtransport.runtime.endpoint_server.stream_control_tests.test.WebTransport shared server cancellation rejects malformed Capsule without cancelling a sibling...OK
+444/806 webtransport.runtime.endpoint_server.application_tests.test.WebTransport shared server application operations reject buffered CLOSE before submission...OK
+445/806 webtransport.runtime.endpoint_server.application_tests.test.WebTransport shared server application operations preserve advisory DRAIN...OK
+446/806 webtransport.runtime.endpoint_server.application_tests.test.WebTransport shared server application operations retain CLOSE input across allocation failure...OK
+447/806 webtransport.runtime.endpoint_server.application_tests.test.WebTransport application preflight observes CLOSE before blocked receive feedback...OK
+448/806 webtransport.runtime.endpoint_server.application_tests.test.WebTransport shared server batch output capacity fails before consuming CLOSE...OK
+449/806 webtransport.runtime.flow.open_control_tests.test.WebTransport shared client opens observe buffered CLOSE with available credit...OK
+450/806 webtransport.runtime.flow.open_control_tests.test.WebTransport owning client and server opens reject buffered CLOSE before reserving ids...OK
+451/806 webtransport.runtime.endpoint_server.stream_control_terminal_tests.test.WebTransport shared server cancellation observes CONNECT termination before submitting application codes...OK
+452/806 webtransport.runtime.endpoint_server.stream_control_terminal_tests.test.WebTransport shared server cancellation preserves connection-scoped HTTP3 errors...OK
+453/806 webtransport.runtime.flow.progress.wait_tests.test.WebTransport automatic grant pacing wait observes peer CLOSE...OK
+454/806 webtransport.runtime.flow.progress.wait_tests.test.WebTransport automatic grant pacing wait delivers datagrams without another peer packet...OK
+455/806 webtransport.runtime.flow.progress.wait_tests.test.WebTransport automatic grant pacing wait preserves an exact received batch prefix...OK
+456/806 webtransport.runtime.flow.progress.wait_tests.test.WebTransport automatic grant pacing wait resumes its grant at a timer without peer traffic...OK
+457/806 webtransport.runtime.flow.progress.wait_tests.test.WebTransport automatic grant pacing wait retries after unrelated peer traffic...OK
+458/806 webtransport.runtime.flow.progress.wait_tests.test.WebTransport control progress timeout forms reject zero budgets before I/O...OK
+459/806 webtransport.runtime.flow.progress.delivery_tests.test.WebTransport automatic grant pacing wait preserves DRAIN before a ready datagram...OK
+460/806 webtransport.runtime.flow.progress.delivery_tests.test.WebTransport automatic grant pacing wait delivers incremental and whole streams...OK
+461/806 webtransport.runtime.flow.progress.delivery_tests.test.WebTransport automatic grant pacing wait retains queued control during one attempt...OK
+462/806 webtransport.runtime.flow.progress.stream_wait_tests.test.WebTransport automatic grant pacing wait completes a whole stream after its grant...OK
+463/806 webtransport.runtime.flow.progress.stream_wait_tests.test.WebTransport automatic grant pacing wait keeps targeted reads live beside a ready sibling...OK
+464/806 webtransport.runtime.stream.wait.tests.test.WebTransport stream send waits observe CLOSE before further submission...OK
+465/806 webtransport.runtime.stream.wait.lifecycle_tests.test.WebTransport stream partial send retains its exact committed prefix at CLOSE...OK
+466/806 webtransport.runtime.stream.wait.lifecycle_tests.test.WebTransport stream send wait observes a queued CLOSE under outbound pacing...OK
+467/806 webtransport.runtime.stream.wait.lifecycle_tests.test.WebTransport stream send pacing wait observes STOP without closing its session...OK
+468/806 webtransport.runtime.stream.wait.lifecycle_tests.test.WebTransport stream opening wait observes CLOSE without reserving an ID...OK
+469/806 webtransport.runtime.stream.wait.timer_tests.test.WebTransport stream send pacing wake resumes sends and retains DRAIN...OK
+470/806 webtransport.runtime.stream.wait.timer_tests.test.WebTransport stream send pacing timeout preserves a retryable association and FIN...OK
+471/806 webtransport.runtime.stream.wait.shared_tests.test.WebTransport shared stream send wait preserves CLOSE and sibling session events...OK
+472/806 webtransport.runtime.stream.wait.deadline_tests.test.WebTransport stream send stops before submission when maintenance spends its deadline...OK
+473/806 webtransport.runtime.stream.reset.wait_tests.test.WebTransport cancellation pacing wait propagates peer connection close...OK
+474/806 webtransport.runtime.stream.reset.wait_tests.test.WebTransport cancellation pacing wait observes peer CLOSE before submission...OK
+475/806 webtransport.runtime.stream.reset.shared_wait_tests.test.WebTransport shared cancellation pacing wait retains CLOSE and sibling datagrams...OK
+476/806 webtransport.runtime.stream.reset.timer_tests.test.WebTransport cancellation pacing wake submits mapped control after DRAIN...OK
+477/806 webtransport.runtime.stream.reset.timer_tests.test.WebTransport cancellation timeout preserves state for retry...OK
+478/806 webtransport.runtime.stream.reset.backpressure_tests.test.WebTransport ordinary cancellation exposes congestion without consuming peer CLOSE...OK
+479/806 webtransport.runtime.stream.reset.backpressure_tests.test.WebTransport cancellation on an unwritten stream preserves the reliable association prefix...OK
+480/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal closes CONNECT before releasing its owner...OK
+481/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal preserves its owner after CLOSE send failure...OK
+482/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal resumes a one-byte DATA prefix without closing siblings...OK
+483/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal does not replay CLOSE after cleanup send failure...OK
+484/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal pumps flow and congestion progress...OK
+485/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal handles peer CLOSE while waiting for credit...OK
+486/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal terminates its registered stream...OK
+487/806 webtransport.runtime.endpoint_client.removal_tests.test.WebTransport endpoint client active removal applies forbidden CONNECT frame handling...OK
+488/806 webtransport.runtime.endpoint_client.removal_deadline_tests.test.WebTransport endpoint client removal deadline retains partial CLOSE and sibling ownership...OK
+489/806 webtransport.runtime.endpoint_client.removal_deadline_tests.test.WebTransport endpoint client removal deadline rejects invalid budgets before mutation...OK
+490/806 webtransport.runtime.endpoint_client.removal_deadline_tests.test.WebTransport endpoint client removal deadline spans CLOSE RESET and STOP without renewal...OK
+491/806 webtransport.runtime.endpoint_client.removal_deadline_tests.test.WebTransport endpoint client removal deadline resumes an explicit CLOSE metadata...OK
+492/806 webtransport.runtime.endpoint_client.removal_deadline_tests.test.WebTransport endpoint client removal deadline bounds congestion waits and remains resumable...OK
+493/806 webtransport.runtime.endpoint_client.removal_deadline_tests.test.WebTransport endpoint client removal deadline completes pending DRAIN before CLOSE...OK
+494/806 webtransport.runtime.endpoint_client.removal_deadline_tests.test.WebTransport endpoint client removal deadline keeps protocol rejection ahead of FIN...OK
+495/806 webtransport.runtime.endpoint_client.open_timeout_tests.test.WebTransport shared client CONNECT timeout preserves sibling under cancellation congestion...OK
+496/806 webtransport.runtime.endpoint_client.open_timeout_tests.test.WebTransport shared client CONNECT timeout does not wait for cancellation pacing...OK
+497/806 webtransport.runtime.endpoint_client.open_timeout_tests.test.WebTransport shared client CONNECT timeout retains cancellation after socket failure...OK
+498/806 webtransport.runtime.endpoint_client.open_timeout_tests.test.WebTransport shared client CONNECT timeout cleans early streams while preserving sibling traffic...OK
+499/806 webtransport.runtime.endpoint_client.open_timeout_tests.test.WebTransport shared client CONNECT cleanup is reserved before send and retains post-send OOM ownership...OK
+500/806 webtransport.runtime.endpoint_client.open_head_tests.test.WebTransport shared client partial CONNECT head timeout preserves sibling...OK
+501/806 webtransport.runtime.endpoint_client.open_head_tests.test.WebTransport shared client CONNECT head socket failure cancels only its allocated stream...OK
+502/806 webtransport.runtime.endpoint_client.open_head_tests.test.WebTransport shared client fragmented CONNECT head resumes credit progress and completes...OK
+503/806 webtransport.runtime.endpoint_client.open_head_tests.test.WebTransport shared client early STREAM admission rejects excess and preserves sibling...OK
+504/806 webtransport.runtime.endpoint_client.open_head_tests.test.WebTransport shared client CONNECT head timeout retains QPACK references until cancellation...OK
+505/806 webtransport.runtime.endpoint_client.open_rejection_tests.test.WebTransport shared client peer STOP_SENDING rejection preserves sibling and releases admission...OK
+506/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server removal releases heap-backed CLOSE reasons...OK
+507/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server removal terminates a registered stream before forgetting it...OK
+508/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server removal keeps its owner when rejection send fails...OK
+509/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server removal drains an unclaimed FIN stream before release...OK
+510/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server removal resumes after CLOSE without replaying its bytes...OK
+511/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server removal accepts an already-stopped CONNECT sender...OK
+512/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server local CLOSE hides queued data while keeping sibling progress...OK
+513/806 webtransport.runtime.endpoint_server.removal_tests.test.WebTransport endpoint server removal completes after peer CONNECT reset...OK
+514/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM quotas reject excess streams and retain the first owner...OK
+515/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM byte quota includes out-of-order gaps...OK
+516/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM age starts at wire receipt before discovery...OK
+517/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM expiry remains retryable after a failed cancellation send...OK
+518/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM rejection recognizes a fragmented later Session ID...OK
+519/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM discovery leaves application-owned payload headers untouched...OK
+520/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM metadata allocation failure retains transport data for retry...OK
+521/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM invalid Session ID closes with H3_ID_ERROR...OK
+522/806 webtransport.runtime.association.tests.early_streams.test.WebTransport early STREAM cleanup preserves a previously submitted SESSION_GONE half...OK
+523/806 webtransport.runtime.association.tests.admission.test.WebTransport standalone server early STREAM admission rejects excess...OK
+524/806 webtransport.runtime.association.tests.early_datagram.test.WebTransport early DATAGRAM survives pre-CONNECT reordering and acceptance retry...OK
+525/806 webtransport.runtime.association.tests.early_datagram.test.WebTransport early DATAGRAM rejection discards only its CONNECT and ignores late payloads...OK
+526/806 webtransport.runtime.association.tests.discovery.test_0...OK
+527/806 webtransport.runtime.association.tests.discovery.test.WebTransport automatic association keeps whole and incremental reader choices...OK
+528/806 webtransport.runtime.association.tests.discovery.test.WebTransport automatic association detects data violations while waiting only for DATAGRAM...OK
+529/806 webtransport.runtime.association.tests.discovery.test.WebTransport automatic association enforces stream limits before DATAGRAM delivery...OK
+530/806 webtransport.runtime.association.tests.discovery.test.WebTransport automatic association preserves a later RESET event and final-size accounting...OK
+531/806 webtransport.runtime.association.tests.discovery.test.WebTransport automatic association does not consume a prefix twice after STOP abandonment...OK
+532/806 webtransport.runtime.association.tests.abandoned.test.WebTransport stopped reliable reset settles credit and reports before missing prefix...OK
+533/806 webtransport.runtime.association.tests.invalid_session_id.test_0...OK
+534/806 webtransport.runtime.association.tests.invalid_session_id.test.WebTransport owning stream readers invalid Session ID closes with H3_ID_ERROR...OK
+535/806 webtransport.runtime.association.tests.invalid_session_id.test.WebTransport stream polls invalid Session ID closes with H3_ID_ERROR...OK
+536/806 webtransport.runtime.association.tests.invalid_session_id.test.WebTransport DATAGRAM discovery invalid Session ID closes with H3_ID_ERROR...OK
+537/806 webtransport.runtime.association.tests.invalid_session_id.test.WebTransport invalid Session ID closes with H3_ID_ERROR despite a socket failure...OK
+538/806 webtransport.runtime.association.tests.invalid_session_id.test.WebTransport fragmented invalid Session ID closes only after its varint completes...OK
+539/806 webtransport.runtime.association.tests.truncated.test_0...OK
+540/806 webtransport.runtime.association.tests.truncated.test.WebTransport truncated Session ID on clean FIN closes with H3_FRAME_ERROR...OK
+541/806 webtransport.runtime.association.tests.truncated.test.WebTransport early truncated Session ID after buffering closes despite socket failure...OK
+542/806 webtransport.runtime.association.tests.header_reordering.test.WebTransport header FIN reordering preserves missing type and Session ID bytes...OK
+543/806 webtransport.runtime.association.tests.header_reordering.test.WebTransport header RESET before Session ID completion does not fabricate a FIN error...OK
+544/806 webtransport.runtime.association.tests.datagram_abandoned.test.WebTransport DATAGRAM maintenance settles reset DATA credit and preserves its event...OK
+545/806 webtransport.runtime.association.tests.datagram_abandoned.test.WebTransport sibling stream writes maintain abandoned receive credit without stream reads...OK
+546/806 webtransport.runtime.association.tests.datagram_abandoned.test.WebTransport DATAGRAM maintenance preserves a reliable application prefix before RESET...OK
+547/806 webtransport.runtime.association.tests.pending.test.WebTransport shared endpoint preserves data for a pending sibling Session...OK
+548/806 webtransport.runtime.association.tests.pending.test.WebTransport early STREAM arrives before CONNECT on an active sibling connection...OK
+549/806 webtransport.runtime.association.tests.pending.test.WebTransport early STREAM expiry wakes an otherwise idle endpoint...OK
+550/806 webtransport.runtime.association.tests.pending.test.WebTransport early STREAM rejected Session receives SESSION_GONE and keeps its sibling...OK
+551/806 webtransport.runtime.goaway_tests.test.WebTransport GOAWAY notifies every accepted server endpoint session once...OK
+552/806 webtransport.runtime.goaway_tests.test.WebTransport GOAWAY does not duplicate an earlier capsule or reopen a closed control...OK
+553/806 webtransport.runtime.goaway_tests.test.WebTransport GOAWAY retains native session data and deduplicates capsule drain...OK
+554/806 webtransport.runtime.goaway_tests.test.WebTransport GOAWAY protected readers wake on control-only packets in both roles...OK
+555/806 webtransport.runtime.goaway_tests.test.WebTransport GOAWAY notifies every active endpoint session...OK
+556/806 webtransport.runtime.goaway_tests.test.WebTransport GOAWAY rejects fresh CONNECT before allocation or stream reservation...OK
+557/806 webtransport.runtime.datagram.tests.codec.test.WebTransport DATAGRAM codec uses stack then exact fallback...OK
+558/806 webtransport.runtime.datagram.tests.codec.test.WebTransport DATAGRAM codec validates before allocating...OK
+559/806 webtransport.runtime.datagram.tests.codec.test.WebTransport DATAGRAM common encoding needs no allocation...OK
+560/806 webtransport.runtime.datagram.tests.codec.test.WebTransport DATAGRAM exact fallback propagates OOM...OK
+561/806 webtransport.runtime.datagram.tests.send.test.WebTransport protected DATAGRAM common send is allocation-free...OK
+562/806 webtransport.runtime.stream_tests.test.WebTransport handshake streams read incrementally and exchange cancellation...OK
+563/806 webtransport.runtime.stream_tests.test.WebTransport stream direction guards reject invalid reset and stop...OK
+564/806 webtransport.runtime.stream_tests.test.WebTransport batch validation rejects duplicates before I/O...OK
+565/806 webtransport.runtime.stream_tests.test.WebTransport stream registry rolls back peer association...OK
+566/806 webtransport.runtime.stream_tests.test.WebTransport partial writes interleave streams and finish independently...OK
+567/806 webtransport.runtime.stream_tests.test.WebTransport batched writes commit concurrent stream progress...OK
+568/806 webtransport.runtime.stream.tests.batch.test.WebTransport batch selects high priority streams with stable ties...OK
+569/806 webtransport.runtime.stream.tests.batch.test.WebTransport batch selection skips a marked high priority stream...OK
+570/806 webtransport.runtime.stream.tests.batch.test.WebTransport steady batch keeps highest priorities with stable ties...OK
+571/806 webtransport.runtime.stream.tests.batch.test.WebTransport steady batch tail insert and full rejection preserve order...OK
+572/806 webtransport.runtime.stream.tests.batch.test.WebTransport steady batch stages offset without committing it...OK
+573/806 webtransport.runtime.stream.tests.batch.test.WebTransport batch validates duplicate beyond packet window...OK
+574/806 webtransport.runtime.stream.tests.batch.test.WebTransport batch deadline rejects wrong clock and clears counts...OK
+575/806 webtransport.runtime.stream.tests.batch.test.WebTransport batch deadline resumes prefix-only flow control...OK
+576/806 webtransport.runtime.stream.tests.batch.test.WebTransport batch partial socket send commits exact per-stream counts...OK
+577/806 webtransport.runtime.stream.tests.batch.test.WebTransport batch deadline stops between association prefixes...OK
+578/806 webtransport.runtime.stream.pagination_tests.test.WebTransport whole-stream poll reaches the second receive-ID page...OK
+579/806 webtransport.runtime.stream.pagination_tests.test.WebTransport incremental stale cursor wraps into second ID page...OK
+580/806 webtransport.runtime.development_control_tests.test.WebTransport dev control exchanges server drain and client close...OK
+581/806 webtransport.runtime.development_control_tests.test.WebTransport dev control exchanges client drain and server close...OK
+582/806 webtransport.runtime.development_control_tests.test.WebTransport dev fragmented capsules resume after timeout...OK
+583/806 webtransport.runtime.development_control_tests.test.WebTransport dev control validates timeout and deadline...OK
+584/806 webtransport.runtime.development_control_tests.test.WebTransport dev malformed capsule cancels the CONNECT stream...OK
+585/806 webtransport.runtime.development_control_tests.test.WebTransport dev DATAGRAM receive preserves queued control data...OK
+586/806 webtransport.runtime.session_control_tests.test.WebTransport classifies terminal close send failures...OK
+587/806 webtransport.runtime.session_control_tests.test.WebTransport control records permanent local close failure...OK
+588/806 webtransport.runtime.session_control_tests.test.WebTransport permanent CLOSE send failure becomes terminal...OK
+589/806 webtransport.runtime.session_control_tests.test.WebTransport server permanent CLOSE send failure becomes terminal...OK
+590/806 webtransport.runtime.session_control_tests.test.WebTransport handshake sessions exchange drain and close capsules...OK
+591/806 webtransport.runtime.session_control_tests.test.WebTransport handshake clean CONNECT FIN is normal close...OK
+592/806 webtransport.runtime.session_control_tests.test.WebTransport handshake rejects FIN during Capsule type varint...OK
+593/806 webtransport.runtime.session_control_tests.test.WebTransport handshake session receives peer QUIC close details...OK
+594/806 webtransport.runtime.session_control_tests.test.WebTransport session control encodes bounds and rejects malformed close...OK
+595/806 webtransport.runtime.session_control_tests.test.WebTransport terminal sweep discovers buffered associated streams...OK
+596/806 webtransport.runtime.session_control_tests.test.WebTransport session control parses split framed capsules and skips unknown...OK
+597/806 webtransport.runtime.session_control_tests.test.WebTransport CONNECT control accepts DATA and skips unknown HTTP/3 frames...OK
+598/806 webtransport.runtime.session_control_tests.test.WebTransport CONNECT control rejects forbidden HTTP/3 frame types...OK
+599/806 webtransport.runtime.session_control_tests.test.WebTransport session control rejects CONNECT data after peer close...OK
+600/806 webtransport.runtime.session_control_tests.test.Protected session control retains close after drain event...OK
+601/806 webtransport.runtime.session_control_tests.test.Protected session control retains maximum close after drain event...OK
+602/806 webtransport.runtime.session_control_tests.test.WebTransport session control uses bounded close reason storage...OK
+603/806 webtransport.runtime.session_control_tests.test.Protected session control clean FIN closes only at capsule boundary...OK
+604/806 webtransport.runtime.session_control_tests.test_0...OK
+605/806 webtransport.runtime.session_control.endpoint_rejection_tests.test.WebTransport endpoint server rejects malformed capsules without closing sibling...OK
+606/806 webtransport.runtime.session_control.endpoint_rejection_tests.test.WebTransport endpoint server defers paced malformed Capsule cancellation...OK
+607/806 webtransport.runtime.session_control.endpoint_rejection_tests.test.WebTransport endpoint server retries malformed Capsule cancellation after socket failure...OK
+608/806 webtransport.runtime.session_control.endpoint_rejection_tests.test.WebTransport endpoint server suppresses all session events after QUIC termination...OK
+609/806 webtransport.runtime.session_control.handshake_rejection_tests.test.WebTransport standalone malformed capsules terminate both handshake roles...OK
+610/806 webtransport.runtime.session_control.handshake_rejection_tests.test.WebTransport standalone malformed Capsule deadline resumes cancellation...OK
+611/806 webtransport.runtime.session_control.handshake_rejection_tests.test.WebTransport standalone retains malformed Capsule error through cleanup timeout...OK
+612/806 webtransport.runtime.session_control.handshake_rejection_tests.test.WebTransport standalone CLOSE suffix rejection preserves deadline and metadata...OK
+613/806 webtransport.runtime.session_control.handshake_rejection_tests.test.WebTransport standalone dispatcher retains rejection through bounded cleanup...OK
+614/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport connection termination drops queued datagrams in both endpoint roles...OK
+615/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport local connection termination closes its application receive surfaces...OK
+616/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport stream read does not return data carried before QUIC close in one packet...OK
+617/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport connection termination resolves an already-decoded CLOSE event...OK
+618/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport connection termination during datagram receive leaves caller buffer untouched...OK
+619/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport completed datagram receive synchronizes a following QUIC close...OK
+620/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport connection termination retains pending malformed Capsule notification...OK
+621/806 webtransport.runtime.session_control.connection_lifecycle_tests.test.WebTransport whole-stream read stops before copying data from a QUIC close packet...OK
+622/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING blocks application sends before event polling...OK
+623/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING emits one session reset with peer code...OK
+624/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT local FIN and RESET terminate with the peer receive direction open...OK
+625/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING preserves buffered DRAIN and CLOSE metadata...OK
+626/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING cleans associated streams and blocks queued datagram reads...OK
+627/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING terminates before its paced RESET response commits...OK
+628/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING discards subsequent peer data without inventing a CLOSE violation...OK
+629/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING retains post-CLOSE protocol rejection...OK
+630/806 webtransport.runtime.session_control.connect_termination_tests.test.WebTransport CONNECT STOP_SENDING retains its reset event across cleanup socket failure...OK
+631/806 webtransport.runtime.session_control.connect_sibling_tests.test.WebTransport CONNECT STOP_SENDING preserves shared client sibling streams and datagrams...OK
+632/806 webtransport.runtime.session_control.connect_sibling_tests.test.WebTransport CONNECT STOP_SENDING preserves shared server sibling streams and datagrams...OK
+633/806 webtransport.runtime.session_control.connect_sibling_tests.test.WebTransport CONNECT STOP_SENDING preserves shared server buffered CLOSE without replying FIN...OK
+634/806 webtransport.runtime.session_control.lightweight_termination_tests.test.WebTransport lightweight CONNECT reset closes the client Session with its exact error...OK
+635/806 webtransport.runtime.session_control.lightweight_termination_tests.test.WebTransport lightweight CONNECT reset closes the server Session with its exact error...OK
+636/806 webtransport.runtime.session_control.lightweight_termination_tests.test.WebTransport lightweight CONNECT reset aborts an incomplete CLOSE and releases its reason...OK
+637/806 webtransport.runtime.session_control.lightweight_termination_tests.test.WebTransport reset after a decoded CLOSE preserves its borrowed metadata...OK
+638/806 webtransport.runtime.session_control.lightweight_termination_tests.test.WebTransport lightweight CONNECT reset preserves ordinary HTTP sibling requests...OK
+639/806 webtransport.runtime.session_control.receive_termination_tests.test.WebTransport CONNECT peer FIN blocks fresh streams before Session event polling...OK
+640/806 webtransport.runtime.session_control.receive_termination_tests.test.WebTransport CONNECT peer RESET blocks fresh streams before Session event polling...OK
+641/806 webtransport.runtime.session_control.receive_termination_tests.test.WebTransport CONNECT peer FIN preserves buffered CLOSE across allocation failure...OK
+642/806 webtransport.runtime.session_control.receive_termination_tests.test.WebTransport CONNECT reordered peer FIN waits for missing control bytes...OK
+643/806 webtransport.runtime.session_control.receive_termination_tests.test.WebTransport CONNECT observed peer termination permits bounded close cleanup...OK
+644/806 webtransport.runtime.session_control.receive_sibling_tests.test.WebTransport CONNECT peer FIN and RESET preserve shared client siblings during close cleanup...OK
+645/806 webtransport.runtime.session_control.receive_sibling_tests.test.WebTransport CONNECT peer FIN and RESET preserve shared server siblings during close cleanup...OK
+646/806 webtransport.runtime.session_control.send_buffered_close_tests.test.WebTransport shared DATAGRAM send observes buffered CLOSE without losing its event...OK
+647/806 webtransport.runtime.session_control.send_buffered_close_tests.test.WebTransport DATAGRAM send observes buffered peer CLOSE on both endpoint roles...OK
+648/806 webtransport.runtime.session_control.send_buffered_close_tests.test.WebTransport shared server DATAGRAM send observes CLOSE before application polling...OK
+649/806 webtransport.runtime.session_control.send_buffered_close_tests.test.WebTransport DATAGRAM send preserves advisory DRAIN events and keeps sending...OK
+650/806 webtransport.runtime.session_control.send_buffered_close_tests.test.WebTransport DATAGRAM invalid deadline leaves buffered CLOSE untouched...OK
+651/806 webtransport.runtime.session_control.send_buffered_close_tests.test.WebTransport DATAGRAM CLOSE preflight allocation failure retains parser input...OK
+652/806 webtransport.runtime.session_control.close_metadata_tests.test.WebTransport committed CLOSE metadata survives later flow rejection...OK
+653/806 webtransport.runtime.session_control.close_metadata_tests.test.WebTransport server committed CLOSE metadata survives later scoped rejection...OK
+654/806 webtransport.runtime.session_control.close_metadata_tests.test.WebTransport rejected incomplete CLOSE releases uncommitted reason storage...OK
+655/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow Capsule grants zero initial stream credit...OK
+656/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow grant commits only after the packet is sent...OK
+657/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow stream-open deadline waits for grant and retains DRAIN...OK
+658/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow parses fragmented grants beside DRAIN...OK
+659/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow parser commits grants and retains failed transport credit...OK
+660/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow duplicate grant closes CONNECT with protocol flow error...OK
+661/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow blocked open rejects a duplicate grant...OK
+662/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow incoming stream excess resets only its CONNECT...OK
+663/806 webtransport.runtime.session_control.flow_tests.test.WebTransport runtime flow disabled peers ignore malformed flow capsules...OK
+664/806 webtransport.runtime.connection_close_tests.test.WebTransport connection close is distinct from session close...OK
+665/806 webtransport.runtime.connection_close_tests.test.WebTransport connection close bounds retained reason text...OK
+666/806 webtransport.runtime.connection_close_tests.test.WebTransport peer connection close can be polled after packet dispatch...OK
+667/806 webtransport.runtime.connection_close_tests.test.WebTransport forbidden CONNECT frame closes the HTTP/3 connection...OK
+668/806 webtransport.runtime.session_control.received_event.test.WebTransport protected control deadline preserves an unreported GOAWAY advisory...OK
+669/806 webtransport.runtime.session_control.tests.close_deadline.test.WebTransport authenticated close deadline resumes capsule and stream cleanup...OK
+670/806 webtransport.runtime.session_control.tests.close_deadline.test.WebTransport authenticated drain deadline resumes exact capsule...OK
+671/806 webtransport.runtime.session_control.tests.close_deadline.test.WebTransport server close deadline resumes one exact capsule...OK
+672/806 webtransport.runtime.session_control.tests.cleanup_deadline.test.WebTransport terminal event survives cleanup timeout...OK
+673/806 webtransport.runtime.session_control.tests.cleanup_deadline.test.WebTransport deadline cleanup retains completed stream prefix...OK
+674/806 webtransport.runtime.connect.admission_tests.test.WebTransport server admission exposes request and response metadata...OK
+675/806 webtransport.runtime.connect.admission_tests.test.WebTransport server admission sends explicit rejection response...OK
+676/806 webtransport.runtime.connect.admission_tests.test.WebTransport caller-owned H3 session survives rejected CONNECT attempts...OK
+677/806 webtransport.runtime.connect.admission_tests.test.WebTransport caller-owned server H3 session survives rejection...OK
+678/806 webtransport.runtime.connect.admission_tests.test_0...OK
+679/806 webtransport.runtime.connect.required_flow_tests.test.WebTransport required Session flow control rejects shared and reused opens before CONNECT...OK
+680/806 webtransport.runtime.connect.required_flow_tests.test.WebTransport required Session flow control rejects queued CONNECT before stream allocation...OK
+681/806 webtransport.runtime.connect.required_flow_tests.test.WebTransport required Session flow control retries scoped server rejection...OK
+682/806 webtransport.runtime.connect.required_flow_tests.test.WebTransport required Session flow control rejects a pending server acceptance before 200...OK
+683/806 webtransport.runtime.connect.required_endpoint_tests.test.WebTransport required Session flow control serve loop survives refused peer...OK
+684/806 webtransport.runtime.connect.endpoint_rejection_tests.test.WebTransport endpoint retained rejection retries without new packets and refreshes recovery timer...OK
+685/806 webtransport.runtime.connect.endpoint_rejection_tests.test.WebTransport endpoint retained rejection advances another connection while one is pacing blocked...OK
+686/806 webtransport.runtime.connect.endpoint_rejection_tests.test.WebTransport endpoint retained rejection leaves an accepted sibling readable under pacing...OK
+687/806 webtransport.runtime.connect.endpoint_buffered_admission_tests.test.WebTransport endpoint rejects one coalesced CONNECT and admits the buffered sibling without another packet...OK
+688/806 webtransport.runtime.connect.message_failure_tests.test.WebTransport malformed HTTP3 HEADERS retain cancellation through socket failure...OK
+689/806 webtransport.runtime.connect.message_failure_tests.test.WebTransport malformed HTTP3 HEADERS transfer explicit rejection ownership from the parser...OK
+690/806 webtransport.runtime.connect.message_failure_tests.test.WebTransport malformed HTTP3 HEADERS owned polling propagates local allocation failures...OK
+691/806 webtransport.runtime.connect.message_failure_tests.test.WebTransport malformed HTTP3 HEADERS QPACK errors retain connection scope...OK
+692/806 webtransport.runtime.connect.message_failure_tests.test.WebTransport malformed HTTP3 HEADERS report missing method and admit a coalesced sibling...OK
+693/806 webtransport.runtime.connect.message_failure_tests.test.WebTransport malformed HTTP3 HEADERS report invalid fields and admit a coalesced sibling...OK
+694/806 webtransport.runtime.endpoint_server.serve_tests.test.WebTransport serve loop observes malformed CONNECT and keeps its accepted sibling running...OK
+695/806 webtransport.runtime.endpoint_server.serve_tests.test.WebTransport serve loop observes capacity refusal and keeps its accepted sibling running...OK
+696/806 webtransport.runtime.endpoint_server.serve_tests.test.WebTransport serve loop observes malformed Capsule once and keeps sibling Session running...OK
+697/806 webtransport.runtime.endpoint_server.serve_tests.test.WebTransport serve loop observes flow violation once and keeps sibling Session running...OK
+698/806 webtransport.runtime.endpoint_server.serve_tests.test.WebTransport serve loop reports stray post-close data after the valid close event...OK
+699/806 webtransport.runtime.endpoint_server.serve_failure_tests.test.WebTransport serve loop propagates a callback error even when it matches a peer rejection...OK
+700/806 webtransport.runtime.endpoint_server.serve_failure_tests.test.WebTransport serve loop keeps socket errors fatal and retains unsubmitted rejection...OK
+701/806 webtransport.runtime.endpoint_server.serve_connection_tests.test.WebTransport serve loop reports a peer connection protocol failure and serves another connection...OK
+702/806 webtransport.runtime.endpoint_server.serve_connection_tests.test.WebTransport serve loop reports a failed TLS handshake and serves another connection...OK
+703/806 webtransport.runtime.connect.capacity_tests.test.WebTransport development CONNECT carries 80 request and response headers...OK
+704/806 webtransport.runtime.connect.capacity_tests.test.WebTransport protected CONNECT carries 80 request and response headers...OK
+705/806 webtransport.runtime.connect.capacity_tests.test.WebTransport CONNECT capacity is governed by field section bytes...OK
+706/806 webtransport.runtime.connect.session_capacity_tests.test.WebTransport pooling requires negotiated flow before a second client CONNECT...OK
+707/806 webtransport.runtime.connect.session_capacity_tests.test.WebTransport pooling rejects an excessive server CONNECT without negotiated flow...OK
+708/806 webtransport.runtime.connect.session_capacity_tests.test.WebTransport pooling retains a live slot until failed CONNECT cancellation reaches the wire...OK
+709/806 webtransport.runtime.connect.session_capacity_tests.test.WebTransport pooling releases peer capacity one after retaining client close metadata...OK
+710/806 webtransport.runtime.connect.session_capacity_tests.test.WebTransport pooling releases server capacity one after retaining close metadata...OK
+711/806 webtransport.runtime.connect.session_capacity_tests.test.WebTransport pooling validates the retained owner limit before bind or allocation...OK
+712/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint admission HEADERS do not wait for pacing...OK
+713/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport accepted session rejects a second CONNECT and stays usable...OK
+714/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint poll mirrors automatic stream-credit retry timer...OK
+715/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint reads commit data and CLOSE before paced feedback...OK
+716/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint poll refreshes timers before returning an error...OK
+717/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint close failure still schedules expiry...OK
+718/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint stream write leaves UDP receive to dispatcher...OK
+719/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint reports peer close before paced response FIN...OK
+720/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport endpoint stream credit operations do not wait for pacing...OK
+721/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport dispatcher client defers terminal cleanup pacing...OK
+722/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport client handshake and CONNECT share one socket owner...OK
+723/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport shared-endpoint client handshake has a total timeout...OK
+724/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport sessions poll dispatcher-routed stream and datagram state...OK
+725/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport client polls a dispatcher-injected packet...OK
+726/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport client CONNECT polling defers paced feedback and credit...OK
+727/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport dispatcher CONNECT attempt deinit never waits for pacing...OK
+728/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport dispatcher client stream polls do not wait for credit...OK
+729/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport client polls complete rejected CONNECT entity...OK
+730/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport client rejection body is not repeated by paced credit...OK
+731/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport handshake admission polls routed CONNECT state...OK
+732/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport routed Initial timeout preserves event ownership...OK
+733/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport routed admission keeps its handshake deadline...OK
+734/806 webtransport.runtime.endpoint_dispatcher_tests.test.WebTransport handshake receive helpers honor timeouts...OK
+735/806 webtransport.runtime.endpoint_client_tests.test.WebTransport endpoint client exposes multi-Session core API...OK
+736/806 webtransport.runtime.endpoint_client_tests.test.WebTransport endpoint client rejects an empty local Session budget...OK
+737/806 webtransport.runtime.endpoint_client_tests.test.WebTransport endpoint client rotates ready Sessions fairly...OK
+738/806 webtransport.runtime.endpoint_client_tests.test.WebTransport endpoint client multiplexes two authenticated Sessions...OK
+739/806 webtransport.runtime.endpoint_client.stream_control_tests.test.WebTransport shared client cancellation exposes deadlines and reliable application prefix...OK
+740/806 webtransport.runtime.endpoint_client.stream_control_tests.test.WebTransport shared client cancellation timeout and socket failure preserve retry state...OK
+741/806 webtransport.runtime.endpoint_client.stream_control_tests.test.WebTransport shared client reliable reset validates negotiation bounds and receive ownership...OK
+742/806 webtransport.runtime.endpoint_client.stream_control_tests.test.WebTransport shared client reliable reset associates unwritten uni streams with zero data credit...OK
+743/806 webtransport.runtime.endpoint_client.stream_control_tests.test.WebTransport shared client cancellation validates owner and rejects closed sessions before I/O...OK
+744/806 webtransport.runtime.endpoint_client.stream_control_tests.test.WebTransport shared client cancellation progress preserves sibling DATAGRAM while congested...OK
+745/806 webtransport.runtime.endpoint_client.stream_control_lifecycle_tests.test.WebTransport shared cancellation observes peer connection close across every Session...OK
+746/806 webtransport.runtime.endpoint_client.stream_control_lifecycle_tests.test.WebTransport shared cancellation preserves Session CLOSE and sibling usability...OK
+747/806 webtransport.runtime.endpoint_client.stream_control_lifecycle_tests.test.WebTransport shared cancellation publishes connection protocol failure to sibling Sessions...OK
+748/806 webtransport.runtime.endpoint_client.stream_control_lifecycle_tests.test.WebTransport shared cancellation preserves dispatcher and callback receive ownership...OK
+749/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE resumes after socket failure with exact metadata...OK
+750/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE resumes partial DATA framing without duplicate bytes...OK
+751/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE deadline retains copied metadata and wire progress...OK
+752/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE resumes from polling and removal with original metadata...OK
+753/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE deadline cancels incomplete DATA on peer CLOSE...OK
+754/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE deadline receives connection termination across sessions...OK
+755/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE validation and allocation failures leave Session usable...OK
+756/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE retries associated cleanup without replaying the capsule...OK
+757/806 webtransport.runtime.endpoint_client.close_tests.test.WebTransport shared client CLOSE acknowledges an already observed peer close...OK
+758/806 webtransport.runtime.endpoint_client.drain_tests.test.WebTransport shared client DRAIN is advisory and reaches the peer once...OK
+759/806 webtransport.runtime.endpoint_client.drain_tests.test.WebTransport shared client DRAIN deadline retains DATA prefix and sibling traffic...OK
+760/806 webtransport.runtime.endpoint_client.drain_tests.test.WebTransport shared client DRAIN socket failure resumes from call polling or removal...OK
+761/806 webtransport.runtime.endpoint_client.drain_tests.test.WebTransport shared client DRAIN validates deadlines and ownership before I/O...OK
+762/806 webtransport.runtime.endpoint_client.drain_tests.test.WebTransport shared client DRAIN peer CLOSE abandons incomplete DATA and preserves event...OK
+763/806 webtransport.runtime.endpoint_client.drain_tests.test.WebTransport shared client DRAIN observes connection termination across all Sessions...OK
+764/806 webtransport.runtime.endpoint_client.drain_tests.test.WebTransport shared client DRAIN allocation failure retains unsubmitted wire state...OK
+765/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint server exposes stable session API...OK
+766/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint session capacity is explicit and bounded...OK
+767/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint accepted session forwards authenticated metadata...OK
+768/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint server validates receive deadlines...OK
+769/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint packet error replaces stale timer with close expiry...OK
+770/806 webtransport.runtime.endpoint_server_tests.test.WebTransport server deadline spans QUIC TLS and Extended CONNECT...OK
+771/806 webtransport.runtime.endpoint_server_tests.test.WebTransport URI connect forwards HTTP3 total handshake timeout...OK
+772/806 webtransport.runtime.endpoint_server_tests.test.WebTransport URI connect exposes an absolute handshake deadline...OK
+773/806 webtransport.runtime.endpoint_server_tests.test.WebTransport direct connect composes caller and phase deadlines...OK
+774/806 webtransport.runtime.endpoint_server_tests.test.WebTransport URI deadline retains shorter HTTP3 phase timeout...OK
+775/806 webtransport.runtime.endpoint_server_tests.test.WebTransport connect timeout rejects a non-positive budget...OK
+776/806 webtransport.runtime.endpoint_server_tests.test.WebTransport URI deadline includes Extended CONNECT response...OK
+777/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint server rotates ready sessions fairly...OK
+778/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint server owns concurrent real sessions...OK
+779/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint multiplexes two Sessions on one HTTP3 connection...OK
+780/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint serve loop shuts down from a session event...OK
+781/806 webtransport.runtime.endpoint_server_tests.test.WebTransport endpoint isolates accepted and rejected connections...OK
+782/806 webtransport.runtime.development_lifecycle_tests.test.WebTransport development pending deinit retires request capacity...OK
+783/806 webtransport.runtime.development_lifecycle_tests.test.WebTransport development rejection finishes streaming response...OK
+784/806 webtransport.runtime.development_lifecycle_tests.test.WebTransport development accepted deinit cancels the control stream...OK
+785/806 webtransport.runtime.development_lifecycle_tests.test.WebTransport development connect ignores informational responses...OK
+786/806 webtransport.runtime.development_stream_tests.test.WebTransport development streams preserve prefixes reverse path and limits...OK
+787/806 webtransport.runtime.development_stream_tests.test.WebTransport development peer churn reclaims cursor and partial prefix...OK
+788/806 webtransport.runtime.recovery_tests.test.WebTransport recovery drain retransmits a dropped session close...OK
+789/806 webtransport.runtime.recovery_tests.test.WebTransport rejected handshake drains a dropped final response...OK
+790/806 webtransport.runtime.flow.configuration_tests.test.WebTransport explicit initial quotas survive public constructors and require wire grants...OK
+791/806 webtransport.runtime.development_stream.deadline_tests.test.WebTransport development stream deadline isolates a visible prefix...OK
+792/806 webtransport.runtime.endpoint_dispatcher.pacing_tests.test.WebTransport endpoint control and datagram sends do not wait for pacing...OK
+793/806 webtransport.runtime.connect.admission.deadline_tests.test.WebTransport caller-owned H3 bounds acceptance and flushes response ACK...OK
+794/806 webtransport.runtime.stream.recovery_tests.test.WebTransport stream recovery wait excludes sibling DATA FIN and RESET...OK
+795/806 webtransport.runtime.stream.recovery_tests.test.WebTransport stream recovery timeout remains retryable for only that stream...OK
+796/806 webtransport.runtime.stream.recovery_tests.test.WebTransport stream recovery validates ownership clock and reader before progress...OK
+797/806 webtransport.runtime.stream.recovery_tests.test.WebTransport stream recovery wait drives PTO after target packet loss...OK
+798/806 webtransport.runtime.stream.recovery_tests.test.WebTransport stream recovery completion survives a failed sibling ACK...OK
+799/806 webtransport.runtime.stream.recovery_tests.test.WebTransport stream recovery completion still rejects a terminated connection...OK
+800/806 webtransport.runtime.layout_tests.test.WebTransport sessions keep inbound and outbound close storage compact...OK
+801/806 webtransport.runtime.trust_deadline_tests.test.WebTransport H3 trust startup deadline admits a timer before loading roots...OK
+802/806 webtransport.runtime.trust_deadline_tests.test.WebTransport H3 startup entropy includes preparation in the configured connect timeout...OK
+803/806 webtransport.runtime.trust_deadline_tests.test.WebTransport H3 startup entropy URI authenticates with generated connection IDs...OK
+804/806 webtransport.runtime.stream.tests.socket_deadline.test.WebTransport STREAM socket deadline retains associated contiguous and slice prefixes...OK
+805/806 webtransport.runtime.stream.tests.socket_deadline.test.WebTransport STREAM socket deadline preserves network error after associated prefix...OK
+806/806 webtransport.runtime.stream.tests.socket_deadline.test.WebTransport STREAM socket deadline keeps completed FIN race successful...OK
+All 806 tests passed.
