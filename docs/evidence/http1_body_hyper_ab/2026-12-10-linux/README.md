@@ -223,7 +223,14 @@ netz wins 8/8: 11,019-11,621 (mean 11,314) versus 12,783-13,369 (mean
 13,114), about 14% ahead. The 16-KiB shape that was a 1.37-1.42x deficit is
 now a lead. A second same-session A/B on the flipped-default binary, run
 without any flag, measured netz 10,257-10,791 (mean 10,422) versus Hyper
-12,845-13,418 (mean 13,103), netz 8/8, about 20% ahead.
+12,845-13,418 (mean 13,103), netz 8/8, about 20% ahead. A third A/B with the
+benchmark's default embedding (client on the main zio executor, server on the
+spawned blocking thread) measured netz 10,034-10,731 (mean 10,421) versus
+Hyper 12,443-13,117 (mean 12,667), netz 8/8, about 18% ahead, so the lead
+does not depend on the both-blocking bench configuration. The chunked
+control, where coalescing is ignored by construction, is neutral under
+alternating order: the new binary wins 4/6 with means 266,209 versus 267,639
+ns.
 
 1-MiB fixed body control (5 warmup + 20 measured, 6 pairs): coalescing wins
 6/6, 234,724-242,015 versus 242,874-249,992 ns, about 3.6% lower.

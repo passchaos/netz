@@ -80,7 +80,10 @@ coalesced binary beats Hyper 8/8 in the same session: 11,019-11,621 (mean
 11,314) versus 12,783-13,369 ns (mean 13,114), about 14% ahead; a second
 same-session A/B on the flipped-default binary, run without any flag,
 measured 10,257-10,791 (mean 10,422) versus 12,845-13,418 ns (mean 13,103),
-about 20% ahead. The 1-MiB control also wins 6/6 (about 3.6% lower), so the
+about 20% ahead; with the benchmark's default embedding (client on the main
+zio executor, server blocking) it wins 8/8 again at 10,034-10,731 (mean
+10,421) versus 12,443-13,117 ns (mean 12,667), about 18% ahead. The 1-MiB
+control also wins 6/6 (about 3.6% lower), so the
 16-KiB deficit is now a
 lead. At `fe7fa226` the streaming head read prefetches up to 16 KiB of body
 data beyond `max_head_bytes` (the head limit itself is unchanged), so the
