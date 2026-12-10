@@ -248,6 +248,12 @@ pub const specs = [_]Spec{
         .description = "Run the RFC 9298 CONNECT-UDP relay example over HTTP/3",
     },
     .{
+        .exe_name = "netz-http3-connect-udp-dispatcher",
+        .path = "examples/http/http3_connect_udp_dispatcher.zig",
+        .run_step = "run-http3-connect-udp-dispatcher",
+        .description = "Relay CONNECT-UDP through the shared H3 endpoint dispatcher",
+    },
+    .{
         .exe_name = "netz-http3-connect-ip",
         .path = "examples/http/http3_connect_ip.zig",
         .run_step = "run-http3-connect-ip",

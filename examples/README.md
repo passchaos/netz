@@ -60,7 +60,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client`, `run-http3-mutual-tls` |
-| 3. Advanced | HTTP/1.1: `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http1-connect-tunnel`, `run-http1-respond-close`, `run-http1-forward-proxy`, `run-http1-connect-udp`, `run-http1-connect-ip`. HTTP/2: `run-http2-duplex`, `run-http2-streaming`, `run-http2-duplex-stream`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http2-serve`, `run-http2-serve-until`, `run-http2-serve-concurrent`, `run-http2-concurrent`, `run-http2-connect-udp`, `run-http2-connect-ip`. HTTP/3: `run-http3-duplex`, `run-http3-multipath`, `run-http3-connect-udp`, `run-http3-connect-ip`, `run-http3-fetch`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-endpoint-handlers`, `run-http3-endpoint-stream`, `run-http3-0rtt`, `run-http3-goaway`, `run-http3-client-goaway` |
+| 3. Advanced | HTTP/1.1: `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http1-connect-tunnel`, `run-http1-respond-close`, `run-http1-forward-proxy`, `run-http1-connect-udp`, `run-http1-connect-ip`. HTTP/2: `run-http2-duplex`, `run-http2-streaming`, `run-http2-duplex-stream`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http2-serve`, `run-http2-serve-until`, `run-http2-serve-concurrent`, `run-http2-concurrent`, `run-http2-connect-udp`, `run-http2-connect-ip`. HTTP/3: `run-http3-duplex`, `run-http3-multipath`, `run-http3-connect-udp`, `run-http3-connect-udp-dispatcher`, `run-http3-connect-ip`, `run-http3-fetch`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-endpoint-handlers`, `run-http3-endpoint-stream`, `run-http3-0rtt`, `run-http3-goaway`, `run-http3-client-goaway` |
 
 ### QUIC
 
@@ -98,7 +98,7 @@ handler serving; HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry
 classification; HTTP/2 and HTTP/3 RFC 9218 priorities; RFC 10069 multipath
 aggregation and failover; RFC 9298 CONNECT-UDP relay over the HTTP/1.1
 Upgrade mapping, HTTP/2 DATAGRAM Capsules and HTTP/3 QUIC DATAGRAMs with typed
-Context ID 0 sessions; RFC 9484 CONNECT-IP configuration Capsules beside
+Context ID 0 sessions, including the shared-endpoint H3 dispatcher relay; RFC 9484 CONNECT-IP configuration Capsules beside
 Context ID 0 IP packets over TLS HTTP/1.1, TLS HTTP/2 and HTTP/3; WebSocket
 close handshakes with code/reason metadata and H3 in-flight drain, RFC 7692
 compression on H1, H2 and H3, caller-supplied byte-stream framing, RFC 8441
@@ -177,6 +177,7 @@ zig build run-http-mutual-tls
 zig build run-http3-fetch
 zig build run-http3-multipath
 zig build run-http3-connect-udp
+zig build run-http3-connect-udp-dispatcher
 zig build run-http3-connect-ip
 zig build run-http3-mutual-tls
 ```

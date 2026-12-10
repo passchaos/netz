@@ -180,7 +180,7 @@ HTTP/3 blocking receives own QUIC endpoint progress, so `relay.run` returns
 association with its socket and target, pump the dispatcher, and finish the
 response half after the relay-closed event. It keeps `EndpointServer` as the
 only UDP reader and bounds active relays, queued target datagrams, and
-per-relay turn budgets.
+per-relay turn budgets. See `run-http3-connect-udp-dispatcher`.
 
 ## 6. Lifecycle and limits
 

@@ -42,7 +42,8 @@ default-path forms) and `Connection.acceptConnectUdp*`, with
 `http3.connect_udp.relay.run` forwarding Context ID 0 DATAGRAM Capsules to a
 caller-owned UDP socket. HTTP/1.1 requests use the absolute-form GET/Upgrade
 mapping and require an `http` template in cleartext, `https` behind TLS. `http3.runtime.ConnectUdpDispatcherRelay` relays many
-associations over one shared HTTP/3 `EndpointServer`. RFC 9484 CONNECT-IP follows the same shape under
+associations over one shared HTTP/3 `EndpointServer`; see
+`run-http3-connect-udp-dispatcher`. RFC 9484 CONNECT-IP follows the same shape under
 `http3.connect_ip`: `HandshakeClient.openConnectIp*` (blocking, including the
 template forms) or the lower-level `startConnectIp*`/
 `acceptConnectIpResponse`, plus `HandshakeServerSession.acceptConnectIp*`/

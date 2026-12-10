@@ -164,7 +164,8 @@ std.debug.print("{t} {d}: {s}\n", .{
   `HandshakeServerSession.acceptConnectUdp` (or `acceptConnectUdpForTarget`
   after reverse template matching) and open the typed data plane with
   `connectUdpSession`. Many associations over one shared endpoint belong in
-  `http3.runtime.ConnectUdpDispatcherRelay`. HTTP/1.1 and HTTP/2 keep Context
+  `http3.runtime.ConnectUdpDispatcherRelay`; see
+  `run-http3-connect-udp-dispatcher`. HTTP/1.1 and HTTP/2 keep Context
   ID 0 payloads in RFC 9297 DATAGRAM Capsules instead: `Client.openConnectUdp*`
   returns the same typed session, servers accept with
   `Connection.acceptConnectUdpDefault`/`acceptConnectUdpForTarget`, and
