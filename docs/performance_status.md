@@ -63,7 +63,20 @@ Hyper at 16 KiB: 17,435-18,229 versus 12,657-13,219 ns (about 1.37x), so the
 gap is not an executor-placement artifact. netz writes the head and body as
 two transport operations while Hyper coalesces a message into one
 `writev`/read, and the blocking path polls before every operation; the next
-target is coalescing the head with the first body write. Evidence:
+target is coalescing the head with the first body write.
+
+At `d3e72976`, opt-in `coalesce_head` defers the serialized head until the
+first fixed-length body write or `finish`, so request and response heads
+travel with the body in one vectored write (`flushHead()` keeps headers-first
+streaming possible; chunked, suppressed, 100-continue and deadline-bounded
+starts stay eager). On Linux with both netz sides blocking, 16-KiB round
+trips drop 8/8 from 17,275-17,985 to 10,718-11,417 ns (about 37%), and the
+coalesced binary beats Hyper 8/8 in the same session: 11,019-11,621 (mean
+11,314) versus 12,783-13,369 ns (mean 13,114), about 14% ahead. The 1-MiB
+control also wins 6/6 (about 3.6% lower), so the 16-KiB deficit is now a
+lead. The remaining receive cost is two reads per side because the streaming
+head read is capped at `max_head_bytes`; a larger prefetch is the next
+candidate. Evidence:
 `docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
 
 ## HTTP/2 versus Hyper 1.11.0

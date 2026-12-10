@@ -172,10 +172,65 @@ the body writer writes the body), while the Hyper syscall profile is one
 also polls before every operation. The next candidate is coalescing the head
 with the first body write, not another executor change.
 
+## Head/body coalescing at `d3e72976` (2026-12-10)
+
+`StreamingRequestOptions.coalesce_head` and
+`StreamingResponseOptions.coalesce_head` defer the serialized head until the
+first body write or `finish`, so a fixed-length message reaches the transport
+as one vectored write. The option is opt-in (default false), ignored for
+chunked/suppressed framing, 100-continue requests and deadline-bounded
+starts, and `flushHead()` sends a deferred head early for headers-first
+streaming. The benchmark gained `--coalesce-head` and passes the option to
+both `startRequest` and `startResponse`.
+
+16-KiB fixed body, both netz sides blocking, 20 warmup + 200 measured
+exchanges, CPUs 0-1, 8 interleaved pairs (odd off-first, even on-first):
+
+| Pair | coalesce off ns | coalesce on ns |
+| --- | --- | --- |
+| 1 | 17,424 | 10,718 |
+| 2 | 17,699 | 11,275 |
+| 3 | 17,511 | 11,034 |
+| 4 | 17,490 | 11,259 |
+| 5 | 17,710 | 11,417 |
+| 6 | 17,816 | 11,018 |
+| 7 | 17,275 | 11,177 |
+| 8 | 17,985 | 11,016 |
+
+Coalescing wins 8/8: 10,718-11,417 versus 17,275-17,985 ns, about 37% lower
+at the mean. The same binary, coalesced, against the Hyper fixture in one
+session (odd netz-first, one untimed warmup each):
+
+| Pair | netz ns | Hyper ns |
+| --- | --- | --- |
+| 1 | 11,327 | 13,236 |
+| 2 | 11,019 | 13,152 |
+| 3 | 11,142 | 13,064 |
+| 4 | 11,410 | 12,783 |
+| 5 | 11,328 | 13,006 |
+| 6 | 11,351 | 13,336 |
+| 7 | 11,311 | 12,969 |
+| 8 | 11,621 | 13,369 |
+
+netz wins 8/8: 11,019-11,621 (mean 11,314) versus 12,783-13,369 (mean
+13,114), about 14% ahead. The 16-KiB shape that was a 1.37-1.42x deficit is
+now a lead.
+
+1-MiB fixed body control (5 warmup + 20 measured, 6 pairs): coalescing wins
+6/6, 234,724-242,015 versus 242,874-249,992 ns, about 3.6% lower.
+
+`strace` over 2,100 coalesced 16-KiB exchanges (both sides blocking) counts
+poll 8,401, recvfrom 8,400, sendmsg 4,200 and writev 14: the sends drop to
+one per side per exchange, while the receives remain two per side because the
+streaming head read is still capped at `max_head_bytes` (4 KiB here). The
+next candidate is a larger head-read prefetch so a 16-KiB message completes
+in one read per side.
+
 ## Conclusion
 
-The macOS 16-KiB parity does not hold on Linux: the small-body exchange is a
-measured netz deficit (about 1.37x at the mean even in netz's fastest
-executor placement), while the 1-MiB body remains ahead. This is recorded as
-the next HTTP/1 optimization target; neither the direct-syscall fast path nor
-moving both sides onto the blocking path closes it.
+The macOS 16-KiB parity does not hold on Linux by default: the small-body
+exchange was a measured netz deficit (about 1.37x at the mean even in netz's
+fastest executor placement). Coalescing the head with the first fixed-length
+body write closes and reverses it: netz is about 14% ahead of Hyper in the
+same-session A/B, while the 1-MiB body remains ahead. The option is opt-in
+until the streaming callers that need an eager head are audited.
