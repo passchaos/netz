@@ -64,8 +64,39 @@ bandwidth-bound and netz leads. The next HTTP/1 target is reducing zio's
 per-stream-operation syscalls (for example a direct ready-socket send/recv
 attempt before submitting to io_uring), not the parser or copy path.
 
+## Rejected: direct send/recv fast path
+
+A zio experiment added a direct non-blocking `sendmsg(MSG_DONTWAIT)` in
+`netWriteImpl` before the io_uring `NetSend` op, and a second variant also
+tried `recvmsg(MSG_DONTWAIT)` in `netReadImpl`. zio stayed at `4117b94` plus
+the patch; netz ran at `23a6123c` with a path dependency.
+
+Syscalls over 2,000 16-KiB exchanges:
+
+| variant | total | io_uring_enter | poll | sendmsg | recvfrom |
+| --- | --- | --- | --- | --- | --- |
+| baseline | 27,429 | 10,491 | 6,301 | 4,200 | 4,200 |
+| write-only | 25,333 | 8,392 | 4,201 | 8,400 | 4,200 |
+
+The write fast path is real: syscalls drop 7.6% and the ready send buffer
+completes in one `sendmsg` instead of an io_uring submit/reap pair. The
+interleaved A/B, however, is not a strict sweep: at 16 KiB the write-only
+candidate won 7 of 8 pairs (medians about 17,100 versus 17,600 ns, +2.8%)
+with one 0.2% loss, and the 1-MiB control won 6 of 8 pairs (about +1%). The
+combined read+write variant won only 6 of 8 pairs at both shapes (about +1%
+at 16 KiB), because the waiting reads mostly return `EAGAIN` and still need
+the async path.
+
+The candidate was rejected per the strict interleaved-A/B rule and zio
+remains at `4117b94`. The remaining 1.42x gap is dominated by the io_uring
+submit/reap and executor wait (`io_uring_enter` about 5.2 and `poll` about
+3.1 per exchange), not by the send syscall; the next candidate is
+submit-and-wait coalescing or a readiness-aware read path in zio's io_uring
+executor.
+
 ## Conclusion
 
 The macOS 16-KiB parity does not hold on Linux: the small-body exchange is a
 measured netz deficit (about 1.42x at the median), while the 1-MiB body
-remains ahead. This is recorded as the next HTTP/1 optimization target.
+remains ahead. This is recorded as the next HTTP/1 optimization target; the
+direct-syscall fast path alone does not close it.

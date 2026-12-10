@@ -50,7 +50,12 @@ while the 1-MiB shape has netz ahead (230,938-242,526 versus
 exchanges counts 27,429 netz syscalls (io_uring_enter 10,491, poll 6,301)
 versus 16,963 for Hyper (epoll_wait 8,410, writev 4,200), and the profile is
 90% kernel, so the small-body gap is syscall-bound and is the next HTTP/1
-target. Evidence:
+target. A zio direct-`sendmsg` fast-path experiment cut the same run's
+syscalls 7.6% (io_uring_enter 10,491 to 8,392, poll 6,301 to 4,201) but
+improved the 16-KiB median only about 3% (7/8 pairs, one 0.2% loss), and the
+combined read variant won 6/8, so it was rejected per the strict A/B rule.
+The remaining gap is the io_uring submit/reap and executor wait, not the send
+syscall. Evidence:
 `docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
 
 ## HTTP/2 versus Hyper 1.11.0
