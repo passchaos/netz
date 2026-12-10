@@ -1,17 +1,21 @@
 # HTTP/3 multipath testing
 
-netz implements QUIC connection migration and path validation. RFC 10069
-(formerly `draft-ietf-quic-multipath`) milestone 1 is implemented as the wire
-foundation: the `initial_max_path_id` transport parameter (default disabled),
-the `PATH_ACK`/`PATH_*` frame codecs, and negotiation gating. A single QUIC
-connection cannot yet carry traffic over several local interfaces at once;
-per-path packet number spaces, the path-and-packet-number nonce and path-bound
-connection IDs remain future milestones (`docs/rfc10069_multipath_plan.md`).
+netz implements QUIC connection migration, path validation, and RFC 10069
+(formerly `draft-ietf-quic-multipath`) path-level multipath. Milestones 1-6
+are implemented: the `initial_max_path_id` transport parameter (default
+disabled), per-path packet number spaces and path-and-packet-number nonces,
+path-bound connection IDs, `PATH_*` frames, per-path congestion/pacing/
+recovery/PMTU, and the `addPath`/`sendOnPath` application API. The loopback
+aggregation and capture-backed per-path accounting are recorded in
+[the RFC 10069 plan](rfc10069_multipath_plan.md), and `run-quic-multipath`
+demonstrates one STREAM split across two paths.
 
-Application-level multipath is supported today: each owning HTTP/3 client binds
-its own local UDP address, and the application schedules, races, or fails over
-independent connections. `tools/interop/h3_multipath_probe.zig` exercises that
-shape across hosts.
+Application-level multipath over independent connections remains supported:
+each owning HTTP/3 client binds its own local UDP address, and the application
+schedules, races, or fails over independent connections. The probe below
+exercises that shape across hosts. Choose RFC 10069 when one QUIC connection
+should use several paths; choose application-level multipath when independent
+connections are simpler or target different servers.
 
 ## Probe tool
 

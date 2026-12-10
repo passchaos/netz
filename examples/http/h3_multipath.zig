@@ -1,11 +1,12 @@
 //! Carry HTTP/3 requests over two independent QUIC paths.
 //!
-//! netz implements QUIC connection migration and path validation, not the
-//! draft-ietf-quic-multipath extension. This example therefore demonstrates
-//! application-level multipath: two owning HTTP/3 clients bind distinct local
-//! UDP addresses and issue requests over separate QUIC connections. The same
-//! `runPath` helper can be scheduled on separate tasks for racing, failover,
-//! or path-selection policies.
+//! This example demonstrates application-level multipath: two owning HTTP/3
+//! clients bind distinct local UDP addresses and issue requests over separate
+//! QUIC connections. The same `runPath` helper can be scheduled on separate
+//! tasks for racing, failover, or path-selection policies. RFC 10069
+//! path-level multipath on one QUIC connection is available separately
+//! (`run-quic-multipath`); choose this shape when independent connections are
+//! simpler or target different servers.
 
 const std = @import("std");
 const netz = @import("netz");
