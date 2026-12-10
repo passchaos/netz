@@ -235,7 +235,8 @@ generated connection IDs, and the default H3 limits.
 
 Runnable: `zig build run-http-unified-client` (one-shot plus pooled reuse),
 `zig build run-http-duplex` (incremental bodies and trailers over HTTP/1),
-and `zig build run-http3-duplex` (the same unified handle over HTTP/3).
+`zig build run-http2-duplex` (the same handle over h2c), and
+`zig build run-http3-duplex` (the same handle over HTTP/3).
 
 Common client recipes, each a runnable local example:
 

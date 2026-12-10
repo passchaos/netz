@@ -195,6 +195,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/2 server GOAWAY graceful-shutdown example",
     },
     .{
+        .exe_name = "netz-http2-duplex",
+        .path = "examples/http/http2_duplex.zig",
+        .run_step = "run-http2-duplex",
+        .description = "Run unified duplex request/response streaming over h2c",
+    },
+    .{
         .exe_name = "netz-http-duplex",
         .path = "examples/http/http_duplex.zig",
         .run_step = "run-http-duplex",

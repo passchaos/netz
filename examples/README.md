@@ -42,13 +42,13 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake and generic Upgrade
 tunnel; TLS and certificate
-verification; streaming and duplex bodies with trailers on HTTP/1.1 and
-HTTP/3; HTTP/2 and HTTP/3
+verification; streaming and duplex bodies with trailers on HTTP/1.1, HTTP/2
+and HTTP/3; HTTP/2 and HTTP/3
 server push; QUIC 0-RTT resumption and 1-RTT key updates; HTTP/3 early
 requests; HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry
 classification; RFC 10069
@@ -67,6 +67,7 @@ zig build run-http1-upgrade
 zig build run-http2-h2c
 zig build run-http2-push
 zig build run-http2-goaway
+zig build run-http2-duplex
 zig build run-http3-handshake
 zig build run-http3-push
 zig build run-http3-0rtt
