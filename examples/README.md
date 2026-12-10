@@ -123,9 +123,11 @@ zig build run-webtransport-datagram-echo
 zig build run-webtransport-h2-capsule-echo
 ```
 
-The first example is the HTTP/3 handshake-backed stream path; the second adds
-DATAGRAMs; the third is the HTTP/2 capsule mapping. See `docs/usage.md`
-section 7 and `docs/webtransport_http2_capsules.md`.
+The first example is the HTTP/3 handshake-backed stream path; it also sends a
+WebTransport CLOSE and verifies the server observes the application code and
+reason. The second adds DATAGRAMs; the third is the HTTP/2 capsule mapping.
+See `docs/usage.md` section 7, `docs/webtransport_close_metadata.md` and
+`docs/webtransport_http2_capsules.md`.
 
 ## MQTT and gRPC
 

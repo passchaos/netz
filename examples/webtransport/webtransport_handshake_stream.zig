@@ -92,6 +92,26 @@ pub fn main(init: std.process.Init) !void {
                 &.{ "server ", "uni" },
                 true,
             );
+
+            // Wait for the client's WebTransport CLOSE capsule and verify the
+            // application code and reason survive the session event. A
+            // `draining` event can precede the close capsule, so keep
+            // receiving until the terminal event.
+            var event = try session.receiveSessionEvent();
+            while (true) {
+                switch (event) {
+                    .draining => event = try session.receiveSessionEvent(),
+                    .closed => |close| {
+                        if (close.code != 0x1234 or
+                            !std.mem.eql(u8, close.reason, "streams done"))
+                        {
+                            return error.UnexpectedClose;
+                        }
+                        break;
+                    },
+                    .reset => return error.UnexpectedSessionEvent,
+                }
+            }
         }
     };
 
@@ -153,11 +173,12 @@ pub fn main(init: std.process.Init) !void {
         return error.UnexpectedStream;
     }
 
+    try client.close(0x1234, "streams done");
     server_task.await(io);
     if (shared.err) |err| return err;
     std.debug.print(
         "WebTransport handshake streams ok: bidi={d}, uni={d}, " ++
-            "server_uni={d}\n",
-        .{ bidi, uni, uni_response.stream_id },
+            "server_uni={d}; close code=0x{x} observed by server\n",
+        .{ bidi, uni, uni_response.stream_id, @as(u32, 0x1234) },
     );
 }
