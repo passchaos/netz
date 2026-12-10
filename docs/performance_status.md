@@ -515,6 +515,14 @@ the server effect is about 26.9% and the client effect about 9.3%, so the
 lead holds after the later QUIC and HTTP/3 adoptions. Evidence:
 `docs/evidence/quic_handshake_head/2026-12-10/README.md`.
 
+At `4d980c5a`, the same external gate measured p50 262,293 ns / 3,729.7
+connections/s for netz/netz, 286,594 for quic-go client + netz server,
+346,165 for netz client + quic-go server and 469,558 for quic-go/quic-go.
+Netz-net is 1.79x faster at p50 with the tightest p99; the server effect is
+about 24.2% and the client effect about 8.5%, so the lead holds after the
+RFC 10069 path-CID fix. Evidence:
+`docs/evidence/quic_handshake_head/2026-12-10-pathcid-head/README.md`.
+
 Bulk QUIC versus the historical quicz reference: stream upload 311.69 versus
 228.77 MB/s, multi-stream 314.68 versus 244.85 MB/s, aggregate 730-901 versus
 503-533 MB/s, DATAGRAM 297.06 versus 228.01 MB/s. See
