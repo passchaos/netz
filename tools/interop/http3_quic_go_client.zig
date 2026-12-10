@@ -402,6 +402,7 @@ fn runBenchmark(_: std.process.Init, args: []const []const u8) !void {
                     &client,
                     config,
                     round,
+                    &payloads,
                     expected_checksum,
                 ),
             };
@@ -662,6 +663,7 @@ fn runBenchmarkDownload(
     client: *netz.http3.runtime.HandshakeClient,
     config: benchmark.Config,
     round: u32,
+    payloads: *const benchmark.PayloadSet,
     expected_checksum: u64,
 ) !BenchmarkResult {
     const deadline = std.Io.Clock.Timestamp.fromNow(io, .{
@@ -686,15 +688,13 @@ fn runBenchmarkDownload(
             .headers = &headers,
         });
     }
-    var payloads = try benchmark.PayloadSet.init(allocator, config);
-    defer payloads.deinit(allocator);
     try receiveBenchmarkResponses(
         allocator,
         client,
         config,
         round,
         stream_ids[0..config.streams],
-        &payloads,
+        payloads,
         true,
         deadline,
     );
