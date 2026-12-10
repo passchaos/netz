@@ -1,0 +1,120 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 4K of event 'cpu_core/cycles/P'
+# Event count (approx.): 23837045395
+#
+# Overhead  Command          Shared Object              Symbol                                                                                                         
+# ........  ...............  .........................  ...............................................................................................................
+#
+     6.52%  netz-http3-quic  netz-http3-quic-go-client  [.] compiler_rt.memcpy.memcpyFast
+            |          
+            |--5.00%--compiler_rt.memcpy.memcpyFast
+            |          |          
+            |          |--1.60%--http3.mod.decodeResponseWithDynamicTableAndOptions
+            |          |          http3.runtime.handshake_client.HandshakeClient.receiveResponseWithInformationalInternal
+            |          |          http3_quic_go_client.receiveBenchmarkResponses
+            |          |          http3_quic_go_client.runBenchmark
+            |          |          main
+            |          |          __libc_start_call_main
+            |          |          __libc_start_main@@GLIBC_2.34
+            |          |          _start
+            |          |          
+            |          |--1.06%--quic.stream.RecvState.insertTracked
+            |          |          |          
+            |          |           --0.59%--http3.runtime.receive.routing.response.routePacket
+            |          |                     http3.runtime.visitConnectionResponsePacket
+            |          |                     http3.runtime.receive.cursor.Connection.visitRawDatagram__anon_132755.Adapter.visit
+            |          |                     http3.runtime.receiveConnectionResponsePacketUntil
+            |          |                     http3_quic_go_client.receiveBenchmarkResponses
+            |          |                     http3_quic_go_client.runBenchmark
+            |          |                     main
+            |          |                     __libc_start_call_main
+            |          |                     __libc_start_main@@GLIBC_2.34
+            |          |                     _start
+            |          |          
+            |          |--1.01%--quic.one_rtt.connection.Connection.trySendAck
+            |          |          quic.one_rtt.connection.Connection.sendAckForObservedPacketMetadataMode__anon_62789
+            |          |          quic.one_rtt.connection.Connection.trySendAckForPacketIfNeeded
+            |          |          http3.runtime.receive.cursor.Connection.visitRawDatagram__anon_132755.Adapter.visit
+            |          |          http3.runtime.receiveConnectionResponsePacketUntil
+            |          |          http3_quic_go_client.receiveBenchmarkResponses
+            |          |          http3_quic_go_client.runBenchmark
+            |          |          main
+            |          |          __libc_start_call_main
+            |          |          __libc_start_main@@GLIBC_2.34
+            |          |          _start
+            |          |          
+            |           --0.60%--quic.one_rtt.connection.Connection.validateReceivedFramePreconditions
+            |                     quic.one_rtt.connection.Connection.applyReceivedFramesForDestinationOrClose__anon_60763
+            |                     http3.runtime.receiveConnectionResponsePacketUntil
+            |                     http3_quic_go_client.receiveBenchmarkResponses
+            |                     http3_quic_go_client.runBenchmark
+            |                     main
+            |                     __libc_start_call_main
+            |                     __libc_start_main@@GLIBC_2.34
+            |                     _start
+            |          
+             --1.45%--0xffffffff83c00ba0
+                       |          
+                        --1.01%--ev.loop.Loop.poll
+                                  runtime.Executor.run
+                                  task.AnyTask.yield__anon_7940907
+                                  common.Waiter.wait__anon_7940888
+                                  common.waitForIo
+
+     4.23%  netz-http3-quic  netz-http3-quic-go-client  [.] http3.runtime.receive.routing.response.routePacket
+            |          
+             --4.15%--http3.runtime.receive.routing.response.routePacket
+                       http3.runtime.visitConnectionResponsePacket
+                       http3.runtime.receive.cursor.Connection.visitRawDatagram__anon_132755.Adapter.visit
+                       http3.runtime.receiveConnectionResponsePacketUntil
+                       http3_quic_go_client.receiveBenchmarkResponses
+                       http3_quic_go_client.runBenchmark
+                       main
+                       __libc_start_call_main
+                       __libc_start_main@@GLIBC_2.34
+                       _start
+
+     3.05%  netz-http3-quic  netz-http3-quic-go-client  [.] quic.one_rtt.connection.Connection.openCurrentShortPacketInPlaceForKeyPhase
+            |          
+             --3.01%--quic.one_rtt.connection.Connection.openCurrentShortPacketInPlaceForKeyPhase
+                       http3.runtime.receiveConnectionResponsePacketUntil
+                       http3_quic_go_client.receiveBenchmarkResponses
+                       http3_quic_go_client.runBenchmark
+                       main
+                       __libc_start_call_main
+                       __libc_start_main@@GLIBC_2.34
+                       _start
+
+     2.81%  netz-http3-quic  netz-http3-quic-go-client  [.] ev.loop.Loop.poll
+            |          
+            |--2.07%--ev.loop.Loop.poll
+            |          runtime.Executor.run
+            |          task.AnyTask.yield__anon_7940907
+            |          common.Waiter.wait__anon_7940888
+            |          |          
+            |          |--1.23%--common.waitForIo
+            |          |          io.netReceiveImpl
+            |          |          io.operateInner
+            |          |          io.batchAwaitConcurrentImpl
+            |          |          quic.runtime.Endpoint.receiveManyBytesIntoTimeout
+            |          |          quic.one_rtt.connection.Connection.receiveDatagramsIntoServicingTimersUntil
+            |          |          http3.runtime.receiveConnectionResponsePacketUntil
+            |          |          http3_quic_go_client.receiveBenchmarkResponses
+            |          |          http3_quic_go_client.runBenchmark
+            |          |          main
+            |          |          __libc_start_call_main
+            |          |          __libc_start_main@@GLIBC_2.34
+            |          |          _start
+            |          |          
+            |           --0.83%--common.timedWaitForIoClock
+            |                     io.netReceiveImpl
+            |                     io.operateInner
+            |                     io.batchAwaitConcurrentImpl
+            |                     quic.runtime.Endpoint.receiveManyBytesIntoTimeout
+            |                     quic.one_rtt.connection.Connection.receiveDatagramsIntoServicingTimersUntil
+            |                     http3.runtime.receiveConnectionResponsePacketUntil
+            |                     http3_quic_go_client.receiveBenchmarkResponses

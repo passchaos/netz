@@ -247,6 +247,14 @@ further single ACK-path optimization is indicated; thinning ACKs remains
 rejected because it hurt the peer sender. Evidence:
 `docs/evidence/http3_sender_profile/2026-12-10-head/README.md`.
 
+A HEAD receiver profile at `85872f62` shows the same spread: memcpy 6.52%
+(QPACK response decode 1.6%, stream reassembly 1.06%, ACK encoding 1.01%),
+response routing 4.23%, decrypt 3.05%, zio poll 2.81% and GHASH 2.48%, with
+no dominant function. The receiver is already ahead of the quic-go receiver
+against the same sender, so the profile does not indicate a throughput
+optimization. Evidence:
+`docs/evidence/http3_receiver_profile/2026-12-10-head/README.md`.
+
 At `aebc3427`, the recovery queue retires an acknowledged prefix with a head
 index and compacts once per 256 retirements instead of moving the live queue
 on every ACK, removing the `Queue.applyAck` memmove that was 9.54% of the
