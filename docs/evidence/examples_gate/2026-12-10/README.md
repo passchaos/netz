@@ -27,3 +27,16 @@ the new HTTP/2 push, HTTP/3 push, QUIC 0-RTT, QUIC multipath failover,
 WebTransport close and WebSocket H3 examples. Result: **rc=0, 0 compilation
 errors** (about 29.5 minutes on the shared host; the module doc-comment
 changes invalidated the example build cache).
+
+## Re-run at `45c05456d`
+
+The gate was rerun after the examples and documentation pass that added the
+HTTP/1.1 Upgrade/CONNECT/pipeline/respondAndClose/forward-proxy examples, the
+HTTP/2 streaming/duplex/serve/serveUntil/serveConcurrent/concurrent examples,
+the HTTP/3 0-RTT/GOAWAY/client-GOAWAY/priority/push-cancel/endpoint
+handler+stream examples, QUIC key-update and batched `sendMany` examples,
+WebSocket H1/H2/H3 permessage-deflate examples, WebTransport endpoint-layer
+examples, and the protocol-grouped example spec index. Result: **rc=0, 0
+compilation errors** (25 minutes 17 seconds on the shared host, peak 6.35 GiB).
+The examples README learning path was reorganized afterwards without touching
+code.
