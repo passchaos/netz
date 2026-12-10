@@ -353,7 +353,9 @@ such as `Connection.peerAddress()` or TLS metadata. See
 - Incremental HTTP/2 request bodies: `Connection.readRequestStreaming(context,
   consume)` delivers DATA chunks as they arrive and returns the owned headers
   and trailers; the client pairs `startRequest` with `write`/`finishTrailers`.
-  See `zig build run-http2-streaming`.
+  For true duplex, the server uses `acceptDuplexRequest` and the client
+  `beginDuplex`, so response chunks flow before the upload finishes. See
+  `zig build run-http2-streaming` and `zig build run-http2-duplex-stream`.
 - Chunked uploads with trailers: `zig build run-http-chunked`.
 - Concurrent handlers and pull bodies: see [http_streaming.md](http_streaming.md).
 

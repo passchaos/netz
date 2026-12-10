@@ -102,6 +102,12 @@ pub const specs = [_]Spec{
         .description = "Run incremental HTTP/2 request bodies with trailers",
     },
     .{
+        .exe_name = "netz-http2-duplex-stream",
+        .path = "examples/http/http2_duplex_stream.zig",
+        .run_step = "run-http2-duplex-stream",
+        .description = "Run true HTTP/2 duplex request/response streaming",
+    },
+    .{
         .exe_name = "netz-http2-priority",
         .path = "examples/http/http2_priority.zig",
         .run_step = "run-http2-priority",
