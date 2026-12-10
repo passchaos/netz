@@ -14,12 +14,14 @@ examples/
   http/          HTTP/1.1, HTTP/2 h2c, HTTP/3, unified client recipes
                  (forms, JSON, auth, download, multipart, cookies, redirects),
                  streaming and chunked bodies
-  quic/          preconfigured-key, handshake, datagram, close and multipath smoke tests
-  websocket/     WebSocket echo, WSS, RFC 8441/9220 and handshake auth
+  quic/          preconfigured-key, handshake, datagram, close, 0-RTT,
+                 key-update and multipath smoke tests
+  websocket/     WebSocket echo, WSS, RFC 8441/9220, compression, custom
+                 transports and handshake auth
   mqtt/          finite MQTT broker and Mosquitto-style configuration runner
   grpc/          gRPC unary over HTTP/2 h2c
   webtransport/  WebTransport over HTTP/3 handshake/streams, multi-session
-                 endpoints, and HTTP/2 capsules
+                 endpoints, and HTTP/2 capsules/endpoints
   benchmarks/    native protocol and transport benchmarks
   support/       shared benchmark allocators, samplers, and fixtures
   logging.zig    process-wide kron logging setup
@@ -47,20 +49,17 @@ an advanced lifecycle or edge case.
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel
 and pipelined batch API; TLS and certificate verification; streaming and
-duplex bodies with
-trailers on HTTP/1.1, HTTP/2 and HTTP/3; HTTP/2 and HTTP/3 server push
-including CANCEL_PUSH; QUIC 0-RTT resumption and 1-RTT key updates; HTTP/3
-early requests; multi-connection HTTP/3 handler serving; HTTP/2 and HTTP/3
-GOAWAY graceful shutdown and retry
-classification; HTTP/2 and HTTP/3 RFC 9218 priorities; RFC 10069 multipath
-aggregation
-and failover; WebSocket close
-handshakes, RFC 7692 compression, caller-supplied byte-stream framing and RFC
-8441/9220; WebTransport streams, DATAGRAMs, close metadata, multi-session
-endpoint multiplexing on HTTP/3 and HTTP/2 capsules, and HTTP/2 capsule
-streams. Advanced HTTP policies (redirects,
-proxies, pooling, Alt-Svc, SOCKS5, content coding, cookies, forms, digests)
-are in the HTTP section; benchmarks live in `examples/benchmarks/`.
+duplex bodies with trailers on HTTP/1.1, HTTP/2 and HTTP/3; HTTP/2 and HTTP/3
+server push including CANCEL_PUSH; QUIC 0-RTT resumption and 1-RTT key
+updates; HTTP/3 early requests; multi-connection HTTP/3 handler serving;
+HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry classification; HTTP/2
+and HTTP/3 RFC 9218 priorities; RFC 10069 multipath aggregation and failover;
+WebSocket close handshakes, RFC 7692 compression, caller-supplied byte-stream
+framing and RFC 8441/9220; WebTransport streams, DATAGRAMs, close metadata,
+multi-session endpoint multiplexing on HTTP/3 and HTTP/2, and HTTP/2 capsule
+streams. Advanced HTTP policies (redirects, proxies, pooling, Alt-Svc, SOCKS5,
+content coding, cookies, forms, digests) are in the HTTP section; benchmarks
+live in `examples/benchmarks/`.
 
 ## HTTP
 
