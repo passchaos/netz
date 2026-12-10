@@ -54,8 +54,16 @@ target. A zio direct-`sendmsg` fast-path experiment cut the same run's
 syscalls 7.6% (io_uring_enter 10,491 to 8,392, poll 6,301 to 4,201) but
 improved the 16-KiB median only about 3% (7/8 pairs, one 0.2% loss), and the
 combined read variant won 6/8, so it was rejected per the strict A/B rule.
-The remaining gap is the io_uring submit/reap and executor wait, not the send
-syscall. Evidence:
+A follow-up executor-placement A/B at `0ddb106d` shows both zio sides run
+faster on the blocking path: a server-owned runtime loses 8/8 (20,390-20,830
+versus 19,566-20,238 ns), and a blocking client beats the io_uring client 8/8
+in one order (17,382-18,046 versus 18,195-18,779 ns) and 4/4 with the order
+reversed. The fastest netz shape (both sides blocking) still loses 8/8 to
+Hyper at 16 KiB: 17,435-18,229 versus 12,657-13,219 ns (about 1.37x), so the
+gap is not an executor-placement artifact. netz writes the head and body as
+two transport operations while Hyper coalesces a message into one
+`writev`/read, and the blocking path polls before every operation; the next
+target is coalescing the head with the first body write. Evidence:
 `docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
 
 ## HTTP/2 versus Hyper 1.11.0

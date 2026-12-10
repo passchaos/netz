@@ -6,9 +6,11 @@ crate built with `cargo build --release --offline --locked` (Hyper 1.11.0).
 
 ## Workload
 
-Both binaries run a client and a server in one process; the netz benchmark
-gives the server its own backend/thread, matching the Hyper fixture's
-dedicated server runtime. Each exchange sends one POST with a fixed body and
+Both binaries run a client and a server in one process. In this A/B the netz
+server backend was created on the main thread, so the spawned server thread
+had no zio executor and used the blocking path; the executor-placement
+section below measures the alternative placements. Each exchange sends one
+POST with a fixed body and
 receives a body of the same size over one persistent loopback TCP
 connection. 16-KiB runs use 20 warmup and 200 measured exchanges; 1-MiB runs
 use 5 warmup and 20 measured exchanges. Pinned to CPUs 0-1, eight
@@ -94,9 +96,86 @@ submit/reap and executor wait (`io_uring_enter` about 5.2 and `poll` about
 submit-and-wait coalescing or a readiness-aware read path in zio's io_uring
 executor.
 
+## Executor-placement attribution at `0ddb106d` (2026-12-10)
+
+The A/B above ran the client on the main thread (zio main executor, io_uring
+task path) and the server on a spawned thread whose backend had been created
+on the main thread. That thread therefore had no zio executor and every
+operation took `ev.executeBlocking` (poll + direct syscalls). The benchmark
+now exposes `--server-backend=main|thread` and
+`--client-backend=main|thread`: `main` keeps the historical placement,
+`thread` runs the measured side on a thread without a zio executor, i.e. the
+blocking path. Each table below was measured in one session; the host drifted
+between sessions, so compare columns within a table only.
+
+Server placement (client on the main executor), 16-KiB fixed body, 20 warmup
++ 200 measured exchanges, CPUs 0-1, 8 interleaved pairs:
+
+| Pair | server main (blocking) ns | server thread (own runtime) ns |
+| --- | --- | --- |
+| 1 | 19,711 | 20,477 |
+| 2 | 19,786 | 20,634 |
+| 3 | 19,656 | 20,667 |
+| 4 | 19,737 | 20,481 |
+| 5 | 20,238 | 20,390 |
+| 6 | 19,856 | 20,612 |
+| 7 | 19,732 | 20,830 |
+| 8 | 19,566 | 20,455 |
+
+Every blocking-server run beats every own-runtime run (8/8): 19,566-20,238
+versus 20,390-20,830 ns. The server-side io_uring task path costs about 4%
+here, so the historical shape did not flatter netz by accident; forcing the
+matched Hyper shape (a runtime on the server thread) would make the netz
+number worse.
+
+Client placement (server blocking):
+
+| Pair | client main (io_uring) ns | client thread (blocking) ns |
+| --- | --- | --- |
+| 1 | 18,564 | 17,397 |
+| 2 | 18,481 | 17,609 |
+| 3 | 18,250 | 17,733 |
+| 4 | 18,673 | 17,591 |
+| 5 | 18,720 | 17,382 |
+| 6 | 18,779 | 18,046 |
+| 7 | 18,195 | 17,855 |
+| 8 | 18,606 | 18,032 |
+
+The blocking client wins 8/8: 17,382-18,046 versus 18,195-18,779 ns (about
+4.5% at the mean). A second batch ran the thread arm first: 19,178-19,444
+versus 19,677-19,910 ns, 4/4, about 2.6%. The direction holds in both orders.
+
+## Fastest netz shape vs Hyper at `0ddb106d`
+
+Both netz sides blocking (`--server-backend=main --client-backend=thread`)
+against the same Hyper fixture, 16-KiB fixed body, 8 interleaved pairs, odd
+pairs netz-first, one untimed warmup invocation of each binary:
+
+| Pair | netz ns | Hyper ns |
+| --- | --- | --- |
+| 1 | 17,598 | 12,751 |
+| 2 | 17,571 | 12,787 |
+| 3 | 17,864 | 12,917 |
+| 4 | 17,616 | 12,657 |
+| 5 | 17,573 | 13,219 |
+| 6 | 17,646 | 12,858 |
+| 7 | 18,229 | 13,127 |
+| 8 | 17,435 | 13,116 |
+
+Hyper wins 8/8: netz 17,435-18,229 ns (mean 17,692) versus Hyper
+12,657-13,219 ns (mean 12,928), about 1.37x. This is the fastest measured
+netz shape, so the gap is not an executor-placement artifact. The remaining
+cost is the per-message IO shape: netz writes the head and body as two
+transport operations (`startRequest` / `startResponse` write the head, then
+the body writer writes the body), while the Hyper syscall profile is one
+`writev` and about one `recvfrom` per side per exchange; the blocking path
+also polls before every operation. The next candidate is coalescing the head
+with the first body write, not another executor change.
+
 ## Conclusion
 
 The macOS 16-KiB parity does not hold on Linux: the small-body exchange is a
-measured netz deficit (about 1.42x at the median), while the 1-MiB body
-remains ahead. This is recorded as the next HTTP/1 optimization target; the
-direct-syscall fast path alone does not close it.
+measured netz deficit (about 1.37x at the mean even in netz's fastest
+executor placement), while the 1-MiB body remains ahead. This is recorded as
+the next HTTP/1 optimization target; neither the direct-syscall fast path nor
+moving both sides onto the blocking path closes it.
