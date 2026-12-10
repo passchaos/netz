@@ -4563,6 +4563,21 @@ pub const HandshakeClient = struct {
                 return error.UnexpectedStream;
             }
         }
+        if (chunks.len == 1) {
+            // A single contribution is the fragment API's shape. Reuse that
+            // path so one-chunk batch callers do not pay the batch preflight
+            // and staging machinery for a single DATA packet.
+            var state: runtime.BodyWriteState = .{};
+            try self.sendRequestBodyFragmentPacedWithDeadline(
+                chunks[0].stream_id,
+                chunks[0].data,
+                chunks[0].fin,
+                &state,
+                deadline,
+            );
+            committed_chunks.* = 1;
+            return;
+        }
         return sendConnectionBodyBatchPacedWithDeadline(
             &self.established.connection,
             &self.outbound_bodies,
