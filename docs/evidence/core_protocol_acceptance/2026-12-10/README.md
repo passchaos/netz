@@ -88,6 +88,15 @@ verified TLS. The Quinn gate used its published-crate fallback because the
 pinned checkout is not present on this host. h2spec 2.6.0 was built from its
 v2.6.0 tag with the version ldflags the gate expects.
 
+The three QUIC-family external gates were rerun on the Linux host at the
+adopted sendmmsg pin (`4cd65f66`, zio `4117b94`): HTTP/3 quic-go passed in
+both roles over QUIC v1/v2 with bodies/trailers, cancellation, redirect and
+103/102 informational responses; WebTransport wtransport passed both role
+pairs with DATAGRAM, bidi/uni, reset/stop, oversized rejection and reuse; and
+Quinn passed with DATAGRAM, a stream sibling, boundary bytes and oversized
+rejection. These runs exercise the Linux `sendmmsg` batch path against
+independent implementations.
+
 The RFC 10069 multipath gates and cross-platform aggregation evidence are
 recorded in
 [the multipath acceptance](../rfc10069_multipath/2026-12-10/README.md).
