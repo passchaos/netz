@@ -436,6 +436,12 @@ pub const specs = [_]Spec{
         .description = "Run WebSocket framing over a caller-supplied byte stream",
     },
     .{
+        .exe_name = "netz-websocket-h3-compression",
+        .path = "examples/websocket/websocket_h3_compression.zig",
+        .run_step = "run-websocket-h3-compression",
+        .description = "Run RFC 7692 compression over RFC 9220 WebSocket",
+    },
+    .{
         .exe_name = "netz-websocket-wss-echo",
         .path = "examples/websocket/wss_echo.zig",
         .run_step = "run-websocket-wss-echo",

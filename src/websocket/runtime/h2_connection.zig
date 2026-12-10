@@ -2955,6 +2955,11 @@ pub const H2Connection = struct {
         return self.close_sent.load(.acquire);
     }
 
+    /// Whether RFC 7692 permessage-deflate was negotiated for this connection.
+    pub fn compressionNegotiated(self: *const H2Connection) bool {
+        return self.permessage_deflate;
+    }
+
     pub fn closeReceived(self: *const H2Connection) bool {
         return self.receiveFailed() or self.close_received.load(.acquire);
     }

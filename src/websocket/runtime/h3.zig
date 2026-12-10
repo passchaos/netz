@@ -558,6 +558,12 @@ pub fn Connection(comptime role: common.Role) type {
             return self.h3.negotiatedAlpn();
         }
 
+        /// Whether RFC 7692 permessage-deflate was negotiated for this
+        /// Extended CONNECT stream.
+        pub fn compressionNegotiated(self: *const Self) bool {
+            return self.permessage_deflate;
+        }
+
         /// Current QUIC peer path for this WebSocket stream.
         pub fn peerAddress(self: *const Self) std.Io.net.IpAddress {
             return self.h3.established.connection.peerAddress();
