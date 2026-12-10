@@ -10,6 +10,7 @@ performance record.
 | Document | Purpose |
 | --- | --- |
 | [usage.md](usage.md) | Practical entry point: dependency setup, runtime init, recommended HTTP/WebSocket/WebTransport/QUIC APIs, deadlines, close and error conventions, runnable examples. |
+| [../examples/README.md](../examples/README.md) | Progressive example index by protocol and level, with the exact `zig build run-*` commands. |
 | [architecture.md](architecture.md) | Layered design, performance invariants P1-P10, memory/concurrency doctrine, change acceptance checklist, known structural gaps. |
 | [core_protocol_completion.md](core_protocol_completion.md) | Six-protocol functional acceptance requirements, open work and the prerequisite for comparative performance optimization. |
 | [local_network_binding.md](local_network_binding.md) | Source address and native network interface constraints across HTTP, QUIC, WebSocket, WebTransport and proxies. |
@@ -62,7 +63,7 @@ performance record.
 | [http3_complete_requests.md](http3_complete_requests.md) | Complete-request HTTP/3 path. |
 | [http3_complete_responses.md](http3_complete_responses.md) | Complete-response HTTP/3 path. |
 | [http3_multipath.md](http3_multipath.md) | Application-level multipath over independent QUIC connections, the cross-host probe, and the multi-NIC test recipe. |
-| [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) | RFC 10069 QUIC multipath scope, milestones, risks and acceptance gates (milestone 1 wire foundation implemented; per-path behavior pending). |
+| [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) | RFC 10069 QUIC multipath scope, milestones, risks and acceptance gates (milestones 1-6 implemented; internal closed-loop acceptance). |
 | [http_digest.md](http_digest.md) | RFC 9530 content/representation digests, algorithm preferences and streaming integrity verification. |
 | [authentication.md](authentication.md) | HTTP/WebSocket/WebTransport/MQTT credential transport, TLS client identity, verifier and admission boundaries. |
 | [http_proxy.md](http_proxy.md) | HTTP proxy behavior. |
