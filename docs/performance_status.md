@@ -121,6 +121,14 @@ receiver is 77% user-space with no single hotspot. Receiver work is the next
 Linux target. Evidence:
 `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
 
+At `1e3b1a1d`, a one-chunk HTTP/3 body batch routes through the fragment
+path instead of the multi-chunk batch preflight. A fixed-binary ReleaseFast
+A/B swept the single-stream 4-MiB upload at 272.3-283.7 versus 184.9-203.8
+MiB/s (about +42%), matching the fragment API's standalone result; the
+four-stream multi-chunk path is unchanged (overlapping 211.0-229.9 versus
+196.9-232.8). Evidence:
+`docs/evidence/http3_body_one_chunk/2026-12-10/README.md`.
+
 With DPLPMTUD enabled on the netz endpoints (`--pmtud`; now the library
 default), the
 same 4-MiB 2x2 (12 samples per cell) measures download medians 81.08
