@@ -251,7 +251,17 @@ used to send the frame on the target path and rejected unused paths with
 unused path IDs and shows the frame traveling on path 0; the function now
 keeps the target path when validated and otherwise sends on the first open
 path. The 73 focused RFC 10069 tests and the 35-test alias gate pass.
-Evidence: `docs/evidence/rfc10069_interop/2026-12-10/README.md`.
+
+A client-side open-path mode (`--open-path`, `--alpn=`) then connected to
+the picoquic server with ALPN `hq-interop`, negotiated `peer_max_path_id=2`,
+issued its own path-1 CID, sent PATH_CIDS_BLOCKED and one PATH_CHALLENGE.
+picoquic HEAD `6ba6804` never issued a path-1 CID (`peer_path_cid_bytes=0`)
+and has no PATH_CIDS_BLOCKED handling, so the challenge was not answered;
+this is a peer-side provisioning gap for client-opened paths. Evidence:
+`docs/evidence/rfc10069_interop/2026-12-10/README.md`. The next step is to
+patch picoquic to issue path CIDs for unused path IDs, or use its client
+direction with an accepted application response, then verify
+PATH_CHALLENGE/PATH_RESPONSE and dual-path data.
 
 ## Risks
 

@@ -21,6 +21,13 @@ const Config = struct {
     /// and tolerate any peer close. Used for external interop peers whose
     /// application payload differs.
     drain: bool = false,
+    /// Open an extra path from 127.0.0.2 and send a PATH_CHALLENGE, then
+    /// report whether the peer validated it. Used for external RFC 10069
+    /// path-validation interop.
+    open_path: bool = false,
+    /// ALPN override for peers that only accept their own application
+    /// protocol (for example picoquic's `hq-interop`).
+    alpn_override: ?[]const u8 = null,
 
     fn parse(args: []const []const u8) !Config {
         var role_pair: ?[]const u8 = null;
@@ -55,6 +62,11 @@ const Config = struct {
                 result.multipath = true;
             } else if (std.mem.eql(u8, arg, "--drain")) {
                 result.drain = true;
+            } else if (std.mem.eql(u8, arg, "--open-path")) {
+                result.open_path = true;
+            } else if (option(arg, "--alpn=")) |value| {
+                if (value.len == 0) return error.InvalidArgument;
+                result.alpn_override = value;
             } else {
                 return error.InvalidArgument;
             }
@@ -75,6 +87,10 @@ const Config = struct {
 
     fn timeout(self: Config) std.Io.Duration {
         return .fromMilliseconds(self.timeout_ms);
+    }
+
+    fn alpnName(self: Config) []const u8 {
+        return self.alpn_override orelse alpn;
     }
 
     /// Advertise one extra path when `--multipath` is set, so an external
@@ -190,7 +206,7 @@ fn runClient(
                 .version = .version_1,
                 .available_versions = &.{.version_1},
                 .server_name = "localhost",
-                .alpn_protocols = &.{alpn},
+                .alpn_protocols = &.{config.alpnName()},
                 .key_exchange_groups = &.{.x25519},
                 .cipher_suites = &.{.aes_128_gcm_sha256},
                 .server_auth = client_verifier,
@@ -205,8 +221,16 @@ fn runClient(
         const phases = try verifier.phases(completed);
         const traffic = socket_traffic.stats().since(traffic_before);
         defer established.deinit();
-        try validateHandshake(established, true);
-        try clientEchoAndClose(&established.connection, round, config);
+        try validateHandshake(established, true, config.alpnName());
+        if (config.open_path) {
+            try clientValidateExtraPath(
+                &endpoint,
+                &established.connection,
+                config,
+            );
+        } else {
+            try clientEchoAndClose(&established.connection, round, config);
+        }
         checksum +%= @intCast(round);
         if (round >= config.warmup) {
             latencies[measured_index] = elapsed;
@@ -299,7 +323,7 @@ fn runServer(
                 .local_connection_id = &server_cid,
                 .version = .version_1,
                 .available_versions = &.{.version_1},
-                .alpn_protocol = alpn,
+                .alpn_protocol = config.alpnName(),
                 .key_exchange_groups = &.{.x25519},
                 .cipher_suites = &.{.aes_128_gcm_sha256},
                 .identity = server_identity,
@@ -310,7 +334,7 @@ fn runServer(
             config.timeout(),
         );
         defer established.deinit();
-        try validateHandshake(established, false);
+        try validateHandshake(established, false, config.alpnName());
         if (config.multipath) {
             std.debug.print(
                 "record=multipath-negotiation role_pair={s} run={d} " ++
@@ -365,14 +389,137 @@ fn runServer(
 fn validateHandshake(
     established: netz.quic.handshake.EstablishedConnection,
     require_peer_certificate: bool,
+    expected_alpn: []const u8,
 ) !void {
-    if (!std.mem.eql(u8, established.alpn, alpn) or
+    if (!std.mem.eql(u8, established.alpn, expected_alpn) or
         established.retry_processed or
         (require_peer_certificate and established.peerCertificates() == null) or
         established.negotiatedCipherSuite() != .aes_128_gcm_sha256)
     {
         return error.InvalidHandshake;
     }
+}
+
+/// Open path 1 from a second loopback address, send a PATH_CHALLENGE and
+/// service the path until the peer validates it or the timeout expires.
+fn clientValidateExtraPath(
+    primary: *netz.quic.runtime.Endpoint,
+    connection: *netz.quic.one_rtt.Connection,
+    config: Config,
+) !void {
+    const allocator = std.heap.c_allocator;
+    const io = connection.endpoint.io;
+
+    // Let the peer deliver its proactive path-bound CIDs.
+    const settle_deadline = std.Io.Clock.Timestamp.fromNow(
+        io,
+        .{ .clock = .awake, .raw = .fromMilliseconds(200) },
+    );
+    while (true) {
+        var datagram = primary.receiveBytesWithDeadline(settle_deadline) catch |err|
+            switch (err) {
+                error.Timeout => break,
+                else => return err,
+            };
+        defer datagram.deinit(allocator);
+        var packet = connection.processReceivedBytesAt(
+            datagram.from,
+            datagram.bytes,
+            .not_ect,
+            null,
+        ) catch |err| switch (err) {
+            error.ConnectionClosed => return,
+            else => return err,
+        };
+        defer packet.deinit(allocator);
+    }
+
+    _ = try connection.openPath(1, primary.address());
+    // RFC 10069 section 3.2.1: exchange path CIDs proactively. Issuing the
+    // client's own path-1 CID also tells the peer that the path is wanted.
+    const client_token = [_]u8{0x72} ** 16;
+    connection.sendPathNewConnectionId(1, "cli1cid1", client_token) catch {};
+    if (connection.pathState(1).?.peerConnectionId().len == 0) {
+        // RFC 10069 section 4.7: ask the peer for a path-bound CID when it
+        // did not proactively issue one.
+        try connection.sendPathCidsBlocked(1, 0);
+        const cid_deadline = std.Io.Clock.Timestamp.fromNow(
+            io,
+            .{ .clock = .awake, .raw = .fromMilliseconds(500) },
+        );
+        while (connection.pathState(1).?.peerConnectionId().len == 0) {
+            var datagram = primary.receiveBytesWithDeadline(cid_deadline) catch |err|
+                switch (err) {
+                    error.Timeout => break,
+                    else => return err,
+                };
+            defer datagram.deinit(allocator);
+            var packet = connection.processReceivedBytesAt(
+                datagram.from,
+                datagram.bytes,
+                .not_ect,
+                null,
+            ) catch |err| switch (err) {
+                error.ConnectionClosed => return,
+                else => return err,
+            };
+            defer packet.deinit(allocator);
+        }
+    }
+    var extra = try netz.quic.runtime.Endpoint.bind(
+        allocator,
+        io,
+        .{ .ip4 = std.Io.net.Ip4Address.parse("127.0.0.2", 0) catch unreachable },
+        .{ .max_datagram_size = 4096 },
+    );
+    defer extra.deinit();
+    try connection.setPathLocalEndpoint(1, &extra);
+    try connection.sendPathChallengeOnPath(1);
+
+    const deadline = std.Io.Clock.Timestamp.fromNow(
+        io,
+        .{ .clock = .awake, .raw = config.timeout() },
+    );
+    var received: u64 = 0;
+    while (!connection.pathState(1).?.validated) {
+        var datagram = extra.receiveBytesWithDeadline(deadline) catch |err|
+            switch (err) {
+                error.Timeout => break,
+                else => return err,
+            };
+        defer datagram.deinit(allocator);
+        var packet = connection.processReceivedBytesOnPathOnEndpointAt(
+            1,
+            datagram.from,
+            datagram.bytes,
+            .not_ect,
+            null,
+            &extra,
+        ) catch |err| switch (err) {
+            error.ConnectionClosed => break,
+            else => return err,
+        };
+        defer packet.deinit(allocator);
+        received += datagram.bytes.len;
+    }
+    const stats = connection.pathStats(1);
+    const peer_cid_len = if (connection.pathState(1)) |path|
+        path.peerConnectionId().len
+    else
+        0;
+    std.debug.print(
+        "record=interop-open-path validated={} received_bytes={d} " ++
+            "path1_packets_sent={d} path1_packets_received={d} " ++
+            "peer_max_path_id={?d} peer_path_cid_bytes={d} complete=true\n",
+        .{
+            connection.pathState(1).?.validated,
+            received,
+            if (stats) |value| value.packets_sent else 0,
+            if (stats) |value| value.packets_received else 0,
+            connection.peerMaxPathId(),
+            peer_cid_len,
+        },
+    );
 }
 
 fn clientEchoAndClose(

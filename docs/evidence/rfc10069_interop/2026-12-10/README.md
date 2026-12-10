@@ -40,10 +40,26 @@ the 35-test distinct-loopback-alias gate pass with the change.
 Raw logs: [picoquic-handshake-server.log](picoquic-handshake-server.log),
 [picoquic-path-cid-server.log](picoquic-path-cid-server.log).
 
+## Path validation attempt against the picoquic server
+
+The netz client gained `--open-path` and `--alpn=`. With the picoquic server
+(`picoquicdemo -M -p <port> -c <netz-test-cert> -k <netz-test-key> -w <dir>`,
+ALPN `hq-interop`, which picoquic's ALPN selector accepts):
+
+- the handshake and TP negotiation succeed (`peer_max_path_id=2`);
+- the client opens path 1, issues its own path-1 CID, sends
+  PATH_CIDS_BLOCKED (the peer has not provided a path CID) and one
+  PATH_CHALLENGE;
+- picoquic never issues a path-1 CID (`peer_path_cid_bytes=0`), so it never
+  answers the challenge and the path stays unvalidated. picoquic HEAD
+  `6ba6804` also has no PATH_CIDS_BLOCKED handling (the frame is absent from
+  its source), so this is a peer-side provisioning gap for client-opened
+  paths, not a netz failure.
+
 ## Next
 
-- Use a picoquic client shape that actually opens the alternative path
-  (`-A` with a valid interface index or a longer multi-stream scenario) so
+- Either patch picoquic to issue path CIDs for unused path IDs, or use its
+  client direction with an application response it accepts, so
   PATH_CHALLENGE/PATH_RESPONSE and PATH_ACK are exercised across
   implementations.
 - Then carry application data on both paths and verify netz `PathStats`
