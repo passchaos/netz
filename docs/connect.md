@@ -118,6 +118,37 @@ HTTP/1.1 and HTTP/2 return a capsule session directly from
 `openConnectUdp*`/`openConnectIp*`. CONNECT-IP sessions report both planes as
 one ordered event stream: `receiveEvent*` yields `.capsule` or `.payload`.
 
+The minimal HTTP/3 client exchange:
+
+```zig
+var udp = try client.openConnectUdpWithTimeout(
+    .{ .host = "192.0.2.53", .port = 53 },
+    "proxy.example",
+    &path_storage,
+    .fromSeconds(5),
+);
+try udp.sendWithTimeout(payload, .fromSeconds(5));
+var echoed = try udp.receiveIntoWithTimeout(
+    &response_buffer,
+    .fromSeconds(5),
+);
+```
+
+The HTTP/2 equivalent compiles the deployment template once:
+
+```zig
+const template = try netz.http3.connect_udp.UriTemplate.compile(
+    "https://proxy.example/.well-known/masque/udp/{target_host}/{target_port}/",
+);
+var udp = try connection.openConnectUdpWithTimeout(
+    template,
+    .{ .host = "192.0.2.53", .port = 53 },
+    &.{},
+    &path_storage,
+    .fromSeconds(5),
+);
+```
+
 ## 5. Server flow and relays
 
 HTTP/1.1 and HTTP/2 sessions support the shared, policy-neutral relay:
