@@ -42,6 +42,22 @@ pub fn main(init: std.process.Init) !void {
     defer backend.deinit();
     const io = backend.io();
 
+    var args = try std.process.Args.Iterator.initAllocator(
+        init.minimal.args,
+        allocator,
+    );
+    defer args.deinit();
+    _ = args.next();
+    var failover = false;
+    while (args.next()) |arg| {
+        if (std.mem.eql(u8, arg, "--failover")) {
+            failover = true;
+        } else {
+            std.debug.print("usage: netz-quic-multipath [--failover]\n", .{});
+            return error.InvalidArguments;
+        }
+    }
+
     var server_endpoint = try quic.runtime.Endpoint.bind(
         allocator,
         io,
@@ -135,20 +151,43 @@ pub fn main(init: std.process.Init) !void {
     );
     defer client_packet.deinit(allocator);
 
-    const first = "hello from path 0";
-    const second = "hello from path 1";
-    try client.send(&.{.{ .stream = .{
-        .stream_id = 0,
-        .offset = 0,
-        .data = first,
-        .fin = false,
-    } }});
-    try client.sendOnPath(1, &.{.{ .stream = .{
-        .stream_id = 0,
-        .offset = first.len,
-        .data = second,
-        .fin = true,
-    } }});
+    const first = if (failover)
+        "hello from path 1"
+    else
+        "hello from path 0";
+    const second = if (failover)
+        "hello from path 0 after failover"
+    else
+        "hello from path 1";
+    if (failover) {
+        // Send the first half on path 1, abandon it, and finish on path 0.
+        try client.sendOnPath(1, &.{.{ .stream = .{
+            .stream_id = 0,
+            .offset = 0,
+            .data = first,
+            .fin = false,
+        } }});
+        try client.abandonPath(1, 0);
+        try client.send(&.{.{ .stream = .{
+            .stream_id = 0,
+            .offset = first.len,
+            .data = second,
+            .fin = true,
+        } }});
+    } else {
+        try client.send(&.{.{ .stream = .{
+            .stream_id = 0,
+            .offset = 0,
+            .data = first,
+            .fin = false,
+        } }});
+        try client.sendOnPath(1, &.{.{ .stream = .{
+            .stream_id = 0,
+            .offset = first.len,
+            .data = second,
+            .fin = true,
+        } }});
+    }
 
     var collected = Collected{ .server = &server };
     const deadline = std.Io.Clock.Timestamp.fromNow(
@@ -163,24 +202,36 @@ pub fn main(init: std.process.Init) !void {
         );
     }
 
-    var saw_path0 = false;
-    var saw_path1 = false;
+    const first_path: u32 = if (failover) 1 else 0;
+    const second_path: u32 = if (failover) 0 else 1;
+    var saw_first = false;
+    var saw_second = false;
     for (0..collected.packets) |index| {
         std.debug.print("path {d}: {s}\n", .{
             collected.paths[index],
             collected.payloads[index],
         });
-        if (collected.paths[index] == 0 and
+        if (collected.paths[index] == first_path and
             std.mem.eql(u8, collected.payloads[index], first))
         {
-            saw_path0 = true;
+            saw_first = true;
         }
-        if (collected.paths[index] == 1 and
+        if (collected.paths[index] == second_path and
             std.mem.eql(u8, collected.payloads[index], second))
         {
-            saw_path1 = true;
+            saw_second = true;
         }
     }
-    if (!saw_path0 or !saw_path1) return error.UnexpectedPath;
-    std.debug.print("QUIC multipath ok: one STREAM split across path 0 and path 1\n", .{});
+    if (!saw_first or !saw_second) return error.UnexpectedPath;
+    if (failover) {
+        std.debug.print(
+            "QUIC multipath failover ok: path 1 abandoned, remainder on path 0\n",
+            .{},
+        );
+    } else {
+        std.debug.print(
+            "QUIC multipath ok: one STREAM split across path 0 and path 1\n",
+            .{},
+        );
+    }
 }

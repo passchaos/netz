@@ -96,7 +96,9 @@ zig build run-quic-multipath
 `run-quic-echo` uses preconfigured keys; `run-quic-handshake-echo` adds the
 QUIC/TLS handshake and certificate verification; `run-quic-multipath` splits
 one STREAM across two RFC 10069 paths and prints the path that carried each
-packet. See `docs/quicz_parity.md`, `docs/rfc10069_multipath_plan.md` and
+packet. `zig build run-quic-multipath -- --failover` sends the first half on
+path 1, abandons it with PATH_ABANDON, and finishes on path 0. See
+`docs/quicz_parity.md`, `docs/rfc10069_multipath_plan.md` and
 `docs/protocol_api_map.md` for ownership and deadline rules.
 
 ## WebSocket

@@ -513,7 +513,8 @@ without external fixtures.
   `sendManyProgressOnPath` send on it. The visitor's
   `ReceivedPacketView.path_id` reports the carrying path; `quic.path.Scheduler`
   is a minimal round-robin/backup cursor. `run-quic-multipath` splits one
-  STREAM across path 0 and path 1; see
+  STREAM across path 0 and path 1; `run-quic-multipath -- --failover` sends the
+  first half on path 1, calls `abandonPath`, and finishes on path 0. See
   [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) for the full
   lifecycle and acceptance evidence.
 
