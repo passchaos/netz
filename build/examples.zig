@@ -507,6 +507,12 @@ pub const specs = [_]Spec{
         .description = "Run a local QUIC application-close smoke test",
     },
     .{
+        .exe_name = "netz-quic-multipath",
+        .path = "examples/quic/quic_multipath.zig",
+        .run_step = "run-quic-multipath",
+        .description = "Run a local RFC 10069 two-path QUIC STREAM smoke test",
+    },
+    .{
         .exe_name = "netz-bench-http3-capsule",
         .path = "examples/benchmarks/bench_http3_capsule.zig",
         .run_step = "bench-http3-capsule",
