@@ -136,6 +136,12 @@ implementations by up to 8 MiB/s between blocks. Library A/Bs used the same
 harness on both sides and are unaffected. Evidence:
 `docs/evidence/http3_download_timing_fix/2026-12-10/README.md`.
 
+At `6ff430a0`, the upload sender comparison against the same netz server
+receiver has every netz sample above every quic-go sample: 179.6 versus
+128.8 MiB/s at four streams (+39%) and 180.6 versus 112.5 at one stream
+(+60%) at the median of medians. Evidence:
+`docs/evidence/http3_upload_sender_head/2026-12-10/README.md`.
+
 A direct Linux `recvmmsg` receive fast path (with per-message ECN control)
 cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to
 3,264 `recvmmsg` plus 685 `io_uring_enter`) but did not improve throughput:
