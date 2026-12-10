@@ -42,6 +42,17 @@ ns versus Hyper 676-729 ns, the same 0.90 netz/Hyper ratio as the
 single-CPU gate, so the result is not a pinning-width artifact. Evidence:
 `docs/evidence/http1_hyper_ab/2026-12-09/`.
 
+At `341ae73c`, the body A/B harness on Linux (16-KiB streaming body, CPUs
+0-1, eight interleaved pairs) has Hyper ahead at 16 KiB: Hyper 12,245-12,762
+ns versus netz 17,071-18,607 ns (Hyper won 8/8, about 1.42x at the median),
+while the 1-MiB shape has netz ahead (230,938-242,526 versus
+246,952-255,116 ns, netz won 8/8, about 1.06x). `strace` over 2,000 16-KiB
+exchanges counts 27,429 netz syscalls (io_uring_enter 10,491, poll 6,301)
+versus 16,963 for Hyper (epoll_wait 8,410, writev 4,200), and the profile is
+90% kernel, so the small-body gap is syscall-bound and is the next HTTP/1
+target. Evidence:
+`docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
+
 ## HTTP/2 versus Hyper 1.11.0
 
 Single-stream body A/B: 16-KiB round trips 79,474 ns versus 141,743 ns (1.78x),
