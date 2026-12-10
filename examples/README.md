@@ -76,7 +76,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-websocket-echo` |
 | 2. Composition | `run-websocket-h2-echo`, `run-websocket-h2-tls-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` |
-| 3. Advanced | `run-websocket-auth`, `run-websocket-close`, `run-websocket-h3-close-drain`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
+| 3. Advanced | `run-websocket-auth`, `run-websocket-close`, `run-websocket-h2-close-auto`, `run-websocket-h3-close-drain`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
 
 ### WebTransport
 
@@ -101,7 +101,7 @@ Upgrade mapping, HTTP/2 DATAGRAM Capsules and HTTP/3 QUIC DATAGRAMs with typed
 Context ID 0 sessions, including the shared-endpoint H3 dispatcher relay; RFC 9484 CONNECT-IP configuration Capsules beside
 Context ID 0 IP packets over TLS HTTP/1.1, TLS HTTP/2 and HTTP/3, including the
 shared-endpoint H3 dispatcher path; WebSocket close handshakes with code/reason
-metadata and H3 in-flight drain, RFC 7692
+metadata, H2 automatic close replies and H3 in-flight drain, RFC 7692
 compression on H1, H2 and H3, caller-supplied byte-stream framing, RFC 8441
 over cleartext and TLS, and RFC 9220;
 WebTransport streams, DATAGRAMs, close metadata, multi-session endpoint
@@ -226,6 +226,7 @@ zig build run-websocket-wss-echo
 zig build run-websocket-close
 zig build run-websocket-h2-echo
 zig build run-websocket-h2-tls-echo
+zig build run-websocket-h2-close-auto
 zig build run-websocket-h3-echo
 zig build run-websocket-h3-close-drain
 zig build run-websocket-h3-compression
@@ -234,6 +235,8 @@ zig build run-websocket-h2-compression
 
 `run-websocket-close` completes a full close handshake: both sides parse the
 wire close code/reason and check `closeSent()`/`closeReceived()`.
+`run-websocket-h2-close-auto` uses `receiveFrameAuto`, which services the close
+reply automatically and returns the received close frame.
 `run-websocket-h3-close-drain` shows the H3 drain contract: an in-flight
 application frame surfaces as `.application` before `.closed`, and re-entering
 `closeWithDeadline` finishes without resending Close.

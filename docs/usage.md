@@ -512,10 +512,12 @@ try client.sendClose(.normal_closure, "bye");
   reply arrives through `receiveFrame()`/`receiveMessage()` and
   `closeSent()`/`closeReceived()` report both directions. Parse the wire
   metadata with `netz.websocket.parseClosePayload`. H1/H2 `receiveFrameAuto`
-  services the reply automatically; `sendClose` alone is the send-only form.
-  H3 `closeWithTimeout`/`closeWithDeadline` surfaces in-flight application
-  frames as `.application` and resumes without resending Close. See
-  `run-websocket-close` and `run-websocket-h3-close-drain`.
+  services the reply automatically (`run-websocket-h2-close-auto`);
+  `sendClose` alone is the send-only form. H3
+  `closeWithTimeout`/`closeWithDeadline` surfaces in-flight application frames
+  as `.application` and resumes without resending Close. See
+  `run-websocket-close`, `run-websocket-h2-close-auto` and
+  `run-websocket-h3-close-drain`.
 - Opening-handshake authentication: the client sends `.protocols`, `.origin`
   and `.extra_headers` (for example `Authorization`); the server's
   `AcceptOptions` selects `protocols`, optionally requires one with

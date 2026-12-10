@@ -538,6 +538,12 @@ pub const specs = [_]Spec{
         .description = "Drain an in-flight frame while closing a WebSocket over HTTP/3",
     },
     .{
+        .exe_name = "netz-websocket-h2-close-auto",
+        .path = "examples/websocket/h2_close_auto.zig",
+        .run_step = "run-websocket-h2-close-auto",
+        .description = "Run the HTTP/2 WebSocket automatic close-reply example",
+    },
+    .{
         .exe_name = "netz-websocket-h3-echo",
         .path = "examples/websocket/websocket_h3_echo.zig",
         .run_step = "run-websocket-h3-echo",
