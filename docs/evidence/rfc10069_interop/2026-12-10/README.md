@@ -46,6 +46,14 @@ the 35-test distinct-loopback-alias gate pass with the change.
 Raw logs: [picoquic-handshake-server.log](picoquic-handshake-server.log),
 [picoquic-path-cid-server.log](picoquic-path-cid-server.log).
 
+## Internal closed-loop validation at `bba575e2`
+
+`zig build test-quic -j1` at `bba575e2`, after the path-CID fix, passes:
+1230 passed, 2 skipped, 0 failed. Log: [quic-root.log](quic-root.log).
+Together with the focused RFC 10069 tests (73), the distinct-loopback-alias
+gate (35) and the aggregation A/B, this is the multipath acceptance evidence
+per the project decision; no external peer is required.
+
 ## Path validation attempt against the picoquic server
 
 The netz client gained `--open-path` and `--alpn=`. With the picoquic server
