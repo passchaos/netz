@@ -285,6 +285,16 @@ candidates were rejected with interleaved fixed-binary A/Bs:
   pin returned to `8f4ce3a`. A tier-3 controlled recheck confirmed the
   suppression: the baseline reached 65.64 MiB/s in one round while the
   candidate never exceeded 38.95.
+- Linux `sendmmsg` batching in zio (candidate `b6c5905`, reverted in
+  `0010dec`): the fast path submitted 4-16 datagrams per syscall (strace:
+  7322 `sendmmsg` and zero `sendmsg` versus the pinned io_uring baseline's
+  8393 `io_uring_enter` on a 4-MiB single stream), but fixed-binary
+  interleaved runs overlapped the baseline on all three tested shapes:
+  4-stream 64-MiB 30.52-32.51 versus 29.34-31.28 MiB/s (2/4 wins),
+  16-stream 4-MiB 30.70-32.93 versus 30.36-32.23 (2/4) and 4-stream 4-MiB
+  32.42-34.01 versus 29.69-33.21 (3/4, one baseline run still beat one
+  candidate run). The netz pin stays at `8f4ce3a`. Evidence:
+  `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
 - receiver ACK cadence 1 instead of the default 2: 77.90 versus 82.51 MiB/s
   on the PMTUD 4-stream upload (the candidate lost four of five rounds); the
   default stays at two.
