@@ -1732,7 +1732,7 @@ test "QUIC 1-RTT connection applies sparse ACK ranges from peer" {
     try std.testing.expect(!client.path0.space.sent.packets.items[1].acknowledged);
     try std.testing.expect(client.path0.space.sent.packets.items[2].acknowledged);
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
-    try std.testing.expectEqual(@as(u64, 1), client.path0.recovery.pending.items[0].packetNumberAt(0).?);
+    try std.testing.expectEqual(@as(u64, 1), client.path0.recovery.pendingSlice()[0].packetNumberAt(0).?);
 }
 
 test "QUIC 1-RTT response piggybacks pending ACK" {
@@ -2331,7 +2331,7 @@ test "QUIC 1-RTT connection retransmits PTO payload and clears recovery on ACK" 
 
     try std.testing.expect(try client.retransmitPto());
     try std.testing.expectEqual(@as(usize, 1), client.pendingRecoveryCount());
-    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pendingSlice()[0].packetCount());
 
     var retransmitted = try server.receivePacket();
     defer retransmitted.deinit(allocator);
@@ -2404,8 +2404,8 @@ test "QUIC 1-RTT PTO service sends up to two probes" {
         try std.testing.expectEqual(@as(usize, 0), observed_send.last_control_len);
     }
     try std.testing.expectEqual(@as(u8, 1), client.ptoBackoffCount());
-    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
-    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[1].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pendingSlice()[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pendingSlice()[1].packetCount());
 
     var original0 = try server.receivePacket();
     defer original0.deinit(allocator);
@@ -2479,8 +2479,8 @@ test "QUIC 1-RTT PTO batch sends pacing-limited prefix" {
     try std.testing.expectEqual(@as(usize, 1), try client.retransmitPtoProbesAt(0, 2));
     try std.testing.expectEqual(@as(u8, 1), client.ptoBackoffCount());
     try std.testing.expect(client.pacing_blocked_until_ns != null);
-    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pending.items[0].packetCount());
-    try std.testing.expectEqual(@as(usize, 1), client.path0.recovery.pending.items[1].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), client.path0.recovery.pendingSlice()[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 1), client.path0.recovery.pendingSlice()[1].packetCount());
 
     var original0 = try server.receivePacket();
     defer original0.deinit(allocator);

@@ -209,6 +209,12 @@ const PendingDatagram = struct {
 pub const Queue = struct {
     allocator: std.mem.Allocator,
     pending: std.ArrayList(PendingDatagram) = .empty,
+    /// Logical start of the live queue inside `pending`. ACK retirement
+    /// recycles a prefix in place and advances this index instead of moving
+    /// every live entry on each ACK; a later compaction reclaims the dead
+    /// prefix once it is large enough to amortize the move. Every logical
+    /// index, length and iteration in this type starts here.
+    pending_start: usize = 0,
     /// Packet numbers are monotonically increasing in production. This cached
     /// maximum makes new-packet duplicate checks O(1); only an out-of-order
     /// caller needs to scan the bounded in-flight queue.
@@ -247,23 +253,66 @@ pub const Queue = struct {
         };
     }
 
+    /// Live queue entries. Dead entries before `pending_start` are already
+    /// recycled and must never be inspected.
+    pub fn pendingSlice(self: *Queue) []PendingDatagram {
+        return self.pending.items[self.pending_start..];
+    }
+
+    pub fn pendingSliceConst(self: *const Queue) []const PendingDatagram {
+        return self.pending.items[self.pending_start..];
+    }
+
+    fn liveCount(self: *const Queue) usize {
+        return self.pending.items.len - self.pending_start;
+    }
+
+    /// Compact once the dead prefix is large enough to amortize one move.
+    /// Small queues compact as soon as the prefix reaches half the storage so
+    /// tests and short-lived queues keep the packed representation.
+    const retired_prefix_compact_min: usize = 256;
+
+    fn compactRetiredPrefix(self: *Queue, force: bool) void {
+        if (self.pending_start == 0) return;
+        if (!force and
+            self.pending_start < retired_prefix_compact_min and
+            self.pending_start * 2 < self.pending.items.len)
+        {
+            return;
+        }
+        const live = self.pending.items.len - self.pending_start;
+        if (live != 0) {
+            @memmove(
+                self.pending.items[0..live],
+                self.pending.items[self.pending_start..],
+            );
+        }
+        self.pending.items.len = live;
+        self.pending_start = 0;
+    }
+
+    fn clearLive(self: *Queue) void {
+        self.pending.items.len = 0;
+        self.pending_start = 0;
+    }
+
     pub fn deinit(self: *Queue) void {
         self.pending_data_streams.deinit(self.allocator);
         self.pending_reset_streams.deinit(self.allocator);
-        for (self.pending.items) |*entry| entry.deinit(self.allocator);
+        for (self.pendingSlice()) |*entry| entry.deinit(self.allocator);
         self.payload_cache.deinit();
         self.pending.deinit(self.allocator);
         self.* = undefined;
     }
 
     pub fn pendingCount(self: *const Queue) usize {
-        return self.pending.items.len;
+        return self.liveCount();
     }
 
     pub fn stats(self: *const Queue) QueueStats {
         const cache_stats = self.payload_cache.stats();
         return .{
-            .pending_groups = self.pending.items.len,
+            .pending_groups = self.liveCount(),
             .packet_number_copies = self.packet_number_copies,
             .retransmission_copies = self.retransmission_copies,
             .payload_bytes = self.payload_bytes,
@@ -376,11 +425,11 @@ pub const Queue = struct {
         packet_number: u64,
     ) ?u64 {
         const index = self.findPacketIndex(packet_number) orelse return null;
-        return self.pending.items[index].group_id;
+        return self.pendingSliceConst()[index].group_id;
     }
 
     pub fn containsGroupId(self: *const Queue, group_id: u64) bool {
-        for (self.pending.items) |entry| {
+        for (self.pendingSliceConst()) |entry| {
             if (entry.group_id == group_id) return true;
         }
         return false;
@@ -394,7 +443,7 @@ pub const Queue = struct {
         group_id: u64,
         ack: quic.AckFrame,
     ) bool {
-        for (self.pending.items) |*entry| {
+        for (self.pendingSliceConst()) |*entry| {
             if (entry.group_id != group_id) continue;
             return entryAcked(entry, ack);
         }
@@ -436,7 +485,7 @@ pub const Queue = struct {
     /// Returns false only when growing the counters fails; the caller then
     /// falls back to scanning so OOM never changes a delivery answer.
     fn materializeUnknownStreamRefs(self: *Queue) bool {
-        for (self.pending.items) |*entry| {
+        for (self.pendingSlice()) |*entry| {
             if (entry.stream_refs.state != .unknown) continue;
             var refs: StreamRefs = .{};
             Queue.parseStreamRefs(entry.payload(), &refs);
@@ -456,10 +505,11 @@ pub const Queue = struct {
         stream_id: u64,
         reset_only: bool,
     ) bool {
-        var index = self.pending.items.len;
+        const items = self.pendingSliceConst();
+        var index = items.len;
         while (index != 0) {
             index -= 1;
-            const entry = &self.pending.items[index];
+            const entry = &items[index];
             var parsed: StreamRefs = .{};
             const refs = if (entry.stream_refs.state == .unknown) blk: {
                 Queue.parseStreamRefs(entry.payload(), &parsed);
@@ -613,7 +663,7 @@ pub const Queue = struct {
     /// remain retransmittable in the queue, but a short-lived server that has
     /// delivered its final response need not wait for their acknowledgement.
     pub fn hasPendingDeliveryFrames(self: *const Queue) bool {
-        for (self.pending.items) |entry| {
+        for (self.pendingSliceConst()) |entry| {
             var remaining = entry.payload();
             while (remaining.len != 0) {
                 const parsed = quic.parseFrame(remaining) catch unreachable;
@@ -646,8 +696,8 @@ pub const Queue = struct {
     ) usize {
         var index: usize = 0;
         var removed_frames: usize = 0;
-        while (index < self.pending.items.len) {
-            const entry = &self.pending.items[index];
+        while (index < self.pendingSlice().len) {
+            const entry = &self.pendingSlice()[index];
             const payload = entry.payload();
             var read: usize = 0;
             var write: usize = 0;
@@ -715,8 +765,9 @@ pub const Queue = struct {
     }
 
     pub fn ptoCandidateAt(self: *const Queue, group_index: usize) ?Candidate {
-        if (group_index >= self.pending.items.len) return null;
-        const entry = self.pending.items[group_index];
+        const items = self.pendingSliceConst();
+        if (group_index >= items.len) return null;
+        const entry = items[group_index];
         return .{
             .group_index = group_index,
             .packet_number = entry.newestPacketNumber(),
@@ -728,7 +779,7 @@ pub const Queue = struct {
     pub fn packetThresholdCandidate(self: *const Queue, largest_acknowledged: u64, packet_threshold: u64) ?Candidate {
         if (packet_threshold == 0 or largest_acknowledged < packet_threshold) return null;
         const largest_lost = largest_acknowledged - packet_threshold;
-        for (self.pending.items, 0..) |entry, group_index| {
+        for (self.pendingSliceConst(), 0..) |entry, group_index| {
             // tquic/quic-zig both apply RFC 9002's packet threshold to sent
             // packets whenever an ACK advances the largest acknowledged packet.
             // This queue groups retransmissions of the same encoded payload, so
@@ -748,7 +799,7 @@ pub const Queue = struct {
 
     pub fn packetNumberCandidate(self: *const Queue, packet_number: u64) ?Candidate {
         const group_index = self.findPacketIndex(packet_number) orelse return null;
-        const entry = self.pending.items[group_index];
+        const entry = self.pendingSliceConst()[group_index];
         return .{
             .group_index = group_index,
             .packet_number = entry.newestPacketNumber(),
@@ -758,12 +809,12 @@ pub const Queue = struct {
     }
 
     pub fn recordRetransmission(self: *Queue, group_index: usize, packet_number: u64) Error!void {
-        if (group_index >= self.pending.items.len) return error.InvalidRetransmission;
+        if (group_index >= self.pendingSlice().len) return error.InvalidRetransmission;
         if (self.packetNumberExists(packet_number)) {
             return error.InvalidRetransmission;
         }
 
-        const entry = &self.pending.items[group_index];
+        const entry = &self.pendingSlice()[group_index];
         try entry.retransmission_packet_numbers.append(self.allocator, packet_number);
         entry.newest_packet_number = packet_number;
         self.largest_packet_number = if (self.largest_packet_number) |old|
@@ -782,10 +833,10 @@ pub const Queue = struct {
         target: *Queue,
         packet_number: u64,
     ) Error!bool {
-        if (self.pending.items.len == 0) return false;
+        if (self.pendingCount() == 0) return false;
         _ = try target.trackSent(
             packet_number,
-            self.pending.items[0].payload(),
+            self.pendingSlice()[0].payload(),
         );
         var removed = self.removeGroupOrdered(0);
         self.recycleEntry(&removed);
@@ -802,13 +853,13 @@ pub const Queue = struct {
     pub fn forgetPacketNumber(self: *Queue, packet_number: u64) bool {
         const group_index = self.findPacketIndex(packet_number) orelse
             return false;
-        if (self.pending.items[group_index].packetCount() == 1) {
+        if (self.pendingSlice()[group_index].packetCount() == 1) {
             var removed = self.removeGroupOrdered(group_index);
             self.recycleEntry(&removed);
             return true;
         }
 
-        var entry = &self.pending.items[group_index];
+        var entry = &self.pendingSlice()[group_index];
         if (entry.original_packet_number == packet_number) {
             entry.original_packet_number = null;
             self.packet_number_copies -|= 1;
@@ -876,9 +927,10 @@ pub const Queue = struct {
             );
         }
 
+        const items = self.pendingSlice();
         var write_index: usize = 0;
         var removed: usize = 0;
-        for (self.pending.items, 0..) |*entry, read_index| {
+        for (items, 0..) |*entry, read_index| {
             if (entryAcked(entry, ack)) {
                 self.removeEntryStats(entry);
                 self.recycleEntry(entry);
@@ -886,14 +938,19 @@ pub const Queue = struct {
                 continue;
             }
             if (write_index != read_index) {
-                self.pending.items[write_index] = entry.*;
+                items[write_index] = entry.*;
                 entry.* = undefined;
             }
             write_index += 1;
         }
         if (removed == 0) return 0;
-        self.pending.items.len = write_index;
-        if (write_index == 0) self.originals_sorted_ascending = true;
+        if (write_index == 0) {
+            self.clearLive();
+            self.originals_sorted_ascending = true;
+            return removed;
+        }
+        self.pending.items.len = self.pending_start + write_index;
+        self.compactRetiredPrefix(false);
         return removed;
     }
 
@@ -914,11 +971,12 @@ pub const Queue = struct {
         var range_start = smallest_acknowledged;
         var range_end = range_start +
             ack.ranges[ack.ranges.len - 1].ack_range_length;
+        const items = self.pendingSlice();
         var write_index: usize = 0;
         var removed: usize = 0;
         var removed_payload_bytes: usize = 0;
 
-        for (self.pending.items, 0..) |*entry, read_index| {
+        for (items, 0..) |*entry, read_index| {
             const packet_number = entry.original_packet_number.?;
             while (packet_number > range_end and range_index != 0) {
                 const relation = ack.ranges[range_index - 1];
@@ -939,7 +997,7 @@ pub const Queue = struct {
                 continue;
             }
             if (write_index != read_index) {
-                self.pending.items[write_index] = entry.*;
+                items[write_index] = entry.*;
                 entry.* = undefined;
             }
             write_index += 1;
@@ -951,8 +1009,13 @@ pub const Queue = struct {
         // repeating saturating arithmetic for every acknowledged packet.
         self.packet_number_copies -|= removed;
         self.payload_bytes -|= removed_payload_bytes;
-        self.pending.items.len = write_index;
-        if (write_index == 0) self.originals_sorted_ascending = true;
+        if (write_index == 0) {
+            self.clearLive();
+            self.originals_sorted_ascending = true;
+            return removed;
+        }
+        self.pending.items.len = self.pending_start + write_index;
+        self.compactRetiredPrefix(false);
         return removed;
     }
 
@@ -961,27 +1024,41 @@ pub const Queue = struct {
         start: u64,
         end: u64,
     ) usize {
+        const items = self.pendingSlice();
         const remove_start = self.lowerBoundOriginalPacketNumber(start);
         const remove_end = self.upperBoundOriginalPacketNumber(end);
         if (remove_start == remove_end) return 0;
 
         var removed_payload_bytes: usize = 0;
-        for (self.pending.items[remove_start..remove_end]) |*entry| {
+        for (items[remove_start..remove_end]) |*entry| {
             removed_payload_bytes += entry.payload_len;
             self.recycleEntry(entry);
         }
         const removed = remove_end - remove_start;
         self.packet_number_copies -|= removed;
         self.payload_bytes -|= removed_payload_bytes;
-        const remaining = self.pending.items.len - remove_end;
+        if (remove_start == 0) {
+            // ACKs normally retire a prefix. Leave the live suffix in place
+            // and reclaim the dead prefix only when the move is amortized.
+            self.pending_start += removed;
+            if (self.liveCount() == 0) {
+                self.clearLive();
+                self.originals_sorted_ascending = true;
+            } else {
+                self.compactRetiredPrefix(false);
+            }
+            return removed;
+        }
+        const remaining = items.len - remove_end;
         if (remaining != 0) {
             @memmove(
-                self.pending.items[remove_start .. remove_start + remaining],
-                self.pending.items[remove_end..],
+                items[remove_start .. remove_start + remaining],
+                items[remove_end..],
             );
         }
         self.pending.items.len -= removed;
-        if (self.pending.items.len == 0) {
+        if (self.liveCount() == 0) {
+            self.clearLive();
             self.originals_sorted_ascending = true;
         }
         return removed;
@@ -991,11 +1068,12 @@ pub const Queue = struct {
         self: *const Queue,
         packet_number: u64,
     ) usize {
+        const items = self.pendingSliceConst();
         var low: usize = 0;
-        var high = self.pending.items.len;
+        var high = items.len;
         while (low < high) {
             const mid = low + (high - low) / 2;
-            const candidate = self.pending.items[mid].original_packet_number.?;
+            const candidate = items[mid].original_packet_number.?;
             if (candidate < packet_number) {
                 low = mid + 1;
             } else {
@@ -1009,11 +1087,12 @@ pub const Queue = struct {
         self: *const Queue,
         packet_number: u64,
     ) usize {
+        const items = self.pendingSliceConst();
         var low: usize = 0;
-        var high = self.pending.items.len;
+        var high = items.len;
         while (low < high) {
             const mid = low + (high - low) / 2;
-            const candidate = self.pending.items[mid].original_packet_number.?;
+            const candidate = items[mid].original_packet_number.?;
             if (candidate <= packet_number) {
                 low = mid + 1;
             } else {
@@ -1042,10 +1121,9 @@ pub const Queue = struct {
         self: *Queue,
         entry: PendingDatagram,
     ) void {
-        if (self.pending.items.len != 0) {
-            const previous = self.pending.items[
-                self.pending.items.len - 1
-            ].original_packet_number;
+        const live = self.pendingSliceConst();
+        if (live.len != 0) {
+            const previous = live[live.len - 1].original_packet_number;
             const current = entry.original_packet_number.?;
             if (previous == null or current <= previous.?) {
                 self.originals_sorted_ascending = false;
@@ -1072,19 +1150,20 @@ pub const Queue = struct {
         self: *const Queue,
         packet_number: u64,
     ) ?usize {
-        for (self.pending.items, 0..) |entry, index| {
+        for (self.pendingSliceConst(), 0..) |entry, index| {
             if (entry.containsPacketNumber(packet_number)) return index;
         }
         return null;
     }
 
     fn removeGroupOrdered(self: *Queue, index: usize) PendingDatagram {
-        const removed = if (index == self.pending.items.len - 1)
+        const removed = if (index + 1 == self.liveCount())
             self.pending.pop().?
         else
-            self.pending.orderedRemove(index);
+            self.pending.orderedRemove(self.pending_start + index);
         self.removeEntryStats(&removed);
-        if (self.pending.items.len == 0) {
+        if (self.liveCount() == 0) {
+            self.clearLive();
             self.originals_sorted_ascending = true;
         }
         return removed;

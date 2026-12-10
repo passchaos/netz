@@ -19,7 +19,7 @@ test "QUIC recovery queue groups retransmissions and ACKs any copy" {
 
     try queue.recordRetransmission(candidate.group_index, 4);
     try std.testing.expectEqual(@as(usize, 1), queue.pendingCount());
-    try std.testing.expectEqual(@as(usize, 2), queue.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(usize, 2), queue.pendingSlice()[0].packetCount());
     try std.testing.expectEqual(@as(u64, 0), queue.groupIdForPacketNumber(0).?);
     try std.testing.expectEqual(@as(u64, 0), queue.groupIdForPacketNumber(4).?);
     try std.testing.expect(queue.ackAcknowledgesGroup(0, .{
@@ -85,13 +85,13 @@ test "QUIC recovery queue keeps initial packet number allocation-free" {
     const allocations_before = counting.allocations;
     _ = try queue.trackSent(42, "owned recovery payload");
     try std.testing.expectEqual(@as(usize, 1), counting.allocations - allocations_before);
-    try std.testing.expectEqual(@as(?u64, 42), queue.pending.items[0].original_packet_number);
-    try std.testing.expectEqual(@as(usize, 0), queue.pending.items[0].retransmission_packet_numbers.capacity);
+    try std.testing.expectEqual(@as(?u64, 42), queue.pendingSlice()[0].original_packet_number);
+    try std.testing.expectEqual(@as(usize, 0), queue.pendingSlice()[0].retransmission_packet_numbers.capacity);
 
     // Dynamic packet-number storage is deferred until a retransmission exists.
     try queue.recordRetransmission(0, 43);
-    try std.testing.expectEqual(@as(usize, 2), queue.pending.items[0].packetCount());
-    try std.testing.expect(queue.pending.items[0].retransmission_packet_numbers.capacity > 0);
+    try std.testing.expectEqual(@as(usize, 2), queue.pendingSlice()[0].packetCount());
+    try std.testing.expect(queue.pendingSlice()[0].retransmission_packet_numbers.capacity > 0);
 }
 
 test "QUIC recovery queue exposes stable uninitialized payload ownership" {
@@ -409,11 +409,11 @@ test "QUIC recovery queue keeps stable group identity across retransmissions" {
         group_id,
         queue.groupIdForPacketNumber(8).?,
     );
-    try std.testing.expectEqual(@as(u64, 8), queue.pending.items[0].newestPacketNumber());
+    try std.testing.expectEqual(@as(u64, 8), queue.pendingSlice()[0].newestPacketNumber());
     try std.testing.expectEqual(group_id, queue.groupIdForPacketNumber(4).?);
     try std.testing.expectEqual(group_id, queue.groupIdForPacketNumber(8).?);
     try std.testing.expect(queue.forgetPacketNumber(8));
-    try std.testing.expectEqual(@as(u64, 4), queue.pending.items[0].newestPacketNumber());
+    try std.testing.expectEqual(@as(u64, 4), queue.pendingSlice()[0].newestPacketNumber());
     try queue.recordRetransmission(0, 8);
     try std.testing.expect(queue.acknowledgePacketNumber(8));
     try std.testing.expect(!queue.containsGroupId(group_id));
@@ -432,8 +432,8 @@ test "QUIC recovery queue forgets middle retransmission without losing newest" {
     try queue.recordRetransmission(0, 4);
 
     try std.testing.expect(queue.forgetPacketNumber(2));
-    try std.testing.expectEqual(@as(u64, 4), queue.pending.items[0].newestPacketNumber());
-    try std.testing.expectEqual(@as(usize, 3), queue.pending.items[0].packetCount());
+    try std.testing.expectEqual(@as(u64, 4), queue.pendingSlice()[0].newestPacketNumber());
+    try std.testing.expectEqual(@as(usize, 3), queue.pendingSlice()[0].packetCount());
     try std.testing.expect(queue.packetNumberCandidate(1) != null);
     try std.testing.expect(queue.packetNumberCandidate(2) == null);
     try std.testing.expect(queue.packetNumberCandidate(3) != null);
@@ -467,7 +467,7 @@ test "QUIC recovery lookups survive ordered removals and ACK compaction" {
     try std.testing.expect(queue.forgetPacketNumber(30));
     try std.testing.expect(queue.packetNumberCandidate(30) == null);
     try std.testing.expect(queue.packetNumberCandidate(31) != null);
-    try std.testing.expectEqual(@as(usize, 1), queue.pending.items[1].packetCount());
+    try std.testing.expectEqual(@as(usize, 1), queue.pendingSlice()[1].packetCount());
     const after_forget_original = queue.stats();
     try std.testing.expectEqual(@as(usize, 2), after_forget_original.packet_number_copies);
     try std.testing.expectEqual(@as(usize, 1), after_forget_original.retransmission_copies);
@@ -528,7 +528,7 @@ test "QUIC recovery queue applies ACK ranges" {
     };
     try std.testing.expectEqual(@as(usize, 2), try queue.applyAck(ack));
     try std.testing.expectEqual(@as(usize, 1), queue.pendingCount());
-    try std.testing.expectEqual(@as(u64, 1), queue.pending.items[0].newestPacketNumber());
+    try std.testing.expectEqual(@as(u64, 1), queue.pendingSlice()[0].newestPacketNumber());
 }
 
 test "QUIC recovery queue applies one contiguous ACK range" {
@@ -550,7 +550,7 @@ test "QUIC recovery queue applies one contiguous ACK range" {
     );
     try std.testing.expectEqual(@as(usize, 5), queue.pendingCount());
     const expected = [_]u64{ 0, 2, 10, 12, 14 };
-    for (queue.pending.items, expected) |entry, packet_number| {
+    for (queue.pendingSlice(), expected) |entry, packet_number| {
         try std.testing.expectEqual(
             packet_number,
             entry.original_packet_number.?,
@@ -590,7 +590,7 @@ test "QUIC recovery single-range ACK falls back for out-of-order originals" {
     try std.testing.expectEqual(@as(usize, 1), queue.pendingCount());
     try std.testing.expectEqual(
         @as(u64, 10),
-        queue.pending.items[0].original_packet_number.?,
+        queue.pendingSlice()[0].original_packet_number.?,
     );
 }
 
@@ -634,9 +634,9 @@ test "QUIC recovery queue compacts ACKed ranges without reordering survivors" {
 
     try std.testing.expectEqual(@as(usize, 2), try queue.applyAck(ack));
     try std.testing.expectEqual(@as(usize, 3), queue.pendingCount());
-    try std.testing.expectEqual(@as(u64, 1), queue.pending.items[0].newestPacketNumber());
-    try std.testing.expectEqual(@as(u64, 3), queue.pending.items[1].newestPacketNumber());
-    try std.testing.expectEqual(@as(u64, 5), queue.pending.items[2].newestPacketNumber());
+    try std.testing.expectEqual(@as(u64, 1), queue.pendingSlice()[0].newestPacketNumber());
+    try std.testing.expectEqual(@as(u64, 3), queue.pendingSlice()[1].newestPacketNumber());
+    try std.testing.expectEqual(@as(u64, 5), queue.pendingSlice()[2].newestPacketNumber());
 }
 
 test "QUIC recovery queue applies large ACK range sets in one pass" {
@@ -660,7 +660,7 @@ test "QUIC recovery queue applies large ACK range sets in one pass" {
 
     try std.testing.expectEqual(@as(usize, 41), try queue.applyAck(ack));
     try std.testing.expectEqual(@as(usize, 40), queue.pendingCount());
-    for (queue.pending.items, 0..) |entry, index| {
+    for (queue.pendingSlice(), 0..) |entry, index| {
         try std.testing.expectEqual(
             @as(u64, @intCast(index * 2 + 1)),
             entry.newestPacketNumber(),
@@ -699,7 +699,7 @@ test "QUIC recovery sorted range merge matches conservative membership scan" {
     );
     try std.testing.expectEqual(scanned.pendingCount(), merged.pendingCount());
     try std.testing.expectEqual(scanned.stats().payload_bytes, merged.stats().payload_bytes);
-    for (scanned.pending.items, merged.pending.items) |expected, actual| {
+    for (scanned.pendingSlice(), merged.pendingSlice()) |expected, actual| {
         try std.testing.expectEqual(
             expected.original_packet_number,
             actual.original_packet_number,
@@ -746,7 +746,7 @@ test "QUIC recovery sorted range merge matches generated ACK patterns" {
             merged.pendingCount(),
         );
         try std.testing.expectEqual(scanned.stats(), merged.stats());
-        for (scanned.pending.items, merged.pending.items) |expected, actual| {
+        for (scanned.pendingSlice(), merged.pendingSlice()) |expected, actual| {
             try std.testing.expectEqual(
                 expected.original_packet_number,
                 actual.original_packet_number,
@@ -856,7 +856,7 @@ test "QUIC recovery queue schedules packet-threshold loss once per newest copy" 
     try std.testing.expect(queue.packetThresholdCandidate(4, quic.packet_space.default_packet_threshold) == null);
     try std.testing.expectEqualStrings(
         "zero",
-        queue.pending.items[0].payload(),
+        queue.pendingSlice()[0].payload(),
     );
 
     const ack = quic.AckFrame{
