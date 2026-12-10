@@ -41,6 +41,15 @@ an advanced lifecycle or edge case.
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
 | 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http3-push` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-multipath` | `run-websocket-auth` | `run-webtransport-handshake-stream` |
 
+The examples cover the protocol features that need a runnable shape: basic
+exchange; TLS and certificate verification; streaming and duplex bodies with
+trailers; HTTP/2 and HTTP/3 server push; QUIC 0-RTT resumption; RFC 10069
+multipath aggregation and failover; WebSocket close handshakes and RFC
+8441/9220; WebTransport streams, DATAGRAMs, close metadata and HTTP/2
+capsules. Advanced HTTP policies (redirects, proxies, pooling, Alt-Svc,
+SOCKS5, content coding, cookies, forms, digests) are in the HTTP section;
+benchmarks live in `examples/benchmarks/`.
+
 ## HTTP
 
 ```sh
