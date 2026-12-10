@@ -60,7 +60,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` |
 | 2. Composition | `run-http2-h2c-upgrade`, `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client`, `run-http3-mutual-tls` |
-| 3. Advanced | HTTP/1.1: `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http1-connect-tunnel`, `run-http1-respond-close`, `run-http1-forward-proxy`, `run-http1-connect-udp`, `run-http1-connect-ip`. HTTP/2: `run-http2-duplex`, `run-http2-streaming`, `run-http2-duplex-stream`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http2-serve`, `run-http2-serve-until`, `run-http2-serve-concurrent`, `run-http2-concurrent`, `run-http2-connect-udp`, `run-http2-connect-ip`. HTTP/3: `run-http3-duplex`, `run-http3-multipath`, `run-http3-connect-udp`, `run-http3-connect-udp-dispatcher`, `run-http3-connect-ip`, `run-http3-connect-ip-dispatcher`, `run-http3-fetch`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-endpoint-handlers`, `run-http3-endpoint-stream`, `run-http3-0rtt`, `run-http3-0rtt-rejected`, `run-http3-0rtt-too-early`, `run-http3-goaway`, `run-http3-client-goaway` |
+| 3. Advanced | HTTP/1.1: `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http1-connect-tunnel`, `run-http1-respond-close`, `run-http1-forward-proxy`, `run-http1-connect-udp`, `run-http1-connect-ip`. HTTP/2: `run-http2-duplex`, `run-http2-streaming`, `run-http2-duplex-stream`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http2-serve`, `run-http2-serve-until`, `run-http2-serve-concurrent`, `run-http2-concurrent`, `run-http2-connect-tunnel`, `run-http2-connect-udp`, `run-http2-connect-ip`. HTTP/3: `run-http3-duplex`, `run-http3-multipath`, `run-http3-connect-udp`, `run-http3-connect-udp-dispatcher`, `run-http3-connect-ip`, `run-http3-connect-ip-dispatcher`, `run-http3-fetch`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-endpoint-handlers`, `run-http3-endpoint-stream`, `run-http3-0rtt`, `run-http3-0rtt-rejected`, `run-http3-0rtt-too-early`, `run-http3-goaway`, `run-http3-client-goaway` |
 
 ### QUIC
 
@@ -88,8 +88,8 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel,
-CONNECT tunnel, pipelined batch API, failed-read error responses and the
-absolute-form forward proxy; TLS and certificate verification, including
+CONNECT tunnel, traditional HTTP/2 CONNECT tunnel, pipelined batch API,
+failed-read error responses and the absolute-form forward proxy; TLS and certificate verification, including
 HTTP/3 client certificates; streaming and
 duplex bodies with trailers on HTTP/1.1, HTTP/2 and HTTP/3; HTTP/2 and HTTP/3
 server push including CANCEL_PUSH; h2c prior knowledge and the HTTP/1.1
@@ -131,6 +131,7 @@ zig build run-http1-connect-udp
 zig build run-http1-connect-ip
 zig build run-http2-h2c
 zig build run-http2-h2c-upgrade
+zig build run-http2-connect-tunnel
 zig build run-http2-push
 zig build run-http2-goaway
 zig build run-http2-duplex

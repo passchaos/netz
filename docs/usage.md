@@ -118,7 +118,9 @@ std.debug.print("{t} {d}: {s}\n", .{
   authority-form CONNECT and returns a `Tunnel` after a 2xx response;
   `Connection.acceptConnectTunnel` writes 200 Connection Established and
   hands off the transport. The same `Tunnel` read/write rules apply. See
-  `zig build run-http1-connect-tunnel`.
+  `zig build run-http1-connect-tunnel`. HTTP/2 traditional CONNECT uses
+  `Connection.openConnectTunnel`/`acceptConnectTunnel` with an authority-form
+  `host:port`; see `zig build run-http2-connect-tunnel`.
 - Absolute-form forward proxy: `Client.requestForwardProxyUri*` sends
   `GET http://origin/... HTTP/1.1` with proxy-only headers appended;
   `startForwardProxyUri*` returns the streaming `RequestWriter` form. The
