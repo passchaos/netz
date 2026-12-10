@@ -304,15 +304,16 @@ aliases on this host. Preconfigured (externally negotiated) transports keep
 PMTUD opt-in through `PreconfiguredConnectionOptions.enable_pmtud`.
 Evidence: `docs/evidence/quic_pmtud_default/2026-12-09/`.
 
-At `11164430`, the 4-MiB four-stream download matrix (12 samples per cell,
-Go 1.24.13, PMTUD off) measures medians 253.25 (netz/netz), 168.48 (netz
-client + quic-go server), 239.41 (quic-go client + netz server) and 157.67
-(quic-go/quic-go) logical MiB/s. netz/netz is 60.6% ahead of
-quic-go/quic-go; the netz receiver is 5.8% ahead of the quic-go receiver
-against the same netz server, reversing the 10-16% receiver deficit recorded
-at `4117b94`; and the netz server sender is 50% ahead. ACK decimation is not
-indicated by throughput for this shape; the extra netz feedback datagrams
-remain a CPU-cost observation. Evidence:
+At `11164430`, the 4-MiB four-stream matrices (12 samples per cell, Go
+1.24.13, PMTUD off) measure download medians 253.25 (netz/netz), 168.48
+(netz client + quic-go server), 239.41 (quic-go client + netz server) and
+157.67 (quic-go/quic-go) logical MiB/s, and upload medians 230.19, 226.46,
+169.57 and 164.93. netz/netz is 60.6% ahead of quic-go/quic-go on download
+and 39.6% on upload; the netz receiver is 5.8% ahead on download and
+1.6-2.8% on upload, reversing the 10-16% receiver deficit recorded at
+`4117b94`; the netz sender is 50% ahead on download and 36-37% on upload.
+ACK decimation is not indicated by throughput for these shapes; the extra
+netz feedback datagrams remain a CPU-cost observation. Evidence:
 `docs/evidence/http3_download_head/2026-12-10/README.md`.
 
 The high-level `writeBodyFragment` path now caps its first fragment at

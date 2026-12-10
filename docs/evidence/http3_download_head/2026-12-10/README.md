@@ -36,11 +36,33 @@ output: [matrix-download.log](matrix-download.log).
 - Sender effect against the same netz client: netz/netz 253.25 versus netz
   client + quic-go server 168.48, about 50% ahead.
 
+## Upload matrix
+
+Same command with `upload`, same host and revision. Raw output:
+[matrix-upload.log](matrix-upload.log).
+
+| role pair | min | median | mean | max |
+| --- | --- | --- | --- | --- |
+| netz client + netz server | 215.66 | 230.19 | 227.47 | 240.14 |
+| netz client + quic-go server | 202.08 | 226.46 | 227.21 | 247.91 |
+| quic-go client + netz server | 167.51 | 169.57 | 169.84 | 174.85 |
+| quic-go client + quic-go server | 157.05 | 164.93 | 165.63 | 174.81 |
+
+- netz/netz versus quic-go/quic-go: 230.19 versus 164.93 at the median,
+  about 39.6% ahead.
+- Sender effect against the same netz server: netz client 230.19 versus
+  quic-go client 169.57, about 35.7% ahead; against the same quic-go
+  server: 226.46 versus 164.93, about 37.3% ahead.
+- Receiver effect against the same sender: netz server 230.19 versus
+  quic-go server 226.46 (about 1.6%), and 169.57 versus 164.93 (about
+  2.8%).
+
 ## Conclusion
 
 The receiver deficit recorded at the `4117b94` sendmmsg matrix (10-16%
 against the quic-go receiver) is reversed at the current HEAD: the netz
 receiver is ahead of the quic-go receiver against the same netz server, and
-the full netz pair is 60.6% ahead of quic-go/quic-go. ACK decimation is not
-indicated by throughput for this shape; the extra netz feedback datagrams
-remain a CPU-cost observation, not a measured download gap.
+the full netz pair is 60.6% ahead of quic-go/quic-go on download and 39.6%
+ahead on upload. ACK decimation is not indicated by throughput for this
+shape; the extra netz feedback datagrams remain a CPU-cost observation, not
+a measured gap.
