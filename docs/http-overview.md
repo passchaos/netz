@@ -64,7 +64,9 @@ admission closes it before sending the HTTP/1 Upgrade request. The TCP-opening
 Upgrade constructors retain the same cleanup responsibility when the budget
 expires after connect. Successful `H2cUpgradeResult` values own both the H2
 connection and consumed 101 metadata. The [h2c ownership regressions](evidence/h2c_upgrade_ownership/2026-11-24/README.md)
-cover both budget forms and observe one close and peer EOF.
+cover both budget forms and observe one close and peer EOF. The runnable
+Upgrade shape is `zig build run-http2-h2c-upgrade`: the server answers 101,
+adopts the connection and serves the original request as stream 1.
 
 ## Unified client and request path
 

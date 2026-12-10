@@ -96,6 +96,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/2 h2c local client/server example",
     },
     .{
+        .exe_name = "netz-http2-h2c-upgrade",
+        .path = "examples/http/http2_h2c_upgrade.zig",
+        .run_step = "run-http2-h2c-upgrade",
+        .description = "Run the HTTP/2 h2c HTTP/1.1 Upgrade example",
+    },
+    .{
         .exe_name = "netz-http2-push",
         .path = "examples/http/http2_push.zig",
         .run_step = "run-http2-push",

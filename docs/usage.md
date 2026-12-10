@@ -389,7 +389,10 @@ Use the manual accept/serve loop when a handler needs the connection itself,
 such as `Connection.peerAddress()` or TLS metadata. See
 `zig build run-http-server-serve-until`.
 
-- HTTP/2 h2c: `zig build run-http2-h2c`.
+- HTTP/2 h2c: `zig build run-http2-h2c` (prior knowledge) and
+  `zig build run-http2-h2c-upgrade` (`Upgrade: h2c`, 101, original request on
+  stream 1). The Upgrade entry points are `Server.acceptUpgrade*` and
+  `Client.requestUriUpgrade*`/`connectUpgrade*`.
 - HTTP/2 server loop: `Server.serveConnection(context, handler,
   max_requests)` accepts one connection, runs owned-request handlers and sends
   GOAWAY after the bound; `serveConcurrent` accepts a bounded batch of
