@@ -57,6 +57,13 @@ ms) as the process floated across busy host CPUs, so the pinned run is the
 primary result and matches the macOS 1.49x reference. Evidence:
 `docs/evidence/http2_body_hyper_ab/2026-12-09/`.
 
+At `ffa5455c`, a HEAD refresh of the pinned Linux A/B again won all 8
+interleaved pairs: 16-KiB medians 17,659.5 versus 37,087.5 ns (2.1x) and
+1-MiB medians 1,015,854 versus 1,391,351 ns (1.37x). The 1-MiB absolute
+values are slightly above the 2026-12-09 run (940,061.5 ns) but the ordering
+and margins are unchanged. Evidence:
+`docs/evidence/http2_body_hyper_ab/2026-12-10-linux/`.
+
 h2c end-to-end shapes at `cffe06b0` (netz medians versus Hyper criterion
 runs): consecutive empty 45.8 versus 53.0 us (1.16x), 10-byte POST 44.2 versus
 81.7 us (1.85x), 100-KiB POST 91.5 versus 187.5 us (2.05x), parallel x10 empty
