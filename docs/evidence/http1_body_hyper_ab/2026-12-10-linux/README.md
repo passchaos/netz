@@ -1,13 +1,14 @@
 # HTTP/1 body vs Hyper — Linux A/B and syscall attribution (2026-12-10)
 
 Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
-Revision: `341ae73c`. Hyper fixture: the checked-in `tools/hyper_http1_body`
-crate built with `cargo build --release --offline --locked` (Hyper 1.11.0).
-The Linux host's local Hyper checkout is at `084473f7` (version 1.11.0);
-the Hyper gate's stricter `67ace648` pin could not be re-run at HEAD because
-the shared checkout is a different 1.11.0 commit. The pipeline code path is
-unchanged since the recorded 1.112x gate, so the body comparisons here are
-the 1.11.0-version results from `084473f7`.
+Revision: `341ae73c` for the body A/Bs below; the pipeline and 1-MiB body
+gate was re-run at HEAD `742232d1` against the pinned Hyper revision (see
+"Pinned-Hyper gate rerun"). Hyper fixture: the checked-in
+`tools/hyper_http1_body` crate built with
+`cargo build --release --offline --locked` (Hyper 1.11.0). The body A/Bs in
+this record were measured against the Linux host's local Hyper checkout at
+`084473f7` (version 1.11.0); the gate's stricter `67ace648` pin was re-run
+separately through a temporary worktree and confirms the same directions.
 
 ## Workload
 
@@ -339,6 +340,52 @@ symbols are kernel addresses, and the largest user-space entries are
 `readChunkSize` (0.83%) and `fmt.parseInt` (0.68%), so no user-space chunked
 hotspot is indicated.
 
+## Pinned-Hyper gate rerun at `742232d1` (2026-12-10)
+
+The full gate (`tools/interop/http1_hyper_benchmark.sh`) was re-run at HEAD
+`742232d1` with `HYPER_ROOT` pointed at a temporary worktree of the pinned
+revision `67ace6484db5d4a15367013847768f5f94f4b97d`; the shared checkout at
+`084473f7` was left untouched and clean. Environment record: host
+`robot-NUC13RNGi5`, x86_64, kernel `6.8.0-151-generic`, Zig 0.16.0, rustc
+`1.102.0-nightly`, ReleaseFast, 5 ABBA samples pinned to CPU 0. Binary
+SHA-256: pipeline netz `9219af19ca17f41278543cee24b275df40482374c05cbfb042f8005bd78eb28a`
+versus Hyper `cd4a76268926ee489b7a3fedf193e3d4abec9ae5f76583f171506e2461d36439`;
+body netz `f3a0ba9dfad297a264360b2e22030692bfa29cb266309033dbe346bf046e606a`
+versus Hyper `b337eb210032996d2ec9edc14f3ef460319ace5fa3433199408d44c2766b6db3`.
+Raw gate logs are archived as `pinned-gate-pipeline.log`,
+`pinned-gate-body-fixed.log` and `pinned-gate-body-chunked.log` in this
+directory.
+
+Pipeline (16-deep, 200 warmup + 2,000 measured requests):
+
+| Sample | netz ns/req | Hyper ns/req |
+| --- | --- | --- |
+| 1 | 579 | 624 |
+| 2 | 546 | 622 |
+| 3 | 554 | 637 |
+| 4 | 551 | 638 |
+| 5 | 558 | 623 |
+
+netz wins 5/5: median 554 versus 624 ns/request (1.126x), ranges 546-579
+versus 622-638 ns.
+
+Streaming body (1 MiB body, 16-KiB chunks, 20 warmup + 200 measured):
+
+| Sample | fixed netz ns | fixed Hyper ns | chunked netz ns | chunked Hyper ns |
+| --- | --- | --- | --- | --- |
+| 1 | 208,132 | 231,604 | 242,133 | 332,924 |
+| 2 | 222,058 | 231,754 | 242,953 | 332,969 |
+| 3 | 219,901 | 233,984 | 239,656 | 334,064 |
+| 4 | 222,263 | 234,699 | 224,279 | 334,241 |
+| 5 | 219,661 | 232,182 | 220,307 | 307,743 |
+
+Fixed: netz wins 5/5, median 219,901 versus 232,182 ns (1.056x), ranges
+208,132-222,263 versus 231,604-234,699 ns. Chunked: netz wins 5/5, median
+239,656 versus 332,969 ns (1.389x), ranges 220,307-242,953 versus
+307,743-334,241 ns. Every netz sample beats every Hyper sample in all three
+workloads, so the pinned gate satisfies the strict interleaved-A/B rule.
+The chunked result is CPU 0 only; the two-core control above remains parity.
+
 ## Conclusion
 
 The macOS 16-KiB parity does not hold on Linux by default: the small-body
@@ -349,4 +396,7 @@ is about 24% ahead of Hyper in the same-session A/B, with one send, one
 receive and one poll per side per exchange, while the 1-MiB body remains
 ahead and neutral under the prefetch. Coalescing is the default after the
 `3e2ef023` audit; `coalesce_head = false` or `flushHead()` keeps headers-first
-streaming possible.
+streaming possible. The pinned-Hyper gate re-run at HEAD (`742232d1`,
+`67ace648`) confirms the current shape end to end: pipeline 1.126x, 1-MiB
+fixed body 1.056x and 1-MiB chunked body 1.389x, with every netz sample
+ahead of every Hyper sample.

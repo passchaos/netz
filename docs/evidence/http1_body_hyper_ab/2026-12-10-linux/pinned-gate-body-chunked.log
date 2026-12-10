@@ -1,0 +1,146 @@
+record=environment protocol=http1 workload=streaming-body samples=5 schedule=abba cpu=0 host=robot-NUC13RNGi5 arch=x86_64 kernel=6.8.0-151-generic zig=0.16.0 rustc=1.102.0-nightly netz_build_mode=ReleaseFast hyper_revision=67ace6484db5d4a15367013847768f5f94f4b97d netz_binary_sha256=f3a0ba9dfad297a264360b2e22030692bfa29cb266309033dbe346bf046e606a hyper_binary_sha256=b337eb210032996d2ec9edc14f3ef460319ace5fa3433199408d44c2766b6db3 hyper_lock_sha256=db336fa1c2df67362ee6cc7209176e082e14b7ae428cbc32ebb0c552d4936b9d complete=true
+record=run protocol=http1 workload=streaming-body sample=1 implementation=netz schedule=abba cpu=0
+HTTP/1 streaming body benchmark
+  io backend: zio-std-io
+  server backend: main
+  client backend: main
+  coalesce head: true
+  mode: chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 242133
+  aggregate body MiB/s: 8259
+  checksum: 4224240
+record=config implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=48426740 ns_per_roundtrip=242133 aggregate_MiB_s=8259 complete=true
+record=run protocol=http1 workload=streaming-body sample=1 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 streaming body benchmark
+  io backend: hyper-tokio
+  mode: Chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 332924
+  aggregate body MiB/s: 6007
+  checksum: 230686720
+record=config implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=66584967 ns_per_roundtrip=332924 aggregate_MiB_s=6007 complete=true
+record=run protocol=http1 workload=streaming-body sample=2 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 streaming body benchmark
+  io backend: hyper-tokio
+  mode: Chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 332969
+  aggregate body MiB/s: 6006
+  checksum: 230686720
+record=config implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=66593861 ns_per_roundtrip=332969 aggregate_MiB_s=6006 complete=true
+record=run protocol=http1 workload=streaming-body sample=2 implementation=netz schedule=abba cpu=0
+HTTP/1 streaming body benchmark
+  io backend: zio-std-io
+  server backend: main
+  client backend: main
+  coalesce head: true
+  mode: chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 242953
+  aggregate body MiB/s: 8232
+  checksum: 4224240
+record=config implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=48590749 ns_per_roundtrip=242953 aggregate_MiB_s=8232 complete=true
+record=run protocol=http1 workload=streaming-body sample=3 implementation=netz schedule=abba cpu=0
+HTTP/1 streaming body benchmark
+  io backend: zio-std-io
+  server backend: main
+  client backend: main
+  coalesce head: true
+  mode: chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 239656
+  aggregate body MiB/s: 8345
+  checksum: 4224240
+record=config implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=47931284 ns_per_roundtrip=239656 aggregate_MiB_s=8345 complete=true
+record=run protocol=http1 workload=streaming-body sample=3 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 streaming body benchmark
+  io backend: hyper-tokio
+  mode: Chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 334064
+  aggregate body MiB/s: 5986
+  checksum: 230686720
+record=config implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=66812932 ns_per_roundtrip=334064 aggregate_MiB_s=5986 complete=true
+record=run protocol=http1 workload=streaming-body sample=4 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 streaming body benchmark
+  io backend: hyper-tokio
+  mode: Chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 334241
+  aggregate body MiB/s: 5983
+  checksum: 230686720
+record=config implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=66848397 ns_per_roundtrip=334241 aggregate_MiB_s=5983 complete=true
+record=run protocol=http1 workload=streaming-body sample=4 implementation=netz schedule=abba cpu=0
+HTTP/1 streaming body benchmark
+  io backend: zio-std-io
+  server backend: main
+  client backend: main
+  coalesce head: true
+  mode: chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 224279
+  aggregate body MiB/s: 8917
+  checksum: 4224480
+record=config implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=44855945 ns_per_roundtrip=224279 aggregate_MiB_s=8917 complete=true
+record=run protocol=http1 workload=streaming-body sample=5 implementation=netz schedule=abba cpu=0
+HTTP/1 streaming body benchmark
+  io backend: zio-std-io
+  server backend: main
+  client backend: main
+  coalesce head: true
+  mode: chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 220307
+  aggregate body MiB/s: 9078
+  checksum: 4224240
+record=config implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=netz protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=zio-std-io server_io=zio-std-io server_backend=main client_backend=main coalesce_head=true connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=44061584 ns_per_roundtrip=220307 aggregate_MiB_s=9078 complete=true
+record=run protocol=http1 workload=streaming-body sample=5 implementation=hyper schedule=abba cpu=0
+Hyper HTTP/1 streaming body benchmark
+  io backend: hyper-tokio
+  mode: Chunked
+  body bytes/direction: 1048576
+  chunk bytes: 16384
+  warmup iterations: 20
+  iterations: 200
+  ns/round-trip: 307743
+  aggregate body MiB/s: 6498
+  checksum: 230686720
+record=config implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200
+record=result implementation=hyper protocol=http1 transport=tcp workload=streaming-body benchmark_scope=same-application-shape client_io=hyper-tokio server_io=hyper-tokio connection_scope=persistent mode=chunked body_bytes=1048576 chunk_bytes=16384 warmup=20 iterations=200 measured_body_bytes=419430400 server_received_requests=220 elapsed_ns=61548698 ns_per_roundtrip=307743 aggregate_MiB_s=6498 complete=true

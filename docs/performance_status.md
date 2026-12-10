@@ -42,8 +42,15 @@ versus Hyper 329,042-337,834 ns (8/8, about 1.36x), while the same shape on
 CPUs 0-1 is parity (4/8), so the chunked lead is single-core-pinned. A
 two-CPU pinned control for the pipeline (6 ABBA pairs) measured netz 611-630
 ns versus Hyper 676-729 ns, the same 0.90 netz/Hyper ratio as the
-single-CPU gate, so the result is not a pinning-width artifact. Evidence:
-`docs/evidence/http1_hyper_ab/2026-12-09/`.
+single-CPU gate, so the result is not a pinning-width artifact. A HEAD rerun
+at `742232d1` with the gate's pinned Hyper `67ace648` (temporary worktree,
+shared checkout untouched, 5 ABBA samples, CPU 0) measured 554 versus 624
+ns/request for the pipeline (1.126x), 219,901 versus 232,182 ns for the
+1-MiB fixed body (1.056x) and 239,656 versus 332,969 ns for the 1-MiB
+chunked body (1.389x); every netz sample beat every Hyper sample in all
+three workloads. Evidence:
+`docs/evidence/http1_hyper_ab/2026-12-09/` and
+`docs/evidence/http1_body_hyper_ab/2026-12-10-linux/README.md`.
 
 At `341ae73c`, the body A/B harness on Linux (16-KiB streaming body, CPUs
 0-1, eight interleaved pairs) has Hyper ahead at 16 KiB: Hyper 12,245-12,762
