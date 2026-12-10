@@ -121,6 +121,14 @@ receiver is 77% user-space with no single hotspot. Receiver work is the next
 Linux target. Evidence:
 `docs/evidence/quic_sendmmsg/2026-12-10/README.md`.
 
+A direct Linux `recvmmsg` receive fast path (with per-message ECN control)
+cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to
+3,264 `recvmmsg` plus 685 `io_uring_enter`) but did not improve throughput:
+the single-stream shapes regressed from the extra shallow-queue attempt and
+the four-stream shapes stayed inside the baseline range. The candidate was
+rejected and zio remains at `4117b94`; the remaining receiver gap is
+user-space per-packet work. Evidence: the same file.
+
 At `1e3b1a1d`, a one-chunk HTTP/3 body batch routes through the fragment
 path instead of the multi-chunk batch preflight. A fixed-binary ReleaseFast
 A/B swept the single-stream 4-MiB upload at 272.3-283.7 versus 184.9-203.8

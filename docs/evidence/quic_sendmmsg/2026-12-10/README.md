@@ -208,6 +208,43 @@ logic to sum the sent prefix, preserving FIN/flow-control/congestion
 semantics, and adding a bulk-write benchmark shape because the current raw
 benchmark caps each write to one datagram.
 
+## Rejected: direct recvmmsg receive fast path
+
+The receiver profile above pointed at the receive/ACK syscall path, so a
+direct Linux `recvmmsg` fast path was tried in zio's multi-message receive,
+mirroring the adopted `sendmmsg` send fast path and carrying per-message
+control buffers so ECN reception keeps working. The QUIC endpoint asks for 16
+messages with control buffers, which the waiting path serves with one
+`io_uring` receive per message: a strace of the 4-stream download client
+counted 29,349 `io_uring_enter` calls and zero `recvmmsg` for 16 MiB. With the
+candidate fast path the same shape counted 3,264 `recvmmsg`, 685
+`io_uring_enter` and 2,143 `sendmmsg`, a 4.9x syscall reduction.
+
+Fixed ReleaseFast binaries were compared in ABBA order (`--bench --netz-only`,
+4 MiB per stream, one warmup and three samples per invocation). Values are
+`logical_MiB_s` ranges over three baseline and three candidate invocations:
+
+| shape | baseline | candidate |
+| --- | --- | --- |
+| download 1 stream | 244.6-262.4 | 225.9-264.5 |
+| download 4 streams | 197.5-222.7 | 185.9-216.9 |
+| upload 1 stream | 252.5-283.3 | 241.2-252.7 |
+| upload 4 streams | 205.3-233.4 | 219.0-246.4 |
+
+The single-stream shapes regress because the fast path adds one failed
+non-blocking attempt whenever the receive queue is shallow, while the
+four-stream upload improves and the four-stream download stays inside the
+baseline range. No shape is a strict sweep, so the candidate was rejected and
+the local zio tree was restored to `4117b94`; netz keeps that pin.
+
+The syscall reduction did not raise throughput because the download receiver
+is not syscall-bound in this harness: the quic-go client spends 47% of its
+time in the benchmark's per-byte payload verification yet still receives
+faster, so the remaining receiver gap is user-space per-packet work
+(decryption, frame routing, stream insertion), not syscall count. Future
+receiver work should target that per-packet cost rather than further batching
+of the socket boundary.
+
 ## Decision
 
 Adopted. The targeted bulk shape is a strict fixed-binary sweep, the standard
