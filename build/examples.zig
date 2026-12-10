@@ -508,6 +508,12 @@ pub const specs = [_]Spec{
         .description = "Run the RFC 8441 WebSocket-over-HTTP/2 echo example",
     },
     .{
+        .exe_name = "netz-websocket-h2-tls-echo",
+        .path = "examples/websocket/websocket_h2_tls_echo.zig",
+        .run_step = "run-websocket-h2-tls-echo",
+        .description = "Run the RFC 8441 WebSocket-over-HTTP/2 TLS echo example",
+    },
+    .{
         .exe_name = "netz-websocket-h3-echo",
         .path = "examples/websocket/websocket_h3_echo.zig",
         .run_step = "run-websocket-h3-echo",

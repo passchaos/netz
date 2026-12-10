@@ -53,9 +53,9 @@ Upgrade mapping; pin trust through the vail client's `server_verifier`. See
 limits.
 
 WebSocket follows the same version split: `Client`/`Server` are RFC 6455,
-`H2Client`/`H2Server` are RFC 8441 over HTTP/2, and `H3Client`/`H3Server` are
-RFC 9220 over HTTP/3 (the connection wrappers remain under
-`websocket.runtime.h3`).
+`H2Client`/`H2Server` are RFC 8441 over HTTP/2 (h2c or TLS/ALPN `h2`), and
+`H3Client`/`H3Server` are RFC 9220 over HTTP/3 (the connection wrappers remain
+under `websocket.runtime.h3`).
 
 Scatter/gather message sends:
 

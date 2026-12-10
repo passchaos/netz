@@ -75,7 +75,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | Level | Examples |
 | --- | --- |
 | 1. Minimal | `run-websocket-echo` |
-| 2. Composition | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` |
+| 2. Composition | `run-websocket-h2-echo`, `run-websocket-h2-tls-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` |
 | 3. Advanced | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
 
 ### WebTransport
@@ -101,7 +101,8 @@ Upgrade mapping, HTTP/2 DATAGRAM Capsules and HTTP/3 QUIC DATAGRAMs with typed
 Context ID 0 sessions; RFC 9484 CONNECT-IP configuration Capsules beside
 Context ID 0 IP packets over TLS HTTP/1.1, TLS HTTP/2 and HTTP/3; WebSocket
 close handshakes, RFC 7692 compression on
-H1, H2 and H3, caller-supplied byte-stream framing and RFC 8441/9220;
+H1, H2 and H3, caller-supplied byte-stream framing, RFC 8441 over cleartext and
+TLS, and RFC 9220;
 WebTransport streams, DATAGRAMs, close metadata, multi-session endpoint
 multiplexing on HTTP/3 and HTTP/2, HTTP/2 capsule streams, and reconnecting
 HTTP/2 transport generations. Advanced HTTP
@@ -218,12 +219,14 @@ zig build run-websocket-compression
 zig build run-websocket-stream-adapter
 zig build run-websocket-wss-echo
 zig build run-websocket-h2-echo
+zig build run-websocket-h2-tls-echo
 zig build run-websocket-h3-echo
 zig build run-websocket-h3-compression
 zig build run-websocket-h2-compression
 ```
 
-`run-websocket-h2-echo` is RFC 8441 over HTTP/2; `run-websocket-h3-echo` is
+`run-websocket-h2-echo` is RFC 8441 over cleartext HTTP/2 and
+`run-websocket-h2-tls-echo` is the same over TLS/ALPN `h2`; `run-websocket-h3-echo` is
 RFC 9220 over HTTP/3. `run-websocket-compression` negotiates RFC 7692
 permessage-deflate with bounded windows and round-trips a compressible
 message through both negotiated contexts. `run-websocket-stream-adapter`
