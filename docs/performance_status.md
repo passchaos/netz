@@ -142,6 +142,13 @@ receiver has every netz sample above every quic-go sample: 179.6 versus
 (+60%) at the median of medians. Evidence:
 `docs/evidence/http3_upload_sender_head/2026-12-10/README.md`.
 
+At `527ce9d2`, the upload server receiver comparison (same netz client
+sender) has the netz server ahead of the quic-go server: 4-stream high mode
+178.7-185.9 versus 169.1-178.4 MiB/s and 1-stream 182.3-183.3 versus
+166.2-176.5, with one shared-host stall block near 97 MiB/s in each cell.
+The earlier 12% netz server receiver deficit is reversed. Evidence:
+`docs/evidence/http3_upload_server_receiver_head/2026-12-10/README.md`.
+
 A direct Linux `recvmmsg` receive fast path (with per-message ECN control)
 cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to
 3,264 `recvmmsg` plus 685 `io_uring_enter`) but did not improve throughput:
