@@ -42,7 +42,7 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-stream-adapter` | `run-webtransport-handshake-stream`, `run-webtransport-h2-endpoint`, `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-endpoint-handlers`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-stream-adapter` | `run-webtransport-handshake-stream`, `run-webtransport-h2-endpoint`, `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel
@@ -50,7 +50,8 @@ and pipelined batch API; TLS and certificate verification; streaming and
 duplex bodies with
 trailers on HTTP/1.1, HTTP/2 and HTTP/3; HTTP/2 and HTTP/3 server push
 including CANCEL_PUSH; QUIC 0-RTT resumption and 1-RTT key updates; HTTP/3
-early requests; HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry
+early requests; multi-connection HTTP/3 handler serving; HTTP/2 and HTTP/3
+GOAWAY graceful shutdown and retry
 classification; HTTP/2 and HTTP/3 RFC 9218 priorities; RFC 10069 multipath
 aggregation
 and failover; WebSocket close
@@ -77,6 +78,7 @@ zig build run-http3-handshake
 zig build run-http3-push
 zig build run-http3-push-cancel
 zig build run-http3-priority
+zig build run-http3-endpoint-handlers
 zig build run-http3-0rtt
 zig build run-http3-goaway
 zig build run-http3-duplex

@@ -307,6 +307,11 @@ Use the manual accept/serve loop when a handler needs the connection itself,
 such as `Connection.peerAddress()` or TLS metadata. See
 `zig build run-http-server-serve-until`.
 
+- Multi-connection HTTP/3 server: `http3.runtime.EndpointServer` owns one UDP
+  socket and admits several QUIC/TLS connections; `serveHandlersUntil` runs
+  bounded workers for complete requests (with `stop_after_responses` or a
+  shutdown event), while `serveUntil` keeps direct session access for
+  streaming and Extended CONNECT. See `zig build run-http3-endpoint-handlers`.
 - HTTP/1.1 pipelining: `Connection.readRequestBatchInto` parses a fixed
   batch of pipelined requests without per-request allocation and returns the
   consumed byte length; `Connection.writeResponses` validates and flushes the

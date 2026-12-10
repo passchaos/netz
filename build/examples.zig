@@ -285,6 +285,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/3 RFC 9218 PRIORITY_UPDATE example",
     },
     .{
+        .exe_name = "netz-http3-endpoint-handlers",
+        .path = "examples/http/http3_endpoint_handlers.zig",
+        .run_step = "run-http3-endpoint-handlers",
+        .description = "Run the multi-connection HTTP/3 handler supervisor",
+    },
+    .{
         .exe_name = "netz-websocket-echo",
         .path = "examples/websocket/websocket_echo.zig",
         .run_step = "run-websocket-echo",
