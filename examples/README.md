@@ -7,6 +7,20 @@ external network access; the exception is `run-http3-fetch`, which defaults to
 a public HTTPS origin and accepts an explicit URI argument for local or remote
 targets.
 
+## Contents
+
+- [Layout](#layout)
+- [Learning path](#learning-path)
+- [HTTP](#http)
+- [QUIC](#quic)
+- [WebSocket](#websocket)
+- [WebTransport](#webtransport)
+- [MQTT and gRPC](#mqtt-and-grpc)
+- [Logging](#logging)
+- [Benchmarks](#benchmarks)
+- [Complete benchmark step list](#complete-benchmark-step-list)
+- [I/O backend note](#io-backend-note)
+
 ## Layout
 
 ```text

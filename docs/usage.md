@@ -9,6 +9,20 @@ per-protocol parity documents remain the feature authority; this page is the
 Every snippet below mirrors a runnable example under `examples/`; run
 `zig build examples` to compile-check all of them.
 
+## Contents
+
+- [1. Add the dependency](#1-add-the-dependency)
+- [2. Initialize the runtime](#2-initialize-the-runtime)
+- [3. Choose the entry point](#3-choose-the-entry-point)
+- [4. HTTP client quick start](#4-http-client-quick-start)
+- [5. HTTP server quick start](#5-http-server-quick-start)
+- [6. WebSocket](#6-websocket)
+- [7. WebTransport](#7-webtransport)
+- [8. QUIC directly](#8-quic-directly)
+- [9. Deadline, close and error conventions](#9-deadline-close-and-error-conventions)
+- [10. Limits and defaults](#10-limits-and-defaults)
+- [11. Where to go next](#11-where-to-go-next)
+
 ## 1. Add the dependency
 
 ```zig
