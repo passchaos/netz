@@ -115,9 +115,11 @@ replay through `Pool.Options.http3`. The native
 `http3.runtime.HandshakeClient.connectWithEarlyRequest` path takes a
 caller-prepared `PreparedEarlyRequest` plus a QUIC resumption cache and
 `EarlyDataLease`; it is the low-level form used when the request is prepared
-before the handshake. The unified client rejects a raw early-data offer during
-initialization and only exposes the managed path. The transport-level ticket
-and 0-RTT flow is demonstrated by `run-quic-0rtt`.
+before the handshake, while `requestWithEarlyData` prepares and replays one
+safe request end-to-end. The unified client rejects a raw early-data offer
+during initialization and only exposes the managed path. The complete H3
+ticket-cache and early-request flow is demonstrated by `run-http3-0rtt`;
+`run-quic-0rtt` shows the same resumption at the raw QUIC layer.
 
 Focused loopback evidence is in
 [the direct H3 delivery record](evidence/http_direct_h3/2026-11-20/README.md).
