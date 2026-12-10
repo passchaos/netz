@@ -65,7 +65,7 @@
     "transport": "tls12",
     "command": [
       "tools/interop/http2_h2spec.sh",
-      "/home/passchaos/project-z/netz/.zig-cache/o/c03241a856ae87bb640006dda56af949/netz-h2spec-server",
+      "~/project-z/netz/.zig-cache/o/c03241a856ae87bb640006dda56af949/netz-h2spec-server",
       "--tls12"
     ],
     "H2SPEC": "/tmp/netz-h2spec-reference-20261107/h2spec",

@@ -77,7 +77,7 @@
     "zig build test-lib -Dtest-filter='per-attempt receive timeout' -Dtest-filter='per-attempt receive' --summary all",
     "zig build test-lib -Dtest-filter='gRPC' --summary all",
     "zig build test-package --summary all",
-    "BAZEL=/nav_env/Temp/netz-grpc-bazel-bin/bazel-8.7.0-linux-arm64 TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel LD_LIBRARY_PATH=/home/passchaos/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all"
+    "BAZEL=/nav_env/Temp/netz-grpc-bazel-bin/bazel-8.7.0-linux-arm64 TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel LD_LIBRARY_PATH=~/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all"
   ],
   "remaining_gap": "grpc-core concurrent hedging remains a separate unimplemented feature; this change intentionally provides only the per-attempt receive timer on the existing sequential retry engine"
 }

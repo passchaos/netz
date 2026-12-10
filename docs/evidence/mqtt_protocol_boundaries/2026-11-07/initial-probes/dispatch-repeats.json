@@ -2,8 +2,8 @@
   {
     "argv": [
       "python3",
-      "/home/passchaos/project-z/netz/tools/interop/mqtt_mosquitto_vectors.py",
-      "/home/passchaos/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
+      "~/project-z/netz/tools/interop/mqtt_mosquitto_vectors.py",
+      "~/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
       "--only-equal-subscription-identifiers"
     ],
     "elapsed_seconds": 2.1304300269985106,
@@ -93,8 +93,8 @@
   {
     "argv": [
       "python3",
-      "/home/passchaos/project-z/netz/tools/interop/mqtt_mosquitto_vectors.py",
-      "/home/passchaos/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
+      "~/project-z/netz/tools/interop/mqtt_mosquitto_vectors.py",
+      "~/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
       "--only-equal-subscription-identifiers"
     ],
     "elapsed_seconds": 0.8983167959959246,
@@ -184,8 +184,8 @@
   {
     "argv": [
       "python3",
-      "/home/passchaos/project-z/netz/tools/interop/mqtt_mosquitto_vectors.py",
-      "/home/passchaos/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
+      "~/project-z/netz/tools/interop/mqtt_mosquitto_vectors.py",
+      "~/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
       "--only-equal-subscription-identifiers"
     ],
     "elapsed_seconds": 0.8963149019982666,

@@ -585,7 +585,7 @@
   },
   "references": {
     "a6": "https://github.com/grpc/proposal/blob/master/A6-client-retries.md",
-    "core_throttling": "/home/passchaos/Work/grpc/src/core/client_channel/retry_filter_legacy_call_data.cc",
+    "core_throttling": "~/Work/grpc/src/core/client_channel/retry_filter_legacy_call_data.cc",
     "java_hedging": "https://github.com/grpc/grpc-java/blob/master/core/src/main/java/io/grpc/internal/RetriableStream.java"
   },
   "validation_cache_policy": "Final repository gate reuses successful same-seed Zig test steps; five fresh TCP and three fresh TLS bridge QoS2 replays are recorded separately",

@@ -39,6 +39,6 @@ PASSED invalid-fragment: invalid-target-rejected
   "status": "passed",
   "passed": 37,
   "total": 37,
-  "report": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.final/report.json",
+  "report": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.final/report.json",
   "failures": []
 }

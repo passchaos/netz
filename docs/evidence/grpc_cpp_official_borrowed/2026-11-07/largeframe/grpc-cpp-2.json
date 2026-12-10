@@ -2,7 +2,7 @@
   "context": {
     "date": "2026-11-07T22:35:02+08:00",
     "host_name": "robot-NUC13RNGi5",
-    "executable": "/home/passchaos/Work/grpc/bazel-bin/test/cpp/microbenchmarks/bm_fullstack_streaming_ping_pong",
+    "executable": "~/Work/grpc/bazel-bin/test/cpp/microbenchmarks/bm_fullstack_streaming_ping_pong",
     "num_cpus": 32,
     "mhz_per_cpu": 5500,
     "cpu_scaling_enabled": true,

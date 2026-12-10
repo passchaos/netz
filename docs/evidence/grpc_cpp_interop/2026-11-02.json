@@ -45,7 +45,7 @@
     "server_io": "grpc-cpp-posix-event-engine",
     "host_bazel_note": "The host pixi Bazel reports 8.6.0- (@non-git), which the upstream 8.7.0 pin rejects; the official arm64 8.7.0 release binary was downloaded and passed via BAZEL."
   },
-  "command": "BAZEL=/nav_env/Temp/bazel-8.7.0 GRPC_ROOT=/nav_env/Work/grpc TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel GRPC_CPP_BUILD_TIMEOUT=45m LD_LIBRARY_PATH=/home/passchaos/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all",
+  "command": "BAZEL=/nav_env/Temp/bazel-8.7.0 GRPC_ROOT=/nav_env/Work/grpc TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel GRPC_CPP_BUILD_TIMEOUT=45m LD_LIBRARY_PATH=~/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all",
   "results": {
     "gate_exit": 0,
     "bazel_build": "3492 total actions completed successfully in 368.111s",

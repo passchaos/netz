@@ -5,7 +5,7 @@
     {
       "mode": "sotw",
       "status": "passed",
-      "artifact": "/home/passchaos/project-z/netz/docs/evidence/grpc_federation/2026-11-07/wire.ReleaseSafe.complete/report-cases/sotw/wire.json",
+      "artifact": "~/project-z/netz/docs/evidence/grpc_federation/2026-11-07/wire.ReleaseSafe.complete/report-cases/sotw/wire.json",
       "bootstrap_sha256": "a7ebc9e489bd8218f0f6a9d0d63efa378fb9bc45619d6fbf06143d436c456344",
       "failure": null,
       "pending_barriers": [],
@@ -2065,7 +2065,7 @@
     {
       "mode": "delta",
       "status": "passed",
-      "artifact": "/home/passchaos/project-z/netz/docs/evidence/grpc_federation/2026-11-07/wire.ReleaseSafe.complete/report-cases/delta/wire.json",
+      "artifact": "~/project-z/netz/docs/evidence/grpc_federation/2026-11-07/wire.ReleaseSafe.complete/report-cases/delta/wire.json",
       "bootstrap_sha256": "6a5fccd761aacd57fb9b81863e549549bdb5527d3018e3639ff2b7e0ac3b1e4b",
       "failure": null,
       "pending_barriers": [],
@@ -4645,7 +4645,7 @@
     "node": "9323a20d5a7f1e4e486ec1abed1d1431e4bc61abcc10e051d587ee613fe38671"
   },
   "executables": {
-    "native": "/home/passchaos/project-z/netz/.zig-cache/o/e248c3a7964df2ecd5a0ff51f0b2e70d/netz-grpc-federation-client",
-    "node": "/home/passchaos/.pixi/bin/node"
+    "native": "~/project-z/netz/.zig-cache/o/e248c3a7964df2ecd5a0ff51f0b2e70d/netz-grpc-federation-client",
+    "node": "~/.pixi/bin/node"
   }
 }

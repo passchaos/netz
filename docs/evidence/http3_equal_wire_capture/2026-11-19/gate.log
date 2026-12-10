@@ -35,7 +35,7 @@ OK
 ok  	netz-quic-go-interop/http3_bench	(cached)
 ok  	netz-quic-go-interop/internal/sockettraffic	(cached)
 capture_capability=available capture_source=linux-af-packet interface=lo
-capture_artifact_dir=/home/passchaos/project-z/netz/zig-out/http3-captures/run.4O6ZR5
+capture_artifact_dir=~/project-z/netz/zig-out/http3-captures/run.4O6ZR5
 benchmark_cpu_layout=client:0,server:1,capture:2
 record=kernel-capture-verified protocol=http3 mode=upload role_pair=netz-client+quic-go-server warmup=1 iterations=3 streams=1 body_bytes=1048576 quic_version=1 total_datagrams=5629 total_udp_payload_bytes=4439294 total_ip_bytes=4596906 timing_usable=false complete=true
 CAPTURE_READY=1

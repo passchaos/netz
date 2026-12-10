@@ -373,9 +373,9 @@
     "purpose": "Compile only the retained reader while gRPC files were edited independently; removed after the ordinary library gate passed"
   },
   "references": {
-    "threaded_poll": "/home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib/std/Io/Threaded.zig",
-    "core_lrs_identity": "/home/passchaos/Work/grpc/src/core/xds/xds_client/lrs_client.cc",
-    "core_cds_lrs": "/home/passchaos/Work/grpc/src/core/xds/grpc/xds_cluster_parser.cc"
+    "threaded_poll": "~/Temp/zig-x86_64-linux-0.16.0/lib/std/Io/Threaded.zig",
+    "core_lrs_identity": "~/Work/grpc/src/core/xds/xds_client/lrs_client.cc",
+    "core_cds_lrs": "~/Work/grpc/src/core/xds/grpc/xds_cluster_parser.cc"
   },
   "successful_native_full_run": {
     "tests": "6802/6802 passed",

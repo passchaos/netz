@@ -6,7 +6,7 @@ PASS delta: production subscriptions, scoped caches, pending handoff, held compl
     "sotw",
     "delta"
   ],
-  "report": "/home/passchaos/project-z/netz/docs/evidence/grpc_federation/2026-11-07/wire.ReleaseSafe/report.json",
+  "report": "~/project-z/netz/docs/evidence/grpc_federation/2026-11-07/wire.ReleaseSafe/report.json",
   "failures": []
 }
 Build Summary: 8/8 steps succeeded

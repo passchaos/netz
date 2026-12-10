@@ -1692,4 +1692,4 @@ test transitive failure
       +- options (reused)
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/bac267e61d8e6c005ce658072262be16/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x4a337f0d -Z37a18421cb114230 test -j1 --summary all
+.zig-cache/o/bac267e61d8e6c005ce658072262be16/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0x4a337f0d -Z37a18421cb114230 test -j1 --summary all

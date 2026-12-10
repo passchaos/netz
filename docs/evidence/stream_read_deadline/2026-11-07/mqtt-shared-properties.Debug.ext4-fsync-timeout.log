@@ -1,16 +1,16 @@
 Run 1/20
 Traceback (most recent call last):
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 8053, in <module>
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 8053, in <module>
     main()
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 7618, in main
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 7618, in main
     run_shared_properties_cases(args.broker, directory)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_scenarios/shared_properties.py", line 91, in run
+  File "~/project-z/netz/tools/interop/mqtt_scenarios/shared_properties.py", line 91, in run
     run_case(broker, directory / f"shared-properties-qos{qos}", qos)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_scenarios/shared_properties.py", line 62, in run_case
+  File "~/project-z/netz/tools/interop/mqtt_scenarios/shared_properties.py", line 62, in run_case
     with start(3, 1):
   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
     next(self.gen)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config_persistence_support.py", line 92, in configured_broker
+  File "~/project-z/netz/tools/interop/mqtt_broker_config_persistence_support.py", line 92, in configured_broker
     return_code = process.wait(timeout=5)
                   ^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
@@ -38,4 +38,4 @@ interop-mqtt-shared-properties transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/bac267e61d8e6c005ce658072262be16/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x4226bcbd -Z7e85f906ce3b4f4c interop-mqtt-shared-properties --summary all
+.zig-cache/o/bac267e61d8e6c005ce658072262be16/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0x4226bcbd -Z7e85f906ce3b4f4c interop-mqtt-shared-properties --summary all

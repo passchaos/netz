@@ -108,10 +108,10 @@
    Compiling http v1.5.0
    Compiling anyhow v1.0.104
    Compiling serde_json v1.0.154
-   Compiling web-transport-proto v0.6.1 (/home/passchaos/Work/web-transport/rs/web-transport-proto)
+   Compiling web-transport-proto v0.6.1 (~/Work/web-transport/rs/web-transport-proto)
    Compiling futures v0.3.34
-   Compiling web-transport-trait v0.3.7 (/home/passchaos/Work/web-transport/rs/web-transport-trait)
+   Compiling web-transport-trait v0.3.7 (~/Work/web-transport/rs/web-transport-trait)
    Compiling kio v0.5.9
-   Compiling web-transport-quinn v0.11.12 (/home/passchaos/Work/web-transport/rs/web-transport-quinn)
-   Compiling netz-webtransport-protocol-peer v0.0.0 (/home/passchaos/project-z/netz/tools/interop/webtransport_protocol)
+   Compiling web-transport-quinn v0.11.12 (~/Work/web-transport/rs/web-transport-quinn)
+   Compiling netz-webtransport-protocol-peer v0.0.0 (~/project-z/netz/tools/interop/webtransport_protocol)
     Finished `release` profile [optimized] target(s) in 53.90s

@@ -47,10 +47,10 @@ error: 'grpc.xds.runtime.lrs_automatic_tests.test.gRPC automatic SotW and delta 
        race pool result_bytes=4096 candidates=9/64 max_in_flight=9 allocated_bytes=37152/37152 allocations=1/1
        race pool result_bytes=4096 candidates=64/64 max_in_flight=64 allocated_bytes=265248/265248 allocations=2/2
        automatic LRS peer late/sotw/automatic: failed error=Timeout phase=reports initial=1 reports=1 events=2 last=messages closing=false counts=.{ .issued = 1, .successful = 1, .failed = 0, .dropped = 1 }
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:55:100: 0x1068568a7 in runAutomatic__anon_12073037 (test)
+       ~/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:55:100: 0x1068568a7 in runAutomatic__anon_12073037 (test)
            try std.testing.expectEqual(Counts{ .issued = 2, .successful = 1, .failed = 1, .dropped = 1 }, try observed.awaitCounts(2, 1));
                                                                                                           ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:341:9: 0x106858a4f in test.gRPC automatic SotW and delta LRS enable disabled destination stats and drain retired calls (test)
+       ~/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:341:9: 0x106858a4f in test.gRPC automatic SotW and delta LRS enable disabled destination stats and drain retired calls (test)
                try runAutomatic(mode, true);
                ^
 error: 'grpc.xds.runtime.lrs_automatic_tests.test.gRPC automatic LRS preserves accepted CDS provenance through rebind NACK and OOM' failed:
@@ -62,55 +62,55 @@ error: 'grpc.xds.runtime.lrs_automatic_tests.test.gRPC automatic LRS preserves a
          revision=6 cds_version=b-self ads_source=http://127.0.0.1:54246 accepted_cds_source=http://127.0.0.1:54246
        automatic LRS peer provenance/sotw/source-b: failed error=Timeout phase=reports initial=1 reports=2 events=3 last=messages closing=false counts=.{ .issued = 1, .successful = 0, .failed = 1, .dropped = 1 }
        automatic LRS provenance mode=sotw phase=await-final-a-counts error=Timeout
-       /Users/bytedance/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x100bfcc93 in allocBytesWithAlignment__anon_72202 (test)
+       ~/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x100bfcc93 in allocBytesWithAlignment__anon_72202 (test)
            const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
                                                                                         ^
-       /Users/bytedance/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:286:5: 0x1043e99bf in allocWithSizeAndAlignment__anon_11732944 (test)
+       ~/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:286:5: 0x1043e99bf in allocWithSizeAndAlignment__anon_11732944 (test)
            return self.allocBytesWithAlignment(alignment, byte_count, return_address);
            ^
-       /Users/bytedance/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x1043e9717 in allocAdvancedWithRetAddr (test)
+       ~/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x1043e9717 in allocAdvancedWithRetAddr (test)
            const ptr: [*]align(a.toByteUnits()) T = @ptrCast(try self.allocWithSizeAndAlignment(@sizeOf(T), a, n, return_address));
                                                              ^
-       /Users/bytedance/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:198:5: 0x1043e978b in alloc__anon_11732802 (test)
+       ~/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:198:5: 0x1043e978b in alloc__anon_11732802 (test)
            return self.allocAdvancedWithRetAddr(T, null, n, @returnAddress());
            ^
-       /Users/bytedance/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:454:21: 0x1043e9aaf in dupe__anon_11732800 (test)
+       ~/Temp/zig-aarch64-macos-0.16.0/lib/std/mem/Allocator.zig:454:21: 0x1043e9aaf in dupe__anon_11732800 (test)
            const new_buf = try allocator.alloc(T, m.len);
                            ^
-       /Users/bytedance/project-z/netz/src/grpc/channel/shared/update.zig:80:33: 0x1043df4cf in snapshot (test)
+       ~/project-z/netz/src/grpc/channel/shared/update.zig:80:33: 0x1043df4cf in snapshot (test)
                .resolved => |resolved| try state.allocator.dupe(channel.Endpoint, resolved.endpoints),
                                        ^
-       /Users/bytedance/project-z/netz/src/grpc/channel/shared/update.zig:40:20: 0x10437e477 in apply (test)
+       ~/project-z/netz/src/grpc/channel/shared/update.zig:40:20: 0x10437e477 in apply (test)
            var prepared = try snapshot(state, update, deadline);
                           ^
-       /Users/bytedance/project-z/netz/src/grpc/channel/shared.zig:235:9: 0x10437dfd3 in updateWithDeadline (test)
+       ~/project-z/netz/src/grpc/channel/shared.zig:235:9: 0x10437dfd3 in updateWithDeadline (test)
                return @import("shared/update.zig").apply(self.state, change, deadline);
                ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/target.zig:283:26: 0x1064bd077 in publish (test)
+       ~/project-z/netz/src/grpc/xds/runtime/target.zig:283:26: 0x1064bd077 in publish (test)
                const revision = try destination.updateWithDeadline(.{ .target = .{ .resolved = .{ .endpoints = self.endpoints } }, .target_lifetime = self.lifetime(), .service_config = .{ .replace = self.json }, .call_selector = .{ .replace = selector }, .lrs_selection = .{ .replace = self.lrs_selection }, .enable_lrs_stats = enable_lrs_stats }, deadline);
                                 ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/controller.zig:347:13: 0x1064bc14f in publishPlan (test)
+       ~/project-z/netz/src/grpc/xds/runtime/controller.zig:347:13: 0x1064bc14f in publishPlan (test)
                    try target.publish(destination, view.projection.descriptor(), deadline, automatic and bindings.has_sources);
                    ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/controller.zig:427:26: 0x1064bae67 in publish (test)
+       ~/project-z/netz/src/grpc/xds/runtime/controller.zig:427:26: 0x1064bae67 in publish (test)
                const revision = try self.publishPlan(plan, projection, new_projection, destination, deadline);
                                 ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/apply_cds.zig:124:9: 0x1065d7923 in apply (test)
+       ~/project-z/netz/src/grpc/xds/runtime/apply_cds.zig:124:9: 0x1065d7923 in apply (test)
            _ = try self.publish(client, &plan, self.latest.?, false, destination, deadline);
                ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/controller.zig:536:13: 0x1065bf57b in applyWithDeadline (test)
+       ~/project-z/netz/src/grpc/xds/runtime/controller.zig:536:13: 0x1065bf57b in applyWithDeadline (test)
                    try @import("apply_cds.zig").apply(self, client, update, destination, deadline)
                    ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/lrs_automatic/testing.zig:303:13: 0x1067fb1d7 in applyUntil (test)
+       ~/project-z/netz/src/grpc/xds/runtime/lrs_automatic/testing.zig:303:13: 0x1067fb1d7 in applyUntil (test)
                    return if (mode == .sotw) self.controller.applyWithDeadline(&self.client, value, self.channel, until) else self.controller.applyDeltaWithDeadline(&self.client, value, self.channel, until);
                    ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/lrs_automatic/testing.zig:300:13: 0x1067fb29b in apply (test)
+       ~/project-z/netz/src/grpc/xds/runtime/lrs_automatic/testing.zig:300:13: 0x1067fb29b in apply (test)
                    return self.applyUntil(value, deadline(self.io));
                    ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:194:87: 0x10683c58f in runProvenance__anon_12072276 (test)
+       ~/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:194:87: 0x10683c58f in runProvenance__anon_12072276 (test)
            try std.testing.expectEqual(Counts{ .issued = 4, .successful = 4, .dropped = 3 }, try a.awaitCounts(4, 3));
                                                                                              ^
-       /Users/bytedance/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:345:5: 0x106851fe7 in test.gRPC automatic LRS preserves accepted CDS provenance through rebind NACK and OOM (test)
+       ~/project-z/netz/src/grpc/xds/runtime/lrs_automatic_tests.zig:345:5: 0x106851fe7 in test.gRPC automatic LRS preserves accepted CDS provenance through rebind NACK and OOM (test)
            try runProvenance(.sotw);
            ^
 failed command: ./.zig-cache/o/8822e1abc19349719e0dc78b2a9df9e8/test --cache-dir=./.zig-cache --seed=0xde17c729 --listen=-
@@ -192,5 +192,5 @@ test-lib transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/18c448c4d20176fb71c9c18944b93cf8/build /Users/bytedance/Temp/zig-aarch64-macos-0.16.0/zig /Users/bytedance/Temp/zig-aarch64-macos-0.16.0/lib /Users/bytedance/project-z/netz .zig-cache /Users/bytedance/.cache/zig --seed 0xde17c729 -Z364a5f901fdbacb6 test-lib --summary all
+.zig-cache/o/18c448c4d20176fb71c9c18944b93cf8/build ~/Temp/zig-aarch64-macos-0.16.0/zig ~/Temp/zig-aarch64-macos-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0xde17c729 -Z364a5f901fdbacb6 test-lib --summary all
 [traex-zig-guard 2026-12-10 09:25:29] finished Zig tree root=42289 peak=12102MiB result=0

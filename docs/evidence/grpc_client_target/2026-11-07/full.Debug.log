@@ -39,7 +39,7 @@ FAILED invalid-fragment: C-Core negative must fail UNAVAILABLE: {'grpcio': '1.76
   "status": "failed",
   "passed": 26,
   "total": 37,
-  "report": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug/report.json",
+  "report": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug/report.json",
   "failures": [
     {
       "id": "legacy-percent-decoding",

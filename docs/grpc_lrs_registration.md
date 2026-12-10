@@ -59,4 +59,4 @@ unary and streaming completion, copied inputs and publication rollback.
 The local grpc-core references are
 `src/core/xds/grpc/xds_cluster_parser.cc`,
 `src/core/load_balancing/xds/xds_cluster_impl.cc`, and
-`src/core/xds/xds_client/lrs_client.{h,cc}` under `/home/passchaos/Work/grpc`.
+`src/core/xds/xds_client/lrs_client.{h,cc}` under `~/Work/grpc`.

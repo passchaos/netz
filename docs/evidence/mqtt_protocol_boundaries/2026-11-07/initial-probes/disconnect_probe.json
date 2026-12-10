@@ -4,7 +4,7 @@
     {
       "publisher_before_disconnect": "absent",
       "argv": [
-        "/home/passchaos/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
+        "~/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
         "--bind=127.0.0.1:46999",
         "--connections=2",
         "--max-queued-deliveries=1024",
@@ -33,7 +33,7 @@
     {
       "publisher_before_disconnect": "mqtt_connected",
       "argv": [
-        "/home/passchaos/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
+        "~/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
         "--bind=127.0.0.1:37851",
         "--connections=2",
         "--max-queued-deliveries=1024",
@@ -62,7 +62,7 @@
     {
       "publisher_before_disconnect": "tcp_only",
       "argv": [
-        "/home/passchaos/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
+        "~/project-z/netz/zig-out/bin/netz-mqtt-vector-broker",
         "--bind=127.0.0.1:38259",
         "--connections=2",
         "--max-queued-deliveries=1024",

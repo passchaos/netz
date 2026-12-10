@@ -53,10 +53,10 @@
    Compiling aws-lc-sys v0.44.0
    Compiling tokio-util v0.7.19
    Compiling h2 v0.4.15
-   Compiling hyper v1.11.0 (/Users/bytedance/Work/hyper)
+   Compiling hyper v1.11.0 (~/Work/hyper)
    Compiling rustls-webpki v0.103.15
    Compiling tokio-rustls v0.26.4
-   Compiling netz-hyper-http2-flow v0.0.0 (/Users/bytedance/project-z/netz/tools/hyper_http2_flow)
+   Compiling netz-hyper-http2-flow v0.0.0 (~/project-z/netz/tools/hyper_http2_flow)
     Finished `release` profile [optimized] target(s) in 16.81s
 debug(zio): Spawning thread 0
 netz RFC 8441 Ping tolerated unsolicited Pong and preserved interleaved data: transport=h2c

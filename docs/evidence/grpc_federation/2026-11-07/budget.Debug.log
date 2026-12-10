@@ -15,10 +15,10 @@ error: 'grpc.xds.runtime.rollback_tests.test.gRPC xDS federated serving inventor
        found:
        service-a
                ^ ('\x61')
-       /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib/std/testing.zig:682:9: 0x13fe4d5 in expectEqualStrings (std.zig)
+       ~/Temp/zig-x86_64-linux-0.16.0/lib/std/testing.zig:682:9: 0x13fe4d5 in expectEqualStrings (std.zig)
                return error.TestExpectedEqual;
                ^
-       /home/passchaos/project-z/netz/src/grpc/xds/runtime/rollback_tests.zig:151:5: 0x1403d9d in test.gRPC xDS federated serving inventory storage budget rejects before cache and revision commit (root.zig)
+       ~/project-z/netz/src/grpc/xds/runtime/rollback_tests.zig:151:5: 0x1403d9d in test.gRPC xDS federated serving inventory storage budget rejects before cache and revision commit (root.zig)
            try std.testing.expectEqualStrings("service-b", client.subscriptions.find(eds.type_url).?.names[0]);
            ^
 failed command: ./.zig-cache/o/626aa502e809f200eefbc7efc564869b/test --cache-dir=./.zig-cache --seed=0x1e96b0dc --listen=-
@@ -36,4 +36,4 @@ test-lib transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/63a4f13a38ebb3037e00652cc87f88eb/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x1e96b0dc -Ze4528f478b77951b test-lib -Dtest-filter=serving inventory storage budget --summary all
+.zig-cache/o/63a4f13a38ebb3037e00652cc87f88eb/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0x1e96b0dc -Ze4528f478b77951b test-lib -Dtest-filter=serving inventory storage budget --summary all

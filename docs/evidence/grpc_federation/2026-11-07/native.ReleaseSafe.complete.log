@@ -27,4 +27,4 @@ test-lib transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/63a4f13a38ebb3037e00652cc87f88eb/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x763e080e -Zd016069f6b90c8ad test-lib -Doptimize=ReleaseSafe -Dtest-filter=xDS -Dtest-filter=authority -Dtest-filter=bootstrap -Dtest-filter=control plane -Dtest-filter=discovery source -Dtest-filter=LRS -Dtest-filter=stream interruption returns -Dtest-filter=resumable read cancellation -Dtest-filter=client target --summary all
+.zig-cache/o/63a4f13a38ebb3037e00652cc87f88eb/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0x763e080e -Zd016069f6b90c8ad test-lib -Doptimize=ReleaseSafe -Dtest-filter=xDS -Dtest-filter=authority -Dtest-filter=bootstrap -Dtest-filter=control plane -Dtest-filter=discovery source -Dtest-filter=LRS -Dtest-filter=stream interruption returns -Dtest-filter=resumable read cancellation -Dtest-filter=client target --summary all

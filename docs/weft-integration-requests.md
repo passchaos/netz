@@ -5,7 +5,7 @@ capabilities weft still needs in order to reach its target feature set. They are
 filed here because the netz optimization work is active and weft must not
 duplicate HTTP framing, TLS, QUIC, or codec logic.
 
-Source consumer: `/home/passchaos/project-z/weft` (currently 162/162 tests green
+Source consumer: `~/project-z/weft` (currently 162/162 tests green
 in Debug and ReleaseFast at `2ef066f`).
 
 ## 1. HTTP/3 concurrent request bodies (delivered)

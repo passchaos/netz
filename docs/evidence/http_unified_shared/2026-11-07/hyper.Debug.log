@@ -52,10 +52,10 @@
    Compiling futures-util v0.3.34
    Compiling tokio-util v0.7.19
    Compiling h2 v0.4.15
-   Compiling hyper v1.11.0 (/home/passchaos/Work/hyper)
+   Compiling hyper v1.11.0 (~/Work/hyper)
    Compiling rustls-webpki v0.103.15
    Compiling tokio-rustls v0.26.4
-   Compiling netz-hyper-http2-flow v0.0.0 (/home/passchaos/project-z/netz/tools/hyper_http2_flow)
+   Compiling netz-hyper-http2-flow v0.0.0 (~/project-z/netz/tools/hyper_http2_flow)
     Finished `release` profile [optimized] target(s) in 1m 18s
 grep: /tmp/tmp.Jg2pD49Fe2/server-h1.log: No such file or directory
 debug(zio): Spawning thread 0
@@ -94,4 +94,4 @@ interop-http-unified-hyper transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/65217f301ebe7d981036cdc93a2778b5/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xc870d2aa -Zc75d81e66bc5d815 interop-http-unified-hyper --summary all
+.zig-cache/o/65217f301ebe7d981036cdc93a2778b5/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0xc870d2aa -Zc75d81e66bc5d815 interop-http-unified-hyper --summary all

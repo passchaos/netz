@@ -1,5 +1,5 @@
 [traex-zig-guard 2026-12-10 06:15:03] started Zig tree root=84095 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
-   Compiling netz-hyper-http2-flow v0.0.0 (/Users/bytedance/project-z/netz/tools/hyper_http2_flow)
+   Compiling netz-hyper-http2-flow v0.0.0 (~/project-z/netz/tools/hyper_http2_flow)
     Finished `release` profile [optimized] target(s) in 1.21s
 netz HTTP/2 client interoperated with Hyper: transport=h2c alpn=n/a status=201 body=14 trailers=1
 netz HTTP/2 keep-alive interoperated with Hyper: transport=h2c ack=true next_request=true

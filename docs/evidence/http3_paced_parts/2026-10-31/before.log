@@ -91,4 +91,4 @@ interop-http-digest-quic-go transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-/nav_env/project-z/netz/.zig-cache/o/2af9db9b2b118e960a122a40457b6ec3/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz-wt-h2-validation-20261031 /nav_env/project-z/netz/.zig-cache /home/passchaos/.cache/zig --seed 0xb98e0b6c -Zb584e1f23517f8af interop-http-digest-quic-go --summary all
+/nav_env/project-z/netz/.zig-cache/o/2af9db9b2b118e960a122a40457b6ec3/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz-wt-h2-validation-20261031 /nav_env/project-z/netz/.zig-cache ~/.cache/zig --seed 0xb98e0b6c -Zb584e1f23517f8af interop-http-digest-quic-go --summary all

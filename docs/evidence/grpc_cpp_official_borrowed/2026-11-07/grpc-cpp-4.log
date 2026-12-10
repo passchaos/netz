@@ -12,7 +12,7 @@ BM_StreamingPingPongMsgs<TCP, NoOpMutator, NoOpMutator>/262144     244080 ns    
 I1107 22:23:31.359393 3262518 test_config.cc:156] test slowdown factor: sanitizer=1, fixture=1, poller=1, total=1
 I1107 22:23:31.359423 3262518 config.cc:256] gRPC experiments enabled: call_tracer_in_transport, call_tracer_send_initial_metadata_is_an_annotation, callv3_batch_validation, chaotic_good_framing_layer, chaotic_good_send_supported_features, custom_frame_check, event_engine_callback_cq, event_engine_client, event_engine_dns, event_engine_dns_non_client_channel, event_engine_for_all_other_endpoints, event_engine_fork, event_engine_listener, header_data_frame, inproc_cancel_stream, monitoring_experiment, optimization_01, optimization_02, optimization_03, optimization_04, promise_batch_cleanup_on_cancel, promise_filter_send_cancel_metadata, return_preexisting_errors
 2026-11-07T22:23:31+08:00
-Running /home/passchaos/Work/grpc/bazel-bin/test/cpp/microbenchmarks/bm_fullstack_streaming_ping_pong
+Running ~/Work/grpc/bazel-bin/test/cpp/microbenchmarks/bm_fullstack_streaming_ping_pong
 Run on (32 X 5500 MHz CPU s)
 CPU Caches:
   L1 Data 48 KiB (x16)

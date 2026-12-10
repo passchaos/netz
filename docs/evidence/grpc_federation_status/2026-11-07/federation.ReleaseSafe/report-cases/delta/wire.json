@@ -2,7 +2,7 @@
   "status": "failed",
   "mode": "delta",
   "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'ACKED' !== 'NACKED'\n",
-  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'ACKED' !== 'NACKED'\n\n    at checkResource (/home/passchaos/project-z/netz/tools/interop/grpc_federation/peer.js:331:57)\n    at main (/home/passchaos/project-z/netz/tools/interop/grpc_federation/peer.js:342:23)",
+  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'ACKED' !== 'NACKED'\n\n    at checkResource (~/project-z/netz/tools/interop/grpc_federation/peer.js:331:57)\n    at main (~/project-z/netz/tools/interop/grpc_federation/peer.js:342:23)",
   "pending_barriers": [],
   "phase": "held-released",
   "sources": {

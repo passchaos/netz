@@ -4,7 +4,7 @@
       "pair": 0,
       "variant": "baseline",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"
@@ -17,7 +17,7 @@
       "pair": 0,
       "variant": "optimized",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"
@@ -30,7 +30,7 @@
       "pair": 1,
       "variant": "optimized",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"
@@ -43,7 +43,7 @@
       "pair": 1,
       "variant": "baseline",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"
@@ -56,7 +56,7 @@
       "pair": 2,
       "variant": "baseline",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"
@@ -69,7 +69,7 @@
       "pair": 2,
       "variant": "optimized",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"
@@ -82,7 +82,7 @@
       "pair": 3,
       "variant": "optimized",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/22cdf269009c264cfd6eac7f57224ef9/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"
@@ -95,7 +95,7 @@
       "pair": 3,
       "variant": "baseline",
       "command": [
-        "/home/passchaos/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
+        "~/project-z/netz/.zig-cache/o/75188d7de6bf71b8b6129e0307f275e1/netz-bench-mqtt-commit-log",
         "--iterations=5",
         "--samples=3",
         "--metadata-bytes=64"

@@ -9,13 +9,13 @@ MQTT delayed retained Will survived commit-log SIGKILL recovery
 MQTT delayed Will cancellation survived commit-log SIGKILL recovery
 MQTT clean Session retained Will survived commit-log SIGKILL recovery
 Traceback (most recent call last):
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_commit_log.py", line 366, in <module>
+  File "~/project-z/netz/tools/interop/mqtt_commit_log.py", line 366, in <module>
     main()
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_commit_log.py", line 358, in main
+  File "~/project-z/netz/tools/interop/mqtt_commit_log.py", line 358, in main
     verify_clean_session_will_cancellation_recovery(args.broker)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_commit_log_will.py", line 309, in verify_clean_session_will_cancellation_recovery
+  File "~/project-z/netz/tools/interop/mqtt_commit_log_will.py", line 309, in verify_clean_session_will_cancellation_recovery
     stop_broker(restored)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_commit_log_support.py", line 264, in stop_broker
+  File "~/project-z/netz/tools/interop/mqtt_commit_log_support.py", line 264, in stop_broker
     raise RuntimeError(
 RuntimeError: netz broker exited 1: error: SnapshotBusy
 
@@ -37,4 +37,4 @@ interop-mqtt-commit-log transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/c28acc2825328182513893e29d4b908d/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xbed06911 -Za9e554038bc432fc interop-mqtt-commit-log -Doptimize=ReleaseSafe --summary all
+.zig-cache/o/c28acc2825328182513893e29d4b908d/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0xbed06911 -Za9e554038bc432fc interop-mqtt-commit-log -Doptimize=ReleaseSafe --summary all

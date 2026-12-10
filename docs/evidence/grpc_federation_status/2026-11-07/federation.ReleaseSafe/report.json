@@ -5,7 +5,7 @@
     {
       "mode": "sotw",
       "status": "passed",
-      "artifact": "/home/passchaos/project-z/netz/docs/evidence/grpc_federation_status/2026-11-07/federation.ReleaseSafe/report-cases/sotw/wire.json",
+      "artifact": "~/project-z/netz/docs/evidence/grpc_federation_status/2026-11-07/federation.ReleaseSafe/report-cases/sotw/wire.json",
       "bootstrap_sha256": "5304ec02b16ae5878f37e265449967a20dfe67c3e79a47e28386ca6d1b924ae2",
       "failure": null,
       "pending_barriers": [],
@@ -4551,7 +4551,7 @@
     {
       "mode": "delta",
       "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'ACKED' !== 'NACKED'\n",
-      "directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_federation_status/2026-11-07/federation.ReleaseSafe/report-cases/delta"
+      "directory": "~/project-z/netz/docs/evidence/grpc_federation_status/2026-11-07/federation.ReleaseSafe/report-cases/delta"
     }
   ],
   "source_sha256": {
@@ -5006,7 +5006,7 @@
     "node": "9323a20d5a7f1e4e486ec1abed1d1431e4bc61abcc10e051d587ee613fe38671"
   },
   "executables": {
-    "native": "/home/passchaos/project-z/netz/.zig-cache/o/00dee62c5ed9d64d4b09d84579c85f09/netz-grpc-federation-client",
-    "node": "/home/passchaos/.pixi/bin/node"
+    "native": "~/project-z/netz/.zig-cache/o/00dee62c5ed9d64d4b09d84579c85f09/netz-grpc-federation-client",
+    "node": "~/.pixi/bin/node"
   }
 }

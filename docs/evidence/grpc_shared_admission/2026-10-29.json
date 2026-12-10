@@ -58,11 +58,11 @@
     "remaining_boundary": "already registered stack Jobs still join endpoint retirement and their cancellation cleanup locks remain a separate audit"
   },
   "interop": {
-    "reference_root": "/home/passchaos/Work/grpc",
+    "reference_root": "~/Work/grpc",
     "reference_revision": "03d65cc67c450ccbb58a8a45627c4da83a886ccd",
     "bazel_version": "8.7.0- (@non-git)",
-    "bazel_executable": "/home/passchaos/.pixi/.pixi/envs/bazel/bin/bazel",
-    "java_home": "/home/passchaos/.pixi/.pixi/envs/bazel/lib/jvm",
+    "bazel_executable": "~/.pixi/.pixi/envs/bazel/bin/bazel",
+    "java_home": "~/.pixi/.pixi/envs/bazel/lib/jvm",
     "protocols": [
       "h2c",
       "certificate-verified TLS"
@@ -77,14 +77,14 @@
     "matrix": "canonical unary/streaming compression, metadata, status, cancellation/reuse, health gating, ping-pong, slow-consumer and RPC/channel soak",
     "build_steps_passed": 8,
     "build_steps_total": 8,
-    "server_path": "/home/passchaos/Work/grpc/bazel-bin/test/cpp/interop/interop_server",
+    "server_path": "~/Work/grpc/bazel-bin/test/cpp/interop/interop_server",
     "server_sha256": "d416309847cc92738db444a46b0ffaf340ab509e6f1593989962bc5b708ad36d"
   },
   "verification_commands": [
     "zig build test-lib -Dtest-filter='gRPC shared admission' -Dtest-filter='gRPC shared enqueue' -Dtest-filter='gRPC shared stream admission' --summary all",
     "zig build test-lib -Dtest-filter='gRPC' --summary all",
     "zig build test-package --summary all",
-    "GRPC_ROOT=/home/passchaos/Work/grpc BAZEL=/home/passchaos/.pixi/.pixi/envs/bazel/bin/bazel JAVA_HOME=/home/passchaos/.pixi/.pixi/envs/bazel/lib/jvm TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel LD_LIBRARY_PATH=/home/passchaos/.pixi/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all"
+    "GRPC_ROOT=~/Work/grpc BAZEL=~/.pixi/.pixi/envs/bazel/bin/bazel JAVA_HOME=~/.pixi/.pixi/envs/bazel/lib/jvm TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel LD_LIBRARY_PATH=~/.pixi/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all"
   ],
   "interop_records": [
     "netz gRPC client interoperated with grpc-cpp: transport=h2c multiplexed_duplex=2+cancel-isolated shared_unary=2+health-gated shared_duplex=2+bounded shared_admission=deadline ping_pong=4 half_duplex=4 slow_consumer=2000x1030@20ms compression=unary+streaming-gzip+identity unary=empty+large rpc_soak=100x271828/314159 channel_soak=100x271828/314159 status=unary+bidi+unicode unimplemented=method+service metadata=initial+trailing-bin cancel=begin+after-response reuse=true connectivity=transition+ready+shutdown deadline=DEADLINE_EXCEEDED-or-local-timeout+CANCEL client_io=zio-std-io server_io=grpc-cpp-posix-event-engine",

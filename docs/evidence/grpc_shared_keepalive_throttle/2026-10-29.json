@@ -132,7 +132,7 @@
     "zig build test-package --summary all",
     "zig build fuzz-http2-connection -Doptimize=ReleaseFast --summary all",
     "zig build interop-grpc-h2-ping-abuse -Doptimize=ReleaseFast --summary all",
-    "BAZEL=/nav_env/Work/grpc/tools/bazel OVERRIDE_BAZEL_WRAPPER_DOWNLOAD_DIR=/nav_env/Temp/netz-grpc-bazel-bin TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel LD_LIBRARY_PATH=/home/passchaos/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all"
+    "BAZEL=/nav_env/Work/grpc/tools/bazel OVERRIDE_BAZEL_WRAPPER_DOWNLOAD_DIR=/nav_env/Temp/netz-grpc-bazel-bin TMPDIR=/nav_env/Temp/netz-grpc-tmp GRPC_BAZEL_OUTPUT_USER_ROOT=/nav_env/Temp/netz-grpc-bazel LD_LIBRARY_PATH=~/.pixi/envs/bazel/lib CC=/usr/bin/gcc CXX=/usr/bin/g++ zig build interop-grpc-cpp -Doptimize=ReleaseFast --summary all"
   ],
   "toolchain": {
     "zig": "0.16.0",

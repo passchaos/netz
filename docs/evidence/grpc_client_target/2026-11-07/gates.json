@@ -27,7 +27,7 @@
       "--reference-python",
       "/tmp/netz-grpc-client-target-venv/bin/python",
       "--output",
-      "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.final/report.json"
+      "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.final/report.json"
     ],
     "exit_code": 0,
     "summary": "37/37 real-wire target vectors passed",

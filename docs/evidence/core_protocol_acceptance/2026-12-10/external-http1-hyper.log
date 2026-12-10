@@ -34,10 +34,10 @@
    Compiling tokio v1.53.1
    Compiling cmake v0.1.58
    Compiling aws-lc-sys v0.44.0
-   Compiling hyper v1.11.0 (/Users/bytedance/Work/hyper)
+   Compiling hyper v1.11.0 (~/Work/hyper)
    Compiling rustls-webpki v0.103.15
    Compiling tokio-rustls v0.26.4
-   Compiling netz-hyper-http1-body v0.0.0 (/Users/bytedance/project-z/netz/tools/hyper_http1_body)
+   Compiling netz-hyper-http1-body v0.0.0 (~/project-z/netz/tools/hyper_http1_body)
     Finished `release` profile [optimized] target(s) in 14.72s
 response_head_timeout=5000ms
 netz HTTP/1 client interoperated with Hyper: transport=cleartext status=201 body=14 trailers=1

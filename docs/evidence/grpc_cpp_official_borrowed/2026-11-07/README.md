@@ -34,7 +34,7 @@ cd ~/Work/grpc
 CC=/usr/bin/gcc CXX=/usr/bin/g++ bazel build \
   --compilation_mode=opt --lockfile_mode=off \
   //test/cpp/microbenchmarks:bm_fullstack_streaming_ping_pong
-cd /home/passchaos/project-z/netz
+cd ~/project-z/netz
 zig build bench-grpc-cpp -Doptimize=ReleaseFast -- \
   --cpu=0 --samples=5 --netz-borrowed-writes
 ```

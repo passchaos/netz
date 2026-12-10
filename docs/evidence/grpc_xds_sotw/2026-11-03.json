@@ -211,7 +211,7 @@
     "docs/evidence/grpc_xds_sotw/2026-11-03/runtime.Debug.log": "99df2744a6c3fe12dd522a59b8efd7f5f40db956293b33bcec507329f8fac61d"
   },
   "grpc_core_reference": {
-    "checkout": "/home/passchaos/Work/grpc",
+    "checkout": "~/Work/grpc",
     "revision": "03d65cc67c450ccbb58a8a45627c4da83a886ccd",
     "sha256": {
       "src/core/xds/xds_client/xds_resource_type.h": "74663ba7a9b4d0a6d68afac347f49030c5daa5ae5b14b0e0ff3e5a319ad191b3",

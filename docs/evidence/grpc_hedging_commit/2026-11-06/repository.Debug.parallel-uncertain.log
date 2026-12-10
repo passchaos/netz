@@ -216,18 +216,18 @@ Ran 5 tests in 0.006s
 OK
 WebTransport SOCKS5 interoperability passed: associations=2 remote_dns=true rejection=404 connect=true datagram=true bidi=true uni=true reset=73 stop=74 recovery=true reuse=true peer_close=true client_io=zio-std-io server_io=wtransport-quinn-tokio
 Traceback (most recent call last):
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 8053, in <module>
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 8053, in <module>
     main()
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 7885, in main
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 7885, in main
     run_session_expiry_restart_cases(args.broker, directory)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_scenarios/session_expiry_restart.py", line 230, in run_cases
+  File "~/project-z/netz/tools/interop/mqtt_scenarios/session_expiry_restart.py", line 230, in run_cases
     return [run_case(broker, directory / case.name, case) for case in CASES]
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_scenarios/session_expiry_restart.py", line 139, in run_case
+  File "~/project-z/netz/tools/interop/mqtt_scenarios/session_expiry_restart.py", line 139, in run_case
     with start(2 + int(case.sibling_count != 0)):
   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
     next(self.gen)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config_persistence_support.py", line 59, in configured_broker
+  File "~/project-z/netz/tools/interop/mqtt_broker_config_persistence_support.py", line 59, in configured_broker
     return_code = process.wait(timeout=5)
                   ^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
@@ -1718,4 +1718,4 @@ test transitive failure
       +- options (reused)
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/bac267e61d8e6c005ce658072262be16/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x5d0429fd -Zf6840a1d8927f387 test -j4 --summary all
+.zig-cache/o/bac267e61d8e6c005ce658072262be16/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0x5d0429fd -Zf6840a1d8927f387 test -j4 --summary all

@@ -1,7 +1,7 @@
 {
   "status": "failed",
   "reason": "Error: barrier timeout: cached-source-a",
-  "stack": "Error: barrier timeout: cached-source-a\n    at Timeout._onTimeout (/home/passchaos/project-z/netz/tools/interop/grpc_lrs_automatic/peer.js:50:67)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)",
+  "stack": "Error: barrier timeout: cached-source-a\n    at Timeout._onTimeout (~/project-z/netz/tools/interop/grpc_lrs_automatic/peer.js:50:67)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)",
   "pending_barriers": [
     {
       "label": "cached-source-a",

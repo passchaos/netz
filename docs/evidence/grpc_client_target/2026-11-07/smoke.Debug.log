@@ -5,7 +5,7 @@ FAILED top-xdstp-route: peer exited before readiness (exit=1); peer exited 1; re
   "status": "failed",
   "passed": 0,
   "total": 3,
-  "report": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/smoke.Debug/report.json",
+  "report": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/smoke.Debug/report.json",
   "failures": [
     {
       "id": "default-bare",

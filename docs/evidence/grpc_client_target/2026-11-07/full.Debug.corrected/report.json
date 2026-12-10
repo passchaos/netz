@@ -6,7 +6,7 @@
       "id": "default-bare",
       "target": "xds:///svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/default-bare",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/default-bare",
       "bootstrap_sha256": "6940fb2b1daca072193993c20ca24ae93d0a54a9a6115d681eddac3b9f3a614c",
       "native": {
         "status": "ok",
@@ -258,7 +258,7 @@
       "id": "default-dns",
       "target": "xds:///svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/default-dns",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/default-dns",
       "bootstrap_sha256": "2a7ab99174fdd5a2a3c27e7d2299de7ac8bf51e5da71502105a1e98a24aa24aa",
       "native": {
         "status": "ok",
@@ -510,7 +510,7 @@
       "id": "single-slash",
       "target": "xds:/svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/single-slash",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/single-slash",
       "bootstrap_sha256": "d226e6b4c37f53b9ff4730088a0e6b5ac98adff2314299337ff437b6b88c399e",
       "native": {
         "status": "ok",
@@ -762,7 +762,7 @@
       "id": "relative-path",
       "target": "xds:svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/relative-path",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/relative-path",
       "bootstrap_sha256": "4b486016b7c8915b90b52334a83cc769efb9757aaa1231a48454dd70cab37175",
       "native": {
         "status": "ok",
@@ -1014,7 +1014,7 @@
       "id": "nested-path",
       "target": "xds:///org/service",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/nested-path",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/nested-path",
       "bootstrap_sha256": "a34ebf62e55533fa8154bb8430716c30cae2fe597ce118ac276d327dc4f76edb",
       "native": {
         "status": "ok",
@@ -1266,7 +1266,7 @@
       "id": "encoded-nested-path",
       "target": "xds:///org%2fservice",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/encoded-nested-path",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/encoded-nested-path",
       "bootstrap_sha256": "369bed948ea8593797643c21d325660eb66b8db814285ccef68cc5ae40586b18",
       "native": {
         "status": "ok",
@@ -1518,7 +1518,7 @@
       "id": "double-leading-slash",
       "target": "xds:////svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/double-leading-slash",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/double-leading-slash",
       "bootstrap_sha256": "e76cbea6d9a27c28f33c0b16be0835d15809c2e3ffbd738cdb331d1ebbbbbf59",
       "native": {
         "status": "ok",
@@ -1770,7 +1770,7 @@
       "id": "query-fragment",
       "target": "xds:///svc?key=value#fragment",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/query-fragment",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/query-fragment",
       "bootstrap_sha256": "cf897ea8712c72af3804f6a021336fdb1638d0a441e657d1d8846a46d56fee62",
       "native": {
         "status": "ok",
@@ -2022,7 +2022,7 @@
       "id": "empty-fragment",
       "target": "xds:///svc#",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-fragment",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-fragment",
       "bootstrap_sha256": "fe672d7630253c02361d4b93c9c409c86e4f9fbc91b3bd942de9e19f3ff09a81",
       "native": {
         "status": "ok",
@@ -2274,7 +2274,7 @@
       "id": "legacy-percent-decoding",
       "target": "xds:///svc%20name%3A443%40edge",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/legacy-percent-decoding",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/legacy-percent-decoding",
       "bootstrap_sha256": "e4f9dd2d47656f01123d367c6f6adccad8868232330925256af04825f4ca192c",
       "native": {
         "status": "ok",
@@ -2544,7 +2544,7 @@
       "id": "encoded-query-fragment",
       "target": "xds:///a%3Fb%23c",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/encoded-query-fragment",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/encoded-query-fragment",
       "bootstrap_sha256": "5e688ded08c926880d1e0fc2296d0a6b5be1a3ca18aed8bd702f41d2ca72c735",
       "native": {
         "status": "ok",
@@ -2796,7 +2796,7 @@
       "id": "invalid-percent-triplet",
       "target": "xds:///svc%zz",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/invalid-percent-triplet",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/invalid-percent-triplet",
       "bootstrap_sha256": "fc80f10a9d2d04050294f7bd385d1d1ba54ec42f6df70a4408bbfc8819237981",
       "native": {
         "status": "ok",
@@ -3048,7 +3048,7 @@
       "id": "one-decode-only",
       "target": "xds:///svc%2520name",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/one-decode-only",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/one-decode-only",
       "bootstrap_sha256": "47d0d6179913dabbd2d19c4e0cfcd4f1ec8095d92cd98e3af254670376d4019a",
       "native": {
         "status": "ok",
@@ -3300,7 +3300,7 @@
       "id": "top-custom",
       "target": "xds:///svc%20name",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-custom",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-custom",
       "bootstrap_sha256": "edb5c2bf4f1861a26594db6a9dade1aaefbc48089d1339bf37d42f5c241e39cd",
       "native": {
         "status": "ok",
@@ -3552,7 +3552,7 @@
       "id": "top-repeated",
       "target": "xds:///a%2Fb",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-repeated",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-repeated",
       "bootstrap_sha256": "afd15fc90e81dc2c5a14d507ad9d179f25f9fae87412efc1b595e9c17cafc04c",
       "native": {
         "status": "ok",
@@ -3804,7 +3804,7 @@
       "id": "top-constant",
       "target": "xds:///svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-constant",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-constant",
       "bootstrap_sha256": "37ecf210ac1d20297aefebf56b987da010927c8eaa31e77839d71935f472f1e9",
       "native": {
         "status": "ok",
@@ -4056,7 +4056,7 @@
       "id": "top-empty",
       "target": "xds:///svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-empty",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-empty",
       "bootstrap_sha256": "4f27ac6ca50094477429808f90e17161ebfdc1923d440e4780bbf053a8e3d8ec",
       "native": {
         "status": "ok",
@@ -4308,7 +4308,7 @@
       "id": "authority-default",
       "target": "xds://tenant/svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-default",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-default",
       "bootstrap_sha256": "146652714dd15ca07f53b0a47071600f071a215a15ffbe1bcbebbc3387050ce0",
       "native": {
         "status": "ok",
@@ -4560,7 +4560,7 @@
       "id": "authority-inherited-server",
       "target": "xds://tenant/svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-inherited-server",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-inherited-server",
       "bootstrap_sha256": "cf7931f38d8ae0acd50149feb7649443e8a120ebc1a242cafedce84d8727e667",
       "native": {
         "status": "ok",
@@ -4812,7 +4812,7 @@
       "id": "authority-custom",
       "target": "xds://tenant/svc%20name",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-custom",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-custom",
       "bootstrap_sha256": "3cd777bfb778f7bd67a4d0667906ee77c38fd1c74f97d3fb5a2fa47ad5ba467e",
       "native": {
         "status": "ok",
@@ -5064,7 +5064,7 @@
       "id": "authority-repeated",
       "target": "xds://tenant/a%2Fb",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-repeated",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-repeated",
       "bootstrap_sha256": "e192e8410a55deab647bbbb877bb7f89bdb95a34358cdff074ac7f4d6294db89",
       "native": {
         "status": "ok",
@@ -5316,7 +5316,7 @@
       "id": "authority-constant",
       "target": "xds://tenant/svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-constant",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-constant",
       "bootstrap_sha256": "f97c365c387eae9b1a446521bcda56e4a2f5ee2f27647dfa102e61ac64369948",
       "native": {
         "status": "ok",
@@ -5568,7 +5568,7 @@
       "id": "authority-empty",
       "target": "xds://tenant/svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-empty",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-empty",
       "bootstrap_sha256": "ea032532dbdfe9820a5d9d27dc16803c077efffe17070fae4d8297e9705b8c6c",
       "native": {
         "status": "ok",
@@ -5820,7 +5820,7 @@
       "id": "authority-colon-at",
       "target": "xds://tenant/svc:443@edge",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-colon-at",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-colon-at",
       "bootstrap_sha256": "19ff01f7a90795b07331d027d94b1692fa94b6c44281be42072073dc616aba99",
       "native": {
         "status": "ok",
@@ -6090,7 +6090,7 @@
       "id": "authority-path-query",
       "target": "xds://tenant/org%2Fsvc%20name?key=value#fragment",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-path-query",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-path-query",
       "bootstrap_sha256": "c27f3dcc19af5e4362e1730762c9c1e79ec98ac8f8e22b4c1285c1cf840aed31",
       "native": {
         "status": "ok",
@@ -6342,7 +6342,7 @@
       "id": "authority-escaped-key",
       "target": "xds://tenant%20space/svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-escaped-key",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/authority-escaped-key",
       "bootstrap_sha256": "6c4b4d97f032f5a9860aa2205ad5b2745ef1279fa230a0cf036ad52248066188",
       "native": {
         "status": "ok",
@@ -6594,7 +6594,7 @@
       "id": "top-xdstp-route",
       "target": "xds:///svc%20name",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-xdstp-route",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/top-xdstp-route",
       "bootstrap_sha256": "a66c57b61382b0161f44c7309ba72368c12fc800447d085015fea6d284011a83",
       "native": {
         "status": "ok",
@@ -6846,7 +6846,7 @@
       "id": "explicit-default-authority",
       "target": "xds://tenant/svc",
       "status": "failed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/explicit-default-authority",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/explicit-default-authority",
       "bootstrap_sha256": "45ad20e9a51e7a58bf10ac569a7f56069cd172b0cd9546955b78d9df1b9bda3b",
       "native": {
         "status": "ok",
@@ -7112,7 +7112,7 @@
       "id": "unknown-authority",
       "target": "xds://missing/svc",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/unknown-authority",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/unknown-authority",
       "bootstrap_sha256": "9b4d1e1304cc8bf7cc725801e517eb0aab7159ab58a68025d08fd0b491039ad3",
       "native": {
         "status": "error",
@@ -7230,7 +7230,7 @@
       "id": "empty-path",
       "target": "xds://tenant",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-path",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-path",
       "bootstrap_sha256": "0cf41da245b7b63a7509d2c743ca2e88b7589538b77bd1ca8aee83ea7b0c9780",
       "native": {
         "status": "error",
@@ -7348,7 +7348,7 @@
       "id": "root-path",
       "target": "xds:///",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/root-path",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/root-path",
       "bootstrap_sha256": "e43e5d8922fdca24130605bee8f5d40ffcf311bad3bf77a669e118b678f15d48",
       "native": {
         "status": "error",
@@ -7466,7 +7466,7 @@
       "id": "trailing-slash",
       "target": "xds:///svc/",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/trailing-slash",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/trailing-slash",
       "bootstrap_sha256": "5d637a02a25734661c4000edd9c105ab5c20618142c34debb498de41168d2e43",
       "native": {
         "status": "error",
@@ -7584,7 +7584,7 @@
       "id": "encoded-trailing-slash",
       "target": "xds:///svc%2F",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/encoded-trailing-slash",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/encoded-trailing-slash",
       "bootstrap_sha256": "e079e6808d8a83f72c2732ba0496884acac04f9dacf2046919a01cb41a1f22df",
       "native": {
         "status": "error",
@@ -7702,7 +7702,7 @@
       "id": "empty-query",
       "target": "xds:///svc?",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-query",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-query",
       "bootstrap_sha256": "51d0d163a734c5a1dafde130ed00a4f092fa0733fe61d6f82f7d6c95eade8a94",
       "native": {
         "status": "error",
@@ -7820,7 +7820,7 @@
       "id": "empty-query-fragment",
       "target": "xds:///svc?#fragment",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-query-fragment",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/empty-query-fragment",
       "bootstrap_sha256": "dd1b04c22e77740265842541438374e4c19c00898b13e6bc6877d42c7eeaa5ac",
       "native": {
         "status": "error",
@@ -7938,7 +7938,7 @@
       "id": "invalid-query",
       "target": "xds:///svc?bad space",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/invalid-query",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/invalid-query",
       "bootstrap_sha256": "b0c5ce48ffb44e850fe2cfd3bb6c85f84caa4148a0bd5227232485ff84e88094",
       "native": {
         "status": "error",
@@ -8056,7 +8056,7 @@
       "id": "invalid-fragment",
       "target": "xds:///svc#bad#fragment",
       "status": "passed",
-      "artifact_directory": "/home/passchaos/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/invalid-fragment",
+      "artifact_directory": "~/project-z/netz/docs/evidence/grpc_client_target/2026-11-07/full.Debug.corrected/report-cases/invalid-fragment",
       "bootstrap_sha256": "41078248d2ee9e5c88438bb76a9b5ce21be5faf2efec834f6692519fb9771f9a",
       "native": {
         "status": "error",
@@ -8391,9 +8391,9 @@
     "node": "9323a20d5a7f1e4e486ec1abed1d1431e4bc61abcc10e051d587ee613fe38671"
   },
   "executables": {
-    "native": "/home/passchaos/project-z/netz/zig-out/bin/netz-grpc-client-target-emitter",
+    "native": "~/project-z/netz/zig-out/bin/netz-grpc-client-target-emitter",
     "reference_python": "/tmp/netz-grpc-client-target-venv/bin/python",
-    "node": "/home/passchaos/.pixi/bin/node"
+    "node": "~/.pixi/bin/node"
   },
   "vectors_sha256": "132759f67e637a94c8ad408f5a42e46c23fded2ab53e750b8dc36988dd1c1a6e",
   "reference": {

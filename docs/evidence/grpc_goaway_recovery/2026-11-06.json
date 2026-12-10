@@ -169,7 +169,7 @@
   ],
   "repository_skip_output": [],
   "references": {
-    "grpc_http2": "/home/passchaos/Work/grpc/doc/PROTOCOL-HTTP2.md",
+    "grpc_http2": "~/Work/grpc/doc/PROTOCOL-HTTP2.md",
     "envoy_presence_matcher": "https://github.com/envoyproxy/envoy/blob/main/source/common/http/header_utility.h#L75-L105"
   },
   "overall_goal_status": "active",

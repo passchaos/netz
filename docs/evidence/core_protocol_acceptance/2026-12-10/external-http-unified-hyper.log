@@ -1,5 +1,5 @@
 [traex-zig-guard 2026-12-10 06:17:24] started Zig tree root=5538 limit=25600MiB warn=20480MiB swap_delta=4096MiB timeout=1800s
-   Compiling netz-hyper-http2-flow v0.0.0 (/Users/bytedance/project-z/netz/tools/hyper_http2_flow)
+   Compiling netz-hyper-http2-flow v0.0.0 (~/project-z/netz/tools/hyper_http2_flow)
     Finished `release` profile [optimized] target(s) in 0.81s
 debug(zio): Spawning thread 0
 netz unified HTTP pool selected Hyper protocol=h1 alpn=http/1.1 requests=2 connections=1 reusable=true admission_timeout=isolated queued_timeout=isolated failed_retirement=isolated completed_return=isolated collector_timeout=retained setup_cache_timeout=retained close_deadline=complete client_io=zio-std-io server_io=hyper-tokio

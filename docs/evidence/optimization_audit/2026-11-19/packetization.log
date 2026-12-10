@@ -1,7 +1,7 @@
 test-lib
 +- run test w
 audit raw relay payload=16384 datagram_limit=4096 error=DatagramTooLarge
-failed command: /home/passchaos/project-z/netz/.zig-cache/o/903edbb4c154f414ae77b76d763a9d34/test --cache-dir=/home/passchaos/project-z/netz/.zig-cache --seed=0x5d9f789b --listen=-
+failed command: ~/project-z/netz/.zig-cache/o/903edbb4c154f414ae77b76d763a9d34/test --cache-dir=~/project-z/netz/.zig-cache --seed=0x5d9f789b --listen=-
 
 Build Summary: 8/8 steps succeeded; 31/31 tests passed
 test-lib success

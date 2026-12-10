@@ -1042,7 +1042,7 @@ zig build-exe -OReleaseFast -lc \
   --dep websocket --dep counting_allocator --dep zio \
   -Mroot=benchmarks/reference/websocket_zig_echo.zig \
   --dep build \
-  -Mwebsocket=/home/passchaos/Work/websocket.zig/src/websocket.zig \
+  -Mwebsocket=~/Work/websocket.zig/src/websocket.zig \
   -Mcounting_allocator=examples/support/counting_allocator.zig \
   --dep zio_options \
   -Mzio=zig-pkg/zio-0.17.0-xHbVVI_jJQC3YbgU7JydwAV7MuASkOTd73YqBaKlFFUz/src/zio.zig \

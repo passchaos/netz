@@ -271,13 +271,13 @@ HTTP digest Python interoperability passed: protocols=2 requests=16 independent_
 configured MQTT TLS/WSS TLSv1.3 RFC 8446 resumption passed
 configured MQTT TLS/WSS TLSv1.2 RFC 5077 resumption passed
 Traceback (most recent call last):
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 8037, in <module>
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 8037, in <module>
     main()
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 7927, in main
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 7927, in main
     run_security_reload_case(args.broker, directory)
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 3580, in run_security_reload_case
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 3580, in run_security_reload_case
     expect_v311_qos1_delivery(
-  File "/home/passchaos/project-z/netz/tools/interop/mqtt_broker_config.py", line 571, in expect_v311_qos1_delivery
+  File "~/project-z/netz/tools/interop/mqtt_broker_config.py", line 571, in expect_v311_qos1_delivery
     raise AssertionError(
 AssertionError: security reload: expected QoS 1 PUBLISH, received 3a18000e7175657565642f616c6c6f776564000172656c6f6164
 RFC 9220 SOCKS5 interoperability passed: extended_connect=true remote_dns=true tls_verified=true fragmented_text=true permessage_deflate=true ping_pong=true close=1000/done client_io=zio-std-io server_io=quic-go-netpoll
@@ -1701,4 +1701,4 @@ test transitive failure
       +- options (reused)
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/bac267e61d8e6c005ce658072262be16/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xb568495e -Z9715ec725130c14e test -j4 --summary all
+.zig-cache/o/bac267e61d8e6c005ce658072262be16/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0xb568495e -Z9715ec725130c14e test -j4 --summary all

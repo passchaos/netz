@@ -237,7 +237,7 @@
       "note": "quic-zig decoded a netz speculative QPACK field section"
     },
     "http3_quic_go": {
-      "command": "GO_BIN=/home/passchaos/.cache/netz-go/go/bin/go zig build interop-http3-quic-go",
+      "command": "GO_BIN=~/.cache/netz-go/go/bin/go zig build interop-http3-quic-go",
       "status": "passed",
       "note": "QUIC v1 and v2 peer/cancel/redirect/pool/informational matrix. The fixture's go.mod requires Go 1.24 and the script sets GOTOOLCHAIN=local; the host default is go1.22.2 and cannot download a toolchain, so the gate was run with a locally extracted go1.24.7. Both QUIC versions passed."
     }

@@ -1,10 +1,10 @@
 Traceback (most recent call last):
-  File "/home/passchaos/project-z/netz/tools/interop/grpc_lrs_automatic/run.py", line 89, in <module>
+  File "~/project-z/netz/tools/interop/grpc_lrs_automatic/run.py", line 89, in <module>
     main()
-  File "/home/passchaos/project-z/netz/tools/interop/grpc_lrs_automatic/run.py", line 50, in main
+  File "~/project-z/netz/tools/interop/grpc_lrs_automatic/run.py", line 50, in main
     raise RuntimeError(result.stdout + result.stderr)
 RuntimeError: Error: barrier timeout: cached-source-a
-    at Timeout.<anonymous> (/home/passchaos/project-z/netz/tools/interop/grpc_lrs_automatic/peer.js:36:60)
+    at Timeout.<anonymous> (~/project-z/netz/tools/interop/grpc_lrs_automatic/peer.js:36:60)
     at listOnTimeout (node:internal/timers:605:17)
     at process.processTimers (node:internal/timers:541:7)
 
@@ -26,4 +26,4 @@ interop-grpc-lrs-automatic transitive failure
       +- options cached
 
 error: the following build command failed with exit code 1:
-.zig-cache/o/c28acc2825328182513893e29d4b908d/build /home/passchaos/Temp/zig-x86_64-linux-0.16.0/zig /home/passchaos/Temp/zig-x86_64-linux-0.16.0/lib /home/passchaos/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x6a6e8733 -Z71d3e477fc9e0084 interop-grpc-lrs-automatic --summary all -- --output docs/evidence/grpc_lrs_automatic/2026-11-07.Debug.json
+.zig-cache/o/c28acc2825328182513893e29d4b908d/build ~/Temp/zig-x86_64-linux-0.16.0/zig ~/Temp/zig-x86_64-linux-0.16.0/lib ~/project-z/netz .zig-cache ~/.cache/zig --seed 0x6a6e8733 -Z71d3e477fc9e0084 interop-grpc-lrs-automatic --summary all -- --output docs/evidence/grpc_lrs_automatic/2026-11-07.Debug.json

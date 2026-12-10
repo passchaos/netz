@@ -191,7 +191,7 @@ are not used for the comparison.
 ```sh
 taskset -c 0 zig build bench-http1-pipeline -Doptimize=ReleaseFast
 
-cd /home/passchaos/Work/hyper
+cd ~/Work/hyper
 cargo bench --bench pipeline hello_world_16 --features full
 HYPER_BENCH=$(
   find target/release/deps -maxdepth 1 -type f \
@@ -540,7 +540,7 @@ flow-control and calibration shapes match.
 ```sh
 taskset -c 0 zig build bench-http2-h2c -Doptimize=ReleaseFast
 
-cd /home/passchaos/Work/hyper
+cd ~/Work/hyper
 cargo bench --bench end_to_end http2_consecutive_x1_empty \
   --features full --no-run
 HYPER_H2_BENCH=$(
@@ -2924,8 +2924,8 @@ Captured on the same host with `/tmp/quicz-bench-hs` compiled from
 
 ```sh
 zig build-exe -OReleaseFast --dep quicz \
-  -Mroot=/home/passchaos/Work/quicz/examples/quic_bench_hs.zig \
-  -Mquicz=/home/passchaos/Work/quicz/src/lib.zig -lc \
+  -Mroot=~/Work/quicz/examples/quic_bench_hs.zig \
+  -Mquicz=~/Work/quicz/src/lib.zig -lc \
   -femit-bin=/tmp/quicz-bench-hs
 timeout 600s /tmp/quicz-bench-hs
 ```
