@@ -310,6 +310,22 @@ fixed-body benchmark with 20 warmup + 100,000 measured exchanges per binary
 - Same-run ns/round-trip: netz 10,224 versus Hyper 12,251 (sequential, not
   interleaved; the interleaved A/B above is the adoption evidence).
 
+## Chunked 1-MiB pinning check (2026-12-10)
+
+The earlier Linux chunked gate (2026-12-09) pinned both binaries to CPU 0 and
+measured netz about 1.37x ahead. A HEAD recheck with the same binaries and
+workload (`--mode=chunked --body-bytes=1048576 --chunk-bytes=16384`, 5
+warmup + 20 measured, 8 interleaved pairs):
+
+| CPUs | netz ns range | Hyper ns range | result |
+| --- | --- | --- | --- |
+| CPU 0 | 242,405-246,454 | 329,042-337,834 | netz 8/8, about 1.36x |
+| CPUs 0-1 | 277,966-284,714 | 281,227-289,216 | netz 4/8, parity |
+
+The chunked shape is pinning-sensitive: on one core netz keeps the recorded
+lead, while across two cores the same shape is parity. The fixed-body 16-KiB
+and 1-MiB A/Bs above use CPUs 0-1.
+
 ## Conclusion
 
 The macOS 16-KiB parity does not hold on Linux by default: the small-body

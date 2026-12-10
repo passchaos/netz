@@ -36,7 +36,10 @@ On the Linux x86_64 host the same gate (Hyper v1.11.0 at the pinned revision,
 CPU 0) measured 525 versus 584 ns/request for the 16-deep pipeline (1.112x),
 200,512 versus 204,976 ns for the 1-MiB fixed body (1.022x) and 216,059
 versus 296,599 ns for the 1-MiB chunked body (1.373x). The Linux pipeline
-and chunked-body leads grow over macOS; the fixed-body lead narrows. A
+and chunked-body leads grow over macOS; the fixed-body lead narrows. A HEAD
+recheck of the chunked 1-MiB shape on CPU 0 measured netz 242,405-246,454
+versus Hyper 329,042-337,834 ns (8/8, about 1.36x), while the same shape on
+CPUs 0-1 is parity (4/8), so the chunked lead is single-core-pinned. A
 two-CPU pinned control for the pipeline (6 ABBA pairs) measured netz 611-630
 ns versus Hyper 676-729 ns, the same 0.90 netz/Hyper ratio as the
 single-CPU gate, so the result is not a pinning-width artifact. Evidence:
