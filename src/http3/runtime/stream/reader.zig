@@ -411,6 +411,27 @@ pub const Reader = struct {
         return count;
     }
 
+    /// Borrow the current DATA payload bytes and consume them.
+    ///
+    /// The returned slice points into the QUIC stream's receive buffer and is
+    /// valid only until the next read, consume, or receive on this stream (or
+    /// a receive on the connection). Callers must process it before pumping
+    /// more transport bytes. Unlike `readData`, no payload copy occurs.
+    pub fn dataSlice(self: *Reader) Error![]const u8 {
+        const count = try self.availableDataBytes();
+        if (count == 0) return &.{};
+        const slice = self.receive.available()[0..count];
+        try self.receive.consume(count);
+        self.current_payload_read += count;
+        self.body_read += count;
+        if (self.current_payload_read == self.current_frame.?.payload_length) {
+            self.current_frame = null;
+            self.current_header_consumed = false;
+            self.current_payload_read = 0;
+        }
+        return slice;
+    }
+
     /// Number of current DATA payload bytes readable without pumping another
     /// QUIC packet. This lets adapters reserve their final destination before
     /// calling `readData`, avoiding an intermediate staging buffer.

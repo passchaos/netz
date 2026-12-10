@@ -718,36 +718,64 @@ fn receiveBenchmarkResponses(
     expect_body: bool,
     deadline: std.Io.Clock.Timestamp,
 ) !void {
-    var seen = [_]bool{false} ** benchmark.max_streams;
-    var complete: usize = 0;
-    while (complete < config.streams) {
-        var event = try client.receiveNextResponseWithDeadline(deadline);
-        defer event.deinit(allocator);
-        const response = switch (event) {
-            .reset => return error.UnexpectedResponseReset,
-            .response => |value| value,
-        };
-        const index = benchmark.streamIndexForId(stream_ids, response.stream_id) orelse
-            return error.UnexpectedResponseStream;
-        if (seen[index] or response.value.response.status != 200 or
-            response.value.response.trailers.len != 0 or
-            try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-round") != round or
-            try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-stream-index") != index or
-            try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-streams") != config.streams or
-            try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-bytes") != config.body_bytes or
-            try benchmark.parseHeaderInt(response.value.response.headers, "x-netz-bench-checksum") != payloads.checksums[index])
-        {
-            return error.InvalidResponse;
-        }
-        if (expect_body) {
-            if (!std.mem.eql(u8, response.value.response.body, payloads.streams[index])) {
-                return error.InvalidResponseBody;
+    for (stream_ids[0..config.streams], 0..) |stream_id, index| {
+        var head_seen = false;
+        var offset: usize = 0;
+        var checksum: u64 = 0;
+        while (true) {
+            const event_opt = try client.receiveResponseEventWithDeadline(
+                stream_id,
+                deadline,
+            );
+            if (event_opt == null) continue;
+            var event = event_opt.?;
+            defer event.deinit(allocator);
+            switch (event) {
+                .head => |head| switch (head) {
+                    .request => return error.UnexpectedResponseStream,
+                    .response => |response| {
+                        if (head_seen or response.status != 200 or
+                            try benchmark.parseHeaderInt(response.headers, "x-netz-bench-round") != round or
+                            try benchmark.parseHeaderInt(response.headers, "x-netz-bench-stream-index") != index or
+                            try benchmark.parseHeaderInt(response.headers, "x-netz-bench-streams") != config.streams or
+                            try benchmark.parseHeaderInt(response.headers, "x-netz-bench-bytes") != config.body_bytes or
+                            try benchmark.parseHeaderInt(response.headers, "x-netz-bench-checksum") != payloads.checksums[index])
+                        {
+                            return error.InvalidResponse;
+                        }
+                        head_seen = true;
+                    },
+                },
+                .data_available => {
+                    if (!head_seen or !expect_body) return error.InvalidResponseBody;
+                    const slice = (try client.responseDataSlice(stream_id)) orelse
+                        continue;
+                    if (slice.len == 0) continue;
+                    try benchmark.verifyStreamPayload(
+                        slice,
+                        index,
+                        offset,
+                        &checksum,
+                    );
+                    offset += slice.len;
+                },
+                .finished => {
+                    if (!head_seen) return error.InvalidResponse;
+                    if (expect_body) {
+                        if (offset != config.body_bytes or
+                            checksum != payloads.checksums[index])
+                        {
+                            return error.InvalidResponseBody;
+                        }
+                    } else if (offset != 0) {
+                        return error.InvalidResponseBody;
+                    }
+                    break;
+                },
+                .trailers => return error.InvalidResponse,
+                .push_promise => return error.UnexpectedPush,
             }
-        } else if (response.value.response.body.len != 0) {
-            return error.InvalidResponseBody;
         }
-        seen[index] = true;
-        complete += 1;
     }
 }
 

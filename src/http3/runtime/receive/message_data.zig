@@ -54,6 +54,41 @@ pub fn access(
     return count;
 }
 
+/// Borrow the currently available DATA payload and consume it. The returned
+/// slice is valid only until the next read, consume, or receive on this
+/// stream (or a receive on the connection); callers must process it before
+/// pumping more transport bytes.
+pub fn accessSlice(
+    context: anytype,
+    connection: *quic.one_rtt.Connection,
+    streams: *stream_set.Set,
+    pending: anytype,
+    allocator: std.mem.Allocator,
+    stream_id: u62,
+    comptime single_attempt: bool,
+    comptime progress: anytype,
+    comptime retain: anytype,
+) Error!?[]const u8 {
+    try progress(context, stream_id, null);
+    const entry = streams.find(stream_id) orelse return error.UnexpectedStream;
+    if (entry.message_failure_pending) return null;
+    if (single_attempt) {
+        releaseCapacityOnce(connection, &entry.reader) catch |err| switch (err) {
+            error.PacingLimited, error.CongestionLimited, error.FlowControlBlocked => return null,
+            else => return err,
+        };
+    } else {
+        try releaseCapacity(connection, &entry.reader);
+    }
+    return entry.reader.dataSlice() catch |err| {
+        if (runtime_error.dataReadPeerError(err)) {
+            if (runtime_error.messageStreamErrorCode(err) != null) try pending.reserve(allocator);
+            try retain(context, stream_id, err, null);
+        }
+        return err;
+    };
+}
+
 pub fn releaseCapacity(connection: *quic.one_rtt.Connection, reader: *Reader) Error!void {
     const amount = reader.uncreditedConsumed();
     if (amount == 0) return;
