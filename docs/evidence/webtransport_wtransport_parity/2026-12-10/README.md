@@ -45,8 +45,25 @@ this revision: CONNECT admission headers, DATAGRAM size and oversized
 rejection, bidirectional and unidirectional streams, reset/stop, and
 connection reuse.
 
+## Recheck at `15027b8d` (2026-12-10)
+
+Same method, same host, three alternating rounds at the current HEAD, which
+carries the HTTP/3 response-slice, one-chunk body and PMTUD-default
+adoptions after `05a8d772`:
+
+| round | netz-net | wtransport-wtransport |
+| --- | --- | --- |
+| 1 | 215.919, 215.758, 215.180, 214.984, 214.003 | 167.809, 168.352, 169.874, 168.194, 171.982 |
+| 2 | 215.756, 215.529, 215.039, 215.447, 216.158 | 165.474, 167.601, 165.880, 166.916, 166.930 |
+| 3 | 226.223, 227.173, 229.732, 227.179, 226.397 | 153.139, 157.621, 159.362, 160.683, 160.534 |
+
+Every netz sample (214.0-229.7) beats every wtransport sample (153.1-172.0);
+the median of medians is about 215.8 versus 166.9 MiB/s (about +29%). The
+ordering is unchanged from `05a8d772`, so the later HTTP/3 adoptions did not
+regress the WebTransport stream path.
+
 ## Conclusion
 
 The WebTransport stream gap against wtransport is closed; netz-net is about
-37% ahead in this shape. No further stream-sender optimization is indicated
-by this comparison.
+29-37% ahead across the two same-host sessions. No further stream-sender
+optimization is indicated by this comparison.

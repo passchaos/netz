@@ -428,6 +428,13 @@ ratio) is reversed at the current revision, which carries the ACK
 retirement, receive batching and response-buffer growth adoptions. Evidence:
 `docs/evidence/webtransport_wtransport_parity/2026-12-10/README.md`.
 
+A recheck at `15027b8d`, after the HTTP/3 response-slice, one-chunk body and
+PMTUD-default adoptions, measured netz-net 214.0-229.7 versus
+wtransport-wtransport 153.1-172.0 MiB/s in the same alternating method:
+every netz sample beats every wtransport sample and the median of medians is
+about 215.8 versus 166.9 (+29%). The later HTTP/3 adoptions did not regress
+the WebTransport stream path. Evidence: the same file.
+
 ## QUIC
 
 Verified handshake at `7a08f16c` (`--mode=handshake`, 500 iterations): p50
