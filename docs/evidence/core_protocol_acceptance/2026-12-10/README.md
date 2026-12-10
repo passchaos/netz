@@ -46,6 +46,17 @@ Logs: [linux-http1.log](linux-http1.log), [linux-http2.log](linux-http2.log),
 on the current tree after the RFC 10069 recovery-migration and path-stats
 work. Log: [lib-test.log](lib-test.log).
 
+## Full library suite at `5ee32dc3`
+
+At the adopted sendmmsg pin (zio `4117b94`), `zig build test-lib --summary
+all` runs **7549/7603 (52 skipped, 2 failed)**. Both failures are the known
+gRPC LRS host-load flake (`automatic LRS peer provenance/sotw/source-a` and
+`source-b`, `error=Timeout phase=reports`), which predates these changes and
+also reproduced before the QUIC work. A filtered rerun of the same tests
+passes **234/234**. Logs:
+[lib-test-5ee32dc3.log](lib-test-5ee32dc3.log),
+[lib-test-5ee32dc3-lrs-isolated.log](lib-test-5ee32dc3-lrs-isolated.log).
+
 ## External peers at `a00bcad7`
 
 The independent-peer gates were rerun on the same tree (macOS aarch64):

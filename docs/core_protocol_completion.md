@@ -174,6 +174,12 @@ audit and remaining SHOULD-level notes are in
 - Full `test-lib` at `29479aff`, after the RFC 10069 recovery-migration and
   path-stats work: **7547 passed, 52 skipped, 0 failed**
   ([log](evidence/core_protocol_acceptance/2026-12-10/lib-test.log)).
+- Full `test-lib` at `5ee32dc3`, at the adopted sendmmsg pin (zio `4117b94`):
+  **7549 passed, 52 skipped, 2 failed**. Both failures are the known gRPC LRS
+  host-load flake (`automatic LRS peer provenance/sotw/source-a` and
+  `source-b`, `error=Timeout phase=reports`), which predates these changes;
+  the filtered rerun passes 234/234
+  ([logs](evidence/core_protocol_acceptance/2026-12-10/README.md#full-library-suite-at-5ee32dc3)).
 - Full `test-lib` at `062f2db1`, after the DPLPMTUD-default regression fixes:
   **7506 passed, 51 skipped, 0 failed**. The two follow-up API fixes below are
   covered by their filtered tests. Evidence:
