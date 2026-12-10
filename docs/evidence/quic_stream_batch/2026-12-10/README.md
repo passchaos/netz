@@ -85,12 +85,21 @@ it uses `sendWithDeadline` rather than `sendStream`. The zero-copy
 `sendStreamSlices` path keeps its own per-packet loop and is a follow-up if
 the slices shape needs the same batching.
 
-## Next target: single-stream HTTP/3 fragment writes
+## Single-stream HTTP/3 API choice
 
 The WebTransport H3 stream send already stages up to 64 packets per batch
 (`stream.sendWithProgress`), so it does not need the raw `sendStream`
-batching. The HTTP/3 request/response fragment writer still submits one
-packet per `trySendRequestBodyFragment` iteration. A single-stream 4-MiB
-upload measured 183.97 MiB/s, below the 4-stream matrix's 208.67
-(netz-net) and 233.13 (netz client + quic-go server) medians, so extending
-the fragment loop to stage multiple packets per call is the next candidate.
+batching. The HTTP/3 single-stream shapes were measured directly:
+
+| send API | 4-MiB single-stream upload |
+| --- | --- |
+| `send_api=batch` (one chunk per call) | 183.97 MiB/s |
+| `send_api=fragment` (resumable DATA fragments) | 274.05 MiB/s |
+
+The fragment path is already the faster single-stream API; the batch path is
+designed for multi-stream batches (the 4-stream matrix reaches 208.67-233.13
+MiB/s because each call stages four packets). The earlier idea of batching
+the fragment writer is therefore not a candidate: it would add batching to a
+path that is already ahead. Single-stream applications should use the
+fragment API, and the batch API's one-chunk-per-call shape remains a caller
+choice rather than a library gap.
