@@ -100,6 +100,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   stay available through `Tunnel.read`, and the `Tunnel` borrows the owning
   client/connection, so keep it alive until the tunnel is done. See
   `zig build run-http1-upgrade`.
+- HTTP/1.1 CONNECT tunnel: `Client.openConnectTunnel*` sends an
+  authority-form CONNECT and returns a `Tunnel` after a 2xx response;
+  `Connection.acceptConnectTunnel` writes 200 Connection Established and
+  hands off the transport. The same `Tunnel` read/write rules apply. See
+  `zig build run-http1-connect-tunnel`.
 - HTTP/3 early request (0-RTT): a `HandshakeClient` configured with
   `.auto_resumption` caches the server ticket from the response pump; after
   `Cache.beginEarlyData` returns a lease, `HandshakeClient.requestWithEarlyData`

@@ -39,6 +39,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/1.1 pipelining batch example",
     },
     .{
+        .exe_name = "netz-http1-connect-tunnel",
+        .path = "examples/http/http1_connect_tunnel.zig",
+        .run_step = "run-http1-connect-tunnel",
+        .description = "Run the HTTP/1.1 CONNECT tunnel example",
+    },
+    .{
         .exe_name = "netz-http-unified-client",
         .path = "examples/http/unified_client.zig",
         .run_step = "run-http-unified-client",
