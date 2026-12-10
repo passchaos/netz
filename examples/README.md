@@ -76,7 +76,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-websocket-echo` |
 | 2. Composition | `run-websocket-h2-echo`, `run-websocket-h2-tls-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` |
-| 3. Advanced | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
+| 3. Advanced | `run-websocket-auth`, `run-websocket-close`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
 
 ### WebTransport
 
@@ -100,7 +100,7 @@ aggregation and failover; RFC 9298 CONNECT-UDP relay over the HTTP/1.1
 Upgrade mapping, HTTP/2 DATAGRAM Capsules and HTTP/3 QUIC DATAGRAMs with typed
 Context ID 0 sessions; RFC 9484 CONNECT-IP configuration Capsules beside
 Context ID 0 IP packets over TLS HTTP/1.1, TLS HTTP/2 and HTTP/3; WebSocket
-close handshakes, RFC 7692 compression on
+close handshakes with code/reason metadata, RFC 7692 compression on
 H1, H2 and H3, caller-supplied byte-stream framing, RFC 8441 over cleartext and
 TLS, and RFC 9220;
 WebTransport streams, DATAGRAMs, close metadata, multi-session endpoint
@@ -219,6 +219,7 @@ zig build run-websocket-auth
 zig build run-websocket-compression
 zig build run-websocket-stream-adapter
 zig build run-websocket-wss-echo
+zig build run-websocket-close
 zig build run-websocket-h2-echo
 zig build run-websocket-h2-tls-echo
 zig build run-websocket-h3-echo
@@ -226,6 +227,8 @@ zig build run-websocket-h3-compression
 zig build run-websocket-h2-compression
 ```
 
+`run-websocket-close` completes a full close handshake: both sides parse the
+wire close code/reason and check `closeSent()`/`closeReceived()`.
 `run-websocket-h2-echo` is RFC 8441 over cleartext HTTP/2 and
 `run-websocket-h2-tls-echo` is the same over TLS/ALPN `h2`; `run-websocket-h3-echo` is
 RFC 9220 over HTTP/3. `run-websocket-compression` negotiates RFC 7692

@@ -500,6 +500,12 @@ try client.sendClose(.normal_closure, "bye");
   `error.InvalidAlpn`; a missing ALPN remains accepted for legacy peers.
   RFC 8441 over TLS uses `http2.runtime.TlsServer` and
   `Client.connectTlsHost` with ALPN `h2`; see `run-websocket-h2-tls-echo`.
+- Close handshake: `sendClose(code, reason)` starts the close; the peer's
+  reply arrives through `receiveFrame()`/`receiveMessage()` and
+  `closeSent()`/`closeReceived()` report both directions. Parse the wire
+  metadata with `netz.websocket.parseClosePayload`. H1/H2 `receiveFrameAuto`
+  services the reply automatically; `sendClose` alone is the send-only form.
+  See `run-websocket-close`.
 - Opening-handshake authentication: the client sends `.protocols`, `.origin`
   and `.extra_headers` (for example `Authorization`); the server's
   `AcceptOptions` selects `protocols`, optionally requires one with
@@ -516,6 +522,7 @@ try client.sendClose(.normal_closure, "bye");
   `extra_headers` and client identities by default.
 
 Runnable: `zig build run-websocket-echo` (cleartext),
+`zig build run-websocket-close` (close code/reason handshake),
 `zig build run-websocket-wss-echo` (WSS with a pinned server key),
 `zig build run-websocket-h2-echo` (RFC 8441 over cleartext HTTP/2),
 `zig build run-websocket-h2-tls-echo` (RFC 8441 over TLS/ALPN `h2`),
