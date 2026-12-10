@@ -38,30 +38,56 @@ zig build examples
 Start with `docs/usage.md` for the execution model and the cross-protocol
 entry-point table in `docs/protocol_api_map.md`. The examples follow three
 levels: a minimal exchange, a composition of the protocol's real features, and
-an advanced lifecycle or edge case.
+an advanced lifecycle or edge case. Each protocol lists the same progression.
 
-| Level | HTTP | QUIC | WebSocket | WebTransport |
-| --- | --- | --- | --- | --- |
-| 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
-| 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http2-duplex`, `run-http2-streaming`, `run-http2-duplex-stream`, `run-http3-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http1-connect-tunnel`, `run-http1-respond-close`, `run-http1-forward-proxy`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http2-serve`, `run-http2-serve-until`, `run-http2-serve-concurrent`, `run-http2-concurrent`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-endpoint-handlers`, `run-http3-endpoint-stream`, `run-http3-0rtt`, `run-http3-goaway`, `run-http3-client-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-h3-compression`, `run-websocket-h2-compression`, `run-websocket-stream-adapter` | `run-webtransport-handshake-stream`, `run-webtransport-h2-endpoint`, `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve` |
+### HTTP
+
+| Level | Examples |
+| --- | --- |
+| 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` |
+| 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` |
+| 3. Advanced | HTTP/1.1: `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http1-upgrade`, `run-http1-pipeline`, `run-http1-connect-tunnel`, `run-http1-respond-close`, `run-http1-forward-proxy`. HTTP/2: `run-http2-duplex`, `run-http2-streaming`, `run-http2-duplex-stream`, `run-http2-push`, `run-http2-goaway`, `run-http2-priority`, `run-http2-serve`, `run-http2-serve-until`, `run-http2-serve-concurrent`, `run-http2-concurrent`. HTTP/3: `run-http3-duplex`, `run-http3-multipath`, `run-http3-fetch`, `run-http3-push`, `run-http3-push-cancel`, `run-http3-priority`, `run-http3-endpoint-handlers`, `run-http3-endpoint-stream`, `run-http3-0rtt`, `run-http3-goaway`, `run-http3-client-goaway` |
+
+### QUIC
+
+| Level | Examples |
+| --- | --- |
+| 1. Minimal | `run-quic-echo` |
+| 2. Composition | `run-quic-handshake-echo` |
+| 3. Advanced | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath` |
+
+### WebSocket
+
+| Level | Examples |
+| --- | --- |
+| 1. Minimal | `run-websocket-echo` |
+| 2. Composition | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` |
+| 3. Advanced | `run-websocket-auth`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
+
+### WebTransport
+
+| Level | Examples |
+| --- | --- |
+| 1. Minimal | `run-webtransport-handshake-stream` |
+| 2. Composition | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
+| 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-h2-endpoint` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel,
 CONNECT tunnel, pipelined batch API, failed-read error responses and the
-absolute-form forward proxy; TLS and certificate verification;
-streaming and
+absolute-form forward proxy; TLS and certificate verification; streaming and
 duplex bodies with trailers on HTTP/1.1, HTTP/2 and HTTP/3; HTTP/2 and HTTP/3
-server push including CANCEL_PUSH; QUIC 0-RTT resumption, 1-RTT key updates and
-batched packet submission; HTTP/3 early requests; multi-connection HTTP/3 handler serving;
-HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry classification; HTTP/2
-and HTTP/3 RFC 9218 priorities; RFC 10069 multipath aggregation and failover;
-WebSocket close handshakes, RFC 7692 compression on H1, H2 and H3,
-caller-supplied byte-stream framing and RFC 8441/9220; WebTransport streams, DATAGRAMs, close metadata,
-multi-session endpoint multiplexing on HTTP/3 and HTTP/2, and HTTP/2 capsule
-streams. Advanced HTTP policies (redirects, proxies, pooling, Alt-Svc, SOCKS5,
-content coding, cookies, forms, digests) are in the HTTP section; benchmarks
-live in `examples/benchmarks/`.
+server push including CANCEL_PUSH; QUIC 0-RTT resumption, 1-RTT key updates
+and batched packet submission; HTTP/3 early requests; multi-connection HTTP/3
+handler serving; HTTP/2 and HTTP/3 GOAWAY graceful shutdown and retry
+classification; HTTP/2 and HTTP/3 RFC 9218 priorities; RFC 10069 multipath
+aggregation and failover; WebSocket close handshakes, RFC 7692 compression on
+H1, H2 and H3, caller-supplied byte-stream framing and RFC 8441/9220;
+WebTransport streams, DATAGRAMs, close metadata, multi-session endpoint
+multiplexing on HTTP/3 and HTTP/2, and HTTP/2 capsule streams. Advanced HTTP
+policies (redirects, proxies, pooling, Alt-Svc, SOCKS5, content coding,
+cookies, forms, digests) are in the HTTP section; benchmarks live in
+`examples/benchmarks/`.
 
 ## HTTP
 
