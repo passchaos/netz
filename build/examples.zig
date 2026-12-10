@@ -249,6 +249,12 @@ pub const specs = [_]Spec{
         .description = "Reject an unauthenticated Upgrade and accept a Bearer token",
     },
     .{
+        .exe_name = "netz-websocket-compression",
+        .path = "examples/websocket/websocket_compression.zig",
+        .run_step = "run-websocket-compression",
+        .description = "Run the WebSocket RFC 7692 permessage-deflate example",
+    },
+    .{
         .exe_name = "netz-websocket-wss-echo",
         .path = "examples/websocket/wss_echo.zig",
         .run_step = "run-websocket-wss-echo",

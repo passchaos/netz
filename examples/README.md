@@ -40,7 +40,7 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-multipath` | `run-websocket-auth` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http1-continue`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push`, `run-http3-push`, `run-http3-0rtt`, `run-http3-goaway` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-multipath` | `run-websocket-auth`, `run-websocket-compression` | `run-webtransport-handshake-stream`, `run-webtransport-endpoint-sessions` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake; TLS and certificate
@@ -126,13 +126,17 @@ abandons it with PATH_ABANDON, and finishes on path 0. See
 ```sh
 zig build run-websocket-echo
 zig build run-websocket-auth
+zig build run-websocket-compression
 zig build run-websocket-wss-echo
 zig build run-websocket-h2-echo
 zig build run-websocket-h3-echo
 ```
 
 `run-websocket-h2-echo` is RFC 8441 over HTTP/2; `run-websocket-h3-echo` is
-RFC 9220 over HTTP/3. See `docs/websocket_stream_adapter.md` for custom
+RFC 9220 over HTTP/3. `run-websocket-compression` negotiates RFC 7692
+permessage-deflate with bounded windows and round-trips a compressible
+message through both negotiated contexts. See
+`docs/websocket_stream_adapter.md` for custom
 transports and `docs/websocket_zig_parity.md` for the protocol surface.
 
 ## WebTransport
