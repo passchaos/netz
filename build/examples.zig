@@ -21,6 +21,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/1 local client/server example",
     },
     .{
+        .exe_name = "netz-http1-continue",
+        .path = "examples/http/http1_continue.zig",
+        .run_step = "run-http1-continue",
+        .description = "Run the HTTP/1 Expect: 100-continue example",
+    },
+    .{
         .exe_name = "netz-http-unified-client",
         .path = "examples/http/unified_client.zig",
         .run_step = "run-http-unified-client",
