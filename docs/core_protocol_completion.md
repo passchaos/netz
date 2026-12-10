@@ -352,10 +352,15 @@ stage up to 16 packets per batch: a 16-KiB chunk A/B (4 streams x 4 MiB)
 swept at 237.9-267.4 versus 96.7-115.2 MiB/s. HTTP/3 one-chunk body batches
 now route through the fragment path, sweeping the single-stream 4-MiB upload
 at 272.3-283.7 versus 184.9-203.8 MiB/s while the four-stream path is
-unchanged. See
+unchanged. HTTP/3 response bodies now borrow the receive buffer through
+`responseDataSlice`/`consumeResponseData`, sweeping the single-stream 4-MiB
+download at 256.1-258.6 versus 200.7-222.7 MiB/s; the four-stream shape
+keeps the buffered aggregate path (overlapping 214.3-220.1 versus
+212.3-224.0). See
 [the sendmmsg evidence](evidence/quic_sendmmsg/2026-12-10/README.md),
-[the stream-batch evidence](evidence/quic_stream_batch/2026-12-10/README.md)
-and [the one-chunk evidence](evidence/http3_body_one_chunk/2026-12-10/README.md).
+[the stream-batch evidence](evidence/quic_stream_batch/2026-12-10/README.md),
+[the one-chunk evidence](evidence/http3_body_one_chunk/2026-12-10/README.md)
+and [the response-slice evidence](evidence/http3_response_slices/2026-12-10/README.md).
 
 The RFC 8441 WebSocket cross-pair gate also runs natively on aarch64 macOS
 after making its timeout, CPU enumeration and pinning handling portable. Five

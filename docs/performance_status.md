@@ -132,6 +132,17 @@ overlapped (single-stream 196.3-220.3 versus 197.0-212.2; four-stream
 198.7-217.0 versus 195.8-206.8). Evidence:
 `docs/evidence/http3_body_one_chunk/2026-12-10/README.md`.
 
+At `bd79496c`, HTTP/3 response bodies can be borrowed in place:
+`HandshakeClient.responseDataSlice` returns the buffered DATA payload without
+copying and `consumeResponseData` consumes the verified prefix. A
+fixed-binary ReleaseFast A/B on the single-stream 4-MiB download swept
+256.1-258.6 versus 200.7-222.7 MiB/s (+15.0% slowest-candidate to
+fastest-baseline, +21.5% between means). The four-stream shape keeps the
+buffered aggregate path (overlapping 214.3-220.1 versus 212.3-224.0): a
+streamed round-robin version reached 211.8 MiB/s, below the buffered shape,
+so the harness branches on stream count. Evidence:
+`docs/evidence/http3_response_slices/2026-12-10/README.md`.
+
 With DPLPMTUD enabled on the netz endpoints (`--pmtud`; now the library
 default), the
 same 4-MiB 2x2 (12 samples per cell) measures download medians 81.08
