@@ -1,13 +1,15 @@
 # RFC 10069 QUIC multipath — implementation plan
 
-Status: **milestones 1-6 implemented; external interop open**. netz supports
-RFC 9000 connection migration and path validation (active migration, NAT
-rebinding, preferred address, `disable_active_migration`), and application-
-level multipath over independent connections (`docs/http3_multipath.md`).
-RFC 10069 (formerly `draft-ietf-quic-multipath`) is a published IETF QUIC
-extension; the wire foundation, per-path transport state, CID binding, path
-lifecycle, scheduling helper and loopback evidence are complete. Only a
-public RFC 10069 peer for external interop is missing.
+Status: **milestones 1-6 implemented; accepted by internal closed-loop
+evidence**. netz supports RFC 9000 connection migration and path validation
+(active migration, NAT rebinding, preferred address,
+`disable_active_migration`), and application-level multipath over independent
+connections (`docs/http3_multipath.md`). RFC 10069 (formerly
+`draft-ietf-quic-multipath`) is a published IETF QUIC extension; the wire
+foundation, per-path transport state, CID binding, path lifecycle, scheduling
+helper and loopback evidence are complete. Per the 2026-12-10 project
+decision, acceptance is internal closed-loop and does not require an external
+RFC 10069 peer.
 
 ## What the RFC adds
 
@@ -142,10 +144,9 @@ public RFC 10069 peer for external interop is missing.
    unvalidated extra path is limited to three times the bytes received on that
    path (RFC 9000 §8.1), while path 0 keeps the connection-level migration
    accounting.
-5. **Scheduler and interop.** Keep scheduling policy application-owned but
+5. **Scheduler and validation.** Keep scheduling policy application-owned but
    provide a minimal round-robin/backup helper; run loopback multi-path
-   aggregation and failover tests (127.0.0.1/2/3), then external interop if a
-   peer with RFC 10069 support is available. — **partially done.** The
+   aggregation and failover tests (127.0.0.1/2/3). — **done.** The
    round-robin helper and a loopback self-interop aggregation test exist: one
    STREAM is split across path 0 and a CID-routed path 1 and reassembled
    byte-for-byte; a failover test sends half the stream on path 1, abandons
@@ -154,9 +155,10 @@ public RFC 10069 peer for external interop is missing.
    keeps the connection endpoint, and a dual-path loss/reordering test drops a
    path-1 datagram (PTO retransmits on path 1) and delivers cross-path chunks
    out of order with byte-exact reassembly. The distinct-loopback-alias gate
-   passes on the Linux host (127.0.0.1/2/3, skipped on macOS); external
-   RFC 10069 interop remains, with no public RFC 10069 peer found (the
-   available multipath forks use non-RFC frames).
+   passes on the Linux host (127.0.0.1/2/3, skipped on macOS). Acceptance is
+   internal closed-loop per the 2026-12-10 project decision; an external
+   RFC 10069 peer is not required (the archived picoquic attempt is reference
+   only).
 6. **Performance and evidence.** Measure aggregation, backup failover and
    single-path regression against the current stack; capture-backed wire
    accounting per path; update `docs/performance_status.md` only after
@@ -244,8 +246,9 @@ path, covered by the 73 focused RFC 10069 tests and the 35-test alias gate.
 - RFC 10069 changes the AEAD nonce construction; a mistake is a wire-visible
   security bug, so the PPN derivation needs independent vectors and negative
   tests.
-- No known shipping external peer is guaranteed to implement RFC 10069; interop
-  may start with self-interop and unit vectors until a peer is available.
+- No known shipping external peer is guaranteed to implement RFC 10069; the
+  internal closed-loop gates and unit vectors are the acceptance evidence,
+  and external interop is optional breadth rather than an open requirement.
 - Migration and multipath must coexist: the RFC's path IDs supersede the
   RFC 9000 migration path-epoch bookkeeping, so milestone 2 must reconcile
   both models rather than layering one on the other.
