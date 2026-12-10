@@ -1,0 +1,10 @@
+Firefox WebTransport Origin policy passed: rejected=true browser_version=firefox/162.0 browser_launcher_sha256=fc49b1e88dea0c87947672010b8b4f2ddcb41771f7d8f9b974e98422bd661b8c browser_process_sha256=9534071a9ea674221b5a88b5b905696a84a112af378763185dbd2ba291cfee76 browser_ua=Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0
+netz WebTransport interop server listening on 127.0.0.1:40371
+netz WebTransport Origin policy passed: rejected=403 client_io=firefox-necko server_io=zio-std-io
+Firefox WebTransport interop passed: CONNECT DATAGRAM max_datagram_size=1224 bidi uni reset=71 reuse-after-reset=true drain-before-close=true close=77/netz-done browser_version=firefox/162.0 browser_launcher_sha256=fc49b1e88dea0c87947672010b8b4f2ddcb41771f7d8f9b974e98422bd661b8c browser_process_sha256=9534071a9ea674221b5a88b5b905696a84a112af378763185dbd2ba291cfee76 browser_ua=Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0
+netz WebTransport interop server listening on 127.0.0.1:53674
+netz WebTransport interop accepted CONNECT with admission metadata
+netz WebTransport interop received DATAGRAM
+netz WebTransport interop received bidi
+netz WebTransport interop received uni
+netz WebTransport server interop passed: CONNECT DATAGRAM max_datagram_size=1175 oversized_rejected=true bidi uni reset=71 reuse-after-reset=true drain-before-close=true close client_io=firefox-necko server_io=zio-std-io

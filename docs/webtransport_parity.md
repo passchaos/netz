@@ -193,7 +193,13 @@ headless Chrome 152.0.7977.83 passed the same gate after the HTTP/1, HTTP/3
 and QUIC adoptions: Origin 403, CONNECT, DATAGRAM (max 1024 browser-side and
 1450 server-side, oversized rejected), bidi/uni, reset=71, stop=72,
 concurrent sibling, reuse, drain-before-close and close=77/netz-done. See
-`docs/evidence/browser_interop/2026-12-10-webtransport.json`. The Firefox
+`docs/evidence/browser_interop/2026-12-10-webtransport.json`. A 2026-12-10
+Linux rerun at `fd4053db` with the official Firefox 162.0 tarball passed the
+reset-only matrix after the same adoptions: Origin 403, CONNECT, DATAGRAM
+(max 1224 browser-side and 1175 server-side, oversized rejected), bidi/uni,
+reset=71, reuse-after-reset, drain-before-close and close=77/netz-done; the
+Firefox STOP_SENDING gap remains a browser limitation. See
+`docs/evidence/webtransport_firefox/2026-12-10/reset-only.log`. The Firefox
 gate could not launch on
 this host because `/usr/bin/firefox` is a snap wrapper that puppeteer reports
 as `Could not find profile folder`; this is an environment limitation, not a
