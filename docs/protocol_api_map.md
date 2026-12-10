@@ -186,6 +186,11 @@ native store, then the selected root source.
 | WebSocket over H3 | `websocket.runtime.h3.UriConnectOptions.h3.handshake.server_auth` / `system_store` / `system_environ` / `root_source` | URI connects install platform roots when no explicit QUIC trust material is set; low-level session connects keep the explicit-configuration contract. |
 | WebTransport / direct QUIC | `HandshakeClientOptions.handshake.server_auth` (`pinned_ecdsa_p256_public_key`, `verify_trust`), `system_store`, `system_environ`, `root_source` | The low-level QUIC handshake verifies only when one of these is set. `webtransport.runtime.EndpointClient` URI connects install platform roots by default; the lower-level session and address helpers, and `http3.runtime.HandshakeClient.connectUri*`/`requestUri*`, require explicit configuration. The unified `netz.http.Client` H3 route also installs platform roots automatically. |
 
+Client certificates use `.tls.client_identity` on the unified HTTP client and
+`http3.handshake.handshake.client_identity` on raw H3; QUIC servers require
+one with `handshake.client_auth` and expose the authenticated chain through
+`peerCertificates()`.
+
 A pinned ECDSA P-256 key (`pinned_ecdsa_p256_public_key`) checks possession and
 the certificate public key without a CA chain; it does not replace hostname
 policy for general WebPKI deployments. `tls.verify_host = false` is a TCP TLS

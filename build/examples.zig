@@ -253,6 +253,12 @@ pub const specs = [_]Spec{
         .run_step = "run-http3-connect-ip",
         .description = "Run the RFC 9484 CONNECT-IP tunnel example over HTTP/3",
     },
+    .{
+        .exe_name = "netz-http3-mutual-tls",
+        .path = "examples/http/http3_mutual_tls.zig",
+        .run_step = "run-http3-mutual-tls",
+        .description = "Run the HTTP/3 mutual TLS client-certificate example",
+    },
 
     // gRPC examples
     .{

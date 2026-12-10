@@ -133,8 +133,10 @@ std.debug.print("{t} {d}: {s}\n", .{
 - Redirects: `requestUriFollowingRedirects*`; the chain shares one deadline.
 - Trust: platform roots by default. `.tls.server_verifier` pins a key,
   `.tls.system_store` trusts a private CA for H1/H2 and H3, and
-  `.tls.client_identity` adds mTLS. See `run-http-https-client`,
-  `run-http-custom-ca` and `run-http-mutual-tls`.
+  `.tls.client_identity` adds mTLS (raw H3:
+  `http3.handshake.handshake.client_identity`; servers require it with
+  `handshake.client_auth`). See `run-http-https-client`, `run-http-custom-ca`,
+  `run-http-mutual-tls` and `run-http3-mutual-tls`.
 - Content coding: send `netz.http.content_coding.accept_encoding`, then call
   `response.decodeContentAlloc(allocator, max_output)` or
   `decodeContentInto(out, scratch)` to decode gzip/deflate/br/zstd bodies. See
