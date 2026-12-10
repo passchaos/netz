@@ -48,7 +48,9 @@ Capsules while Context ID 0 IP packets use QUIC DATAGRAMs. HTTP/1.1 and HTTP/2
 require TLS and expose the same model through `Client.openConnectIp*`,
 `Connection.acceptConnectIp*` and a capsule session whose `receiveEvent*`
 returns `.capsule` and `.payload` events in arrival order. HTTP/1.1 uses the
-Upgrade mapping; pin trust through the vail client's `server_verifier`.
+Upgrade mapping; pin trust through the vail client's `server_verifier`. See
+[CONNECT-UDP and CONNECT-IP](connect.md) for the full model, relays and
+limits.
 
 WebSocket follows the same version split: `Client`/`Server` are RFC 6455,
 `H2Client`/`H2Server` are RFC 8441 over HTTP/2, and `H3Client`/`H3Server` are

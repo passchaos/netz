@@ -178,7 +178,8 @@ zig build run-http3-connect-ip
 See `docs/usage.md` for client/server quick starts, `docs/http-overview.md`
 for unified client and pool ownership, `docs/http_bodies.md` for Reader
 sources and replay, `docs/http_streaming.md` for duplex and concurrent
-streams, and `docs/http_protocol_policy.md` for H3 selection and fallback.
+streams, `docs/connect.md` for CONNECT-UDP/CONNECT-IP (MASQUE), and
+`docs/http_protocol_policy.md` for H3 selection and fallback.
 
 ## QUIC
 

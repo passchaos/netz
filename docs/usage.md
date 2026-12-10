@@ -170,7 +170,8 @@ std.debug.print("{t} {d}: {s}\n", .{
   caller-owned UDP socket. The HTTP/1.1 mapping is an absolute-form GET plus
   `Upgrade: connect-udp`; its template scheme must be `http` in cleartext and
   `https` behind TLS. See `zig build run-http1-connect-udp`,
-  `zig build run-http2-connect-udp` and `zig build run-http3-connect-udp`.
+  `zig build run-http2-connect-udp` and `zig build run-http3-connect-udp`, and
+  [connect.md](connect.md) for the full MASQUE guide.
 - RFC 9484 CONNECT-IP: `HandshakeClient.startConnectIp(scope, authority,
   storage)` opens one association that carries reliable configuration Capsules
   (`sendCapsule*`/`receiveCapsule*` for ADDRESS_REQUEST, ADDRESS_ASSIGN and
@@ -750,6 +751,8 @@ The cross-protocol resource table lives in
 - [protocol_api_map.md](protocol_api_map.md): ownership, deadlines, errors and
   known asymmetries for every protocol.
 - [http-overview.md](http-overview.md): HTTP versions, unified APIs, defaults.
+- [connect.md](connect.md): CONNECT-UDP/CONNECT-IP (MASQUE) across HTTP/1.1,
+  HTTP/2 and HTTP/3.
 - [http_protocol_policy.md](http_protocol_policy.md): H3/H2/H1 selection and
   fallback.
 - [http_bodies.md](http_bodies.md), [http_streaming.md](http_streaming.md):
