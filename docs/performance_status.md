@@ -117,6 +117,14 @@ ms) as the process floated across busy host CPUs, so the pinned run is the
 primary result and matches the macOS 1.49x reference. Evidence:
 `docs/evidence/http2_body_hyper_ab/2026-12-09/`.
 
+A kernel loopback capture at `04fbc34e` (20,020 exchanges, 328,007,680
+payload bytes per direction) measured netz 330,915,308 / 330,775,276 wire
+bytes versus Hyper 334,000,423 / 332,523,523: netz moves 0.92% / 0.53% fewer
+bytes and uses about half the client-to-server packets (39,981 versus
+80,027) for the same payload, so the ~2.1x latency lead is not a smaller
+transfer. Evidence:
+`docs/evidence/http2_body_hyper_ab/2026-12-10-linux/README.md`.
+
 At `ffa5455c`, a HEAD refresh of the pinned Linux A/B again won all 8
 interleaved pairs: 16-KiB medians 17,659.5 versus 37,087.5 ns (2.1x) and
 1-MiB medians 1,015,854 versus 1,391,351 ns (1.37x). The 1-MiB absolute
