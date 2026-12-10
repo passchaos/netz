@@ -645,6 +645,12 @@ pub const specs = [_]Spec{
         .description = "Run two WebTransport sessions on one QUIC connection",
     },
     .{
+        .exe_name = "netz-webtransport-endpoint-serve",
+        .path = "examples/webtransport/endpoint_serve.zig",
+        .run_step = "run-webtransport-endpoint-serve",
+        .description = "Run the callback-driven WebTransport serveUntil loop",
+    },
+    .{
         .exe_name = "netz-bench-quic-short-packet",
         .path = "examples/benchmarks/bench_quic_short_packet.zig",
         .run_step = "bench-quic-short-packet",

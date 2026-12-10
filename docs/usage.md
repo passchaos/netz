@@ -450,6 +450,11 @@ server address is already resolved (the address-based form shown in
 `examples/webtransport/webtransport_handshake_stream.zig`).
 
 - Server: `webtransport.runtime.HandshakeServer.bind` then `accept()`.
+- Endpoint layer: `EndpointClient.openSession` multiplexes sessions on one
+  QUIC connection; `EndpointServer.receive*` polls events, or `serveUntil`
+  owns the loop and delivers `ServeEvent`s until its shutdown event. Accept or
+  reject each CONNECT from the `session_request` event. See
+  `run-webtransport-endpoint-sessions` and `run-webtransport-endpoint-serve`.
 - Origin policy: H3 servers set `Limits.origin_policy`; HTTP/2 capsule servers
   set `ServerOptions.origin`. The default accepts an absent Origin or one
   matching `:scheme`/`:authority`; `.exact` requires an allowlisted
