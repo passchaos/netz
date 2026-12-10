@@ -96,6 +96,13 @@ pub fn main() !void {
                 request,
                 &target_storage,
             );
+            // The bound state must outlive the Session that references it.
+            var configuration = netz.http3.connect_ip.ConfigurationState.init(
+                self.server.allocator,
+                .{},
+            );
+            defer configuration.deinit();
+            try accepted.session.bindConfigurationState(&configuration);
             defer accepted.session.deinit();
             std.debug.print(
                 "server accepted CONNECT-IP scope \"{s}\"\n",
@@ -114,6 +121,9 @@ pub fn main() !void {
                 .parseAddressRequest(address_request.value);
             const requested = (try requests.next()) orelse
                 return error.MissingAddressRequest;
+            if (configuration.peerRequestCount() != 1) {
+                return error.MissingAddressRequest;
+            }
             std.debug.print(
                 "server received ADDRESS_REQUEST id={d}\n",
                 .{requested.request_id},
@@ -144,6 +154,9 @@ pub fn main() !void {
                 route,
                 .fromSeconds(5),
             );
+            if (configuration.sentAdvertisedRoutes().len != 1) {
+                return error.MissingRouteAdvertisement;
+            }
             try accepted.session.sendWithTimeout(
                 &server_packet,
                 .fromSeconds(5),
@@ -176,6 +189,12 @@ pub fn main() !void {
     const template = try netz.http3.connect_ip.UriTemplate.compile(
         "https://localhost/.well-known/masque/ip/{target}/{ipproto}/",
     );
+    // The bound state must outlive the Session that references it.
+    var configuration = netz.http3.connect_ip.ConfigurationState.init(
+        allocator,
+        .{},
+    );
+    defer configuration.deinit();
     var path_storage: [256]u8 = undefined;
     var session = try client.openConnectIpWithTimeout(
         template,
@@ -185,6 +204,7 @@ pub fn main() !void {
         .fromSeconds(5),
     );
     defer session.deinit();
+    try session.bindConfigurationState(&configuration);
 
     const requested = [_]netz.http3.connect_ip.capsules.AddressPrefix{.{
         .request_id = request_id,
@@ -195,6 +215,9 @@ pub fn main() !void {
     const address_request = try netz.http3.connect_ip.capsules
         .writeAddressRequestInto(&request_storage, &requested);
     try session.sendCapsuleWithTimeout(address_request, .fromSeconds(5));
+    if (configuration.localRequestCount() != 1) {
+        return error.MissingAddressRequest;
+    }
     try session.sendWithTimeout(&client_packet, .fromSeconds(5));
 
     var first = try session.receiveEventWithTimeout(.fromSeconds(5));
@@ -207,6 +230,9 @@ pub fn main() !void {
         .parseRouteAdvertisement(route.value);
     const advertised = (try routes.next()) orelse
         return error.MissingRouteAdvertisement;
+    if (configuration.advertisedRoutes().len != 1) {
+        return error.MissingRouteAdvertisement;
+    }
     std.debug.print(
         "client received ROUTE_ADVERTISEMENT (IP version {d})\n",
         .{advertised.version()},
