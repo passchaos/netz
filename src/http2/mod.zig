@@ -1,3 +1,7 @@
+//! HTTP/2 wire codecs: frames, SETTINGS, HPACK/Huffman, priority, push,
+//! CONNECT and peer metadata. Connection/stream runtimes live in `runtime`
+//! and `client_pool`; the unified cross-version client is `netz.http`.
+
 const std = @import("std");
 const wire = @import("../internal/wire.zig");
 const priority_field = @import("../internal/priority.zig");

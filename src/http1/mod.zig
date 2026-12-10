@@ -1,3 +1,8 @@
+//! HTTP/1.1 wire codecs: request/response heads, methods, Host/target
+//! validation, framing (Content-Length, chunked, close-delimited) and
+//! trailers. Runtime clients, servers and pooling live in `runtime` and
+//! `client_pool`; the unified cross-version client is `netz.http`.
+
 const content_digest = @import("../http/digest.zig");
 const std = @import("std");
 const wire = @import("../internal/wire.zig");

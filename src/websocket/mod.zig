@@ -1,3 +1,8 @@
+//! WebSocket wire codec and handshake helpers: RFC 6455 frames, close codes,
+//! UTF-8 validation, masking, permessage-deflate, and RFC 8441/9220 upgrade
+//! checks. Runtime clients/servers live in `runtime` (`Client`/`Server`,
+//! `H2Client`/`H2Server`, `H3Client`/`H3Server`).
+
 const std = @import("std");
 const builtin = @import("builtin");
 const wire = @import("../internal/wire.zig");

@@ -1,3 +1,9 @@
+//! QUIC v1/v2 wire and transport building blocks: packets, protection,
+//! transport parameters, streams, flow control, recovery, pacing, PMTU,
+//! migration/path validation and RFC 10069 multipath. `runtime` owns
+//! endpoints and the connection dispatcher; `one_rtt.Connection` is the
+//! established 1-RTT API.
+
 const std = @import("std");
 const wire = @import("../internal/wire.zig");
 const vail = @import("vail");

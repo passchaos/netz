@@ -1,3 +1,10 @@
+//! WebTransport wire model: sessions, streams, DATAGRAMs, close metadata and
+//! the HTTP/3 CONNECT/Capsule mapping (`h2` holds the HTTP/2 capsule
+//! variant). Runtime clients and servers live in `runtime`; `Client`/`Server`
+//! are the protected single-session pair, `HandshakeClientSession`/
+//! `HandshakeServer` add QUIC/TLS, and `EndpointClient`/`EndpointServer` own
+//! multiple sessions.
+
 const std = @import("std");
 pub const h2 = @import("h2/mod.zig");
 const wire = @import("../internal/wire.zig");

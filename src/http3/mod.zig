@@ -1,3 +1,7 @@
+//! HTTP/3 wire codecs: control streams, SETTINGS, QPACK, ORIGIN, priority,
+//! push, capsules and CONNECT datagrams. Handshake-backed sessions and
+//! endpoints live in `runtime`; the unified client is `netz.http`.
+
 const content_digest = @import("../http/digest.zig");
 const std = @import("std");
 const authority_semantics = @import("../http/authority/mod.zig");
