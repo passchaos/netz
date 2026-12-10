@@ -72,6 +72,18 @@ write retries.
   completes, including bounded-write retries; the H2 endpoint command queue
   copies its input.
 
+## Server endpoint composition
+
+The HTTP/3 server, RFC 9220 WebSocket server and WebTransport server each
+bind their own QUIC/TLS endpoint in the current public surface; there is no
+shared UDP endpoint ALPN dispatcher yet. Run one endpoint per protocol and
+share only immutable configuration (TLS identity, limits, resolver). Within
+HTTP/2, `websocket.runtime.H2Server.accept` takes the existing
+`http2.runtime.Connection`; that connection's frame reader still has one
+owner. The unified `netz.http.Client`/`Pool` is the composition surface for
+H1/H2/H3 selection, pooling, Alt-Svc and redirects; raw QUIC, WebSocket and
+WebTransport keep their native entry points.
+
 ## Deadlines and cancellation
 
 - Public `WithDeadline` forms take an absolute awake-clock timestamp;
