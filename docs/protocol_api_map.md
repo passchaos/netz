@@ -38,7 +38,8 @@ are `HandshakeClient.startConnectUdp*`/`acceptConnectUdpResponse` and
 `HandshakeServerSession.acceptConnectUdp*`/`connectUdpSession`; HTTP/1.1 and
 HTTP/2 use `Client.openConnectUdp*` and `Connection.acceptConnectUdp*`, with
 `http3.connect_udp.relay.run` forwarding Context ID 0 DATAGRAM Capsules to a
-caller-owned UDP socket. `http3.runtime.ConnectUdpDispatcherRelay` relays many
+caller-owned UDP socket. HTTP/1.1 requests use the absolute-form GET/Upgrade
+mapping and require an `http` template in cleartext, `https` behind TLS. `http3.runtime.ConnectUdpDispatcherRelay` relays many
 associations over one shared HTTP/3 `EndpointServer`. RFC 9484 CONNECT-IP follows the same shape under
 `http3.connect_ip`: `HandshakeClient.startConnectIp*`/
 `acceptConnectIpResponse` and `HandshakeServerSession.acceptConnectIp*`/

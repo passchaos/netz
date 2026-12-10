@@ -167,8 +167,10 @@ std.debug.print("{t} {d}: {s}\n", .{
   returns the same typed session, servers accept with
   `Connection.acceptConnectUdpDefault`/`acceptConnectUdpForTarget`, and
   `http3.connect_udp.relay.run` forwards between a session and a
-  caller-owned UDP socket. See `zig build run-http2-connect-udp` and
-  `zig build run-http3-connect-udp`.
+  caller-owned UDP socket. The HTTP/1.1 mapping is an absolute-form GET plus
+  `Upgrade: connect-udp`; its template scheme must be `http` in cleartext and
+  `https` behind TLS. See `zig build run-http1-connect-udp`,
+  `zig build run-http2-connect-udp` and `zig build run-http3-connect-udp`.
 - RFC 9484 CONNECT-IP: `HandshakeClient.startConnectIp(scope, authority,
   storage)` opens one association that carries reliable configuration Capsules
   (`sendCapsule*`/`receiveCapsule*` for ADDRESS_REQUEST, ADDRESS_ASSIGN and
@@ -318,6 +320,7 @@ Common client recipes, each a runnable local example:
 | HTTP/2 over TLS (`curl --http2`) | `zig build run-http-h2-tls` |
 | `prefer_http3` selection (`curl --http3`) | `zig build run-http-h3-prefer` |
 | HTTP/3 0-RTT early request | `zig build run-http3-0rtt` |
+| RFC 9298 CONNECT-UDP relay over HTTP/1.1 Upgrade | `zig build run-http1-connect-udp` |
 | RFC 9298 CONNECT-UDP relay over HTTP/2 Capsules | `zig build run-http2-connect-udp` |
 | RFC 9298 CONNECT-UDP relay over HTTP/3 DATAGRAMs | `zig build run-http3-connect-udp` |
 | RFC 9484 CONNECT-IP tunnel | `zig build run-http3-connect-ip` |

@@ -52,6 +52,12 @@ pub const specs = [_]Spec{
         .description = "Run the absolute-form HTTP/1.1 forward proxy example",
     },
     .{
+        .exe_name = "netz-http1-connect-udp",
+        .path = "examples/http/http1_connect_udp.zig",
+        .run_step = "run-http1-connect-udp",
+        .description = "Run the RFC 9298 CONNECT-UDP relay example over HTTP/1.1",
+    },
+    .{
         .exe_name = "netz-http-large-body-stream",
         .path = "examples/http/large_body_stream.zig",
         .run_step = "run-http-large-body-stream",
