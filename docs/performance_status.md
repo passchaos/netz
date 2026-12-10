@@ -126,10 +126,15 @@ Those download cells used a harness that rebuilt the 16-MiB expected payload
 inside the timed region on every sample. `09413858` reuses the payload set
 built once before the round loop (the upload path already did), removing
 8.6-10.4% of client CPU from the timed download. With the fixed harness the
-netz receiver measures about 4% ahead on the single-stream download (186.5
+netz receiver measured about 4% ahead on the single-stream download (186.5
 versus 179.2 MiB/s) and about 6.6% behind on four streams (159.0 versus
-170.2). Library A/Bs used the same harness on both sides and are unaffected.
-Evidence: `docs/evidence/http3_download_timing_fix/2026-12-10/README.md`.
+170.2) at `0b5cf411`. At `da091b8b`, after the ACK-retire and buffered-growth
+adoptions, the alternating comparison is parity on four streams (netz
+invocation medians 159.4-167.3 versus quic-go 159.9-168.8) and netz about 5%
+ahead on one stream (183.0 versus 174.0); host drift moved both
+implementations by up to 8 MiB/s between blocks. Library A/Bs used the same
+harness on both sides and are unaffected. Evidence:
+`docs/evidence/http3_download_timing_fix/2026-12-10/README.md`.
 
 A direct Linux `recvmmsg` receive fast path (with per-message ECN control)
 cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to

@@ -347,9 +347,10 @@ adopted pin measures the netz sender 39% ahead on upload and 50% ahead on
 download against the same quic-go peer, while the same-host netz receiver
 trailed the quic-go receiver by 10-16%. That download comparison predates
 `09413858`, which stopped rebuilding the 16-MiB expected payload inside the
-timed region; the corrected receiver comparison is about 4% ahead on the
-single-stream download and about 6.6% behind on four streams. Comparative
-`perf` profiles are
+timed region; the corrected receiver comparison at `0b5cf411` was about 4%
+ahead on the single-stream download and about 6.6% behind on four streams,
+and at `da091b8b` it is parity on four streams and about 5% ahead on one.
+Comparative `perf` profiles are
 structurally similar (77-78% user-space, 22% kernel) with no single hotspot,
 so receiver work is the next target. Multi-packet `sendStream` writes now
 stage up to 16 packets per batch: a 16-KiB chunk A/B (4 streams x 4 MiB)
