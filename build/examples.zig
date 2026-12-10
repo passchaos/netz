@@ -171,6 +171,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/2 h2c local client/server example",
     },
     .{
+        .exe_name = "netz-http2-push",
+        .path = "examples/http/http2_push.zig",
+        .run_step = "run-http2-push",
+        .description = "Run the HTTP/2 h2c server-push example",
+    },
+    .{
         .exe_name = "netz-http-duplex",
         .path = "examples/http/http_duplex.zig",
         .run_step = "run-http-duplex",

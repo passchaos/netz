@@ -39,13 +39,14 @@ an advanced lifecycle or edge case.
 | --- | --- | --- | --- | --- |
 | 1. Minimal | `run-http1-hello`, `run-http2-h2c`, `run-http3-handshake`, `run-http-unified-client` | `run-quic-echo` | `run-websocket-echo` | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-http-pool-alt-svc-h3`, `run-http-h3-prefer`, `run-http-alpn-server`, `run-http-h2-tls`, `run-http-https-client` | `run-quic-handshake-echo` | `run-websocket-h2-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo` |
-| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http3-multipath`, `run-http3-fetch` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-multipath` | `run-websocket-auth` | `run-webtransport-handshake-stream` |
+| 3. Advanced | `run-http-streaming`, `run-http-duplex`, `run-http-upload-reader`, `run-http3-multipath`, `run-http3-fetch`, `run-http2-push` | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-multipath` | `run-websocket-auth` | `run-webtransport-handshake-stream` |
 
 ## HTTP
 
 ```sh
 zig build run-http1-hello
 zig build run-http2-h2c
+zig build run-http2-push
 zig build run-http3-handshake
 zig build run-http-unified-client
 zig build run-http-server-routes
