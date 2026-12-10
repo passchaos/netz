@@ -177,11 +177,12 @@ with the first body write, not another executor change.
 `StreamingRequestOptions.coalesce_head` and
 `StreamingResponseOptions.coalesce_head` defer the serialized head until the
 first body write or `finish`, so a fixed-length message reaches the transport
-as one vectored write. The option is opt-in (default false), ignored for
+as one vectored write. It defaults to true after the `3e2ef023` audit; set it
+false for the historical eager head write. It is ignored for
 chunked/suppressed framing, 100-continue requests and deadline-bounded
 starts, and `flushHead()` sends a deferred head early for headers-first
-streaming. The benchmark gained `--coalesce-head` and passes the option to
-both `startRequest` and `startResponse`.
+streaming. The benchmark gained `--coalesce-head`/`--no-coalesce-head` and
+passes the option to both `startRequest` and `startResponse`.
 
 16-KiB fixed body, both netz sides blocking, 20 warmup + 200 measured
 exchanges, CPUs 0-1, 8 interleaved pairs (odd off-first, even on-first):
@@ -198,7 +199,13 @@ exchanges, CPUs 0-1, 8 interleaved pairs (odd off-first, even on-first):
 | 8 | 17,985 | 11,016 |
 
 Coalescing wins 8/8: 10,718-11,417 versus 17,275-17,985 ns, about 37% lower
-at the mean. The same binary, coalesced, against the Hyper fixture in one
+at the mean. At `3e2ef023` the option became the default after the audit; the
+same binary with `--no-coalesce-head` versus the default measured 8/8 again:
+default 10,187-10,811 ns (mean 10,506) versus eager 18,189-18,768 (mean
+18,393), about 43% lower. The 512-test HTTP/1 suite passes on Linux with the
+flipped default, and the only non-test fixed-length caller audited (gRPC-web
+over HTTP/1) uses chunked framing, which the option does not affect. The same
+binary, coalesced, against the Hyper fixture in one
 session (odd netz-first, one untimed warmup each):
 
 | Pair | netz ns | Hyper ns |
@@ -285,5 +292,6 @@ fastest executor placement). Coalescing the head with the first fixed-length
 body write plus the bounded head-read prefetch closes and reverses it: netz
 is about 24% ahead of Hyper in the same-session A/B, with one send, one
 receive and one poll per side per exchange, while the 1-MiB body remains
-ahead and neutral under the prefetch. The coalescing option is opt-in until
-the streaming callers that need an eager head are audited.
+ahead and neutral under the prefetch. Coalescing is the default after the
+`3e2ef023` audit; `coalesce_head = false` or `flushHead()` keeps headers-first
+streaming possible.

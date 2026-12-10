@@ -65,12 +65,17 @@ two transport operations while Hyper coalesces a message into one
 `writev`/read, and the blocking path polls before every operation; the next
 target is coalescing the head with the first body write.
 
-At `d3e72976`, opt-in `coalesce_head` defers the serialized head until the
-first fixed-length body write or `finish`, so request and response heads
-travel with the body in one vectored write (`flushHead()` keeps headers-first
+At `d3e72976`, `coalesce_head` defers the serialized head until the first
+fixed-length body write or `finish`, so request and response heads travel
+with the body in one vectored write (`flushHead()` keeps headers-first
 streaming possible; chunked, suppressed, 100-continue and deadline-bounded
-starts stay eager). On Linux with both netz sides blocking, 16-KiB round
-trips drop 8/8 from 17,275-17,985 to 10,718-11,417 ns (about 37%), and the
+starts stay eager). It became the default at `3e2ef023` after the 512-test
+HTTP/1 suite passed with the flipped default and the audited non-test
+fixed-length caller was found to use chunked framing; `coalesce_head = false`
+restores the eager head write. On Linux with both netz sides blocking, 16-KiB
+round trips drop 8/8 from 17,275-17,985 to 10,718-11,417 ns (about 37%), and
+the default-versus-eager A/B on the flipped-default binary wins 8/8 again
+(10,187-10,811 versus 18,189-18,768 ns, about 43%). The
 coalesced binary beats Hyper 8/8 in the same session: 11,019-11,621 (mean
 11,314) versus 12,783-13,369 ns (mean 13,114), about 14% ahead. The 1-MiB
 control also wins 6/6 (about 3.6% lower), so the 16-KiB deficit is now a
