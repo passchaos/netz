@@ -225,6 +225,8 @@ pub const Pool = struct {
     pub const closeWithDeadline = @import("client_pool/close.zig").closeWithDeadline;
     pub const closeWithTimeout = @import("client_pool/close.zig").closeWithTimeout;
 
+    /// Lease an exclusive H1/H2/H3 connection for manual reuse. The lease
+    /// borrows the pool; return it with `release` or `discard`.
     pub fn acquireUri(self: *Pool, uri_text: []const u8) Error!Lease {
         return self.acquireUriWithOriginIsolation(uri_text, false);
     }
@@ -266,6 +268,7 @@ pub const Pool = struct {
         }
     }
 
+    /// `acquireUri` with a relative timeout converted once at the boundary.
     pub fn acquireUriWithTimeout(
         self: *Pool,
         uri_text: []const u8,
@@ -278,6 +281,7 @@ pub const Pool = struct {
         );
     }
 
+    /// `acquireUri` bounded by one absolute awake-clock deadline.
     pub fn acquireUriWithDeadline(
         self: *Pool,
         uri_text: []const u8,

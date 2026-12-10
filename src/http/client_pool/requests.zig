@@ -14,6 +14,9 @@ const http3 = @import("../../http3/mod.zig");
 const http3_runtime = @import("../../http3/runtime.zig");
 const alt_svc_cache = @import("../alt_svc_cache.zig");
 
+/// Send one complete request through the pool. Reuses an idle H1/H2/H3
+/// connection or admits a new one under the pool's protocol policy and
+/// limits; the returned response is owned by the caller.
 pub fn requestUri(
     pool: anytype,
     uri_text: []const u8,
@@ -22,6 +25,7 @@ pub fn requestUri(
     return requestUriBefore(pool, uri_text, request, null, false, false);
 }
 
+/// `requestUri` with a relative timeout converted once at the boundary.
 pub fn requestUriWithTimeout(
     pool: anytype,
     uri_text: []const u8,
@@ -37,6 +41,8 @@ pub fn requestUriWithTimeout(
     );
 }
 
+/// `requestUri` bounded by one absolute awake-clock deadline covering
+/// admission, connection selection, upload and the response.
 pub fn requestUriWithDeadline(
     pool: anytype,
     uri_text: []const u8,
