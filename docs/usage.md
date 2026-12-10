@@ -462,10 +462,10 @@ try client.sendClose(.normal_closure, "bye");
   `negotiatedTranscriptHash()`) for HTTP/1 Upgrade, RFC 8441 and RFC 9220, so
   credentials can be checked before `accept()`. Established connections keep
   that surface plus `peerAddress()` and `exportKeyingMaterial()`; H1/H2 add
-  `negotiatedTlsProtocol()`, `wasTlsSessionResumed()` and session-ticket
-  access, while H3 is TLS 1.3-only and adds `wasTlsSessionResumed()`,
-  `earlyDataStatus()` for 0-RTT checks and `keyUpdateCounts()` for the QUIC
-  key phase. Redirects strip cross-origin
+  `negotiatedTlsProtocol()`, `wasTlsSessionResumed()`, session-ticket access
+  and `updateTrafficKeys(request_peer_update)`, while H3 is TLS 1.3-only and
+  adds `wasTlsSessionResumed()`, `earlyDataStatus()` for 0-RTT checks,
+  `initiateKeyUpdate()` and `keyUpdateCounts()` for the QUIC key phase. Redirects strip cross-origin
   `extra_headers` and client identities by default.
 
 Runnable: `zig build run-websocket-echo` (cleartext),
