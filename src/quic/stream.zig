@@ -2,6 +2,12 @@ const std = @import("std");
 const quic = @import("mod.zig");
 const ReceivedBitmap = @import("stream/received_bitmap.zig").Bitmap;
 
+/// Buffered readers with eager growth reserve their configured bound once a
+/// stream outgrows this initial window. Smaller streams keep geometric
+/// growth, and the production default bound is this size, so the default
+/// never reserves more than the message itself.
+const recv_growth_jump_threshold: usize = 64 * 1024;
+
 pub const Error = error{
     WrongStream,
     InvalidStreamRange,
@@ -129,9 +135,29 @@ pub const RecvState = struct {
     received_total: u64 = 0,
     highest_received_end: usize = 0,
     max_buffered: usize,
+    /// Reserve the configured bound in one step once the stream outgrows a
+    /// small initial window. Protocol adapters that retain the whole message
+    /// (the HTTP/3 buffered reader) use this to avoid copying the accumulated
+    /// prefix through several geometric growth steps; raw and streaming
+    /// readers keep geometric growth so a small message never reserves the
+    /// full flow-control window.
+    eager_growth: bool = false,
 
     pub fn init(allocator: std.mem.Allocator, stream_id: u64, max_buffered: usize) RecvState {
         return .{ .allocator = allocator, .stream_id = stream_id, .max_buffered = max_buffered };
+    }
+
+    pub fn initWithEagerGrowth(
+        allocator: std.mem.Allocator,
+        stream_id: u64,
+        max_buffered: usize,
+    ) RecvState {
+        return .{
+            .allocator = allocator,
+            .stream_id = stream_id,
+            .max_buffered = max_buffered,
+            .eager_growth = true,
+        };
     }
 
     pub fn deinit(self: *RecvState) void {
@@ -142,6 +168,7 @@ pub const RecvState = struct {
 
     pub fn clone(self: RecvState, allocator: std.mem.Allocator) Error!RecvState {
         var copy = RecvState.init(allocator, self.stream_id, self.max_buffered);
+        copy.eager_growth = self.eager_growth;
         errdefer copy.deinit();
         try copy.buffer.ensureUnusedCapacity(allocator, self.buffer.items.len);
         copy.buffer.appendSliceAssumeCapacity(self.buffer.items);
@@ -247,7 +274,19 @@ pub const RecvState = struct {
             // A first gap can require bitmap materialization even when the
             // byte buffer already has spare capacity; OOM must leave both
             // halves retryable and aligned.
-            try self.buffer.ensureTotalCapacity(self.allocator, relative_end);
+            if (self.eager_growth and relative_end > recv_growth_jump_threshold) {
+                // The buffered reader retains the whole message, so reserve
+                // the configured bound once instead of copying the prefix
+                // through several geometric growth steps.
+                try self.buffer.ensureTotalCapacityPrecise(
+                    self.allocator,
+                    self.max_buffered,
+                );
+            } else {
+                // Geometric growth keeps spare capacity, which the warmed
+                // routing paths rely on to stay allocation-free.
+                try self.buffer.ensureTotalCapacity(self.allocator, relative_end);
+            }
             try self.received.ensureResizeCapacity(
                 self.allocator,
                 relative_end,
@@ -314,8 +353,10 @@ pub const RecvState = struct {
         const allocator = self.allocator;
         const stream_id = self.stream_id;
         const max_buffered = self.max_buffered;
+        const eager_growth = self.eager_growth;
         self.received.deinit(self.allocator);
         self.* = RecvState.init(allocator, stream_id, max_buffered);
+        self.eager_growth = eager_growth;
         return bytes;
     }
 
@@ -356,8 +397,10 @@ pub const RecvState = struct {
         const allocator = self.allocator;
         const stream_id = self.stream_id;
         const max_buffered = self.max_buffered;
+        const eager_growth = self.eager_growth;
         self.received.deinit(allocator);
         self.* = RecvState.init(allocator, stream_id, max_buffered);
+        self.eager_growth = eager_growth;
         return bytes;
     }
 

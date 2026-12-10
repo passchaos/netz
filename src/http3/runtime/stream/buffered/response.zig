@@ -516,7 +516,11 @@ pub const Set = struct {
         try self.entries.ensureUnusedCapacity(self.allocator, 1);
         const index = self.entries.items.len;
         self.entries.appendAssumeCapacity(.{
-            .receive = .init(
+            // The buffered reader retains the whole message until it is
+            // ready, so reserve the configured bound in one step once the
+            // stream outgrows the small initial window instead of copying
+            // the accumulated prefix through geometric growth.
+            .receive = .initWithEagerGrowth(
                 self.allocator,
                 stream_id,
                 self.max_stream_buffer,
