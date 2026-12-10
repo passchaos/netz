@@ -47,6 +47,11 @@ pub const vail = @import("vail");
 const net = std.Io.net;
 
 pub const h3 = @import("runtime/h3.zig");
+/// Natural RFC 9220 names alongside the top-level RFC 6455 `Client`/`Server`
+/// and RFC 8441 `H2Client`/`H2Server` types. The connection types stay under
+/// `h3` because the H3 client and server own different connection wrappers.
+pub const H3Client = h3.Client;
+pub const H3Server = h3.Server;
 /// Default lower bound for attempting permessage-deflate. Raw DEFLATE framing
 /// cannot profitably encode very small messages, and initializing compressor
 /// state would dominate their latency. Callers may tune this per endpoint.
@@ -3703,4 +3708,9 @@ pub fn writeMaskedTunnelPayloadSlicesWithWriter(
 
 test {
     _ = @import("runtime/tests.zig");
+}
+
+test "WebSocket H3 aliases resolve to the RFC 9220 client and server" {
+    try std.testing.expect(H3Client == h3.Client);
+    try std.testing.expect(H3Server == h3.Server);
 }
