@@ -1073,6 +1073,16 @@ pub const ClientSession = struct {
     }
 };
 
+/// Natural single-session client name for the protected (already handshaken)
+/// HTTP/3 layer. `ClientSession` remains the explicit name; the TLS-integrated
+/// layer is `HandshakeClientSession`, and the multi-session owner is
+/// `EndpointClient`.
+pub const Client = ClientSession;
+
+test "WebTransport Client aliases ClientSession" {
+    try std.testing.expect(Client == ClientSession);
+}
+
 pub const ConnectAttempt = struct {
     h3: ?http3.runtime.Client,
     session_id: webtransport.SessionId,
