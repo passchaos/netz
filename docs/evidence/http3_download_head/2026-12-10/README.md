@@ -57,12 +57,46 @@ Same command with `upload`, same host and revision. Raw output:
   quic-go server 226.46 (about 1.6%), and 169.57 versus 164.93 (about
   2.8%).
 
+## PMTUD on (library default)
+
+Same matrices with `pmtud=true`, which is the library default for the netz
+endpoints. Raw output: [matrix-pmtud-download.log](matrix-pmtud-download.log)
+and [matrix-pmtud-upload.log](matrix-pmtud-upload.log).
+
+Download, 12 samples per cell:
+
+| role pair | min | median | mean | max |
+| --- | --- | --- | --- | --- |
+| netz client + netz server | 272.03 | 296.14 | 293.03 | 303.98 |
+| netz client + quic-go server | 153.39 | 156.79 | 156.25 | 158.10 |
+| quic-go client + netz server | 267.59 | 279.75 | 279.15 | 283.24 |
+| quic-go client + quic-go server | 138.24 | 151.34 | 149.34 | 152.99 |
+
+- netz/netz versus quic-go/quic-go: 296.14 versus 151.34, about 95.7% ahead.
+- Receiver: 296.14 versus 279.75 (about 5.9%); sender: 296.14 versus
+  156.79 (about 88.9%).
+
+Upload, 12 samples per cell:
+
+| role pair | min | median | mean | max |
+| --- | --- | --- | --- | --- |
+| netz client + netz server | 236.12 | 258.58 | 257.41 | 274.90 |
+| netz client + quic-go server | 249.67 | 255.92 | 259.26 | 280.62 |
+| quic-go client + netz server | 153.82 | 158.24 | 158.54 | 163.63 |
+| quic-go client + quic-go server | 94.73 | 154.50 | 142.18 | 160.98 |
+
+- netz/netz versus quic-go/quic-go: 258.58 versus 154.50, about 67.4% ahead.
+- Sender: 258.58 versus 158.24 (about 63.4%); 255.92 versus 154.50 (about
+  65.6%). Receiver: 258.58 versus 255.92 (about 1.0%); 158.24 versus
+  154.50 (about 2.4%).
+
 ## Conclusion
 
 The receiver deficit recorded at the `4117b94` sendmmsg matrix (10-16%
 against the quic-go receiver) is reversed at the current HEAD: the netz
 receiver is ahead of the quic-go receiver against the same netz server, and
 the full netz pair is 60.6% ahead of quic-go/quic-go on download and 39.6%
-ahead on upload. ACK decimation is not indicated by throughput for this
-shape; the extra netz feedback datagrams remain a CPU-cost observation, not
-a measured gap.
+ahead on upload with PMTUD off; with PMTUD on (the library default) the
+leads are 95.7% and 67.4%. ACK decimation is not indicated by throughput for
+these shapes; the extra netz feedback datagrams remain a CPU-cost
+observation, not a measured gap.
