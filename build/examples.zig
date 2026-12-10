@@ -40,6 +40,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/1.1 CONNECT tunnel example",
     },
     .{
+        .exe_name = "netz-http1-respond-close",
+        .path = "examples/http/http1_respond_close.zig",
+        .run_step = "run-http1-respond-close",
+        .description = "Run the HTTP/1 failed-read respondAndClose example",
+    },
+    .{
         .exe_name = "netz-http-large-body-stream",
         .path = "examples/http/large_body_stream.zig",
         .run_step = "run-http-large-body-stream",

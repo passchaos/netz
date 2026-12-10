@@ -325,6 +325,11 @@ such as `Connection.peerAddress()` or TLS metadata. See
   matching responses as one transport write, and
   `consumeRequestBatch(consumed_bytes)` releases the borrowed batch. See
   `zig build run-http1-pipeline`.
+- Failed request reads: an over-limit head or body leaves the exchange
+  unusable, so `writeResponse` refuses. `Connection.respondAndClose(response,
+  deadline)` still writes the final status, forces `Connection: close`,
+  half-closes, drains pending input and closes, so clients observe 431/414/413
+  instead of an RST. See `zig build run-http1-respond-close`.
 - One TLS port for H2 and H1: accept with `netz.tls.alpn_server.Server`,
   read `accepted.tls.negotiatedAlpn()`, then transfer the connection to
   `netz.http2.runtime.adoptNegotiatedTlsServer` or
