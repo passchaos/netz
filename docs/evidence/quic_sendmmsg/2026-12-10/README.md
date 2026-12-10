@@ -159,9 +159,13 @@ upload matrix shows the analogous 10% gap on the netz server receiver.
 A `perf` profile of the netz server receiver during a 64-MiB upload is 77%
 user-space and 22% kernel; the top self symbols are GHASH (about 3%),
 `memcpy` (1.9%), short-packet decryption (2.2%), and stream insertion (1.3%).
-The receiver is CPU-bound across many small functions rather than a single
-hotspot, so the next performance step is a comparative receiver profile
-against quic-go before choosing a candidate.
+The quic-go server receiver under the same workload is also 78% user-space
+and 22% kernel, with top self symbols in the benchmark's payload verification
+(10.4%), AES-GCM decryption (4.4%), `memmove` (2.0%) and Go scheduler locks
+(about 5%). The two profiles are structurally similar, so the remaining
+10-16% receiver gap is broad per-packet overhead rather than one hotspot;
+the next step is call-graph attribution of the receive path before choosing
+a candidate.
 
 ## Decision
 
