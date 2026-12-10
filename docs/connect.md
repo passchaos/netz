@@ -152,6 +152,19 @@ var udp = try connection.openConnectUdpDefaultWithTimeout(
 );
 ```
 
+The CONNECT-IP equivalent carries configuration Capsules beside datagrams:
+
+```zig
+var ip = try client.openConnectIpWithTimeout(
+    .{ .target = "192.0.2.0/24", .ip_protocol = 6 },
+    "proxy.example",
+    &path_storage,
+    .fromSeconds(5),
+);
+try ip.sendCapsuleWithDeadline(address_request, deadline);
+try ip.sendWithDeadline(packet, deadline);
+```
+
 For a custom deployment route, compile a template and call the template form
 (`openConnectUdpWithTimeout(template, target, variables, ...)`).
 
@@ -206,6 +219,25 @@ endpoint session, `pollReceiveCapsule`/`pollReceiveInto` for both planes,
   the nonblocking forms instead: `trySend` on both session types, plus
   `trySendCapsule`/`tryCloseWrite` on CONNECT-IP.
 
+### Rejection behavior
+
+A denied association is not a transport failure. The blocking helpers return
+`error.InvalidStatus`; the connection remains usable unless the upgrade
+mapping itself is consumed.
+
+| Transport | Denied response | Client result | Reuse |
+| --- | --- | --- | --- |
+| HTTP/1.1 Upgrade | non-101 | `error.InvalidResponse` | No: the failed upgrade aborts the byte stream |
+| HTTP/2 Extended CONNECT | non-2xx | `error.InvalidStatus` | Yes: only the CONNECT stream is aborted |
+| HTTP/3 CONNECT-UDP (detached) | non-2xx | `error.InvalidStatus` | Yes: the request stream is reset |
+| HTTP/3 CONNECT-IP (attached) | non-2xx | `error.InvalidStatus` | Yes: the request stream is reset |
+| WebTransport H2/H3 | non-2xx | `connectAttempt.status()`/`body()` | Yes: the attempt owns the rejected response |
+
+Servers deny with `HandshakeServerSession.sendResponse` (H3),
+`Connection.rejectExtendedConnectWithBody` (H2), or
+`PendingSession.rejectWithBody`/`PendingRequest.rejectWithTimeout`
+(WebTransport). The pending objects are consumed by a successful rejection.
+
 ## 7. Runnable examples
 
 | Scenario | Command |
@@ -216,6 +248,11 @@ endpoint session, `pollReceiveCapsule`/`pollReceiveInto` for both planes,
 | CONNECT-IP over TLS HTTP/1.1 | `zig build run-http1-connect-ip` |
 | CONNECT-IP over TLS HTTP/2 | `zig build run-http2-connect-ip` |
 | CONNECT-IP over HTTP/3 | `zig build run-http3-connect-ip` |
+| CONNECT-UDP shared-endpoint dispatcher | `zig build run-http3-connect-udp-dispatcher` |
+| CONNECT-IP shared-endpoint dispatcher | `zig build run-http3-connect-ip-dispatcher` |
+| CONNECT-UDP denial and reuse | `zig build run-http2-connect-udp-denied` / `zig build run-http3-connect-udp-denied` |
+| CONNECT-IP denial and reuse | `zig build run-http2-connect-ip-denied` / `zig build run-http3-connect-ip-denied` |
+| WebTransport rejection | `zig build run-webtransport-h2-connect-rejected` / `zig build run-webtransport-connect-rejected` |
 
 Each example is a local client/server pair with a loopback UDP echo target or
 an in-process IP packet exchange, so no external network access is required.
