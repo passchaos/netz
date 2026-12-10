@@ -149,6 +149,12 @@ sender) has the netz server ahead of the quic-go server: 4-stream high mode
 The earlier 12% netz server receiver deficit is reversed. Evidence:
 `docs/evidence/http3_upload_server_receiver_head/2026-12-10/README.md`.
 
+At `aa2aff66`, the 64-MiB-per-stream bulk upload (same netz server receiver)
+has every netz sample (239.8-256.3 MiB/s) above every quic-go sample
+(172.4-181.6), +39% at the mean. The earlier record's quic-go sender lead on
+bulk upload is reversed. Evidence:
+`docs/evidence/http3_bulk_upload_sender_head/2026-12-10/README.md`.
+
 A direct Linux `recvmmsg` receive fast path (with per-message ECN control)
 cut the 4-stream download client's syscalls 4.9x (29,349 `io_uring_enter` to
 3,264 `recvmmsg` plus 685 `io_uring_enter`) but did not improve throughput:
