@@ -16,6 +16,7 @@ const Config = struct {
     timeout_ms: u32 = 10_000,
     trust_cache: bool = true,
     prepared_p256_certificate: ?[]const u8 = null,
+    multipath: bool = false,
 
     fn parse(args: []const []const u8) !Config {
         var role_pair: ?[]const u8 = null;
@@ -46,6 +47,8 @@ const Config = struct {
                     return error.InvalidArgument;
                 }
                 result.prepared_p256_certificate = value;
+            } else if (std.mem.eql(u8, arg, "--multipath")) {
+                result.multipath = true;
             } else {
                 return error.InvalidArgument;
             }
@@ -66,6 +69,14 @@ const Config = struct {
 
     fn timeout(self: Config) std.Io.Duration {
         return .fromMilliseconds(self.timeout_ms);
+    }
+
+    /// Advertise one extra path when `--multipath` is set, so an external
+    /// RFC 10069 peer can negotiate the extension against this endpoint.
+    fn localTransportParameters(self: Config) netz.quic.TransportParameters {
+        var params = netz.quic.practical_transport_parameters;
+        if (self.multipath) params.initial_max_path_id = 1;
+        return params;
     }
 };
 
@@ -178,6 +189,7 @@ fn runClient(
                 .cipher_suites = &.{.aes_128_gcm_sha256},
                 .server_auth = client_verifier,
                 .max_crypto_buffer = 64 * 1024,
+                .local_transport_parameters = config.localTransportParameters(),
                 .initial_one_rtt_config = .{ .max_datagram_size = 4096, .enable_pmtud = false },
             },
             config.timeout(),
@@ -286,12 +298,25 @@ fn runServer(
                 .cipher_suites = &.{.aes_128_gcm_sha256},
                 .identity = server_identity,
                 .max_crypto_buffer = 64 * 1024,
+                .local_transport_parameters = config.localTransportParameters(),
                 .initial_one_rtt_config = .{ .max_datagram_size = 4096, .enable_pmtud = false },
             },
             config.timeout(),
         );
         defer established.deinit();
         try validateHandshake(established, false);
+        if (config.multipath) {
+            std.debug.print(
+                "record=multipath-negotiation role_pair={s} run={d} " ++
+                    "local_max_path_id={?d} peer_max_path_id={?d} complete=true\n",
+                .{
+                    config.role_pair,
+                    config.run,
+                    established.connection.localMaxPathId(),
+                    established.connection.peerMaxPathId(),
+                },
+            );
+        }
         try serverEchoAndWaitClose(&established.connection, round, config);
         checksum +%= @intCast(round);
     }
