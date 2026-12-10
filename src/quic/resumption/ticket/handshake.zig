@@ -38,12 +38,16 @@ pub const StatelessIssue = struct {
     nonce: ?[keyring.nonce_len]u8 = null,
 };
 
+/// Client-side automatic resumption: the handshake caches a ticket in
+/// `cache` and reuses the newest ticket for `server_id` on the next connect.
 pub const ClientAutoResume = struct {
     cache: *quic.resumption.Cache,
     server_id: []const u8,
     now_ms: u64,
 };
 
+/// Server-side automatic resumption: issues tickets from `store`/`stateless`
+/// and accepts a presented ticket within `age_tolerance_ms`.
 pub const ServerAutoResume = struct {
     allocator: std.mem.Allocator,
     store: ?*store.Store = null,

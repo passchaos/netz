@@ -146,6 +146,8 @@ pub const ServerPsk = struct {
         .aes_128_gcm_sha256,
 };
 
+/// Server 0-RTT policy: `accept` admits early data only when the selected
+/// PSK permits it; `replay_filter`/`replay_key` reject duplicate requests.
 pub const ServerEarlyDataPolicy = struct {
     accept: bool = false,
     replay_filter: *quic.zero_rtt.ReplayFilter,

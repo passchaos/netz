@@ -28,6 +28,9 @@ pub const Status = enum {
     rejected,
 };
 
+/// 0-RTT offer: a cache-owned early-data lease plus the frames to protect
+/// with the resumed PSK. The lease must stay valid until the handshake
+/// consumes it.
 pub const ClientOffer = struct {
     cache: *quic.resumption.Cache,
     lease: *quic.resumption.EarlyDataLease,
