@@ -1,0 +1,54 @@
+test-lib
++- run test w
+race storage context_bytes=3008 candidates=1 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=8 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=9 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=3008 candidates=64 small_bytes=0 large_bytes=0 allocations=0/0
+race pool result_bytes=20208 candidates=1/64 max_in_flight=1 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20208 candidates=2/64 max_in_flight=2 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20208 candidates=8/64 max_in_flight=8 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=20208 candidates=9/64 max_in_flight=9 allocated_bytes=182448/182448 allocations=1/1
+race pool result_bytes=20208 candidates=64/64 max_in_flight=64 allocated_bytes=1298464/1298464 allocations=2/2
+webtransport.h2.endpoint_client.EndpointClient caller staging allocations: contiguous=2 sliced=2
+webtransport.h2.endpoint_server.EndpointServer caller staging allocations: contiguous=2 sliced=2
+race storage context_bytes=4096 candidates=1 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=4096 candidates=8 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=4096 candidates=9 small_bytes=0 large_bytes=0 allocations=0/0
+race storage context_bytes=4096 candidates=64 small_bytes=0 large_bytes=0 allocations=0/0
+race pool result_bytes=4096 candidates=1/64 max_in_flight=1 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=4096 candidates=2/64 max_in_flight=2 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=4096 candidates=8/64 max_in_flight=8 allocated_bytes=0/0 allocations=0/0
+race pool result_bytes=4096 candidates=9/64 max_in_flight=9 allocated_bytes=37152/37152 allocations=1/1
+race pool result_bytes=4096 candidates=64/64 max_in_flight=64 allocated_bytes=265248/265248 allocations=2/2
+automatic LRS peer initial/sotw/automatic: expected transport close error=ConnectionClosed phase=shutdown initial=1 reports=2 events=3 last=messages closing=true counts=.{ .issued = 2, .successful = 1, .failed = 1, .dropped = 1 }
+automatic LRS peer initial/delta/automatic: expected transport close error=ConnectionClosed phase=shutdown initial=1 reports=2 events=3 last=messages closing=true counts=.{ .issued = 2, .successful = 1, .failed = 1, .dropped = 1 }
+automatic LRS peer provenance/sotw/source-a: expected transport close error=ConnectionClosed phase=shutdown initial=1 reports=14 events=15 last=messages closing=true counts=.{ .issued = 4, .successful = 4, .failed = 0, .dropped = 3 }
+automatic LRS peer source-limit/sotw/source-a: expected transport close error=ConnectionClosed phase=shutdown initial=1 reports=7 events=8 last=messages closing=true counts=.{ .issued = 2, .successful = 1, .failed = 1, .dropped = 1 }
+automatic LRS peer source-limit/sotw/source-b: failed error=Canceled phase=accepting initial=0 reports=0 events=0 last=none closing=false counts=.{ .issued = 0, .successful = 0, .failed = 0, .dropped = 0 }
+automatic LRS peer source-limit/delta/source-b: failed error=Canceled phase=accepting initial=0 reports=0 events=0 last=none closing=false counts=.{ .issued = 0, .successful = 0, .failed = 0, .dropped = 0 }
+automatic LRS peer generated-route/delta/routing: expected transport close error=ConnectionClosed phase=shutdown initial=1 reports=2 events=3 last=messages closing=true counts=.{ .issued = 4, .successful = 4, .failed = 0, .dropped = 0 }
+federated native mode=sotw phase=initial step=0 authority=A url=type.googleapis.com/envoy.config.listener.v3.Listener nonce=l1
+federated native mode=sotw phase=initial step=1 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r1
+federated native mode=sotw phase=initial step=2 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb1
+federated native mode=sotw phase=initial step=3 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca1
+federated native mode=sotw phase=initial step=4 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb1
+federated native mode=sotw phase=initial step=5 authority=A url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=ea1
+federated native mode=sotw phase=remove-a step=0 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca-empty
+federated native mode=sotw phase=replacement step=0 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r2
+federated native mode=sotw phase=replacement step=1 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb2
+federated native mode=sotw phase=finish-b2 step=0 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb2
+federated native mode=delta phase=initial step=0 authority=A url=type.googleapis.com/envoy.config.listener.v3.Listener nonce=l1
+federated native mode=delta phase=initial step=1 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r1
+federated native mode=delta phase=initial step=2 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb1
+federated native mode=delta phase=initial step=3 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca1
+federated native mode=delta phase=initial step=4 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb1
+federated native mode=delta phase=initial step=5 authority=A url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=ea1
+federated native mode=delta phase=remove-a step=0 authority=A url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=ca-empty
+federated native mode=delta phase=replacement step=0 authority=B url=type.googleapis.com/envoy.config.route.v3.RouteConfiguration nonce=r2
+federated native mode=delta phase=replacement step=1 authority=B url=type.googleapis.com/envoy.config.cluster.v3.Cluster nonce=cb2
+federated native mode=delta phase=finish-b2 step=0 authority=B url=type.googleapis.com/envoy.config.endpoint.v3.ClusterLoadAssignment nonce=eb2
+record=udp-idle-service associations=32 target_receive_calls=0 service_ns=10523 session_bytes=6000
+record=udp-idle-service associations=32 target_receive_calls=0 service_ns=6985 session_bytes=6000
+failed command: /tmp/netz-h1b-cache/o/85d5ad07a1846a28511c3472741f4245/test --cache-dir=/tmp/netz-h1b-cache --seed=0x19d6e697 --listen=-
+
+exit=0

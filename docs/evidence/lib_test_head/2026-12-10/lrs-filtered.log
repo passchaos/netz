@@ -1,0 +1,3 @@
+command: zig build test-lib -Dtest-filter="automatic LRS peer source-limit" --cache-dir /tmp/netz-h1b-cache
+exit=0
+(no failure output; the runner prints only failures)

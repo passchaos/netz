@@ -184,6 +184,12 @@ audit and remaining SHOULD-level notes are in
 
 ## Recheck at `87a9a004` (2026-12-09)
 
+- Full `test-lib` at `f33636d0`, the first full run after HTTP/1 head/body
+  coalescing became the default: only the two known gRPC LRS
+  `source-limit` host-load flakes failed (`error=Canceled phase=accepting`);
+  the filtered rerun `-Dtest-filter="automatic LRS peer source-limit"`
+  exited 0, so the HTTP/1 default flip did not regress the library. Logs:
+  [full.log](evidence/lib_test_head/2026-12-10/full.log).
 - Full `test-lib` at `29479aff`, after the RFC 10069 recovery-migration and
   path-stats work: **7547 passed, 52 skipped, 0 failed**
   ([log](evidence/core_protocol_acceptance/2026-12-10/lib-test.log)).
