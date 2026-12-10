@@ -13,6 +13,16 @@ const Mode = enum {
     chunked,
 };
 
+/// Where the server's zio runtime is created. `main` keeps the historical
+/// shape (listener and backend created on the client thread, so the spawned
+/// server thread has no executor and falls back to blocking poll + direct
+/// syscalls). `thread` gives the server thread its own runtime, matching the
+/// Hyper fixture's dedicated server runtime.
+const ServerBackend = enum {
+    main,
+    thread,
+};
+
 const Options = struct {
     mode: Mode = .fixed,
     body_bytes: usize = default_body_bytes,
@@ -20,6 +30,7 @@ const Options = struct {
     warmup_iterations: usize = default_warmup_iterations,
     iterations: usize = default_iterations,
     stats: bool = false,
+    server_backend: ServerBackend = .main,
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -47,39 +58,69 @@ pub fn main(init: std.process.Init) !void {
     var backend = try netz.runtime.Backend.init(std.heap.smp_allocator);
     defer backend.deinit();
     const io = backend.io();
-    // Give the server its own backend/thread, matching the Hyper fixture's
-    // dedicated server runtime instead of cooperatively sharing the client's
-    // executor.
-    var server_backend = try netz.runtime.Backend.init(std.heap.smp_allocator);
-    defer server_backend.deinit();
-    const server_io = server_backend.io();
-    var server = try netz.http1.runtime.Server.listen(
-        allocator,
-        server_io,
-        .{ .ip4 = .loopback(0) },
-        .{
-            .max_head_bytes = 4096,
-            .max_body_bytes = options.body_bytes,
-        },
-    );
-    defer server.deinit();
 
     const Shared = struct {
-        server: *netz.http1.runtime.Server,
+        allocator: std.mem.Allocator,
         options: Options,
         payload: []const u8,
         chunks: []const []const u8,
+        /// Set in `.main` mode: the listener was created on the main thread.
+        main_server: ?*netz.http1.runtime.Server = null,
+        /// Set in `.thread` mode once the server runtime is listening.
+        ready: std.atomic.Value(bool) = .init(false),
+        address: ?std.Io.net.IpAddress = null,
+        listen_err: ?anyerror = null,
         completed_exchanges: usize = 0,
         err: ?anyerror = null,
 
         fn run(shared: *@This()) void {
-            runFallible(shared) catch |err| {
-                shared.err = err;
-            };
+            switch (shared.options.server_backend) {
+                .main => runFallible(shared, shared.main_server.?) catch |err| {
+                    shared.err = err;
+                },
+                .thread => {
+                    var server_backend = netz.runtime.Backend.init(shared.allocator) catch |err| {
+                        shared.publish(null, err);
+                        return;
+                    };
+                    defer server_backend.deinit();
+                    var server = netz.http1.runtime.Server.listen(
+                        shared.allocator,
+                        server_backend.io(),
+                        .{ .ip4 = .loopback(0) },
+                        .{
+                            .max_head_bytes = 4096,
+                            .max_body_bytes = shared.options.body_bytes,
+                        },
+                    ) catch |err| {
+                        shared.publish(null, err);
+                        return;
+                    };
+                    defer server.deinit();
+                    shared.publish(server.address(), null);
+                    runFallible(shared, &server) catch |err| {
+                        shared.err = err;
+                    };
+                },
+            }
         }
 
-        fn runFallible(shared: *@This()) !void {
-            var connection = try shared.server.accept();
+        fn publish(shared: *@This(), address: ?std.Io.net.IpAddress, err: ?anyerror) void {
+            shared.address = address;
+            shared.listen_err = err;
+            shared.ready.store(true, .release);
+        }
+
+        fn waitReady(shared: *@This()) !std.Io.net.IpAddress {
+            while (!shared.ready.load(.acquire)) {
+                std.Thread.yield() catch {};
+            }
+            if (shared.listen_err) |err| return err;
+            return shared.address.?;
+        }
+
+        fn runFallible(shared: *@This(), server: *netz.http1.runtime.Server) !void {
+            var connection = try server.accept();
             defer connection.close();
             const Context = struct {
                 bytes: usize = 0,
@@ -101,7 +142,7 @@ pub fn main(init: std.process.Init) !void {
                     &context,
                     Context.consume,
                 );
-                defer request.deinit(shared.server.allocator);
+                defer request.deinit(server.allocator);
                 if (request.body_bytes != shared.options.body_bytes or
                     context.bytes != shared.options.body_bytes)
                 {
@@ -126,20 +167,43 @@ pub fn main(init: std.process.Init) !void {
             }
         }
     };
+    var main_server_backend: ?netz.runtime.Backend = null;
+    defer if (main_server_backend) |*server_backend| server_backend.deinit();
+    var main_server: ?netz.http1.runtime.Server = null;
+    defer if (main_server) |*server| server.deinit();
+    if (options.server_backend == .main) {
+        main_server_backend = try netz.runtime.Backend.init(std.heap.smp_allocator);
+        main_server = try netz.http1.runtime.Server.listen(
+            allocator,
+            main_server_backend.?.io(),
+            .{ .ip4 = .loopback(0) },
+            .{
+                .max_head_bytes = 4096,
+                .max_body_bytes = options.body_bytes,
+            },
+        );
+    }
+
     var shared = Shared{
-        .server = &server,
+        .allocator = allocator,
         .options = options,
         .payload = payload,
         .chunks = chunks,
     };
+    if (main_server) |*server| shared.main_server = server;
     const server_thread = try std.Thread.spawn(.{}, Shared.run, .{&shared});
     var server_joined = false;
     defer if (!server_joined) server_thread.join();
 
+    const server_address = if (main_server) |server|
+        server.address()
+    else
+        try shared.waitReady();
+
     var client = try netz.http1.runtime.Client.connect(
         allocator,
         io,
-        server.address(),
+        server_address,
         .{
             .max_head_bytes = 4096,
             .max_body_bytes = options.body_bytes,
@@ -200,6 +264,7 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print(
         \\HTTP/1 streaming body benchmark
         \\  io backend: zio-std-io
+        \\  server backend: {s}
         \\  mode: {s}
         \\  body bytes/direction: {d}
         \\  chunk bytes: {d}
@@ -210,6 +275,7 @@ pub fn main(init: std.process.Init) !void {
         \\  checksum: {d}
         \\
     , .{
+        @tagName(options.server_backend),
         @tagName(options.mode),
         options.body_bytes,
         options.chunk_bytes,
@@ -222,10 +288,11 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print(
         "record=config implementation=netz protocol=http1 transport=tcp " ++
             "workload=streaming-body benchmark_scope=same-application-shape " ++
-            "client_io=zio-std-io server_io=zio-std-io " ++
+            "client_io=zio-std-io server_io=zio-std-io server_backend={s} " ++
             "connection_scope=persistent mode={s} body_bytes={d} " ++
             "chunk_bytes={d} warmup={d} iterations={d}\n",
         .{
+            @tagName(options.server_backend),
             @tagName(options.mode),
             options.body_bytes,
             options.chunk_bytes,
@@ -236,13 +303,14 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print(
         "record=result implementation=netz protocol=http1 transport=tcp " ++
             "workload=streaming-body benchmark_scope=same-application-shape " ++
-            "client_io=zio-std-io server_io=zio-std-io " ++
+            "client_io=zio-std-io server_io=zio-std-io server_backend={s} " ++
             "connection_scope=persistent mode={s} body_bytes={d} " ++
             "chunk_bytes={d} warmup={d} iterations={d} " ++
             "measured_body_bytes={d} server_received_requests={d} " ++
             "elapsed_ns={d} ns_per_roundtrip={d} " ++
             "aggregate_MiB_s={d} complete=true\n",
         .{
+            @tagName(options.server_backend),
             @tagName(options.mode),
             options.body_bytes,
             options.chunk_bytes,
@@ -344,6 +412,10 @@ fn parseOptions(init: std.process.Init) !Options {
             );
         } else if (std.mem.eql(u8, arg, "--stats")) {
             options.stats = true;
+        } else if (std.mem.eql(u8, arg, "--server-backend=main")) {
+            options.server_backend = .main;
+        } else if (std.mem.eql(u8, arg, "--server-backend=thread")) {
+            options.server_backend = .thread;
         } else {
             return error.InvalidArguments;
         }
