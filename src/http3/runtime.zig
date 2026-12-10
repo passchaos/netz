@@ -2517,6 +2517,8 @@ pub const HandshakeServer = struct {
     transport_parameters: []u8,
     serve_connection_recovery_drain_timeout: std.Io.Duration,
 
+    /// Bind one QUIC/TLS endpoint for HTTP/3. `options.handshake` supplies
+    /// the certificate and signer; the ALPN must be an HTTP/3 protocol.
     pub fn bind(allocator: std.mem.Allocator, io: std.Io, bind_address: net.IpAddress, limits: Limits, options: HandshakeServerOptions) Error!HandshakeServer {
         try validateHandshakeSessionOptions(options.session);
         if (options.serve_connection_recovery_drain_timeout.nanoseconds <= 0) {
@@ -2566,6 +2568,8 @@ pub const HandshakeServer = struct {
         return self.quic_server.address();
     }
 
+    /// Accept one client handshake and return a session that owns the HTTP/3
+    /// control/QPACK state and request streams.
     pub fn accept(self: *HandshakeServer) Error!HandshakeServerSession {
         return self.acceptBefore(null) catch |err| switch (err) {
             error.Timeout, error.ConcurrencyUnavailable => unreachable,

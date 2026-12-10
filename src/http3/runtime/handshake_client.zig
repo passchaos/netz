@@ -370,6 +370,9 @@ pub const HandshakeClient = struct {
         return self.established.connection.streamPacketReserve();
     }
 
+    /// Establish one authenticated QUIC/TLS connection and return an HTTP/3
+    /// handshake client. `options.handshake` owns the QUIC/TLS identity and
+    /// trust policy; `options.session` owns the HTTP/3 stream/body limits.
     pub fn connect(allocator: std.mem.Allocator, io: std.Io, local_address: net.IpAddress, server: net.IpAddress, limits: Limits, options: HandshakeClientOptions) Error!HandshakeClient {
         return connectBefore(
             allocator,
