@@ -128,10 +128,14 @@ test "HTTP/2 CONNECT-UDP relay preserves UDP lifecycle" {
         .{ .max_frame_payload = 128, .max_body_bytes = 128 * 1024 },
     );
     defer client.close();
+    const template = try http3.connect_udp.UriTemplate.compile(
+        "https://localhost/.well-known/masque/udp/{target_host}/{target_port}/",
+    );
     var path_storage: [192]u8 = undefined;
-    var session = try client.openConnectUdpDefaultWithTimeout(
+    var session = try client.openConnectUdpWithTimeout(
+        template,
         .{ .host = "dns.example", .port = 53 },
-        "localhost",
+        &.{},
         &path_storage,
         .fromSeconds(5),
     );
