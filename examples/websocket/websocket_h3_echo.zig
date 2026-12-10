@@ -25,7 +25,7 @@ pub fn main() !void {
     );
 
     const server_cid = [_]u8{ 0x71, 0x72, 0x73, 0x74 };
-    var server = try netz.websocket.runtime.h3.Server.bind(
+    var server = try netz.websocket.runtime.H3Server.bind(
         allocator,
         io,
         .{ .ip4 = .loopback(0) },
@@ -49,7 +49,7 @@ pub fn main() !void {
     defer server.deinit();
 
     const ServerTask = struct {
-        server: *netz.websocket.runtime.h3.Server,
+        server: *netz.websocket.runtime.H3Server,
         allocator: std.mem.Allocator,
         err: ?anyerror = null,
 
@@ -84,7 +84,7 @@ pub fn main() !void {
 
     const original_dcid = [_]u8{ 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88 };
     const client_cid = [_]u8{ 0x91, 0x92, 0x93, 0x94 };
-    var connection = try netz.websocket.runtime.h3.Client.connect(
+    var connection = try netz.websocket.runtime.H3Client.connect(
         allocator,
         io,
         .{ .ip4 = .unspecified(0) },
