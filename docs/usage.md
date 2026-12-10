@@ -559,7 +559,10 @@ without external fixtures.
   unfinished streams with `goAwayRetryDisposition(stream_id)`
   (`safe_to_retry` means the peer guaranteed no processing) and must not
   reuse the connection (`isReusable()` is false). See
-  `zig build run-http3-goaway`.
+  `zig build run-http3-goaway`. HTTP/2 exposes the same contract through
+  `Connection.sendGoAway(last_stream_id, .no_error, debug_data)`,
+  `peerGoAwayLastStreamId()`, `goAwayRetryDisposition(stream_id)` and
+  `isReusable()`; see `zig build run-http2-goaway`.
 - Errors are module-level unions (for example `netz.http.Error`,
   `netz.websocket.Error`, `netz.webtransport.Error`). Protocol violations are
   distinct from transport unavailability, so fallback policies never treat
