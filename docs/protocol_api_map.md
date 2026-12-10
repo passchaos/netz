@@ -25,6 +25,12 @@ protected single-session layer over an already-established HTTP/3 connection
 `EndpointServer` own multiple sessions over one endpoint. The HTTP/2 capsule
 variant follows the same client/server/endpoint split under `webtransport.h2`.
 
+HTTP/3 has the same protected/handshake split: `runtime.Client`/`Server`
+speak HTTP/3 over an established QUIC connection, while
+`runtime.HandshakeClient`/`HandshakeServer` own the QUIC/TLS handshake. The
+unified `netz.http` H3 route uses the handshake layer, and
+`netz.streaming.http3.Server` aliases `runtime.Server`.
+
 Scatter/gather message sends:
 
 | Layer | Contiguous | Slice form |
