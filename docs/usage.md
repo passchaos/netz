@@ -591,6 +591,11 @@ server address is already resolved (the address-based form shown in
   result with `applicationProtocol()` on the client session or the server's
   accepted session. See `run-webtransport-application-protocol` and
   [webtransport_application_protocol.md](webtransport_application_protocol.md).
+- Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
+  key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and
+  `keyUpdateAwaitingAck()` report the phase state on clients, servers and
+  endpoints. HTTP/2 rotates the shared connection keys. See
+  `run-webtransport-key-update`.
 - Origin policy: H3 servers set `Limits.origin_policy`; HTTP/2 capsule servers
   set `ServerOptions.origin`. The default accepts an absent Origin or one
   matching `:scheme`/`:authority`; `.exact` requires an allowlisted

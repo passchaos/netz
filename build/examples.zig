@@ -569,6 +569,12 @@ pub const specs = [_]Spec{
         .run_step = "run-webtransport-application-protocol",
         .description = "Negotiate a WebTransport application protocol over HTTP/3",
     },
+    .{
+        .exe_name = "netz-webtransport-key-update",
+        .path = "examples/webtransport/key_update.zig",
+        .run_step = "run-webtransport-key-update",
+        .description = "Initiate a WebTransport HTTP/3 TLS key update",
+    },
 
     // MQTT examples
     .{
