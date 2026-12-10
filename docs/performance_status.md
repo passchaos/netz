@@ -313,7 +313,9 @@ and 39.6% on upload; the netz receiver is 5.8% ahead on download and
 1.6-2.8% on upload, reversing the 10-16% receiver deficit recorded at
 `4117b94`; the netz sender is 50% ahead on download and 36-37% on upload.
 ACK decimation is not indicated by throughput for these shapes; the extra
-netz feedback datagrams remain a CPU-cost observation. With PMTUD on (the
+netz feedback datagrams remain a CPU-cost observation (the client sends
+about one feedback datagram per 8 received: 7,372 for 58,449 at
+`11164430`), not a measured gap. With PMTUD on (the
 library default), the same matrices measure download medians 296.14, 156.79,
 279.75 and 151.34, and upload medians 258.58, 255.92, 158.24 and 154.50
 logical MiB/s: netz/netz is 95.7% ahead on download and 67.4% on upload,

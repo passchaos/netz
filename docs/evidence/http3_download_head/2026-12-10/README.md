@@ -90,6 +90,17 @@ Upload, 12 samples per cell:
   65.6%). Receiver: 258.58 versus 255.92 (about 1.0%); 158.24 versus
   154.50 (about 2.4%).
 
+## Feedback cadence at `11164430`
+
+`--socket-traffic` on the netz/netz download (4 streams x 4 MiB, 1 warmup +
+3 measured) reports the client sending 7,372 datagrams while receiving
+58,449: about one feedback datagram per 7.9 received, consistent with one ACK
+per receive batch. This is the CPU-cost trade-off behind the earlier
+7,012-versus-2,387 observation; it does not reduce throughput, and the ACK
+threshold experiments remain rejected. Reducing it further requires larger
+zio receive batches or an ACK coalescing policy with latency analysis, not
+another threshold change.
+
 ## Conclusion
 
 The receiver deficit recorded at the `4117b94` sendmmsg matrix (10-16%
