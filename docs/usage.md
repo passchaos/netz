@@ -94,6 +94,12 @@ std.debug.print("{t} {d}: {s}\n", .{
   `RequestWriter`; call `waitForContinue()` before writing the body. The
   server's `readRequest` auto-answers the expect handshake. See
   `zig build run-http1-continue`.
+- HTTP/3 early request (0-RTT): a `HandshakeClient` configured with
+  `.auto_resumption` caches the server ticket from the response pump; after
+  `Cache.beginEarlyData` returns a lease, `HandshakeClient.requestWithEarlyData`
+  sends one safe request in 0-RTT and reports `disposition`/`retry_reason`,
+  replaying once over 1-RTT after TLS rejection or a 425. See
+  `zig build run-http3-0rtt` and the RFC 8470 notes in [coverage.md](coverage.md).
 - Redirects: `requestUriFollowingRedirects*`; the chain shares one deadline.
 - Trust: platform roots by default. `.tls.server_verifier` pins a key,
   `.tls.system_store` trusts a private CA for H1/H2 and H3, and
@@ -240,6 +246,7 @@ Common client recipes, each a runnable local example:
 | HTTPS through an HTTP CONNECT proxy (`curl -x`) | `zig build run-http-proxy-client` |
 | HTTP/2 over TLS (`curl --http2`) | `zig build run-http-h2-tls` |
 | `prefer_http3` selection (`curl --http3`) | `zig build run-http-h3-prefer` |
+| HTTP/3 0-RTT early request | `zig build run-http3-0rtt` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |
 | Routed server with graceful shutdown | `zig build run-http-server-routes` |
 | Managed `serveUntil` loop with shutdown event | `zig build run-http-server-serve-until` |
