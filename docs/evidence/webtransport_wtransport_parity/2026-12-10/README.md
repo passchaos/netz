@@ -1,0 +1,52 @@
+# WebTransport wtransport same-implementation comparison (2026-12-10)
+
+Host: Linux x86_64 (shared validation host), Zig 0.16.0, ReleaseFast.
+Revision: `05a8d772`. This is a measurement refresh, not a new candidate.
+
+## Method
+
+`tools/interop/webtransport_wtransport.sh --bench --only=<pair>
+--mode=stream --warmup=20 --iterations=5 --streams=1
+--bytes-per-stream=4194304 --chunk-bytes=16384 --stream-window=1048576
+--timeout-ms=30000`, pinned to CPUs 28-30. Three alternating rounds of the
+netz-net pair and the wtransport-wtransport pair. Values are per-iteration
+`logical_MiB_s`.
+
+## Results
+
+| round | netz-net | wtransport-wtransport |
+| --- | --- | --- |
+| 1 | 224.3, 226.5, 227.0, 226.1, 225.4 | 164.3, 161.2, 160.8, 160.5, 163.3 |
+| 2 | 224.9, 224.5, 227.5, 225.5, 222.4 | 165.0, 165.2, 169.4, 163.5, 162.9 |
+| 3 | 224.7, 224.5, 223.7, 221.7, 226.0 | 168.4, 169.4, 167.6, 164.0, 166.1 |
+
+Every netz sample (221.7-227.5) beats every wtransport sample (160.5-169.4);
+the median of medians is 225.8 versus 164.8 MiB/s (+37%).
+
+## Context
+
+The 2026-12-08 record had netz-net at 78.86 ms versus wtransport-wtransport
+at 60.57 ms for the same stream shape (netz 27% slower), improving to a 1.123
+median ratio after thresholded ACK batching. The Linux matrix work then fixed
+the `SentPacketTracker` acknowledged-prefix retention, the packet reserve and
+the CONNECT/WebTransport progress pump, and the 2026-12-09 matrix already
+measured netz-net at 243.62 MiB/s and ahead of all four pairs. This refresh
+confirms the ordering with a same-run alternating comparison at the current
+revision, which also carries the recovery-queue ACK retirement, receive
+batching and response-buffer growth adoptions.
+
+Absolute values are not comparable across hosts, loads or dates; the
+same-run alternating comparison is the evidence.
+
+## Verification
+
+`zig build interop-webtransport-wtransport -Doptimize=ReleaseFast` passed at
+this revision: CONNECT admission headers, DATAGRAM size and oversized
+rejection, bidirectional and unidirectional streams, reset/stop, and
+connection reuse.
+
+## Conclusion
+
+The WebTransport stream gap against wtransport is closed; netz-net is about
+37% ahead in this shape. No further stream-sender optimization is indicated
+by this comparison.

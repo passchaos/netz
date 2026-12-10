@@ -319,6 +319,15 @@ versus three of ten) but does not eliminate it. The high-mode throughput is
 66-68 MiB/s. Evidence:
 `docs/evidence/webtransport_ncg_bimodality/2026-12-09/`.
 
+At `05a8d772`, a same-run alternating comparison of the stream shape
+(4 MiB, 20 warmup and 5 measured iterations, CPUs 28-30) measured netz-net
+221.7-227.5 versus wtransport-wtransport 160.5-169.4 MiB/s: every netz
+sample beats every wtransport sample, and the median of medians is 225.8
+versus 164.8 (+37%). The earlier netz-net deficit (1.27, then 1.123 median
+ratio) is reversed at the current revision, which carries the ACK
+retirement, receive batching and response-buffer growth adoptions. Evidence:
+`docs/evidence/webtransport_wtransport_parity/2026-12-10/README.md`.
+
 ## QUIC
 
 Verified handshake at `7a08f16c` (`--mode=handshake`, 500 iterations): p50
