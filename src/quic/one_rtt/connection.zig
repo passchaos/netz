@@ -1508,6 +1508,7 @@ pub const Connection = struct {
                         frame_data,
                         frame_fin,
                         congestion_available,
+                        staged_packets,
                     );
                     frames_storage[staged_packets][0] = .{ .stream = .{
                         .stream_id = stream_id,
@@ -1593,6 +1594,7 @@ pub const Connection = struct {
         data: []const u8,
         fin: bool,
         congestion_available: usize,
+        packet_offset: usize,
     ) Error!usize {
         const count = data.len;
         if (count == 0) return 0;
@@ -1605,6 +1607,7 @@ pub const Connection = struct {
         if (try self.streamFrameFitsSendBudget(
             full,
             congestion_available,
+            packet_offset,
         )) {
             return count;
         }
@@ -1621,6 +1624,7 @@ pub const Connection = struct {
             if (try self.streamFrameFitsSendBudget(
                 candidate,
                 congestion_available,
+                packet_offset,
             )) {
                 lower = middle;
             } else {
@@ -1634,10 +1638,11 @@ pub const Connection = struct {
         self: Connection,
         frame: quic.Frame,
         congestion_available: usize,
+        packet_offset: usize,
     ) Error!bool {
         if (try frame.wireLen() > congestion_available) return false;
         const packet_len = self.packetLenForFramesAtOffset(
-            0,
+            packet_offset,
             @as(*const [1]quic.Frame, &frame),
         ) catch |err| switch (err) {
             error.DatagramTooLarge => return false,
