@@ -19,3 +19,11 @@ and benchmark examples after the RFC 10069 per-path refactor:
 
 The fixes are in `ce336aa64`; the rerun above is the passing evidence. This is
 a compile gate, not a runtime or performance measurement.
+
+## Re-run at `e6dce1f48`
+
+The gate was rerun after the examples and API-documentation pass, including
+the new HTTP/2 push, HTTP/3 push, QUIC 0-RTT, QUIC multipath failover,
+WebTransport close and WebSocket H3 examples. Result: **rc=0, 0 compilation
+errors** (about 29.5 minutes on the shared host; the module doc-comment
+changes invalidated the example build cache).
