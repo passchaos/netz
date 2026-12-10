@@ -597,6 +597,9 @@ without external fixtures.
   RFC 9001 section 6.2, the local send phase before acknowledging. Read
   `localKeyUpdateCount()`, `peerKeyUpdateCount()` and
   `keyUpdateAwaitingAck()`. See `zig build run-quic-key-update`.
+- Batched submission: `Connection.sendMany(packets)` sends one frame slice per
+  QUIC packet and waits out pacing; `sendManyProgress` reports committed packet
+  progress for resumable callers. See `zig build run-quic-batch-send`.
 - TLS trust: the low-level `quic.handshake.ClientOptions` leaves certificate
   verification disabled when `server_auth`, `system_store`, `system_environ`
   and a non-default `root_source` are all unset. URI-level facades (unified

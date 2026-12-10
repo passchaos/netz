@@ -392,6 +392,12 @@ pub const specs = [_]Spec{
         .description = "Run a local QUIC 1-RTT key update example",
     },
     .{
+        .exe_name = "netz-quic-batch-send",
+        .path = "examples/quic/quic_batch_send.zig",
+        .run_step = "run-quic-batch-send",
+        .description = "Run a local QUIC sendMany batch submission example",
+    },
+    .{
         .exe_name = "netz-quic-multipath",
         .path = "examples/quic/quic_multipath.zig",
         .run_step = "run-quic-multipath",
