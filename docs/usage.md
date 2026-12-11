@@ -567,7 +567,9 @@ try client.sendClose(.normal_closure, "bye");
   `receiveCloseFrame*` helpers on H1/H2/H3 return an owned close frame (or
   null for an empty Close payload), reject an intervening non-Close frame with
   `error.InvalidFrame`, and release their allocation with `deinit(allocator)`.
-  H1/H2 `receiveFrameAuto`
+  `sendCloseFrame(null)` sends an empty Close payload; the typed
+  `sendClose(code, reason)` validates the close code, UTF-8 reason and the
+  123-byte reason bound. H1/H2 `receiveFrameAuto`
   services the reply automatically (`run-websocket-h2-close-auto`);
   `sendClose` alone is the send-only form. H3
   `closeWithTimeout`/`closeWithDeadline` surfaces in-flight application frames
