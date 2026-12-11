@@ -866,6 +866,12 @@ peers observe the negotiated v2 connection.
   first half on path 1, calls `abandonPath`, and finishes on path 0. See
   [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) for the full
   lifecycle and acceptance evidence.
+- Stream accounting: `sendStreamStats(stream_id)` reports bytes sent, the
+  highest sent offset, the stream send limit/availability, a blocked marker,
+  STOP/RESET state and the final size. `recvStreamStats(stream_id)` reports
+  bytes received/read, the highest received offset, buffered availability,
+  the receive limit/window, first-arrival time, final size, RESET and sent
+  STOP state. Both return null for an unknown or already-retired stream.
 
 ## 9. Deadline, close and error conventions
 
