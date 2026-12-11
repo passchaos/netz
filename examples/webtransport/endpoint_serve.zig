@@ -1,8 +1,9 @@
 //! WebTransport endpoint served through the callback-driven `serveUntil` loop.
 //!
 //! `EndpointServer.serveUntil` owns the UDP receive loop and delivers typed
-//! events; the handler accepts the CONNECT, echoes one DATAGRAM and stops the
-//! loop through its shutdown event after the session closes.
+//! events; the handler rejects `/denied` with a policy response, accepts
+//! `/serve`, echoes one DATAGRAM and stops the loop through its shutdown event
+//! after the session closes.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -62,6 +63,7 @@ pub fn main(init: std.process.Init) !void {
     const Context = struct {
         io: std.Io,
         shutdown: *std.Io.Event,
+        rejected: usize = 0,
         datagrams: usize = 0,
         closes: usize = 0,
 
@@ -72,7 +74,19 @@ pub fn main(init: std.process.Init) !void {
         ) !void {
             switch (event) {
                 .session_request => |pending| {
-                    _ = try endpoint_server.accept(pending.handle);
+                    if (std.mem.eql(u8, pending.path(), "/denied")) {
+                        try endpoint_server.reject(
+                            pending.handle,
+                            403,
+                            &.{.{
+                                .name = "x-policy",
+                                .value = "denied",
+                            }},
+                        );
+                        self.rejected += 1;
+                    } else {
+                        _ = try endpoint_server.accept(pending.handle);
+                    }
                 },
                 .session_event => |value| switch (value.event.*) {
                     .datagram => |datagram| {
@@ -162,6 +176,32 @@ pub fn main(init: std.process.Init) !void {
     );
     defer client.deinit();
 
+    var attempt = try client.openSessionAttempt(.{
+        .authority = "localhost",
+        .path = "/denied",
+        .max_streams = 8,
+    });
+    var attempt_owned = true;
+    defer if (attempt_owned) attempt.deinit(&client);
+    switch (attempt) {
+        .accepted => return error.UnexpectedAccept,
+        .rejected => |rejection| {
+            if (rejection.status() != 403) return error.UnexpectedStatus;
+            var saw_policy = false;
+            for (rejection.headers()) |header| {
+                if (std.ascii.eqlIgnoreCase(header.name, "x-policy")) {
+                    saw_policy = true;
+                    if (!std.mem.eql(u8, header.value, "denied")) {
+                        return error.UnexpectedPolicyHeader;
+                    }
+                }
+            }
+            if (!saw_policy) return error.MissingPolicyHeader;
+        },
+    }
+    attempt.deinit(&client);
+    attempt_owned = false;
+
     const session = try client.openSession(.{
         .authority = "localhost",
         .path = "/serve",
@@ -183,12 +223,19 @@ pub fn main(init: std.process.Init) !void {
 
     server_task.await(io);
     if (shared.err) |err| return err;
-    if (shared.context.datagrams != 1 or shared.context.closes != 1) {
+    if (shared.context.rejected != 1 or
+        shared.context.datagrams != 1 or
+        shared.context.closes != 1)
+    {
         return error.UnexpectedServeCounts;
     }
     std.debug.print(
-        "WebTransport endpoint serve ok: sessions=1 datagrams={d} " ++
-            "closes={d}\n",
-        .{ shared.context.datagrams, shared.context.closes },
+        "WebTransport endpoint serve ok: rejected={d} sessions=1 " ++
+            "datagrams={d} closes={d}\n",
+        .{
+            shared.context.rejected,
+            shared.context.datagrams,
+            shared.context.closes,
+        },
     );
 }

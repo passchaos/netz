@@ -337,8 +337,8 @@ rejects one endpoint CONNECT with `EndpointServer.reject`, inspects it through
 `openSessionAttempt`'s `OpenResult.rejected`, then accepts `/allowed` on the
 same connection. `run-webtransport-endpoint-serve`
 drives the same endpoint layer through `EndpointServer.serveUntil`: the
-handler accepts the CONNECT, echoes one DATAGRAM and stops the loop through
-its shutdown event.
+handler rejects `/denied` with a policy response, accepts `/serve`, echoes one
+DATAGRAM and stops the loop through its shutdown event.
 `run-webtransport-h2-endpoint` is the HTTP/2 capsule counterpart: one
 TLS/h2 connection owned by `h2.EndpointServer`, one accepted Session and one
 echoed DATAGRAM. `run-webtransport-h2-reconnecting` rotates the TLS/h2

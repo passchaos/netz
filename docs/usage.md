@@ -756,7 +756,7 @@ verified DRAIN and CLOSE code/reason), `zig build run-webtransport-datagram-echo
 sessions multiplexed on one QUIC connection through
 `EndpointClient`/`EndpointServer`), `zig build run-webtransport-endpoint-rejected`
 (endpoint rejection inspected through `OpenResult.rejected`), `zig build run-webtransport-endpoint-serve`
-(the callback-driven `serveUntil` loop),
+(the callback-driven `serveUntil` loop with a policy rejection),
 `zig build run-webtransport-h2-capsule-echo` (HTTP/2 capsule streams with
 slice sends) and `zig build run-webtransport-h2-endpoint` (HTTP/2 capsule
 sessions through the endpoint layer).
