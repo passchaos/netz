@@ -27,3 +27,22 @@ directly to obtain authoritative counts:
 
 The direct runs confirm the `failed command:` line was build-runner noise, not
 a test failure. The WebSocket and WebTransport roots pass at this revision.
+
+## Follow-up: HTTP/2 tunnel CLOSE auto-ack regression
+
+The tunnel-session CLOSE contract documented in
+`docs/webtransport_http2_capsules.md` (peer CLOSE is auto-acknowledged with code
+0 and an empty reason, and the session then becomes terminal) previously had
+example-level coverage only. It is now locked by a runtime regression test:
+
+`WebTransport HTTP2 tunnel CLOSE auto-acknowledges with an empty reason`
+(`src/webtransport/h2/runtime_tests.zig`), exercising the regular tunnel
+acceptance path (`readRequestWithTimeout` + `acceptWithTimeout`).
+
+```sh
+zig build test-webtransport -Dtest-filter="tunnel CLOSE auto-acknowledges" -j1
+zig build test-webtransport -j4 --summary failures
+```
+
+Both returned rc=0; the direct test binary reported
+`806 passed; 2 skipped; 0 failed` (one more than the table above).
