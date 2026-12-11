@@ -114,6 +114,17 @@ deferred head without a body write or `finish`, for long-polling or
 interactive responses. The head is otherwise sent by the first body write or
 by `finish`.
 
+```zig
+var response = try connection.startResponseWithDeadline(.{
+    .status = 200,
+    .body_length = null, // chunked
+}, until);
+defer response.deinit();
+try response.flushHead(); // long-polling: send the head before any body
+try response.writeWithDeadline(payload, until);
+try response.finishWithDeadline(until);
+```
+
 `waitForContinueWithDeadline` and its informational/timeout forms include the
 body of an early final response in the same budget, while still observing
 ordered 103/100 heads. `Connection.writeResponseWithDeadline` and
