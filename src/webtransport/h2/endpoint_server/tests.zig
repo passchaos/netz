@@ -150,9 +150,11 @@ test "WebTransport HTTP2 EndpointServer owns admission Sessions and capacity" {
             var close_a = try server.receiveWithTimeout(a, .fromSeconds(3));
             defer close_a.deinit();
             try std.testing.expectEqual(@as(u32, 1), close_a.value.closed.code);
+            try std.testing.expectEqualStrings("a", close_a.value.closed.reason);
             var close_b = try server.receiveWithTimeout(b, .fromSeconds(3));
             defer close_b.deinit();
             try std.testing.expectEqual(@as(u32, 2), close_b.value.closed.code);
+            try std.testing.expectEqualStrings("b", close_b.value.closed.reason);
             try std.testing.expect(try server.removeWithTimeout(a, .fromSeconds(3)));
             try std.testing.expect(try server.removeWithTimeout(b, .fromSeconds(3)));
 
@@ -210,8 +212,14 @@ test "WebTransport HTTP2 EndpointServer owns admission Sessions and capacity" {
     try std.testing.expectEqualStrings("pong", (try next(&b)).datagram);
     try a.closeWithTimeout(1, "a", .fromSeconds(3));
     try b.closeWithTimeout(2, "b", .fromSeconds(3));
-    try std.testing.expect((try next(&a)) == .closed);
-    try std.testing.expect((try next(&b)) == .closed);
+    const closed_a = try next(&a);
+    if (closed_a != .closed) return error.TestUnexpectedResult;
+    try std.testing.expectEqual(@as(u32, 0), closed_a.closed.code);
+    try std.testing.expect(closed_a.closed.reason.len == 0);
+    const closed_b = try next(&b);
+    if (closed_b != .closed) return error.TestUnexpectedResult;
+    try std.testing.expectEqual(@as(u32, 0), closed_b.closed.code);
+    try std.testing.expect(closed_b.closed.reason.len == 0);
 
     var reused = try h2.runtime.connectDuplexWithTimeout(allocator, &connection, .{ .path = "/reused", .authority = "localhost" }, .fromSeconds(3));
     defer reused.deinit();
