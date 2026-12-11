@@ -754,7 +754,9 @@ zig build run-quic-version-negotiation
 zig build run-quic-datagram-echo
 zig build run-quic-close
 zig build run-quic-0rtt
+zig build run-quic-0rtt-rejected
 zig build run-quic-key-update
+zig build run-quic-batch-send
 zig build run-quic-multipath
 ```
 
@@ -777,6 +779,8 @@ peers observe the negotiated v2 connection.
   [quicz_parity.md](quicz_parity.md). Accepted, rejected and not-offered
   outcomes are readable through `earlyDataStatus()` on HTTP/3 handshake
   clients/servers and on the H3 HTTP, WebSocket and WebTransport facades.
+  `run-quic-0rtt-rejected` sets `early_data.accept = false`, verifies
+  `.rejected` on both peers, and replays the PING over 1-RTT.
 - 1-RTT key update: `EstablishedConnection.initiateKeyUpdate` rotates the send
   keys; receiving a peer update advances the local receive phase and, per
   RFC 9001 section 6.2, the local send phase before acknowledging. Read

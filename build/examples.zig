@@ -536,6 +536,12 @@ pub const specs = [_]Spec{
         .description = "Run a local QUIC 0-RTT ticket resumption example",
     },
     .{
+        .exe_name = "netz-quic-0rtt-rejected",
+        .path = "examples/quic/quic_0rtt_rejected.zig",
+        .run_step = "run-quic-0rtt-rejected",
+        .description = "Reject QUIC 0-RTT and replay the frame over 1-RTT",
+    },
+    .{
         .exe_name = "netz-quic-key-update",
         .path = "examples/quic/quic_key_update.zig",
         .run_step = "run-quic-key-update",

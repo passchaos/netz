@@ -69,7 +69,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-quic-echo` |
 | 2. Composition | `run-quic-handshake-echo` |
-| 3. Advanced | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath`, `run-quic-retry`, `run-quic-version-negotiation` |
+| 3. Advanced | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-0rtt-rejected`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath`, `run-quic-retry`, `run-quic-version-negotiation` |
 
 ### WebSocket
 
@@ -222,6 +222,7 @@ zig build run-quic-version-negotiation
 zig build run-quic-datagram-echo
 zig build run-quic-close
 zig build run-quic-0rtt
+zig build run-quic-0rtt-rejected
 zig build run-quic-key-update
 zig build run-quic-batch-send
 zig build run-quic-multipath
@@ -235,7 +236,9 @@ filter, and reports `retry_processed` on both peers;
 Version Negotiation, and reports the negotiated v2 connection; `run-quic-0rtt`
 issues and
 caches a session ticket, then resumes with a 0-RTT PING and verifies
-`early_data_status = .accepted`; `run-quic-key-update` rotates the client
+`early_data_status = .accepted`; `run-quic-0rtt-rejected` sets the server
+policy to reject early data, verifies `.rejected` on both peers, and replays
+the PING over 1-RTT; `run-quic-key-update` rotates the client
 1-RTT send keys, follows the new phase on the server, and prints both
 key-update counters; `run-quic-multipath` splits one STREAM across
 two RFC 10069 paths and prints the path that carried each packet.
