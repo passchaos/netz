@@ -936,4 +936,10 @@ The cross-protocol resource table lives in
 - [websocket_stream_adapter.md](websocket_stream_adapter.md),
   [webtransport_parity.md](webtransport_parity.md),
   [quicz_parity.md](quicz_parity.md): protocol specifics.
+- [webtransport_http2_capsules.md](webtransport_http2_capsules.md),
+  [webtransport_application_protocol.md](webtransport_application_protocol.md),
+  [webtransport_close_metadata.md](webtransport_close_metadata.md): HTTP/2
+  capsule Sessions, application protocols and CLOSE metadata.
+- [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md): QUIC multipath
+  lifecycle, normative audit and acceptance evidence.
 - `examples/README.md`: all runnable examples and benchmark commands.
