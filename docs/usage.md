@@ -677,7 +677,8 @@ server address is already resolved (the address-based form shown in
   a rejection consumes only that CONNECT stream, so the connection accepts the
   next session. On HTTP/3, a complete rejection restores a caller-owned
   `HandshakeClient`, which can then open the next session on the same
-  connection. See `run-webtransport-connect-rejected` and
+  connection; `EndpointClient.openSessionAttempt*` exposes the same inspection
+  through `OpenResult.rejected`. See `run-webtransport-connect-rejected` and
   `run-webtransport-h2-connect-rejected`.
 - Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
   key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and

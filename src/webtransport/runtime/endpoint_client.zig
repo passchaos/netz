@@ -81,21 +81,39 @@ pub const SessionOptions = struct {
 
 pub const Rejection = struct {
     response: http3.DecodedResponseHead,
-    body: []u8,
-    trailers: []http3.Qpack.HeaderField,
+    response_body: []u8,
+    response_trailers: []http3.Qpack.HeaderField,
 
     pub fn status(self: Rejection) u16 {
         return self.response.status;
     }
 
-    pub fn header(self: Rejection, name: []const u8) ?[]const u8 {
+    pub fn headers(self: Rejection) []const http3.Qpack.HeaderField {
+        return self.response.headers;
+    }
+
+    pub fn responseHeader(self: Rejection, name: []const u8) ?[]const u8 {
         return findHeader(self.response.headers, name);
+    }
+
+    /// Original accessor name; `responseHeader` is the shared spelling across
+    /// the other attempt and rejection types.
+    pub fn header(self: Rejection, name: []const u8) ?[]const u8 {
+        return self.responseHeader(name);
+    }
+
+    pub fn body(self: Rejection) []const u8 {
+        return self.response_body;
+    }
+
+    pub fn trailers(self: Rejection) []const http3.Qpack.HeaderField {
+        return self.response_trailers;
     }
 
     pub fn deinit(self: *Rejection, allocator: std.mem.Allocator) void {
         self.response.deinit(allocator);
-        allocator.free(self.body);
-        http3.Qpack.freeDecodedFields(allocator, self.trailers);
+        allocator.free(self.response_body);
+        http3.Qpack.freeDecodedFields(allocator, self.response_trailers);
         self.* = undefined;
     }
 };
@@ -1175,8 +1193,8 @@ pub const Client = struct {
             try body.toOwnedSlice(self.allocator);
         return .{
             .response = response,
-            .body = owned_body,
-            .trailers = trailers,
+            .response_body = owned_body,
+            .response_trailers = trailers,
         };
     }
 

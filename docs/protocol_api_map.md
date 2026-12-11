@@ -26,8 +26,9 @@ protected single-session layer over an already-established HTTP/3 connection
 variant follows the same client/server/endpoint split under `webtransport.h2`.
 `HandshakeClientSession.connectAttempt*` preserves a non-2xx Extended CONNECT
 response for application inspection (`status()`/`headers()`/`body()`/
-`responseHeader()`);
-on the server, `PendingSession.rejectWithBody` consumes the pending session and
+`responseHeader()`); `EndpointClient.openSessionAttempt*` returns the same
+inspection through `OpenResult.rejected`. On the server,
+`PendingSession.rejectWithBody` consumes the pending session and
 returns the rejected request owner. The HTTP/2 endpoint mirrors this through
 `EndpointClient.connectAttempt*` and `PendingRequest.rejectWithTimeout`. See
 `run-webtransport-connect-rejected` and

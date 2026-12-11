@@ -245,7 +245,32 @@ test "WebTransport endpoint client multiplexes two authenticated Sessions" {
                         "endpoint-client",
                         value.header("x-admission").?,
                     );
-                    try std.testing.expectEqual(@as(usize, 0), value.body.len);
+                    try std.testing.expectEqualStrings(
+                        "endpoint-client",
+                        value.responseHeader("x-admission").?,
+                    );
+                    var saw_admission = false;
+                    for (value.headers()) |header| {
+                        if (std.ascii.eqlIgnoreCase(
+                            header.name,
+                            "x-admission",
+                        )) {
+                            saw_admission = true;
+                            try std.testing.expectEqualStrings(
+                                "endpoint-client",
+                                header.value,
+                            );
+                        }
+                    }
+                    try std.testing.expect(saw_admission);
+                    try std.testing.expectEqual(
+                        @as(usize, 0),
+                        value.body().len,
+                    );
+                    try std.testing.expectEqual(
+                        @as(usize, 0),
+                        value.trailers().len,
+                    );
                 },
             }
             try std.testing.expectEqual(@as(usize, 0), client.sessionCount());
