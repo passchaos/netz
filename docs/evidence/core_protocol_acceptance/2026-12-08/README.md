@@ -47,7 +47,7 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   ClientHello compact ([public H3](../../http3_public/2026-12-08.json)); the
   Linux external handshake gate measured netz-net p50 276,494 ns versus
   519,959 ns for quic-go/quic-go
-  ([2026-12-09](../linux_verify/2026-12-09/README.md)).
+  ([2026-12-09](../../linux_verify/2026-12-09/README.md)).
 - WebSocket: Chrome `ws`/`wss` and RFC 8441 Hyper direct/CONNECT-proxy matrices
   ([browser](../../browser_interop/2026-12-07.json),
   [RFC 8441](../../websocket_hyper_h2/2026-12-08.json)).
@@ -59,7 +59,7 @@ capability-gated (Linux-only `/proc` input, unsupported GRO, and unconfigured
   [Firefox Linux](../../webtransport_firefox/2026-12-09.json),
   [wtransport](../../webtransport_wtransport/2026-12-07.json),
   [churn](../../webtransport_wtransport_churn/2026-12-07.json),
-  [churn Linux](../linux_verify/2026-12-09/README.md),
+  [churn Linux](../../linux_verify/2026-12-09/README.md),
   [H2 draft](../../webtransport_h2_python/2026-12-08.json)).
 - Public HTTP/3: all four endpoints passed with the production default at
   `3b091aad` (ByteDance 200, Cloudflare 200, quic.tech 200, Meta 302; two

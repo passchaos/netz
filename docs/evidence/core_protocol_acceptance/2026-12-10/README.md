@@ -54,8 +54,8 @@ gRPC LRS host-load flake (`automatic LRS peer provenance/sotw/source-a` and
 `source-b`, `error=Timeout phase=reports`), which predates these changes and
 also reproduced before the QUIC work. A filtered rerun of the same tests
 passes **234/234**. Logs:
-[lib-test-b9e1613b.log](lib-test-b9e1613b.log),
-[lib-test-b9e1613b-lrs-isolated.log](lib-test-b9e1613b-lrs-isolated.log).
+[full run](lib-test-5ee32dc3.log),
+[LRS-filtered rerun](lib-test-5ee32dc3-lrs-isolated.log).
 
 ## External peers at `1ec1baf9`
 
@@ -112,7 +112,7 @@ RFC 10069 handshake-validation changes hold on both native platforms.
 
 The RFC 10069 multipath gates and cross-platform aggregation evidence are
 recorded in
-[the multipath acceptance](../rfc10069_multipath/2026-12-10/README.md).
+[the multipath acceptance](../../rfc10069_multipath/2026-12-10/README.md).
 External RFC 10069 interop remains open: no public peer implementing the
 published RFC was found; the available multipath forks use non-RFC frame
 types. Full-library host-load flakes (gRPC LRS/weighted-target, HTTP/3 batch
