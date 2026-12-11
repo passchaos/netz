@@ -413,6 +413,41 @@ pub const EndpointListener = struct {
         return self.exportKeyingMaterialWithDeadline(handle, label, context, length, .fromNow(self.state.io, .{ .raw = timeout, .clock = .awake }));
     }
 
+    /// Start a connection-wide TLS 1.3 key update on the handle's HTTP/2
+    /// connection. Cleartext connections report
+    /// `error.PostHandshakeTlsUnavailable`.
+    pub fn initiateKeyUpdateWithDeadline(self: EndpointListener, handle: Handle, deadline: std.Io.Clock.Timestamp) Error!void {
+        const connection = try self.acquire(handle, deadline);
+        defer connection.release();
+        return connection.server.initiateKeyUpdate();
+    }
+    pub fn initiateKeyUpdateWithTimeout(self: EndpointListener, handle: Handle, timeout: std.Io.Duration) Error!void {
+        if (timeout.nanoseconds <= 0) return error.Timeout;
+        return self.initiateKeyUpdateWithDeadline(handle, .fromNow(self.state.io, .{ .raw = timeout, .clock = .awake }));
+    }
+    /// Locally initiated TLS 1.3 key updates on the handle's connection.
+    /// Cleartext connections report 0.
+    pub fn localKeyUpdateCount(self: EndpointListener, handle: Handle) u64 {
+        self.state.lock();
+        defer self.state.unlock();
+        if (handle.connection.index >= self.state.connections.len) return 0;
+        const slot = &self.state.connections[handle.connection.index];
+        if (slot.generation != handle.connection.generation) return 0;
+        const connection = slot.connection orelse return 0;
+        return connection.server.localKeyUpdateCount();
+    }
+    /// Peer-initiated TLS 1.3 key updates on the handle's connection.
+    /// Cleartext connections report 0.
+    pub fn peerKeyUpdateCount(self: EndpointListener, handle: Handle) u64 {
+        self.state.lock();
+        defer self.state.unlock();
+        if (handle.connection.index >= self.state.connections.len) return 0;
+        const slot = &self.state.connections[handle.connection.index];
+        if (slot.generation != handle.connection.generation) return 0;
+        const connection = slot.connection orelse return 0;
+        return connection.server.peerKeyUpdateCount();
+    }
+
     pub fn deinit(self: *EndpointListener) void {
         const state = self.state;
         state.stop();

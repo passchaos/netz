@@ -175,6 +175,18 @@ test "WebTransport HTTP2 EndpointListener isolates a slow TLS handshake" {
     try session.initiateKeyUpdate();
     try std.testing.expectEqual(@as(u64, 1), session.localKeyUpdateCount());
     try std.testing.expectEqual(@as(u64, 0), session.peerKeyUpdateCount());
+    // The listener exposes the connection-wide key update for its handle.
+    const peer_until = std.Io.Clock.Timestamp.fromNow(
+        io,
+        .{ .raw = .fromSeconds(3), .clock = .awake },
+    );
+    while (listener.peerKeyUpdateCount(accepted.handle) == 0) {
+        if (peer_until.durationFromNow(io).raw.nanoseconds <= 0) return error.Timeout;
+        try std.Io.sleep(io, .fromMilliseconds(1), .awake);
+    }
+    try std.testing.expectEqual(@as(u64, 1), listener.peerKeyUpdateCount(accepted.handle));
+    try listener.initiateKeyUpdateWithTimeout(accepted.handle, .fromSeconds(3));
+    try std.testing.expectEqual(@as(u64, 1), listener.localKeyUpdateCount(accepted.handle));
     var exporter: [32]u8 = undefined;
     try session.exportKeyingMaterial(
         "EXPORTER-netz-wt-h2",

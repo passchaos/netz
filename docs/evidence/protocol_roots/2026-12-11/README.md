@@ -79,3 +79,8 @@ values and the client Sessions; the endpoint-client regression negotiates
 endpoint-listener TLS regression negotiates `echo` and asserts it on both the
 listener `Accepted` and the client Session. The full WebTransport root still
 reports `807 passed; 2 skipped; 0 failed`.
+
+The listener TLS regression now also drives
+`EndpointListener.initiateKeyUpdateWithTimeout` and asserts the local/peer
+key-update counters through the handle; the full WebTransport root still
+reports `807 passed; 2 skipped; 0 failed`.
