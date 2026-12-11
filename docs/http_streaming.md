@@ -107,6 +107,13 @@ HTTP/1 transport output failures retire the connection; the count does not
 permit replay on that failed byte stream. A pre-expired call starts no I/O and
 leaves an active writer usable.
 
+`coalesce_head` is enabled by default on the start APIs: when a body write is
+expected immediately, the writer defers the head so it can travel in the same
+transport write. Request and response writers expose `flushHead()` to send a
+deferred head without a body write or `finish`, for long-polling or
+interactive responses. The head is otherwise sent by the first body write or
+by `finish`.
+
 `waitForContinueWithDeadline` and its informational/timeout forms include the
 body of an early final response in the same budget, while still observing
 ordered 103/100 heads. `Connection.writeResponseWithDeadline` and
