@@ -70,7 +70,7 @@ const io = backend.io();
 | Incremental request/response bodies | `Client.connectUri` + `Connection.startRequest`, or `Pool.startRequest` |
 | HTTP server | `http1.runtime.Server`, `http2.runtime.Server`, `http3.runtime.HandshakeServer` (TLS) or `http3.runtime.Server` (established QUIC); `netz.streaming.http3.Server` aliases the latter; `http3.runtime.EndpointServer` serves several connections with `serveHandlersUntil`/`serveUntil` |
 | WebSocket client/server | `websocket.runtime.Client/Server`; custom transports use `websocket.stream_connection` |
-| WebTransport | `webtransport.runtime.HandshakeClientSession/HandshakeServer` (QUIC/TLS), `Client/Server` (established connection), `EndpointClient/EndpointServer` (multi-session, dispatcher-owned), or the HTTP/2 capsule adapter |
+| WebTransport | `webtransport.runtime.HandshakeClientSession/HandshakeServer` (QUIC/TLS), `Client/Server` (established connection), `EndpointClient/EndpointServer` (multi-session, dispatcher-owned), or the HTTP/2 capsule adapter; `h2.EndpointListener` serves several H2 connections |
 | Raw QUIC | `quic.handshake.*` plus `quic.one_rtt.Connection` |
 
 ## 4. HTTP client quick start
