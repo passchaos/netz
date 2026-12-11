@@ -80,7 +80,7 @@ pub fn main() !void {
                 403,
                 &.{.{ .name = "x-policy", .value = "denied" }},
                 "denied by policy",
-                &.{},
+                &.{.{ .name = "x-final", .value = "true" }},
             );
         }
     };
@@ -134,6 +134,12 @@ pub fn main() !void {
         }
     }
     if (!saw_policy) return error.MissingPolicyHeader;
+    if (attempt.trailers().len != 1 or
+        !std.mem.eql(u8, attempt.trailers()[0].name, "x-final") or
+        !std.mem.eql(u8, attempt.trailers()[0].value, "true"))
+    {
+        return error.UnexpectedTrailers;
+    }
 
     server_task.await(io);
     if (server_state.err) |err| return err;

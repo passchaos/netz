@@ -66,7 +66,7 @@ pub fn main() !void {
                 403,
                 &.{.{ .name = "x-policy", .value = "denied" }},
                 "denied by policy",
-                &.{},
+                &.{.{ .name = "x-final", .value = "true" }},
             );
 
             var request = try parent.readRequestWithTimeout(.fromSeconds(5));
@@ -117,6 +117,12 @@ pub fn main() !void {
         }
     }
     if (!saw_policy) return error.MissingPolicyHeader;
+    if (attempt.trailers().len != 1 or
+        !std.mem.eql(u8, attempt.trailers()[0].name, "x-final") or
+        !std.mem.eql(u8, attempt.trailers()[0].value, "true"))
+    {
+        return error.UnexpectedTrailers;
+    }
     std.debug.print(
         "client observed rejection status={d} headers={d} body=\"{s}\"\n",
         .{ attempt.status(), attempt.headers().len, attempt.body() },

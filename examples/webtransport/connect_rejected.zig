@@ -86,9 +86,9 @@ pub fn main() !void {
             // session instead of closing it.
             var rejected = try pending.rejectWithBody(
                 403,
-                &.{},
+                &.{.{ .name = "x-policy", .value = "denied" }},
                 "denied by policy",
-                &.{},
+                &.{.{ .name = "x-final", .value = "true" }},
             );
             pending_owned = false;
             rejected.deinit();
@@ -173,6 +173,22 @@ pub fn main() !void {
     if (attempt.status() != 403) return error.UnexpectedStatus;
     if (!std.mem.eql(u8, attempt.body(), "denied by policy")) {
         return error.UnexpectedBody;
+    }
+    var saw_policy = false;
+    for (attempt.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "x-policy")) {
+            saw_policy = true;
+            if (!std.mem.eql(u8, header.value, "denied")) {
+                return error.UnexpectedPolicyHeader;
+            }
+        }
+    }
+    if (!saw_policy) return error.MissingPolicyHeader;
+    if (attempt.trailers().len != 1 or
+        !std.mem.eql(u8, attempt.trailers()[0].name, "x-final") or
+        !std.mem.eql(u8, attempt.trailers()[0].value, "true"))
+    {
+        return error.UnexpectedTrailers;
     }
     // A complete rejection restores the caller-owned HTTP/3 client.
     attempt.deinit();
