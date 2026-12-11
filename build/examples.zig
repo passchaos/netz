@@ -738,6 +738,12 @@ pub const specs = [_]Spec{
         .description = "Require a client certificate on a WebTransport session",
     },
     .{
+        .exe_name = "netz-webtransport-h2-mutual-tls",
+        .path = "examples/webtransport/h2_mutual_tls.zig",
+        .run_step = "run-webtransport-h2-mutual-tls",
+        .description = "Require a client certificate on an HTTP/2 WebTransport session",
+    },
+    .{
         .exe_name = "netz-webtransport-connect-rejected",
         .path = "examples/webtransport/connect_rejected.zig",
         .run_step = "run-webtransport-connect-rejected",

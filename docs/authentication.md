@@ -61,6 +61,7 @@ Runnable examples (all local and self-contained):
 | WebSocket opening-handshake Bearer challenge | `zig build run-websocket-auth` |
 | WebSocket Origin allowlist | `zig build run-websocket-origin` |
 | WebTransport client certificate | `zig build run-webtransport-mutual-tls` |
+| WebTransport HTTP/2 client certificate | `zig build run-webtransport-h2-mutual-tls` |
 
 ## MQTT
 

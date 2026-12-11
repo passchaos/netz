@@ -704,7 +704,8 @@ server address is already resolved (the address-based form shown in
   helpers require explicit trust. Client certificates use
   `h3.handshake.client_identity`; a server requires them with
   `handshake.client_auth` and exposes the authenticated chain through
-  `peerCertificates()`. See `run-webtransport-mutual-tls`. The HTTP/2 capsule
+  `peerCertificates()`. See `run-webtransport-mutual-tls` and
+  `run-webtransport-h2-mutual-tls`. The HTTP/2 capsule
   variant takes
   `http2.runtime.TlsConnectOptions` (`server_verifier`, `ca_bundle`,
   `system_store`, `client_identity`). HTTP/2 sessions, endpoint clients and

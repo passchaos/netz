@@ -84,7 +84,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | Level | Examples |
 | --- | --- |
 | 1. Minimal | `run-webtransport-handshake-stream` |
-| 2. Composition | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo`, `run-webtransport-application-protocol`, `run-webtransport-mutual-tls` |
+| 2. Composition | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo`, `run-webtransport-application-protocol`, `run-webtransport-mutual-tls`, `run-webtransport-h2-mutual-tls` |
 | 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-endpoint-rejected`, `run-webtransport-h2-endpoint`, `run-webtransport-h2-reconnecting`, `run-webtransport-connect-rejected`, `run-webtransport-h2-connect-rejected`, `run-webtransport-key-update`, `run-webtransport-h2-key-update` |
 
 The examples cover the protocol features that need a runnable shape: basic
@@ -308,6 +308,7 @@ zig build run-webtransport-h2-endpoint
 zig build run-webtransport-h2-reconnecting
 zig build run-webtransport-application-protocol
 zig build run-webtransport-mutual-tls
+zig build run-webtransport-h2-mutual-tls
 zig build run-webtransport-connect-rejected
 zig build run-webtransport-h2-connect-rejected
 zig build run-webtransport-key-update
@@ -341,7 +342,8 @@ negotiates `echo.v2` from a client preference list against a server allowlist
 and verifies `applicationProtocol()` on both sides.
 `run-webtransport-mutual-tls` requires a client certificate with
 `handshake.client_auth`, presents it through `client_identity`, and checks the
-authenticated chain with `peerCertificates()`.
+authenticated chain with `peerCertificates()`; `run-webtransport-h2-mutual-tls`
+is the HTTP/2 capsule counterpart.
 `run-webtransport-connect-rejected` rejects the H3 Extended CONNECT with a body
 and inspects it through `connectAttempt`'s `status()`/`body()`, then accepts
 the next session on the same caller-owned connection;
