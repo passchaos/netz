@@ -678,11 +678,14 @@ server address is already resolved (the address-based form shown in
   `error.StaleConnection`, and a later `connectWithTimeout` lands on a new
   generation. TLS metadata stays on the non-reconnecting endpoint. See
   `run-webtransport-h2-reconnecting`.
-- Application protocol: set `application_protocols` in the client connect
-  limits (an offer list) and the server limits (a supported allowlist);
-  `required = true` rejects a session without a common identifier. Read the
-  result with `applicationProtocol()` on the client session or the server's
-  accepted session. See `run-webtransport-application-protocol` and
+- Application protocol: both transports take an
+  `application_protocol.Policy` (`values` offer/support list, `required`
+  rejects a session without a common identifier). HTTP/3 configures it as
+  `Limits.application_protocols` on the client and server limits; the HTTP/2
+  capsule runtime takes `ClientOptions.protocols` and `ServerOptions.protocols`.
+  Read the result with `applicationProtocol()` on the client session, the
+  server's accepted session, or an HTTP/2 endpoint `Accepted`. See
+  `run-webtransport-application-protocol` and
   [webtransport_application_protocol.md](webtransport_application_protocol.md).
 - Rejection: `HandshakeClientSession.connectAttempt*` preserves a non-2xx
   Extended CONNECT response for `status()`/`headers()`/`body()`/

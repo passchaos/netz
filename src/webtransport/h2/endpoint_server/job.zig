@@ -57,6 +57,12 @@ pub const Accepted = struct {
         return .{ .allocator = allocator, .handle = handle, .selected_protocol = if (selected) |value| try allocator.dupe(u8, value) else null };
     }
 
+    /// Selected WebTransport application protocol, matching the client
+    /// endpoint and listener accessors.
+    pub fn applicationProtocol(self: Accepted) ?[]const u8 {
+        return self.selected_protocol;
+    }
+
     pub fn deinit(self: *Accepted) void {
         if (self.selected_protocol) |value| self.allocator.free(value);
         self.* = undefined;

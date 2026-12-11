@@ -109,16 +109,24 @@ test "WebTransport HTTP2 EndpointServer owns admission Sessions and capacity" {
             var a_request = try acceptRequest(server, "/a");
             var a_owned = true;
             defer if (a_owned) a_request.deinit();
-            var a_accepted = try a_request.acceptWithTimeout(.{ .headers = &.{.{ .name = "x-session", .value = "/a" }} }, .fromSeconds(3));
+            var a_accepted = try a_request.acceptWithTimeout(.{
+                .headers = &.{.{ .name = "x-session", .value = "/a" }},
+                .protocols = .{ .values = &.{"echo"}, .required = true },
+            }, .fromSeconds(3));
             a_owned = false;
             defer a_accepted.deinit();
+            try std.testing.expectEqualStrings("echo", a_accepted.applicationProtocol().?);
             self.stage = "accepted CONNECT b";
             var b_request = try acceptRequest(server, "/b");
             var b_owned = true;
             defer if (b_owned) b_request.deinit();
-            var b_accepted = try b_request.acceptWithTimeout(.{ .headers = &.{.{ .name = "x-session", .value = "/b" }} }, .fromSeconds(3));
+            var b_accepted = try b_request.acceptWithTimeout(.{
+                .headers = &.{.{ .name = "x-session", .value = "/b" }},
+                .protocols = .{ .values = &.{"echo"}, .required = true },
+            }, .fromSeconds(3));
             b_owned = false;
             defer b_accepted.deinit();
+            try std.testing.expectEqualStrings("echo", b_accepted.applicationProtocol().?);
             const a = a_accepted.handle;
             const b = b_accepted.handle;
             var key_a = try server.exportKeyingMaterialWithTimeout(a, "server", "context", 32, .fromSeconds(3));
@@ -190,10 +198,20 @@ test "WebTransport HTTP2 EndpointServer owns admission Sessions and capacity" {
     try std.testing.expectEqualStrings("server", rejected.trailers()[0].value);
     try std.testing.expectError(error.StreamReset, h2.runtime.connectDuplexAttemptWithTimeout(allocator, &connection, .{ .path = "/dropped", .authority = "localhost" }, .fromSeconds(3)));
 
-    var a = try h2.runtime.connectDuplexWithTimeout(allocator, &connection, .{ .path = "/a", .authority = "localhost" }, .fromSeconds(3));
+    var a = try h2.runtime.connectDuplexWithTimeout(allocator, &connection, .{
+        .path = "/a",
+        .authority = "localhost",
+        .protocols = .{ .values = &.{"echo"}, .required = true },
+    }, .fromSeconds(3));
     defer a.deinit();
-    var b = try h2.runtime.connectDuplexWithTimeout(allocator, &connection, .{ .path = "/b", .authority = "localhost" }, .fromSeconds(3));
+    var b = try h2.runtime.connectDuplexWithTimeout(allocator, &connection, .{
+        .path = "/b",
+        .authority = "localhost",
+        .protocols = .{ .values = &.{"echo"}, .required = true },
+    }, .fromSeconds(3));
     defer b.deinit();
+    try std.testing.expectEqualStrings("echo", a.applicationProtocol().?);
+    try std.testing.expectEqualStrings("echo", b.applicationProtocol().?);
     try std.testing.expectEqualStrings("/a", a.responseHeader("x-session").?);
     try std.testing.expectEqualStrings("/b", b.responseHeader("x-session").?);
 

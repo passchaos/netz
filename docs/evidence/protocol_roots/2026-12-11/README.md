@@ -70,3 +70,10 @@ The endpoint-server and endpoint-client admission regressions now also assert
 the peer CLOSE reason (`1`/`a` and `2`/`b`) and the FIN-derived client
 `.closed` metadata (code 0, empty reason) on both sessions. The full
 WebTransport root still reports `807 passed; 2 skipped; 0 failed`.
+
+The HTTP/2 endpoint `Accepted` types now share the runtime Session's
+`applicationProtocol()` accessor. The endpoint-server regression negotiates
+`echo` on both Sessions and asserts the accessor on the server `Accepted`
+values and the client Sessions; the endpoint-client regression asserts a null
+selection when no protocol is offered. The full WebTransport root still
+reports `807 passed; 2 skipped; 0 failed`.

@@ -307,6 +307,7 @@ test "WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable han
     var reused_accepted = try reused_attempt.requireAccepted();
     reused_attempt_owned = false;
     defer reused_accepted.deinit();
+    try std.testing.expect(reused_accepted.applicationProtocol() == null);
     const reused = reused_accepted.handle;
     const previous = if (reused.index == a.index) a else b;
     try std.testing.expectEqual(previous.index, reused.index);

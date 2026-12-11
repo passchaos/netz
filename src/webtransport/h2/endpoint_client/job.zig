@@ -48,6 +48,12 @@ pub const Accepted = struct {
         return null;
     }
 
+    /// Selected WebTransport application protocol, matching the server and
+    /// listener accessors.
+    pub fn applicationProtocol(self: Accepted) ?[]const u8 {
+        return self.selected_protocol;
+    }
+
     pub fn deinit(self: *Accepted) void {
         for (self.headers) |header| {
             self.allocator.free(header.name);
