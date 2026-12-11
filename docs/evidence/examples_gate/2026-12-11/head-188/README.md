@@ -27,7 +27,10 @@ at this revision, and `zig build run-webtransport-h2-listener` prints
 
 Cross-platform check: the listener example was rerun on the Linux x86_64 host
 at `63a711431` (Zig 0.16.0, remote Ubuntu). It printed the same line and
-returned rc=0.
+returned rc=0. After the example switched to a one-slot listener, the Linux
+rerun at `30e047a13` again printed
+`WebTransport H2 listener ok: connections=2 datagrams=2 protocol=echo` with
+rc=0.
 
 The endpoint example was later updated to read the negotiated protocol through
 the shared `applicationProtocol()` accessor. The scoped
