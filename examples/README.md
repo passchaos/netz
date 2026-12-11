@@ -91,7 +91,8 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake with early final
-responses, generic Upgrade tunnel, deferred-head `flushHead` long polling,
+responses, generic Upgrade tunnel, deferred-head `flushHead` long polling with
+the client-side `readResponseStreamingWithHead` head/body split,
 CONNECT tunnel, traditional HTTP/2 CONNECT tunnel, pipelined batch API,
 failed-read error responses and the absolute-form forward proxy; TLS and certificate verification, including
 HTTP/3 client certificates; streaming and
