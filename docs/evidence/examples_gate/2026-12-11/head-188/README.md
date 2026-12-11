@@ -17,7 +17,8 @@ Additions since the 187-spec gate:
 
 - `run-webtransport-h2-listener` — serves two sequential TLS/h2 connections
   through `h2.EndpointListener`, which owns the listener and a bounded
-  per-connection `EndpointServer` table; each Session echoes one DATAGRAM and
+  per-connection `EndpointServer` table; the example uses one connection slot
+  and reuses it for both clients, and each Session echoes one DATAGRAM and
   closes independently.
 
 `zig build verify-examples-index` reports 188 specs across 12 README sections

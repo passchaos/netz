@@ -1,10 +1,10 @@
 //! WebTransport over HTTP/2 (draft-15 capsules) through `h2.EndpointListener`.
 //!
 //! The listener owns the TLS/h2 listener plus a bounded table of
-//! per-connection `EndpointServer` owners. Two clients connect in sequence;
-//! each opens one Session, echoes one DATAGRAM, and closes, while the
-//! listener routes admission and Session events without a per-connection
-//! application task.
+//! per-connection `EndpointServer` owners. A single connection slot is reused
+//! by both clients; each opens one Session, echoes one DATAGRAM, and closes,
+//! while the listener routes admission and Session events without a
+//! per-connection application task.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -56,9 +56,9 @@ pub fn main(init: std.process.Init) !void {
         allocator,
         tls_listener,
         .{
-            .max_connections = 2,
+            .max_connections = 1,
             .max_pending_requests = 4,
-            .accept_workers = 2,
+            .accept_workers = 1,
             .connection_timeout = .fromSeconds(5),
         },
     );
