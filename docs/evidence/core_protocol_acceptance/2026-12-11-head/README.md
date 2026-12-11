@@ -51,3 +51,11 @@ that macOS skips, such as the AF_PACKET capture cases. The updated HTTP/1
 coalesced-head regression, including the server-side `flushHead` path, was
 also rerun on this host at `0c8c32432` and returned rc=0.
 
+## Recheck at 005ba3242
+
+After the listener gained connection-wide key-update forwarding and the
+examples gate was rerun, the same six roots were rerun on macOS aarch64 at
+`005ba3242`: HTTP/1.1 512, HTTP/2 1014, HTTP/3 1013 + 4 skipped, QUIC 1206 +
+26 skipped, WebSocket 575 + 1 skipped, WebTransport 807 + 2 skipped. All six
+steps returned rc=0.
+
