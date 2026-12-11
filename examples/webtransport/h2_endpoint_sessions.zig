@@ -142,8 +142,8 @@ pub fn main(init: std.process.Init) !void {
     var accepted = try attempt.requireAccepted();
     attempt_owned = false;
     defer accepted.deinit();
-    if (accepted.selected_protocol == null or
-        !std.mem.eql(u8, accepted.selected_protocol.?, "echo"))
+    if (accepted.applicationProtocol() == null or
+        !std.mem.eql(u8, accepted.applicationProtocol().?, "echo"))
     {
         return error.UnexpectedProtocol;
     }

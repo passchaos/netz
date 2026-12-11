@@ -27,3 +27,10 @@ at this revision, and `zig build run-webtransport-h2-listener` prints
 Cross-platform check: the listener example was rerun on the Linux x86_64 host
 at `63a711431` (Zig 0.16.0, remote Ubuntu). It printed the same line and
 returned rc=0.
+
+The endpoint example was later updated to read the negotiated protocol through
+the shared `applicationProtocol()` accessor. The scoped
+`zig build run-webtransport-h2-endpoint` rerun returned rc=0 and printed
+`WebTransport H2 endpoint ok: sessions=1 datagrams=1 protocol=echo`; the
+188-spec compile gate above remains the recorded full-gate evidence at
+`f428bfb64`.
