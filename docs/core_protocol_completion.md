@@ -83,7 +83,8 @@ the current evidence.
   with rc=0 in 1612 seconds, covering the new HTTP/2 duplex CLOSE example. A
   third gate at `89d932526` compiles all 188 specs (136 `run-*` examples and
   52 benchmarks) with rc=0 in 1729 seconds, covering the new HTTP/2
-  `EndpointListener` example. See
+  `EndpointListener` example; the listener example also runs natively on the
+  Linux x86_64 host at `e8f0991c4`. See
   [the 186-spec gate evidence](evidence/examples_gate/2026-12-11/head-186/README.md),
   [the 187-spec gate evidence](evidence/examples_gate/2026-12-11/head-187/README.md)
   and [the 188-spec gate evidence](evidence/examples_gate/2026-12-11/head-188/README.md).

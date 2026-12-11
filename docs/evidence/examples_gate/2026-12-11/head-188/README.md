@@ -23,3 +23,7 @@ Additions since the 187-spec gate:
 `zig build verify-examples-index` reports 188 specs across 12 README sections
 at this revision, and `zig build run-webtransport-h2-listener` prints
 `WebTransport H2 listener ok: connections=2 datagrams=2 protocol=echo`.
+
+Cross-platform check: the listener example was rerun on the Linux x86_64 host
+at `e8f0991c4` (Zig 0.16.0, remote Ubuntu). It printed the same line and
+returned rc=0.
