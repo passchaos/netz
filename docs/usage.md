@@ -617,6 +617,13 @@ try client.sendClose(.normal_closure, "bye");
   attaches a cookie jar per hop, rejects caller-supplied `Cookie`/`Cookie2`
   extra headers with `error.CookieHeaderConflict`, and marks a crossed origin
   as cross-site when `cross_origin_is_cross_site` is set.
+- Compression: enable RFC 7692 with `enable_permessage_deflate`; history
+  retention is opt-in through `allow_context_takeover` or the explicit
+  `context_takeover` direction policy. `client_max_window_bits` and
+  `server_max_window_bits` bound the negotiated windows, and
+  `compression_threshold` sets the minimum outbound message size (default 32;
+  zero attempts every message, `maxInt` is receive-only). See the
+  `run-websocket-*-compression` examples.
 
 Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-close` (close code/reason handshake),
