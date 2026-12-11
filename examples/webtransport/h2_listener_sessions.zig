@@ -96,6 +96,13 @@ pub fn main(init: std.process.Init) !void {
                     return error.UnexpectedProtocol;
                 }
                 const handle = accepted.handle;
+                try self.listener.initiateKeyUpdateWithTimeout(
+                    handle,
+                    .fromSeconds(5),
+                );
+                if (self.listener.localKeyUpdateCount(handle) == 0) {
+                    return error.MissingKeyUpdate;
+                }
                 while (true) {
                     var event = try self.listener.receiveWithTimeout(
                         handle,

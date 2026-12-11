@@ -49,3 +49,7 @@ The listener example's client side now reads the negotiated protocol through
 `applicationProtocol()` as well. The scoped
 `zig build run-webtransport-h2-listener` rerun returned rc=0 and printed
 `WebTransport H2 listener ok: connections=2 datagrams=2 protocol=echo`.
+
+The listener example now also starts a connection-wide key update through
+`EndpointListener.initiateKeyUpdateWithTimeout` and checks
+`localKeyUpdateCount` on each accepted handle. The scoped run remained rc=0.
