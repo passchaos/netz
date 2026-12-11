@@ -29,6 +29,8 @@ includes the tunnel CLOSE auto-ack and duplex peer-CLOSE regressions and the
 endpoint application-protocol assertions recorded in
 `docs/evidence/protocol_roots/2026-12-11/README.md`. The low WebTransport
 guard peak reflects cache reuse from the immediately preceding examples gate.
+The HTTP/1 coalesced-head regression now also drives the server-side
+`startResponse` + `flushHead` path; the HTTP/1 root still reports 512 passed.
 
 ## Linux x86_64 rerun
 

@@ -731,13 +731,17 @@ test "HTTP/1 coalesced head flushes with the body, at finish and on demand" {
             defer third.deinit(server_ptr.allocator);
             try std.testing.expectEqualStrings("/flushed", third.request.target);
             try std.testing.expectEqualStrings("flush", third.request.body);
-            try connection.writeResponse(.{
+            var third_writer = try connection.startResponse(.{
                 .headers = &.{.{
                     .name = "Connection",
                     .value = "close",
                 }},
-                .body = "three",
+                .body_length = null,
             });
+            defer third_writer.deinit();
+            try third_writer.flushHead();
+            try third_writer.write("three");
+            try third_writer.finish();
         }
     };
 
