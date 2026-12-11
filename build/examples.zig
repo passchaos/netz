@@ -22,6 +22,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/1 Expect: 100-continue example",
     },
     .{
+        .exe_name = "netz-http1-continue-rejected",
+        .path = "examples/http/http1_continue_rejected.zig",
+        .run_step = "run-http1-continue-rejected",
+        .description = "Answer an Expect: 100-continue request with a final 417",
+    },
+    .{
         .exe_name = "netz-http1-upgrade",
         .path = "examples/http/http1_upgrade.zig",
         .run_step = "run-http1-upgrade",

@@ -107,7 +107,9 @@ std.debug.print("{t} {d}: {s}\n", .{
 - `Expect: 100-continue`: the native H1 `Client.startRequest` returns a
   `RequestWriter`; call `waitForContinue()` before writing the body. The
   server's `readRequest` auto-answers the expect handshake. See
-  `zig build run-http1-continue`.
+  `zig build run-http1-continue`. An early final response (for example a 417)
+  arrives through the same `waitForContinue` result; see
+  `zig build run-http1-continue-rejected`.
 - Generic HTTP/1.1 Upgrade: `Client.openUpgrade*` writes the Upgrade request
   and returns a `Tunnel` after validating 101; `Connection.acceptUpgrade`
   sends 101 and hands off the same byte stream. Bytes the parser read ahead
