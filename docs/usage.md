@@ -581,7 +581,9 @@ try client.sendClose(.normal_closure, "bye");
   `negotiatedTlsProtocol()`, `wasTlsSessionResumed()`, session-ticket access
   and `updateTrafficKeys(request_peer_update)`, while H3 is TLS 1.3-only and
   adds `wasTlsSessionResumed()`, `earlyDataStatus()` for 0-RTT checks,
-  `initiateKeyUpdate()` and `keyUpdateCounts()` for the QUIC key phase. Redirects strip cross-origin
+  `initiateKeyUpdate()` and `keyUpdateCounts()` for the QUIC key phase. A
+  cross-origin Upgrade fails with `error.InvalidOrigin` before any response;
+  see `run-websocket-origin`. Redirects strip cross-origin
   `extra_headers` and client identities by default.
 
 Runnable: `zig build run-websocket-echo` (cleartext),
@@ -591,6 +593,7 @@ Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-h2-tls-echo` (RFC 8441 over TLS/ALPN `h2`),
 `zig build run-websocket-h3-echo` (RFC 9220 over QUIC/TLS),
 `zig build run-websocket-auth` (opening-handshake authentication),
+`zig build run-websocket-origin` (exact `allowed_origins` admission),
 `zig build run-websocket-connect-rejected` (H1 rejection inspection),
 `zig build run-websocket-h2-connect-rejected` (RFC 8441 rejection with parent
 reuse), `zig build run-websocket-h3-connect-rejected` (RFC 9220 rejection),

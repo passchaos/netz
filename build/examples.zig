@@ -574,6 +574,12 @@ pub const specs = [_]Spec{
         .description = "Reject an unauthenticated Upgrade and accept a Bearer token",
     },
     .{
+        .exe_name = "netz-websocket-origin",
+        .path = "examples/websocket/websocket_origin.zig",
+        .run_step = "run-websocket-origin",
+        .description = "Reject a cross-origin Upgrade and accept an allowlisted Origin",
+    },
+    .{
         .exe_name = "netz-websocket-compression",
         .path = "examples/websocket/websocket_compression.zig",
         .run_step = "run-websocket-compression",

@@ -77,7 +77,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-websocket-echo` |
 | 2. Composition | `run-websocket-h2-echo`, `run-websocket-h2-tls-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` |
-| 3. Advanced | `run-websocket-auth`, `run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected`, `run-websocket-h3-connect-rejected`, `run-websocket-close`, `run-websocket-h2-close-auto`, `run-websocket-h3-close-drain`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
+| 3. Advanced | `run-websocket-auth`, `run-websocket-origin`, `run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected`, `run-websocket-h3-connect-rejected`, `run-websocket-close`, `run-websocket-h2-close-auto`, `run-websocket-h3-close-drain`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
 
 ### WebTransport
 
@@ -252,6 +252,7 @@ abandons it with PATH_ABANDON, and finishes on path 0. See
 ```sh
 zig build run-websocket-echo
 zig build run-websocket-auth
+zig build run-websocket-origin
 zig build run-websocket-connect-rejected
 zig build run-websocket-h2-connect-rejected
 zig build run-websocket-h3-connect-rejected
@@ -281,7 +282,9 @@ RFC 9220 over HTTP/3. `run-websocket-compression` negotiates RFC 7692
 permessage-deflate with bounded windows and round-trips a compressible
 message through both negotiated contexts. `run-websocket-stream-adapter`
 completes the HTTP/1.1 Upgrade itself and applies RFC 6455 framing over the
-resulting caller-owned `Tunnel`.
+resulting caller-owned `Tunnel`. `run-websocket-origin` enforces an exact
+`allowed_origins` list: the cross-origin Upgrade fails before the 101 and the
+allowlisted Origin is echoed.
 `run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected` and
 `run-websocket-h3-connect-rejected` keep the final non-101/non-2xx response
 available through the attempt APIs
