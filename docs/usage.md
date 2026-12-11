@@ -735,11 +735,11 @@ server address is already resolved (the address-based form shown in
   `run-webtransport-connect-rejected`, `run-webtransport-h2-connect-rejected`
   and `run-webtransport-endpoint-rejected`.
 - Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
-  key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and
-  `keyUpdateAwaitingAck()` report the phase state on clients, servers,
-  endpoints and HTTP/2 `EndpointListener` handles. HTTP/2 rotates the shared
-  connection keys. See `run-webtransport-key-update` and
-  `run-webtransport-h2-key-update`.
+  key update; `localKeyUpdateCount()` and `peerKeyUpdateCount()` report the
+  phase state on clients, servers, endpoints and HTTP/2 `EndpointListener`
+  handles; H3 handshake and protected sessions additionally expose
+  `keyUpdateAwaitingAck()`. HTTP/2 rotates the shared connection keys. See
+  `run-webtransport-key-update` and `run-webtransport-h2-key-update`.
 - Origin policy: H3 servers set `Limits.origin_policy`; HTTP/2 capsule servers
   set `ServerOptions.origin`. The default accepts an absent Origin or one
   matching `:scheme`/`:authority`; `.exact` requires an allowlisted
