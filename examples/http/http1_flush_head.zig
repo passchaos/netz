@@ -87,6 +87,8 @@ pub fn main() !void {
         }
 
         fn consume(self: *@This(), bytes: []const u8) !void {
+            // The head callback must run before any body byte arrives.
+            if (self.head_status != 200) return error.HeadBeforeBody;
             try self.body.appendSlice(self.allocator, bytes);
         }
     };
