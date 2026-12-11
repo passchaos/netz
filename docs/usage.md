@@ -672,7 +672,9 @@ server address is already resolved (the address-based form shown in
   rejected request owner. The HTTP/2 endpoint exposes the same inspection
   through `EndpointClient.connectAttempt*` and `PendingRequest.rejectWithTimeout`;
   a rejection consumes only that CONNECT stream, so the connection accepts the
-  next session. See `run-webtransport-connect-rejected` and
+  next session. On HTTP/3, a complete rejection restores a caller-owned
+  `HandshakeClient`, which can then open the next session on the same
+  connection. See `run-webtransport-connect-rejected` and
   `run-webtransport-h2-connect-rejected`.
 - Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
   key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and

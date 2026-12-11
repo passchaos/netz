@@ -1,9 +1,11 @@
 //! WebTransport over HTTP/3 application-level rejection.
 //!
 //! The server receives the Extended CONNECT, applies a policy, and rejects it
-//! with a non-2xx response body. `connectAttemptWithTimeout` preserves that
-//! response so the client can inspect `status()`/`body()` instead of treating
-//! the rejection as a transport failure.
+//! with a non-2xx response body. `connectSessionAttemptWithTimeout` preserves
+//! that response so the client can inspect `status()`/`body()` instead of
+//! treating the rejection as a transport failure. A complete rejection
+//! restores the caller-owned HTTP/3 client, and the same connection then
+//! accepts the next session.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -62,8 +64,16 @@ pub fn main() !void {
         }
 
         fn runFallible(self: *@This()) !void {
-            var pending = try self.server.receiveSessionRequestWithTimeout(
-                .fromSeconds(5),
+            // Admit once at the session level so both CONNECTs share one
+            // QUIC connection; the server-level helper accepts a new
+            // connection per request.
+            var h3_session = try self.server.h3.accept();
+            var h3_owned = true;
+            defer if (h3_owned) h3_session.deinit();
+            var pending = try netz.webtransport.runtime.HandshakeServer
+                .receiveSessionRequestFromSession(
+                &h3_session,
+                self.server.limits,
             );
             var pending_owned = true;
             defer if (pending_owned) pending.deinit();
@@ -72,7 +82,8 @@ pub fn main() !void {
                 .{pending.request.request.path},
             );
             // A successful rejection consumes the pending session and returns
-            // the owner of the rejected request.
+            // the owner of the rejected request; `deinit` restores the
+            // session instead of closing it.
             var rejected = try pending.rejectWithBody(
                 403,
                 &.{},
@@ -81,6 +92,32 @@ pub fn main() !void {
             );
             pending_owned = false;
             rejected.deinit();
+
+            // The rejection consumed only that CONNECT stream; the same
+            // connection accepts the next session.
+            var next = try netz.webtransport.runtime.HandshakeServer
+                .receiveSessionRequestFromSession(
+                &h3_session,
+                self.server.limits,
+            );
+            var next_owned = true;
+            defer if (next_owned) next.deinit();
+            std.debug.print(
+                "server accepted CONNECT path={s} after rejection\n",
+                .{next.request.request.path},
+            );
+            var accepted = try next.accept();
+            next_owned = false;
+            h3_owned = false;
+            defer accepted.deinit();
+            var datagram = try accepted.receiveDatagramWithTimeout(
+                .fromSeconds(5),
+            );
+            defer datagram.deinit(self.allocator);
+            try accepted.sendDatagramWithTimeout(
+                datagram.datagram.payload,
+                .fromSeconds(5),
+            );
         }
     };
     var server_state = ServerTask{
@@ -90,45 +127,84 @@ pub fn main() !void {
     var server_task = io.async(ServerTask.run, .{&server_state});
     defer server_task.cancel(io);
 
+    const limits: netz.webtransport.runtime.Limits = .{ .http3 = .{ .quic = .{
+        .max_datagram_size = 4096,
+        .max_frames_per_datagram = 8,
+    } } };
     const original_dcid = [_]u8{ 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78 };
     const client_cid = [_]u8{ 0x79, 0x7a, 0x7b, 0x7c };
-    var attempt = try netz.webtransport.runtime.HandshakeClientSession
-        .connectAttemptWithTimeout(
+    const h3_options = try netz.webtransport.runtime.connect_configuration.client(
+        .{ .handshake = .{
+            .original_destination_connection_id = &original_dcid,
+            .local_connection_id = &client_cid,
+            .server_name = "localhost",
+            .server_auth = .{
+                .pinned_ecdsa_p256_public_key = public_key,
+            },
+            .random = [_]u8{0x7d} ** 32,
+            .x25519_secret_key = [_]u8{0x7e} ** 32,
+        } },
+        limits,
+    );
+    var h3 = try netz.http3.runtime.HandshakeClient.connect(
         allocator,
         io,
         .{ .ip4 = .loopback(0) },
         server.address(),
+        limits.http3,
+        h3_options,
+    );
+    var h3_owned = true;
+    defer if (h3_owned) h3.deinit();
+
+    var attempt = try netz.webtransport.runtime.HandshakeClientSession
+        .connectSessionAttemptWithTimeout(
+        &h3,
         .{
             .authority = "localhost",
             .path = "/denied",
-            .limits = .{ .http3 = .{ .quic = .{
-                .max_datagram_size = 4096,
-                .max_frames_per_datagram = 8,
-            } } },
-            .h3 = .{ .handshake = .{
-                .original_destination_connection_id = &original_dcid,
-                .local_connection_id = &client_cid,
-                .server_name = "localhost",
-                .server_auth = .{
-                    .pinned_ecdsa_p256_public_key = public_key,
-                },
-                .random = [_]u8{0x7d} ** 32,
-                .x25519_secret_key = [_]u8{0x7e} ** 32,
-            } },
+            .limits = limits,
         },
         .fromSeconds(5),
     );
-    defer attempt.deinit();
+    var attempt_owned = true;
+    defer if (attempt_owned) attempt.deinit();
     if (attempt.accepted()) return error.UnexpectedAccept;
     if (attempt.status() != 403) return error.UnexpectedStatus;
     if (!std.mem.eql(u8, attempt.body(), "denied by policy")) {
         return error.UnexpectedBody;
     }
+    // A complete rejection restores the caller-owned HTTP/3 client.
+    attempt.deinit();
+    attempt_owned = false;
+
+    var allowed = try netz.webtransport.runtime.HandshakeClientSession
+        .connectSessionAttemptWithTimeout(
+        &h3,
+        .{
+            .authority = "localhost",
+            .path = "/allowed",
+            .limits = limits,
+        },
+        .fromSeconds(5),
+    );
+    var allowed_owned = true;
+    defer if (allowed_owned) allowed.deinit();
+    var session = try allowed.requireAccepted();
+    allowed_owned = false;
+    h3_owned = false;
+    defer session.deinit();
+    try session.sendDatagramWithTimeout("after rejection", .fromSeconds(5));
+    var datagram = try session.receiveDatagramWithTimeout(.fromSeconds(5));
+    defer datagram.deinit(allocator);
+    if (!std.mem.eql(u8, datagram.datagram.payload, "after rejection")) {
+        return error.UnexpectedDatagram;
+    }
 
     server_task.await(io);
     if (server_state.err) |err| return err;
     std.debug.print(
-        "WebTransport rejection ok: status={d} body=\"{s}\"\n",
-        .{ attempt.status(), attempt.body() },
+        "WebTransport rejection ok: rejected /denied, accepted /allowed, echoed \"after rejection\"\n",
+        .{},
     );
 }

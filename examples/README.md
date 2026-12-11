@@ -325,7 +325,8 @@ state, and a later `connect` lands on a new connection generation through
 negotiates `echo.v2` from a client preference list against a server allowlist
 and verifies `applicationProtocol()` on both sides.
 `run-webtransport-connect-rejected` rejects the H3 Extended CONNECT with a body
-and inspects it through `connectAttempt`'s `status()`/`body()`;
+and inspects it through `connectAttempt`'s `status()`/`body()`, then accepts
+the next session on the same caller-owned connection;
 `run-webtransport-h2-connect-rejected` covers the same shape on the HTTP/2
 capsule endpoint and then accepts the next CONNECT on the same connection.
 `run-webtransport-key-update` initiates a TLS 1.3 key update and proves the
