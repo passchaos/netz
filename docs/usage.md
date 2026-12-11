@@ -402,6 +402,7 @@ Common client recipes, each a runnable local example:
 | HTTP/1.1 generic Upgrade tunnel | `zig build run-http1-upgrade` |
 | HTTP/1.1 CONNECT tunnel | `zig build run-http1-connect-tunnel` |
 | HTTP/1.1 pipelined request batch | `zig build run-http1-pipeline` |
+| Flush an HTTP/1 response head before the body | `zig build run-http1-flush-head` |
 | Answer a failed request read with a 4xx | `zig build run-http1-respond-close` |
 | Absolute-form HTTP forward proxy | `zig build run-http1-forward-proxy` |
 
