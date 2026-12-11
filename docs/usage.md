@@ -369,6 +369,9 @@ Common client recipes, each a runnable local example:
 | CONNECT-IP denial and connection reuse | `zig build run-http2-connect-ip-denied` / `zig build run-http3-connect-ip-denied` |
 | CONNECT-IP denial and reconnect (TLS H1.1 Upgrade) | `zig build run-http1-connect-ip-denied` |
 | WebTransport CONNECT rejection | `zig build run-webtransport-h2-connect-rejected` / `zig build run-webtransport-connect-rejected` |
+| WebSocket handshake rejection (H1) | `zig build run-websocket-connect-rejected` |
+| RFC 8441 handshake rejection with parent reuse | `zig build run-websocket-h2-connect-rejected` |
+| RFC 9220 handshake rejection | `zig build run-websocket-h3-connect-rejected` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |
 | Routed server with graceful shutdown | `zig build run-http-server-routes` |
 | Managed `serveUntil` loop with shutdown event | `zig build run-http-server-serve-until` |
