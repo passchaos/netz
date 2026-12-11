@@ -493,6 +493,8 @@ such as `Connection.peerAddress()` or TLS metadata. See
   (H3), `exportKeyingMaterial()`, `initiateKeyUpdate()` and
   `keyUpdateCounts()`. See `zig build run-http-https-client`.
 - Incremental request and response bodies: `zig build run-http-streaming`.
+  HTTP/1 deferred response heads can be flushed before the body with
+  `ResponseWriter.flushHead`; see `zig build run-http1-flush-head`.
 - Incremental HTTP/2 request bodies: `Connection.readRequestStreaming(context,
   consume)` delivers DATA chunks as they arrive and returns the owned headers
   and trailers; the client pairs `startRequest` with `write`/`finishTrailers`.

@@ -28,6 +28,12 @@ pub const specs = [_]Spec{
         .description = "Answer an Expect: 100-continue request with a final 417",
     },
     .{
+        .exe_name = "netz-http1-flush-head",
+        .path = "examples/http/http1_flush_head.zig",
+        .run_step = "run-http1-flush-head",
+        .description = "Flush an HTTP/1 response head before the body",
+    },
+    .{
         .exe_name = "netz-http1-upgrade",
         .path = "examples/http/http1_upgrade.zig",
         .run_step = "run-http1-upgrade",
