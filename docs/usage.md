@@ -549,7 +549,9 @@ try client.sendClose(.normal_closure, "bye");
   Text slices are validated as one UTF-8 message across slice boundaries.
 - `receiveFrame` returns control frames to the caller; `receiveFrameAuto*`
   services Ping/Close replies automatically. HTTP/3 always services them, so
-  its `receiveFrameAuto*` forms alias the plain forms.
+  its `receiveFrameAuto*` forms alias the plain forms. `sendPing(payload)` and
+  `sendPong(payload)` submit control frames on every transport, with
+  timeout/deadline forms.
 - `sendText`/`sendBinary` are the typed forms; `sendMessage(opcode, payload)`
   is the opcode-driven equivalent on every transport and on the byte-stream
   adapter. Text payloads are UTF-8 validated before any bytes are written.
