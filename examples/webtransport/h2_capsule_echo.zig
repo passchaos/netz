@@ -3,7 +3,8 @@
 //! Browsers ship WebTransport over HTTP/3, but the HTTP/2 capsule form covers
 //! non-browser proxy and server-to-server legs. The client sends one virtual
 //! stream from slices, the server echoes it, and both sides drain and close
-//! the session with explicit budgets.
+//! with explicit budgets. The peer CLOSE is auto-acknowledged and both sides
+//! verify the received code/reason.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -101,9 +102,18 @@ pub fn main() !void {
             );
             try session.consume(event.stream.id, event.stream.data.len);
             try session.retireStream(event.stream.id);
-            try session.drainWithTimeout(.fromSeconds(5));
+            // Wait for the client's DRAIN, then close and read its automatic
+            // acknowledgement (code 0 with an empty reason).
+            const drained = try nextEvent(&session);
+            if (drained != .draining) return error.UnexpectedEvent;
             try session.closeWithTimeout(0, "done", .fromSeconds(5));
-            _ = nextEvent(&session) catch {};
+            const peer_closed = try nextEvent(&session);
+            if (peer_closed != .closed) return error.UnexpectedEvent;
+            if (peer_closed.closed.code != 0 or
+                peer_closed.closed.reason.len != 0)
+            {
+                return error.UnexpectedClose;
+            }
         }
     };
 
@@ -152,8 +162,15 @@ pub fn main() !void {
     try session.consume(stream_id, event.stream.data.len);
     try session.retireStream(stream_id);
     try session.drainWithTimeout(.fromSeconds(5));
-    try session.closeWithTimeout(0, "bye", .fromSeconds(5));
-    _ = nextEvent(&session) catch {};
+    const peer_closed = try nextEvent(&session);
+    if (peer_closed != .closed) return error.UnexpectedEvent;
+    if (peer_closed.closed.code != 0 or
+        !std.mem.eql(u8, peer_closed.closed.reason, "done"))
+    {
+        return error.UnexpectedClose;
+    }
+    // Receiving the peer CLOSE auto-acknowledged it with code 0 and an empty
+    // reason; the session is terminal, so no explicit local close is needed.
 
     server_task.await(io);
     if (task.err) |err| return err;

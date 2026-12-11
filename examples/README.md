@@ -336,7 +336,8 @@ zig build run-webtransport-endpoint-serve
 it also sends an advisory WT_DRAIN_SESSION followed by a WebTransport CLOSE and
 verifies the server observes the drain event, the application code and the
 reason. `run-webtransport-datagram-echo` adds DATAGRAMs;
-`run-webtransport-h2-capsule-echo` is the HTTP/2 capsule mapping.
+`run-webtransport-h2-capsule-echo` is the HTTP/2 capsule mapping and verifies
+the auto-acknowledged close code/reason.
 `run-webtransport-endpoint-sessions` opens two sessions over one QUIC
 connection through `EndpointClient`/`EndpointServer`, echoes one DATAGRAM per
 session and closes them independently. `run-webtransport-endpoint-rejected`

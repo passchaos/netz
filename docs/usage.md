@@ -754,8 +754,9 @@ server address is already resolved (the address-based form shown in
   `runtime` helpers drive one Session, and `h2.EndpointClient`/`h2.EndpointServer`
   own a negotiated HTTP/2 connection and multiplex Sessions through
   generation-checked handles. Peer CLOSE is delivered as `.closed` with its
-  code and reason; after a local CLOSE only the peer CLOSE remains readable,
-  while other capsules report `error.SessionClosed`. See
+  code and reason and is auto-acknowledged with code 0 and an empty reason;
+  the session is terminal, so a later local close reports
+  `error.SessionClosed`. See
   [webtransport_http2_capsules.md](webtransport_http2_capsules.md) and
   `zig build run-webtransport-h2-endpoint`.
 
