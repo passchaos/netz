@@ -5,6 +5,10 @@ every change must satisfy. The per-protocol parity documents are the feature and
 interop authority for their protocol; the benchmark baseline is the historical
 performance record.
 
+Historical short commit hashes in parity, performance and evidence documents
+may predate repository identity migrations and may not resolve; the recorded
+evidence files, test logs and the current tree are authoritative.
+
 ## Start here
 
 | Document | Purpose |
