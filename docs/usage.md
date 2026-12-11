@@ -928,6 +928,10 @@ peers observe the negotiated v2 connection.
   `readPing` acknowledges a peer PING and returns its payload;
   `pingProbePending` and `pingEnforcementStats` expose outstanding probes and
   peer PING enforcement counters.
+- HTTP/2 stream control: `sendResetStream(stream_id, error_code)` submits
+  RST_STREAM and `readResetStream*` returns the next peer reset as an owned
+  payload; `sendWindowUpdate(stream_id, increment)` submits a manual
+  WINDOW_UPDATE when the application owns credit accounting.
 - Errors are module-level unions (for example `netz.http.Error`,
   `netz.websocket.Error`, `netz.webtransport.Error`). Protocol violations are
   distinct from transport unavailability, so fallback policies never treat
