@@ -2362,7 +2362,8 @@ partial accept-worker startup. A separate real-socket test holds one TLS worker
 on a silent TCP peer and requires another worker to finish an authenticated
 Session within the original three-second deadline. See
 `run-webtransport-h2-listener` for a runnable single-slot, two-connection
-example that also drives one key update per Session.
+example that also drives one key update and echoes one DATAGRAM plus one
+virtual stream per Session.
 Machine-readable evidence is recorded in
 `docs/evidence/webtransport_h2_endpoint_listener/2026-10-31.json`.
 
