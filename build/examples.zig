@@ -621,6 +621,24 @@ pub const specs = [_]Spec{
         .run_step = "run-websocket-h3-echo",
         .description = "Run the RFC 9220 WebSocket-over-HTTP/3 echo example",
     },
+    .{
+        .exe_name = "netz-websocket-connect-rejected",
+        .path = "examples/websocket/connect_rejected.zig",
+        .run_step = "run-websocket-connect-rejected",
+        .description = "Reject a WebSocket Upgrade and inspect the response",
+    },
+    .{
+        .exe_name = "netz-websocket-h2-connect-rejected",
+        .path = "examples/websocket/h2_connect_rejected.zig",
+        .run_step = "run-websocket-h2-connect-rejected",
+        .description = "Reject an RFC 8441 CONNECT and reuse the parent connection",
+    },
+    .{
+        .exe_name = "netz-websocket-h3-connect-rejected",
+        .path = "examples/websocket/h3_connect_rejected.zig",
+        .run_step = "run-websocket-h3-connect-rejected",
+        .description = "Reject an RFC 9220 CONNECT and inspect the response",
+    },
 
     // WebTransport examples
     .{

@@ -546,6 +546,16 @@ try client.sendClose(.normal_closure, "bye");
   as `.application` and resumes without resending Close. See
   `run-websocket-close`, `run-websocket-h2-close-auto` and
   `run-websocket-h3-close-drain`.
+- Handshake rejection: `Client.connectAttempt*`, `H2Client.openAttempt*` and
+  `H3Client.connectAttempt*` preserve the final non-101/non-2xx response so
+  the application can inspect `status()`, `responseHeader()`, `body()` and
+  `trailers()` before `deinit()`. Legacy `connect*`/`open*` helpers map the
+  same response to `error.InvalidResponse`. The H1 attempt owns and closes its
+  transport; an H2 rejection resets only that CONNECT stream and leaves the
+  parent connection usable for ordinary requests; the H3 attempt owns the QUIC
+  connection until `deinit`. See `zig build run-websocket-connect-rejected`,
+  `zig build run-websocket-h2-connect-rejected` and
+  `zig build run-websocket-h3-connect-rejected`.
 - Opening-handshake authentication: the client sends `.protocols`, `.origin`
   and `.extra_headers` (for example `Authorization`); the server's
   `AcceptOptions` selects `protocols`, optionally requires one with
@@ -568,6 +578,9 @@ Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-h2-tls-echo` (RFC 8441 over TLS/ALPN `h2`),
 `zig build run-websocket-h3-echo` (RFC 9220 over QUIC/TLS),
 `zig build run-websocket-auth` (opening-handshake authentication),
+`zig build run-websocket-connect-rejected` (H1 rejection inspection),
+`zig build run-websocket-h2-connect-rejected` (RFC 8441 rejection with parent
+reuse), `zig build run-websocket-h3-connect-rejected` (RFC 9220 rejection),
 `zig build run-websocket-compression` (RFC 7692 permessage-deflate over H1),
 `zig build run-websocket-h2-compression` (the same extension over RFC 8441)
 and `zig build run-websocket-h3-compression` (over RFC 9220). Established

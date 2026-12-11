@@ -77,7 +77,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-websocket-echo` |
 | 2. Composition | `run-websocket-h2-echo`, `run-websocket-h2-tls-echo`, `run-websocket-h3-echo`, `run-websocket-wss-echo` |
-| 3. Advanced | `run-websocket-auth`, `run-websocket-close`, `run-websocket-h2-close-auto`, `run-websocket-h3-close-drain`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
+| 3. Advanced | `run-websocket-auth`, `run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected`, `run-websocket-h3-connect-rejected`, `run-websocket-close`, `run-websocket-h2-close-auto`, `run-websocket-h3-close-drain`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
 
 ### WebTransport
 
@@ -110,7 +110,8 @@ Capsules beside Context ID 0 IP packets over TLS HTTP/1.1, TLS HTTP/2 and
 HTTP/3, including the shared-endpoint H3 dispatcher path and policy denial
 with connection reuse;
 WebSocket close handshakes with code/reason
-metadata, H2 automatic close replies and H3 in-flight drain, RFC 7692
+metadata, H2 automatic close replies and H3 in-flight drain, client-side
+handshake rejection inspection on H1, H2 and H3, RFC 7692
 compression on H1, H2 and H3, caller-supplied byte-stream framing, RFC 8441
 over cleartext and TLS, and RFC 9220;
 WebTransport streams, DATAGRAMs, close metadata, multi-session endpoint
@@ -246,6 +247,9 @@ abandons it with PATH_ABANDON, and finishes on path 0. See
 ```sh
 zig build run-websocket-echo
 zig build run-websocket-auth
+zig build run-websocket-connect-rejected
+zig build run-websocket-h2-connect-rejected
+zig build run-websocket-h3-connect-rejected
 zig build run-websocket-compression
 zig build run-websocket-stream-adapter
 zig build run-websocket-wss-echo
@@ -272,7 +276,12 @@ RFC 9220 over HTTP/3. `run-websocket-compression` negotiates RFC 7692
 permessage-deflate with bounded windows and round-trips a compressible
 message through both negotiated contexts. `run-websocket-stream-adapter`
 completes the HTTP/1.1 Upgrade itself and applies RFC 6455 framing over the
-resulting caller-owned `Tunnel`. See
+resulting caller-owned `Tunnel`.
+`run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected` and
+`run-websocket-h3-connect-rejected` keep the final non-101/non-2xx response
+available through the attempt APIs (`status()`/`body()`/`trailers()`); the H2
+example also reuses the parent connection for an ordinary request after the
+CONNECT stream is reset. See
 `docs/websocket_stream_adapter.md` for custom
 transports and `docs/websocket_zig_parity.md` for the protocol surface.
 
