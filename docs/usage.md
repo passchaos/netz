@@ -560,8 +560,9 @@ try client.sendClose(.normal_closure, "bye");
 - Handshake rejection: `Client.connectAttempt*`, `H2Client.openAttempt*` and
   `H3Client.connectAttempt*` preserve the final non-101/non-2xx response so
   the application can inspect `status()`, `responseHeader()`, `body()` and
-  `trailers()` before `deinit()`. Legacy `connect*`/`open*` helpers map the
-  same response to `error.InvalidResponse`. The H1 attempt owns and closes its
+  `trailers()` before `deinit()`. Legacy helpers keep their established
+  mapping: `error.InvalidResponse` on HTTP/1.1 and HTTP/3, and
+  `error.InvalidStatus` on HTTP/2. The H1 attempt owns and closes its
   transport; an H2 rejection resets only that CONNECT stream and leaves the
   parent connection usable for ordinary requests; the H3 attempt owns the QUIC
   connection until `deinit`. See `zig build run-websocket-connect-rejected`,
