@@ -785,9 +785,11 @@ server address is already resolved (the address-based form shown in
   terminal close. See
   [webtransport_close_metadata.md](webtransport_close_metadata.md).
 - HTTP/2 capsule WebTransport is available under `webtransport.h2`; the
-  `runtime` helpers drive one Session, and `h2.EndpointClient`/`h2.EndpointServer`
+  `runtime` helpers drive one Session, `h2.EndpointClient`/`h2.EndpointServer`
   own a negotiated HTTP/2 connection and multiplex Sessions through
-  generation-checked handles. Peer CLOSE is delivered as `.closed` with its
+  generation-checked handles, and `h2.EndpointListener` owns the listener plus
+  a bounded table of those server owners for multi-connection serving. Peer
+  CLOSE is delivered as `.closed` with its
   code and reason. The blocking tunnel session acknowledges it with code 0 and
   an empty reason and becomes terminal; a duplex session surfaces the event,
   finishes its own send direction without a CLOSE capsule, and the closing
