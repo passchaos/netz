@@ -48,7 +48,7 @@ fn readDatagram(stream: *http2.runtime.ServerDuplexStream, expected: []const u8,
     }
 }
 
-fn readClose(stream: *http2.runtime.ServerDuplexStream, expected_code: u32, before: std.Io.Clock.Timestamp) !void {
+fn readClose(stream: *http2.runtime.ServerDuplexStream, expected_code: u32, expected_reason: []const u8, before: std.Io.Clock.Timestamp) !void {
     while (true) {
         var event = try stream.readRequestEventWithDeadline(before);
         defer event.deinit(allocator);
@@ -57,6 +57,7 @@ fn readClose(stream: *http2.runtime.ServerDuplexStream, expected_code: u32, befo
                 const parsed = try capsule.Capsule.parse(data.data);
                 try std.testing.expectEqual(data.data.len, parsed.consumed);
                 try std.testing.expectEqual(expected_code, parsed.capsule.close_session.code);
+                try std.testing.expectEqualStrings(expected_reason, parsed.capsule.close_session.reason);
                 return;
             },
             .finished, .trailers, .reset => return error.TestUnexpectedResult,
@@ -158,10 +159,10 @@ test "WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable han
             try writeCapsule(&streams[a_index], .{ .datagram = "from-a" }, deadline(connection.io));
 
             self.stage = "CLOSE and FIN input";
-            try readClose(&streams[a_index], 1, deadline(connection.io));
+            try readClose(&streams[a_index], 1, "a", deadline(connection.io));
             try std.testing.expect((try streams[a_index].readRequestEventWithDeadline(deadline(connection.io))) == .finished);
             _ = try streams[a_index].finishResponseWithDeadline(deadline(connection.io));
-            try readClose(&streams[b_index], 2, deadline(connection.io));
+            try readClose(&streams[b_index], 2, "b", deadline(connection.io));
             try std.testing.expect((try streams[b_index].readRequestEventWithDeadline(deadline(connection.io))) == .finished);
             _ = try streams[b_index].finishResponseWithDeadline(deadline(connection.io));
 
@@ -288,9 +289,11 @@ test "WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable han
     var closed_a = try client.receiveWithTimeout(a, .fromSeconds(3));
     defer closed_a.deinit();
     try std.testing.expectEqual(@as(u32, 0), closed_a.value.closed.code);
+    try std.testing.expect(closed_a.value.closed.reason.len == 0);
     var closed_b = try client.receiveWithTimeout(b, .fromSeconds(3));
     defer closed_b.deinit();
     try std.testing.expectEqual(@as(u32, 0), closed_b.value.closed.code);
+    try std.testing.expect(closed_b.value.closed.reason.len == 0);
     try std.testing.expect(try client.removeWithTimeout(a, .fromSeconds(3)));
     try std.testing.expectError(error.StaleSession, client.sendDatagramWithTimeout(a, "stale", .fromSeconds(3)));
     try std.testing.expect(try client.removeWithTimeout(b, .fromSeconds(3)));

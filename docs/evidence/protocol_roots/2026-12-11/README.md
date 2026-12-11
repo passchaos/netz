@@ -66,7 +66,7 @@ Cross-platform check: the duplex filter was rerun on the Linux x86_64 host at
 It returned rc=0, so the duplex CLOSE metadata contract also holds natively on
 Linux.
 
-The endpoint-server admission regression now also asserts the peer CLOSE
-reason (`1`/`a` and `2`/`b`) and the FIN-derived client `.closed` metadata
-(code 0, empty reason) on both sessions. The full WebTransport root still
-reports `807 passed; 2 skipped; 0 failed`.
+The endpoint-server and endpoint-client admission regressions now also assert
+the peer CLOSE reason (`1`/`a` and `2`/`b`) and the FIN-derived client
+`.closed` metadata (code 0, empty reason) on both sessions. The full
+WebTransport root still reports `807 passed; 2 skipped; 0 failed`.
