@@ -69,7 +69,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-quic-echo` |
 | 2. Composition | `run-quic-handshake-echo` |
-| 3. Advanced | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-0rtt-rejected`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath`, `run-quic-retry`, `run-quic-version-negotiation` |
+| 3. Advanced | `run-quic-datagram-echo`, `run-quic-close`, `run-quic-0rtt`, `run-quic-0rtt-rejected`, `run-quic-key-update`, `run-quic-batch-send`, `run-quic-multipath`, `run-quic-retry`, `run-quic-version-negotiation`, `run-quic-version-negotiation-failed` |
 
 ### WebSocket
 
@@ -220,6 +220,7 @@ zig build run-quic-echo
 zig build run-quic-handshake-echo
 zig build run-quic-retry
 zig build run-quic-version-negotiation
+zig build run-quic-version-negotiation-failed
 zig build run-quic-datagram-echo
 zig build run-quic-close
 zig build run-quic-0rtt
@@ -234,7 +235,9 @@ QUIC/TLS handshake and certificate verification; `run-quic-retry` answers the
 first Initial with a Retry token, validates it against a bounded replay
 filter, and reports `retry_processed` on both peers;
 `run-quic-version-negotiation` starts at v1 against a v2-only server, follows
-Version Negotiation, and reports the negotiated v2 connection; `run-quic-0rtt`
+Version Negotiation, and reports the negotiated v2 connection;
+`run-quic-version-negotiation-failed` offers only v1 against the same server
+and verifies `error.InvalidVersionNegotiation`; `run-quic-0rtt`
 issues and
 caches a session ticket, then resumes with a 0-RTT PING and verifies
 `early_data_status = .accepted`; `run-quic-0rtt-rejected` sets the server

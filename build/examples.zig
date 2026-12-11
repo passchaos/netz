@@ -524,6 +524,12 @@ pub const specs = [_]Spec{
         .description = "Run the QUIC Version Negotiation v1-to-v2 example",
     },
     .{
+        .exe_name = "netz-quic-version-negotiation-failed",
+        .path = "examples/quic/quic_version_negotiation_failed.zig",
+        .run_step = "run-quic-version-negotiation-failed",
+        .description = "Reject a Version Negotiation with no common version",
+    },
+    .{
         .exe_name = "netz-quic-datagram-echo",
         .path = "examples/quic/quic_datagram_echo.zig",
         .run_step = "run-quic-datagram-echo",
