@@ -170,7 +170,10 @@ test "WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable han
             var reused = try connection.acceptDuplexRequestWithDeadline(deadline(connection.io));
             defer reused.deinit();
             try std.testing.expectEqualStrings("/reused", reused.path);
-            try start(&reused, 200, &.{.{ .name = "x-session", .value = "reused" }}, deadline(connection.io));
+            try start(&reused, 200, &.{
+                .{ .name = "x-session", .value = "reused" },
+                .{ .name = "wt-protocol", .value = "\"echo\"" },
+            }, deadline(connection.io));
 
             self.stage = "dropped CONNECT";
             var dropped = try connection.acceptDuplexRequestWithDeadline(deadline(connection.io));
@@ -298,7 +301,11 @@ test "WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable han
     try std.testing.expectError(error.StaleSession, client.sendDatagramWithTimeout(a, "stale", .fromSeconds(3)));
     try std.testing.expect(try client.removeWithTimeout(b, .fromSeconds(3)));
 
-    var reused_attempt = try client.connectAttemptWithTimeout(.{ .path = "/reused", .authority = "localhost" }, .fromSeconds(3));
+    var reused_attempt = try client.connectAttemptWithTimeout(.{
+        .path = "/reused",
+        .authority = "localhost",
+        .protocols = .{ .values = &.{"echo"}, .required = true },
+    }, .fromSeconds(3));
     var reused_attempt_owned = true;
     defer if (reused_attempt_owned) reused_attempt.deinit();
     try std.testing.expect(reused_attempt.accepted());
@@ -307,7 +314,7 @@ test "WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable han
     var reused_accepted = try reused_attempt.requireAccepted();
     reused_attempt_owned = false;
     defer reused_accepted.deinit();
-    try std.testing.expect(reused_accepted.applicationProtocol() == null);
+    try std.testing.expectEqualStrings("echo", reused_accepted.applicationProtocol().?);
     const reused = reused_accepted.handle;
     const previous = if (reused.index == a.index) a else b;
     try std.testing.expectEqual(previous.index, reused.index);
