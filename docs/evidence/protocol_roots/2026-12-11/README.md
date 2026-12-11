@@ -54,3 +54,14 @@ zig build test-webtransport -j4 --summary failures
 
 All returned rc=0; the direct test binary reported
 `807 passed; 2 skipped; 0 failed` (two more than the table above).
+
+Cross-platform check: the duplex filter was rerun on the Linux x86_64 host at
+`1d063bcd4` (Zig 0.16.0, remote Ubuntu):
+
+```sh
+~/Temp/zig-x86_64-linux-0.16.0/zig build test-webtransport \
+  -Dtest-filter="duplex peer CLOSE carries" -j1
+```
+
+It returned rc=0, so the duplex CLOSE metadata contract also holds natively on
+Linux.

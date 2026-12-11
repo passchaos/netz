@@ -73,7 +73,8 @@ the current evidence.
   contradicted by direct test-binary execution. Follow-up regression tests at
   `d10fb279` and `6e116d33` lock the tunnel CLOSE auto-ack and duplex
   peer-CLOSE code/reason contracts, raising the direct WebTransport count to
-  807 passed, 2 skipped. See
+  807 passed, 2 skipped; the duplex filter also passes natively on the Linux
+  x86_64 host at `1d063bcd4`. See
   [the focused root evidence](evidence/protocol_roots/2026-12-11/README.md).
 - Examples: the 2026-12-11 gate at `349c2d2e9` compiles all 186 specs
   (134 `run-*` examples and 52 benchmarks) with rc=0; the run reused the warm
