@@ -690,6 +690,12 @@ pub const specs = [_]Spec{
         .description = "Run two WebTransport sessions on one QUIC connection",
     },
     .{
+        .exe_name = "netz-webtransport-endpoint-rejected",
+        .path = "examples/webtransport/endpoint_rejected.zig",
+        .run_step = "run-webtransport-endpoint-rejected",
+        .description = "Reject one H3 endpoint session and accept the next",
+    },
+    .{
         .exe_name = "netz-webtransport-endpoint-serve",
         .path = "examples/webtransport/endpoint_serve.zig",
         .run_step = "run-webtransport-endpoint-serve",

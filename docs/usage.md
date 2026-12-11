@@ -678,8 +678,9 @@ server address is already resolved (the address-based form shown in
   next session. On HTTP/3, a complete rejection restores a caller-owned
   `HandshakeClient`, which can then open the next session on the same
   connection; `EndpointClient.openSessionAttempt*` exposes the same inspection
-  through `OpenResult.rejected`. See `run-webtransport-connect-rejected` and
-  `run-webtransport-h2-connect-rejected`.
+  through `OpenResult.rejected`. See `run-webtransport-connect-rejected`,
+  `run-webtransport-h2-connect-rejected` and
+  `run-webtransport-endpoint-rejected`.
 - Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
   key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and
   `keyUpdateAwaitingAck()` report the phase state on clients, servers and
@@ -739,7 +740,8 @@ Runnable: `zig build run-webtransport-handshake-stream` (streams plus a
 verified DRAIN and CLOSE code/reason), `zig build run-webtransport-datagram-echo`
 (unreliable DATAGRAMs), `zig build run-webtransport-endpoint-sessions` (two
 sessions multiplexed on one QUIC connection through
-`EndpointClient`/`EndpointServer`), `zig build run-webtransport-endpoint-serve`
+`EndpointClient`/`EndpointServer`), `zig build run-webtransport-endpoint-rejected`
+(endpoint rejection inspected through `OpenResult.rejected`), `zig build run-webtransport-endpoint-serve`
 (the callback-driven `serveUntil` loop),
 `zig build run-webtransport-h2-capsule-echo` (HTTP/2 capsule streams with
 slice sends) and `zig build run-webtransport-h2-endpoint` (HTTP/2 capsule

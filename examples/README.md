@@ -85,7 +85,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | --- | --- |
 | 1. Minimal | `run-webtransport-handshake-stream` |
 | 2. Composition | `run-webtransport-datagram-echo`, `run-webtransport-h2-capsule-echo`, `run-webtransport-application-protocol` |
-| 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-h2-endpoint`, `run-webtransport-h2-reconnecting`, `run-webtransport-connect-rejected`, `run-webtransport-h2-connect-rejected`, `run-webtransport-key-update`, `run-webtransport-h2-key-update` |
+| 3. Advanced | `run-webtransport-handshake-stream` (drain and close), `run-webtransport-endpoint-sessions`, `run-webtransport-endpoint-serve`, `run-webtransport-endpoint-rejected`, `run-webtransport-h2-endpoint`, `run-webtransport-h2-reconnecting`, `run-webtransport-connect-rejected`, `run-webtransport-h2-connect-rejected`, `run-webtransport-key-update`, `run-webtransport-h2-key-update` |
 
 The examples cover the protocol features that need a runnable shape: basic
 exchange; the HTTP/1 `Expect: 100-continue` handshake, generic Upgrade tunnel,
@@ -308,6 +308,7 @@ zig build run-webtransport-h2-connect-rejected
 zig build run-webtransport-key-update
 zig build run-webtransport-h2-key-update
 zig build run-webtransport-endpoint-sessions
+zig build run-webtransport-endpoint-rejected
 zig build run-webtransport-endpoint-serve
 ```
 
@@ -318,7 +319,10 @@ reason. `run-webtransport-datagram-echo` adds DATAGRAMs;
 `run-webtransport-h2-capsule-echo` is the HTTP/2 capsule mapping.
 `run-webtransport-endpoint-sessions` opens two sessions over one QUIC
 connection through `EndpointClient`/`EndpointServer`, echoes one DATAGRAM per
-session and closes them independently. `run-webtransport-endpoint-serve`
+session and closes them independently. `run-webtransport-endpoint-rejected`
+rejects one endpoint CONNECT with `EndpointServer.reject`, inspects it through
+`openSessionAttempt`'s `OpenResult.rejected`, then accepts `/allowed` on the
+same connection. `run-webtransport-endpoint-serve`
 drives the same endpoint layer through `EndpointServer.serveUntil`: the
 handler accepts the CONNECT, echoes one DATAGRAM and stops the loop through
 its shutdown event.
