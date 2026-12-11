@@ -27,6 +27,7 @@ performance record.
 | [http_forms.md](http_forms.md) | URL-encoded and streaming multipart forms, `body_source`, limits, and HTTP/3 caveats. |
 | [performance-playbook.md](performance-playbook.md) | How to profile, author benchmarks, run fixed-binary A/B, record evidence, and decide retain versus reject. |
 | [benchmark-baseline.md](benchmark-baseline.md) | Current and historical benchmark results with commands, hashes, and caveats. |
+| [performance_status.md](performance_status.md) | Cross-protocol performance status with evidence links, method rules and current caveats. |
 
 ## Protocol parity and completeness
 
@@ -63,11 +64,18 @@ performance record.
 | [websocket_stream_adapter.md](websocket_stream_adapter.md) | RFC 6455 framing over a caller-supplied byte stream, including close-state and peer-close metadata contracts. |
 | [http3_complete_requests.md](http3_complete_requests.md) | Complete-request HTTP/3 path. |
 | [http3_complete_responses.md](http3_complete_responses.md) | Complete-response HTTP/3 path. |
+| [http3_datagrams.md](http3_datagrams.md) | Extended CONNECT DATAGRAM ownership, progress forms and WebTransport reuse. |
 | [http3_multipath.md](http3_multipath.md) | Application-level multipath over independent QUIC connections, the cross-host probe, and the multi-NIC test recipe. |
 | [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) | RFC 10069 QUIC multipath scope, milestones, risks and acceptance gates (milestones 1-6 implemented; internal closed-loop acceptance). |
 | [http_digest.md](http_digest.md) | RFC 9530 content/representation digests, algorithm preferences and streaming integrity verification. |
 | [authentication.md](authentication.md) | HTTP/WebSocket/WebTransport/MQTT credential transport, TLS client identity, verifier and admission boundaries. |
+| [peer_addresses.md](peer_addresses.md) | `peerAddress()`/`remoteAddress()` across every transport surface. |
+| [stream_target_events.md](stream_target_events.md) | Targeted QUIC/WebTransport stream receive events and poll contracts. |
+| [webtransport_operation_admission.md](webtransport_operation_admission.md) | Owning WebTransport Session operation admission against shared H3 control state. |
 | [http_proxy.md](http_proxy.md) | HTTP proxy behavior. |
+| [architecture/trust-startup.md](architecture/trust-startup.md) | Trust-root loading inside connection-startup deadlines across TLS, QUIC, H3, WebSocket and WebTransport. |
+| [architecture/proxy-target-writer.md](architecture/proxy-target-writer.md) | Proxy TCP relay target-write ownership for shared and standalone TUIC/Hysteria pumps. |
+| [architecture/proxy-udp-ownership.md](architecture/proxy-udp-ownership.md) | Shared proxy UDP association ownership and pump concurrency. |
 | [webtransport_http2_capsules.md](webtransport_http2_capsules.md) | WebTransport over HTTP/2 capsule protocol. |
 | [webtransport_application_protocol.md](webtransport_application_protocol.md) | WebTransport application protocol negotiation. |
 | [webtransport_close_metadata.md](webtransport_close_metadata.md) | Close metadata semantics. |
