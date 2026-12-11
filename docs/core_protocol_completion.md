@@ -98,10 +98,14 @@ the current evidence.
   `EndpointListener` example; the listener example also runs natively on the
   Linux x86_64 host at `63a711431`. A rerun at `885fdc0fb`, after the shared
   `applicationProtocol()` accessor and the endpoint/listener example updates,
-  recompiles all 188 specs with rc=0 in 1606 seconds. See
+  recompiles all 188 specs with rc=0 in 1606 seconds. A fourth gate at
+  `7f208d0f0` compiles all 189 specs (137 `run-*` examples and 52 benchmarks)
+  with rc=0 in 1652 seconds, covering the new HTTP/1 `flushHead` long-polling
+  example. See
   [the 186-spec gate evidence](evidence/examples_gate/2026-12-11/head-186/README.md),
-  [the 187-spec gate evidence](evidence/examples_gate/2026-12-11/head-187/README.md)
-  and [the 188-spec gate evidence](evidence/examples_gate/2026-12-11/head-188/README.md).
+  [the 187-spec gate evidence](evidence/examples_gate/2026-12-11/head-187/README.md),
+  [the 188-spec gate evidence](evidence/examples_gate/2026-12-11/head-188/README.md)
+  and [the 189-spec gate evidence](evidence/examples_gate/2026-12-11/head-189/README.md).
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
 - Independent HTTP/1.1 and HTTP/2 peers: the 2026-12-07 aarch64 macOS
