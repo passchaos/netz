@@ -31,3 +31,11 @@ rc=0.
 The example's `consume` callback now rejects any body byte that arrives before
 the head callback (`error.HeadBeforeBody`), so the scoped run also locks the
 head-before-body ordering. The Linux rerun at `3721eb7c7` also returned rc=0.
+
+## Re-run at c69a5601b
+
+After the listener gained connection-wide key-update forwarding and its example
+was updated, the same gate command was rerun at `c69a5601b`: **rc=0, 0
+compilation errors**, 1570.62 seconds real (26 minutes 10 seconds inside the
+guard), guard peak 12,672 MiB. The step still covers all 189 specs; the full
+example set was rebuilt.
