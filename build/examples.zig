@@ -70,6 +70,12 @@ pub const specs = [_]Spec{
         .description = "Run the RFC 9484 CONNECT-IP tunnel example over TLS HTTP/1.1",
     },
     .{
+        .exe_name = "netz-http1-connect-ip-denied",
+        .path = "examples/http/http1_connect_ip_denied.zig",
+        .run_step = "run-http1-connect-ip-denied",
+        .description = "Reject a CONNECT-IP upgrade and reconnect over TLS HTTP/1.1",
+    },
+    .{
         .exe_name = "netz-http-large-body-stream",
         .path = "examples/http/large_body_stream.zig",
         .run_step = "run-http-large-body-stream",

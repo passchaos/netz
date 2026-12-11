@@ -199,8 +199,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   `pollReceiveCapsule`/`pollReceiveInto`, `trySendCapsule`/`trySend`,
   `observePeerFinished` and `tryCloseWrite`; see
   `run-http3-connect-ip-dispatcher`. A non-2xx response surfaces as
-  `error.InvalidStatus` and leaves the connection usable; see
-  `run-http2-connect-ip-denied` and `run-http3-connect-ip-denied`. Bind a
+  `error.InvalidStatus` and leaves the connection usable on HTTP/2 and HTTP/3;
+  the HTTP/1.1 Upgrade mapping reports `error.InvalidResponse` and aborts the
+  stream, so later requests need a new connection. See
+  `run-http1-connect-ip-denied`, `run-http2-connect-ip-denied` and
+  `run-http3-connect-ip-denied`. Bind a
   `http3.connect_ip.ConfigurationState` on both sides to validate request IDs
   and apply peer snapshots transactionally; it must outlive the Session. HTTP/1.1 and HTTP/2 require TLS:
   `openConnectIpDefault*` expands the default scope path, `openConnectIp*`
@@ -364,6 +367,7 @@ Common client recipes, each a runnable local example:
 | CONNECT-UDP denial and connection reuse | `zig build run-http2-connect-udp-denied` / `zig build run-http3-connect-udp-denied` |
 | CONNECT-UDP denial and reconnect (H1.1 Upgrade) | `zig build run-http1-connect-udp-denied` |
 | CONNECT-IP denial and connection reuse | `zig build run-http2-connect-ip-denied` / `zig build run-http3-connect-ip-denied` |
+| CONNECT-IP denial and reconnect (TLS H1.1 Upgrade) | `zig build run-http1-connect-ip-denied` |
 | WebTransport CONNECT rejection | `zig build run-webtransport-h2-connect-rejected` / `zig build run-webtransport-connect-rejected` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |
 | Routed server with graceful shutdown | `zig build run-http-server-routes` |
