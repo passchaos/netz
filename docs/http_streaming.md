@@ -125,6 +125,13 @@ try response.writeWithDeadline(payload, until);
 try response.finishWithDeadline(until);
 ```
 
+`RequestWriter.readResponseStreamingWithHead(context, begin, consume)` reads
+the response incrementally instead of buffering it. `begin` runs once with the
+final head before the first `consume` call; `consume` receives body chunks;
+trailers remain on the returned `StreamingResponse`, which the caller releases
+with `deinit`. `run-http1-flush-head` drives the server `flushHead` and this
+client read path together.
+
 `waitForContinueWithDeadline` and its informational/timeout forms include the
 body of an early final response in the same budget, while still observing
 ordered 103/100 heads. `Connection.writeResponseWithDeadline` and
