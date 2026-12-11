@@ -290,6 +290,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/3 PUSH_PROMISE/CANCEL_PUSH example",
     },
     .{
+        .exe_name = "netz-http3-push-disabled",
+        .path = "examples/http/http3_push_disabled.zig",
+        .run_step = "run-http3-push-disabled",
+        .description = "Skip PUSH_PROMISE when the client grants no push ID",
+    },
+    .{
         .exe_name = "netz-http3-priority",
         .path = "examples/http/http3_priority.zig",
         .run_step = "run-http3-priority",

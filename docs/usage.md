@@ -158,7 +158,9 @@ std.debug.print("{t} {d}: {s}\n", .{
   clients send `sendMaxPushId`, then consume `receivePush()` or decline a
   promised push with `cancelPush(push_id)`. See `run-http2-push`,
   `run-http2-push-cancel`, `run-http2-push-disabled`,
-  `run-http3-push` and `run-http3-push-cancel`.
+  `run-http3-push` and `run-http3-push-cancel`; a client that never sends
+  MAX_PUSH_ID makes the server fall back with `error.PushIdExceeded`, as
+  `run-http3-push-disabled` shows.
 - RFC 9218 priorities: HTTP/2 `Connection.sendPriorityUpdate(stream_id,
   priority)` accepts a request stream before it opens; the peer reads the
   retained signal with `peerPriority(stream_id)` and the raw field with
