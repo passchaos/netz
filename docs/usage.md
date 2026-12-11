@@ -155,6 +155,7 @@ std.debug.print("{t} {d}: {s}\n", .{
   promise and its response with `readPushPromise`/`readPushedResponse`; H3
   clients send `sendMaxPushId`, then consume `receivePush()` or decline a
   promised push with `cancelPush(push_id)`. See `run-http2-push`,
+  `run-http2-push-cancel`,
   `run-http3-push` and `run-http3-push-cancel`.
 - RFC 9218 priorities: HTTP/2 `Connection.sendPriorityUpdate(stream_id,
   priority)` accepts a request stream before it opens; the peer reads the

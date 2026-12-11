@@ -126,6 +126,12 @@ pub const specs = [_]Spec{
         .description = "Run the HTTP/2 h2c server-push example",
     },
     .{
+        .exe_name = "netz-http2-push-cancel",
+        .path = "examples/http/http2_push_cancel.zig",
+        .run_step = "run-http2-push-cancel",
+        .description = "Cancel an HTTP/2 pushed stream with RST_STREAM",
+    },
+    .{
         .exe_name = "netz-http2-goaway",
         .path = "examples/http/http2_goaway.zig",
         .run_step = "run-http2-goaway",
