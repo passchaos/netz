@@ -26,9 +26,12 @@ and framing.
 - CONNECT-UDP enforces the 65,527-byte UDP ceiling. CONNECT-IP accepts
   ordinary IPv4 and non-jumbogram IPv6 packets up to 65,575 bytes.
 - A successful response is 2xx with `Capsule-Protocol: ?1` and no
-  `Content-Length`. A non-2xx response rejects the association with
-  `error.InvalidStatus`; the connection itself remains usable. CONNECT-IP
-  additionally requires an encrypted transport. See
+  `Content-Length`. A non-2xx response rejects the association. On HTTP/2 and
+  HTTP/3 that surfaces as `error.InvalidStatus` and the connection itself
+  remains usable; the HTTP/1.1 Upgrade mapping instead reports
+  `error.InvalidResponse` and aborts the byte stream, so the client must
+  reconnect for later requests. CONNECT-IP additionally requires an encrypted
+  transport. See `run-http1-connect-udp-denied`,
   `run-http2-connect-udp-denied`, `run-http2-connect-ip-denied`,
   `run-http3-connect-udp-denied` and `run-http3-connect-ip-denied`.
 
@@ -251,6 +254,7 @@ Servers deny with `HandshakeServerSession.sendResponse` (H3),
 | CONNECT-UDP shared-endpoint dispatcher | `zig build run-http3-connect-udp-dispatcher` |
 | CONNECT-IP shared-endpoint dispatcher | `zig build run-http3-connect-ip-dispatcher` |
 | CONNECT-UDP denial and reuse | `zig build run-http2-connect-udp-denied` / `zig build run-http3-connect-udp-denied` |
+| CONNECT-UDP denial and reconnect (H1.1 Upgrade) | `zig build run-http1-connect-udp-denied` |
 | CONNECT-IP denial and reuse | `zig build run-http2-connect-ip-denied` / `zig build run-http3-connect-ip-denied` |
 | WebTransport rejection | `zig build run-webtransport-h2-connect-rejected` / `zig build run-webtransport-connect-rejected` |
 

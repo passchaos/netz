@@ -58,6 +58,12 @@ pub const specs = [_]Spec{
         .description = "Run the RFC 9298 CONNECT-UDP relay example over HTTP/1.1",
     },
     .{
+        .exe_name = "netz-http1-connect-udp-denied",
+        .path = "examples/http/http1_connect_udp_denied.zig",
+        .run_step = "run-http1-connect-udp-denied",
+        .description = "Reject a CONNECT-UDP upgrade and reconnect over HTTP/1.1",
+    },
+    .{
         .exe_name = "netz-http1-connect-ip",
         .path = "examples/http/http1_connect_ip.zig",
         .run_step = "run-http1-connect-ip",

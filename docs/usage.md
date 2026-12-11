@@ -180,12 +180,14 @@ std.debug.print("{t} {d}: {s}\n", .{
   `Upgrade: connect-udp`; its template scheme must be `http` in cleartext and
   `https` behind TLS. H1/H2 also expose `openConnectUdpDefault*`, which expands
   the standards-defined default path from the target and authority. A non-2xx
-  response surfaces as `error.InvalidStatus` from the blocking helper, and the
-  connection remains usable for the next association. See
-  `zig build run-http1-connect-udp`, `zig build run-http2-connect-udp`,
-  `zig build run-http2-connect-udp-denied`, `zig build run-http3-connect-udp`
-  and `zig build run-http3-connect-udp-denied`, and
-  [connect.md](connect.md) for the full MASQUE guide.
+  response surfaces as `error.InvalidStatus` from the HTTP/2 blocking helper
+  and leaves the connection usable; the HTTP/1.1 Upgrade mapping instead
+  reports `error.InvalidResponse` and aborts the byte stream, so later
+  requests need a new connection. See
+  `zig build run-http1-connect-udp`, `zig build run-http1-connect-udp-denied`,
+  `zig build run-http2-connect-udp`, `zig build run-http2-connect-udp-denied`,
+  `zig build run-http3-connect-udp` and `zig build run-http3-connect-udp-denied`,
+  and [connect.md](connect.md) for the full MASQUE guide.
 - RFC 9484 CONNECT-IP: `HandshakeClient.openConnectIp(scope, authority,
   storage)` (or the `WithTimeout`/`WithDeadline`/`WithTemplate` forms) opens
   one association that carries reliable configuration Capsules
@@ -360,6 +362,7 @@ Common client recipes, each a runnable local example:
 | CONNECT-UDP shared-endpoint dispatcher | `zig build run-http3-connect-udp-dispatcher` |
 | CONNECT-IP shared-endpoint dispatcher | `zig build run-http3-connect-ip-dispatcher` |
 | CONNECT-UDP denial and connection reuse | `zig build run-http2-connect-udp-denied` / `zig build run-http3-connect-udp-denied` |
+| CONNECT-UDP denial and reconnect (H1.1 Upgrade) | `zig build run-http1-connect-udp-denied` |
 | CONNECT-IP denial and connection reuse | `zig build run-http2-connect-ip-denied` / `zig build run-http3-connect-ip-denied` |
 | WebTransport CONNECT rejection | `zig build run-webtransport-h2-connect-rejected` / `zig build run-webtransport-connect-rejected` |
 | Pooled H2 origin upgraded to Alt-Svc H3 | `zig build run-http-pool-alt-svc-h3` |
