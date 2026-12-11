@@ -858,7 +858,9 @@ peers observe the negotiated v2 connection.
   exposes the same contract through
   `Connection.sendGoAway(last_stream_id, .no_error, debug_data)`,
   `peerGoAwayLastStreamId()`, `goAwayRetryDisposition(stream_id)` and
-  `isReusable()`; see `zig build run-http2-goaway`.
+  `isReusable()`; see `zig build run-http2-goaway`. The client-side
+  counterpart sends `sendGoAway(last_stream_id, error_code, debug_data)`; see
+  `zig build run-http2-client-goaway`.
 - Errors are module-level unions (for example `netz.http.Error`,
   `netz.websocket.Error`, `netz.webtransport.Error`). Protocol violations are
   distinct from transport unavailability, so fallback policies never treat
