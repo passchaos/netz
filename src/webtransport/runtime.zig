@@ -1106,6 +1106,10 @@ pub const ConnectAttempt = struct {
         return self.response.status;
     }
 
+    pub fn headers(self: ConnectAttempt) []const http3.Qpack.HeaderField {
+        return self.response.headers;
+    }
+
     pub fn responseHeader(
         self: ConnectAttempt,
         name: []const u8,

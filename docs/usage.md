@@ -559,7 +559,8 @@ try client.sendClose(.normal_closure, "bye");
   `run-websocket-h3-close-drain`.
 - Handshake rejection: `Client.connectAttempt*`, `H2Client.openAttempt*` and
   `H3Client.connectAttempt*` preserve the final non-101/non-2xx response so
-  the application can inspect `status()`, `responseHeader()`, `body()` and
+  the application can inspect `status()`, `headers()`, `responseHeader()`,
+  `body()` and
   `trailers()` before `deinit()`. Legacy helpers keep their established
   mapping: `error.InvalidResponse` on HTTP/1.1 and HTTP/3, and
   `error.InvalidStatus` on HTTP/2. The H1 attempt owns and closes its
@@ -665,8 +666,8 @@ server address is already resolved (the address-based form shown in
   accepted session. See `run-webtransport-application-protocol` and
   [webtransport_application_protocol.md](webtransport_application_protocol.md).
 - Rejection: `HandshakeClientSession.connectAttempt*` preserves a non-2xx
-  Extended CONNECT response for `status()`/`body()`/`responseHeader()`
-  inspection instead of failing the transport. On the server,
+  Extended CONNECT response for `status()`/`headers()`/`body()`/
+  `responseHeader()` inspection instead of failing the transport. On the server,
   `PendingSession.rejectWithBody` consumes the pending session and returns the
   rejected request owner. The HTTP/2 endpoint exposes the same inspection
   through `EndpointClient.connectAttempt*` and `PendingRequest.rejectWithTimeout`.

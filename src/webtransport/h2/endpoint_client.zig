@@ -34,6 +34,10 @@ pub const ConnectAttempt = struct {
     pub fn status(self: ConnectAttempt) u16 {
         return if (self.accepted_session) |value| value.status else self.rejection.?.status();
     }
+    pub fn headers(self: ConnectAttempt) []const http2.Hpack.HeaderField {
+        if (self.accepted_session) |value| return value.headers;
+        return self.rejection.?.headers();
+    }
     pub fn responseHeader(self: ConnectAttempt, name: []const u8) ?[]const u8 {
         if (self.accepted_session) |value| return value.responseHeader(name);
         return self.rejection.?.responseHeader(name);

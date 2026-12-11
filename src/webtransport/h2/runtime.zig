@@ -41,6 +41,10 @@ pub const Rejection = struct {
         if (self.response) |response| return response.status;
         return self.duplex.?.head.status;
     }
+    pub fn headers(self: Rejection) []const http2.Hpack.HeaderField {
+        if (self.response) |response| return response.headers;
+        return self.duplex.?.head.headers;
+    }
     pub fn responseHeader(self: Rejection, name: []const u8) ?[]const u8 {
         if (self.response) |response| return response.responseHeader(name);
         for (self.duplex.?.head.headers) |header| if (std.ascii.eqlIgnoreCase(header.name, name)) return header.value;
@@ -84,6 +88,10 @@ pub const ConnectAttempt = struct {
     pub fn status(self: ConnectAttempt) u16 {
         if (self.session) |session| return session.responseStatus().?;
         return self.rejection.?.status();
+    }
+    pub fn headers(self: ConnectAttempt) []const http2.Hpack.HeaderField {
+        if (self.session) |session| return session.responseHeaders();
+        return self.rejection.?.headers();
     }
     pub fn responseHeader(self: ConnectAttempt, name: []const u8) ?[]const u8 {
         if (self.session) |session| return session.responseHeader(name);

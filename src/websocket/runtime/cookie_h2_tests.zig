@@ -183,6 +183,17 @@ test "WebSocket HTTP2 CookieJar covers accepted and rejected attempts" {
     defer rejected.deinit();
     try std.testing.expect(!rejected.accepted());
     try std.testing.expectEqual(@as(u16, 401), rejected.status());
+    var saw_set_cookie = false;
+    for (rejected.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "set-cookie")) {
+            saw_set_cookie = true;
+            try std.testing.expectEqualStrings(
+                "rejected=three; Path=/",
+                header.value,
+            );
+        }
+    }
+    try std.testing.expect(saw_set_cookie);
 
     const value = try jar.cookieHeaderValueAlloc(
         allocator,

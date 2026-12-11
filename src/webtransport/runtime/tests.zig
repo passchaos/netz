@@ -516,6 +516,14 @@ test "WebTransport development runtime sends explicit rejection" {
         "5",
         attempt.responseHeader("retry-after").?,
     );
+    var saw_retry_after = false;
+    for (attempt.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "retry-after")) {
+            saw_retry_after = true;
+            try std.testing.expectEqualStrings("5", header.value);
+        }
+    }
+    try std.testing.expect(saw_retry_after);
     try std.testing.expectEqualStrings(
         "9",
         attempt.responseHeader("content-length").?,

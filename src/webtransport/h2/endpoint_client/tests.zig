@@ -223,6 +223,14 @@ test "WebTransport HTTP2 EndpointClient owns multiplexed Sessions and stable han
     try std.testing.expect(!rejected.accepted());
     try std.testing.expectEqual(@as(u16, 429), rejected.status());
     try std.testing.expectEqualStrings("11", rejected.responseHeader("retry-after").?);
+    var saw_retry_after = false;
+    for (rejected.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "retry-after")) {
+            saw_retry_after = true;
+            try std.testing.expectEqualStrings("11", header.value);
+        }
+    }
+    try std.testing.expect(saw_retry_after);
     try std.testing.expectEqualStrings("later", rejected.body());
     try std.testing.expectEqualStrings("owned", rejected.trailers()[0].value);
 

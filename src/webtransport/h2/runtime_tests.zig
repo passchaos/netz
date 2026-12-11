@@ -267,6 +267,14 @@ test "WebTransport HTTP2 invalid CONNECT and Init reject only their streams" {
     try std.testing.expect(!rejected.accepted());
     try std.testing.expectEqual(@as(u16, 429), rejected.status());
     try std.testing.expectEqualStrings("7", rejected.responseHeader("retry-after").?);
+    var saw_retry_after = false;
+    for (rejected.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "retry-after")) {
+            saw_retry_after = true;
+            try std.testing.expectEqualStrings("7", header.value);
+        }
+    }
+    try std.testing.expect(saw_retry_after);
     try std.testing.expectEqualStrings("try later", rejected.body());
     try std.testing.expectEqual(@as(usize, 1), rejected.trailers().len);
     try std.testing.expectEqualStrings("x-rejection", rejected.trailers()[0].name);

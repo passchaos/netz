@@ -25,7 +25,8 @@ protected single-session layer over an already-established HTTP/3 connection
 `EndpointServer` own multiple sessions over one endpoint. The HTTP/2 capsule
 variant follows the same client/server/endpoint split under `webtransport.h2`.
 `HandshakeClientSession.connectAttempt*` preserves a non-2xx Extended CONNECT
-response for application inspection (`status()`/`body()`/`responseHeader()`);
+response for application inspection (`status()`/`headers()`/`body()`/
+`responseHeader()`);
 on the server, `PendingSession.rejectWithBody` consumes the pending session and
 returns the rejected request owner. The HTTP/2 endpoint mirrors this through
 `EndpointClient.connectAttempt*` and `PendingRequest.rejectWithTimeout`. See
@@ -34,8 +35,8 @@ returns the rejected request owner. The HTTP/2 endpoint mirrors this through
 
 WebSocket mirrors the same admission split: `Client.connectAttempt*` (HTTP/1.1
 Upgrade), `H2Client.openAttempt*` (RFC 8441) and `H3Client.connectAttempt*`
-(RFC 9220) preserve a final non-101/non-2xx response for `status()`/`body()`/
-`trailers()` inspection, while the plain helpers keep their established
+(RFC 9220) preserve a final non-101/non-2xx response for `status()`/
+`headers()`/`body()`/`trailers()` inspection, while the plain helpers keep their established
 mapping (`InvalidResponse` on HTTP/1.1 and HTTP/3, `InvalidStatus` on HTTP/2).
 Servers reject through `PendingUpgrade.reject`, `PendingH2Upgrade.rejectWithBody`
 and the HTTP/3 `PendingUpgrade.rejectWithBody`; an HTTP/2 rejection resets only

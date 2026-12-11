@@ -1419,6 +1419,10 @@ test "WebSocket HTTP3 caller server session restores after rejection" {
     try std.testing.expectEqualStrings("denied", rejected.responseHeader(
         "x-admission",
     ).?);
+    try std.testing.expectEqualStrings(
+        "denied",
+        findHeader(rejected.headers(), "x-admission").?,
+    );
     try std.testing.expectEqualStrings("not allowed", rejected.body());
     try std.testing.expectEqualStrings(
         "true",

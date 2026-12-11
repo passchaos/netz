@@ -1802,6 +1802,10 @@ pub const H2ConnectAttempt = struct {
         return self.response.status;
     }
 
+    pub fn headers(self: H2ConnectAttempt) []const http2.Hpack.HeaderField {
+        return self.response.headers;
+    }
+
     pub fn responseHeader(
         self: H2ConnectAttempt,
         name: []const u8,
