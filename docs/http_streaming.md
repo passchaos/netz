@@ -624,6 +624,6 @@ streaming fallback; receive-credit release is a separate named send option.
 
 The earlier `tls_material` relative-import, missing `grpc/http2/mod.zig` and
 `cds/decode.zig` `type_url` shadowing blockers were fixed in
-`43809172 feat(grpc): publish CDS upstream TLS clusters`. Targeted
+`6b6ee73a0 feat(grpc): publish CDS upstream TLS clusters`. Targeted
 `xds`, `delta` and `test-package` gates pass; weft can rebuild against that
 commit or later.
