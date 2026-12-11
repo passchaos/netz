@@ -610,6 +610,12 @@ pub const specs = [_]Spec{
         .description = "Run the WSS echo example with a pinned server key",
     },
     .{
+        .exe_name = "netz-websocket-mutual-tls",
+        .path = "examples/websocket/wss_mutual_tls.zig",
+        .run_step = "run-websocket-mutual-tls",
+        .description = "Require a client certificate on a WSS Upgrade",
+    },
+    .{
         .exe_name = "netz-websocket-h2-echo",
         .path = "examples/websocket/websocket_h2_echo.zig",
         .run_step = "run-websocket-h2-echo",

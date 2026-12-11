@@ -542,7 +542,10 @@ try client.sendClose(.normal_closure, "bye");
   return `error.DeadlineUnsupported`. See
   `zig build run-websocket-stream-adapter`.
 - WSS TLS: `.vail_tls = .{ .server_verifier = ..., .identity = ..., .alpn_protocols = &.{"http/1.1"} }`
-  on the client and `TlsListenOptions.alpn_protocols` on the server. WSS is an
+  on the client and `TlsListenOptions.alpn_protocols` on the server. A server
+  requires client certificates with `TlsListenOptions.client_auth` and exposes
+  the chain through `peerCertificates()`; see `run-websocket-mutual-tls`. WSS
+  is an
   HTTP/1.1 Upgrade, so a negotiated protocol other than `http/1.1` fails with
   `error.InvalidAlpn`; a missing ALPN remains accepted for legacy peers.
   RFC 8441 over TLS uses `http2.runtime.TlsServer` and
@@ -589,6 +592,7 @@ try client.sendClose(.normal_closure, "bye");
 Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-close` (close code/reason handshake),
 `zig build run-websocket-wss-echo` (WSS with a pinned server key),
+`zig build run-websocket-mutual-tls` (WSS client certificate),
 `zig build run-websocket-h2-echo` (RFC 8441 over cleartext HTTP/2),
 `zig build run-websocket-h2-tls-echo` (RFC 8441 over TLS/ALPN `h2`),
 `zig build run-websocket-h3-echo` (RFC 9220 over QUIC/TLS),
