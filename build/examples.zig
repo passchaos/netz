@@ -138,6 +138,12 @@ pub const specs = [_]Spec{
         .description = "Cancel an HTTP/2 pushed stream with RST_STREAM",
     },
     .{
+        .exe_name = "netz-http2-push-disabled",
+        .path = "examples/http/http2_push_disabled.zig",
+        .run_step = "run-http2-push-disabled",
+        .description = "Skip PUSH_PROMISE when the client disables push",
+    },
+    .{
         .exe_name = "netz-http2-goaway",
         .path = "examples/http/http2_goaway.zig",
         .run_step = "run-http2-goaway",
