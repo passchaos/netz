@@ -35,6 +35,12 @@ rc=0.
 The endpoint example was later updated to read the negotiated protocol through
 the shared `applicationProtocol()` accessor. The scoped
 `zig build run-webtransport-h2-endpoint` rerun returned rc=0 and printed
-`WebTransport H2 endpoint ok: sessions=1 datagrams=1 protocol=echo`; the
-188-spec compile gate above remains the recorded full-gate evidence at
-`f428bfb64`.
+`WebTransport H2 endpoint ok: sessions=1 datagrams=1 protocol=echo`.
+
+## Re-run at 885fdc0fb
+
+After the shared `applicationProtocol()` accessor landed and the endpoint and
+listener examples were updated, the same gate command was rerun at
+`885fdc0fb`: **rc=0, 0 compilation errors**, 1606.40 seconds real (26 minutes
+47 seconds inside the guard), guard peak 12,000 MiB. The step still covers
+all 188 specs; the full example set was rebuilt.
