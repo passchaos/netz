@@ -980,7 +980,7 @@ The cross-protocol resource table lives in
 | QUIC CRYPTO reassembly | 256 KiB (`max_crypto_buffer`) |
 | QUIC 1-RTT datagram | Starts at 1200 bytes (`one_rtt.Config`); DPLPMTUD default-on for handshake connections (1472 ceiling), preconfigured transports opt in |
 | WebSocket frame/message | 16 MiB |
-| WebTransport | `Limits` session/stream/DATAGRAM queues |
+| WebTransport | `Limits` session/stream/DATAGRAM queues; HTTP/2 `EndpointClient` bounds `max_sessions`/`max_queued_commands`, `EndpointServer` adds `max_pending_sessions`/`max_request_waiters`, and `EndpointListener` bounds `max_connections`/`max_pending_requests`/`accept_workers` |
 
 ## 11. Where to go next
 
