@@ -363,7 +363,8 @@ TLS/h2 connection owned by `h2.EndpointServer`, one accepted Session and one
 echoed DATAGRAM. `run-webtransport-h2-listener` serves two sequential TLS/h2
 connections through `h2.EndpointListener`, which owns the listener and a
 bounded per-connection `EndpointServer` table; the example reuses a single
-connection slot for both clients. `run-webtransport-h2-reconnecting` rotates the TLS/h2
+connection slot for both clients and starts one connection-wide TLS key update
+per accepted Session. `run-webtransport-h2-reconnecting` rotates the TLS/h2
 transport after the first generation: the old handle reports its terminal
 state, and a later `connect` lands on a new connection generation through
 `h2.ReconnectingEndpointClient`. `run-webtransport-application-protocol`
