@@ -30,4 +30,4 @@ rc=0.
 
 The example's `consume` callback now rejects any body byte that arrives before
 the head callback (`error.HeadBeforeBody`), so the scoped run also locks the
-head-before-body ordering.
+head-before-body ordering. The Linux rerun at `3721eb7c7` also returned rc=0.
