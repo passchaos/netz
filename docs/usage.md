@@ -155,10 +155,10 @@ std.debug.print("{t} {d}: {s}\n", .{
   (HTTP/1.1, h2c and HTTP/3) and [http_digest.md](http_digest.md).
 - Server push: HTTP/2 clients opt in with `.enable_push = true`, then read a
   promise and its response with `readPushPromise`/`readPushedResponse`; H3
-  clients send `sendMaxPushId`, then consume `receivePush()` or decline a
-  promised push with `cancelPush(push_id)`. HTTP/2 servers reserve a promised
-  stream with `promisePush(parent_stream_id, request_headers)` and write its
-  response with `writePushedResponse`; H3 servers use
+  handshake clients send `sendMaxPushId`, then consume `receivePush()` or
+  decline a promised push with `cancelPush(push_id)`. HTTP/2 servers reserve
+  a promised stream with `promisePush(parent_stream_id, request_headers)` and
+  write its response with `writePushedResponse`; H3 servers use
   `sendResponseWithPush(request_stream_id, response, ServerPush{...})`. H3
   handshake clients can also consume pushes incrementally:
   `receivePushEvent*` returns promised-response events, and
