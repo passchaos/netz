@@ -1,6 +1,6 @@
 # Examples compile gate — 2026-12-10
 
-Base revision: `ce336aa64`, Zig 0.16.0, macOS aarch64.
+Base revision: `556c7ec06`, Zig 0.16.0, macOS aarch64.
 
 ```sh
 zig build examples -j1 --summary failures
@@ -17,10 +17,10 @@ and benchmark examples after the RFC 10069 per-path refactor:
   `bench_quic_one_rtt_send.zig`, `bench_quic_datagram.zig`:
   `connection.congestion` moved under `connection.path0.congestion`.
 
-The fixes are in `ce336aa64`; the rerun above is the passing evidence. This is
+The fixes are in `556c7ec06`; the rerun above is the passing evidence. This is
 a compile gate, not a runtime or performance measurement.
 
-## Re-run at `e6dce1f48`
+## Re-run at `661b6fc8f`
 
 The gate was rerun after the examples and API-documentation pass, including
 the new HTTP/2 push, HTTP/3 push, QUIC 0-RTT, QUIC multipath failover,
@@ -28,7 +28,7 @@ WebTransport close and WebSocket H3 examples. Result: **rc=0, 0 compilation
 errors** (about 29.5 minutes on the shared host; the module doc-comment
 changes invalidated the example build cache).
 
-## Re-run at `45c05456d`
+## Re-run at `5483a2dbf`
 
 The gate was rerun after the examples and documentation pass that added the
 HTTP/1.1 Upgrade/CONNECT/pipeline/respondAndClose/forward-proxy examples, the

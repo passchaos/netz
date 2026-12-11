@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "feature": "WebTransport browser-facing interop on aarch64 macOS",
   "decision": "Chrome gate re-passed after the QUIC sent-packet retirement, exact packet reserve and receive-batch drain changes",
-  "head": "7898b7cd",
+  "head": "0cb4217c",
   "host": "aarch64-macos",
   "zig_version": "0.16.0",
   "chrome": {

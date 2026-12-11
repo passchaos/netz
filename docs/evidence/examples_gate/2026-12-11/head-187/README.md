@@ -1,6 +1,6 @@
 # Examples compile gate — 2026-12-11 (187 specs)
 
-Base revision: `542a352d9`, Zig 0.16.0, macOS aarch64.
+Base revision: `e7e91bdf0`, Zig 0.16.0, macOS aarch64.
 
 ```sh
 zig build examples -j4 --summary failures

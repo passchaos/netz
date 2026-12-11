@@ -1,6 +1,6 @@
 # Examples compile gate — 2026-12-11 (188 specs)
 
-Base revision: `89d932526`, Zig 0.16.0, macOS aarch64.
+Base revision: `f428bfb64`, Zig 0.16.0, macOS aarch64.
 
 ```sh
 zig build examples -j4 --summary failures
@@ -25,5 +25,5 @@ at this revision, and `zig build run-webtransport-h2-listener` prints
 `WebTransport H2 listener ok: connections=2 datagrams=2 protocol=echo`.
 
 Cross-platform check: the listener example was rerun on the Linux x86_64 host
-at `e8f0991c4` (Zig 0.16.0, remote Ubuntu). It printed the same line and
+at `63a711431` (Zig 0.16.0, remote Ubuntu). It printed the same line and
 returned rc=0.

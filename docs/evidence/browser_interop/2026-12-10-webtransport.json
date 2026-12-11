@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-10",
   "feature": "Chrome WebTransport interop at HEAD",
-  "head": "e115e61a",
+  "head": "bf52c2a1",
   "host": "aarch64-macos",
   "zig_version": "0.16.0",
   "browser": {

@@ -65,26 +65,26 @@ the current evidence.
   [the Linux evidence](evidence/core_protocol_acceptance/2026-12-10-head-linux/README.md)
   and
   [the macOS evidence](evidence/core_protocol_acceptance/2026-12-10-head-macos/README.md).
-- Focused recheck: the 2026-12-11 run at `c8bbaedbe` covers the only sources
+- Focused recheck: the 2026-12-11 run at `4bfae6315` covers the only sources
   changed since the 2026-12-10 HEAD acceptance (WebSocket and WebTransport
   attempt inspection plus the H3 endpoint rejection surface). WebSocket passes
   575 + 1 skipped and WebTransport passes 805 + 2 skipped; the
   `test-webtransport` build step's spurious `failed command:` line was
   contradicted by direct test-binary execution. Follow-up regression tests at
-  `d10fb279` and `6e116d33` lock the tunnel CLOSE auto-ack and duplex
+  `b094a50b` and `3d524bc3` lock the tunnel CLOSE auto-ack and duplex
   peer-CLOSE code/reason contracts, raising the direct WebTransport count to
   807 passed, 2 skipped; the duplex filter also passes natively on the Linux
-  x86_64 host at `1d063bcd4`. See
+  x86_64 host at `06d415980`. See
   [the focused root evidence](evidence/protocol_roots/2026-12-11/README.md).
-- Examples: the 2026-12-11 gate at `349c2d2e9` compiles all 186 specs
+- Examples: the 2026-12-11 gate at `5613fda71` compiles all 186 specs
   (134 `run-*` examples and 52 benchmarks) with rc=0; the run reused the warm
   cache from the 181-spec gate earlier the same day. A follow-up gate at
-  `542a352d9` compiles all 187 specs (135 `run-*` examples and 52 benchmarks)
+  `e7e91bdf0` compiles all 187 specs (135 `run-*` examples and 52 benchmarks)
   with rc=0 in 1612 seconds, covering the new HTTP/2 duplex CLOSE example. A
-  third gate at `89d932526` compiles all 188 specs (136 `run-*` examples and
+  third gate at `f428bfb64` compiles all 188 specs (136 `run-*` examples and
   52 benchmarks) with rc=0 in 1729 seconds, covering the new HTTP/2
   `EndpointListener` example; the listener example also runs natively on the
-  Linux x86_64 host at `e8f0991c4`. See
+  Linux x86_64 host at `63a711431`. See
   [the 186-spec gate evidence](evidence/examples_gate/2026-12-11/head-186/README.md),
   [the 187-spec gate evidence](evidence/examples_gate/2026-12-11/head-187/README.md)
   and [the 188-spec gate evidence](evidence/examples_gate/2026-12-11/head-188/README.md).

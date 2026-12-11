@@ -1,6 +1,6 @@
 # Focused protocol roots — 2026-12-11
 
-Base revision: `c8bbaedbe`, Zig 0.16.0, macOS aarch64.
+Base revision: `4bfae6315`, Zig 0.16.0, macOS aarch64.
 
 Recent changes touched only the WebSocket and WebTransport interface surfaces
 (`headers()` on every attempt layer, the H3 endpoint rejection inspection, and
@@ -56,7 +56,7 @@ All returned rc=0; the direct test binary reported
 `807 passed; 2 skipped; 0 failed` (two more than the table above).
 
 Cross-platform check: the duplex filter was rerun on the Linux x86_64 host at
-`1d063bcd4` (Zig 0.16.0, remote Ubuntu):
+`06d415980` (Zig 0.16.0, remote Ubuntu):
 
 ```sh
 ~/Temp/zig-x86_64-linux-0.16.0/zig build test-webtransport \

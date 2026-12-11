@@ -1,6 +1,6 @@
 # Examples compile gate — 2026-12-11 (181 specs)
 
-Base revision: `e9cb21355` (the worktree at gate start), Zig 0.16.0,
+Base revision: `a91286835` (the worktree at gate start), Zig 0.16.0,
 macOS aarch64.
 
 ```sh

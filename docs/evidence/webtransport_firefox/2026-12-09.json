@@ -4,7 +4,7 @@
   "gate": "interop-webtransport-firefox",
   "host": "x86_64-linux",
   "zig_version": "0.16.0",
-  "base_revision": "7898b7cd",
+  "base_revision": "0cb4217c",
   "firefox": {
     "version": "Mozilla Firefox 162.0",
     "reported_version": "firefox/162.0",

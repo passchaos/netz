@@ -1,10 +1,10 @@
 # Examples compile gate — 2026-12-11
 
-A later gate at `e9cb21355` covering 181 specs is recorded in
-[head-181/README.md](head-181/README.md); a warm-cache gate at `349c2d2e9`
+A later gate at `a91286835` covering 181 specs is recorded in
+[head-181/README.md](head-181/README.md); a warm-cache gate at `5613fda71`
 covering 186 specs is recorded in [head-186/README.md](head-186/README.md).
 
-Base revision: `d4e5c80f4` (the worktree at gate start; the two later
+Base revision: `9f1653f9a` (the worktree at gate start; the two later
 documentation-only commits do not affect compiled sources), Zig 0.16.0,
 macOS aarch64.
 
