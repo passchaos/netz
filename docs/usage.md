@@ -844,7 +844,19 @@ peers observe the negotiated v2 connection.
   `sendPathNewConnectionId` binds a CID to it, and `sendOnPath` /
   `sendManyProgressOnPath` send on it. The visitor's
   `ReceivedPacketView.path_id` reports the carrying path; `quic.path.Scheduler`
-  is a minimal round-robin/backup cursor. `run-quic-multipath` splits one
+  is a minimal round-robin/backup cursor. `pathStats(path_id)` snapshots one
+  path's validation, local/peer status, wire counters, in-flight bytes,
+  congestion window/availability, RTT, PTO backoff and ECN validation.
+  `sendPathStatus` advertises a local backup/available hint, `pathStatus`
+  reads the peer's requested status, and `nextSchedulablePath` skips
+  unvalidated, abandoned and peer-backup paths. `openPath` registers a
+  local-initiated path under the peer's MAX_PATH_ID and `acceptPath` registers
+  a peer-initiated path under the local ceiling; `sendMaxPathId`,
+  `peerMaxPathId` and `localMaxPathId` expose that negotiation.
+  `peerPathsBlocked`/`peerPathCidsBlocked` read the peer's informational
+  limits, `sendPathsBlocked`/`sendPathCidsBlocked` emit them, and
+  `sendPathRetireConnectionId` retires a path-bound CID.
+  `run-quic-multipath` splits one
   STREAM across path 0 and path 1; `run-quic-multipath -- --failover` sends the
   first half on path 1, calls `abandonPath`, and finishes on path 0. See
   [rfc10069_multipath_plan.md](rfc10069_multipath_plan.md) for the full
