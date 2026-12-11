@@ -23,3 +23,7 @@ Additions since the 188-spec gate:
 `zig build verify-examples-index` reports 189 specs across 12 README sections
 at this revision, and `zig build run-http1-flush-head` prints
 `HTTP/1 flushHead ok: head=200 body=body-after-head`.
+
+Cross-platform check: the example was also run on the Linux x86_64 host at
+`c19144b4c` (Zig 0.16.0, remote Ubuntu). It printed the same line and returned
+rc=0.
