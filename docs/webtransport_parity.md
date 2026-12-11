@@ -2350,7 +2350,8 @@ pending-request ring bound live transport and admission storage; queue pressure
 backpressures only the producing connection. Composite handles carry both
 connection and Session generations, so a disconnected slot can be reused
 without reviving an older Session. All DATAGRAM, virtual-stream, flow-control,
-drain/close and exporter operations route through the exact connection owner.
+drain/close, exporter and connection-wide key-update operations route through
+the exact connection owner.
 Listener shutdown requests every endpoint to stop before joining its workers;
 a retained pending request remains memory-safe and observes EndpointClosed.
 A real TLS regression admits two connections in either arrival order, routes
@@ -2359,7 +2360,9 @@ with a higher generation for a third connection, and closes with one retained
 pending request. Allocation-failure sweeps cover listener construction and
 partial accept-worker startup. A separate real-socket test holds one TLS worker
 on a silent TCP peer and requires another worker to finish an authenticated
-Session within the original three-second deadline.
+Session within the original three-second deadline. See
+`run-webtransport-h2-listener` for a runnable single-slot, two-connection
+example that also drives one key update per Session.
 Machine-readable evidence is recorded in
 `docs/evidence/webtransport_h2_endpoint_listener/2026-10-31.json`.
 
