@@ -124,10 +124,11 @@ retains its own copy after the caller abandons a queued command; the caller's
 slices only need to remain valid for the public call. Empty slices preserve
 payload order and FIN. `run-webtransport-h2-capsule-echo` demonstrates the path
 end to end.
-`receive*` delivers the peer CLOSE as `.closed` with its code and reason and
-automatically acknowledges it with code 0 and an empty reason. The session is
-terminal after that, so a later local `close*` reports `error.SessionClosed`;
-read the peer metadata from the event.
+`receive*` delivers the peer CLOSE as `.closed` with its code and reason. The
+blocking tunnel session acknowledges it with code 0 and an empty reason and
+becomes terminal; the duplex session surfaces the same event and finishes its
+request side without a CLOSE capsule. A later local `close*` on a terminal
+session reports `error.SessionClosed`; read the peer metadata from the event.
 Deadline and relative-timeout forms cover admission, receive, sends, control
 updates, drain, close, and retained-write resumption.
 
