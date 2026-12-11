@@ -2143,6 +2143,12 @@ Sessions reuse the complete Capsule/virtual-stream state machine, while
 rejections retain status, headers, bounded body and trailers. A real TLS test
 drives two accepted Sessions plus one rejected attempt on one connection,
 forces reverse sibling Capsule order, and completes independent CLOSE/FIN.
+Peer CLOSE is delivered as `.closed` with its code and reason; the tunnel
+Session acknowledges it with code 0 and an empty reason and becomes terminal,
+while a duplex Session FINs its own send direction without a CLOSE capsule, so
+the closing peer observes the FIN-derived code 0 and empty reason. Both shapes
+reject a later local close with `error.SessionClosed`. See
+`run-webtransport-h2-capsule-echo` and `run-webtransport-h2-duplex-close`.
 Direct Session callers must still serialize operations and own the HTTP/2 Connection;
 `h2.EndpointClient` now removes that restriction for clients: one background
 task owns the adopted connection, multiplexes commands and routed input, and
