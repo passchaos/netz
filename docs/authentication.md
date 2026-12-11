@@ -58,6 +58,7 @@ Runnable examples (all local and self-contained):
 | HTTP/2 mutual TLS | `zig build run-http2-mutual-tls` |
 | HTTP/3 mutual TLS | `zig build run-http3-mutual-tls` |
 | WSS client certificate | `zig build run-websocket-mutual-tls` |
+| RFC 8441 over TLS client certificate | `zig build run-websocket-h2-mutual-tls` |
 | WebSocket opening-handshake Bearer challenge | `zig build run-websocket-auth` |
 | WebSocket Origin allowlist | `zig build run-websocket-origin` |
 | WebTransport client certificate | `zig build run-webtransport-mutual-tls` |

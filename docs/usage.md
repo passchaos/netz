@@ -550,7 +550,9 @@ try client.sendClose(.normal_closure, "bye");
   HTTP/1.1 Upgrade, so a negotiated protocol other than `http/1.1` fails with
   `error.InvalidAlpn`; a missing ALPN remains accepted for legacy peers.
   RFC 8441 over TLS uses `http2.runtime.TlsServer` and
-  `Client.connectTlsHost` with ALPN `h2`; see `run-websocket-h2-tls-echo`.
+  `Client.connectTlsHost` with ALPN `h2`; client certificates use
+  `TlsListenOptions.client_auth` and `TlsConnectOptions.client_identity`. See
+  `run-websocket-h2-tls-echo` and `run-websocket-h2-mutual-tls`.
 - Close handshake: `sendClose(code, reason)` starts the close; the peer's
   reply arrives through `receiveFrame()`/`receiveMessage()` and
   `closeSent()`/`closeReceived()` report both directions. Parse the wire

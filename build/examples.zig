@@ -622,6 +622,12 @@ pub const specs = [_]Spec{
         .description = "Require a client certificate on a WSS Upgrade",
     },
     .{
+        .exe_name = "netz-websocket-h2-mutual-tls",
+        .path = "examples/websocket/websocket_h2_mutual_tls.zig",
+        .run_step = "run-websocket-h2-mutual-tls",
+        .description = "Require a client certificate on RFC 8441 over TLS",
+    },
+    .{
         .exe_name = "netz-websocket-h2-echo",
         .path = "examples/websocket/websocket_h2_echo.zig",
         .run_step = "run-websocket-h2-echo",
