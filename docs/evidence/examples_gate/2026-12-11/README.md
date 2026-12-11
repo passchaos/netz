@@ -1,5 +1,8 @@
 # Examples compile gate — 2026-12-11
 
+A later gate at `e9cb21355` covering 181 specs is recorded in
+[head-181/README.md](head-181/README.md).
+
 Base revision: `d4e5c80f4` (the worktree at gate start; the two later
 documentation-only commits do not affect compiled sources), Zig 0.16.0,
 macOS aarch64.
