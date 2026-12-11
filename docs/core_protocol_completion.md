@@ -5,6 +5,11 @@ WebTransport. Functional completeness and correctness are the current phase;
 comparative performance optimization follows their acceptance. Completing one
 feature or passing one selected suite does not complete this objective.
 
+Historical revision labels: short hashes in acceptance entries recorded before
+the 2026-12-11 identity migration may not resolve after the history rewrites.
+The evidence files, test logs and the current tree are authoritative; such a
+label identifies the recorded run rather than a currently fetchable commit.
+
 ## Requirements and authorities
 
 | Protocol | Contract to audit | Feature and interoperability authority |
