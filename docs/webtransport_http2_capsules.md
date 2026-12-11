@@ -207,8 +207,9 @@ TLS. [Peer address contracts](peer_addresses.md) cover Unix streams, proxy
 tunnels and native-query availability.
 
 The endpoint surface covers CONNECT attempts, DATAGRAM, virtual-stream open and
-send, consume/retire, RESET/STOP, credit grants, DRAIN/CLOSE, removal and
-exporters. Its destructor is an explicit abortive shutdown policy: queued work
+send, consume/retire, RESET/STOP, credit grants, DRAIN/CLOSE, key update,
+removal and exporters. Its destructor is an explicit abortive shutdown policy:
+queued work
 is completed with `EndpointClosed`, the worker is canceled and joined, every
 live Session is reset, and the owned HTTP/2 connection is closed.
 
