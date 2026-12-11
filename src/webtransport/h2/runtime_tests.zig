@@ -530,3 +530,92 @@ test "WebTransport HTTP2 tunnel CLOSE auto-acknowledges with an empty reason" {
     try std.testing.expectEqual(@as(u32, 0), peer.peer_code);
     try std.testing.expect(peer.peer_reason_empty);
 }
+
+test "WebTransport HTTP2 duplex peer CLOSE carries code and reason in both directions" {
+    var threaded = std.Io.Threaded.init(allocator, .{ .async_limit = .unlimited });
+    defer threaded.deinit();
+    const io = threaded.io();
+    var certificate: [tls.certificate_der_len]u8 = undefined;
+    try std.base64.standard.Decoder.decode(&certificate, tls.certificate_base64);
+    const key = try tls.serverKeyPair();
+    var server = try http2.runtime.TlsServer.listen(allocator, io, .{ .ip4 = .loopback(0) }, .{
+        .identity = .{ .certificate_chain = &.{&certificate}, .signer = .{ .ecdsa_p256_sha256 = .{ .key_pair = key } } },
+        .protocol_policy = .tls13_only,
+        .limits = .{ .enable_connect_protocol = true, .webtransport = credit },
+    });
+    defer server.deinit();
+
+    const Peer = struct {
+        server: *http2.runtime.TlsServer,
+
+        fn accept(owner: *http2.runtime.TlsServer, connection: *http2.runtime.Connection, path: []const u8) !wt.Session {
+            var pending = try wt.runtime.readDuplexRequestWithDeadline(connection, deadline(connection.io));
+            defer pending.deinit();
+            try std.testing.expectEqualStrings(path, pending.request.path);
+            return wt.runtime.acceptDuplexWithTimeout(owner.allocator, connection, &pending, .{}, .fromSeconds(3));
+        }
+
+        fn run(self: *@This()) !void {
+            var connection = try self.server.acceptWithTimeout(.fromSeconds(3));
+            defer connection.close();
+            var a = try accept(self.server, &connection, "/a");
+            defer a.deinit();
+            var b = try accept(self.server, &connection, "/b");
+            defer b.deinit();
+
+            const a_close = try a.receiveWithTimeout(.fromSeconds(3));
+            if (a_close != .closed) return error.TestUnexpectedResult;
+            try std.testing.expectEqual(@as(u32, 1), a_close.closed.code);
+            try std.testing.expectEqualStrings("client-done", a_close.closed.reason);
+            try std.testing.expectError(
+                error.SessionClosed,
+                a.closeWithTimeout(0, "late", .fromSeconds(3)),
+            );
+
+            try b.closeWithTimeout(2, "server-done", .fromSeconds(3));
+            const b_close = try b.receiveWithTimeout(.fromSeconds(3));
+            if (b_close != .closed) return error.TestUnexpectedResult;
+            try std.testing.expectEqual(@as(u32, 0), b_close.closed.code);
+            try std.testing.expect(b_close.closed.reason.len == 0);
+        }
+    };
+    var peer = Peer{ .server = &server };
+    var task = io.async(Peer.run, .{&peer});
+    defer _ = task.cancel(io) catch {};
+
+    var connection = try http2.runtime.Client.connectTlsAddressWithTimeout(
+        allocator,
+        io,
+        server.address(),
+        "localhost",
+        "localhost",
+        .{ .enable_connect_protocol = true, .webtransport = credit },
+        .{
+            .server_verifier = .{ .pinned_ecdsa_p256_public_key = key.public_key.toUncompressedSec1() },
+            .protocol_policy = .tls13_only,
+        },
+        .fromSeconds(3),
+    );
+    defer connection.close();
+
+    var a = try wt.runtime.connectDuplexWithTimeout(allocator, &connection, .{ .path = "/a", .authority = "localhost" }, .fromSeconds(3));
+    defer a.deinit();
+    var b = try wt.runtime.connectDuplexWithTimeout(allocator, &connection, .{ .path = "/b", .authority = "localhost" }, .fromSeconds(3));
+    defer b.deinit();
+
+    try a.closeWithTimeout(1, "client-done", .fromSeconds(3));
+    const a_close = try next(&a);
+    if (a_close != .closed) return error.TestUnexpectedResult;
+    try std.testing.expectEqual(@as(u32, 0), a_close.closed.code);
+    try std.testing.expect(a_close.closed.reason.len == 0);
+
+    const b_close = try next(&b);
+    if (b_close != .closed) return error.TestUnexpectedResult;
+    try std.testing.expectEqual(@as(u32, 2), b_close.closed.code);
+    try std.testing.expectEqualStrings("server-done", b_close.closed.reason);
+    try std.testing.expectError(
+        error.SessionClosed,
+        b.closeWithTimeout(0, "late", .fromSeconds(3)),
+    );
+    try task.await(io);
+}

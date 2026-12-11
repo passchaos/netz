@@ -126,9 +126,11 @@ payload order and FIN. `run-webtransport-h2-capsule-echo` demonstrates the path
 end to end.
 `receive*` delivers the peer CLOSE as `.closed` with its code and reason. The
 blocking tunnel session acknowledges it with code 0 and an empty reason and
-becomes terminal; the duplex session surfaces the same event and finishes its
-request side without a CLOSE capsule. A later local `close*` on a terminal
-session reports `error.SessionClosed`; read the peer metadata from the event.
+becomes terminal; a duplex session surfaces the same event, finishes its own
+send direction without a CLOSE capsule, and the closing peer observes a
+FIN-derived `.closed` with code 0 and an empty reason. A later local `close*`
+on a terminal session reports `error.SessionClosed`; read the peer metadata
+from the event.
 Deadline and relative-timeout forms cover admission, receive, sends, control
 updates, drain, close, and retained-write resumption.
 

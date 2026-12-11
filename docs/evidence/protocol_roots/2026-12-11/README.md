@@ -28,21 +28,29 @@ directly to obtain authoritative counts:
 The direct runs confirm the `failed command:` line was build-runner noise, not
 a test failure. The WebSocket and WebTransport roots pass at this revision.
 
-## Follow-up: HTTP/2 tunnel CLOSE auto-ack regression
+## Follow-up: HTTP/2 CLOSE regression tests
 
-The tunnel-session CLOSE contract documented in
-`docs/webtransport_http2_capsules.md` (peer CLOSE is auto-acknowledged with code
-0 and an empty reason, and the session then becomes terminal) previously had
-example-level coverage only. It is now locked by a runtime regression test:
+The CLOSE contracts documented in `docs/webtransport_http2_capsules.md` (peer
+CLOSE is acknowledged by a tunnel session with code 0 and an empty reason, and
+a duplex session surfaces the peer code/reason before FINing its own send
+direction) previously had example-level coverage only. Two runtime regression
+tests in `src/webtransport/h2/runtime_tests.zig` now lock them:
 
-`WebTransport HTTP2 tunnel CLOSE auto-acknowledges with an empty reason`
-(`src/webtransport/h2/runtime_tests.zig`), exercising the regular tunnel
-acceptance path (`readRequestWithTimeout` + `acceptWithTimeout`).
+- `WebTransport HTTP2 tunnel CLOSE auto-acknowledges with an empty reason`
+  exercises the regular tunnel acceptance path (`readRequestWithTimeout` +
+  `acceptWithTimeout`).
+- `WebTransport HTTP2 duplex peer CLOSE carries code and reason in both
+  directions` exercises the runtime duplex accept path
+  (`readDuplexRequestWithDeadline` + `acceptDuplexWithTimeout`): the peer that
+  receives CLOSE reads its code/reason and FINs its own send direction, while
+  the closing peer observes a FIN-derived `.closed` with code 0 and an empty
+  reason.
 
 ```sh
 zig build test-webtransport -Dtest-filter="tunnel CLOSE auto-acknowledges" -j1
+zig build test-webtransport -Dtest-filter="duplex peer CLOSE carries" -j1
 zig build test-webtransport -j4 --summary failures
 ```
 
-Both returned rc=0; the direct test binary reported
-`806 passed; 2 skipped; 0 failed` (one more than the table above).
+All returned rc=0; the direct test binary reported
+`807 passed; 2 skipped; 0 failed` (two more than the table above).
