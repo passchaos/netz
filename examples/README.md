@@ -26,8 +26,8 @@ targets.
 ```text
 examples/
   http/          HTTP/1.1, HTTP/2 h2c, HTTP/3, unified client recipes
-                 (forms, JSON, auth, download, multipart, cookies, redirects),
-                 streaming and chunked bodies
+                 (forms, JSON, auth, download, multipart, cookies, redirects,
+                 digests, SOCKS5), streaming and chunked bodies
   quic/          preconfigured-key, handshake, datagram, close, 0-RTT,
                  key-update and multipath smoke tests
   websocket/     WebSocket echo, WSS, RFC 8441/9220, compression, custom
