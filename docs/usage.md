@@ -872,6 +872,12 @@ peers observe the negotiated v2 connection.
   bytes received/read, the highest received offset, buffered availability,
   the receive limit/window, first-arrival time, final size, RESET and sent
   STOP state. Both return null for an unknown or already-retired stream.
+- Connection accounting: `Connection.stats()` returns packet/byte counters
+  (sent/received/lost), in-flight and congestion state, the effective and
+  capped pacing rate, stream creation/active/closed-range counts, DATAGRAM
+  counters and queue depth, RTT samples, recovery/PTO state, ECN and
+  authentication failures, key-update counters, failed path validations, and
+  packet-space/recovery-queue statistics; `lossRate()` derives lost/sent.
 
 ## 9. Deadline, close and error conventions
 
