@@ -551,6 +551,10 @@ pub const Session = struct {
         if (timeout.nanoseconds <= 0) return error.Timeout;
         return self.drainWithDeadline(.fromNow(self.connection().io, .{ .raw = timeout, .clock = .awake }));
     }
+    /// Sends a CLOSE capsule and FINs the Session's send direction. A Session
+    /// that is already terminal, for example after a peer CLOSE, reports
+    /// `error.SessionClosed`; read the peer code and reason from the delivered
+    /// `.closed` event instead.
     pub fn closeWithDeadline(self: *Session, code: u32, reason: []const u8, deadline: std.Io.Clock.Timestamp) Error!void {
         return self.submit(.{ .close_session = .{ .code = code, .reason = reason } }, deadline);
     }
@@ -567,6 +571,12 @@ pub const Session = struct {
 
     /// Payloads remain valid until the next public receive call, including
     /// while an outgoing operation drives flow-control progress.
+    ///
+    /// A peer CLOSE is delivered once as `.closed` with its code and reason.
+    /// The blocking tunnel Session acknowledges it with code 0 and an empty
+    /// reason and becomes terminal; a duplex Session FINs its own send
+    /// direction without a CLOSE capsule, so the closing peer observes the
+    /// FIN-derived code 0 and an empty reason.
     pub fn receiveWithDeadline(self: *Session, deadline: std.Io.Clock.Timestamp) Error!Event {
         self.delivered_storage.deinit(self.allocator);
         self.delivered_storage = .empty;
