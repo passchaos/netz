@@ -45,3 +45,11 @@ macOS and Linux runs are recorded in
 [the 188-spec evidence](../head-188/README.md). At `5139656f0`,
 `zig build verify-examples-index` still reports 189 specs across 12 README
 sections, and a local link/anchor audit reports zero missing targets.
+
+## Re-run at 9797392b0
+
+After the listener example gained the DATAGRAM + virtual-stream echo and the
+listener key-update tests were extended, the same gate command was rerun at
+`9797392b0`: **rc=0, 0 compilation errors**, 1528.31 seconds real (25 minutes
+28 seconds inside the guard), guard peak 11,742 MiB. The step still covers all
+189 specs; the full example set was rebuilt.

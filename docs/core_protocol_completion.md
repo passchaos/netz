@@ -104,7 +104,9 @@ the current evidence.
   `7f208d0f0` compiles all 189 specs (137 `run-*` examples and 52 benchmarks)
   with rc=0 in 1652 seconds, covering the new HTTP/1 `flushHead` long-polling
   example. A rerun at `c69a5601b`, after the listener key-update forwarding,
-  recompiles all 189 specs with rc=0 in 1571 seconds. See
+  recompiles all 189 specs with rc=0 in 1571 seconds. A second rerun at
+  `9797392b0`, after the listener stream echo and test extensions, recompiles
+  all 189 specs with rc=0 in 1528 seconds. See
   [the 186-spec gate evidence](evidence/examples_gate/2026-12-11/head-186/README.md),
   [the 187-spec gate evidence](evidence/examples_gate/2026-12-11/head-187/README.md),
   [the 188-spec gate evidence](evidence/examples_gate/2026-12-11/head-188/README.md)
