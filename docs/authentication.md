@@ -1,6 +1,6 @@
 # Authentication surfaces
 
-Reviewed against the public source surfaces on 2026-11-20. The credential
+Reviewed against the public source surfaces on 2026-12-11. The credential
 transport, identity verifier and application authorization policy are separate
 layers; protocol handshake checks do not establish a logged-in application user.
 

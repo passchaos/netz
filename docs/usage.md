@@ -601,6 +601,8 @@ Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-close` (close code/reason handshake),
 `zig build run-websocket-wss-echo` (WSS with a pinned server key),
 `zig build run-websocket-mutual-tls` (WSS client certificate),
+`zig build run-websocket-h2-mutual-tls` (RFC 8441 over TLS client certificate),
+`zig build run-websocket-h3-mutual-tls` (RFC 9220 client certificate),
 `zig build run-websocket-h2-echo` (RFC 8441 over cleartext HTTP/2),
 `zig build run-websocket-h2-tls-echo` (RFC 8441 over TLS/ALPN `h2`),
 `zig build run-websocket-h3-echo` (RFC 9220 over QUIC/TLS),
@@ -761,8 +763,11 @@ sessions multiplexed on one QUIC connection through
 (endpoint rejection inspected through `OpenResult.rejected`), `zig build run-webtransport-endpoint-serve`
 (the callback-driven `serveUntil` loop with a policy rejection),
 `zig build run-webtransport-h2-capsule-echo` (HTTP/2 capsule streams with
-slice sends) and `zig build run-webtransport-h2-endpoint` (HTTP/2 capsule
-sessions through the endpoint layer).
+slice sends), `zig build run-webtransport-h2-endpoint` (HTTP/2 capsule
+sessions through the endpoint layer),
+`zig build run-webtransport-mutual-tls` (H3 client certificate) and
+`zig build run-webtransport-h2-mutual-tls` (HTTP/2 capsule client
+certificate).
 
 ## 8. QUIC directly
 
