@@ -557,6 +557,10 @@ pub const RequestWriter = struct {
         );
     }
 
+    /// Read the response head through `begin` and stream body bytes through
+    /// `consume`. `begin` runs once with the final head before the first
+    /// `consume` call; trailers remain on the returned response. Release the
+    /// response with `deinit`.
     pub fn readResponseStreamingWithHead(
         self: *RequestWriter,
         context: anytype,
