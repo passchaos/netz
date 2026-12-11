@@ -39,3 +39,7 @@ was updated, the same gate command was rerun at `c69a5601b`: **rc=0, 0
 compilation errors**, 1570.62 seconds real (26 minutes 10 seconds inside the
 guard), guard peak 12,672 MiB. The step still covers all 189 specs; the full
 example set was rebuilt.
+
+The listener example was later extended with a virtual-stream echo; its scoped
+macOS and Linux runs are recorded in
+[the 188-spec evidence](head-188/README.md).
