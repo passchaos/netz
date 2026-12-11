@@ -1,0 +1,31 @@
+# Six protocol roots — 2026-12-11 (HEAD)
+
+Base revision: `9a8b1c2d2`, Zig 0.16.0, macOS aarch64.
+
+This run re-validates the complete tree after the 2026-12-11 repository
+identity migration and the HTTP/2 WebTransport close and application-protocol
+work. The six focused roots were built and run in sequence:
+
+```sh
+zig build test-http1 -j4 --summary all
+zig build test-http2 -j4 --summary all
+zig build test-http3 -j4 --summary all
+zig build test-quic -j4 --summary all
+zig build test-websocket -j4 --summary all
+zig build test-webtransport -j4 --summary all
+```
+
+| Root | Result | Guard peak |
+| --- | --- | --- |
+| HTTP/1.1 | 512 passed (512) | 3,910 MiB |
+| HTTP/2 | 1,014 passed (1,014) | 4,552 MiB |
+| HTTP/3 | 1,013 passed, 4 skipped (1,017) | 4,066 MiB |
+| QUIC | 1,206 passed, 26 skipped (1,232) | 3,750 MiB |
+| WebSocket | 575 passed, 1 skipped (576) | 4,342 MiB |
+| WebTransport | 807 passed, 2 skipped (809) | 181 MiB |
+
+All six steps returned rc=0 with zero failures. The WebTransport count
+includes the tunnel CLOSE auto-ack and duplex peer-CLOSE regressions and the
+endpoint application-protocol assertions recorded in
+`docs/evidence/protocol_roots/2026-12-11/README.md`. The low WebTransport
+guard peak reflects cache reuse from the immediately preceding examples gate.
