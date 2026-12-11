@@ -72,6 +72,10 @@ the current evidence.
   `test-webtransport` build step's spurious `failed command:` line was
   contradicted by direct test-binary execution. See
   [the focused root evidence](evidence/protocol_roots/2026-12-11/README.md).
+- Examples: the 2026-12-11 gate at `349c2d2e9` compiles all 186 specs
+  (134 `run-*` examples and 52 benchmarks) with rc=0; the run reused the warm
+  cache from the 181-spec gate earlier the same day. See
+  [the 186-spec gate evidence](evidence/examples_gate/2026-12-11/head-186/README.md).
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
 - Independent HTTP/1.1 and HTTP/2 peers: the 2026-12-07 aarch64 macOS
