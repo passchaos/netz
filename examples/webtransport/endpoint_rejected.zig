@@ -1,8 +1,8 @@
 //! WebTransport over HTTP/3 endpoint-level rejection.
 //!
 //! `EndpointServer` receives the Extended CONNECT as a `session_request` and
-//! rejects `/denied` with a stream-scoped response, leaving the shared
-//! connection usable. `EndpointClient.openSessionAttempt` inspects the
+//! rejects `/denied` with a header-only stream-scoped response, leaving the
+//! shared connection usable. `EndpointClient.openSessionAttempt` inspects the
 //! rejection through `OpenResult.rejected` (`status()`/`headers()`), then the
 //! same endpoint opens `/allowed` and echoes one DATAGRAM.
 
@@ -192,6 +192,11 @@ pub fn main(init: std.process.Init) !void {
                 }
             }
             if (!saw_policy) return error.MissingPolicyHeader;
+            // The endpoint rejection is header-only; a full entity belongs to
+            // the handshake-layer rejectWithBody.
+            if (rejection.body().len != 0 or rejection.trailers().len != 0) {
+                return error.UnexpectedRejectionEntity;
+            }
         },
     }
 

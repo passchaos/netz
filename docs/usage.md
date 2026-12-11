@@ -678,9 +678,12 @@ server address is already resolved (the address-based form shown in
   next session. On HTTP/3, a complete rejection restores a caller-owned
   `HandshakeClient`, which can then open the next session on the same
   connection; `EndpointClient.openSessionAttempt*` exposes the same inspection
-  through `OpenResult.rejected`. See `run-webtransport-connect-rejected`,
-  `run-webtransport-h2-connect-rejected` and
-  `run-webtransport-endpoint-rejected`.
+  through `OpenResult.rejected`. The endpoint server's `reject` is header-only
+  because it must not block the shared dispatcher; use the handshake
+  `PendingSession.rejectWithBody`/`PendingHandshakeSession.rejectWithBody` when
+  the rejection needs a body or trailers. See
+  `run-webtransport-connect-rejected`, `run-webtransport-h2-connect-rejected`
+  and `run-webtransport-endpoint-rejected`.
 - Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
   key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and
   `keyUpdateAwaitingAck()` report the phase state on clients, servers and
