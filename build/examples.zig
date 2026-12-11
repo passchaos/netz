@@ -720,6 +720,12 @@ pub const specs = [_]Spec{
         .description = "Negotiate a WebTransport application protocol over HTTP/3",
     },
     .{
+        .exe_name = "netz-webtransport-mutual-tls",
+        .path = "examples/webtransport/mutual_tls.zig",
+        .run_step = "run-webtransport-mutual-tls",
+        .description = "Require a client certificate on a WebTransport session",
+    },
+    .{
         .exe_name = "netz-webtransport-connect-rejected",
         .path = "examples/webtransport/connect_rejected.zig",
         .run_step = "run-webtransport-connect-rejected",
