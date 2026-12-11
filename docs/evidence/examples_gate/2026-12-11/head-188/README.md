@@ -52,4 +52,5 @@ The listener example's client side now reads the negotiated protocol through
 
 The listener example now also starts a connection-wide key update through
 `EndpointListener.initiateKeyUpdateWithTimeout` and checks
-`localKeyUpdateCount` on each accepted handle. The scoped run remained rc=0.
+`localKeyUpdateCount` on each accepted handle. The scoped run remained rc=0;
+the same variant also returned rc=0 on the Linux x86_64 host at `e44218913`.
