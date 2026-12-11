@@ -414,6 +414,12 @@ pub const specs = [_]Spec{
         .description = "HTTP/2 over TLS with the unified client",
     },
     .{
+        .exe_name = "netz-http2-mutual-tls",
+        .path = "examples/http/http2_mutual_tls.zig",
+        .run_step = "run-http2-mutual-tls",
+        .description = "Require and present a client certificate over HTTP/2 TLS",
+    },
+    .{
         .exe_name = "netz-http-alpn-server",
         .path = "examples/http/alpn_server.zig",
         .run_step = "run-http-alpn-server",

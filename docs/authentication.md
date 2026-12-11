@@ -48,6 +48,20 @@ Buffered HTTP requests (`Request.from`/`OwnedRequest.from`/
 surfaces (`peerAddress()`) expose the transport peer for IP-based policy
 alongside certificate and token checks.
 
+Runnable examples (all local and self-contained):
+
+| Scenario | Command |
+| --- | --- |
+| HTTP 401 challenge with Basic/Bearer | `zig build run-http-client-auth` |
+| Private CA trust | `zig build run-http-custom-ca` |
+| HTTP/1.1 mutual TLS | `zig build run-http-mutual-tls` |
+| HTTP/2 mutual TLS | `zig build run-http2-mutual-tls` |
+| HTTP/3 mutual TLS | `zig build run-http3-mutual-tls` |
+| WSS client certificate | `zig build run-websocket-mutual-tls` |
+| WebSocket opening-handshake Bearer challenge | `zig build run-websocket-auth` |
+| WebSocket Origin allowlist | `zig build run-websocket-origin` |
+| WebTransport client certificate | `zig build run-webtransport-mutual-tls` |
+
 ## MQTT
 
 `mqtt.runtime.ConnectOptions.username` and `password` populate CONNECT.

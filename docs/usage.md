@@ -142,7 +142,7 @@ std.debug.print("{t} {d}: {s}\n", .{
   `.tls.client_identity` adds mTLS (raw H3:
   `http3.handshake.handshake.client_identity`; servers require it with
   `handshake.client_auth`). See `run-http-https-client`, `run-http-custom-ca`,
-  `run-http-mutual-tls` and `run-http3-mutual-tls`.
+  `run-http-mutual-tls`, `run-http2-mutual-tls` and `run-http3-mutual-tls`.
 - Content coding: send `netz.http.content_coding.accept_encoding`, then call
   `response.decodeContentAlloc(allocator, max_output)` or
   `decodeContentInto(out, scratch)` to decode gzip/deflate/br/zstd bodies. See
@@ -469,7 +469,8 @@ such as `Connection.peerAddress()` or TLS metadata. See
 - Mutual TLS: set `.client_auth = .{ .verifier = ... }` on the server and
   `.tls.client_identity = .{ .certificate_chain = ..., .signer = ... }` on the
   client; the handler reads the authenticated chain from
-  `Connection.peerCertificates()`. See `zig build run-http-mutual-tls`.
+  `Connection.peerCertificates()`. See `zig build run-http-mutual-tls`,
+  `run-http2-mutual-tls` and `run-http3-mutual-tls`.
 - Connection metadata: `Client.connectUri*` returns a `Connection` exposing
   `peerCertificates()`, `negotiatedAlpn()`,
   `negotiatedTlsProtocol()`, `negotiatedCipherSuite()`,
