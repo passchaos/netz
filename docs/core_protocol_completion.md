@@ -65,6 +65,13 @@ the current evidence.
   [the Linux evidence](evidence/core_protocol_acceptance/2026-12-10-head-linux/README.md)
   and
   [the macOS evidence](evidence/core_protocol_acceptance/2026-12-10-head-macos/README.md).
+- Focused recheck: the 2026-12-11 run at `c8bbaedbe` covers the only sources
+  changed since the 2026-12-10 HEAD acceptance (WebSocket and WebTransport
+  attempt inspection plus the H3 endpoint rejection surface). WebSocket passes
+  575 + 1 skipped and WebTransport passes 805 + 2 skipped; the
+  `test-webtransport` build step's spurious `failed command:` line was
+  contradicted by direct test-binary execution. See
+  [the focused root evidence](evidence/protocol_roots/2026-12-11/README.md).
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
 - Independent HTTP/1.1 and HTTP/2 peers: the 2026-12-07 aarch64 macOS
