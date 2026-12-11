@@ -83,4 +83,6 @@ reports `807 passed; 2 skipped; 0 failed`.
 The listener TLS regression now also drives
 `EndpointListener.initiateKeyUpdateWithTimeout` and asserts the local/peer
 key-update counters through the handle; the full WebTransport root still
-reports `807 passed; 2 skipped; 0 failed`.
+reports `807 passed; 2 skipped; 0 failed`. The listener deadline matrix now
+includes `initiateKeyUpdateWithDeadline`, so expired and foreign-clock budgets
+are rejected before any key-update I/O.

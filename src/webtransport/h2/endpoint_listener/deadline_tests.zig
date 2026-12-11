@@ -19,6 +19,7 @@ const Operation = enum {
     grant_streams,
     grant_stream_data,
     drain,
+    key_update,
     exporter,
 };
 const handle: endpoint.Handle = .{ .connection = .{ .index = 0, .generation = 1 }, .session = .{ .index = 0, .generation = 1 } };
@@ -46,6 +47,7 @@ fn run(client: endpoint.EndpointListener, operation: Operation, deadline: std.Io
         .grant_streams => try client.grantStreamsWithDeadline(handle, .bidirectional, 4, deadline),
         .grant_stream_data => try client.grantStreamDataWithDeadline(handle, 0, 4096, deadline),
         .drain => try client.drainWithDeadline(handle, deadline),
+        .key_update => try client.initiateKeyUpdateWithDeadline(handle, deadline),
         .exporter => {
             var material = try client.exportKeyingMaterialWithDeadline(handle, "probe", "context", 32, deadline);
             defer material.deinit();
