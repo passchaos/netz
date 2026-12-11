@@ -774,6 +774,12 @@ pub const specs = [_]Spec{
         .description = "Run WebTransport over HTTP/2 through the endpoint layer",
     },
     .{
+        .exe_name = "netz-webtransport-h2-listener",
+        .path = "examples/webtransport/h2_listener_sessions.zig",
+        .run_step = "run-webtransport-h2-listener",
+        .description = "Serve WebTransport over HTTP/2 through the endpoint listener",
+    },
+    .{
         .exe_name = "netz-webtransport-h2-reconnecting",
         .path = "examples/webtransport/h2_reconnecting.zig",
         .run_step = "run-webtransport-h2-reconnecting",

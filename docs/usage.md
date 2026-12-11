@@ -773,6 +773,8 @@ sessions multiplexed on one QUIC connection through
 slice sends), `zig build run-webtransport-h2-duplex-close` (HTTP/2 duplex
 CLOSE metadata in both directions), `zig build run-webtransport-h2-endpoint`
 (HTTP/2 capsule sessions through the endpoint layer),
+`zig build run-webtransport-h2-listener` (multi-connection HTTP/2 capsule
+serving through `h2.EndpointListener`),
 `zig build run-webtransport-mutual-tls` (H3 client certificate) and
 `zig build run-webtransport-h2-mutual-tls` (HTTP/2 capsule client
 certificate).
