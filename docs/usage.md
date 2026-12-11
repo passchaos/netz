@@ -919,6 +919,13 @@ peers observe the negotiated v2 connection.
   `isReusable()`; see `zig build run-http2-goaway`. The client-side
   counterpart sends `sendGoAway(last_stream_id, error_code, debug_data)`; see
   `zig build run-http2-client-goaway`.
+- HTTP/2 liveness: `Connection.ping(data)` sends an 8-byte PING and waits for
+  its matching ACK; `pingWithTimeout`/`pingWithDeadline` bind the wait to one
+  absolute budget. Control frames are serviced while waiting and application
+  frames are retained in wire order up to `Limits.max_pending_ping_frames`.
+  `readPing` acknowledges a peer PING and returns its payload;
+  `pingProbePending` and `pingEnforcementStats` expose outstanding probes and
+  peer PING enforcement counters.
 - Errors are module-level unions (for example `netz.http.Error`,
   `netz.websocket.Error`, `netz.webtransport.Error`). Protocol violations are
   distinct from transport unavailability, so fallback policies never treat
