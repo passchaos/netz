@@ -755,9 +755,10 @@ server address is already resolved (the address-based form shown in
   own a negotiated HTTP/2 connection and multiplex Sessions through
   generation-checked handles. Peer CLOSE is delivered as `.closed` with its
   code and reason. The blocking tunnel session acknowledges it with code 0 and
-  an empty reason and becomes terminal; the duplex session surfaces the event
-  and finishes its request side without a CLOSE capsule. A later local close
-  on a terminal session reports `error.SessionClosed`. See
+  an empty reason and becomes terminal; a duplex session surfaces the event,
+  finishes its own send direction without a CLOSE capsule, and the closing
+  peer observes a FIN-derived `.closed` with code 0 and an empty reason. A
+  later local close on a terminal session reports `error.SessionClosed`. See
   [webtransport_http2_capsules.md](webtransport_http2_capsules.md) and
   `zig build run-webtransport-h2-endpoint`.
 
@@ -769,8 +770,9 @@ sessions multiplexed on one QUIC connection through
 (endpoint rejection inspected through `OpenResult.rejected`), `zig build run-webtransport-endpoint-serve`
 (the callback-driven `serveUntil` loop with a policy rejection),
 `zig build run-webtransport-h2-capsule-echo` (HTTP/2 capsule streams with
-slice sends), `zig build run-webtransport-h2-endpoint` (HTTP/2 capsule
-sessions through the endpoint layer),
+slice sends), `zig build run-webtransport-h2-duplex-close` (HTTP/2 duplex
+CLOSE metadata in both directions), `zig build run-webtransport-h2-endpoint`
+(HTTP/2 capsule sessions through the endpoint layer),
 `zig build run-webtransport-mutual-tls` (H3 client certificate) and
 `zig build run-webtransport-h2-mutual-tls` (HTTP/2 capsule client
 certificate).

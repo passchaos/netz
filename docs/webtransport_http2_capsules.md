@@ -123,7 +123,10 @@ caller cancellation before allocating or copying payload storage. The task
 retains its own copy after the caller abandons a queued command; the caller's
 slices only need to remain valid for the public call. Empty slices preserve
 payload order and FIN. `run-webtransport-h2-capsule-echo` demonstrates the path
-end to end.
+end to end. `run-webtransport-h2-duplex-close` covers the duplex close
+direction: the peer that receives CLOSE reads its code and reason and FINs its
+own send direction, while the closing peer observes the FIN-derived code 0
+with an empty reason.
 `receive*` delivers the peer CLOSE as `.closed` with its code and reason. The
 blocking tunnel session acknowledges it with code 0 and an empty reason and
 becomes terminal; a duplex session surfaces the same event, finishes its own

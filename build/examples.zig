@@ -738,6 +738,12 @@ pub const specs = [_]Spec{
         .description = "Echo one virtual stream over HTTP/2 WebTransport capsules",
     },
     .{
+        .exe_name = "netz-webtransport-h2-duplex-close",
+        .path = "examples/webtransport/h2_duplex_close.zig",
+        .run_step = "run-webtransport-h2-duplex-close",
+        .description = "Exchange HTTP/2 WebTransport duplex CLOSE metadata",
+    },
+    .{
         .exe_name = "netz-webtransport-handshake-stream",
         .path = "examples/webtransport/webtransport_handshake_stream.zig",
         .run_step = "run-webtransport-handshake-stream",
