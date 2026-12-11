@@ -90,9 +90,10 @@ verification failures. Evidence is recorded in
 The focused HTTP digest tests pass 150/150 in Debug and ReleaseFast. Both
 independent HTTPS peer runs verify all 16 requests.
 
-Run `zig build run-http-digest` for a local pair: the server computes both
-active algorithms with `compute` + `writeInto`, the client verifies them with
-`verifyContentDigest`, and a second endpoint proves the mismatch path returns
+Run `zig build run-http-digest` for a local pair: an HTTP/1.1 server and an
+h2c server compute both active algorithms with `compute` + `writeInto`, the
+unified client verifies each response with `verifyContentDigest`, and a
+tampered HTTP/1.1 endpoint proves the mismatch path returns
 `error.DigestMismatch`.
 
 ## Independent HTTP/3 network verification

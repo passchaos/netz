@@ -1,9 +1,11 @@
 //! RFC 9530 Content-Digest generation and verification.
 //!
-//! The server computes a `content-digest` field over its response body; the
-//! client verifies it with `OwnedResponse.verifyContentDigest`. The second
-//! endpoint advertises a digest for different bytes, so verification fails
-//! with `error.DigestMismatch` instead of accepting the body.
+//! The same digest field and `verifyContentDigest` call are transport
+//! independent: one HTTP/1.1 server and one h2c server send the computed
+//! field, and a unified client verifies both responses. The HTTP/1.1
+//! `/tampered` endpoint advertises a digest for different bytes, so
+//! verification fails with `error.DigestMismatch` instead of accepting the
+//! body.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -96,6 +98,55 @@ pub fn main() !void {
     var server_task = io.async(ServerTask.run, .{&server_state});
     defer server_task.cancel(io);
 
+    var h2_server = try netz.http2.runtime.Server.listen(
+        allocator,
+        io,
+        .{ .ip4 = .loopback(0) },
+        .{ .max_frame_payload = 4096, .max_body_bytes = 64 * 1024 },
+    );
+    defer h2_server.deinit();
+    std.debug.print(
+        "HTTP/2 digest server listening on http://127.0.0.1:{d}\n",
+        .{h2_server.address().ip4.port},
+    );
+
+    const H2Task = struct {
+        server: *netz.http2.runtime.Server,
+        allocator: std.mem.Allocator,
+        good_digest: []const u8,
+        err: ?anyerror = null,
+
+        fn run(self: *@This()) void {
+            self.runFallible() catch |err| {
+                self.err = err;
+            };
+        }
+
+        fn runFallible(self: *@This()) !void {
+            var connection = try self.server.accept();
+            defer connection.close();
+            var request = try connection.readRequestWithTimeout(
+                .fromSeconds(5),
+            );
+            defer request.deinit(self.allocator);
+            try connection.writeResponse(request.stream_id, .{
+                .headers = &.{.{
+                    .name = "content-digest",
+                    .value = self.good_digest,
+                }},
+                .body = body,
+                .request_method = request.method,
+            });
+        }
+    };
+    var h2_state = H2Task{
+        .server = &h2_server,
+        .allocator = allocator,
+        .good_digest = good_digest,
+    };
+    var h2_task = io.async(H2Task.run, .{&h2_state});
+    defer h2_task.cancel(io);
+
     var client = try netz.http.Client.init(allocator, io, .{});
     defer client.deinit();
 
@@ -136,10 +187,32 @@ pub fn main() !void {
         else => return err,
     }
 
-    server_task.await(io);
-    if (server_state.err) |err| return err;
-    std.debug.print(
-        "HTTP digest ok: verified sha-256+sha-512, rejected the tampered body\n",
+    // The same unified response API verifies the h2c server's field.
+    var h2_client = try netz.http.Client.init(allocator, io, .{
+        .cleartext_protocol = .http2_prior_knowledge,
+    });
+    defer h2_client.deinit();
+    const h2_uri = try std.fmt.allocPrint(
+        allocator,
+        "http://127.0.0.1:{d}/verified-h2",
+        .{h2_server.address().ip4.port},
+    );
+    defer allocator.free(h2_uri);
+    var h2_response = try h2_client.requestUriWithTimeout(
+        h2_uri,
         .{},
+        .fromSeconds(10),
+    );
+    defer h2_response.deinit();
+    const h2_result = try h2_response.verifyContentDigest(.{});
+    if (h2_result != .sha256_and_sha512) return error.UnexpectedDigestResult;
+
+    server_task.await(io);
+    h2_task.await(io);
+    if (server_state.err) |err| return err;
+    if (h2_state.err) |err| return err;
+    std.debug.print(
+        "HTTP digest ok: verified {s} over HTTP/1.1 and HTTP/2, rejected the tampered body\n",
+        .{@tagName(result)},
     );
 }
