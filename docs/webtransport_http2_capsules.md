@@ -124,6 +124,10 @@ retains its own copy after the caller abandons a queued command; the caller's
 slices only need to remain valid for the public call. Empty slices preserve
 payload order and FIN. `run-webtransport-h2-capsule-echo` demonstrates the path
 end to end.
+`receive*` delivers the peer CLOSE as `.closed` with its code and reason.
+After a local CLOSE the peer CLOSE remains readable, but any other capsule
+reports `error.SessionClosed`; read close metadata before closing locally when
+the application must act on it.
 Deadline and relative-timeout forms cover admission, receive, sends, control
 updates, drain, close, and retained-write resumption.
 
