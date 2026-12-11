@@ -85,4 +85,5 @@ The listener TLS regression now also drives
 key-update counters through the handle; the full WebTransport root still
 reports `807 passed; 2 skipped; 0 failed`. The listener deadline matrix now
 includes `initiateKeyUpdateWithDeadline`, so expired and foreign-clock budgets
-are rejected before any key-update I/O.
+are rejected before any key-update I/O. The same regression asserts that
+unknown slots and stale generations report zero counters without touching I/O.
