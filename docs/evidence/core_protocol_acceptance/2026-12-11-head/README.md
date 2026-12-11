@@ -49,7 +49,9 @@ remote Ubuntu) at `323350428`:
 All six steps returned rc=0. The Linux counts include platform-specific tests
 that macOS skips, such as the AF_PACKET capture cases. The updated HTTP/1
 coalesced-head regression, including the server-side `flushHead` path, was
-also rerun on this host at `0c8c32432` and returned rc=0.
+also rerun on this host at `0c8c32432` and returned rc=0. After the listener
+gained connection-wide key-update forwarding, the WebTransport root was rerun
+on this host at `80336b2aa`: 809 passed (809), rc=0.
 
 ## Recheck at 005ba3242
 
