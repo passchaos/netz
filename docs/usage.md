@@ -159,7 +159,11 @@ std.debug.print("{t} {d}: {s}\n", .{
   promised push with `cancelPush(push_id)`. HTTP/2 servers reserve a promised
   stream with `promisePush(parent_stream_id, request_headers)` and write its
   response with `writePushedResponse`; H3 servers use
-  `sendResponseWithPush(request_stream_id, response, ServerPush{...})`. See
+  `sendResponseWithPush(request_stream_id, response, ServerPush{...})`. H3
+  handshake clients can also consume pushes incrementally:
+  `receivePushEvent*` returns promised-response events, and
+  `readPushData`/`skipPushData` (plus their `*Once` forms) copy or discard
+  pushed DATA under the same client owner. See
   `run-http2-push`,
   `run-http2-push-cancel`, `run-http2-push-disabled`,
   `run-http3-push` and `run-http3-push-cancel`; a client that never sends
