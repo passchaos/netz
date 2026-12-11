@@ -87,3 +87,5 @@ reports `807 passed; 2 skipped; 0 failed`. The listener deadline matrix now
 includes `initiateKeyUpdateWithDeadline`, so expired and foreign-clock budgets
 are rejected before any key-update I/O. The same regression asserts that
 unknown slots and stale generations report zero counters without touching I/O.
+This listener regression also passes on the Linux x86_64 host at `18d5cfec4`
+(filtered run, rc=0).
