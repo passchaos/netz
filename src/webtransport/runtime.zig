@@ -1499,6 +1499,12 @@ pub const HandshakeConnectAttempt = struct {
         return self.response.status;
     }
 
+    pub fn headers(
+        self: HandshakeConnectAttempt,
+    ) []const http3.Qpack.HeaderField {
+        return self.response.headers;
+    }
+
     pub fn responseHeader(
         self: HandshakeConnectAttempt,
         name: []const u8,
@@ -2479,6 +2485,12 @@ pub const ProtectedConnectAttempt = struct {
         return self.response.status;
     }
 
+    pub fn headers(
+        self: ProtectedConnectAttempt,
+    ) []const http3.Qpack.HeaderField {
+        return self.response.headers;
+    }
+
     pub fn responseHeader(
         self: ProtectedConnectAttempt,
         name: []const u8,
@@ -2786,6 +2798,12 @@ pub const StatefulProtectedConnectAttempt = struct {
 
     pub fn status(self: StatefulProtectedConnectAttempt) u16 {
         return self.attempt.status();
+    }
+
+    pub fn headers(
+        self: StatefulProtectedConnectAttempt,
+    ) []const http3.Qpack.HeaderField {
+        return self.attempt.headers();
     }
 
     pub fn responseHeader(

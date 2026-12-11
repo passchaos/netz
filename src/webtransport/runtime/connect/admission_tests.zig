@@ -373,6 +373,17 @@ test "WebTransport server admission sends explicit rejection response" {
         "route-not-found",
         attempt.responseHeader("x-rejection").?,
     );
+    var saw_rejection = false;
+    for (attempt.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "x-rejection")) {
+            saw_rejection = true;
+            try std.testing.expectEqualStrings(
+                "route-not-found",
+                header.value,
+            );
+        }
+    }
+    try std.testing.expect(saw_rejection);
     try std.testing.expectEqualStrings(
         "15",
         attempt.responseHeader("content-length").?,

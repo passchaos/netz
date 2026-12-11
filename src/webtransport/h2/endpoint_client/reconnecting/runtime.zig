@@ -47,6 +47,9 @@ pub const ConnectAttempt = struct {
     pub fn status(self: ConnectAttempt) u16 {
         return self.inner.status();
     }
+    pub fn headers(self: ConnectAttempt) []const @import("../../../../http2/mod.zig").Hpack.HeaderField {
+        return self.inner.headers();
+    }
     pub fn responseHeader(self: ConnectAttempt, name: []const u8) ?[]const u8 {
         return self.inner.responseHeader(name);
     }

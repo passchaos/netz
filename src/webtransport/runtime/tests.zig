@@ -708,6 +708,14 @@ test "WebTransport protected runtime sends explicit rejection entity" {
         "7",
         attempt.responseHeader("retry-after").?,
     );
+    var saw_retry_after = false;
+    for (attempt.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "retry-after")) {
+            saw_retry_after = true;
+            try std.testing.expectEqualStrings("7", header.value);
+        }
+    }
+    try std.testing.expect(saw_retry_after);
     try std.testing.expectEqualStrings(
         "9",
         attempt.responseHeader("content-length").?,
