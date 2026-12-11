@@ -327,7 +327,7 @@ and verifies `applicationProtocol()` on both sides.
 `run-webtransport-connect-rejected` rejects the H3 Extended CONNECT with a body
 and inspects it through `connectAttempt`'s `status()`/`body()`;
 `run-webtransport-h2-connect-rejected` covers the same shape on the HTTP/2
-capsule endpoint.
+capsule endpoint and then accepts the next CONNECT on the same connection.
 `run-webtransport-key-update` initiates a TLS 1.3 key update and proves the
 server observes the peer counter before echoing under the new key phase;
 `run-webtransport-h2-key-update` shows the HTTP/2 connection-wide rotation

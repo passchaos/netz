@@ -96,7 +96,8 @@ remain owned until `deinit`. `requireAccepted` transfers an accepted Session
 and otherwise returns `SessionRejected` without destroying the inspection
 surface. Accepted Sessions retain their response headers after that transfer.
 On the server, `PendingSession.rejectWith{Timeout,Deadline}` sends status,
-headers, body and trailers under the caller's single original budget.
+headers, body and trailers under the caller's single original budget; the
+connection remains usable for the next CONNECT.
 
 WebTransport-Init is parsed as an RFC 8941 Dictionary across all field lines.
 Known `u`, `bl`, and `br` members require non-negative Integers, unknown valid

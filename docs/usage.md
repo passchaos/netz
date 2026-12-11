@@ -670,8 +670,9 @@ server address is already resolved (the address-based form shown in
   `responseHeader()` inspection instead of failing the transport. On the server,
   `PendingSession.rejectWithBody` consumes the pending session and returns the
   rejected request owner. The HTTP/2 endpoint exposes the same inspection
-  through `EndpointClient.connectAttempt*` and `PendingRequest.rejectWithTimeout`.
-  See `run-webtransport-connect-rejected` and
+  through `EndpointClient.connectAttempt*` and `PendingRequest.rejectWithTimeout`;
+  a rejection consumes only that CONNECT stream, so the connection accepts the
+  next session. See `run-webtransport-connect-rejected` and
   `run-webtransport-h2-connect-rejected`.
 - Key update: `HandshakeClientSession.initiateKeyUpdate()` starts a TLS 1.3
   key update; `localKeyUpdateCount()`, `peerKeyUpdateCount()` and

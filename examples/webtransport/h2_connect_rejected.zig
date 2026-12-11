@@ -3,7 +3,8 @@
 //! The server receives the capsule CONNECT, applies a policy, and rejects it
 //! with a non-2xx response body. `connectAttemptWithTimeout` preserves that
 //! response so the client can inspect `status()`/`body()` instead of treating
-//! the rejection as a transport failure.
+//! the rejection as a transport failure. The same connection then accepts the
+//! next CONNECT and echoes one DATAGRAM.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -76,7 +77,7 @@ pub fn main() !void {
                 .acceptTlsConnectionWithTimeout(
                 self.allocator,
                 self.listener,
-                .{ .max_sessions = 1 },
+                .{ .max_sessions = 2 },
                 .fromSeconds(5),
             );
             defer endpoint.deinit();
@@ -94,6 +95,41 @@ pub fn main() !void {
                 .body = "denied by policy",
             }, .fromSeconds(5));
             pending_owned = false;
+
+            // The rejection consumed only that CONNECT stream; the same
+            // connection accepts the next request.
+            var next = try endpoint.receiveRequestWithTimeout(
+                .fromSeconds(5),
+            );
+            var next_owned = true;
+            defer if (next_owned) next.deinit();
+            std.debug.print(
+                "server accepted CONNECT path={s} after rejection\n",
+                .{next.path()},
+            );
+            var accepted = try next.acceptWithTimeout(
+                .{},
+                .fromSeconds(5),
+            );
+            next_owned = false;
+            defer accepted.deinit();
+            while (true) {
+                var event = try endpoint.receiveWithTimeout(
+                    accepted.handle,
+                    .fromSeconds(5),
+                );
+                defer event.deinit();
+                switch (event.value) {
+                    .datagram => |data| try endpoint.sendDatagramWithTimeout(
+                        accepted.handle,
+                        data,
+                        .fromSeconds(5),
+                    ),
+                    .closed => break,
+                    .progress, .draining => {},
+                    else => return error.UnexpectedEvent,
+                }
+            }
         }
     };
     var server_state = ServerTask{
@@ -117,7 +153,7 @@ pub fn main() !void {
             },
             .protocol_policy = .tls13_only,
         },
-        .{ .max_sessions = 1 },
+        .{ .max_sessions = 2 },
         .fromSeconds(5),
     );
     defer client.deinit();
@@ -133,10 +169,46 @@ pub fn main() !void {
         return error.UnexpectedBody;
     }
 
+    // The rejected CONNECT stream does not retire the endpoint connection.
+    var allowed = try client.connectAttemptWithTimeout(.{
+        .path = "/allowed",
+        .authority = "localhost",
+    }, .fromSeconds(5));
+    var allowed_owned = true;
+    defer if (allowed_owned) allowed.deinit();
+    var accepted = try allowed.requireAccepted();
+    allowed_owned = false;
+    defer accepted.deinit();
+    try client.sendDatagramWithTimeout(
+        accepted.handle,
+        "after rejection",
+        .fromSeconds(5),
+    );
+    var echoed = false;
+    while (!echoed) {
+        var event = try client.receiveWithTimeout(
+            accepted.handle,
+            .fromSeconds(5),
+        );
+        defer event.deinit();
+        switch (event.value) {
+            .datagram => |data| {
+                if (!std.mem.eql(u8, data, "after rejection")) {
+                    return error.UnexpectedDatagram;
+                }
+                echoed = true;
+            },
+            .progress, .draining => {},
+            else => return error.UnexpectedEvent,
+        }
+    }
+    try client.closeWithTimeout(accepted.handle, 0, "done", .fromSeconds(5));
+    _ = try client.removeWithTimeout(accepted.handle, .fromSeconds(5));
+
     server_task.await(io);
     if (server_state.err) |err| return err;
     std.debug.print(
-        "WebTransport H2 rejection ok: status={d} body=\"{s}\"\n",
-        .{ attempt.status(), attempt.body() },
+        "WebTransport H2 rejection ok: rejected /denied, accepted /allowed, echoed \"after rejection\"\n",
+        .{},
     );
 }
