@@ -150,7 +150,7 @@ std.debug.print("{t} {d}: {s}\n", .{
 - Integrity: `response.verifyContentDigest(.{})` checks every enabled RFC 9530
   Content-Digest value and reports the verified algorithms; generation uses
   `netz.http.digest.compute` + `writeInto`. See `zig build run-http-digest`
-  (HTTP/1.1 and h2c) and [http_digest.md](http_digest.md).
+  (HTTP/1.1, h2c and HTTP/3) and [http_digest.md](http_digest.md).
 - Server push: HTTP/2 clients opt in with `.enable_push = true`, then read a
   promise and its response with `readPushPromise`/`readPushedResponse`; H3
   clients send `sendMaxPushId`, then consume `receivePush()` or decline a
