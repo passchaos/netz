@@ -2,9 +2,9 @@
 //!
 //! The listener owns the TLS/h2 listener plus a bounded table of
 //! per-connection `EndpointServer` owners. A single connection slot is reused
-//! by both clients; each opens one Session, echoes one DATAGRAM, and closes,
-//! while the listener routes admission and Session events without a
-//! per-connection application task.
+//! by both clients; each opens one Session, starts a connection-wide key
+//! update, echoes one DATAGRAM, and closes, while the listener routes
+//! admission and Session events without a per-connection application task.
 
 const std = @import("std");
 const netz = @import("netz");
