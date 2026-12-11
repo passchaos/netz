@@ -70,10 +70,12 @@ the current evidence.
   [the Linux evidence](evidence/core_protocol_acceptance/2026-12-10-head-linux/README.md)
   and
   [the macOS evidence](evidence/core_protocol_acceptance/2026-12-10-head-macos/README.md).
-- Post-migration acceptance: the 2026-12-11 run at `9a8b1c2d2` re-validates
-  all six roots on macOS aarch64 after the identity migration: HTTP/1.1 512,
+- Post-migration acceptance: the 2026-12-11 runs re-validate all six roots
+  after the identity migration. macOS aarch64 at `9a8b1c2d2`: HTTP/1.1 512,
   HTTP/2 1014, HTTP/3 1013 + 4 skipped, QUIC 1206 + 26 skipped, WebSocket 575
-  + 1 skipped, WebTransport 807 + 2 skipped, all rc=0. See
+  + 1 skipped, WebTransport 807 + 2 skipped. Linux x86_64 at `323350428`:
+  HTTP/1.1 512, HTTP/2 1023, HTTP/3 1017, QUIC 1230 + 2 skipped, WebSocket
+  576, WebTransport 809. All six steps on both platforms returned rc=0. See
   [the post-migration evidence](evidence/core_protocol_acceptance/2026-12-11-head/README.md).
 - Focused recheck: the 2026-12-11 run at `4bfae6315` covers the only sources
   changed since the 2026-12-10 HEAD acceptance (WebSocket and WebTransport

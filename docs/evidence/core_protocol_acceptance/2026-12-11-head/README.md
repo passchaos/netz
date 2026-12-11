@@ -29,3 +29,21 @@ includes the tunnel CLOSE auto-ack and duplex peer-CLOSE regressions and the
 endpoint application-protocol assertions recorded in
 `docs/evidence/protocol_roots/2026-12-11/README.md`. The low WebTransport
 guard peak reflects cache reuse from the immediately preceding examples gate.
+
+## Linux x86_64 rerun
+
+The same six roots also pass natively on the Linux x86_64 host (Zig 0.16.0,
+remote Ubuntu) at `323350428`:
+
+| Root | Result | MaxRSS |
+| --- | --- | --- |
+| HTTP/1.1 | 512 passed (512) | 57 MB |
+| HTTP/2 | 1,023 passed (1,023) | 76 MB |
+| HTTP/3 | 1,017 passed (1,017) | 79 MB |
+| QUIC | 1,230 passed, 2 skipped (1,232) | 1 GB |
+| WebSocket | 576 passed (576) | 87 MB |
+| WebTransport | 809 passed (809) | 88 MB |
+
+All six steps returned rc=0. The Linux counts include platform-specific tests
+that macOS skips, such as the AF_PACKET capture cases.
+
