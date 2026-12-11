@@ -54,3 +54,8 @@ The listener example now also starts a connection-wide key update through
 `EndpointListener.initiateKeyUpdateWithTimeout` and checks
 `localKeyUpdateCount` on each accepted handle. The scoped run remained rc=0;
 the same variant also returned rc=0 on the Linux x86_64 host at `e44218913`.
+
+The example now opens one bidirectional virtual stream per Session and echoes
+it through the listener as well. The scoped run prints
+`WebTransport H2 listener ok: connections=2 datagrams=2 streams=2 protocol=echo`
+and returned rc=0.

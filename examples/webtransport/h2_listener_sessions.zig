@@ -3,8 +3,9 @@
 //! The listener owns the TLS/h2 listener plus a bounded table of
 //! per-connection `EndpointServer` owners. A single connection slot is reused
 //! by both clients; each opens one Session, starts a connection-wide key
-//! update, echoes one DATAGRAM, and closes, while the listener routes
-//! admission and Session events without a per-connection application task.
+//! update, echoes one DATAGRAM and one virtual stream, and closes, while the
+//! listener routes admission and Session events without a per-connection
+//! application task.
 
 const std = @import("std");
 const netz = @import("netz");
@@ -116,6 +117,26 @@ pub fn main(init: std.process.Init) !void {
                             data,
                             .fromSeconds(5),
                         ),
+                        .stream => |stream| {
+                            try self.listener.sendStreamSlicesWithTimeout(
+                                handle,
+                                stream.id,
+                                &.{ "echo: ", stream.data },
+                                true,
+                                .fromSeconds(5),
+                            );
+                            try self.listener.consumeWithTimeout(
+                                handle,
+                                stream.id,
+                                stream.data.len,
+                                .fromSeconds(5),
+                            );
+                            try self.listener.retireStreamWithTimeout(
+                                handle,
+                                stream.id,
+                                .fromSeconds(5),
+                            );
+                        },
                         .closed => break,
                         .progress, .draining => {},
                         else => return error.UnexpectedEvent,
@@ -191,6 +212,49 @@ pub fn main(init: std.process.Init) !void {
             }
         }
 
+        const stream_id = try client.openStreamWithTimeout(
+            handle,
+            .bidirectional,
+            .fromSeconds(5),
+        );
+        try client.sendStreamSlicesWithTimeout(
+            handle,
+            stream_id,
+            &.{ "stream-", "ping" },
+            true,
+            .fromSeconds(5),
+        );
+        var stream_echoed = false;
+        while (!stream_echoed) {
+            var event = try client.receiveWithTimeout(
+                handle,
+                .fromSeconds(5),
+            );
+            defer event.deinit();
+            switch (event.value) {
+                .stream => |stream| {
+                    if (stream.id != stream_id) return error.UnexpectedStream;
+                    if (!std.mem.eql(u8, stream.data, "echo: stream-ping")) {
+                        return error.UnexpectedStreamData;
+                    }
+                    try client.consumeWithTimeout(
+                        handle,
+                        stream_id,
+                        stream.data.len,
+                        .fromSeconds(5),
+                    );
+                    try client.retireStreamWithTimeout(
+                        handle,
+                        stream_id,
+                        .fromSeconds(5),
+                    );
+                    stream_echoed = true;
+                },
+                .progress, .draining => {},
+                else => return error.UnexpectedEvent,
+            }
+        }
+
         try client.closeWithTimeout(handle, 0, "done", .fromSeconds(5));
         _ = try client.removeWithTimeout(handle, .fromSeconds(5));
     }
@@ -198,7 +262,8 @@ pub fn main(init: std.process.Init) !void {
     server_task.await(io);
     if (server.err) |err| return err;
     std.debug.print(
-        "WebTransport H2 listener ok: connections=2 datagrams=2 protocol=echo\n",
+        "WebTransport H2 listener ok: connections=2 datagrams=2 streams=2 " ++
+            "protocol=echo\n",
         .{},
     );
 }
