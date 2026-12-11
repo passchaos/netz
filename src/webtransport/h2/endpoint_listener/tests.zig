@@ -125,7 +125,11 @@ test "WebTransport HTTP2 EndpointListener isolates a slow TLS handshake" {
             return h2.runtime.connectDuplexWithTimeout(
                 allocator,
                 value,
-                .{ .path = "/healthy", .authority = "localhost" },
+                .{
+                    .path = "/healthy",
+                    .authority = "localhost",
+                    .protocols = .{ .values = &.{"echo"}, .required = true },
+                },
                 .fromSeconds(3),
             );
         }
@@ -146,11 +150,15 @@ test "WebTransport HTTP2 EndpointListener isolates a slow TLS handshake" {
     try std.testing.expect(request.peerAddress().?.getPort() != 0);
     // This client authenticates the server but presents no client certificate.
     try std.testing.expect(request.peerCertificates() == null);
-    var accepted = try request.acceptWithTimeout(.{}, .fromSeconds(3));
+    var accepted = try request.acceptWithTimeout(.{
+        .protocols = .{ .values = &.{"echo"}, .required = true },
+    }, .fromSeconds(3));
     request_owned = false;
     defer accepted.deinit();
+    try std.testing.expectEqualStrings("echo", accepted.applicationProtocol().?);
     var session = try task.await(io);
     defer session.deinit();
+    try std.testing.expectEqualStrings("echo", session.applicationProtocol().?);
     try std.testing.expectEqualStrings("h2", session.negotiatedAlpn().?);
     try std.testing.expect(session.peerCertificates() != null);
     try std.testing.expect(session.negotiatedTranscriptHash() != null);

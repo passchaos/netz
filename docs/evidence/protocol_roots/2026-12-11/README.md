@@ -75,5 +75,7 @@ The HTTP/2 endpoint `Accepted` types now share the runtime Session's
 `applicationProtocol()` accessor. The endpoint-server regression negotiates
 `echo` on both Sessions and asserts the accessor on the server `Accepted`
 values and the client Sessions; the endpoint-client regression asserts a null
-selection when no protocol is offered. The full WebTransport root still
-reports `807 passed; 2 skipped; 0 failed`.
+selection when no protocol is offered; the endpoint-listener TLS regression
+negotiates `echo` and asserts it on both the listener `Accepted` and the client
+Session. The full WebTransport root still reports `807 passed; 2 skipped; 0
+failed`.
