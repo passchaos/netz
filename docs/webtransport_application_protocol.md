@@ -6,6 +6,13 @@ the selection as a structured-field string in `WT-Protocol`. Required
 negotiation with no overlap returns HTTP 406 before admitting application
 streams or DATAGRAMs.
 
+The HTTP/2 capsule runtime uses the same negotiation with the
+`wt-available-protocols` request header and the `wt-protocol` response header.
+`ClientOptions.protocols` offers the client list, `ServerOptions.protocols`
+admits the server list, and `applicationProtocol()` reads the selection on the
+Session or on an endpoint `Accepted` value. Required negotiation without
+overlap rejects the CONNECT before Capsule traffic.
+
 The independent `interop-webtransport-protocol` gate uses the reviewed
 `web-transport-quinn` reference client. Its `Session.protocol()` validates the
 actual negotiated value after CONNECT. Both peers exchange application data
