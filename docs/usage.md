@@ -156,7 +156,11 @@ std.debug.print("{t} {d}: {s}\n", .{
 - Server push: HTTP/2 clients opt in with `.enable_push = true`, then read a
   promise and its response with `readPushPromise`/`readPushedResponse`; H3
   clients send `sendMaxPushId`, then consume `receivePush()` or decline a
-  promised push with `cancelPush(push_id)`. See `run-http2-push`,
+  promised push with `cancelPush(push_id)`. HTTP/2 servers reserve a promised
+  stream with `promisePush(parent_stream_id, request_headers)` and write its
+  response with `writePushedResponse`; H3 servers use
+  `sendResponseWithPush(request_stream_id, response, ServerPush{...})`. See
+  `run-http2-push`,
   `run-http2-push-cancel`, `run-http2-push-disabled`,
   `run-http3-push` and `run-http3-push-cancel`; a client that never sends
   MAX_PUSH_ID makes the server fall back with `error.PushIdExceeded`, as
