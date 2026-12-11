@@ -44,3 +44,8 @@ listener examples were updated, the same gate command was rerun at
 `885fdc0fb`: **rc=0, 0 compilation errors**, 1606.40 seconds real (26 minutes
 47 seconds inside the guard), guard peak 12,000 MiB. The step still covers
 all 188 specs; the full example set was rebuilt.
+
+The listener example's client side now reads the negotiated protocol through
+`applicationProtocol()` as well. The scoped
+`zig build run-webtransport-h2-listener` rerun returned rc=0 and printed
+`WebTransport H2 listener ok: connections=2 datagrams=2 protocol=echo`.
