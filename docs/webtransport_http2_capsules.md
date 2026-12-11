@@ -237,7 +237,10 @@ table of per-connection `EndpointServer` owners. Concurrent accept workers
 keep a slow handshake from blocking new peers, composite handles carry both
 connection and Session generations so a reused slot cannot revive an older
 Session, and listener shutdown requests every endpoint to stop before joining
-its workers. See `run-webtransport-h2-listener`.
+its workers. `Options` bounds `max_connections`, `max_pending_requests` and
+`accept_workers` independently, sets `connection_timeout` for the TLS/HTTP2
+bootstrap, applies `accept_failure_backoff` after accept failures, and carries
+the per-connection `endpoint` options. See `run-webtransport-h2-listener`.
 
 The authenticated endpoint regression covers an application 429 entity, two
 accepted Sessions, server-side capacity rejection, virtual streams, DATAGRAM,
