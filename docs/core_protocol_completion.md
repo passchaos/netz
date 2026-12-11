@@ -80,9 +80,13 @@ the current evidence.
   (134 `run-*` examples and 52 benchmarks) with rc=0; the run reused the warm
   cache from the 181-spec gate earlier the same day. A follow-up gate at
   `542a352d9` compiles all 187 specs (135 `run-*` examples and 52 benchmarks)
-  with rc=0 in 1612 seconds, covering the new HTTP/2 duplex CLOSE example. See
-  [the 186-spec gate evidence](evidence/examples_gate/2026-12-11/head-186/README.md)
-  and [the 187-spec gate evidence](evidence/examples_gate/2026-12-11/head-187/README.md).
+  with rc=0 in 1612 seconds, covering the new HTTP/2 duplex CLOSE example. A
+  third gate at `89d932526` compiles all 188 specs (136 `run-*` examples and
+  52 benchmarks) with rc=0 in 1729 seconds, covering the new HTTP/2
+  `EndpointListener` example. See
+  [the 186-spec gate evidence](evidence/examples_gate/2026-12-11/head-186/README.md),
+  [the 187-spec gate evidence](evidence/examples_gate/2026-12-11/head-187/README.md)
+  and [the 188-spec gate evidence](evidence/examples_gate/2026-12-11/head-188/README.md).
 - Forward-proxy Reader and manual HTTP/1 streaming: implementation and scoped
   acceptance are recorded in [the delivery evidence](evidence/http_forward_proxy_streaming/2026-12-07/README.md).
 - Independent HTTP/1.1 and HTTP/2 peers: the 2026-12-07 aarch64 macOS
