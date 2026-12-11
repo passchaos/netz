@@ -31,3 +31,12 @@ Additions since the 181-spec gate:
 
 `zig build verify-examples-index` reports 186 specs across 12 README sections
 at this revision.
+
+## Re-run at 3d9cff9fa
+
+After the HTTP/2 capsule close-flow change in
+`examples/webtransport/h2_capsule_echo.zig`, the same command was rerun at
+`3d9cff9fa` with a warm cache: **rc=0, 0 compilation errors**, 2 minutes 5
+seconds inside the guard (125.16 s real), guard peak 226 MiB, process maximum
+RSS 182 MB. The step still covers all 186 specs; only the changed example was
+recompiled.
