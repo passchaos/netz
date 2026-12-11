@@ -613,7 +613,10 @@ try client.sendClose(.normal_closure, "bye");
   `initiateKeyUpdate()` and `keyUpdateCounts()` for the QUIC key phase. A
   cross-origin Upgrade fails with `error.InvalidOrigin` before any response;
   see `run-websocket-origin`. Redirects strip cross-origin
-  `extra_headers` and client identities by default.
+  `extra_headers` and client identities by default. `RedirectOptions.cookies`
+  attaches a cookie jar per hop, rejects caller-supplied `Cookie`/`Cookie2`
+  extra headers with `error.CookieHeaderConflict`, and marks a crossed origin
+  as cross-site when `cross_origin_is_cross_site` is set.
 
 Runnable: `zig build run-websocket-echo` (cleartext),
 `zig build run-websocket-close` (close code/reason handshake),
