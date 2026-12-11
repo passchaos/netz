@@ -42,4 +42,4 @@ example set was rebuilt.
 
 The listener example was later extended with a virtual-stream echo; its scoped
 macOS and Linux runs are recorded in
-[the 188-spec evidence](head-188/README.md).
+[the 188-spec evidence](../head-188/README.md).
