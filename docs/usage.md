@@ -563,7 +563,11 @@ try client.sendClose(.normal_closure, "bye");
 - Close handshake: `sendClose(code, reason)` starts the close; the peer's
   reply arrives through `receiveFrame()`/`receiveMessage()` and
   `closeSent()`/`closeReceived()` report both directions. Parse the wire
-  metadata with `netz.websocket.parseClosePayload`. H1/H2 `receiveFrameAuto`
+  metadata with `netz.websocket.parseClosePayload`. The strict typed
+  `receiveCloseFrame*` helpers on H1/H2/H3 return an owned close frame (or
+  null for an empty Close payload), reject an intervening non-Close frame with
+  `error.InvalidFrame`, and release their allocation with `deinit(allocator)`.
+  H1/H2 `receiveFrameAuto`
   services the reply automatically (`run-websocket-h2-close-auto`);
   `sendClose` alone is the send-only form. H3
   `closeWithTimeout`/`closeWithDeadline` surfaces in-flight application frames
