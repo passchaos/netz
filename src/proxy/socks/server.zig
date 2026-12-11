@@ -258,9 +258,23 @@ fn handleSocks5(
         return err;
     };
 
-    var address_storage: [1 + 255 + 2]u8 = undefined;
+    // Domain targets keep their one-byte length in the decoded slice, so the
+    // stored form is [ATYP, len, host..., port...] while IPv4/IPv6 store
+    // [ATYP, address..., port...].
+    var address_storage: [2 + 255 + 2]u8 = undefined;
     address_storage[0] = head[3];
-    const rest_len = try addressRemainderLength(head[3], reader);
+    const rest_len = switch (head[3]) {
+        0x01 => 4 + 2,
+        0x04 => 16 + 2,
+        0x03 => blk: {
+            var length: [1]u8 = undefined;
+            try reader.readExact(&length);
+            if (length[0] == 0) return error.MalformedRequest;
+            address_storage[1] = length[0];
+            break :blk 1 + @as(usize, length[0]) + 2;
+        },
+        else => return error.MalformedRequest,
+    };
     try reader.readExact(address_storage[1..][0..rest_len]);
     const decoded = try codec.decodeSocks5Address(
         address_storage[0 .. 1 + rest_len],
@@ -301,23 +315,6 @@ fn handleSocks5(
         },
         else => return error.MalformedRequest,
     }
-}
-
-fn addressRemainderLength(
-    address_type: u8,
-    reader: *io_helpers.BufferedReader,
-) !usize {
-    return switch (address_type) {
-        0x01 => 4 + 2,
-        0x04 => 16 + 2,
-        0x03 => blk: {
-            var length: [1]u8 = undefined;
-            try reader.readExact(&length);
-            if (length[0] == 0) return error.MalformedRequest;
-            break :blk @as(usize, length[0]) + 2;
-        },
-        else => error.MalformedRequest,
-    };
 }
 
 fn authenticate(
