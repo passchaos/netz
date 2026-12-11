@@ -147,6 +147,10 @@ std.debug.print("{t} {d}: {s}\n", .{
   `response.decodeContentAlloc(allocator, max_output)` or
   `decodeContentInto(out, scratch)` to decode gzip/deflate/br/zstd bodies. See
   `zig build run-http-content-coding`.
+- Integrity: `response.verifyContentDigest(.{})` checks every enabled RFC 9530
+  Content-Digest value and reports the verified algorithms; generation uses
+  `netz.http.digest.compute` + `writeInto`. See `zig build run-http-digest`
+  and [http_digest.md](http_digest.md).
 - Server push: HTTP/2 clients opt in with `.enable_push = true`, then read a
   promise and its response with `readPushPromise`/`readPushedResponse`; H3
   clients send `sendMaxPushId`, then consume `receivePush()` or decline a
@@ -307,6 +311,8 @@ Proxy routes (mutually exclusive):
 
 If a SOCKS5 proxy rejects or cannot describe the UDP relay, `prefer_http3`
 falls back to TCP through the same proxy instead of failing the request.
+`zig build run-http-socks5` runs a local SOCKS5 tunnel where the client sends
+the origin host name in CONNECT and the proxy owns target resolution.
 
 Connection reuse:
 
@@ -347,6 +353,8 @@ Common client recipes, each a runnable local example:
 | Stream 20 MiB after raising the body cap | `zig build run-http-large-body-stream` |
 | Multipart upload (`curl -F`) | `zig build run-http-upload-multipart` |
 | Cookie persistence across pooled requests | `zig build run-http-cookie-session` |
+| RFC 9530 Content-Digest generation and verification | `zig build run-http-digest` |
+| Fetch through a SOCKS5 proxy with remote DNS | `zig build run-http-socks5` |
 | Relative redirect chains (`curl -L`) | `zig build run-http-redirects` |
 | HTTPS with a pinned server key (`curl --cacert`) | `zig build run-http-https-client` |
 | Map a hostname to a local origin (`curl --resolve`) | `zig build run-http-custom-resolver` |

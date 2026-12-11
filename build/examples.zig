@@ -438,6 +438,18 @@ pub const specs = [_]Spec{
         .description = "Request and decode a gzip response like curl --compressed",
     },
     .{
+        .exe_name = "netz-http-digest",
+        .path = "examples/http/digest.zig",
+        .run_step = "run-http-digest",
+        .description = "Generate and verify RFC 9530 Content-Digest fields",
+    },
+    .{
+        .exe_name = "netz-http-socks5",
+        .path = "examples/http/socks5_proxy.zig",
+        .run_step = "run-http-socks5",
+        .description = "Fetch through a local SOCKS5 proxy with remote DNS",
+    },
+    .{
         .exe_name = "netz-http-timeouts",
         .path = "examples/http/timeouts.zig",
         .run_step = "run-http-timeouts",
