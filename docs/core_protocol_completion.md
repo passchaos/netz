@@ -70,7 +70,9 @@ the current evidence.
   attempt inspection plus the H3 endpoint rejection surface). WebSocket passes
   575 + 1 skipped and WebTransport passes 805 + 2 skipped; the
   `test-webtransport` build step's spurious `failed command:` line was
-  contradicted by direct test-binary execution. See
+  contradicted by direct test-binary execution. A follow-up regression test at
+  `d10fb279` locks the HTTP/2 tunnel CLOSE auto-ack contract and raises the
+  direct WebTransport count to 806 passed, 2 skipped. See
   [the focused root evidence](evidence/protocol_roots/2026-12-11/README.md).
 - Examples: the 2026-12-11 gate at `349c2d2e9` compiles all 186 specs
   (134 `run-*` examples and 52 benchmarks) with rc=0; the run reused the warm
