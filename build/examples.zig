@@ -628,6 +628,12 @@ pub const specs = [_]Spec{
         .description = "Require a client certificate on RFC 8441 over TLS",
     },
     .{
+        .exe_name = "netz-websocket-h3-mutual-tls",
+        .path = "examples/websocket/websocket_h3_mutual_tls.zig",
+        .run_step = "run-websocket-h3-mutual-tls",
+        .description = "Require a client certificate on RFC 9220",
+    },
+    .{
         .exe_name = "netz-websocket-h2-echo",
         .path = "examples/websocket/websocket_h2_echo.zig",
         .run_step = "run-websocket-h2-echo",

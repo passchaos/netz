@@ -552,7 +552,9 @@ try client.sendClose(.normal_closure, "bye");
   RFC 8441 over TLS uses `http2.runtime.TlsServer` and
   `Client.connectTlsHost` with ALPN `h2`; client certificates use
   `TlsListenOptions.client_auth` and `TlsConnectOptions.client_identity`. See
-  `run-websocket-h2-tls-echo` and `run-websocket-h2-mutual-tls`.
+  `run-websocket-h2-tls-echo` and `run-websocket-h2-mutual-tls`. RFC 9220
+  client certificates use the QUIC handshake's `client_auth`/
+  `client_identity`; see `run-websocket-h3-mutual-tls`.
 - Close handshake: `sendClose(code, reason)` starts the close; the peer's
   reply arrives through `receiveFrame()`/`receiveMessage()` and
   `closeSent()`/`closeReceived()` report both directions. Parse the wire

@@ -76,7 +76,7 @@ an advanced lifecycle or edge case. Each protocol lists the same progression.
 | Level | Examples |
 | --- | --- |
 | 1. Minimal | `run-websocket-echo` |
-| 2. Composition | `run-websocket-h2-echo`, `run-websocket-h2-tls-echo`, `run-websocket-h2-mutual-tls`, `run-websocket-h3-echo`, `run-websocket-wss-echo`, `run-websocket-mutual-tls` |
+| 2. Composition | `run-websocket-h2-echo`, `run-websocket-h2-tls-echo`, `run-websocket-h2-mutual-tls`, `run-websocket-h3-echo`, `run-websocket-h3-mutual-tls`, `run-websocket-wss-echo`, `run-websocket-mutual-tls` |
 | 3. Advanced | `run-websocket-auth`, `run-websocket-origin`, `run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected`, `run-websocket-h3-connect-rejected`, `run-websocket-close`, `run-websocket-h2-close-auto`, `run-websocket-h3-close-drain`, `run-websocket-compression`, `run-websocket-h2-compression`, `run-websocket-h3-compression`, `run-websocket-stream-adapter` |
 
 ### WebTransport
@@ -262,6 +262,7 @@ zig build run-websocket-stream-adapter
 zig build run-websocket-wss-echo
 zig build run-websocket-mutual-tls
 zig build run-websocket-h2-mutual-tls
+zig build run-websocket-h3-mutual-tls
 zig build run-websocket-close
 zig build run-websocket-h2-echo
 zig build run-websocket-h2-tls-echo
@@ -289,8 +290,9 @@ resulting caller-owned `Tunnel`. `run-websocket-origin` enforces an exact
 `allowed_origins` list: the cross-origin Upgrade fails before the 101 and the
 allowlisted Origin is echoed. `run-websocket-mutual-tls` requires a client
 certificate on the WSS Upgrade, presents it through `.vail_tls.identity`, and
-checks `peerCertificates()` on both sides; `run-websocket-h2-mutual-tls` is the
-RFC 8441 over TLS counterpart.
+checks `peerCertificates()` on both sides; `run-websocket-h2-mutual-tls` and
+`run-websocket-h3-mutual-tls` are the RFC 8441 over TLS and RFC 9220
+counterparts.
 `run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected` and
 `run-websocket-h3-connect-rejected` keep the final non-101/non-2xx response
 available through the attempt APIs
