@@ -281,7 +281,8 @@ completes the HTTP/1.1 Upgrade itself and applies RFC 6455 framing over the
 resulting caller-owned `Tunnel`.
 `run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected` and
 `run-websocket-h3-connect-rejected` keep the final non-101/non-2xx response
-available through the attempt APIs (`status()`/`body()`/`trailers()`); the H2
+available through the attempt APIs
+(`status()`/`headers()`/`body()`/`trailers()`); the H2
 example also reuses the parent connection for an ordinary request after the
 CONNECT stream is reset. See
 `docs/websocket_stream_adapter.md` for custom

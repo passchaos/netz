@@ -62,7 +62,12 @@ pub fn main() !void {
             );
             // A successful rejection resets only this CONNECT stream; the
             // parent connection remains usable for ordinary requests.
-            try pending.rejectWithBody(403, &.{}, "denied by policy", &.{});
+            try pending.rejectWithBody(
+                403,
+                &.{.{ .name = "x-policy", .value = "denied" }},
+                "denied by policy",
+                &.{},
+            );
 
             var request = try parent.readRequestWithTimeout(.fromSeconds(5));
             defer request.deinit(self.allocator);
@@ -102,9 +107,19 @@ pub fn main() !void {
     if (!std.mem.eql(u8, attempt.body(), "denied by policy")) {
         return error.UnexpectedBody;
     }
+    var saw_policy = false;
+    for (attempt.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "x-policy")) {
+            saw_policy = true;
+            if (!std.mem.eql(u8, header.value, "denied")) {
+                return error.UnexpectedPolicyHeader;
+            }
+        }
+    }
+    if (!saw_policy) return error.MissingPolicyHeader;
     std.debug.print(
-        "client observed rejection status={d} body=\"{s}\"\n",
-        .{ attempt.status(), attempt.body() },
+        "client observed rejection status={d} headers={d} body=\"{s}\"\n",
+        .{ attempt.status(), attempt.headers().len, attempt.body() },
     );
 
     var response = try parent.request(.{

@@ -78,7 +78,7 @@ pub fn main() !void {
             // the pending upgrade, including the HTTP/3 session it owns.
             try pending.rejectWithBody(
                 403,
-                &.{},
+                &.{.{ .name = "x-policy", .value = "denied" }},
                 "denied by policy",
                 &.{},
             );
@@ -124,11 +124,21 @@ pub fn main() !void {
     if (!std.mem.eql(u8, attempt.body(), "denied by policy")) {
         return error.UnexpectedBody;
     }
+    var saw_policy = false;
+    for (attempt.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "x-policy")) {
+            saw_policy = true;
+            if (!std.mem.eql(u8, header.value, "denied")) {
+                return error.UnexpectedPolicyHeader;
+            }
+        }
+    }
+    if (!saw_policy) return error.MissingPolicyHeader;
 
     server_task.await(io);
     if (server_state.err) |err| return err;
     std.debug.print(
-        "WebSocket H3 rejection ok: status={d} body=\"{s}\"\n",
-        .{ attempt.status(), attempt.body() },
+        "WebSocket H3 rejection ok: status={d} headers={d} body=\"{s}\"\n",
+        .{ attempt.status(), attempt.headers().len, attempt.body() },
     );
 }

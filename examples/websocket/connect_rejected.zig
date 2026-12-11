@@ -52,7 +52,10 @@ pub fn main() !void {
             );
             // A successful rejection sends the final response and consumes
             // the pending upgrade; the request never becomes a connection.
-            try pending.reject(403, "Forbidden", &.{}, "denied by policy");
+            try pending.reject(403, "Forbidden", &.{.{
+                .name = "x-policy",
+                .value = "denied",
+            }}, "denied by policy");
         }
     };
     var server_state = ServerTask{ .server = &server };
@@ -76,11 +79,21 @@ pub fn main() !void {
     if (!std.mem.eql(u8, attempt.body(), "denied by policy")) {
         return error.UnexpectedBody;
     }
+    var saw_policy = false;
+    for (attempt.headers()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "x-policy")) {
+            saw_policy = true;
+            if (!std.mem.eql(u8, header.value, "denied")) {
+                return error.UnexpectedPolicyHeader;
+            }
+        }
+    }
+    if (!saw_policy) return error.MissingPolicyHeader;
 
     server_task.await(io);
     if (server_state.err) |err| return err;
     std.debug.print(
-        "WebSocket rejection ok: status={d} body=\"{s}\"\n",
-        .{ attempt.status(), attempt.body() },
+        "WebSocket rejection ok: status={d} headers={d} body=\"{s}\"\n",
+        .{ attempt.status(), attempt.headers().len, attempt.body() },
     );
 }
