@@ -32,6 +32,17 @@ returns the rejected request owner. The HTTP/2 endpoint mirrors this through
 `run-webtransport-connect-rejected` and
 `run-webtransport-h2-connect-rejected`.
 
+WebSocket mirrors the same admission split: `Client.connectAttempt*` (HTTP/1.1
+Upgrade), `H2Client.openAttempt*` (RFC 8441) and `H3Client.connectAttempt*`
+(RFC 9220) preserve a final non-101/non-2xx response for `status()`/`body()`/
+`trailers()` inspection, while the plain helpers keep their established
+mapping (`InvalidResponse` on HTTP/1.1 and HTTP/3, `InvalidStatus` on HTTP/2).
+Servers reject through `PendingUpgrade.reject`, `PendingH2Upgrade.rejectWithBody`
+and the HTTP/3 `PendingUpgrade.rejectWithBody`; an HTTP/2 rejection resets only
+that CONNECT stream and leaves the parent connection usable. See
+`run-websocket-connect-rejected`, `run-websocket-h2-connect-rejected` and
+`run-websocket-h3-connect-rejected`.
+
 HTTP/3 has the same protected/handshake split: `runtime.Client`/`Server`
 speak HTTP/3 over an established QUIC connection, while
 `runtime.HandshakeClient`/`HandshakeServer` own the QUIC/TLS handshake. The
