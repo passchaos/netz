@@ -99,6 +99,14 @@ On the server, `PendingSession.rejectWith{Timeout,Deadline}` sends status,
 headers, body and trailers under the caller's single original budget; the
 connection remains usable for the next CONNECT.
 
+The duplex form has the same admission shape. `readDuplexRequestWith{Timeout,
+Deadline}` returns a `PendingDuplexSession`; `acceptDuplexWith{Timeout,
+Deadline}` applies the same Origin, WebTransport-Init and application-protocol
+policy and transfers the routed stream into the shared `Session`.
+`rejectDuplexWith{Timeout,Deadline}` streams a complete rejection entity under
+one budget, resets only that CONNECT stream, and leaves sibling Sessions
+usable; `PendingDuplexSession.deinit` releases an undecided request.
+
 WebTransport-Init is parsed as an RFC 8941 Dictionary across all field lines.
 Known `u`, `bl`, and `br` members require non-negative Integers, unknown valid
 members and parameters are ignored, duplicate keys use the final member, and
