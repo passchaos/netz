@@ -245,7 +245,7 @@ verifier when its peer policy is unset even if an inactive bundle is present.
 | HTTP body | 16 MiB per request/response in the unified facade |
 | HTTP head | 64 KiB H1; protocol-specific H2/H3 limits |
 | WebSocket | `max_frame_bytes`/`max_message_bytes`, 16 MiB defaults |
-| WebTransport | Session/stream/DATAGRAM queues and flow-control limits in `Limits` |
+| WebTransport | Session/stream/DATAGRAM queues and flow-control limits in `Limits`; HTTP/2 endpoint clients, servers and listeners bound sessions, pending requests, queued commands and accept workers independently |
 
 Raising the HTTP body limit for H3 requires
 `http3.handshake.session.max_body_bytes`; H1/H2 use
