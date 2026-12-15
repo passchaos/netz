@@ -1,0 +1,8 @@
+usage: run.py [-h] [--pairs PAIRS] [--cpus CPUS CPUS CPUS] [--quick]
+              [--conditions {loopback,rtt20,rtt20_loss1,rtt20_rate10,rtt20_burst3,rtt20_reorder5} [{loopback,rtt20,rtt20_loss1,rtt20_rate10,rtt20_burst3,rtt20_reorder5} ...]]
+              [--cases {echo,bulk} [{echo,bulk} ...]]
+              [--fec {off,on} [{off,on} ...]]
+              [--congestion {off,on} [{off,on} ...]] [--output OUTPUT]
+              [--bulk-bytes BULK_BYTES]
+              native reference
+run.py: error: three distinct allowed CPUs required

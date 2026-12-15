@@ -48,8 +48,9 @@ def main():
     parser.add_argument('native',type=Path)
     parser.add_argument('reference',type=Path)
     parser.add_argument('--pairs',type=int,default=8)
+    parser.add_argument('--cpus',nargs=3,type=int)
     parser.add_argument('--quick',action='store_true')
-    parser.add_argument('--conditions',nargs='+',choices=['loopback','rtt20','rtt20_loss1'],default=['loopback','rtt20','rtt20_loss1'])
+    parser.add_argument('--conditions',nargs='+',choices=['loopback','rtt20','rtt20_loss1','rtt20_rate10','rtt20_burst3','rtt20_reorder5'],default=['loopback','rtt20','rtt20_loss1'])
     parser.add_argument('--cases',nargs='+',choices=['echo','bulk'],default=['echo','bulk'])
     parser.add_argument('--fec',nargs='+',choices=['off','on'],default=['off','on'])
     parser.add_argument('--congestion',nargs='+',choices=['off','on'],default=['off','on'])
@@ -59,9 +60,9 @@ def main():
     if not 1<=args.pairs<=64 or (args.bulk_bytes is not None and not 1<=args.bulk_bytes<=1073741824):
         parser.error('invalid pairs or bulk size')
     allowed_cpus = sorted(os.sched_getaffinity(0))
-    cpus = allowed_cpus[-3:]
-    if len(cpus)!=3:
-        parser.error('three allowed CPUs required')
+    cpus = args.cpus or allowed_cpus[-3:]
+    if len(set(cpus))!=3 or not set(cpus)<=set(allowed_cpus):
+        parser.error('three distinct allowed CPUs required')
     controller_cpu = next((cpu for cpu in allowed_cpus if cpu not in cpus), None)
     if controller_cpu is not None:
         os.sched_setaffinity(0,{controller_cpu})

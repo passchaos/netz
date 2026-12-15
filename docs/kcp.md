@@ -244,3 +244,17 @@ flushes cumulative window acknowledgment so a lost terminal ACK can be repaired.
 An output failure after closing starts retains closing state and rejects new
 writes. Uncontended state admission uses one fresh clock sample after lock
 acquisition; contended waits retain the original absolute deadline.
+
+### Native UDP fast path and handshake retry
+
+Linux Zio sockets attempt nonblocking UDP before spawning I/O tasks. When a
+wait is needed, or the I/O provider/platform differs, the deadline/cancellation
+path uses `std.Io`. A bounded receive budget yields after committing packet
+state and releasing the state mutex, so other connections can progress.
+
+Every authenticated connect retry is confirmed, including when the initial
+pong was lost after server admission. During provisional connect, a client
+periodically renews the handshake if encrypted confirmation remains absent.
+A restarted server supplies fresh acceptance entropy and keys; an unchanged
+acceptance preserves the existing packet counter. Client lifetimes remain
+bounded by the earlier configured/caller deadline.

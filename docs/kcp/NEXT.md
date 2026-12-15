@@ -140,3 +140,21 @@ Profiled optimization checkpoint:
   integrated. Next reduce per-datagram std.Io task overhead while preserving
   cancellation and progress wakes; add batching and wildcard reply-source
   preservation, rate control and full scaling/resource/platform qualification.
+
+Native UDP fast-path checkpoint:
+
+- Linux own-provider nonblocking send/receive, bounded fair receive yielding,
+  strict ready-packet deadlines and cancellation preservation are implemented.
+  Authenticated retries re-confirm admission; provisional server restart renews
+  keys. Debug/ReleaseFast 97 tests and Windows GNU compile pass.
+- 448 original + 384 rate/burst/reorder transfers pass with 52 paired rows;
+  all four loopback bulk profiles beat stock kcp-go in 8/8 rounds, ratios 1.41-1.98.
+  Delayed/bandwidth gaps remain visible; no industry-leading completion claim.
+- 64 direct pairs show fast-path gains 1.64-1.75x, all intervals above parity.
+- Scaling tools under tools/interop/kcp/scaling/ are in progress: Debug smoke
+  verifies 1/8/64 connections, shared and isolated clients, FEC off/on and pinned
+  stock kcp-go. Finish ReleaseFast/full resource/scaling qualification before
+  treating these as ranking evidence.
+- /tmp/netz-kcp-packetinfo.zig independently verifies wildcard IPv4 replies
+  preserve the destination 127.0.0.2. Integrate source preservation next, add
+  batching and rate control, then complete all original acceptance gates.

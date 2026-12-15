@@ -133,7 +133,13 @@ pub fn tick(self: *Impl, now: u64) !void {
                 self.changed();
                 continue;
             };
-            try peer.send(.connect_ack, &.{});
+            if (now - p.cookie_at >= 500) {
+                // A restarted server no longer has the provisional keys. A
+                // fresh cookie/acceptance can replace the unexposed peer while
+                // an unchanged acceptance keeps its existing nonce counter.
+                try self.send(p.address, &p.client.hello);
+                p.cookie_at = now;
+            } else try peer.send(.connect_ack, &.{});
         } else {
             if (p.cookie_at > 0 and now - p.cookie_at >= 5000) {
                 @memcpy(p.out[0..p.client.hello.len], &p.client.hello);

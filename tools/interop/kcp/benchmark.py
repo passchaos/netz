@@ -21,7 +21,7 @@ PROTOCOLS = ["kcp", "kcp_fast", "kcp_turbo", "quic"]
 
 class Relay(threading.Thread):
     """Single socket preserves peer identity, with seeded loss in each direction."""
-    def __init__(self, client_port, server_port, delay_ms, loss, seed, cpu):
+    def __init__(self, client_port, server_port, delay_ms, loss, seed, cpu, bandwidth=0, queue_bytes=0, burst_every=0, burst_length=0, reorder_ms=0, shared_bandwidth=False):
         super().__init__(daemon=True)
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind(("127.0.0.1", 0))
@@ -34,16 +34,28 @@ class Relay(threading.Thread):
         self.counts = [0, 0]
         self.dropped = [0, 0]
         self.error = None
+        self.bandwidth = bandwidth
+        self.queue_limit = queue_bytes
+        self.burst_every, self.burst_length = burst_every, burst_length
+        self.burst_phase = seed % burst_every if burst_every else 0
+        self.reorder = reorder_ms / 1000
+        self.shared_bandwidth = shared_bandwidth
+        self.queued = [0, 0]
+        self.peak_queued = 0
+        self.queue_dropped = [0, 0]
+        self.burst_dropped = [0, 0]
 
     def run(self):
         try:
             os.sched_setaffinity(0, {self.cpu})
             pending, serial = [], 0
+            departures = [0.0, 0.0]
             while not self.stop_event.is_set():
                 now = time.monotonic()
                 while pending and pending[0][0] <= now:
-                    _, _, data, port = heapq.heappop(pending)
+                    _, _, data, port, direction = heapq.heappop(pending)
                     self.sock.sendto(data, ("127.0.0.1", port))
+                    self.queued[direction] -= len(data)
                 wait = min(0.01, max(0, pending[0][0] - now)) if pending else 0.01
                 if not select.select([self.sock], [], [], wait)[0]:
                     continue
@@ -52,12 +64,32 @@ class Relay(threading.Thread):
                     raise RuntimeError(f"unexpected UDP source {source}")
                 direction = int(source[1] == self.server_port)
                 self.counts[direction] += 1
+                burst = self.burst_every and (self.counts[direction] + self.burst_phase) % self.burst_every < self.burst_length
+                if burst:
+                    self.dropped[direction] += 1
+                    self.burst_dropped[direction] += 1
+                    continue
                 if self.rng[direction].random() < self.loss:
                     self.dropped[direction] += 1
                     continue
                 port = self.client_port if direction else self.server_port
+                if self.queue_limit and sum(self.queued) + len(data) > self.queue_limit:
+                    self.dropped[direction] += 1
+                    self.queue_dropped[direction] += 1
+                    continue
+                now = time.monotonic()
+                when = now
+                if self.bandwidth:
+                    lane = 0 if self.shared_bandwidth else direction
+                    when = max(now, departures[lane]) + len(data) / self.bandwidth
+                    departures[lane] = when
+                when += self.delay
+                if self.reorder:
+                    when += self.rng[direction].random() * self.reorder
+                self.queued[direction] += len(data)
+                self.peak_queued = max(self.peak_queued, sum(self.queued))
                 serial += 1
-                heapq.heappush(pending, (time.monotonic() + self.delay, serial, data, port))
+                heapq.heappush(pending, (when, serial, data, port, direction))
         except Exception as exc:
             self.error = str(exc)
 
@@ -121,7 +153,15 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
     client_port, server_port = free_ports()
     relay = None
     if condition != "loopback":
-        relay = Relay(client_port, server_port, 10, 0.01 if condition == "rtt20_loss1" else 0, 7300 + pair, cpus[2])
+        conditions = {
+            "rtt20": {}, "rtt20_loss1": {"loss": 0.01},
+            "rtt20_rate10": {"bandwidth": 1250000, "queue_bytes": 81920, "shared_bandwidth": True},
+            "rtt20_burst3": {"burst_every": 100, "burst_length": 3},
+            "rtt20_reorder5": {"reorder_ms": 5},
+        }
+        profile = conditions[condition].copy()
+        loss = profile.pop("loss", 0)
+        relay = Relay(client_port, server_port, 10, loss, 7300 + pair, cpus[2], **profile)
         relay.start()
     name = f"{condition}-{mode}-{payload}-r{pair}-{protocol}"
     common = [mode, str(iterations), str(warmup), str(payload), str(total)]
@@ -172,7 +212,11 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
         raise RuntimeError("invalid timing")
     return {"condition": condition, "pair": pair, "protocol": protocol, "mode": mode, "payload": payload,
             "records": records, "resources": resources,
-            "relay": None if not relay else {"seen": relay.counts, "dropped": relay.dropped},
+            "relay": None if not relay else {"seen": relay.counts, "dropped": relay.dropped, "queue_dropped": relay.queue_dropped,
+                         "burst_dropped": relay.burst_dropped, "peak_queued_bytes": relay.peak_queued,
+                         "bandwidth_bytes_s": relay.bandwidth, "queue_limit_bytes": relay.queue_limit,
+                         "burst_every": relay.burst_every, "burst_length": relay.burst_length, "burst_phase": relay.burst_phase,
+                         "reorder_ms": relay.reorder * 1000, "shared_bandwidth": relay.shared_bandwidth},
             "throughput_mib_s": total * 1e9 / client["elapsed_ns"] / 1048576 if mode == "bulk" else None}
 
 

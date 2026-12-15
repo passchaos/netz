@@ -10,5 +10,8 @@ test {
     _ = @import("lifecycle_test.zig");
     _ = @import("close_test.zig");
     _ = @import("ack_fec_test.zig");
+    _ = @import("fast_socket.zig");
+    _ = @import("fast_socket_test.zig");
+    _ = @import("handshake_retry_test.zig");
     _ = @import("datagrams_test.zig");
 }

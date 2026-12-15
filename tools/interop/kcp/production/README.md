@@ -55,3 +55,11 @@ their `.manifest.json`, then run `compare_native.py old new --pairs 8 --output
 version-specific raw logs and compares the same four 4 MiB profiles in alternating
 rounds. This separates optimization gains from shared-host changes in the
 kcp-go comparison.
+
+Additional conditions are `rtt20_rate10` (shared 10 Mbit/s, 80 KiB drop-tail),
+`rtt20_burst3` (three consecutive drops per 100, seeded phase), and
+`rtt20_reorder5` (up to 5 ms seeded extra delay). `relay_test.py` validates them
+on real UDP. `--cpus client server relay` sets three distinct available CPUs;
+separate matrices can use disjoint sets, with identities preserved in results.
+Do not discard throttled/slow/failed cases. The independent checker verifies
+the requested matrix, rather than declaring global industry leadership.

@@ -174,5 +174,12 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     if (received.failure) |err| {
         if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;
     }
-    return result orelse try tick(self, types.nowNs(self.io) / std.time.ns_per_ms);
+    const completed = result orelse try tick(self, types.nowNs(self.io) / std.time.ns_per_ms);
+    if (received.should_yield) {
+        // State progress is committed and visible before yielding. Other peers
+        // can read/write/abort while the receive buffer stays exclusively owned.
+        guard.unlock();
+        try std.Io.sleep(self.io, .zero, .awake);
+    }
+    return completed;
 }

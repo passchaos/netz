@@ -148,10 +148,13 @@ pub const Peer = struct {
                 if (self.status != .draining) _ = try self.decoder.?.push(opened.bytes, @truncate(now), .{ .context = self, .receive = recovered });
             },
             .connect_ack => {
-                if (self.server and self.status == .pending) {
+                if (self.server and (self.status == .pending or self.status == .active)) {
+                    const admitted = self.status == .pending;
                     self.status = .active;
+                    // Every fresh authenticated retry needs confirmation: the
+                    // first pong may have been lost after server admission.
                     try self.send(.pong, &.{});
-                    return .{ .accepted = self.id };
+                    if (admitted) return .{ .accepted = self.id };
                 }
             },
             .ping => try self.send(.pong, &.{}),
