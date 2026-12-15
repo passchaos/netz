@@ -1,0 +1,105 @@
+//! Prompt systematic data output and deadline-sealed partial FEC groups.
+const std = @import("std");
+const Codec = @import("codec.zig").Codec;
+const packet = @import("packet.zig");
+const Output = @import("../session.zig").Output;
+pub const Config = struct {
+    data_shards: u8 = 10,
+    parity_shards: u8 = 3,
+    max_payload: u16 = 1280,
+    max_group_age_ms: u32 = 5,
+    fn validate(self: Config) !void {
+        if (self.data_shards == 0 or self.parity_shards == 0 or @as(u16, self.data_shards) + self.parity_shards > 256 or self.max_payload == 0 or self.max_payload > 65507 - packet.overhead or self.max_group_age_ms == 0 or self.max_group_age_ms > 60000) return error.InvalidFecConfig;
+    }
+};
+pub const Encoder = struct {
+    allocator: std.mem.Allocator,
+    config: Config,
+    codec: Codec,
+    storage: []u8,
+    shards: [][]u8,
+    frame: []u8,
+    output: Output,
+    group: u32 = 0,
+    count: usize = 0,
+    max_length: usize = 0,
+    parity_ready: bool = false,
+    parity_cursor: usize = 0,
+    first_at: ?u32 = null,
+    pub fn init(allocator: std.mem.Allocator, config: Config, output: Output) !Encoder {
+        try config.validate();
+        var codec = try Codec.init(allocator, config.data_shards, config.parity_shards);
+        errdefer codec.deinit();
+        const shard_size = @as(usize, config.max_payload) + 2;
+        const storage = try allocator.alloc(u8, codec.total() * shard_size);
+        errdefer allocator.free(storage);
+        const shards = try allocator.alloc([]u8, codec.total());
+        errdefer allocator.free(shards);
+        const frame = try allocator.alloc(u8, packet.header_size + shard_size);
+        errdefer allocator.free(frame);
+        for (shards, 0..) |*s, i| s.* = storage[i * shard_size ..][0..shard_size];
+        return .{ .allocator = allocator, .config = config, .codec = codec, .storage = storage, .shards = shards, .frame = frame, .output = output };
+    }
+    pub fn deinit(self: *Encoder) void {
+        self.codec.deinit();
+        self.allocator.free(self.storage);
+        self.allocator.free(self.shards);
+        self.allocator.free(self.frame);
+        self.* = undefined;
+    }
+    fn stride(self: *const Encoder) usize {
+        return @as(usize, self.config.max_payload) + 2;
+    }
+    /// A failed output is treated as a lost datagram; its group/index is never
+    /// reused for different data. Continue update/push after a transient failure.
+    pub fn push(self: *Encoder, payload: []const u8, now_ms: u32) !void {
+        if (payload.len == 0 or payload.len > self.config.max_payload) return error.InvalidFecPayload;
+        if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
+        const index = self.count;
+        const shard = self.storage[index * self.stride() ..][0..self.stride()];
+        @memset(shard, 0);
+        std.mem.writeInt(u16, shard[0..2], @intCast(payload.len + 2), .little);
+        @memcpy(shard[2..][0..payload.len], payload);
+        if (self.first_at == null) self.first_at = now_ms;
+        self.count += 1;
+        self.max_length = @max(self.max_length, payload.len + 2);
+        try self.emit(@intCast(index), 0, shard[0 .. payload.len + 2]);
+        if (self.count == self.config.data_shards) try self.finish();
+    }
+    fn emit(self: *Encoder, index: u8, real: u8, shard: []const u8) !void {
+        (packet.Header{ .group = self.group, .index = index, .data = self.config.data_shards, .parity = self.config.parity_shards, .real_data = real }).encode(self.frame[0..packet.header_size]);
+        @memcpy(self.frame[packet.header_size..][0..shard.len], shard);
+        try self.output.send(self.output.context, self.frame[0 .. packet.header_size + shard.len]);
+    }
+    /// Unused data positions are known zero shards, announced in parity headers.
+    /// Partial groups therefore recover loss without transmitting dummy packets.
+    pub fn finish(self: *Encoder) !void {
+        if (self.count == 0) return;
+        if (!self.parity_ready) {
+            for (self.count..self.config.data_shards) |i| @memset(self.storage[i * self.stride() ..][0..self.stride()], 0);
+            for (self.shards, 0..) |*s, i| s.* = self.storage[i * self.stride() ..][0..self.max_length];
+            try self.codec.encode(self.shards);
+            self.parity_ready = true;
+        }
+        while (self.parity_cursor < self.config.parity_shards) {
+            const index = self.config.data_shards + self.parity_cursor;
+            self.parity_cursor += 1;
+            try self.emit(@intCast(index), @intCast(self.count), self.shards[index]);
+        }
+        self.group +%= 1;
+        self.count = 0;
+        self.max_length = 0;
+        self.parity_ready = false;
+        self.parity_cursor = 0;
+        self.first_at = null;
+    }
+    pub fn update(self: *Encoder, now_ms: u32) !void {
+        if (self.count == self.config.data_shards or self.parity_ready or (self.first_at != null and packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) >= 0)) try self.finish();
+    }
+    pub fn check(self: *const Encoder, now_ms: u32) ?u32 {
+        if (self.count == 0) return null;
+        if (self.parity_ready or self.count == self.config.data_shards) return now_ms;
+        const deadline = self.first_at.? +% self.config.max_group_age_ms;
+        return if (packet.diff(now_ms, deadline) >= 0) now_ms else deadline;
+    }
+};

@@ -59,3 +59,20 @@ Next required work:
 
 All functional changes require commit, pull/rebase, relevant re-verification
 and push. Keep the goal active while any gate or required feature remains.
+
+
+Latest verified transport building blocks:
+
+- `c922ff289`: established packet AEAD/replay/key updates, committed and pushed.
+- FEC packet groups and cookie/X25519 handshake are now verified by 62 tests in
+  Debug/ReleaseFast and by Windows compilation. Session 13970 completed with
+  exit code zero; do not restart it. Its logs are retained under
+  `docs/evidence/kcp_leadership/2026-12-15/transport-primitives/`.
+- Next implement actual UDP client/listener/connection lifecycle. The runtime
+  must generate fresh private seeds and nonces, preserve active acceptance
+  idempotency, admit server connections only after encrypted confirmation,
+  use per-peer crypto contexts and FEC groups, and handle close/EOF/deadlines.
+- Crypto overhead is 44 bytes and FEC header/length overhead is 11 bytes;
+  derive the ARQ MTU from the negotiated UDP payload limit. Admission, buffered
+  data, timer scheduling, concurrent operations, source address preservation,
+  batched I/O and kcp-go production comparison are still required gates.

@@ -150,3 +150,24 @@ This is the established-packet codec. Its transcript inputs must be fresh and
 peer-authenticated; the production handshake/connection layer supplies that
 contract. It is not a standalone dial/listener API and does not replace the
 remaining production transport acceptance gates.
+
+The FEC packet layer adds `fec.Encoder` and `fec.Decoder`. Systematic data is
+emitted promptly, and partial groups seal at a configurable deadline. Parity
+headers announce how many data positions are real, so the decoder treats unused
+positions as known zero shards without sending dummy data. Per-group parameters
+support adaptive data/parity profiles. Decoders bound retained bytes and group
+count, expire groups, and retain compact completion records to suppress late
+in-group duplicates. Output failures consume their group/index, and remaining
+parity output can resume. Delivery callbacks borrow data and must not re-enter
+the decoder. Input must already be peer-authenticated; KCP handles duplicates
+that arrive after FEC cache expiry. Tests compose encrypted FEC and ordered ARQ.
+
+`handshake.Client` and `handshake.Server` provide PSK-authenticated ephemeral
+X25519 handshake primitives. HMAC-SHA256 binds connection/key IDs, both parameter
+sets and public keys; stateless cookies bind the return IP/port and issuance
+bucket. Fresh server acceptance entropy and ephemeral keys prevent replayed
+finishes from reusing traffic keys. The connection master binds the complete
+accepted transcript through HKDF-SHA256. The runtime must generate fresh CSPRNG
+seeds/nonces, preserve acceptance idempotency for active connections, bound
+admission and pending handshakes, and erase ephemeral secrets after key setup.
+Complete handshake packets and masters match an independent Go vector.
