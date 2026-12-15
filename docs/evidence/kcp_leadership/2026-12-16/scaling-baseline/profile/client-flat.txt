@@ -1,0 +1,28 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 549  of event 'cycles:u'
+# Event count (approx.): 6350277567
+#
+# Overhead  Command          Shared Object              Symbol                                                                                
+# ........  ...............  .........................  ......................................................................................
+#
+    30.95%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] kcp.runtime.pump.tick
+    22.03%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] kcp.runtime.owner.Impl.pollAfter
+    14.48%  netz-kcp-scalin  [vdso]                     [.] __kernel_clock_gettime
+     4.55%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] crypto.modes.ctr__anon_50758
+     4.15%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] compiler_rt.memset
+     2.55%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] Io.concurrent__anon_9432.TypeErased.start
+     2.54%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] kcp.runtime.peer.Peer.finishRemote
+     1.63%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] runtime.Executor.processCleanup
+     1.62%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] native.read
+     1.46%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] crypto.aead.ghash.hashBlocksPmull
+     1.12%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] ev.heap.Heap(ev.completion.Timer,void,&ev.loop.timerDeadlineLess).combine_siblings
+     1.10%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] ev.loop.Loop.clearTimer
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

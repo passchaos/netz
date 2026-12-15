@@ -1,0 +1,46 @@
+# Production KCP connection scaling
+
+`native.zig` and `reference/main.go` run byte-verified concurrent request/echo
+over native shared endpoints, native isolated client endpoints and the stock
+pinned kcp-go public API. Every server uses one shared listener. Go clients
+use one UDP socket per connection; the isolated native shape matches that.
+The shared native shape additionally exercises endpoint routing and concurrency.
+
+Build and run from the package root:
+
+```sh
+zig build build-kcp-scaling-peer -Doptimize=ReleaseFast
+python3 tools/interop/kcp/production/build_reference.py /tmp/netz-kcp-go-reference \
+  --sources tools/interop/kcp/scaling/reference \
+  --build-dir zig-out/kcp-go-scaling-build --output zig-out/bin/kcp-go-scaling-peer
+python3 tools/interop/kcp/scaling/run.py zig-out/bin/netz-kcp-scaling-peer \
+  zig-out/bin/kcp-go-scaling-peer --output zig-out/kcp-scaling-new --cpus 7 8
+python3 tools/interop/kcp/scaling/check.py zig-out/kcp-scaling-new/results.json --qualification
+```
+
+Choose two distinct CPUs in the controller's allowed affinity set. Each peer
+runs on one recorded CPU. Default counts are 1/8/64/256, payloads 64/1024 bytes,
+FEC off/on, 100 requests per connection and eight alternating rounds per shape.
+AES-256-GCM, stream mode, congestion enabled, MTU 1280, windows 256, 10 ms
+interval and immediate ACK match. Native handshake and partial-FEC behavior
+differ from Go as documented by the production comparator.
+
+The client starts timing after all ready echoes and stops after all server
+receipts verify the payloads, lengths and checksums. The final receipt ACK and
+close are outside the throughput timer. Both peers allow a 500 ms drain; CPU
+and peak RSS include startup/close/drain. Native performs authenticated close;
+Go does not provide the same reliable close protocol. Every failure and raw
+log stays in the output directory; the runner refuses to overwrite results.
+
+Schema 2 reads each peer's `/proc/<pid>/status` VmHWM only after checking
+`/proc/<pid>/exe`. This reports the child's address-space peak rather than the
+controller's inherited RSS. `wait4` CPU and raw RSS remain recorded. Schema 1
+baselines remain valid for throughput/CPU, but their wait4 RSS must not rank
+memory. A focused test with a 64 MiB controller measured a 1796 KiB sleep
+process while wait4 reported 77184 KiB. The resource smoke has twelve verified
+transfers, without enough rounds to establish ranking evidence.
+
+The baseline at `docs/evidence/kcp_leadership/2026-12-16/scaling-baseline/`
+contains 384 verified trials and the preserved fixed-binary profile. It exposes
+a substantial native shared-endpoint gap at 256 FEC connections. Industry
+leadership remains an open goal.

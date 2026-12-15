@@ -1,0 +1,568 @@
+{
+  "native_build": {
+    "source_commit": "0e78db017bcdfb42a0db080b86e32e889b18cf35",
+    "runtime_sources": {
+      "src/kcp/ack.zig": "7a8ac975af5a5a11a7142e1ad0b3b40b020569b6dddef0a72d21ec44fbe4f7f1",
+      "src/kcp/ack_test.zig": "69f44f3aa69bdc7b521234fc23ec65f74d5e74cc220ed8a495dcec91a5126931",
+      "src/kcp/configure.zig": "28dae861d7fa3bb2d03a7d7a691a0c3fcf202b4c8dd47b405591d4f3c4d95225",
+      "src/kcp/configure_test.zig": "af5308160f3b46c95a0eba0cbf41efcf60cb9bdb74622f061ab55de3962de6cc",
+      "src/kcp/crypto/context.zig": "89feb3e9b0402ddf37e4cda183388636273efe449908b029a9db0565a765e7d0",
+      "src/kcp/crypto/context_test.zig": "5d0594b977eb982f425fef21e907f86e3e92d43a7a6e8b276424533bfa9854e1",
+      "src/kcp/crypto/keys.zig": "a644e743ee0e65abf467988c07a87f9f67b63e441bd4ae5a2930b60f829903d5",
+      "src/kcp/crypto/mod.zig": "4a5602a43b841131497228d7c561fdebdf621bd561b84c8c9e56e92cda688ed7",
+      "src/kcp/crypto/replay.zig": "f0a1ad18fa0584880e22a7ba139e22b3f519864ee84a42c9a962eac3d4caf1b1",
+      "src/kcp/crypto/wire.zig": "d592295054ff060a0f871538aaec4bc34573b12ebf068039ecd95eb6f2a02a02",
+      "src/kcp/fec/codec.zig": "eb34575f4dd66eb26d02644472a49a983b0b605bc381504e7c4c0cb2496ea5c0",
+      "src/kcp/fec/codec_test.zig": "c84b02b7ed63e1e69d9567cd191ee2b7b8bdd52e663601a7f860be089fd97bf8",
+      "src/kcp/fec/decoder.zig": "b2972fd6efdba75aa06519c56ed664c3d7d766725765a37b286d023a66f97b9f",
+      "src/kcp/fec/encoder.zig": "f251faf6243493262c7e88a84dcaa06127c1af37a6821c9782d021f84f0bff29",
+      "src/kcp/fec/gf256.zig": "d115e2e6d3452451a5a44bfa753effce3e4ae93ae051e5bd31cb11f5648b2a8c",
+      "src/kcp/fec/group.zig": "baa7d6ac48fb50d05098e511da4f51deb426502a4400fd1c1c31acb5ec667342",
+      "src/kcp/fec/matrix.zig": "b747f2193d76a9417c20991d00caf1081a9dc3fc4085a1dcd46b0d2a7e9724b3",
+      "src/kcp/fec/mod.zig": "d3a13cbba8eecb40e35efa1697ee82511872af65a4bf69020ae8261da70bdc68",
+      "src/kcp/fec/packet.zig": "a24d3074f098df4a5dc3a44dc77287135d6d39baa716280622ddc36fee61c7c3",
+      "src/kcp/fec/packet_test.zig": "6cb9b0dc51a9397072248d627093c6194f5a6d719ce86164291cd9b62650a8a5",
+      "src/kcp/fec/pipeline_test.zig": "f901f3516a5ab1996cad281dc4dc28d1108804db43daabf77b2a935140eb2a9f",
+      "src/kcp/fec/prepared_test.zig": "a1fa6c9026eb67f4c8e2ad306e3d8508c8b33b13dfa25a558d724d38c7d604c0",
+      "src/kcp/fec/vector.zig": "4dae6fff097b082854b819798475c795c0214af29ffa8a44258fb0bdb1de69f6",
+      "src/kcp/flush.zig": "aa020c7af02a495e9a2ea727c5a4f2a16ecbc16794a960179852515b3e27016d",
+      "src/kcp/handshake/mod.zig": "d78bb2cec874cdd34182b63787fdc10d37632035ee43618ebd62bf027f425b08",
+      "src/kcp/handshake/protocol.zig": "f6835c0c0274816089e13881ec08b9878df06212477d91527b866e7d702bd7ad",
+      "src/kcp/handshake/protocol_test.zig": "c245f47048b9d357674521b7b9b4695763d8ced3fd2691e7872b0e21ecb96b47",
+      "src/kcp/handshake/wire.zig": "6778e706e54cb034796a5a931d23f18f996f6bae43a87bec54c5d2d8e1ef48e7",
+      "src/kcp/mod.zig": "2d8a7b313a2b030325430a0dd5e4a9c551b199b6fcd04ab72833e2bd9e529088",
+      "src/kcp/output.zig": "da7f086c339bbb35b764ac66de8e00e847b94539512d224f960f5ebf876b62c6",
+      "src/kcp/receive.zig": "754fa8d65ba13657216cefc91ea6f7643e5d19db65ea24d858111c0e9ff21b85",
+      "src/kcp/runtime/ack_fec_test.zig": "3ca33b08d45341a701d836f7f6c3b759121c3cf3f9f88581ea1c59313a609bcc",
+      "src/kcp/runtime/admission.zig": "c5ab7ff5a764ed1965b397160c913225eaa8168680d4cc43281a59d518a8d326",
+      "src/kcp/runtime/close_test.zig": "dd6d23e8a87f811e4229aa9bae7448e03f6fc20a75affc19a9d2b8e06e3c49bb",
+      "src/kcp/runtime/concurrency_test.zig": "3c1d32a25a679b77173079969c049aaadc06666c2a323f4cf04a97674f6b845c",
+      "src/kcp/runtime/connection.zig": "7b34d94a54cef56116dc30d4c90d63af09ce66ee14869e5bf8d4d9d41870c10b",
+      "src/kcp/runtime/datagrams.zig": "34830bb0b5cabc83cb66b83f1375993d1c55e67372fd149b710ea568eb8e7ce3",
+      "src/kcp/runtime/datagrams_test.zig": "aec7f1f89772a5bf6529110c942467df765b79c00d1555f1a83a6aa3efb52f88",
+      "src/kcp/runtime/endpoint.zig": "c560fd9dd823f978d2ef77027d7d29ccaf54c953dbaa9209e6d45ccbff35c74f",
+      "src/kcp/runtime/fast_socket.zig": "96ca45741064612d5e0cee67d82d662495d5d2c6144097a2c3371d0f0f26831f",
+      "src/kcp/runtime/fast_socket_test.zig": "a682a6878c8357761aeedbfdd01d6b7abebf7b68b9cff0a9b5656f58ee89feb3",
+      "src/kcp/runtime/handshake_retry_test.zig": "a60869f85f7a6b944ec8e17c9d965b1f5d96b067a898b52000e7ee8277364762",
+      "src/kcp/runtime/lifecycle_test.zig": "bcbbd7e3f8b751e7f0c959519084eddb2c2c8a6d7bd32c8aa3dbee4b2e0ed1b3",
+      "src/kcp/runtime/linux_address.zig": "162ca870a0109fe847d17deafa7415a4b8888842ae4df1404b9e88186bb66186",
+      "src/kcp/runtime/linux_error.zig": "7414fc9d0415fafe92bc3288f13fcecc186420a6b13b7bf658820b5c6f169100",
+      "src/kcp/runtime/linux_socket.zig": "e398a835f03fa089f3e6dd30243ddadb5a9090f469abd2e77fb3ee32393a5457",
+      "src/kcp/runtime/linux_source_socket.zig": "b05c7137d8082ffc5523552c6ee15fae5326358aad3a5aa3cdc21fc8a1eeaca0",
+      "src/kcp/runtime/mod.zig": "4d07a9b1276a4863f1058f41bd11b9f9494b84ee1fd8d1a558f1415626fb4b73",
+      "src/kcp/runtime/owner.zig": "a765d5159b9c42bbbee81f93a65faa24df3c1f46784f8572a5e9f72bc24c5607",
+      "src/kcp/runtime/peer.zig": "d7303791eb4836f0bf1897e72c73d22d04bf05a0be9219a7af013b87d55a5f40",
+      "src/kcp/runtime/pump.zig": "847258f48e8b365e8251cbe1ba2b7e28689be37b91174dea2dad68d32ea1322f",
+      "src/kcp/runtime/runtime_test.zig": "e2657e6c1dac9241a16eafb9f3bc0d041b1909f5715ed32bf5f0b9fb2fa434be",
+      "src/kcp/runtime/socket.zig": "682b1f538df3e50fc2d72283913361d54ab0f77c2a1bc54f6c1e1a0e0dee10f3",
+      "src/kcp/runtime/source_info.zig": "ad89941f471823e6f8101989c13f2c0947eca1e2429762b29b084fbf5753e1a3",
+      "src/kcp/runtime/source_socket.zig": "f39b04bccc4c3021e2306a8344001ae8305abf007ededc35c4f0f813652f555c",
+      "src/kcp/runtime/source_test.zig": "d48b9833c38278cc67a0a230065b5429377eb227f48ae54a72dc4ef608856ac1",
+      "src/kcp/runtime/types.zig": "ac6af02d3b12371c843f2a020911ed99c4415651c9141fef6a92f7c9374b4b65",
+      "src/kcp/session.zig": "38310d64bbf973cf9be7dcb6a86ce1c14a8d7065318a1a83f83f0e71b61ff5b2",
+      "src/kcp/session_test.zig": "2b64c93be70c5cb48d381967ea56e2da057b79d5a2ea2189f1c7f4cec339b956",
+      "src/kcp/state.zig": "dfe5c78877189a32ee874e0aaabe092b9236d062388b7335d9fffd1df4908f1d",
+      "src/kcp/wire.zig": "6f5ed5b1655291384a20932339314e63681b56fed076043c62a08b7eb683afa4"
+    },
+    "workload_source": "//! Concurrent byte-verified echo scaling over shared or independent endpoints.\nconst std = @import(\"std\");\nconst netz = @import(\"netz\");\nconst runtime = netz.kcp.runtime;\nconst Future = std.Io.Future(anyerror!void);\nconst psk = [_]u8{0x42} ** 32;\nconst State = struct {\n    allocator: std.mem.Allocator,\n    io: std.Io,\n    count: usize,\n    iterations: usize,\n    payload: usize,\n    options: runtime.Options,\n    samples: []u64,\n    sums: []u64,\n    mutex: std.Io.Mutex = .init,\n    ready: usize = 0,\n    complete: usize = 0,\n    sent_bytes: u64 = 0,\n    received_bytes: u64 = 0,\n    ready_event: std.Io.Event = .unset,\n    start_event: std.Io.Event = .unset,\n    done_event: std.Io.Event = .unset,\n    fn mark(self: *State, done: bool) void {\n        self.mutex.lockUncancelable(self.io);\n        defer self.mutex.unlock(self.io);\n        const counter = if (done) &self.complete else &self.ready;\n        counter.* += 1;\n        if (counter.* == self.count) (if (done) &self.done_event else &self.ready_event).set(self.io);\n    }\n    fn wait(self: *State, event: *std.Io.Event, seconds: i64) !void {\n        const deadline = std.Io.Clock.Timestamp.fromNow(self.io, .{ .clock = .awake, .raw = .fromSeconds(seconds) });\n        while (true) {\n            event.waitTimeout(self.io, .{ .deadline = deadline }) catch |err| switch (err) {\n                error.Timeout => {\n                    if (std.Io.Clock.awake.now(self.io).nanoseconds >= deadline.raw.nanoseconds) return err;\n                    continue;\n                },\n                else => return err,\n            };\n            return;\n        }\n    }\n};\nfn now(io: std.Io) u64 {\n    return @intCast(std.Io.Clock.awake.now(io).nanoseconds);\n}\nfn read(conn: *runtime.Connection, out: []u8) !void {\n    var used: usize = 0;\n    while (used < out.len) {\n        const n = try conn.readWithTimeout(out[used..], .fromSeconds(30));\n        if (n == 0) return error.EarlyEof;\n        used += n;\n    }\n}\nfn write(conn: *runtime.Connection, bytes: []const u8) !void {\n    var committed: usize = 0;\n    try conn.writeWithDeadline(bytes, &committed, .fromNow(conn.owner.io, .{ .clock = .awake, .raw = .fromSeconds(30) }));\n}\nfn fill(bytes: []u8, id: usize, sequence: usize) void {\n    for (bytes, 0..) |*byte, index| byte.* = @truncate(index * 17 + id * 13 + 3);\n    std.mem.writeInt(u64, bytes[0..8], sequence, .little);\n}\nfn client(state: *State, shared: ?*runtime.Endpoint, address: std.Io.net.IpAddress, id: usize) anyerror!void {\n    var local_options = state.options;\n    local_options.max_connections = 1;\n    local_options.max_pending = 1;\n    local_options.max_draining = 1;\n    var owned: ?runtime.Endpoint = if (shared == null) try runtime.Endpoint.bind(state.allocator, state.io, .{ .ip4 = .loopback(0) }, local_options) else null;\n    defer if (owned) |*endpoint| endpoint.deinit();\n    const endpoint = shared orelse &owned.?;\n    var conn = try endpoint.connectWithTimeout(address, .fromSeconds(30));\n    defer conn.abort();\n    var ready: [16]u8 = undefined;\n    std.mem.writeInt(u32, ready[0..4], @intCast(id), .little);\n    std.mem.writeInt(u32, ready[4..8], @intCast(state.iterations), .little);\n    std.mem.writeInt(u32, ready[8..12], @intCast(state.payload), .little);\n    std.mem.writeInt(u32, ready[12..16], 0x4b435053, .little);\n    try write(&conn, &ready);\n    var acknowledged: [16]u8 = undefined;\n    try read(&conn, &acknowledged);\n    if (!std.mem.eql(u8, &ready, &acknowledged)) return error.ReadyMismatch;\n    state.mark(false);\n    try state.wait(&state.start_event, 30);\n    const bytes = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(bytes);\n    const out = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(out);\n    try write(&conn, &.{0x56});\n    for (0..state.iterations) |sequence| {\n        fill(bytes, id, sequence);\n        const started = now(state.io);\n        try write(&conn, bytes);\n        try read(&conn, out);\n        if (!std.mem.eql(u8, bytes, out)) return error.PayloadMismatch;\n        state.samples[id * state.iterations + sequence] = now(state.io) - started;\n        for (out) |byte| state.sums[id] += byte;\n    }\n    try write(&conn, &.{0x7f});\n    var receipt: [16]u8 = undefined;\n    try read(&conn, &receipt);\n    if (std.mem.readInt(u64, receipt[0..8], .little) != state.iterations * state.payload or std.mem.readInt(u64, receipt[8..16], .little) != state.sums[id]) return error.ReceiptMismatch;\n    state.mark(true);\n    try write(&conn, &.{0x6f});\n    try conn.closeWithTimeout(.fromSeconds(30));\n    if (owned) |endpoint_value| {\n        const traffic = endpoint_value.stats();\n        state.mutex.lockUncancelable(state.io);\n        state.sent_bytes += traffic.sent_bytes;\n        state.received_bytes += traffic.received_bytes;\n        state.mutex.unlock(state.io);\n    }\n    try std.Io.sleep(state.io, .fromMilliseconds(500), .awake);\n}\nfn server(state: *State, value: runtime.Connection) anyerror!void {\n    var conn = value;\n    defer conn.abort();\n    var ready: [16]u8 = undefined;\n    try read(&conn, &ready);\n    const id = std.mem.readInt(u32, ready[0..4], .little);\n    if (id >= state.count or std.mem.readInt(u32, ready[4..8], .little) != state.iterations or std.mem.readInt(u32, ready[8..12], .little) != state.payload or std.mem.readInt(u32, ready[12..16], .little) != 0x4b435053) return error.InvalidReady;\n    try write(&conn, &ready);\n    var go: [1]u8 = undefined;\n    try read(&conn, &go);\n    if (go[0] != 0x56) return error.InvalidGo;\n    const bytes = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(bytes);\n    const expected = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(expected);\n    for (0..state.iterations) |sequence| {\n        fill(expected, id, sequence);\n        try read(&conn, bytes);\n        if (!std.mem.eql(u8, expected, bytes)) return error.PayloadMismatch;\n        for (bytes) |byte| state.sums[id] += byte;\n        try write(&conn, bytes);\n    }\n    try read(&conn, &go);\n    if (go[0] != 0x7f) return error.InvalidDone;\n    var receipt: [16]u8 = undefined;\n    std.mem.writeInt(u64, receipt[0..8], state.iterations * state.payload, .little);\n    std.mem.writeInt(u64, receipt[8..16], state.sums[id], .little);\n    try write(&conn, &receipt);\n    try read(&conn, &go);\n    if (go[0] != 0x6f) return error.InvalidReceiptAck;\n    try conn.closeWithTimeout(.fromSeconds(30));\n    try std.Io.sleep(state.io, .fromMilliseconds(500), .awake);\n}\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    if (args.len != 9) return error.InvalidArgument;\n    const is_server = std.mem.eql(u8, args[1], \"server\");\n    if (!is_server and !std.mem.eql(u8, args[1], \"client\")) return error.InvalidArgument;\n    const port = try std.fmt.parseInt(u16, args[2], 10);\n    const count = try std.fmt.parseInt(usize, args[3], 10);\n    const iterations = try std.fmt.parseInt(usize, args[4], 10);\n    const payload = try std.fmt.parseInt(usize, args[5], 10);\n    const fec = try std.fmt.parseInt(u1, args[6], 10);\n    const shared = try std.fmt.parseInt(u1, args[7], 10);\n    const executors = try std.fmt.parseInt(u8, args[8], 10);\n    if (count == 0 or count > 1024 or iterations == 0 or iterations > 10000 or payload < 8 or payload > 32768 or executors == 0 or executors > 16) return error.InvalidArgument;\n    const allocator = std.heap.c_allocator;\n    var backend = try netz.runtime.Backend.initWithExecutors(allocator, executors);\n    defer backend.deinit();\n    const io = backend.io();\n    var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = .{ .psk = psk, .parameters = .{ .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true }, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };\n    defer allocator.free(state.samples);\n    defer allocator.free(state.sums);\n    @memset(state.samples, 0);\n    @memset(state.sums, 0);\n    var endpoint: ?runtime.Endpoint = if (is_server or shared == 1) try runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(if (is_server) port else 0) }, state.options) else null;\n    defer if (endpoint) |*owner| owner.deinit();\n    const futures = try allocator.alloc(Future, count);\n    defer allocator.free(futures);\n    var used: usize = 0;\n    defer for (futures[0..used]) |*future| future.cancel(io) catch {};\n    var elapsed: u64 = 0;\n    if (is_server) {\n        while (used < count) : (used += 1) {\n            var conn = try endpoint.?.acceptWithTimeout(.fromSeconds(30));\n            futures[used] = std.Io.concurrent(io, server, .{ &state, conn }) catch |err| {\n                conn.abort();\n                return err;\n            };\n        }\n    } else {\n        while (used < count) : (used += 1) futures[used] = try std.Io.concurrent(io, client, .{ &state, if (shared == 1) &endpoint.? else null, std.Io.net.IpAddress{ .ip4 = .loopback(port) }, used });\n        try state.wait(&state.ready_event, 30);\n        const started = now(io);\n        state.start_event.set(io);\n        try state.wait(&state.done_event, 120);\n        elapsed = now(io) - started;\n    }\n    for (futures) |*future| try future.await(io);\n    std.mem.sort(u64, state.samples, {}, std.sort.asc(u64));\n    var checksum: u64 = 0;\n    for (state.sums) |sum| checksum += sum;\n    const stats = if (endpoint) |owner| owner.stats() else runtime.Stats{ .sent_bytes = state.sent_bytes, .received_bytes = state.received_bytes };\n    std.debug.print(\"{{\\\"protocol\\\":\\\"{s}\\\",\\\"role\\\":\\\"{s}\\\",\\\"connections\\\":{d},\\\"iterations\\\":{d},\\\"payload_bytes\\\":{d},\\\"total_bytes\\\":{d},\\\"checksum\\\":{d},\\\"elapsed_ns\\\":{d},\\\"p50_ns\\\":{d},\\\"p99_ns\\\":{d},\\\"sent_bytes\\\":{d},\\\"received_bytes\\\":{d}}}\\n\", .{ if (shared == 1) \"native_shared\" else \"native_isolated\", if (is_server) \"server\" else \"client\", count, iterations, payload, count * iterations * payload, checksum, elapsed, if (is_server) 0 else state.samples[(state.samples.len - 1) / 2], if (is_server) 0 else state.samples[(state.samples.len * 99 + 99) / 100 - 1], if (!is_server and shared == 0) state.sent_bytes else stats.sent_bytes, if (!is_server and shared == 0) state.received_bytes else stats.received_bytes });\n}\n",
+    "build_patch": "diff --git a/build/kcp.zig b/build/kcp.zig\nindex f32b88625..a79e27a56 100644\n--- a/build/kcp.zig\n+++ b/build/kcp.zig\n@@ -19,6 +19,14 @@ pub fn add(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builti\n     const workload = b.createModule(.{ .root_source_file = b.path(\"tools/interop/kcp/bench_peer.zig\"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{.{ .name = \"netz\", .module = netz }} });\n     const native = b.addExecutable(.{ .name = \"netz-kcp-native-peer\", .root_module = b.createModule(.{ .root_source_file = b.path(\"tools/interop/kcp/native/peer.zig\"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = \"netz\", .module = netz }, .{ .name = \"kcp_workload\", .module = workload } } }) });\n     b.step(\"build-kcp-native-peer\", \"Build authenticated native UDP benchmark peer\").dependOn(&b.addInstallArtifact(native, .{}).step);\n+    const scaling = b.addExecutable(.{ .name = \"netz-kcp-scaling-peer\", .root_module = b.createModule(.{\n+        .root_source_file = b.path(\"tools/interop/kcp/scaling/native.zig\"),\n+        .target = target,\n+        .optimize = optimize,\n+        .link_libc = true,\n+        .imports = &.{.{ .name = \"netz\", .module = netz }},\n+    }) });\n+    b.step(\"build-kcp-scaling-peer\", \"Build concurrent shared and isolated KCP scaling peer\").dependOn(&b.addInstallArtifact(scaling, .{}).step);\n     const comparison_module = b.createModule(.{ .root_source_file = b.path(\"tools/interop/kcp/comparison/peer.zig\"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = \"netz\", .module = netz }, .{ .name = \"kcp_workload\", .module = workload } } });\n     comparison_module.addCSourceFiles(.{ .files = &.{ \"tools/interop/kcp/reference/ikcp.c\", \"tools/interop/kcp/comparison/ikcp_bridge.c\" }, .flags = &.{ \"-std=c99\", \"-fno-sanitize=undefined\" } });\n     const comparison = b.addExecutable(.{ .name = \"netz-kcp-ikcp-bench\", .root_module = comparison_module });\n",
+    "binary_sha256": "d923f7a1e7024a285d7fb80c36da31ca167bed719e68909dd760315d08a19724",
+    "optimize": "ReleaseFast",
+    "build_log": "zig-out/kcp-scaling-source-build.log"
+  },
+  "schema": 2,
+  "rss_source": "proc_status_VmHWM_after_exec",
+  "counts": [
+    8
+  ],
+  "payloads": [
+    1024
+  ],
+  "fec_profiles": [
+    "off",
+    "on"
+  ],
+  "pairs": 1,
+  "iterations": 100,
+  "cpus": [
+    7,
+    8
+  ],
+  "executors": 1,
+  "source_commit": "0e78db017bcdfb42a0db080b86e32e889b18cf35",
+  "binary_sha256": {
+    "native": "d923f7a1e7024a285d7fb80c36da31ca167bed719e68909dd760315d08a19724",
+    "go": "25be6ef91da293eec0623c69f69462dc3b50ee38f3448d27f480b7f351017947"
+  },
+  "reference_build": {
+    "reference_commit": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+    "reference_tree": "86635137a6c76a39fafaabe758f83bd23f328e72",
+    "reference_go_mod_sha256": "b85498dd424618867cecb0b583de1f1935ab2a4d4fc0537788fba6917fb01af5",
+    "sources": {
+      "/nav_env/project-z/netz/tools/interop/kcp/scaling/reference/main.go": "ce82094dcffe3c0b24a5eb78f1cb1721dc9bc6ccfeecc6fe73a7cb322d780103"
+    },
+    "go_version": "go version go1.27.3 linux/arm64",
+    "build_flags": [
+      "-trimpath",
+      "-buildvcs=false"
+    ],
+    "modules": "{\n\t\"Path\": \"netz-kcp-production-reference\",\n\t\"Main\": true,\n\t\"Dir\": \"/nav_env/project-z/netz/zig-out/kcp-go-scaling-repro-a\",\n\t\"GoMod\": \"/nav_env/project-z/netz/zig-out/kcp-go-scaling-repro-a/go.mod\",\n\t\"GoVersion\": \"1.26.2\"\n}\n{\n\t\"Path\": \"github.com/creack/pty\",\n\t\"Version\": \"v1.1.9\",\n\t\"Time\": \"2019-09-25T15:36:33Z\",\n\t\"Indirect\": true,\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/creack/pty/@v/v1.1.9.mod\",\n\t\"GoVersion\": \"1.13\",\n\t\"GoModSum\": \"h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=\"\n}\n{\n\t\"Path\": \"github.com/emmansun/gmsm\",\n\t\"Version\": \"v0.45.5\",\n\t\"Time\": \"2026-12-04T08:02:31Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/emmansun/gmsm@v0.45.5\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/emmansun/gmsm/@v/v0.45.5.mod\",\n\t\"GoVersion\": \"1.26.0\",\n\t\"Sum\": \"h1:Y7sM6hcQgppGKNvWGHcGXPI0xKxU98ktxvPJ7h6XSRc=\",\n\t\"GoModSum\": \"h1:1wuVNp9NKEbJxv9bwHFgQdhv62ztAnUIiDqR8uvMau4=\"\n}\n{\n\t\"Path\": \"github.com/juju/ratelimit\",\n\t\"Version\": \"v1.0.2\",\n\t\"Time\": \"2019-10-02T06:26:51Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/juju/ratelimit@v1.0.2\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/juju/ratelimit/@v/v1.0.2.mod\",\n\t\"Sum\": \"h1:sRxmtRiajbvrcLQT7S+JbqU0ntsb9W2yhSdNN8tWfaI=\",\n\t\"GoModSum\": \"h1:qapgC/Gy+xNh9UxzV13HGGl/6UXNN+ct+vwSgWNm/qk=\"\n}\n{\n\t\"Path\": \"github.com/klauspost/cpuid/v2\",\n\t\"Version\": \"v2.4.2\",\n\t\"Time\": \"2026-10-20T14:49:17Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/klauspost/cpuid/v2@v2.4.2\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/klauspost/cpuid/v2/@v/v2.4.2.mod\",\n\t\"GoVersion\": \"1.24.0\",\n\t\"Sum\": \"h1:xRw7IZEsAgVCp6trS/DgWbTAqpixhmywgVgBjYGg1bQ=\",\n\t\"GoModSum\": \"h1:19jmZ9mjzoF//ddRSUsv0zfBTJWh3QJh9FNxZTMrGxU=\"\n}\n{\n\t\"Path\": \"github.com/klauspost/reedsolomon\",\n\t\"Version\": \"v1.14.2\",\n\t\"Time\": \"2026-08-12T13:04:44Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/klauspost/reedsolomon@v1.14.2\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/klauspost/reedsolomon/@v/v1.14.2.mod\",\n\t\"GoVersion\": \"1.24\",\n\t\"Sum\": \"h1:SafJYwpBBQBI6amHUygcjxZjXeN2HpiENHQDwuPWCCQ=\",\n\t\"GoModSum\": \"h1:yjqqjgMTQkBUHSG97/rm4zipffCNbCiZcB3kTqr++sQ=\"\n}\n{\n\t\"Path\": \"github.com/kr/pretty\",\n\t\"Version\": \"v0.3.1\",\n\t\"Time\": \"2022-08-29T23:03:05Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/kr/pretty@v0.3.1\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/kr/pretty/@v/v0.3.1.mod\",\n\t\"GoVersion\": \"1.12\",\n\t\"Sum\": \"h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=\",\n\t\"GoModSum\": \"h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=\"\n}\n{\n\t\"Path\": \"github.com/kr/text\",\n\t\"Version\": \"v0.2.0\",\n\t\"Time\": \"2020-02-14T20:31:06Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/kr/text@v0.2.0\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/kr/text/@v/v0.2.0.mod\",\n\t\"Sum\": \"h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=\",\n\t\"GoModSum\": \"h1:eLer722TekiGuMkidMxC/pM04lWEeraHUUmBw8l2grE=\"\n}\n{\n\t\"Path\": \"github.com/pion/logging\",\n\t\"Version\": \"v0.2.4\",\n\t\"Time\": \"2025-06-22T20:07:28Z\",\n\t\"Indirect\": true\n}\n{\n\t\"Path\": \"github.com/pion/transport/v5\",\n\t\"Version\": \"v5.1.6\",\n\t\"Time\": \"2026-11-23T11:39:12Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/pion/transport/v5@v5.1.6\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/pion/transport/v5/@v/v5.1.6.mod\",\n\t\"GoVersion\": \"1.24.0\",\n\t\"Sum\": \"h1:UX28ez9Hn1kwiDEfUd4dB5RC7Ufjv/zhZ6PB0EkxEU4=\",\n\t\"GoModSum\": \"h1:Qxw6fCEjFWQkRDZOhS4Vf+neJBcihauvA3uyEa1J1F0=\"\n}\n{\n\t\"Path\": \"github.com/pkg/diff\",\n\t\"Version\": \"v0.0.0-20210226163009-20ebb0f2a09e\",\n\t\"Time\": \"2021-02-26T16:30:09Z\",\n\t\"Indirect\": true,\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/pkg/diff/@v/v0.0.0-20210226163009-20ebb0f2a09e.mod\",\n\t\"GoVersion\": \"1.15\",\n\t\"GoModSum\": \"h1:pJLUxLENpZxwdsKMEsNbx1VGcRFpLqf3715MtcvvzbA=\"\n}\n{\n\t\"Path\": \"github.com/pkg/errors\",\n\t\"Version\": \"v0.9.1\",\n\t\"Time\": \"2020-01-14T19:47:44Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/pkg/errors@v0.9.1\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/pkg/errors/@v/v0.9.1.mod\",\n\t\"Sum\": \"h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=\",\n\t\"GoModSum\": \"h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0=\"\n}\n{\n\t\"Path\": \"github.com/puzpuzpuz/xsync/v4\",\n\t\"Version\": \"v4.5.1\",\n\t\"Time\": \"2026-12-02T14:50:00Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/puzpuzpuz/xsync/v4@v4.5.1\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/puzpuzpuz/xsync/v4/@v/v4.5.1.mod\",\n\t\"GoVersion\": \"1.24\",\n\t\"Sum\": \"h1:now61jd6fUQeohOXOb5+lXwyc8CXSCN4Y43RTITVq30=\",\n\t\"GoModSum\": \"h1:VJDmTCJMBt8igNxnkQd86r+8KUeN1quSfNKu5bLYFQo=\"\n}\n{\n\t\"Path\": \"github.com/rogpeppe/go-internal\",\n\t\"Version\": \"v1.9.0\",\n\t\"Time\": \"2022-08-22T10:17:05Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/rogpeppe/go-internal@v1.9.0\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/rogpeppe/go-internal/@v/v1.9.0.mod\",\n\t\"GoVersion\": \"1.17\",\n\t\"Sum\": \"h1:73kH8U+JUqXU8lRuOHeVHaa/SZPifC7BkcraZVejAe8=\",\n\t\"GoModSum\": \"h1:WtVeX8xhTBvf0smdhujwtBcq4Qrzq/fJaraNFVN+nFs=\"\n}\n{\n\t\"Path\": \"github.com/stretchr/testify\",\n\t\"Version\": \"v1.12.1\",\n\t\"Time\": \"2026-08-17T08:24:05Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/stretchr/testify@v1.12.1\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/stretchr/testify/@v/v1.12.1.mod\",\n\t\"GoVersion\": \"1.17\",\n\t\"Sum\": \"h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=\",\n\t\"GoModSum\": \"h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=\"\n}\n{\n\t\"Path\": \"github.com/wlynxg/anet\",\n\t\"Version\": \"v0.0.5\",\n\t\"Time\": \"2024-10-04T14:22:25Z\",\n\t\"Indirect\": true\n}\n{\n\t\"Path\": \"github.com/xtaci/kcp-go/v5\",\n\t\"Version\": \"v5.0.0\",\n\t\"Replace\": {\n\t\t\"Path\": \"/tmp/netz-kcp-go-reference\",\n\t\t\"Dir\": \"/tmp/netz-kcp-go-reference\",\n\t\t\"GoMod\": \"/tmp/netz-kcp-go-reference/go.mod\",\n\t\t\"GoVersion\": \"1.26.2\"\n\t},\n\t\"Dir\": \"/tmp/netz-kcp-go-reference\",\n\t\"GoMod\": \"/tmp/netz-kcp-go-reference/go.mod\",\n\t\"GoVersion\": \"1.26.2\"\n}\n{\n\t\"Path\": \"github.com/xtaci/lossyconn\",\n\t\"Version\": \"v1.1.1\",\n\t\"Time\": \"2026-11-18T03:57:22Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/xtaci/lossyconn@v1.1.1\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/xtaci/lossyconn/@v/v1.1.1.mod\",\n\t\"GoVersion\": \"1.13\",\n\t\"Sum\": \"h1:VpQcz358ck3I51bmgmT6d8RO55yDJm4tj60YycbB0ew=\",\n\t\"GoModSum\": \"h1:HpMP7DB2CyokmAh4lp0EQnnWhmycP/TvwBGzvuie+H0=\"\n}\n{\n\t\"Path\": \"github.com/xtaci/xlib-go\",\n\t\"Version\": \"v1.0.6\",\n\t\"Time\": \"2026-12-08T06:28:49Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/github.com/xtaci/xlib-go@v1.0.6\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/github.com/xtaci/xlib-go/@v/v1.0.6.mod\",\n\t\"GoVersion\": \"1.24.0\",\n\t\"Sum\": \"h1:NOi1oiI9QTynkKDQ5V8fZ6ydhtUrkGBT+sa1guHKIHQ=\",\n\t\"GoModSum\": \"h1:5J4vrn7sMuGy9N/uhR1R4Ig0VhyVHss0pdnyzDIKGKo=\"\n}\n{\n\t\"Path\": \"gitlab.com/go-extension/rand\",\n\t\"Version\": \"v0.0.0-20261128182600-756dfcfec01a\",\n\t\"Time\": \"2026-11-28T18:26:00Z\",\n\t\"Indirect\": true\n}\n{\n\t\"Path\": \"go.yaml.in/yaml/v3\",\n\t\"Version\": \"v3.0.5\",\n\t\"Time\": \"2026-07-26T14:51:55Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/go.yaml.in/yaml/v3@v3.0.5\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/go.yaml.in/yaml/v3/@v/v3.0.5.mod\",\n\t\"GoVersion\": \"1.16\",\n\t\"Sum\": \"h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=\",\n\t\"GoModSum\": \"h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=\"\n}\n{\n\t\"Path\": \"golang.org/x/crypto\",\n\t\"Version\": \"v0.60.0\",\n\t\"Time\": \"2026-12-04T22:11:39Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/golang.org/x/crypto@v0.60.0\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/golang.org/x/crypto/@v/v0.60.0.mod\",\n\t\"GoVersion\": \"1.26.0\",\n\t\"Sum\": \"h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=\",\n\t\"GoModSum\": \"h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U=\"\n}\n{\n\t\"Path\": \"golang.org/x/net\",\n\t\"Version\": \"v0.63.0\",\n\t\"Time\": \"2026-11-17T18:09:36Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/golang.org/x/net@v0.63.0\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/golang.org/x/net/@v/v0.63.0.mod\",\n\t\"GoVersion\": \"1.26.0\",\n\t\"Sum\": \"h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=\",\n\t\"GoModSum\": \"h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=\"\n}\n{\n\t\"Path\": \"golang.org/x/sys\",\n\t\"Version\": \"v0.50.0\",\n\t\"Time\": \"2026-11-06T19:57:40Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/golang.org/x/sys@v0.50.0\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/golang.org/x/sys/@v/v0.50.0.mod\",\n\t\"GoVersion\": \"1.26.0\",\n\t\"Sum\": \"h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=\",\n\t\"GoModSum\": \"h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=\"\n}\n{\n\t\"Path\": \"golang.org/x/term\",\n\t\"Version\": \"v0.48.0\",\n\t\"Time\": \"2026-11-09T16:29:12Z\",\n\t\"Indirect\": true\n}\n{\n\t\"Path\": \"golang.org/x/text\",\n\t\"Version\": \"v0.44.0\",\n\t\"Time\": \"2026-11-09T16:29:39Z\",\n\t\"Indirect\": true\n}\n{\n\t\"Path\": \"golang.org/x/time\",\n\t\"Version\": \"v0.14.0\",\n\t\"Time\": \"2025-09-16T23:29:52Z\",\n\t\"Indirect\": true\n}\n{\n\t\"Path\": \"gopkg.in/check.v1\",\n\t\"Version\": \"v1.0.0-20201130134442-10cb98267c6c\",\n\t\"Time\": \"2020-11-30T13:44:42Z\",\n\t\"Indirect\": true,\n\t\"Dir\": \"/home/passchaos/go/pkg/mod/gopkg.in/check.v1@v1.0.0-20201130134442-10cb98267c6c\",\n\t\"GoMod\": \"/home/passchaos/go/pkg/mod/cache/download/gopkg.in/check.v1/@v/v1.0.0-20201130134442-10cb98267c6c.mod\",\n\t\"GoVersion\": \"1.11\",\n\t\"Sum\": \"h1:Hei/4ADfdWqJk1ZMxUNpqntNwaWcugrBjAiHlqqRiVk=\",\n\t\"GoModSum\": \"h1:JHkPIbrfpd72SG/EVd6muEfDQjcINNoR0C8j2r3qZ4Q=\"\n}\n",
+    "go_sum_sha256": "50559c8fc811bf73b199b73cf5ec1ee1a56eb633cde666c79983d6dd6dfe0f7c",
+    "binary_sha256": "25be6ef91da293eec0623c69f69462dc3b50ee38f3448d27f480b7f351017947"
+  },
+  "sources": {
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/run.py": "431761ba06f1a29397fee5939f222399da658d531d95f1acf391a6aabe75c0a9",
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/resources.py": "a05d73d6916df2730d5203e3dde570cdc28ef210f122fe5a19d3a54ebff49ecd",
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/native.zig": "cdd9fd4c04fef0ee139f0942dd08410e06ef78aaa0f71e42905702f5cf452f6b",
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/reference/main.go": "ce82094dcffe3c0b24a5eb78f1cb1721dc9bc6ccfeecc6fe73a7cb322d780103"
+  },
+  "load_before": [
+    11.505859375,
+    11.5419921875,
+    11.3857421875
+  ],
+  "trials": [
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 936128,
+          "received_bytes": 935226
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 12839198,
+          "p50_ns": 105075,
+          "p99_ns": 205299,
+          "sent_bytes": 935278,
+          "received_bytes": 936076
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010943,
+          "system_s": 0.003916,
+          "max_rss_kib": 25684,
+          "process_peak_rss_kib": 3756,
+          "rss_samples": 51
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003691,
+          "system_s": 0.011427999999999999,
+          "max_rss_kib": 25684,
+          "process_peak_rss_kib": 3736,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 60.84881625783791
+    },
+    {
+      "version": "native_isolated",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 936232,
+          "received_bytes": 935468
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 17279689,
+          "p50_ns": 122632,
+          "p99_ns": 306476,
+          "sent_bytes": 935520,
+          "received_bytes": 935816
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.009263,
+          "system_s": 0.006659,
+          "max_rss_kib": 25684,
+          "process_peak_rss_kib": 4356,
+          "rss_samples": 51
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011726,
+          "system_s": 0.003859,
+          "max_rss_kib": 25684,
+          "process_peak_rss_kib": 3732,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 45.2120405639245
+    },
+    {
+      "version": "go",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "go",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 905152,
+          "received_bytes": 905048
+        },
+        "client": {
+          "protocol": "go",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 16301212,
+          "p50_ns": 154522,
+          "p99_ns": 223651,
+          "sent_bytes": 905048,
+          "received_bytes": 905152
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.019864,
+          "system_s": 0.0,
+          "max_rss_kib": 25684,
+          "process_peak_rss_kib": 7160,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.007456,
+          "system_s": 0.010674999999999999,
+          "max_rss_kib": 25684,
+          "process_peak_rss_kib": 6012,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 47.925884283941585
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1209860,
+          "received_bytes": 1209032
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 17035017,
+          "p50_ns": 127335,
+          "p99_ns": 317033,
+          "sent_bytes": 1209084,
+          "received_bytes": 1209808
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0067789999999999994,
+          "system_s": 0.010395,
+          "max_rss_kib": 25812,
+          "process_peak_rss_kib": 4024,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.01738,
+          "max_rss_kib": 25812,
+          "process_peak_rss_kib": 4020,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 45.86141592931783
+    },
+    {
+      "version": "native_isolated",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1210016,
+          "received_bytes": 1209428
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 17667621,
+          "p50_ns": 129418,
+          "p99_ns": 331820,
+          "sent_bytes": 1209480,
+          "received_bytes": 1209600
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.01096,
+          "system_s": 0.00746,
+          "max_rss_kib": 25812,
+          "process_peak_rss_kib": 4648,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0036439999999999997,
+          "system_s": 0.014241,
+          "max_rss_kib": 25812,
+          "process_peak_rss_kib": 4004,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 44.2193094361714
+    },
+    {
+      "version": "go",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "go",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1438656,
+          "received_bytes": 1438552
+        },
+        "client": {
+          "protocol": "go",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 20662609,
+          "p50_ns": 194910,
+          "p99_ns": 363367,
+          "sent_bytes": 1438552,
+          "received_bytes": 1438656
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010079999999999999,
+          "system_s": 0.014119,
+          "max_rss_kib": 25812,
+          "process_peak_rss_kib": 7900,
+          "rss_samples": 51
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.014568,
+          "system_s": 0.007423,
+          "max_rss_kib": 25812,
+          "process_peak_rss_kib": 6600,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 37.809842890604955
+    }
+  ],
+  "failures": [],
+  "summary": [
+    {
+      "count": 8,
+      "payload": 1024,
+      "fec": false,
+      "version": "native_shared",
+      "pairs": 1,
+      "native_mib_s": 60.84881625783791,
+      "go_mib_s": 47.925884283941585,
+      "paired_speedup": 1.26964410082312,
+      "wins": 1,
+      "ci95": [
+        1.26964410082312,
+        1.26964410082312
+      ],
+      "native_p50_ms": 0.105075,
+      "native_p99_ms": 0.205299,
+      "native_cpu_s": 0.029977999999999998,
+      "native_rss_kib": 7492,
+      "go_p50_ms": 0.154522,
+      "go_p99_ms": 0.223651,
+      "go_cpu_s": 0.037995,
+      "go_rss_kib": 13172
+    },
+    {
+      "count": 8,
+      "payload": 1024,
+      "fec": false,
+      "version": "native_isolated",
+      "pairs": 1,
+      "native_mib_s": 45.2120405639245,
+      "go_mib_s": 47.925884283941585,
+      "paired_speedup": 0.9433741544769702,
+      "wins": 0,
+      "ci95": [
+        0.9433741544769702,
+        0.9433741544769702
+      ],
+      "native_p50_ms": 0.122632,
+      "native_p99_ms": 0.306476,
+      "native_cpu_s": 0.031507,
+      "native_rss_kib": 8088,
+      "go_p50_ms": 0.154522,
+      "go_p99_ms": 0.223651,
+      "go_cpu_s": 0.037995,
+      "go_rss_kib": 13172
+    },
+    {
+      "count": 8,
+      "payload": 1024,
+      "fec": true,
+      "version": "native_shared",
+      "pairs": 1,
+      "native_mib_s": 45.86141592931783,
+      "go_mib_s": 37.809842890604955,
+      "paired_speedup": 1.2129491270833486,
+      "wins": 1,
+      "ci95": [
+        1.2129491270833486,
+        1.2129491270833486
+      ],
+      "native_p50_ms": 0.127335,
+      "native_p99_ms": 0.317033,
+      "native_cpu_s": 0.034554,
+      "native_rss_kib": 8044,
+      "go_p50_ms": 0.19491,
+      "go_p99_ms": 0.363367,
+      "go_cpu_s": 0.046189999999999995,
+      "go_rss_kib": 14500
+    },
+    {
+      "count": 8,
+      "payload": 1024,
+      "fec": true,
+      "version": "native_isolated",
+      "pairs": 1,
+      "native_mib_s": 44.2193094361714,
+      "go_mib_s": 37.809842890604955,
+      "paired_speedup": 1.1695184654459139,
+      "wins": 1,
+      "ci95": [
+        1.1695184654459139,
+        1.1695184654459139
+      ],
+      "native_p50_ms": 0.129418,
+      "native_p99_ms": 0.33182,
+      "native_cpu_s": 0.036305,
+      "native_rss_kib": 8652,
+      "go_p50_ms": 0.19491,
+      "go_p99_ms": 0.363367,
+      "go_cpu_s": 0.046189999999999995,
+      "go_rss_kib": 14500
+    }
+  ],
+  "load_after": [
+    11.7060546875,
+    11.5830078125,
+    11.39990234375
+  ]
+}

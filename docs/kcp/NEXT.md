@@ -172,8 +172,11 @@ Source-address checkpoint:
 - Full independent scaling evidence has 384 verified trials, 32 paired rows,
   no failures. Shared native N256/1024/FEC is 9.449 vs stock kcp-go 29.869 MiB/s
   (paired ratio 0.316); p99 28.31 vs 13.58 ms and CPU 5.31 vs 1.54 s.
-  The baseline stays frozen at fbac3642c. Tooling/evidence is being committed
-  separately from source control.
+  The baseline stays frozen at fbac3642c. Complete tooling/evidence lives under
+  scaling-baseline/. Shared and isolated client rows are explicitly separate.
+  The inherited Python-controller RSS contaminates baseline wait4 memory;
+  schema 2 additionally collects executable-verified per-process VmHWM. Twelve
+  raw smoke trials and an independent inherited-RSS regression pass.
 - A verified N256/1024/FEC profile records `pump.tick` at 30.95% client / 27.19%
   server, `owner.pollAfter` at 22.03% / 23.25%, clock at 14.48% / 15.69% and
   memset at 4.15% / 6.81%. Next eliminate per-packet full-peer timer scans with

@@ -1,0 +1,10 @@
+{
+  "server.data": {
+    "sha256": "d1b38a0dee6fe9e2ea137eaa6e856fd126971573ad135fa955a9dd1f50ba93ce",
+    "size_bytes": 9399696
+  },
+  "client.data": {
+    "sha256": "3d5b027bc50a35ca99831d72c6356600a49d3590accc309b57798bb84b0a66df",
+    "size_bytes": 9252600
+  }
+}

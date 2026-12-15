@@ -1,0 +1,28 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 558  of event 'cycles:u'
+# Event count (approx.): 6355848029
+#
+# Overhead  Command          Shared Object              Symbol                                                                                
+# ........  ...............  .........................  ......................................................................................
+#
+    27.19%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] kcp.runtime.pump.tick
+    23.25%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] kcp.runtime.owner.Impl.pollAfter
+    15.69%  netz-kcp-scalin  [vdso]                     [.] __kernel_clock_gettime
+     6.81%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] compiler_rt.memset
+     4.68%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] crypto.modes.ctr__anon_50758
+     2.33%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] Io.concurrent__anon_9383.TypeErased.start
+     2.32%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] kcp.runtime.peer.Peer.finishRemote
+     1.25%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] compiler_rt.memcpy.memcpyFast
+     1.25%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] native.read
+     1.16%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] runtime.Executor.loopSetTimer
+     1.09%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] task.AnyTask.yield__anon_63523
+     1.07%  netz-kcp-scalin  netz-kcp-scaling-baseline  [.] kcp.fec.encoder.Encoder.finish
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#
