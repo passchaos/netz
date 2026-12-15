@@ -7,4 +7,5 @@ pub const Stats = @import("types.zig").Stats;
 test {
     _ = @import("runtime_test.zig");
     _ = @import("concurrency_test.zig");
+    _ = @import("lifecycle_test.zig");
 }

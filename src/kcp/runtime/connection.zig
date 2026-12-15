@@ -124,7 +124,7 @@ pub const Connection = struct {
                     self.owner.changed();
                     continue;
                 }
-                if (p.remote_final != null and p.rx_bytes >= p.remote_final.?) return 0;
+                if (p.reason == .graceful and p.remote_final != null and p.rx_bytes >= p.remote_final.?) return 0;
                 if (p.status == .draining) return error.ConnectionClosed;
             }
             _ = try self.owner.pollAfter(deadline, generation);

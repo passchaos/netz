@@ -93,3 +93,8 @@ Production comparator checkpoint:
   RTT 20 ms and 1% loss. These are smoke results only. Eight alternating full
   rounds, native allocation counts and concurrent/resource/contention gates
   remain required; no production industry-leading claim is established.
+
+Authenticated close metadata now validates before changing remote EOF, and
+authenticated abort returns ConnectionClosed. Two focused regressions raise
+the current Debug gate to 74 tests; the fixed production baseline binaries
+remain at 562da769c.

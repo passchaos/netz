@@ -183,7 +183,8 @@ traffic keys from ephemeral X25519 and authenticated acceptance entropy.
 queued prefix on every return path. `sendWithDeadline` returns a queued prefix
 when partial progress precedes an error. Stream reads support arbitrary output
 sizes; message mode preserves message boundaries and too-small-output behavior.
-The owner services ARQ/FEC timers, reuses inactive connections without periodic
+Close metadata validates before exposing remote EOF; an authenticated abort
+returns `ConnectionClosed`. The owner services ARQ/FEC timers, reuses inactive connections without periodic
 ARQ updates, and carries authenticated close/EOF metadata. Send deadline tasks
 are canceled and joined before their borrowed packet buffers can be reused.
 

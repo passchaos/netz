@@ -132,14 +132,15 @@ pub const Peer = struct {
                 if (opened.bytes.len != 9) return error.InvalidPacket;
                 const final = std.mem.readInt(u64, opened.bytes[0..8], .little);
                 if (final < self.rx_bytes or (self.remote_final != null and self.remote_final.? != final)) return error.InvalidPacket;
-                self.remote_final = final;
-                self.reason = switch (opened.bytes[8]) {
+                const reason: types.CloseReason = switch (opened.bytes[8]) {
                     0 => .graceful,
                     1 => .aborted,
                     2 => .idle,
                     3 => .protocol,
                     else => return error.InvalidPacket,
                 };
+                self.remote_final = final;
+                self.reason = reason;
                 if (self.reason != .graceful or try self.finishRemote()) {
                     self.status = .draining;
                     self.drain_until = now + self.owner.options.drain_timeout_ms;
