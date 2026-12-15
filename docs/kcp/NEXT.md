@@ -123,3 +123,20 @@ includes all unfavorable results: congestion-enabled loopback bulk is 95.3 vs
 clock reads (22% client / 37% receiver), FEC encoding (19% client) and repeated
 runtime/deadline work. Next optimize measured costs while preserving strict
 deadlines and requalify against fixed baselines. No industry-leading claim.
+
+Profiled optimization checkpoint:
+
+- Debug/ReleaseFast pass 92 tests; Windows GNU compiles. Endpoint-owned RS
+  generators, scalar/NEON parity, single-erasure recovery, selective ACK FEC,
+  strict deadline admission, direct/partial stream reads and terminal ACK
+  repair are implemented and tested.
+- The candidate completes all 448 kcp-go matrix transfers. All gaps remain
+  visible; loopback congestion/FEC is still slower than kcp-go.
+- Direct fixed native pairs verify 64 transfers: FEC speedup 1.44-1.46,
+  uncongested/protected-off speedup 1.016-1.025; every interval exceeds parity.
+  Preserve these binaries and artifacts for the next optimization.
+- `/tmp/netz-kcp-udp-fast.zig` is an independent Linux syscall draft that passes
+  real IPv4/IPv6, source/truncation and empty datagram tests. It is not yet
+  integrated. Next reduce per-datagram std.Io task overhead while preserving
+  cancellation and progress wakes; add batching and wildcard reply-source
+  preservation, rate control and full scaling/resource/platform qualification.

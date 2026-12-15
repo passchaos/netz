@@ -117,18 +117,22 @@ pub const Connection = struct {
                     self.owner.changed();
                     return count;
                 }
-                if (p.session.peekSize() != null) {
-                    if (!p.local.stream) {
+                if (p.session.peekSize()) |size| {
+                    if (!p.local.stream or out.len >= size) {
                         const n = try p.session.recv(out);
                         p.rx_bytes += n;
                         self.owner.changed();
-                        return n;
+                        if (n > 0 or !p.local.stream) return n;
+                        continue;
                     }
                     p.end = try p.session.recv(p.pending);
                     p.start = 0;
                     p.rx_bytes += p.end;
                     self.owner.changed();
-                    continue;
+                    const count = @min(out.len, p.end);
+                    @memcpy(out[0..count], p.pending[0..count]);
+                    p.start = count;
+                    return count;
                 }
                 if (p.reason == .graceful and p.remote_final != null and p.rx_bytes >= p.remote_final.?) return 0;
                 if (p.status == .draining) return error.ConnectionClosed;

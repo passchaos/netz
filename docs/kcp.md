@@ -228,3 +228,19 @@ notifies a receiver. Close does not guarantee delivery of unreliable messages.
 The capability uses bit 1 of the authenticated parameter flags; bit 0 remains
 stream mode and reserved bits are rejected. Legacy default packets and the
 independent handshake vectors remain unchanged when datagrams are disabled.
+
+### Profiled FEC and deadline paths
+
+The runtime prepares one immutable RS generator per endpoint and shares it with
+peer encoders and fixed-profile decoders. Runtime input rejects unnegotiated
+shard counts before group allocation; standalone decoders can still accept
+configurable per-group profiles. Shared generator owners outlive their encoders
+and decoders. Single-data erasures recover without allocating an inverse matrix;
+AArch64 uses vector GF lookup with scalar fallback on other targets.
+
+FEC protects data-bearing and window-control ARQ output. Pure ACKs retain AEAD
+protection; `Options.fec_protect_acks = true` also encodes them with FEC. Closing
+flushes cumulative window acknowledgment so a lost terminal ACK can be repaired.
+An output failure after closing starts retains closing state and rejects new
+writes. Uncontended state admission uses one fresh clock sample after lock
+acquisition; contended waits retain the original absolute deadline.

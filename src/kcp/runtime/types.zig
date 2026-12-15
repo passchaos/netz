@@ -14,6 +14,7 @@ pub const Options = struct {
     send_window: u16 = 256,
     max_send_segments: usize = 512,
     congestion_control: bool = true,
+    fec_protect_acks: bool = false,
     max_queued_datagrams: usize = 32,
     max_queued_datagram_bytes: usize = 65536,
     network_interface: ?@import("../../runtime.zig").NetworkInterface = null,

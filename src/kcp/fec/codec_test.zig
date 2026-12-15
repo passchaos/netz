@@ -117,3 +117,22 @@ test "invalid shard shapes leave buffers unchanged" {
     try std.testing.expectError(error.ShardSizeMismatch, codec.reconstruct(&shards, &present));
     try std.testing.expectEqualDeep(original, bytes);
 }
+
+test "one missing data shard recovers without allocating decode matrices" {
+    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});
+    var codec = try Codec.init(failing.allocator(), 3, 2);
+    defer codec.deinit();
+    var bytes: [5][33]u8 = undefined;
+    for (&bytes, 0..) |*shard, i| for (shard, 0..) |*byte, j| {
+        byte.* = @truncate(i * 77 + j * 13);
+    };
+    const shards = [_][]u8{ &bytes[0], &bytes[1], &bytes[2], &bytes[3], &bytes[4] };
+    try codec.encode(&shards);
+    const original = bytes;
+    @memset(&bytes[1], 0xaa);
+    var present = [_]bool{ true, false, true, true, true };
+    failing.fail_index = failing.alloc_index;
+    try codec.reconstruct(&shards, &present);
+    try std.testing.expectEqualDeep(original, bytes);
+    try std.testing.expectEqualDeep([_]bool{ true, true, true, true, true }, present);
+}

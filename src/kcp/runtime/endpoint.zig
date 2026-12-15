@@ -12,6 +12,11 @@ pub const Endpoint = struct {
     impl: *Impl,
     pub fn bind(allocator: std.mem.Allocator, io: std.Io, local_address: std.Io.net.IpAddress, options: types.Options) !Endpoint {
         try options.validate();
+        var fec_codec: ?@import("../fec/mod.zig").Codec = if (options.parameters.fec_data > 0)
+            try @import("../fec/mod.zig").Codec.init(allocator, options.parameters.fec_data, options.parameters.fec_parity)
+        else
+            null;
+        errdefer if (fec_codec) |*codec| codec.deinit();
         const impl = try allocator.create(Impl);
         errdefer allocator.destroy(impl);
         var socket = try Socket.bind(io, local_address, options.network_interface);
@@ -33,7 +38,7 @@ pub const Endpoint = struct {
         var pending = std.AutoHashMap(u64, *admission.ClientState).init(allocator);
         errdefer pending.deinit();
         try pending.ensureTotalCapacity(@intCast(options.max_pending));
-        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .expired = expired, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)) };
+        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .expired = expired, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)) };
         return .{ .impl = impl };
     }
     /// Wake all endpoint operations. Join them before calling deinit.
@@ -52,6 +57,7 @@ pub const Endpoint = struct {
             p.allocator.destroy(entry.*);
         }
         p.peers.deinit();
+        if (p.fec_codec) |*codec| codec.deinit();
         p.pending.deinit();
         p.accepted.deinit(p.allocator);
         p.socket.deinit();

@@ -45,11 +45,17 @@ pub const Codec = struct {
     /// Encoding performs no allocations and leaves data shards unchanged.
     pub fn encode(self: *const Codec, shards: []const []u8) !void {
         try self.validate(shards);
-        for (self.data_shards..self.total()) |row| self.codeRow(shards, row);
+        for (self.data_shards..self.total()) |row| self.codeRow(shards, row, self.data_shards);
     }
-    fn codeRow(self: *const Codec, shards: []const []u8, row: usize) void {
+    /// Encode a systematic prefix; remaining data positions are known zeros.
+    pub fn encodePrefix(self: *const Codec, shards: []const []u8, active_data: usize) !void {
+        try self.validate(shards);
+        if (active_data == 0 or active_data > self.data_shards) return error.InvalidShardCount;
+        for (self.data_shards..self.total()) |row| self.codeRow(shards, row, active_data);
+    }
+    fn codeRow(self: *const Codec, shards: []const []u8, row: usize, columns: usize) void {
         @memset(shards[row], 0);
-        for (0..self.data_shards) |column| gf.addMul(self.generator[row * self.data_shards + column], shards[column], shards[row]);
+        for (0..columns) |column| gf.addMul(self.generator[row * self.data_shards + column], shards[column], shards[row]);
     }
     /// Missing buffers are supplied by the caller. All fallible work completes
     /// before writing any recovered bytes, preserving buffers on allocation error.
@@ -65,12 +71,24 @@ pub const Codec = struct {
             }
         }
         if (count < self.data_shards) return error.NotEnoughShards;
-        var missing_data = false;
-        for (present[0..self.data_shards]) |yes| if (!yes) {
-            missing_data = true;
-            break;
+        var missing_data: usize = 0;
+        var missing_index: usize = 0;
+        for (present[0..self.data_shards], 0..) |yes, index| if (!yes) {
+            missing_data += 1;
+            missing_index = index;
         };
-        if (missing_data) {
+        if (missing_data == 1) {
+            const parity = selected[count - 1];
+            const coefficient = self.generator[parity * self.data_shards + missing_index];
+            if (coefficient == 0) return error.SingularMatrix;
+            const target = shards[missing_index];
+            @memcpy(target, shards[parity]);
+            for (0..self.data_shards) |column| {
+                if (column != missing_index) gf.addMul(self.generator[parity * self.data_shards + column], shards[column], target);
+            }
+            // x XOR ((inverse XOR 1) * x) equals inverse * x in GF(256).
+            gf.addMul(gf.inverse(coefficient) ^ 1, target, target);
+        } else if (missing_data > 1) {
             const input = try self.allocator.alloc(u8, self.data_shards * self.data_shards);
             defer self.allocator.free(input);
             const inverse = try self.allocator.alloc(u8, self.data_shards * self.data_shards);
@@ -83,7 +101,7 @@ pub const Codec = struct {
                 for (selected[0..count], 0..) |index, column| gf.addMul(inverse[row * count + column], shards[index], shards[row]);
             }
         }
-        for (self.data_shards..self.total()) |row| if (!present[row]) self.codeRow(shards, row);
+        for (self.data_shards..self.total()) |row| if (!present[row]) self.codeRow(shards, row, self.data_shards);
         @memset(present, true);
     }
 };

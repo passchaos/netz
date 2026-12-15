@@ -86,3 +86,38 @@ test "UDP endpoint initialization releases every allocator failure point" {
     defer backend.deinit();
     try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationBind, .{backend.io()});
 }
+
+fn inputStream(peer: *Peer, sequence: u32, bytes: []const u8) !void {
+    const wire = @import("../wire.zig");
+    var packet: [wire.overhead + 32]u8 = undefined;
+    (wire.Header{ .conv = @truncate(peer.id), .command = .push, .window = 256, .sequence = sequence, .length = @intCast(bytes.len) }).encode(packet[0..wire.overhead]);
+    @memcpy(packet[wire.overhead..][0..bytes.len], bytes);
+    try peer.session.inputAt(packet[0 .. wire.overhead + bytes.len], 100);
+}
+test "stream reads preserve prefixes empty ARQ segments and expired deadline state" {
+    var backend = try net_runtime.Backend.initWithExecutors(std.testing.allocator, 1);
+    defer backend.deinit();
+    const io = backend.io();
+    var endpoint = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk });
+    defer endpoint.deinit();
+    const peer = try endpoint.impl.create(42, endpoint.address(), psk, [_]u8{1} ** 32, [_]u8{2} ** 32, .{}, .{}, false);
+    try inputStream(peer, 0, "");
+    try inputStream(peer, 1, "abcdef");
+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };
+    var prefix: [2]u8 = undefined;
+    try std.testing.expectEqual(prefix.len, try conn.readWithTimeout(&prefix, .fromSeconds(1)));
+    try std.testing.expectEqualStrings("ab", &prefix);
+    var remainder: [32]u8 = @splat(0xaa);
+    const n = try conn.readWithTimeout(&remainder, .fromSeconds(1));
+    try std.testing.expectEqualStrings("cdef", remainder[0..n]);
+    try inputStream(peer, 2, "ghijkl");
+    @memset(&remainder, 0xaa);
+    const expired: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .{ .nanoseconds = std.Io.Clock.awake.now(io).nanoseconds - 1 } };
+    try std.testing.expectError(error.Timeout, conn.readWithDeadline(&remainder, expired));
+    for (remainder) |byte| try std.testing.expectEqual(@as(u8, 0xaa), byte);
+    try std.testing.expectEqual(@as(?usize, 6), peer.session.peekSize());
+    try std.testing.expectEqual(@as(u64, 6), peer.rx_bytes);
+    const last = try conn.readWithTimeout(&remainder, .fromSeconds(1));
+    try std.testing.expectEqualStrings("ghijkl", remainder[0..last]);
+    try std.testing.expectEqual(@as(u64, 12), peer.rx_bytes);
+}

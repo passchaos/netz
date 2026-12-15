@@ -16,6 +16,7 @@ pub const Encoder = struct {
     allocator: std.mem.Allocator,
     config: Config,
     codec: Codec,
+    owns_codec: bool = true,
     storage: []u8,
     shards: [][]u8,
     frame: []u8,
@@ -27,9 +28,17 @@ pub const Encoder = struct {
     parity_cursor: usize = 0,
     first_at: ?u32 = null,
     pub fn init(allocator: std.mem.Allocator, config: Config, output: Output) !Encoder {
+        return initWithCodec(allocator, config, output, null);
+    }
+    /// The immutable generator must outlive this encoder.
+    pub fn initShared(allocator: std.mem.Allocator, config: Config, output: Output, codec: Codec) !Encoder {
+        return initWithCodec(allocator, config, output, codec);
+    }
+    fn initWithCodec(allocator: std.mem.Allocator, config: Config, output: Output, shared: ?Codec) !Encoder {
         try config.validate();
-        var codec = try Codec.init(allocator, config.data_shards, config.parity_shards);
-        errdefer codec.deinit();
+        if (shared) |c| if (c.data_shards != config.data_shards or c.parity_shards != config.parity_shards) return error.InvalidFecConfig;
+        var codec = shared orelse try Codec.init(allocator, config.data_shards, config.parity_shards);
+        errdefer if (shared == null) codec.deinit();
         const shard_size = @as(usize, config.max_payload) + 2;
         const storage = try allocator.alloc(u8, codec.total() * shard_size);
         errdefer allocator.free(storage);
@@ -38,10 +47,10 @@ pub const Encoder = struct {
         const frame = try allocator.alloc(u8, packet.header_size + shard_size);
         errdefer allocator.free(frame);
         for (shards, 0..) |*s, i| s.* = storage[i * shard_size ..][0..shard_size];
-        return .{ .allocator = allocator, .config = config, .codec = codec, .storage = storage, .shards = shards, .frame = frame, .output = output };
+        return .{ .allocator = allocator, .config = config, .codec = codec, .owns_codec = shared == null, .storage = storage, .shards = shards, .frame = frame, .output = output };
     }
     pub fn deinit(self: *Encoder) void {
-        self.codec.deinit();
+        if (self.owns_codec) self.codec.deinit();
         self.allocator.free(self.storage);
         self.allocator.free(self.shards);
         self.allocator.free(self.frame);
@@ -57,7 +66,7 @@ pub const Encoder = struct {
         if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
         const index = self.count;
         const shard = self.storage[index * self.stride() ..][0..self.stride()];
-        @memset(shard, 0);
+        @memset(shard[payload.len + 2 ..], 0);
         std.mem.writeInt(u16, shard[0..2], @intCast(payload.len + 2), .little);
         @memcpy(shard[2..][0..payload.len], payload);
         if (self.first_at == null) self.first_at = now_ms;
@@ -78,7 +87,7 @@ pub const Encoder = struct {
         if (!self.parity_ready) {
             for (self.count..self.config.data_shards) |i| @memset(self.storage[i * self.stride() ..][0..self.stride()], 0);
             for (self.shards, 0..) |*s, i| s.* = self.storage[i * self.stride() ..][0..self.max_length];
-            try self.codec.encode(self.shards);
+            try self.codec.encodePrefix(self.shards, self.count);
             self.parity_ready = true;
         }
         while (self.parity_cursor < self.config.parity_shards) {

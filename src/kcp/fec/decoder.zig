@@ -2,6 +2,7 @@
 const std = @import("std");
 const packet = @import("packet.zig");
 const Group = @import("group.zig").Group;
+const Codec = @import("codec.zig").Codec;
 pub const Delivery = struct { context: ?*anyopaque = null, receive: *const fn (?*anyopaque, []const u8, bool) anyerror!void };
 pub const Config = struct {
     max_payload: u16 = 1280,
@@ -22,11 +23,21 @@ pub const Decoder = struct {
     retained_bytes: usize = 0,
     newest: ?u32 = null,
     stats: Stats = .{},
+    shared_codec: ?Codec = null,
     pub fn init(allocator: std.mem.Allocator, config: Config) !Decoder {
         try config.validate();
         var groups: std.ArrayList(Group) = .empty;
         try groups.ensureTotalCapacity(allocator, config.max_groups);
         return .{ .allocator = allocator, .config = config, .groups = groups };
+    }
+    /// A fixed profile avoids rebuilding generators per group. Its immutable
+    /// generator must outlive this decoder; mismatched packet profiles reject
+    /// before allocating a group or invoking application delivery.
+    pub fn initShared(allocator: std.mem.Allocator, config: Config, codec: Codec) !Decoder {
+        if (codec.total() > config.max_shards) return error.InvalidFecConfig;
+        var self = try init(allocator, config);
+        self.shared_codec = codec;
+        return self;
     }
     pub fn deinit(self: *Decoder) void {
         for (self.groups.items) |*g| g.deinit();
@@ -81,6 +92,7 @@ pub const Decoder = struct {
     /// lasts while a group/tombstone is cached; KCP handles later ARQ duplicates.
     pub fn push(self: *Decoder, frame: []const u8, now: u32, delivery: Delivery) !usize {
         const h = try packet.Header.decode(frame);
+        if (self.shared_codec) |c| if (h.data != c.data_shards or h.parity != c.parity_shards) return error.InvalidFecPacket;
         const shard = frame[packet.header_size..];
         if (@as(u16, h.data) + h.parity > self.config.max_shards or shard.len > @as(usize, self.config.max_payload) + 2) return error.InvalidFecPacket;
         if (h.index < h.data) {
@@ -107,7 +119,7 @@ pub const Decoder = struct {
             }
         }
         if (found == null) {
-            var fresh = try Group.init(self.allocator, h, @as(usize, self.config.max_payload) + 2, now);
+            var fresh = try Group.initShared(self.allocator, h, @as(usize, self.config.max_payload) + 2, now, self.shared_codec);
             errdefer fresh.deinit();
             while (self.groups.items.len >= self.config.max_groups or self.retained_bytes + fresh.retained > self.config.max_retained_bytes) {
                 var victim: usize = 0;

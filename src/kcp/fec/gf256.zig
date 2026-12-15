@@ -31,6 +31,10 @@ pub fn addMul(coefficient: u8, input: []const u8, output: []u8) void {
         for (input, output) |a, *b| b.* ^= a;
         return;
     }
+    if (comptime @import("builtin").cpu.arch == .aarch64) {
+        @import("vector.zig").addMul(coefficient, input, output);
+        return;
+    }
     for (input, output) |a, *b| b.* ^= mul(coefficient, a);
 }
 test "field multiplication and every nonzero inverse" {

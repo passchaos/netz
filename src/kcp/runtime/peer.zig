@@ -57,9 +57,10 @@ pub const Peer = struct {
         if (local.datagrams and remote.datagrams) self.datagrams = try datagram.Queue.init(allocator, owner.options.max_queued_datagrams, owner.options.max_queued_datagram_bytes);
         errdefer if (self.datagrams) |*q| q.deinit();
         if (local.fec_data > 0) {
-            self.encoder = try fec.Encoder.init(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu }, .{ .context = self, .send = fecOutput });
+            const prepared = owner.fec_codec orelse return error.InvalidFecConfig;
+            self.encoder = try fec.Encoder.initShared(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu }, .{ .context = self, .send = fecOutput }, prepared);
             errdefer self.encoder.?.deinit();
-            self.decoder = try fec.Decoder.init(allocator, .{ .max_payload = arq_mtu, .max_shards = 256 });
+            self.decoder = try fec.Decoder.initShared(allocator, .{ .max_payload = arq_mtu, .max_shards = @intCast(prepared.total()) }, prepared);
         }
         std.crypto.secureZero(u8, std.mem.asBytes(&keys));
         self.session.updated = true;
@@ -72,14 +73,30 @@ pub const Peer = struct {
         self.session.deinit();
         self.keys.deinit();
         if (self.datagrams) |*q| q.deinit();
-        if (self.encoder) |*e| e.deinit();
         if (self.decoder) |*d| d.deinit();
+        if (self.encoder) |*e| e.deinit();
         self.owner.allocator.free(self.out);
         self.owner.allocator.free(self.pending);
     }
     fn arqOutput(context: ?*anyopaque, bytes: []const u8) !void {
         const self: *Peer = @ptrCast(@alignCast(context.?));
-        if (self.encoder) |*e| try e.push(bytes, @truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms)) else try self.send(.data, bytes);
+        if (self.encoder) |*e| {
+            if (self.owner.options.fec_protect_acks or !ackOnly(bytes)) {
+                try e.push(bytes, @truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+                return;
+            }
+        }
+        try self.send(.data, bytes);
+    }
+    fn ackOnly(bytes: []const u8) bool {
+        const wire = @import("../wire.zig");
+        if (bytes.len == 0) return false;
+        var offset: usize = 0;
+        while (offset < bytes.len) : (offset += wire.overhead) {
+            const h = wire.Header.decode(bytes[offset..]) catch return false;
+            if (h.command != .ack or h.length != 0) return false;
+        }
+        return true;
     }
     fn fecOutput(context: ?*anyopaque, bytes: []const u8) !void {
         const self: *Peer = @ptrCast(@alignCast(context.?));
@@ -97,11 +114,16 @@ pub const Peer = struct {
         var payload: [9]u8 = undefined;
         std.mem.writeInt(u64, payload[0..8], self.tx_bytes, .little);
         payload[8] = @intFromEnum(reason);
-        try self.send(.close, &payload);
         self.local_closing = true;
         self.status = .closing;
         self.reason = reason;
         self.last_close = types.nowNs(self.owner.io) / std.time.ns_per_ms;
+        self.owner.changed();
+        // Advertise cumulative receive progress even if the last standalone
+        // ACK was lost. Window control retains FEC protection when enabled.
+        self.session.probe |= 2;
+        try self.session.flush();
+        try self.send(.close, &payload);
     }
     pub fn finishRemote(self: *Peer) !bool {
         const final = self.remote_final orelse return false;

@@ -1,0 +1,1 @@
+{"protocol":"native_fec_cc","role":"client","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":4194304,"checksum":534721984,"elapsed_ns":134171976,"p50_ns":0,"p99_ns":0,"sent_bytes":5841894,"sent_datagrams":4573,"received_bytes":361698,"received_datagrams":4576,"kcp_retransmits":0}

@@ -8,5 +8,7 @@ test {
     _ = @import("runtime_test.zig");
     _ = @import("concurrency_test.zig");
     _ = @import("lifecycle_test.zig");
+    _ = @import("close_test.zig");
+    _ = @import("ack_fec_test.zig");
     _ = @import("datagrams_test.zig");
 }

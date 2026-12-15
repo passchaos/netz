@@ -10,6 +10,7 @@ pub const Group = struct {
     created_at: u32,
     stride: usize,
     codec: ?Codec,
+    owns_codec: bool = true,
     storage: ?[]u8,
     shards: ?[][]u8,
     flags: ?[]bool,
@@ -23,8 +24,12 @@ pub const Group = struct {
         return n * stride + n * data + n * @sizeOf([]u8) + 2 * n + data;
     }
     pub fn init(allocator: std.mem.Allocator, h: packet.Header, stride: usize, now: u32) !Group {
-        var codec = try Codec.init(allocator, h.data, h.parity);
-        errdefer codec.deinit();
+        return initShared(allocator, h, stride, now, null);
+    }
+    pub fn initShared(allocator: std.mem.Allocator, h: packet.Header, stride: usize, now: u32, shared: ?Codec) !Group {
+        if (shared) |c| if (c.data_shards != h.data or c.parity_shards != h.parity) return error.InvalidFecPacket;
+        var codec = shared orelse try Codec.init(allocator, h.data, h.parity);
+        errdefer if (shared == null) codec.deinit();
         const n = codec.total();
         const storage = try allocator.alloc(u8, n * stride);
         errdefer allocator.free(storage);
@@ -35,7 +40,7 @@ pub const Group = struct {
         errdefer allocator.free(flags);
         @memset(flags, false);
         for (shards, 0..) |*s, i| s.* = storage[i * stride ..][0..stride];
-        return .{ .allocator = allocator, .id = h.group, .data = h.data, .parity = h.parity, .created_at = now, .stride = stride, .codec = codec, .storage = storage, .shards = shards, .flags = flags, .retained = cost(h.data, h.parity, stride) };
+        return .{ .allocator = allocator, .id = h.group, .data = h.data, .parity = h.parity, .created_at = now, .stride = stride, .codec = codec, .owns_codec = shared == null, .storage = storage, .shards = shards, .flags = flags, .retained = cost(h.data, h.parity, stride) - (if (shared != null) n * h.data else 0) };
     }
     pub fn present(self: *Group) []bool {
         return self.flags.?[0 .. @as(usize, self.data) + self.parity];
@@ -49,7 +54,9 @@ pub const Group = struct {
         return self.flags.?[2 * n ..];
     }
     pub fn deinit(self: *Group) void {
-        if (self.codec) |*c| c.deinit();
+        if (self.owns_codec) {
+            if (self.codec) |*c| c.deinit();
+        }
         if (self.storage) |s| self.allocator.free(s);
         if (self.shards) |s| self.allocator.free(s);
         if (self.flags) |s| self.allocator.free(s);
@@ -86,7 +93,7 @@ pub const Group = struct {
         }
         if (self.physical()[h.index]) return;
         const buffer = self.storage.?[@as(usize, h.index) * self.stride ..][0..self.stride];
-        @memset(buffer, 0);
+        @memset(buffer[shard.len..], 0);
         @memcpy(buffer[0..shard.len], shard);
         self.present()[h.index] = true;
         self.physical()[h.index] = true;

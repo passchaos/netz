@@ -48,3 +48,10 @@ are process-lifetime resources including setup and drain, rather than isolated
 steady-state samples. Native allocation counting, concurrent-session scaling,
 bandwidth/contention/burst-loss, complete platform and security/functionality
 qualification still belong to the full acceptance gate.
+
+To attribute before/after gains directly, preserve executable native copies and
+their `.manifest.json`, then run `compare_native.py old new --pairs 8 --output
+<new-directory>` and `check_native.py <new-directory>/results.json`. It keeps
+version-specific raw logs and compares the same four 4 MiB profiles in alternating
+rounds. This separates optimization gains from shared-host changes in the
+kcp-go comparison.

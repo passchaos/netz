@@ -14,6 +14,7 @@ pub const Impl = struct {
     options: types.Options,
     socket: Socket,
     handshake: hs.Server,
+    fec_codec: ?@import("../fec/mod.zig").Codec = null,
     peers: std.AutoHashMap(u64, *Peer),
     pending: std.AutoHashMap(u64, *admission.ClientState),
     accepted: std.ArrayList(u64),
@@ -34,9 +35,15 @@ pub const Impl = struct {
         if (types.nowNs(self.io) >= deadline.raw.nanoseconds) return error.Timeout;
     }
     pub fn lockBefore(self: *Impl, deadline: std.Io.Clock.Timestamp) !Guard {
-        try self.validateDeadline(deadline);
-        var guard = try Guard.initBefore(&self.state_mutex, self.io, deadline);
+        if (deadline.clock != .awake) return error.InvalidDeadline;
+        // Uncontended admission needs one fresh clock read after acquisition.
+        // The timed guard keeps the original budget on the contended path.
+        var guard: Guard = if (self.state_mutex.tryLock())
+            .{ .mutex = &self.state_mutex, .io = self.io }
+        else
+            try Guard.initBefore(&self.state_mutex, self.io, deadline);
         errdefer guard.unlock();
+        try self.validateDeadline(deadline);
         if (self.closed) return error.EndpointClosed;
         self.operation_deadline = deadline;
         return guard;

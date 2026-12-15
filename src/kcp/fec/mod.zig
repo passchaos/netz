@@ -6,6 +6,8 @@ pub const packet = @import("packet.zig");
 pub const Codec = @import("codec.zig").Codec;
 test {
     _ = @import("codec_test.zig");
+    _ = @import("vector.zig");
+    _ = @import("prepared_test.zig");
     _ = @import("packet_test.zig");
     _ = @import("pipeline_test.zig");
 }
