@@ -24,12 +24,12 @@ A successful optimization or a reduced benchmark is progress, not completion.
 | Area | Acceptance evidence | Current status |
 |---|---|---|
 | Official KCP ARQ wire and ordered delivery | Bidirectional official reference interop in message/stream modes, loss/reordering/duplicates, sequence/clock wrap | Initial gate passes |
-| ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core implemented and tested; production integration pending |
-| Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Validated setters implemented; partial-stream and production APIs pending |
+| ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core and authenticated UDP integration tested |
+| Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Core setters, partial stream reads and committed-prefix deadline APIs implemented; expanded pressure gates pending |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
-| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Serialized endpoint/connect/accept/data/close implemented; concurrent pump and expanded lifecycle gates pending |
-| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring packet groups and authenticated ARQ composition implemented; UDP integration pending |
-| Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Established packet codec, cookie/X25519 primitives and Go vectors implemented; UDP handshake lifecycle pending |
+| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown and optional autonomous timer pump implemented; expanded lifecycle/scaling gates pending |
+| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring packet groups, authenticated UDP integration and erasure tests implemented; adaptive runtime/production comparison gates pending |
+| Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go vectors implemented; expanded security/production gates pending |
 | Portability and integration | Public package API, runnable examples, Linux/macOS/Windows compile gates and supported-platform runtime gates | Pending |
 
 ## Required performance evidence

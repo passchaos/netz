@@ -40,7 +40,68 @@ pub const Socket = struct {
             },
         }
     }
-    pub fn receive(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp) !std.Io.net.IncomingMessage {
-        return self.raw.receiveTimeout(self.io, buffer, .{ .deadline = deadline });
+    pub const Received = struct {
+        packet: ?std.Io.net.IncomingMessage = null,
+        failure: ?anyerror = null,
+    };
+    const Wake = union(enum) {
+        packet: anyerror!std.Io.net.IncomingMessage,
+        activity: std.Io.Cancelable!void,
+        timeout: anyerror!void,
+    };
+    fn receiveTask(self: *Socket, buffer: []u8) anyerror!std.Io.net.IncomingMessage {
+        return self.raw.receive(self.io, buffer);
+    }
+    fn collect(out: *Received, wake: Wake) void {
+        switch (wake) {
+            .packet => |result| if (result) |packet| {
+                out.packet = packet;
+            } else |err| {
+                if (err != error.Canceled) out.failure = err;
+            },
+            .timeout => |result| if (result) |_| {
+                if (out.failure == null) out.failure = error.Timeout;
+            } else |err| {
+                if (err != error.Canceled) out.failure = err;
+            },
+            .activity => |result| result catch |err| {
+                if (err != error.Canceled) out.failure = err;
+            },
+        }
+    }
+    /// Join every arm before releasing buffer ownership. If cancellation or a
+    /// wake races a completed receive, return both the packet and caller error.
+    pub fn receiveWake(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) Received {
+        var storage: [3]Wake = undefined;
+        var select = std.Io.Select(Wake).init(self.io, &storage);
+        var out: Received = .{};
+        var caller_error: ?anyerror = null;
+        setup: {
+            select.concurrent(.timeout, waitTask, .{ self.io, deadline }) catch |err| {
+                caller_error = err;
+                break :setup;
+            };
+            select.concurrent(.activity, std.Io.Event.wait, .{ event, self.io }) catch |err| {
+                caller_error = err;
+                break :setup;
+            };
+            select.concurrent(.packet, receiveTask, .{ self, buffer }) catch |err| {
+                caller_error = err;
+                break :setup;
+            };
+            const result = select.await() catch |err| {
+                caller_error = err;
+                break :setup;
+            };
+            collect(&out, result);
+        }
+        while (select.cancel()) |late| collect(&out, late);
+        if (out.packet != null) {
+            if (out.failure) |err| if (err == error.Timeout) {
+                out.failure = null;
+            };
+        }
+        if (caller_error) |err| out.failure = err;
+        return out;
     }
 };

@@ -1,6 +1,6 @@
 //! Stable per-connection ARQ, FEC and cryptographic state.
 const std = @import("std");
-const Impl = @import("endpoint.zig").Impl;
+const Impl = @import("owner.zig").Impl;
 const core = @import("../session.zig");
 const crypto = @import("../crypto/mod.zig");
 const fec = @import("../fec/mod.zig");
@@ -19,6 +19,8 @@ pub const Peer = struct {
     start: usize = 0,
     end: usize = 0,
     status: types.Status,
+    read_busy: bool = false,
+    write_busy: bool = false,
     local: hs.wire.Parameters,
     remote: hs.wire.Parameters,
     hello: [92]u8 = @splat(0),

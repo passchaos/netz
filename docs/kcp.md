@@ -187,9 +187,22 @@ The owner services ARQ/FEC timers, reuses inactive connections without periodic
 ARQ updates, and carries authenticated close/EOF metadata. Send deadline tasks
 are canceled and joined before their borrowed packet buffers can be reused.
 
-This endpoint currently requires serialized operations from its caller. Its
-owner must outlive borrowed connection handles. Independent endpoints can run
-on concurrent std.Io tasks. Shared-owner concurrent connection pumps, batched
-I/O, wildcard reply-source preservation, OOB/rate-control and the full production
-performance gates are still pending; this is not yet an industry-leadership claim.
+One endpoint supports simultaneous connects, accepts and connection operations
+on concurrent std.Io tasks, including multiple executor threads. Reads and
+writes on a connection overlap; operations in one direction serialize. State
+and crypto/FEC buffers are guarded separately from the wakeable UDP receive.
+Admission IDs stay in a bounded queue even if a different connection's read
+services the handshake. State progress wakes every waiter so buffered data does
+not wait behind an unrelated blocked receive.
+
+Call `Endpoint.run` on an application-owned concurrent task when ARQ/FEC and
+handshake timers must progress while application callers are idle. Otherwise,
+connect/accept/read/write/close operations cooperatively service those timers.
+`shutdown` wakes waiting operations and terminates `run`. Join all operations
+before `deinit`; the endpoint must outlive its borrowed handles. Concurrent
+destruction without joining is unsupported.
+
+Batched I/O, wildcard reply-source preservation, OOB/rate-control and expanded
+production/performance gates remain open. Current concurrency regressions do
+not establish industry leadership.
 Run `zig build run-kcp-echo` for a real authenticated UDP + FEC recipe.

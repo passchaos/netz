@@ -1,0 +1,28 @@
+test-kcp
++- run test 65 pass, 2 fail (67 total)
+error: 'kcp.runtime.concurrency_test.test.shared UDP endpoints preserve admissions and concurrent connections on one and four executors' failed:
+       /nav_env/project-z/netz/src/kcp/runtime/concurrency_test.zig:67:34: 0x168d43b in test.shared UDP endpoints preserve admissions and concurrent connections on one and four executors (test)
+               for (&futures) |*future| try future.await(io);
+                                        ^
+error: 'kcp.runtime.concurrency_test.test.one connection supports blocked reader and two concurrent atomic message writers' failed:
+       writer 1 sequence 0: Timeout; generation=12 peer=.active
+       /nav_env/project-z/netz/src/kcp/runtime/concurrency_test.zig:217:5: 0x14ed49f in test.one connection supports blocked reader and two concurrent atomic message writers (test)
+           try second.await(io);
+           ^
+failed command: ./.zig-cache/o/9978fde72718968fc6cf926b91ab1b28/test --cache-dir=./.zig-cache --seed=0xd63026ea --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 65/67 tests passed (2 failed)
+test-kcp transitive failure
++- run test 65 pass, 2 fail (67 total)
+   +- compile test Debug native success 8s MaxRSS:962M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/046103dd99cf83e548ad688a3f8ddf3a/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xd63026ea -Z9871bbf504436b29 test-kcp -Doptimize=Debug --summary all

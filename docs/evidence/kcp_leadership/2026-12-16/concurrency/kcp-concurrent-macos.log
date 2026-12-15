@@ -1,0 +1,86 @@
+test-kcp-compile
++- compile test ReleaseFast aarch64-macos failure
+error: error: unable to find framework 'Security'. searched paths:  none
+       error: unable to find framework 'CoreFoundation'. searched paths:  none
+       
+error: process exited with error code 1
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -OReleaseFast -target aarch64-macos -mcpu baseline --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz --dep test_scope_options -Mroot=/nav_env/project-z/netz/src/test_scope.zig .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_0_p256_field_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_1_p256_field_mul_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_2_p256_field_square_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_3_p256_point_double_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_4_p256_point_double_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_5_p256_point_mixed_add_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_6_p256_point_mixed_add_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_7_p256_scalar_inv_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_8_p256_scalar_mont_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_9_p256_scalarmulbase_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_10_p256_scalarmulbase_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_11_p256_montjscalarmul_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_12_p256_montjscalarmul_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_13_p384_montinv_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_14_p384_montjadd_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_15_p384_montjdouble_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_16_p384_montjmixadd_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_17_p384_scalarmul_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_18_keccak4_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_19_keccak2_sha3_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_20_keccak_sha3_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_21_aes_gcm_8x_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_22_aes_gcm_4x_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_23_ghash_v8_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_24_chacha20_poly1305_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_25_keccak_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_26_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_27_ed25519_base_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_28_ed25519_scalarmulbase_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_29_x25519_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_30_x25519_base_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_31_caddq_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_32_chknorm_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_33_decompose_32_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_34_decompose_88_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_35_intt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_36_ntt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_37_pointwise_acc_l4_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_38_pointwise_acc_l5_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_39_pointwise_acc_l7_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_40_pointwise_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_41_rej_uniform_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_42_rej_uniform_eta2_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_43_rej_uniform_eta4_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_44_unpack_z17_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_45_unpack_z19_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_46_use_hint_32_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_47_use_hint_88_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_48_intt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_49_ntt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_50_poly_mulcache_compute_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_51_poly_reduce_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_52_poly_tobytes_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_53_poly_tomont_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_54_polyvec_basemul_acc_montgomery_cached_k2_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_55_polyvec_basemul_acc_montgomery_cached_k3_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_56_polyvec_basemul_acc_montgomery_cached_k4_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_57_rej_uniform_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_58_armv8_mont_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_59_bignum_madd_n25519_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_60_bignum_mod_n25519_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_61_ed25519_epdouble_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_62_ed25519_scalarmuldouble_alt_arm64.S .zig-cache/o/6ad0f185f6896d17200b1b0b1d8e502e/macho_63_ed25519_verify_arm64.S -OReleaseFast -target aarch64-macos -mcpu baseline --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/259c77a67fec673251e942456a3dac8b/vort-br-record-optimal.o .zig-cache/o/e0f6f1ddfa1609c8b72722c2aef7ae89/vort-zstd-huffman-x2.o -OReleaseFast -target aarch64-macos -mcpu baseline -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast -target aarch64-macos -mcpu baseline --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -target aarch64-macos -mcpu baseline -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -target aarch64-macos -mcpu baseline -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -target aarch64-macos -mcpu baseline -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -Mtest_scope_options=.zig-cache/c/065f740e16dd5e8d7d567407804e29c5/options.zig -OReleaseFast -target aarch64-macos -mcpu baseline -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -framework Security -framework CoreFoundation -lc --test-filter kcp. --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed)
+test-kcp-compile transitive failure
++- compile test ReleaseFast aarch64-macos failure
+   +- WriteFile macho_0_p256_field_arm64.S success
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile macho_0_p256_field_arm64.S (reused)
+   +- WriteFile cached
+   +- compile obj vort-br-record-optimal ReleaseFast aarch64-macos success 306ms MaxRSS:104M
+   +- WriteFile cached
+   +- compile obj vort-zstd-huffman-x2 ReleaseFast aarch64-macos success 586ms MaxRSS:114M
+   +- compile obj vort-br-record-optimal ReleaseFast aarch64-macos (reused)
+   +- compile obj vort-zstd-huffman-x2 ReleaseFast aarch64-macos (reused)
+   +- options cached
+   +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/046103dd99cf83e548ad688a3f8ddf3a/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x5b3a26ba -Zf1b0211033eaf33b test-kcp-compile -Dtarget=aarch64-macos -Doptimize=ReleaseFast --summary all

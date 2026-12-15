@@ -1,60 +1,88 @@
-//! Borrowed connection handle; the endpoint owner outlives its handles.
+//! Borrowed concurrent connection handle. Reads and writes overlap; callers in
+//! the same direction serialize without holding a Peer pointer across poll.
 const std = @import("std");
-const Impl = @import("endpoint.zig").Impl;
+const Impl = @import("owner.zig").Impl;
 const Peer = @import("peer.zig").Peer;
 const types = @import("types.zig");
+const Direction = enum { read, write };
 pub const Connection = struct {
     owner: *Impl,
     id: u64,
-    fn begin(self: *Connection, deadline: std.Io.Clock.Timestamp) !*Peer {
-        if (deadline.clock != .awake) return error.InvalidDeadline;
-        if (types.nowNs(self.owner.io) >= deadline.raw.nanoseconds) return error.Timeout;
-        self.owner.operation_deadline = deadline;
-        return self.owner.peer(self.id);
-    }
-    /// Exact queued prefix is returned through committed on every path, including
-    /// cancellation and output failures. Retry only bytes[committed..].
-    pub fn writeWithDeadline(self: *Connection, bytes: []const u8, committed: *usize, deadline: std.Io.Clock.Timestamp) !void {
-        committed.* = 0;
-        _ = try self.begin(deadline);
-        if (!(try self.owner.peer(self.id)).local.stream) {
-            while (true) {
-                const p = try self.begin(deadline);
-                if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
-                try p.session.update(@truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
-                p.session.send(bytes) catch |err| switch (err) {
-                    error.SendQueueFull => {
-                        _ = try self.owner.poll(deadline);
-                        continue;
-                    },
-                    else => return err,
-                };
-                p.tx_bytes += bytes.len;
-                committed.* = bytes.len;
-                try p.session.flush();
+    fn acquire(self: *Connection, direction: Direction, deadline: std.Io.Clock.Timestamp) !void {
+        while (true) {
+            var guard = try self.owner.lockBefore(deadline);
+            const p = self.owner.peer(self.id) catch |err| {
+                guard.unlock();
+                return err;
+            };
+            const busy = if (direction == .read) &p.read_busy else &p.write_busy;
+            if (!busy.*) {
+                busy.* = true;
+                guard.unlock();
                 return;
             }
-        }
-        while (committed.* < bytes.len) {
-            const p = try self.begin(deadline);
-            if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
-            const slots = self.owner.options.max_send_segments -| p.session.pendingSend();
-            const tail = if (p.session.send_queue.items.len > 0) p.session.mss() - p.session.send_queue.items[p.session.send_queue.items.len - 1].data.len else 0;
-            const available = @min(slots, 32) * p.session.mss() + tail;
-            if (available == 0) {
-                _ = try self.owner.poll(deadline);
-                continue;
-            }
-            const count = @min(bytes.len - committed.*, available);
-            try p.session.update(@truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
-            try p.session.send(bytes[committed.*..][0..count]);
-            p.tx_bytes += count;
-            committed.* += count;
-            try p.session.flush();
+            const generation = self.owner.generation;
+            guard.unlock();
+            _ = try self.owner.pollAfter(deadline, generation);
         }
     }
-    /// Like stream I/O, a queued prefix can be returned after partial progress.
-    /// Use writeWithDeadline when the error alongside that prefix is required.
+    fn release(self: *Connection, direction: Direction) void {
+        var guard = self.owner.lock();
+        defer guard.unlock();
+        if (self.owner.peers.get(self.id)) |p| {
+            if (direction == .read) p.read_busy = false else p.write_busy = false;
+        }
+        self.owner.changed();
+    }
+    fn queue(self: *Connection, bytes: []const u8, committed: *usize, p: *Peer) !bool {
+        if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
+        if (!p.local.stream) {
+            try p.session.update(@truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+            p.session.send(bytes) catch |err| switch (err) {
+                error.SendQueueFull => return false,
+                else => return err,
+            };
+            p.tx_bytes += bytes.len;
+            committed.* = bytes.len;
+            self.owner.changed();
+            try p.session.flush();
+            return true;
+        }
+        const slots = self.owner.options.max_send_segments -| p.session.pendingSend();
+        const tail = if (p.session.send_queue.items.len > 0) p.session.mss() - p.session.send_queue.items[p.session.send_queue.items.len - 1].data.len else 0;
+        const available = @min(slots, 32) * p.session.mss() + tail;
+        if (available == 0) return false;
+        const count = @min(bytes.len - committed.*, available);
+        try p.session.update(@truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+        try p.session.send(bytes[committed.*..][0..count]);
+        p.tx_bytes += count;
+        committed.* += count;
+        self.owner.changed();
+        try p.session.flush();
+        return true;
+    }
+    /// Exact queued prefix on every path, including cancellation and output
+    /// failures. Retry only bytes[committed..]. A message queues atomically.
+    pub fn writeWithDeadline(self: *Connection, bytes: []const u8, committed: *usize, deadline: std.Io.Clock.Timestamp) !void {
+        committed.* = 0;
+        try self.acquire(.write, deadline);
+        defer self.release(.write);
+        while (true) {
+            var guard = try self.owner.lockBefore(deadline);
+            const generation = self.owner.generation;
+            const queued = queued: {
+                defer guard.unlock();
+                const p = try self.owner.peer(self.id);
+                if (p.local.stream and committed.* == bytes.len) return;
+                break :queued try self.queue(bytes, committed, p);
+            };
+            if (queued) {
+                if (committed.* == bytes.len) return;
+            } else _ = try self.owner.pollAfter(deadline, generation);
+        }
+    }
+    /// Return a queued prefix after partial progress. writeWithDeadline also
+    /// exposes the error that followed that progress.
     pub fn sendWithDeadline(self: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timestamp) !usize {
         var committed: usize = 0;
         self.writeWithDeadline(bytes, &committed, deadline) catch |err| {
@@ -68,55 +96,76 @@ pub const Connection = struct {
     }
     pub fn readWithDeadline(self: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
         if (out.len == 0) return 0;
+        try self.acquire(.read, deadline);
+        defer self.release(.read);
         while (true) {
-            const p = try self.begin(deadline);
-            if (p.start < p.end) {
-                const count = @min(out.len, p.end - p.start);
-                @memcpy(out[0..count], p.pending[p.start..][0..count]);
-                p.start += count;
-                return count;
-            }
-            if (p.session.peekSize() != null) {
-                if (!p.local.stream) {
-                    const n = try p.session.recv(out);
-                    p.rx_bytes += n;
-                    return n;
+            var guard = try self.owner.lockBefore(deadline);
+            const generation = self.owner.generation;
+            {
+                defer guard.unlock();
+                const p = try self.owner.peer(self.id);
+                if (p.start < p.end) {
+                    const count = @min(out.len, p.end - p.start);
+                    @memcpy(out[0..count], p.pending[p.start..][0..count]);
+                    p.start += count;
+                    self.owner.changed();
+                    return count;
                 }
-                p.end = try p.session.recv(p.pending);
-                p.start = 0;
-                p.rx_bytes += p.end;
-                continue;
+                if (p.session.peekSize() != null) {
+                    if (!p.local.stream) {
+                        const n = try p.session.recv(out);
+                        p.rx_bytes += n;
+                        self.owner.changed();
+                        return n;
+                    }
+                    p.end = try p.session.recv(p.pending);
+                    p.start = 0;
+                    p.rx_bytes += p.end;
+                    self.owner.changed();
+                    continue;
+                }
+                if (p.remote_final != null and p.rx_bytes >= p.remote_final.?) return 0;
+                if (p.status == .draining) return error.ConnectionClosed;
             }
-            if (p.remote_final != null and p.rx_bytes >= p.remote_final.?) return 0;
-            if (p.status == .draining) return error.ConnectionClosed;
-            _ = try self.owner.poll(deadline);
+            _ = try self.owner.pollAfter(deadline, generation);
         }
     }
     pub fn readWithTimeout(self: *Connection, out: []u8, timeout: std.Io.Duration) !usize {
         return self.readWithDeadline(out, types.deadline(self.owner.io, timeout));
     }
     pub fn closeWithDeadline(self: *Connection, deadline: std.Io.Clock.Timestamp) !void {
+        try self.acquire(.write, deadline);
+        defer self.release(.write);
         while (true) {
-            const p = try self.begin(deadline);
-            if (p.status == .draining) return;
-            p.start = p.end;
-            while (p.session.peekSize()) |size| {
-                if (size <= p.pending.len) {
-                    p.rx_bytes += try p.session.recv(p.pending);
-                } else {
-                    const scratch = try self.owner.allocator.alloc(u8, size);
-                    defer self.owner.allocator.free(scratch);
-                    p.rx_bytes += try p.session.recv(scratch);
+            var guard = try self.owner.lockBefore(deadline);
+            var generation: u64 = undefined;
+            {
+                defer guard.unlock();
+                const p = try self.owner.peer(self.id);
+                if (p.status == .draining) return;
+                p.start = p.end;
+                while (p.session.peekSize()) |size| {
+                    if (size <= p.pending.len) {
+                        p.rx_bytes += try p.session.recv(p.pending);
+                    } else {
+                        const scratch = try self.owner.allocator.alloc(u8, size);
+                        defer self.owner.allocator.free(scratch);
+                        p.rx_bytes += try p.session.recv(scratch);
+                    }
                 }
+                if (!p.local_closing and p.session.pendingSend() == 0) try p.closing(.graceful);
+                self.owner.changed();
+                generation = self.owner.generation;
             }
-            if (!p.local_closing and p.session.pendingSend() == 0) try p.closing(.graceful);
-            _ = try self.owner.poll(deadline);
+            _ = try self.owner.pollAfter(deadline, generation);
         }
     }
     pub fn closeWithTimeout(self: *Connection, timeout: std.Io.Duration) !void {
         return self.closeWithDeadline(types.deadline(self.owner.io, timeout));
     }
     pub fn abort(self: *Connection) void {
+        var guard = self.owner.lock();
+        defer guard.unlock();
         self.owner.remove(self.id);
     }
 };

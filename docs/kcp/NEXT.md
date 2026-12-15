@@ -68,13 +68,18 @@ Latest verified runtime checkpoint:
   f717e6ad1; session 13970 completed with code zero and must not be restarted.
 - src/kcp/runtime/ contains actual authenticated UDP connect/accept/data/close,
   CSPRNG key setup, per-peer ARQ/FEC and deadline-aware socket operations.
-  Current 67 tests, ReleaseFast example/build and Windows compilation pass.
+  Current 72 tests, Debug/ReleaseFast example/build and Windows compilation pass.
+  macOS remains open because the current host lacks the framework SDK.
 - Twelve two-process Debug smoke cases pass through loopback, RTT 20 ms and
   1% loss, with and without FEC. A close-confirmation failure was reproduced
   and fixed; original and recheck evidence lives under native-runtime/.
-- The endpoint is single-owner/serialized. Do not claim kcp-go-grade concurrent
-  connection support yet. Next add a shared concurrent pump, batching and
-  wildcard reply-source control, then the kcp-go production comparator.
+- The shared endpoint now synchronizes concurrent connects/accepts/reads/writes,
+  retains admissions in a bounded queue and has an optional application-owned
+  `run` pump. A receive-lock starvation failure with a blocked reader and two
+  writers was reproduced and fixed with state-progress wakeups. Eight FEC
+  connections pass on one/four executors; abort/cancel/shutdown regressions pass.
+  Endpoints still require all operations joined before destruction. Next add
+  batching/wildcard reply-source control and the kcp-go production comparator.
 - Also expand lifecycle/admission/idle/reconnect/close-loss/portability tests,
   implement OOB/rate control, and profile/qualify performance against all
   original acceptance gates. The complete industry-leading objective stays active.

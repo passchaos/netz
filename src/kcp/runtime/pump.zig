@@ -1,0 +1,178 @@
+//! Sole receive owner, wakeable timer scheduling and locked packet dispatch.
+const std = @import("std");
+const Impl = @import("owner.zig").Impl;
+const types = @import("types.zig");
+const crypto = @import("../crypto/mod.zig");
+const admission = @import("admission.zig");
+
+fn tick(self: *Impl, now: u64) !?types.Event {
+    try admission.tick(self, now);
+    self.expired.clearRetainingCapacity();
+    var event: ?types.Event = null;
+    var it = self.peers.valueIterator();
+    while (it.next()) |entry| {
+        const p = entry.*;
+        if (p.status == .draining) {
+            if (now >= p.drain_until) self.expired.appendAssumeCapacity(p.id);
+            continue;
+        }
+        if ((p.status == .pending and now - p.started >= self.options.handshake_timeout_ms) or (self.options.idle_timeout_ms > 0 and now - p.last_rx >= self.options.idle_timeout_ms)) {
+            p.reason = .idle;
+            p.status = .draining;
+            p.drain_until = now + self.options.drain_timeout_ms;
+            self.changed();
+            if (event == null) event = .{ .closed = .{ .id = p.id, .reason = .idle } };
+            continue;
+        }
+        try p.tick(now);
+        if (try p.finishRemote()) {
+            self.changed();
+            if (event == null) event = .{ .closed = .{ .id = p.id, .reason = p.reason } };
+        }
+    }
+    for (self.expired.items) |id| self.remove(id);
+    return event;
+}
+
+fn invalid(err: anyerror) bool {
+    return switch (err) {
+        error.InvalidHandshake,
+        error.InvalidParameters,
+        error.AuthenticationFailed,
+        error.InvalidCookie,
+        error.CookieExpired,
+        error.InvalidFecGroup,
+        error.InvalidFecPacket,
+        error.InvalidFecPayload,
+        error.TruncatedFecPacket,
+        error.ConversationMismatch,
+        error.TruncatedPacket,
+        error.AckQueueFull,
+        error.InvalidPacket,
+        error.UnsupportedPacket,
+        error.InvalidDatagram,
+        error.InvalidCommand,
+        error.InvalidConversation,
+        error.InvalidFragment,
+        error.InvalidAcknowledgment,
+        error.InvalidHeader,
+        error.InvalidVersion,
+        error.Replay,
+        error.ReplayDetected,
+        error.InvalidEpoch,
+        error.InvalidLength,
+        error.GroupConflict,
+        error.InvalidShard,
+        error.InvalidProfile,
+        error.TooLarge,
+        => true,
+        else => false,
+    };
+}
+
+fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
+    defer self.changed();
+    self.stats.received_datagrams += 1;
+    self.stats.received_bytes += packet.data.len;
+    if (packet.flags.trunc or packet.data.len < 4) {
+        self.stats.invalid_packets += 1;
+        return null;
+    }
+    if (packet.data[3] >= 0x80) {
+        admission.handshakePacket(self, packet.data, packet.from, types.nowNs(self.io) / std.time.ns_per_ms) catch |err| {
+            if (!invalid(err)) return err;
+            self.stats.invalid_packets += 1;
+        };
+        return null;
+    }
+    const h = crypto.wire.Header.decode(packet.data) catch {
+        self.stats.invalid_packets += 1;
+        return null;
+    };
+    const p = self.peers.get(h.connection_id) orelse return null;
+    if (!packet.from.eql(&p.address) or packet.data.len > p.local.mtu) {
+        self.stats.invalid_packets += 1;
+        return null;
+    }
+    const opened = p.keys.open(self.plain, packet.data) catch {
+        self.stats.authentication_failures += 1;
+        return null;
+    };
+    if (self.pending.get(p.id)) |pending| {
+        if (!p.server) pending.connected = true;
+    }
+    const was_pending = p.server and p.status == .pending;
+    const result = p.input(opened) catch |err| {
+        if (was_pending and p.status == .active) self.admitted(p.id);
+        if (!invalid(err)) return err;
+        self.stats.invalid_packets += 1;
+        return null;
+    };
+    if (was_pending and p.status != .draining) {
+        if (p.status == .pending) {
+            p.status = .active;
+            self.admitted(p.id);
+            try p.send(.pong, &.{});
+        } else self.admitted(p.id);
+        return .{ .accepted = p.id };
+    }
+    return result;
+}
+
+pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?types.Event {
+    var guard = try self.lockBefore(deadline);
+    const generation = observed orelse self.generation;
+    if (generation != self.generation) {
+        guard.unlock();
+        return null;
+    }
+    // Wait for state progress, not a potentially long receive lock. A receiver
+    // may already have delivered this caller's data while continuing to wait
+    // for a different connection; all state waiters must recheck immediately.
+    if (!self.receive_mutex.tryLock()) {
+        const progress = self.progress.load(.acquire);
+        guard.unlock();
+        try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });
+        try self.validateDeadline(deadline);
+        return null;
+    }
+    defer {
+        self.receive_mutex.unlock(self.io);
+        var release_guard = self.lock();
+        defer release_guard.unlock();
+        self.changed();
+    }
+    self.wake.reset();
+    const event = tick(self, types.nowNs(self.io) / std.time.ns_per_ms) catch |err| {
+        guard.unlock();
+        return err;
+    };
+    if (event != null or generation != self.generation) {
+        guard.unlock();
+        return event;
+    }
+    const ns = types.nowNs(self.io);
+    var next_ns: u64 = @intCast(deadline.raw.nanoseconds);
+    var it = self.peers.valueIterator();
+    while (it.next()) |p| next_ns = @min(next_ns, p.*.next(ns / std.time.ns_per_ms) *| std.time.ns_per_ms);
+    var clients = self.pending.valueIterator();
+    while (clients.next()) |p| {
+        if (p.*.connected or p.*.failure != null) continue;
+        next_ns = @min(next_ns, @as(u64, @intCast(p.*.deadline.raw.nanoseconds)));
+        next_ns = @min(next_ns, (p.*.last_sent + 100) *| std.time.ns_per_ms);
+    }
+    if (next_ns <= ns) next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns + std.time.ns_per_ms);
+    guard.unlock();
+    const received = self.socket.receiveWake(self.rx, .{ .clock = .awake, .raw = .{ .nanoseconds = next_ns } }, &self.wake);
+    // Preserve a packet that completed alongside cancellation. Its state is
+    // committed under an uncancelable lock before returning the caller error.
+    guard = self.lock();
+    defer guard.unlock();
+    if (self.closed) return error.EndpointClosed;
+    self.operation_deadline = deadline;
+    const result = if (received.packet) |packet| try dispatch(self, packet) else null;
+    if (received.failure) |err| {
+        if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;
+    }
+    return result orelse try tick(self, types.nowNs(self.io) / std.time.ns_per_ms);
+}

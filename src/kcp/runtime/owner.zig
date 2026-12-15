@@ -1,0 +1,112 @@
+//! Shared endpoint state. Peer pointers and output deadlines live under state_mutex.
+const std = @import("std");
+const Socket = @import("socket.zig").Socket;
+const Peer = @import("peer.zig").Peer;
+const types = @import("types.zig");
+const hs = @import("../handshake/mod.zig");
+const admission = @import("admission.zig");
+const pump = @import("pump.zig");
+const Guard = @import("../../internal/mutex_guard.zig").Guard;
+pub const Counts = struct { active: usize = 0, pending: usize = 0, draining: usize = 0 };
+pub const Impl = struct {
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    options: types.Options,
+    socket: Socket,
+    handshake: hs.Server,
+    peers: std.AutoHashMap(u64, *Peer),
+    pending: std.AutoHashMap(u64, *admission.ClientState),
+    accepted: std.ArrayList(u64),
+    rx: []u8,
+    plain: []u8,
+    expired: std.ArrayList(u64),
+    state_mutex: std.Io.Mutex = .init,
+    receive_mutex: std.Io.Mutex = .init,
+    wake: std.Io.Event = .unset,
+    generation: u64 = 0,
+    progress: std.atomic.Value(u32) = .init(0),
+    closed: bool = false,
+    operation_deadline: std.Io.Clock.Timestamp,
+    stats: types.Stats = .{},
+
+    pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {
+        if (deadline.clock != .awake) return error.InvalidDeadline;
+        if (types.nowNs(self.io) >= deadline.raw.nanoseconds) return error.Timeout;
+    }
+    pub fn lockBefore(self: *Impl, deadline: std.Io.Clock.Timestamp) !Guard {
+        try self.validateDeadline(deadline);
+        var guard = try Guard.initBefore(&self.state_mutex, self.io, deadline);
+        errdefer guard.unlock();
+        if (self.closed) return error.EndpointClosed;
+        self.operation_deadline = deadline;
+        return guard;
+    }
+    pub fn lock(self: *Impl) Guard {
+        return Guard.init(&self.state_mutex, self.io);
+    }
+    /// Caller holds state_mutex. Receive owner resets wake only after its last
+    /// select has been joined, while holding both locks, so no reset races wait.
+    pub fn changed(self: *Impl) void {
+        self.generation +%= 1;
+        _ = self.progress.fetchAdd(1, .release);
+        self.io.futexWake(u32, &self.progress.raw, std.math.maxInt(u32));
+        self.wake.set(self.io);
+    }
+    pub fn send(self: *Impl, to: std.Io.net.IpAddress, bytes: []const u8) !void {
+        try self.socket.send(to, bytes, self.operation_deadline);
+        self.stats.sent_datagrams += 1;
+        self.stats.sent_bytes += bytes.len;
+    }
+    pub fn peer(self: *Impl, id: u64) !*Peer {
+        return self.peers.get(id) orelse error.ConnectionClosed;
+    }
+    pub fn remove(self: *Impl, id: u64) void {
+        if (self.peers.fetchRemove(id)) |entry| {
+            entry.value.deinit();
+            self.allocator.destroy(entry.value);
+            var i: usize = 0;
+            while (i < self.accepted.items.len) {
+                if (self.accepted.items[i] == id) _ = self.accepted.orderedRemove(i) else i += 1;
+            }
+            self.changed();
+        }
+    }
+    pub fn counts(self: *Impl) Counts {
+        var c: Counts = .{};
+        var it = self.peers.valueIterator();
+        while (it.next()) |p| switch (p.*.status) {
+            .pending => c.pending += 1,
+            .draining => c.draining += 1,
+            else => c.active += 1,
+        };
+        return c;
+    }
+    pub fn occupied(self: *Impl) usize {
+        const c = self.counts();
+        var count = c.active + c.pending;
+        var it = self.pending.valueIterator();
+        while (it.next()) |p| if (!p.*.has_peer) {
+            count += 1;
+        };
+        return count;
+    }
+    pub fn create(self: *Impl, id: u64, address: std.Io.net.IpAddress, master: [32]u8, nonce: [32]u8, server_nonce: [32]u8, local: hs.wire.Parameters, remote: hs.wire.Parameters, server: bool) !*Peer {
+        const p = try self.allocator.create(Peer);
+        errdefer self.allocator.destroy(p);
+        try p.init(self, id, address, master, nonce, server_nonce, local, remote, server);
+        errdefer p.deinit();
+        try self.peers.put(id, p);
+        return p;
+    }
+    pub fn admitted(self: *Impl, id: u64) void {
+        self.accepted.appendAssumeCapacity(id);
+        self.stats.accepted += 1;
+        self.changed();
+    }
+    pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp) !?types.Event {
+        return self.pollAfter(deadline, null);
+    }
+    pub fn pollAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?types.Event {
+        return pump.poll(self, deadline, observed);
+    }
+};
