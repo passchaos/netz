@@ -16,5 +16,6 @@ test {
     _ = @import("source_info.zig");
     _ = @import("source_socket.zig");
     _ = @import("source_test.zig");
+    _ = @import("timer_test.zig");
     _ = @import("datagrams_test.zig");
 }

@@ -40,10 +40,22 @@ pub const Connection = struct {
         }
         self.owner.changed();
     }
+    fn flushQueued(self: *Connection, p: *Peer) !void {
+        const s = &p.session;
+        var window = @min(s.config.send_window, s.remote_window);
+        if (s.config.congestion_control) window = @min(window, s.cwnd);
+        // ACK input has already refilled a full send window. A newly queued
+        // stream tail does not justify another scan of every in-flight segment.
+        // Control and due protocol work retain immediate flush behavior.
+        if (@import("../wire.zig").diff(s.send_next, s.send_una +% window) < 0 or
+            s.acks.items.len > 0 or s.probe != 0 or p.timer.at <= self.owner.operation_now_ms)
+            try s.flush();
+    }
     fn queue(self: *Connection, bytes: []const u8, committed: *usize, p: *Peer) !bool {
         if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
         if (!p.local.stream) {
-            try p.session.update(@truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+            defer p.reschedule(self.owner.operation_now_ms);
+            try p.session.update(@truncate(self.owner.operation_now_ms));
             p.session.send(bytes) catch |err| switch (err) {
                 error.SendQueueFull => return false,
                 else => return err,
@@ -51,20 +63,21 @@ pub const Connection = struct {
             p.tx_bytes += bytes.len;
             committed.* = bytes.len;
             self.owner.changed();
-            try p.session.flush();
+            try self.flushQueued(p);
             return true;
         }
         const slots = self.owner.options.max_send_segments -| p.session.pendingSend();
         const tail = if (p.session.send_queue.items.len > 0) p.session.mss() - p.session.send_queue.items[p.session.send_queue.items.len - 1].data.len else 0;
         const available = @min(slots, 32) * p.session.mss() + tail;
         if (available == 0) return false;
+        defer p.reschedule(self.owner.operation_now_ms);
         const count = @min(bytes.len - committed.*, available);
-        try p.session.update(@truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+        try p.session.update(@truncate(self.owner.operation_now_ms));
         try p.session.send(bytes[committed.*..][0..count]);
         p.tx_bytes += count;
         committed.* += count;
         self.owner.changed();
-        try p.session.flush();
+        try self.flushQueued(p);
         return true;
     }
     /// Exact queued prefix on every path, including cancellation and output
@@ -111,6 +124,7 @@ pub const Connection = struct {
                 defer guard.unlock();
                 const p = try self.owner.peer(self.id);
                 if (p.start < p.end) {
+                    defer p.reschedule(self.owner.operation_now_ms);
                     const count = @min(out.len, p.end - p.start);
                     @memcpy(out[0..count], p.pending[p.start..][0..count]);
                     p.start += count;
@@ -118,6 +132,7 @@ pub const Connection = struct {
                     return count;
                 }
                 if (p.session.peekSize()) |size| {
+                    defer p.reschedule(self.owner.operation_now_ms);
                     if (!p.local.stream or out.len >= size) {
                         const n = try p.session.recv(out);
                         p.rx_bytes += n;
@@ -153,6 +168,7 @@ pub const Connection = struct {
                 defer guard.unlock();
                 const p = try self.owner.peer(self.id);
                 if (p.status == .draining) return;
+                defer p.reschedule(self.owner.operation_now_ms);
                 p.start = p.end;
                 while (p.session.peekSize()) |size| {
                     if (size <= p.pending.len) {

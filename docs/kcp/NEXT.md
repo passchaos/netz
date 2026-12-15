@@ -183,3 +183,44 @@ Source-address checkpoint:
   bounded indexed scheduling, then measure before changing FEC storage.
   Batching, rate control, delayed/bandwidth/scaling/resource/platform acceptance
   and full industry-leading qualification remain required; keep the goal active.
+
+Indexed timer continuation:
+
+- The endpoint reserves one indexed timer per retained peer, updates only
+  affected peers and services due ARQ/FEC/idle/pending/close/drain work.
+  Idle peers without timeouts/protocol work occupy no entry. Total retained
+  peers are bounded and abort unlinks before freeing. Debug/ReleaseFast pass
+  111 tests and Windows GNU compiles. A focused regression first reproduced
+  overdue FEC work being postponed; all failed/intermediate logs are retained.
+- Initial indexed candidate completes 384 stock-Go transfers and 128 direct
+  native pairs. Gains at N64/N256 are 1.138-1.980, all eight intervals above
+  parity. N256/1024/FEC remains slower than Go: 15.473 vs 27.346 MiB/s.
+  Default 5 ms partial groups retain all configured parity, producing 4.392x
+  UDP bytes per verified bidirectional payload versus Go's 1.756x. Do not hide
+  this default-profile failure or weaken erasure protection to claim a win.
+- Initial 4 MiB comparisons exposed 1.8% no-FEC and 0.7% FEC uncongested
+  regressions against an exact source-only baseline. Removing no-progress
+  reschedules and full-window duplicate flushes fixes them: final four rows
+  win 8/8 with 1.056-1.073 ratios, every interval above parity. Full-window due
+  retransmission still emits immediately. Latest fixed binaries are
+  netz-kcp-timers-window-production and netz-kcp-timers-window-scaling.
+- The final stock-Go matrix has completed 384 verified transfers / 32 paired
+  rows, zero failures, 28/32 intervals above parity. N256/1024/FEC is 16.319
+  vs Go 27.772 MiB/s, paired 0.586; CPU 3.058 vs 1.596 s and process-specific
+  peak RSS 35430 vs 87684 KiB. N256 FEC in both client shapes remains open.
+  Final fixed native pairs complete 128 transfers / eight rows, no failures,
+  gains 1.139-2.057 and every interval above parity. A final creation guard
+  rejects duplicate wire IDs to preserve peer/timer ownership; its separate
+  verification does not relabel the frozen measured binary hashes.
+  Complete creation-guard binaries are netz-kcp-timers-guard-production and
+  netz-kcp-timers-guard-scaling; the packet/timer path is unchanged.
+  Earlier/intermediate attempts remain under timers*, with exact manifests.
+  A verified 75 MiB/direction N256 profile has 901/896 cycles:u samples and no
+  lost samples; clock is 20.64%/19.47%, memset 12.54%/13.05%, tick 5.27%/4.27%.
+  Its longer 300-request workload is exploratory, not a timing qualification.
+- /tmp/netz-kcp-native-batch.zig independently verifies batch IPv4/IPv6,
+  empty/truncated packets, order and wildcard per-message reply source.
+  It is not integrated. Next finish indexed-timer qualification and push,
+  then implement batched UDP and configurable protection policy, improve the
+  measured FEC/clock/task costs, and complete rate/lifecycle/platform gates.
+  Preserve the complete industry-leading goal as active.

@@ -1,0 +1,52 @@
+RUN baseline native_shared n=1 p=1024 fec=off r=1
+PASS 10.397 MiB/s
+RUN candidate native_shared n=1 p=1024 fec=off r=1
+PASS 12.526 MiB/s
+RUN baseline native_shared n=1 p=1024 fec=on r=1
+PASS 8.931 MiB/s
+RUN candidate native_shared n=1 p=1024 fec=on r=1
+PASS 11.424 MiB/s
+[
+  {
+    "count": 1,
+    "payload": 1024,
+    "fec": false,
+    "shape": "native_shared",
+    "pairs": 1,
+    "paired_speedup": 1.2048003168691928,
+    "wins": 1,
+    "ci95": [
+      1.2048003168691928,
+      1.2048003168691928
+    ],
+    "baseline_mib_s": 10.396752588135984,
+    "baseline_p99_ms": 2.937338,
+    "baseline_cpu_s": 0.009857,
+    "baseline_rss_kib": 7156,
+    "candidate_mib_s": 12.526010812596834,
+    "candidate_p99_ms": 1.857656,
+    "candidate_cpu_s": 0.009668,
+    "candidate_rss_kib": 7156
+  },
+  {
+    "count": 1,
+    "payload": 1024,
+    "fec": true,
+    "shape": "native_shared",
+    "pairs": 1,
+    "paired_speedup": 1.279098451649642,
+    "wins": 1,
+    "ci95": [
+      1.279098451649642,
+      1.279098451649642
+    ],
+    "baseline_mib_s": 8.931039049143452,
+    "baseline_p99_ms": 3.592439,
+    "baseline_cpu_s": 0.010133,
+    "baseline_rss_kib": 7240,
+    "candidate_mib_s": 11.42367821938188,
+    "candidate_p99_ms": 1.931694,
+    "candidate_cpu_s": 0.009921,
+    "candidate_rss_kib": 7236
+  }
+]

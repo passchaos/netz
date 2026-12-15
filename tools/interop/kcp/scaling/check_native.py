@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Check every fixed-native scaling pair's identity, coverage and summary."""
+import argparse
+import json
+from pathlib import Path
+import compare_native as compare
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('result', type=Path)
+    parser.add_argument('--qualification', action='store_true')
+    args = parser.parse_args()
+    r = json.loads(args.result.read_text())
+    if r['failures']:
+        raise ValueError('failed attempts retained')
+    if args.qualification and (r['pairs'] < 8 or r['iterations'] < 100):
+        raise ValueError('eight full rounds required')
+    expected = {(count, payload, fec == 'on', shape, pair, label) for count in r['counts'] for payload in r['payloads']
+                for fec in r['fec_profiles'] for shape in r['shapes'] for pair in range(1, r['pairs'] + 1) for label in ['baseline', 'candidate']}
+    actual = set()
+    for trial in r['trials']:
+        key = tuple(trial[k] for k in ['count', 'payload', 'fec', 'version', 'pair', 'build'])
+        if key in actual:
+            raise ValueError('duplicate transfer')
+        actual.add(key)
+        checksum = compare.scaling.checksum(trial['count'], trial['iterations'], trial['payload'])
+        if set(trial['records']) != {'server', 'client'} or set(trial['resources']) != {'server', 'client'}:
+            raise ValueError('missing peer')
+        for role, record in trial['records'].items():
+            if (record['protocol'], record['role'], record['connections'], record['iterations'], record['payload_bytes'],
+                record['total_bytes'], record['checksum']) != (trial['version'], role, trial['count'], trial['iterations'],
+                trial['payload'], trial['count'] * trial['iterations'] * trial['payload'], checksum):
+                raise ValueError('byte identity mismatch')
+            resource = trial['resources'][role]
+            if resource['exit_code'] != 0 or (resource.get('process_peak_rss_kib') or 0) <= 0 or resource['rss_samples'] <= 0:
+                raise ValueError('failed peer or missing process memory')
+            if min(record['sent_bytes'], record['received_bytes']) <= 0:
+                raise ValueError('missing transport traffic')
+        client = trial['records']['client']
+        if not 0 < client['p50_ns'] <= client['p99_ns'] or client['elapsed_ns'] <= 0:
+            raise ValueError('invalid timing')
+        rate = client['total_bytes'] * 1e9 / client['elapsed_ns'] / 1048576
+        if abs(rate - trial['aggregate_mib_s']) > 1e-9:
+            raise ValueError('invalid completion rate')
+    if actual != expected or compare.summary(r['trials']) != r['summary']:
+        raise ValueError('coverage or summary mismatch')
+    print(f"PASS {len(actual)} completed native scaling transfers, {len(r['summary'])} paired rows")
+
+
+if __name__ == '__main__':
+    main()

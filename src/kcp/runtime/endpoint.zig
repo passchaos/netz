@@ -29,16 +29,15 @@ pub const Endpoint = struct {
         var secret: [32]u8 = undefined;
         defer std.crypto.secureZero(u8, &secret);
         try std.Io.randomSecure(io, &secret);
-        var expired: std.ArrayList(u64) = .empty;
-        try expired.ensureTotalCapacity(allocator, options.max_connections + options.max_draining + 1);
-        errdefer expired.deinit(allocator);
+        var timers = try @import("timer_queue.zig").Queue.init(allocator, options.max_connections + options.max_draining + 1);
+        errdefer timers.deinit(allocator);
         var accepted: std.ArrayList(u64) = .empty;
         try accepted.ensureTotalCapacity(allocator, options.max_connections + options.max_draining + 1);
         errdefer accepted.deinit(allocator);
         var pending = std.AutoHashMap(u64, *admission.ClientState).init(allocator);
         errdefer pending.deinit();
         try pending.ensureTotalCapacity(@intCast(options.max_pending));
-        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .expired = expired, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)) };
+        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .timers = timers, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)) };
         return .{ .impl = impl };
     }
     /// Wake all endpoint operations. Join them before calling deinit.
@@ -64,7 +63,7 @@ pub const Endpoint = struct {
         p.handshake.deinit();
         p.allocator.free(p.rx);
         p.allocator.free(p.plain);
-        p.expired.deinit(p.allocator);
+        p.timers.deinit(p.allocator);
         std.crypto.secureZero(u8, &p.options.psk);
         p.allocator.destroy(p);
         self.* = undefined;

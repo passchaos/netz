@@ -1,0 +1,23 @@
+# Total Lost Samples: 0
+# Samples: 896  of event 'cycles:u'
+    19.47%  netz-kcp-timers  [vdso]                 [.] __kernel_clock_gettime                                                              -      -            
+    13.05%  netz-kcp-timers  netz-kcp-timers-final  [.] compiler_rt.memset                                                                  -      -            
+    11.69%  netz-kcp-timers  netz-kcp-timers-final  [.] crypto.modes.ctr__anon_50962                                                        -      -            
+     7.53%  netz-kcp-timers  netz-kcp-timers-final  [.] Io.concurrent__anon_9636.TypeErased.start                                           -      -            
+     4.27%  netz-kcp-timers  netz-kcp-timers-final  [.] kcp.runtime.pump.tick                                                               -      -            
+     2.70%  netz-kcp-timers  netz-kcp-timers-final  [.] compiler_rt.memcpy.memcpyFast                                                       -      -            
+     2.59%  netz-kcp-timers  netz-kcp-timers-final  [.] native.read                                                                         -      -            
+     2.53%  netz-kcp-timers  netz-kcp-timers-final  [.] kcp.runtime.peer.Peer.next                                                          -      -            
+     2.50%  netz-kcp-timers  netz-kcp-timers-final  [.] kcp.runtime.owner.Impl.pollAfter                                                    -      -            
+     2.36%  netz-kcp-timers  netz-kcp-timers-final  [.] runtime.Executor.processCleanup                                                     -      -            
+     2.28%  netz-kcp-timers  netz-kcp-timers-final  [.] task.AnyTask.yield__anon_63869                                                      -      -            
+     2.25%  netz-kcp-timers  netz-kcp-timers-final  [.] crypto.aead.ghash.hashBlocksPmull                                                   -      -            
+     2.14%  netz-kcp-timers  netz-kcp-timers-final  [.] ev.heap.Heap(ev.completion.Timer,void,&ev.loop.timerDeadlineLess).combine_siblings  -      -            
+     1.70%  netz-kcp-timers  netz-kcp-timers-final  [.] sync.Futex.wake                                                                     -      -            
+     1.68%  netz-kcp-timers  netz-kcp-timers-final  [.] ev.loop.Loop.clearTimer                                                             -      -            
+     1.57%  netz-kcp-timers  netz-kcp-timers-final  [.] runtime.Executor.loopSetTimer                                                       -      -            
+     1.42%  netz-kcp-timers  netz-kcp-timers-final  [.] sync.Futex.waitTimeoutClock                                                         -      -            
+     1.12%  netz-kcp-timers  netz-kcp-timers-final  [.] mem.eql__anon_2661                                                                  -      -            
+     1.12%  netz-kcp-timers  netz-kcp-timers-final  [.] kcp.fec.encoder.Encoder.finish                                                      -      -            
+     1.02%  netz-kcp-timers  netz-kcp-timers-final  [.] common.Waiter.timedWaitClock__anon_74025                                            -      -            
+     1.01%  netz-kcp-timers  netz-kcp-timers-final  [.] kcp.runtime.owner.Impl.lockBefore                                                   -      -            

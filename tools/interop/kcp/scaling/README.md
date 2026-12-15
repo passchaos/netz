@@ -44,3 +44,11 @@ The baseline at `docs/evidence/kcp_leadership/2026-12-16/scaling-baseline/`
 contains 384 verified trials and the preserved fixed-binary profile. It exposes
 a substantial native shared-endpoint gap at 256 FEC connections. Industry
 leadership remains an open goal.
+
+`compare_native.py` alternates fixed baseline/candidate binaries on the same
+shared-endpoint workload, without a Go process. It preserves each binary's
+manifest and the runner sources, every peer log, checksum, receipt, CPU and
+process-specific peak RSS. Use `check_native.py --qualification` to verify all
+requested pairs and at least eight full rounds. A targeted count/payload matrix
+establishes gains only in those rows; the full stock-Go matrix still governs
+production scaling qualification.

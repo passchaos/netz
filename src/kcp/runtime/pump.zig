@@ -10,15 +10,15 @@ fn tick(self: *Impl, now: u64) !?types.Event {
     // source, while unbound client handshakes use ordinary route selection.
     self.operation_source = null;
     try admission.tick(self, now);
-    self.expired.clearRetainingCapacity();
     var event: ?types.Event = null;
-    var it = self.peers.valueIterator();
-    while (it.next()) |entry| {
-        const p = entry.*;
+    while (self.timers.popDue(now)) |timer| {
+        const p = self.peers.get(timer.id).?;
+        self.stats.timer_visits += 1;
         if (p.status == .draining) {
-            if (now >= p.drain_until) self.expired.appendAssumeCapacity(p.id);
+            self.remove(p.id);
             continue;
         }
+        defer p.rescheduleAfterTick(now);
         if ((p.status == .pending and now - p.started >= self.options.handshake_timeout_ms) or (self.options.idle_timeout_ms > 0 and now - p.last_rx >= self.options.idle_timeout_ms)) {
             p.reason = .idle;
             p.status = .draining;
@@ -33,7 +33,6 @@ fn tick(self: *Impl, now: u64) !?types.Event {
             if (event == null) event = .{ .closed = .{ .id = p.id, .reason = p.reason } };
         }
     }
-    for (self.expired.items) |id| self.remove(id);
     return event;
 }
 
@@ -82,7 +81,7 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
         return null;
     }
     if (packet.data[3] >= 0x80) {
-        admission.handshakePacket(self, packet.data, packet.from, types.nowNs(self.io) / std.time.ns_per_ms) catch |err| {
+        admission.handshakePacket(self, packet.data, packet.from, self.operation_now_ms) catch |err| {
             if (!invalid(err)) return err;
             self.stats.invalid_packets += 1;
         };
@@ -111,6 +110,7 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
         self.stats.authentication_failures += 1;
         return null;
     };
+    defer p.reschedule(self.operation_now_ms);
     if (self.operation_source) |source| p.local_source = source;
     if (self.pending.get(p.id)) |pending| {
         if (!p.server) pending.connected = true;
@@ -158,7 +158,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     }
     self.wake.reset();
     self.operation_source = null;
-    const event = tick(self, types.nowNs(self.io) / std.time.ns_per_ms) catch |err| {
+    const event = tick(self, self.operation_now_ms) catch |err| {
         guard.unlock();
         return err;
     };
@@ -168,8 +168,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     }
     const ns = types.nowNs(self.io);
     var next_ns: u64 = @intCast(deadline.raw.nanoseconds);
-    var it = self.peers.valueIterator();
-    while (it.next()) |p| next_ns = @min(next_ns, p.*.next(ns / std.time.ns_per_ms) *| std.time.ns_per_ms);
+    if (self.timers.first()) |timer| next_ns = @min(next_ns, timer.at *| std.time.ns_per_ms);
     var clients = self.pending.valueIterator();
     while (clients.next()) |p| {
         if (p.*.connected or p.*.failure != null) continue;
@@ -185,12 +184,16 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     defer guard.unlock();
     if (self.closed) return error.EndpointClosed;
     self.operation_deadline = deadline;
+    self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;
     self.operation_source = received.local_source;
     const result = if (received.packet) |packet| try dispatch(self, packet) else null;
     if (received.failure) |err| {
         if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;
     }
-    const completed = result orelse try tick(self, types.nowNs(self.io) / std.time.ns_per_ms);
+    const completed = result orelse completed: {
+        self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;
+        break :completed try tick(self, self.operation_now_ms);
+    };
     if (received.should_yield) {
         // State progress is committed and visible before yielding. Other peers
         // can read/write/abort while the receive buffer stays exclusively owned.

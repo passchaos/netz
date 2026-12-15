@@ -27,7 +27,7 @@ A successful optimization or a reduced benchmark is progress, not completion.
 | ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core and authenticated UDP integration tested |
 | Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Core setters, partial stream reads and committed-prefix deadline APIs implemented; expanded pressure gates pending |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
-| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous timer pump and Linux wildcard destination/interface preservation implemented; expanded lifecycle/scaling gates pending |
+| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension and Linux wildcard destination/interface preservation implemented; expanded lifecycle/platform gates pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring packet groups, authenticated UDP integration and erasure tests implemented; adaptive runtime/production comparison gates pending |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; comparative qualification pending |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go vectors implemented; expanded security/production gates pending |
@@ -58,3 +58,13 @@ Initial same-driver ikcp baseline: [2026-12-15 evidence](../evidence/kcp_leaders
 Each verified functional change is committed, pulled/rebased, reverified and
 pushed, according to the working agreement. Performance and reliability changes
 are recorded together with their evidence.
+
+Latest indexed-timer implementation: Debug/ReleaseFast 111 tests and Windows GNU
+compilation pass. All four 4 MiB profiles beat the exact native source baseline
+in 8/8 rounds with intervals above parity. Full stock-Go connection scaling has
+384 verified trials, 28/32 proven wins, and visible N256 FEC failures (shared
+1024-byte ratio 0.586). These implementation gains do not complete the goal.
+Default partial-FEC policy, packet/byte work, batching, rate control and all
+remaining service/security/resource/platform gates still require qualification.
+The final duplicate-ID creation guard is separately tested and does not relabel
+the frozen timing qualification binaries.

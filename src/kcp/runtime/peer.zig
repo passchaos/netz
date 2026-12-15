@@ -10,6 +10,7 @@ const datagram = @import("datagrams.zig");
 pub const Peer = struct {
     owner: *Impl,
     id: u64,
+    timer: @import("timer_queue.zig").Node,
     address: std.Io.net.IpAddress,
     local_source: ?@import("source_info.zig").Info = null,
     session: core.Session,
@@ -52,8 +53,8 @@ pub const Peer = struct {
         var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true }, .{ .context = self, .send = arqOutput });
         errdefer session.deinit();
         session.remote_window = remote.receive_window;
-        const now = types.nowNs(owner.io) / std.time.ns_per_ms;
-        self.* = .{ .owner = owner, .id = id, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
+        const now = owner.operation_now_ms;
+        self.* = .{ .owner = owner, .id = id, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
         errdefer std.crypto.secureZero(u8, std.mem.asBytes(&self.keys));
         if (local.datagrams and remote.datagrams) self.datagrams = try datagram.Queue.init(allocator, owner.options.max_queued_datagrams, owner.options.max_queued_datagram_bytes);
         errdefer if (self.datagrams) |*q| q.deinit();
@@ -83,7 +84,7 @@ pub const Peer = struct {
         const self: *Peer = @ptrCast(@alignCast(context.?));
         if (self.encoder) |*e| {
             if (self.owner.options.fec_protect_acks or !ackOnly(bytes)) {
-                try e.push(bytes, @truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+                try e.push(bytes, @truncate(self.owner.operation_now_ms));
                 return;
             }
         }
@@ -105,20 +106,21 @@ pub const Peer = struct {
     }
     fn recovered(context: ?*anyopaque, bytes: []const u8, _: bool) !void {
         const self: *Peer = @ptrCast(@alignCast(context.?));
-        try self.session.inputAt(bytes, @truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+        try self.session.inputAt(bytes, @truncate(self.owner.operation_now_ms));
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         const packet = try self.keys.seal(self.out, kind, bytes);
         try self.owner.sendFrom(self.address, packet, self.local_source);
     }
     pub fn closing(self: *Peer, reason: types.CloseReason) !void {
+        defer self.reschedule(self.owner.operation_now_ms);
         var payload: [9]u8 = undefined;
         std.mem.writeInt(u64, payload[0..8], self.tx_bytes, .little);
         payload[8] = @intFromEnum(reason);
         self.local_closing = true;
         self.status = .closing;
         self.reason = reason;
-        self.last_close = types.nowNs(self.owner.io) / std.time.ns_per_ms;
+        self.last_close = self.owner.operation_now_ms;
         self.owner.changed();
         // Advertise cumulative receive progress even if the last standalone
         // ACK was lost. Window control retains FEC protection when enabled.
@@ -127,17 +129,17 @@ pub const Peer = struct {
         try self.send(.close, &payload);
     }
     pub fn finishRemote(self: *Peer) !bool {
-        const final = self.remote_final orelse return false;
-        if (self.rx_bytes < final or self.start != self.end or self.session.peekSize() != null or self.session.pendingSend() != 0) return false;
+        if (!self.remoteReady()) return false;
+        const final = self.remote_final.?;
         var payload: [8]u8 = undefined;
         std.mem.writeInt(u64, &payload, final, .little);
         try self.send(.close_ack, &payload);
         self.status = .draining;
-        self.drain_until = types.nowNs(self.owner.io) / std.time.ns_per_ms + self.owner.options.drain_timeout_ms;
+        self.drain_until = self.owner.operation_now_ms + self.owner.options.drain_timeout_ms;
         return true;
     }
     pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
-        const now = types.nowNs(self.owner.io) / std.time.ns_per_ms;
+        const now = self.owner.operation_now_ms;
         self.last_rx = now;
         if (opened.key_updated) try self.send(.pong, &.{});
         switch (opened.header.kind) {
@@ -227,6 +229,22 @@ pub const Peer = struct {
             if (d.check(@truncate(now))) |n| next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));
         }
         if (self.local_closing) next_ms = @min(next_ms, self.last_close + 100);
+        if (self.remoteReady()) next_ms = @min(next_ms, now);
         return next_ms;
+    }
+    fn remoteReady(self: *const Peer) bool {
+        const final = self.remote_final orelse return false;
+        return self.rx_bytes >= final and self.start == self.end and self.session.peekSize() == null and self.session.pendingSend() == 0;
+    }
+    /// State lock held. Keep an overdue deadline due while receive/application
+    /// progress changes state; the receive owner must still service it.
+    pub fn reschedule(self: *Peer, now: u64) void {
+        self.owner.timers.set(&self.timer, self.next(now));
+    }
+    /// A serviced ARQ deadline that must wait for the next core interval is
+    /// retried at millisecond precision without spinning the receive owner.
+    pub fn rescheduleAfterTick(self: *Peer, now: u64) void {
+        const at = self.next(now);
+        self.owner.timers.set(&self.timer, if (at == std.math.maxInt(u64)) at else @max(at, now + 1));
     }
 };

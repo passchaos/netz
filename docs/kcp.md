@@ -276,3 +276,27 @@ addresses under the endpoint state lock and fail after the peer is removed.
 The former returns the actual destination for a source-aware wildcard listener,
 or the socket's bound address otherwise. Real IPv4 two-address and IPv6 tests
 cover authenticated echo/close, FEC timers and cross-address cookie rejection.
+
+### Indexed connection timers
+
+An endpoint reserves a bounded indexed deadline queue at bind time, with at
+most one entry per retained peer. Packet/application progress updates the
+affected peer; the receive owner services only due peers. ARQ, FEC, pending/idle
+timeouts, remote close completion and draining cleanup share that queue.
+Idle peers with timeouts disabled and no ARQ/FEC work occupy no timer slot.
+Total retained peers are bounded by `max_connections + max_draining + 1`;
+creation returns `ConnectionLimit` if retained draining state exhausts capacity.
+
+Already due work remains due when receive/application state changes. Only a
+serviced core deadline that cannot flush until its next interval is retried
+one millisecond later, avoiding a receive-owner spin. Invalid address or AEAD
+input does not update timers. Abort removes the entry before freeing its peer.
+`Stats.timer_visits` counts due-peer service, including timeout/drain cleanup.
+Absolute caller deadlines and socket cancellation use fresh clock samples;
+packet/core/FEC processing shares the monotonic millisecond sample acquired
+under the state lock.
+
+Application reads/writes reschedule after state progress. When ACK input has
+already refilled the send window, adding a stream tail avoids a second full
+in-flight scan. ACKs, window control and already due retransmissions retain
+immediate flush behavior, including a due segment behind a full window.

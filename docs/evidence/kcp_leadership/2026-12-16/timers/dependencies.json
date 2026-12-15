@@ -1,0 +1,13 @@
+{
+  "vail": {
+    "commit": "d93847a",
+    "working_tree": "clean",
+    "committed_at": "2026-11-17T03:51:36+08:00"
+  },
+  "vort": {
+    "commit": "ec8658e7d",
+    "working_tree": "clean",
+    "committed_at": "2026-12-15T17:10:19+08:00"
+  },
+  "note": "Both dependency revisions precede the fixed source baseline build and remain clean at final timer build. The direct native pair changes only the recorded KCP runtime patch."
+}

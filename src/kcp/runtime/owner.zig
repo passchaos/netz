@@ -7,6 +7,7 @@ const hs = @import("../handshake/mod.zig");
 const admission = @import("admission.zig");
 const pump = @import("pump.zig");
 const Guard = @import("../../internal/mutex_guard.zig").Guard;
+const timers = @import("timer_queue.zig");
 pub const Counts = struct { active: usize = 0, pending: usize = 0, draining: usize = 0 };
 pub const Impl = struct {
     allocator: std.mem.Allocator,
@@ -20,7 +21,7 @@ pub const Impl = struct {
     accepted: std.ArrayList(u64),
     rx: []u8,
     plain: []u8,
-    expired: std.ArrayList(u64),
+    timers: timers.Queue,
     state_mutex: std.Io.Mutex = .init,
     receive_mutex: std.Io.Mutex = .init,
     wake: std.Io.Event = .unset,
@@ -28,6 +29,7 @@ pub const Impl = struct {
     progress: std.atomic.Value(u32) = .init(0),
     closed: bool = false,
     operation_deadline: std.Io.Clock.Timestamp,
+    operation_now_ms: u64 = 0,
     operation_source: ?@import("source_info.zig").Info = null,
     stats: types.Stats = .{},
 
@@ -44,7 +46,9 @@ pub const Impl = struct {
         else
             try Guard.initBefore(&self.state_mutex, self.io, deadline);
         errdefer guard.unlock();
-        try self.validateDeadline(deadline);
+        const ns = types.nowNs(self.io);
+        if (ns >= deadline.raw.nanoseconds) return error.Timeout;
+        self.operation_now_ms = ns / std.time.ns_per_ms;
         if (self.closed) return error.EndpointClosed;
         self.operation_deadline = deadline;
         return guard;
@@ -73,6 +77,7 @@ pub const Impl = struct {
     }
     pub fn remove(self: *Impl, id: u64) void {
         if (self.peers.fetchRemove(id)) |entry| {
+            self.timers.remove(&entry.value.timer);
             entry.value.deinit();
             self.allocator.destroy(entry.value);
             var i: usize = 0;
@@ -102,11 +107,19 @@ pub const Impl = struct {
         return count;
     }
     pub fn create(self: *Impl, id: u64, address: std.Io.net.IpAddress, master: [32]u8, nonce: [32]u8, server_nonce: [32]u8, local: hs.wire.Parameters, remote: hs.wire.Parameters, server: bool) !*Peer {
+        // One wire ID must retain one peer and one indexed timer. In particular,
+        // an accepted outgoing handshake cannot replace an admitted server peer.
+        if (self.peers.contains(id)) return error.ConnectionIdCollision;
+        // Bound retained peers as well as active/pending admission. Repeated
+        // local reconnects cannot grow draining storage without a limit.
+        if (self.peers.count() >= self.timers.storage.len) return error.ConnectionLimit;
+        self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;
         const p = try self.allocator.create(Peer);
         errdefer self.allocator.destroy(p);
         try p.init(self, id, address, master, nonce, server_nonce, local, remote, server);
         errdefer p.deinit();
         try self.peers.put(id, p);
+        p.reschedule(self.operation_now_ms);
         return p;
     }
     pub fn admitted(self: *Impl, id: u64) void {

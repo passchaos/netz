@@ -1,0 +1,3 @@
+{"protocol":"native_shared","role":"server","connections":256,"iterations":300,"payload_bytes":1024,"total_bytes":78643200,"checksum":9957281280,"elapsed_ns":0,"p50_ns":0,"p99_ns":0,"sent_bytes":344529553,"received_bytes":344496595}
+[ perf record: Woken up 31 times to write data ]
+[ perf record: Captured and wrote 7.351 MB docs/evidence/kcp_leadership/2026-12-16/timers-profile/server.data (896 samples) ]

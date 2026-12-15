@@ -1,0 +1,1 @@
+{"protocol":"native_isolated","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":1642350207,"p50_ns":11126983,"p99_ns":43777727,"sent_bytes":115228381,"received_bytes":117155053}

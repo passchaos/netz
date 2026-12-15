@@ -1,0 +1,26 @@
+test-kcp
++- run test 104 pass, 1 fail (105 total)
+error: 'kcp.runtime.timer_test.test.continued state progress cannot postpone an already due FEC group' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:615:14: 0x14dc67f in expect (test)
+           if (!ok) return error.TestUnexpectedResult;
+                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/timer_test.zig:89:5: 0x1680d83 in test.continued state progress cannot postpone an already due FEC group (test)
+           try std.testing.expect(endpoint.impl.timers.first().?.at <= due);
+           ^
+failed command: ./.zig-cache/o/d4ae5ee2d467fa8dc15d9105d11a8d45/test --cache-dir=./.zig-cache --seed=0xd6e5a3db --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 104/105 tests passed (1 failed)
+test-kcp transitive failure
++- run test 104 pass, 1 fail (105 total)
+   +- compile test Debug native success 8s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:34M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 5ms MaxRSS:34M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/342a0d5df9cfd68bc9128e310cda7f74/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xd6e5a3db -Z048b137788234e92 test-kcp --summary all
