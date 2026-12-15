@@ -126,3 +126,5 @@ binary and source hashes, results, tests, and caveats. Audit them with:
 ```sh
 zig build verify-evidence
 ```
+
+- [KCP](kcp.md): native reliable UDP ARQ, configuration, and official ikcp interop.

@@ -8,6 +8,7 @@ const mqtt = @import("build/mqtt.zig");
 const http = @import("build/http.zig");
 const grpc_cpp = @import("build/grpc_cpp.zig");
 const websocket = @import("build/websocket.zig");
+const kcp = @import("build/kcp.zig");
 const quic = @import("build/quic.zig");
 const webtransport = @import("build/webtransport.zig");
 const protocols = @import("build/protocols.zig");
@@ -145,6 +146,7 @@ pub fn build(b: *std.Build) void {
         "Compile and run the Netz library unit tests",
     );
     test_lib_step.dependOn(&run_lib_tests.step);
+    kcp.add(b, target, optimize, netz_mod);
     focused_tests.add(b, target, optimize, netz_mod, test_filters, test_progress);
 
     const package_tests = b.addTest(.{

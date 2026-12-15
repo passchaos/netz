@@ -17,6 +17,7 @@ test {
         .http1 => _ = @import("http1/mod.zig"),
         .http2 => _ = @import("http2/mod.zig"),
         .http3 => _ = @import("http3/mod.zig"),
+        .kcp => _ = @import("kcp/mod.zig"),
         .quic => _ = @import("quic/mod.zig"),
         .grpc => _ = @import("grpc/mod.zig"),
         .mqtt => _ = @import("mqtt/mod.zig"),

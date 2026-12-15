@@ -1,0 +1,183 @@
+//! Reliable ordered messages over caller-provided datagram I/O.
+const std = @import("std");
+const wire = @import("wire.zig");
+const state = @import("state.zig");
+const receiver = @import("receive.zig");
+const sender = @import("flush.zig");
+pub const Config = state.Config;
+pub const Stats = state.Stats;
+pub const Output = struct {
+    context: ?*anyopaque = null,
+    /// The callback must consume/copy the borrowed datagram before returning.
+    /// Do not re-enter this session. Failed output is recovered by retransmit;
+    /// the caller should service update again after a transient I/O failure.
+    send: *const fn (?*anyopaque, []const u8) anyerror!void,
+};
+pub const Session = struct {
+    allocator: std.mem.Allocator,
+    conv: u32,
+    config: Config,
+    output: Output,
+    packet_buffer: []u8,
+    send_queue: state.Queue = .empty,
+    send_buffer: state.Queue = .empty,
+    receive_queue: state.Queue = .empty,
+    receive_buffer: state.Queue = .empty,
+    acks: std.ArrayList(state.Ack) = .empty,
+    send_una: u32 = 0,
+    send_next: u32 = 0,
+    receive_next: u32 = 0,
+    remote_window: u32 = 128,
+    cwnd: u32 = 0,
+    ssthresh: u32 = 2,
+    increment: u64 = 0,
+    current: u32 = 0,
+    flush_at: u32 = 0,
+    updated: bool = false,
+    rx_rto: u32 = 200,
+    smoothed_rtt: u32 = 0,
+    rtt_variance: u32 = 0,
+    probe: u2 = 0,
+    probe_wait: u32 = 0,
+    probe_at: u32 = 0,
+    dead: bool = false,
+    stats: Stats = .{},
+
+    pub fn init(allocator: std.mem.Allocator, conv: u32, config: Config, output: Output) !Session {
+        try config.validate();
+        return .{ .allocator = allocator, .conv = conv, .config = config, .output = output, .packet_buffer = try allocator.alloc(u8, config.mtu) };
+    }
+    pub fn deinit(self: *Session) void {
+        state.release(&self.send_queue, self.allocator);
+        state.release(&self.send_buffer, self.allocator);
+        state.release(&self.receive_queue, self.allocator);
+        state.release(&self.receive_buffer, self.allocator);
+        self.acks.deinit(self.allocator);
+        self.allocator.free(self.packet_buffer);
+        self.* = undefined;
+    }
+    pub fn mss(self: *const Session) u32 {
+        return self.config.mtu - wire.overhead;
+    }
+    pub fn pendingSend(self: *const Session) usize {
+        return self.send_queue.items.len + self.send_buffer.items.len;
+    }
+    pub fn unusedWindow(self: *const Session) u16 {
+        return @intCast(self.config.receive_window -| self.receive_queue.items.len);
+    }
+
+    /// Copy an entire message atomically, preserving message boundaries unless
+    /// stream mode is enabled. Backpressure is expressed in queued segments.
+    pub fn send(self: *Session, bytes: []const u8) !void {
+        if (self.dead) return error.DeadLink;
+        const mss_bytes = self.mss();
+        var extend: usize = 0;
+        if (self.config.stream and self.send_queue.items.len > 0) {
+            extend = @min(bytes.len, mss_bytes - self.send_queue.items[self.send_queue.items.len - 1].data.len);
+        }
+        const remaining = bytes.len - extend;
+        const count = if (self.config.stream and remaining == 0) @as(usize, 0) else @max(1, std.math.divCeil(usize, remaining, mss_bytes) catch unreachable);
+        if (count >= 128) return error.MessageTooLarge;
+        if (count > self.config.max_send_segments -| self.pendingSend()) return error.SendQueueFull;
+        var staged: state.Queue = .empty;
+        defer state.release(&staged, self.allocator);
+        try staged.ensureTotalCapacity(self.allocator, count);
+        var replacement: ?[]u8 = null;
+        defer if (replacement) |data| self.allocator.free(data);
+        if (extend > 0) {
+            const old = self.send_queue.items[self.send_queue.items.len - 1].data;
+            const data = try self.allocator.alloc(u8, old.len + extend);
+            replacement = data;
+            @memcpy(data[0..old.len], old);
+            @memcpy(data[old.len..], bytes[0..extend]);
+        }
+        var offset = extend;
+        for (0..count) |i| {
+            const len = @min(mss_bytes, bytes.len - offset);
+            staged.appendAssumeCapacity(.{ .data = try self.allocator.dupe(u8, bytes[offset..][0..len]), .fragment = if (self.config.stream) 0 else @intCast(count - i - 1) });
+            offset += len;
+        }
+        try self.send_queue.ensureUnusedCapacity(self.allocator, count);
+        if (replacement) |data| {
+            const last = &self.send_queue.items[self.send_queue.items.len - 1];
+            self.allocator.free(last.data);
+            last.data = data;
+            replacement = null;
+        }
+        self.send_queue.appendSliceAssumeCapacity(staged.items);
+        staged.clearRetainingCapacity();
+    }
+    /// Input one complete UDP payload; call update with a fresh clock first.
+    pub fn input(self: *Session, packet: []const u8) !void {
+        try receiver.input(self, packet);
+    }
+    /// Size of the next complete message (or next segment in stream mode).
+    pub fn peekSize(self: *const Session) ?usize {
+        if (self.receive_queue.items.len == 0) return null;
+        const first = self.receive_queue.items[0];
+        if (self.receive_queue.items.len < @as(usize, first.fragment) + 1) return null;
+        var size: usize = 0;
+        for (self.receive_queue.items) |s| {
+            size += s.data.len;
+            if (s.fragment == 0) return size;
+        }
+        return null;
+    }
+    /// Too-small output leaves the message queued; empty messages return zero.
+    pub fn recv(self: *Session, out: []u8) !usize {
+        const size = self.peekSize() orelse return error.WouldBlock;
+        if (out.len < size) return error.BufferTooSmall;
+        // Reserve before consuming so allocation failure cannot lose delivery.
+        try self.receive_queue.ensureTotalCapacity(self.allocator, self.config.receive_window);
+        const recover = self.receive_queue.items.len >= self.config.receive_window;
+        var copied: usize = 0;
+        var count: usize = 0;
+        for (self.receive_queue.items) |s| {
+            @memcpy(out[copied..][0..s.data.len], s.data);
+            copied += s.data.len;
+            count += 1;
+            if (s.fragment == 0) break;
+        }
+        state.discard(&self.receive_queue, self.allocator, count);
+        try state.promote(self);
+        if (recover and self.receive_queue.items.len < self.config.receive_window) self.probe |= 2;
+        return copied;
+    }
+    /// Milliseconds from a monotonic clock, truncated to u32; wraps safely.
+    pub fn update(self: *Session, now_ms: u32) !void {
+        self.current = now_ms;
+        if (!self.updated) {
+            self.updated = true;
+            self.flush_at = now_ms;
+        }
+        var delta = wire.diff(now_ms, self.flush_at);
+        if (delta >= 10000 or delta < -10000) {
+            self.flush_at = now_ms;
+            delta = 0;
+        }
+        if (delta >= 0) {
+            self.flush_at +%= self.config.interval_ms;
+            if (wire.diff(now_ms, self.flush_at) >= 0) self.flush_at = now_ms +% self.config.interval_ms;
+            try self.flush();
+        }
+    }
+    /// Force immediate ACK/data output using the last update timestamp.
+    pub fn flush(self: *Session) !void {
+        try sender.flush(self);
+    }
+    /// Next update deadline, provided no send/input occurs in the meantime.
+    pub fn check(self: *const Session, now_ms: u32) u32 {
+        if (!self.updated) return now_ms;
+        var flush_at = self.flush_at;
+        const delta = wire.diff(now_ms, flush_at);
+        if (delta >= 10000 or delta < -10000) flush_at = now_ms;
+        if (wire.diff(now_ms, flush_at) >= 0) return now_ms;
+        var wait_ms: u32 = @min(self.config.interval_ms, @as(u32, @intCast(wire.diff(flush_at, now_ms))));
+        for (self.send_buffer.items) |s| {
+            const wait = wire.diff(s.resend_at, now_ms);
+            if (wait <= 0) return now_ms;
+            wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
+        }
+        return now_ms +% wait_ms;
+    }
+};

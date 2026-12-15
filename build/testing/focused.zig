@@ -3,7 +3,7 @@
 const std = @import("std");
 const test_run = @import("run.zig");
 
-const Scope = enum { proxy, proxy_queues, http, http1, http2, http3, quic, grpc, mqtt, websocket, webtransport, tls, vpn, mesh };
+const Scope = enum { proxy, proxy_queues, http, http1, http2, http3, kcp, quic, grpc, mqtt, websocket, webtransport, tls, vpn, mesh };
 
 pub fn add(
     b: *std.Build,
@@ -20,6 +20,7 @@ pub fn add(
         .{ "test-http1", Scope.http1 },
         .{ "test-http2", Scope.http2 },
         .{ "test-http3", Scope.http3 },
+        .{ "test-kcp", Scope.kcp },
         .{ "test-quic", Scope.quic },
         .{ "test-grpc", Scope.grpc },
         .{ "test-mqtt", Scope.mqtt },

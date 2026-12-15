@@ -22,6 +22,12 @@ evidence workflow is in
 [docs/performance-playbook.md](docs/performance-playbook.md), and the complete
 documentation map is in [docs/README.md](docs/README.md).
 
+## KCP reliable UDP
+
+`netz.kcp` implements the official KCP ARQ wire protocol in native Zig, with
+message/stream delivery, loss recovery, congestion and receive-window control.
+See [KCP usage and verification](docs/kcp.md).
+
 ## Application proxy protocols
 
 `src/proxy/` owns the application-layer proxy wire codecs, servers, and relay
