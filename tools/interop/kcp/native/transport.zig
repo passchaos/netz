@@ -1,13 +1,15 @@
 //! Native authenticated UDP fixture using the same verified application workload.
 const std = @import("std");
 const netz = @import("netz");
-pub const Protocol = enum { native, native_fec };
+pub const Protocol = enum { native, native_fec, native_immediate, native_fec_immediate, native_cc, native_fec_cc };
 pub const mtu = 1280;
 pub fn nowNs(io: std.Io) u64 {
     return @intCast(std.Io.Clock.awake.now(io).nanoseconds);
 }
 pub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protocol: Protocol) !netz.kcp.runtime.Endpoint {
-    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (protocol == .native_fec) 10 else 0, .fec_parity = if (protocol == .native_fec) 3 else 0 }, .congestion_control = false });
+    const fec = protocol == .native_fec or protocol == .native_fec_immediate or protocol == .native_fec_cc;
+    const immediate = protocol != .native and protocol != .native_fec;
+    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc });
 }
 pub fn traffic(endpoint: *netz.kcp.runtime.Endpoint) netz.kcp.runtime.Stats {
     return endpoint.stats();

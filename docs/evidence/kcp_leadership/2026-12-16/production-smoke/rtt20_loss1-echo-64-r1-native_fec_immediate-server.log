@@ -1,0 +1,1 @@
+{"protocol":"native_fec_immediate","role":"server","mode":"echo","iterations":8,"warmup":2,"payload_bytes":64,"total_bytes":512,"checksum":56716,"elapsed_ns":163889595,"p50_ns":20391281,"p99_ns":21145843,"sent_bytes":7746,"sent_datagrams":64,"received_bytes":7452,"received_datagrams":62,"kcp_retransmits":0}

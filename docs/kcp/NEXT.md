@@ -83,3 +83,13 @@ Latest verified runtime checkpoint:
 - Also expand lifecycle/admission/idle/reconnect/close-loss/portability tests,
   implement OOB/rate control, and profile/qualify performance against all
   original acceptance gates. The complete industry-leading objective stays active.
+
+Production comparator checkpoint:
+
+- `tools/interop/kcp/production/` builds a clean pinned stock kcp-go adapter,
+  preserves its UDP batching, and compares matching immediate ACK/window/MTU
+  profiles with FEC and congestion on/off.
+- All 56 short real UDP transfers / 28 paired rows pass across loopback,
+  RTT 20 ms and 1% loss. These are smoke results only. Eight alternating full
+  rounds, native allocation counts and concurrent/resource/contention gates
+  remain required; no production industry-leading claim is established.

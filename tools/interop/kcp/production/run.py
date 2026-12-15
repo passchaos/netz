@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Alternating completed-transfer comparison of native UDP and stock kcp-go."""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import random
+import statistics
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('kcp_udp_trials', ROOT / 'benchmark.py')
+udp = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(udp)
+
+def summarize(records):
+    rows = []
+    for condition, mode, payload, fec, congestion in sorted({(r['condition'],r['mode'],r['payload'],r['fec'],r['congestion']) for r in records}):
+        group = [r for r in records if (r['condition'],r['mode'],r['payload'],r['fec'],r['congestion']) == (condition,mode,payload,fec,congestion)]
+        native = {r['pair']:r for r in group if r['implementation']=='netz'}
+        reference = {r['pair']:r for r in group if r['implementation']=='kcp-go'}
+        pairs = sorted(native.keys() & reference.keys())
+        if not pairs:
+            continue
+        def metric(r):
+            return r['throughput_mib_s'] if mode=='bulk' else r['records']['client']['p50_ns']/1e6
+        ratios = [metric(native[p])/metric(reference[p]) if mode=='bulk' else metric(reference[p])/metric(native[p]) for p in pairs]
+        rng = random.Random(93173)
+        boot = sorted(statistics.median(rng.choices(ratios,k=len(ratios))) for _ in range(5000))
+        row = {'condition':condition,'mode':mode,'payload':payload,'fec':fec,'congestion':congestion,'pairs':len(pairs),
+               'netz_median':statistics.median(metric(native[p]) for p in pairs),
+               'kcp_go_median':statistics.median(metric(reference[p]) for p in pairs),
+               'paired_speedup':statistics.median(ratios),'wins':sum(r>1 for r in ratios),'bootstrap_median_ci95':[boot[124],boot[4874]]}
+        for name, selected in [('netz',native),('kcp_go',reference)]:
+            row[name+'_cpu_s'] = statistics.median(sum(v['user_s']+v['system_s'] for v in selected[p]['resources'].values()) for p in pairs)
+            row[name+'_rss_kib'] = statistics.median(sum(v['max_rss_kib'] for v in selected[p]['resources'].values()) for p in pairs)
+            row[name+'_wire_bytes_per_application_byte'] = statistics.median(sum(v['sent_bytes'] for v in selected[p]['records'].values())/selected[p]['records']['client']['total_bytes'] for p in pairs)
+            if mode=='echo':
+                row[name+'_p99_ms'] = statistics.median(selected[p]['records']['client']['p99_ns']/1e6 for p in pairs)
+        rows.append(row)
+    return rows
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('native',type=Path)
+    parser.add_argument('reference',type=Path)
+    parser.add_argument('--pairs',type=int,default=8)
+    parser.add_argument('--quick',action='store_true')
+    parser.add_argument('--conditions',nargs='+',choices=['loopback','rtt20','rtt20_loss1'],default=['loopback','rtt20','rtt20_loss1'])
+    parser.add_argument('--cases',nargs='+',choices=['echo','bulk'],default=['echo','bulk'])
+    parser.add_argument('--fec',nargs='+',choices=['off','on'],default=['off','on'])
+    parser.add_argument('--congestion',nargs='+',choices=['off','on'],default=['off','on'])
+    parser.add_argument('--output',type=Path,default=Path('zig-out/kcp-production-comparison'))
+    parser.add_argument('--bulk-bytes',type=int)
+    args = parser.parse_args()
+    if not 1<=args.pairs<=64 or (args.bulk_bytes is not None and not 1<=args.bulk_bytes<=1073741824):
+        parser.error('invalid pairs or bulk size')
+    allowed_cpus = sorted(os.sched_getaffinity(0))
+    cpus = allowed_cpus[-3:]
+    if len(cpus)!=3:
+        parser.error('three allowed CPUs required')
+    controller_cpu = next((cpu for cpu in allowed_cpus if cpu not in cpus), None)
+    if controller_cpu is not None:
+        os.sched_setaffinity(0,{controller_cpu})
+    if args.output.exists() and any(args.output.iterdir()):
+        parser.error('output must be new or empty; preserve earlier evidence')
+    args.output.mkdir(parents=True,exist_ok=True)
+    binaries = {key:value.resolve() for key,value in [('netz',args.native),('kcp-go',args.reference)]}
+    manifest = json.loads(args.reference.with_suffix('.manifest.json').read_text())
+    reference_hash = hashlib.sha256(binaries['kcp-go'].read_bytes()).hexdigest()
+    if manifest['reference_commit'] != 'f7d332cad5a5abc5ded9bc02f89f81803ffff866' or manifest['binary_sha256'] != reference_hash:
+        parser.error('reference manifest does not match pinned binary')
+    sources = [ROOT/'bench_peer.zig',ROOT/'native/transport.zig',ROOT/'benchmark.py',Path(__file__).resolve(),Path(__file__).resolve().parent/'reference/main.go']
+    result = {'schema':1,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+              'binary_sha256':{key:hashlib.sha256(value.read_bytes()).hexdigest() for key,value in binaries.items()},
+              'reference_build':manifest,'benchmark_sources':{str(p.relative_to(Path.cwd())):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
+              'runtime_sources':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src/kcp').rglob('*.zig'))},
+              'zig_version':subprocess.check_output(['zig','version'],text=True).strip(),
+              'host':platform.platform(),'cpus':dict(zip(['client','server','relay'],cpus)), 'controller_cpu':controller_cpu, 'load_before':os.getloadavg(),
+              'requested_pairs':args.pairs,'requested_conditions':args.conditions,'requested_cases':args.cases,'requested_fec':args.fec,'requested_congestion':args.congestion,'quick':args.quick,'mtu':1280,'windows_segments':256,'interval_ms':10,'nodelay':1,'fast_resend':2,
+              'ack_policy':'immediate in both implementations','encryption':'AES-256-GCM in both; netz ephemeral authenticated keys/replay protection, kcp-go static PSK and random nonces',
+              'setup_timed':False,'termination_timed':False,'traffic_scope':'process lifetime, including distinct handshake and close/barrier overhead',
+              'cpu_scope':'process lifetime including setup and 500 ms drain; not isolated steady-state CPU',
+              'batching':'stock kcp-go batching preserved; current native per-datagram std.Io send/receive',
+              'fec_profile':[10,3],'crypto_overhead':{'netz':44,'kcp-go':28},'fec_overhead':{'netz':11,'kcp-go':8},
+              'trials':[],'failures':[]}
+    def save(final=False):
+        result['summary'] = summarize(result['trials'])
+        (args.output/('results.json' if final else 'results.partial.json')).write_text(json.dumps(result,indent=2)+'\n')
+    save()
+    for condition in args.conditions:
+        workloads = [('echo',64),('echo',1024),('bulk',32768)] if condition=='loopback' else [('echo',64),('bulk',32768)]
+        iterations = (8 if args.quick else 300) if condition=='loopback' else (8 if args.quick else 60)
+        warmup = 2 if args.quick else (30 if condition=='loopback' else 5)
+        total = args.bulk_bytes or (65536 if args.quick else (4*1048576 if condition=='loopback' else 524288))
+        for mode,payload in workloads:
+            if mode not in args.cases:
+                continue
+            for fec_value in args.fec:
+                for cc_value in args.congestion:
+                    fec,cc = fec_value=='on',cc_value=='on'
+                    native_protocol = 'native'+('_fec' if fec else '')+('_cc' if cc else '_immediate')
+                    reference_protocol = 'go'+('_fec' if fec else '')+('_cc' if cc else '')
+                    for pair in range(1,args.pairs+1):
+                        order = [('netz',native_protocol),('kcp-go',reference_protocol)]
+                        if pair%2==0:
+                            order.reverse()
+                        for implementation,protocol in order:
+                            identity = {'condition':condition,'mode':mode,'payload':payload,'fec':fec,'congestion':cc,'pair':pair,'implementation':implementation,'protocol':protocol}
+                            print('RUN '+json.dumps(identity),flush=True)
+                            try:
+                                record = udp.trial(binaries[implementation],args.output,condition,mode,payload,total,iterations if mode=='echo' else 1,warmup if mode=='echo' else 0,pair,protocol,cpus)
+                                record.update(identity)
+                                result['trials'].append(record)
+                                metric = record['throughput_mib_s'] if mode=='bulk' else record['records']['client']['p50_ns']/1e6
+                                print(f'PASS {implementation} {metric:.4f} '+('MiB/s' if mode=='bulk' else 'ms'),flush=True)
+                            except Exception as exc:
+                                result['failures'].append({**identity,'error':str(exc)})
+                                print(f'FAIL {implementation}: {exc}',flush=True)
+                            save()
+    result['load_after'] = os.getloadavg()
+    save(final=True)
+    (args.output/'results.partial.json').unlink()
+    print(json.dumps(result['summary'],indent=2),flush=True)
+    if result['failures']:
+        raise SystemExit(1)
+if __name__=='__main__':
+    main()

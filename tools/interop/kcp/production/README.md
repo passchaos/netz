@@ -1,0 +1,45 @@
+# Production UDP comparison
+
+The native adapter and the pinned stock kcp-go implementation run the same
+byte-verified echo and bulk workload over separate real UDP processes. Bulk
+completion is timed at the sender only after receiving the receiver's verified
+length/checksum receipt. Connection setup and close/barrier drain are untimed.
+
+Build in the repository root:
+
+```sh
+zig build build-kcp-native-peer -Doptimize=ReleaseFast
+# Use a clean checkout of github.com/xtaci/kcp-go at the exact pinned commit.
+python3 tools/interop/kcp/production/build_reference.py /tmp/netz-kcp-go-reference
+python3 tools/interop/kcp/production/run.py zig-out/bin/netz-kcp-native-peer zig-out/bin/kcp-go-peer --output zig-out/kcp-production-baseline
+python3 tools/interop/kcp/production/check.py zig-out/kcp-production-baseline/results.json --qualification
+```
+
+The builder requires clean `f7d332cad5a5abc5ded9bc02f89f81803ffff866` and
+records its tree hash, dependency/module lock, Go version and binary hash. The
+adapter's go.mod uses a major-version placeholder; the builder replaces it with
+that verified local source checkout. This prevents accidental upstream changes
+and leaves the reference source unmodified. Stock UDP batching stays enabled;
+a wrapper around PacketConn would disable its optimized path, so traffic comes
+from native kcp-go SNMP. Sent bytes are actual UDP bytes. Received bytes add
+28 AEAD bytes per authenticated packet to the plaintext SNMP count and are
+explicitly labeled as inferred, excluding rejected datagrams.
+
+Both request UDP MTU 1280, send/receive windows 256, immediate ACKs, stream mode,
+10 ms ARQ interval, nodelay 1 and fast resend 2. The default matrix includes
+congestion on/off, FEC off/on (10+3), loopback, RTT 20 ms and RTT 20 ms with 1%
+seeded independent loss. Native encapsulation has a 44-byte crypto header/tag
+and 11-byte FEC header, while kcp-go uses 28 and 8 bytes respectively. Native
+also authenticates an ephemeral handshake and tracks replay/key epochs; kcp-go
+uses the PSK directly with random nonces. Sustained AES-256-GCM is compared;
+these different security/close semantics must not be presented as equivalent.
+
+At least eight alternating rounds are used, on fixed client/server/relay CPUs.
+All raw logs and failures are preserved; a new/empty output directory is
+required. The checker reconstructs requested coverage, verifies both checksums
+and sender completion, and recomputes paired ratios/bootstrap uncertainty.
+`--quick --pairs 1` is a smoke test and is refused as qualification. CPU/RSS
+are process-lifetime resources including setup and drain, rather than isolated
+steady-state samples. Native allocation counting, concurrent-session scaling,
+bandwidth/contention/burst-loss, complete platform and security/functionality
+qualification still belong to the full acceptance gate.
