@@ -1,0 +1,188 @@
+//! Stable per-connection ARQ, FEC and cryptographic state.
+const std = @import("std");
+const Impl = @import("endpoint.zig").Impl;
+const core = @import("../session.zig");
+const crypto = @import("../crypto/mod.zig");
+const fec = @import("../fec/mod.zig");
+const hs = @import("../handshake/mod.zig");
+const types = @import("types.zig");
+pub const Peer = struct {
+    owner: *Impl,
+    id: u64,
+    address: std.Io.net.IpAddress,
+    session: core.Session,
+    keys: crypto.Context,
+    encoder: ?fec.Encoder = null,
+    decoder: ?fec.Decoder = null,
+    out: []u8,
+    pending: []u8,
+    start: usize = 0,
+    end: usize = 0,
+    status: types.Status,
+    local: hs.wire.Parameters,
+    remote: hs.wire.Parameters,
+    hello: [92]u8 = @splat(0),
+    accepted: [hs.wire.accepted_size]u8 = @splat(0),
+    server: bool,
+    started: u64,
+    last_rx: u64,
+    drain_until: u64 = 0,
+    tx_bytes: u64 = 0,
+    rx_bytes: u64 = 0,
+    remote_final: ?u64 = null,
+    local_closing: bool = false,
+    last_close: u64 = 0,
+    close_ack: bool = false,
+    reason: types.CloseReason = .graceful,
+    pub fn init(self: *Peer, owner: *Impl, id: u64, address: std.Io.net.IpAddress, master: [32]u8, client_nonce: [32]u8, server_nonce: [32]u8, local: hs.wire.Parameters, remote: hs.wire.Parameters, server: bool) !void {
+        const allocator = owner.allocator;
+        const mtu = @min(local.mtu, remote.mtu);
+        const arq_mtu = mtu - crypto.wire.overhead - (if (local.fec_data > 0) @as(u16, 11) else 0);
+        const out = try allocator.alloc(u8, mtu);
+        errdefer allocator.free(out);
+        const pending = try allocator.alloc(u8, arq_mtu);
+        errdefer allocator.free(pending);
+        var keys = try crypto.Context.init(master, client_nonce, server_nonce, id, local.suite, if (server) .server else .client, .{});
+        errdefer keys.deinit();
+        var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true }, .{ .context = self, .send = arqOutput });
+        errdefer session.deinit();
+        session.remote_window = remote.receive_window;
+        const now = types.nowNs(owner.io) / std.time.ns_per_ms;
+        self.* = .{ .owner = owner, .id = id, .address = address, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
+        if (local.fec_data > 0) {
+            self.encoder = try fec.Encoder.init(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu }, .{ .context = self, .send = fecOutput });
+            errdefer self.encoder.?.deinit();
+            self.decoder = try fec.Decoder.init(allocator, .{ .max_payload = arq_mtu, .max_shards = 256 });
+        }
+        std.crypto.secureZero(u8, std.mem.asBytes(&keys));
+        self.session.updated = true;
+        self.session.cwnd = 1;
+        self.session.increment = self.session.mss();
+        self.session.current = @truncate(now);
+        self.session.flush_at = @truncate(now + 10);
+    }
+    pub fn deinit(self: *Peer) void {
+        self.session.deinit();
+        self.keys.deinit();
+        if (self.encoder) |*e| e.deinit();
+        if (self.decoder) |*d| d.deinit();
+        self.owner.allocator.free(self.out);
+        self.owner.allocator.free(self.pending);
+    }
+    fn arqOutput(context: ?*anyopaque, bytes: []const u8) !void {
+        const self: *Peer = @ptrCast(@alignCast(context.?));
+        if (self.encoder) |*e| try e.push(bytes, @truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms)) else try self.send(.data, bytes);
+    }
+    fn fecOutput(context: ?*anyopaque, bytes: []const u8) !void {
+        const self: *Peer = @ptrCast(@alignCast(context.?));
+        try self.send(.data_fec, bytes);
+    }
+    fn recovered(context: ?*anyopaque, bytes: []const u8, _: bool) !void {
+        const self: *Peer = @ptrCast(@alignCast(context.?));
+        try self.session.inputAt(bytes, @truncate(types.nowNs(self.owner.io) / std.time.ns_per_ms));
+    }
+    pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
+        const packet = try self.keys.seal(self.out, kind, bytes);
+        try self.owner.send(self.address, packet);
+    }
+    pub fn closing(self: *Peer, reason: types.CloseReason) !void {
+        var payload: [9]u8 = undefined;
+        std.mem.writeInt(u64, payload[0..8], self.tx_bytes, .little);
+        payload[8] = @intFromEnum(reason);
+        try self.send(.close, &payload);
+        self.local_closing = true;
+        self.status = .closing;
+        self.reason = reason;
+        self.last_close = types.nowNs(self.owner.io) / std.time.ns_per_ms;
+    }
+    pub fn finishRemote(self: *Peer) !bool {
+        const final = self.remote_final orelse return false;
+        if (self.rx_bytes < final or self.start != self.end or self.session.peekSize() != null or self.session.pendingSend() != 0) return false;
+        var payload: [8]u8 = undefined;
+        std.mem.writeInt(u64, &payload, final, .little);
+        try self.send(.close_ack, &payload);
+        self.status = .draining;
+        self.drain_until = types.nowNs(self.owner.io) / std.time.ns_per_ms + self.owner.options.drain_timeout_ms;
+        return true;
+    }
+    pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
+        const now = types.nowNs(self.owner.io) / std.time.ns_per_ms;
+        self.last_rx = now;
+        if (opened.key_updated) try self.send(.pong, &.{});
+        switch (opened.header.kind) {
+            .data => {
+                if (self.status != .draining) try self.session.inputAt(opened.bytes, @truncate(now));
+            },
+            .data_fec => {
+                if (self.decoder == null) return error.InvalidPacket;
+                if (self.status != .draining) _ = try self.decoder.?.push(opened.bytes, @truncate(now), .{ .context = self, .receive = recovered });
+            },
+            .connect_ack => {
+                if (self.server and self.status == .pending) {
+                    self.status = .active;
+                    try self.send(.pong, &.{});
+                    return .{ .accepted = self.id };
+                }
+            },
+            .ping => try self.send(.pong, &.{}),
+            .pong => {},
+            .close => {
+                if (opened.bytes.len != 9) return error.InvalidPacket;
+                const final = std.mem.readInt(u64, opened.bytes[0..8], .little);
+                if (final < self.rx_bytes or (self.remote_final != null and self.remote_final.? != final)) return error.InvalidPacket;
+                self.remote_final = final;
+                self.reason = switch (opened.bytes[8]) {
+                    0 => .graceful,
+                    1 => .aborted,
+                    2 => .idle,
+                    3 => .protocol,
+                    else => return error.InvalidPacket,
+                };
+                if (self.reason != .graceful or try self.finishRemote()) {
+                    self.status = .draining;
+                    self.drain_until = now + self.owner.options.drain_timeout_ms;
+                    return .{ .closed = .{ .id = self.id, .reason = self.reason } };
+                }
+            },
+            .close_ack => {
+                if (opened.bytes.len != 8 or !self.local_closing or std.mem.readInt(u64, opened.bytes[0..8], .little) != self.tx_bytes) return error.InvalidPacket;
+                self.close_ack = true;
+                self.status = .draining;
+                self.drain_until = now + self.owner.options.drain_timeout_ms;
+                return .{ .closed = .{ .id = self.id, .reason = self.reason } };
+            },
+            .oob => return error.UnsupportedPacket,
+        }
+        if (self.status != .draining) {
+            if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try self.session.flush();
+            if (self.session.peekSize() != null) return .{ .readable = self.id };
+        }
+        return null;
+    }
+    pub fn tick(self: *Peer, now: u64) !void {
+        if (self.status == .draining) return;
+        const active = self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0;
+        if (active) try self.session.update(@truncate(now));
+        if (self.encoder) |*e| try e.update(@truncate(now));
+        if (self.decoder) |*d| d.expire(@truncate(now));
+        if (self.local_closing and now - self.last_close >= 100) try self.closing(self.reason);
+    }
+    pub fn next(self: *Peer, now: u64) u64 {
+        if (self.status == .draining) return self.drain_until;
+        var next_ms: u64 = std.math.maxInt(u64);
+        if (self.status == .pending) next_ms = self.started + self.owner.options.handshake_timeout_ms;
+        if (self.owner.options.idle_timeout_ms > 0) next_ms = @min(next_ms, self.last_rx + self.owner.options.idle_timeout_ms);
+        if (self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0) {
+            const n = self.session.check(@truncate(now));
+            next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));
+        }
+        if (self.encoder) |*e| {
+            if (e.check(@truncate(now))) |n| next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));
+        }
+        if (self.decoder) |*d| {
+            if (d.check(@truncate(now))) |n| next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));
+        }
+        if (self.local_closing) next_ms = @min(next_ms, self.last_close + 100);
+        return next_ms;
+    }
+};

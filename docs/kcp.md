@@ -171,3 +171,25 @@ accepted transcript through HKDF-SHA256. The runtime must generate fresh CSPRNG
 seeds/nonces, preserve acceptance idempotency for active connections, bound
 admission and pending handshakes, and erase ephemeral secrets after key setup.
 Complete handshake packets and masters match an independent Go vector.
+
+`netz.kcp.runtime.Endpoint` binds native UDP and exposes authenticated connect,
+accept, poll, data and close operations. It owns per-peer ARQ/FEC/crypto state,
+validates return-address cookies before allocating server peers and exposes a
+server connection only after encrypted confirmation. Handshake retries and
+pending/active/draining admission limits are bounded. Connections derive fresh
+traffic keys from ephemeral X25519 and authenticated acceptance entropy.
+
+`Connection.writeWithDeadline(bytes, &committed, deadline)` preserves the exact
+queued prefix on every return path. `sendWithDeadline` returns a queued prefix
+when partial progress precedes an error. Stream reads support arbitrary output
+sizes; message mode preserves message boundaries and too-small-output behavior.
+The owner services ARQ/FEC timers, reuses inactive connections without periodic
+ARQ updates, and carries authenticated close/EOF metadata. Send deadline tasks
+are canceled and joined before their borrowed packet buffers can be reused.
+
+This endpoint currently requires serialized operations from its caller. Its
+owner must outlive borrowed connection handles. Independent endpoints can run
+on concurrent std.Io tasks. Shared-owner concurrent connection pumps, batched
+I/O, wildcard reply-source preservation, OOB/rate-control and the full production
+performance gates are still pending; this is not yet an industry-leadership claim.
+Run `zig build run-kcp-echo` for a real authenticated UDP + FEC recipe.

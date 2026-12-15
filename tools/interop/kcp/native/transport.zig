@@ -1,0 +1,58 @@
+//! Native authenticated UDP fixture using the same verified application workload.
+const std = @import("std");
+const netz = @import("netz");
+pub const Protocol = enum { native, native_fec };
+pub const mtu = 1280;
+pub fn nowNs(io: std.Io) u64 {
+    return @intCast(std.Io.Clock.awake.now(io).nanoseconds);
+}
+pub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protocol: Protocol) !netz.kcp.runtime.Endpoint {
+    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (protocol == .native_fec) 10 else 0, .fec_parity = if (protocol == .native_fec) 3 else 0 }, .congestion_control = false });
+}
+pub fn traffic(endpoint: *netz.kcp.runtime.Endpoint) netz.kcp.runtime.Stats {
+    return endpoint.stats();
+}
+pub const Transport = struct {
+    endpoint: *netz.kcp.runtime.Endpoint,
+    connection: netz.kcp.runtime.Connection,
+    server: bool,
+    pub fn init(self: *Transport, endpoint: *netz.kcp.runtime.Endpoint, peer: std.Io.net.IpAddress, protocol: Protocol, server: bool) !void {
+        _ = protocol;
+        self.* = .{ .endpoint = endpoint, .connection = if (server) try endpoint.acceptWithTimeout(.fromSeconds(30)) else try endpoint.connectWithTimeout(peer, .fromSeconds(30)), .server = server };
+    }
+    pub fn deinit(self: *Transport) void {
+        self.connection.abort();
+    }
+    pub fn write(self: *Transport, bytes: []const u8) !void {
+        var offset: usize = 0;
+        while (offset < bytes.len) {
+            const n = try self.connection.sendWithTimeout(bytes[offset..], .fromSeconds(30));
+            if (n == 0) return error.NoProgress;
+            offset += n;
+        }
+    }
+    pub fn read(self: *Transport, out: []u8) !void {
+        var offset: usize = 0;
+        while (offset < out.len) {
+            const n = try self.connection.readWithTimeout(out[offset..], .fromSeconds(30));
+            if (n == 0) return error.EarlyEof;
+            offset += n;
+        }
+    }
+    pub fn drain(self: *Transport) !void {
+        try self.connection.closeWithTimeout(.fromSeconds(30));
+        {
+            const until = std.Io.Clock.Timestamp.fromNow(self.endpoint.impl.io, .{ .clock = .awake, .raw = .fromMilliseconds(500) });
+            while (true) {
+                _ = self.endpoint.poll(until) catch |err| switch (err) {
+                    error.Timeout => break,
+                    else => return err,
+                };
+            }
+        }
+    }
+    pub fn retransmissions(self: *Transport) u64 {
+        const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;
+        return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;
+    }
+};

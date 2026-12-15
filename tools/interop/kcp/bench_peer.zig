@@ -26,12 +26,15 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
     defer backend.deinit();
     const io = backend.io();
     var traffic: netz.quic.runtime.SocketTrafficCounters = .{};
-    var endpoint = try netz.quic.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(own_port) }, .{
-        .max_datagram_size = implementation.mtu,
-        .enable_gso_send = false,
-        .enable_gro_receive = false,
-        .socket_traffic_counters = &traffic,
-    });
+    var endpoint = if (comptime @hasDecl(implementation, "bindEndpoint"))
+        try implementation.bindEndpoint(allocator, io, own_port, protocol)
+    else
+        try netz.quic.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(own_port) }, .{
+            .max_datagram_size = implementation.mtu,
+            .enable_gso_send = false,
+            .enable_gro_receive = false,
+            .socket_traffic_counters = &traffic,
+        });
     defer endpoint.deinit();
     var peer: implementation.Transport = undefined;
     try peer.init(&endpoint, .{ .ip4 = .loopback(peer_port) }, protocol, server);
@@ -113,7 +116,7 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
     }
     try peer.drain();
     if (mode == .echo) std.mem.sort(u64, samples, {}, std.sort.asc(u64));
-    const stats = traffic.stats();
+    const stats = if (comptime @hasDecl(implementation, "traffic")) implementation.traffic(&endpoint) else traffic.stats();
     const retransmits = peer.retransmissions();
     std.debug.print("{{\"protocol\":\"{s}\",\"role\":\"{s}\",\"mode\":\"{s}\",\"iterations\":{d},\"warmup\":{d},\"payload_bytes\":{d},\"total_bytes\":{d},\"checksum\":{d},\"elapsed_ns\":{d},\"p50_ns\":{d},\"p99_ns\":{d},\"sent_bytes\":{d},\"sent_datagrams\":{d},\"received_bytes\":{d},\"received_datagrams\":{d},\"kcp_retransmits\":{d}}}\n", .{
         @tagName(protocol),       if (server) "server" else "client", @tagName(mode),                                          iterations,                                                            warmup,           payload_size,         if (mode == .bulk) total else iterations * payload_size,

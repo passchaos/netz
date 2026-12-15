@@ -1,4 +1,5 @@
 //! Standard AEAD building blocks for the native UDP connection layer.
+pub const Opened = @import("context.zig").Opened;
 pub const Context = @import("context.zig").Context;
 pub const Limits = @import("context.zig").Limits;
 pub const Suite = @import("keys.zig").Suite;

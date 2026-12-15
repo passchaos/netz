@@ -1,0 +1,3 @@
+debug(zio): Spawning thread 0
+{"protocol":"native_fec","role":"client","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":65536,"checksum":8354968,"elapsed_ns":24533138,"p50_ns":0,"p99_ns":0,"sent_bytes":99068,"sent_datagrams":89,"received_bytes":4459,"received_datagrams":26,"kcp_retransmits":1}
+debug(zio): Removing thread 0

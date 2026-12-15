@@ -1410,3 +1410,10 @@ can bound each QUIC/TLS address attempt while the total
 HTTP/3/WebSocket/WebTransport clients and ordinary/shared HTTP/3 pools. If a
 0-RTT packet may have reached a timed-out address, fallback proceeds at 1-RTT
 and reports early data rejected so the safe request is replayed exactly once.
+
+### Native KCP authenticated UDP
+
+`zig build run-kcp-echo` runs a cookie/X25519-authenticated native UDP client and
+listener, protects packets with AEAD, enables Reed-Solomon FEC and verifies echo
+and close. It uses a fixed local example credential; applications provision their
+own peer keys. Endpoint operations are currently serialized by their owner.

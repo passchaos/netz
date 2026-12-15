@@ -17,6 +17,8 @@ pub fn add(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builti
     run.addArtifactArg(peer);
     if (b.args) |args| run.addArgs(args);
     const workload = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/bench_peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{.{ .name = "netz", .module = netz }} });
+    const native = b.addExecutable(.{ .name = "netz-kcp-native-peer", .root_module = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/native/peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_workload", .module = workload } } }) });
+    b.step("build-kcp-native-peer", "Build authenticated native UDP benchmark peer").dependOn(&b.addInstallArtifact(native, .{}).step);
     const comparison_module = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/comparison/peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_workload", .module = workload } } });
     comparison_module.addCSourceFiles(.{ .files = &.{ "tools/interop/kcp/reference/ikcp.c", "tools/interop/kcp/comparison/ikcp_bridge.c" }, .flags = &.{ "-std=c99", "-fno-sanitize=undefined" } });
     const comparison = b.addExecutable(.{ .name = "netz-kcp-ikcp-bench", .root_module = comparison_module });

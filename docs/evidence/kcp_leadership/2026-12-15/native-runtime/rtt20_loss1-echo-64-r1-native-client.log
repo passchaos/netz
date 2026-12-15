@@ -1,0 +1,3 @@
+debug(zio): Spawning thread 0
+{"protocol":"native","role":"client","mode":"echo","iterations":8,"warmup":2,"payload_bytes":64,"total_bytes":512,"checksum":56716,"elapsed_ns":198920419,"p50_ns":20325572,"p99_ns":56541448,"sent_bytes":2367,"sent_datagrams":19,"received_bytes":2506,"received_datagrams":21,"kcp_retransmits":1}
+debug(zio): Removing thread 0

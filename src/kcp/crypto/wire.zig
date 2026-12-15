@@ -3,7 +3,7 @@ const std = @import("std");
 pub const size = 28;
 pub const tag_size = 16;
 pub const overhead = size + tag_size;
-pub const Kind = enum(u8) { data = 1, ping = 2, close = 3, close_ack = 4, connect_ack = 5, oob = 6 };
+pub const Kind = enum(u8) { data = 1, ping = 2, close = 3, close_ack = 4, connect_ack = 5, oob = 6, data_fec = 7, pong = 8 };
 pub const Header = struct {
     kind: Kind,
     connection_id: u64,
@@ -28,6 +28,8 @@ pub const Header = struct {
             4 => .close_ack,
             5 => .connect_ack,
             6 => .oob,
+            7 => .data_fec,
+            8 => .pong,
             else => return error.InvalidPacket,
         }, .connection_id = std.mem.readInt(u64, bytes[4..12], .little), .epoch = std.mem.readInt(u32, bytes[12..16], .little), .packet_number = std.mem.readInt(u64, bytes[16..24], .little), .seen_epoch = std.mem.readInt(u32, bytes[24..28], .little) };
     }

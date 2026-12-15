@@ -8,6 +8,7 @@ pub const Spec = struct {
 };
 
 pub const specs = [_]Spec{
+    .{ .exe_name = "netz-kcp-echo", .path = "examples/kcp/kcp_echo.zig", .run_step = "run-kcp-echo", .description = "Run authenticated native UDP KCP echo with FEC" },
     // HTTP/1.1 examples
     .{
         .exe_name = "netz-http1-hello",

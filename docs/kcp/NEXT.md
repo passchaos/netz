@@ -61,18 +61,20 @@ All functional changes require commit, pull/rebase, relevant re-verification
 and push. Keep the goal active while any gate or required feature remains.
 
 
-Latest verified transport building blocks:
 
-- `c922ff289`: established packet AEAD/replay/key updates, committed and pushed.
-- FEC packet groups and cookie/X25519 handshake are now verified by 62 tests in
-  Debug/ReleaseFast and by Windows compilation. Session 13970 completed with
-  exit code zero; do not restart it. Its logs are retained under
-  `docs/evidence/kcp_leadership/2026-12-15/transport-primitives/`.
-- Next implement actual UDP client/listener/connection lifecycle. The runtime
-  must generate fresh private seeds and nonces, preserve active acceptance
-  idempotency, admit server connections only after encrypted confirmation,
-  use per-peer crypto contexts and FEC groups, and handle close/EOF/deadlines.
-- Crypto overhead is 44 bytes and FEC header/length overhead is 11 bytes;
-  derive the ARQ MTU from the negotiated UDP payload limit. Admission, buffered
-  data, timer scheduling, concurrent operations, source address preservation,
-  batched I/O and kcp-go production comparison are still required gates.
+Latest verified runtime checkpoint:
+
+- FEC packet groups/cookie-X25519 primitives are committed and pushed as
+  f717e6ad1; session 13970 completed with code zero and must not be restarted.
+- src/kcp/runtime/ contains actual authenticated UDP connect/accept/data/close,
+  CSPRNG key setup, per-peer ARQ/FEC and deadline-aware socket operations.
+  Current 67 tests, ReleaseFast example/build and Windows compilation pass.
+- Twelve two-process Debug smoke cases pass through loopback, RTT 20 ms and
+  1% loss, with and without FEC. A close-confirmation failure was reproduced
+  and fixed; original and recheck evidence lives under native-runtime/.
+- The endpoint is single-owner/serialized. Do not claim kcp-go-grade concurrent
+  connection support yet. Next add a shared concurrent pump, batching and
+  wildcard reply-source control, then the kcp-go production comparator.
+- Also expand lifecycle/admission/idle/reconnect/close-loss/portability tests,
+  implement OOB/rate control, and profile/qualify performance against all
+  original acceptance gates. The complete industry-leading objective stays active.

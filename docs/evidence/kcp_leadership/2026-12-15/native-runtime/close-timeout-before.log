@@ -1,0 +1,45 @@
+debug(zio): Spawning thread 0
+debug(zio): Removing thread 0
+error: Timeout
+/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/common.zig:769:17: 0x1589c83 in timedWaitForIoClock (netz-kcp-native-peer)
+                return error.Timeout;
+                ^
+/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/io.zig:2759:5: 0x15ca597 in netReceiveImpl (netz-kcp-native-peer)
+    try timedWaitForIoClock(&op.c, timeout, clock);
+    ^
+/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/io.zig:483:42: 0x15c9adb in operateInner (netz-kcp-native-peer)
+                    error.Timeout => |e| return e,
+                                         ^
+/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/io.zig:656:24: 0x15c48d7 in batchAwaitConcurrentImpl (netz-kcp-native-peer)
+        const result = try operateInner(operation, .fromStd(timeout), .fromStdTimeout(timeout));
+                       ^
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:592:9: 0x13c99ef in awaitConcurrent (netz-kcp-native-peer)
+        return io.vtable.batchAwaitConcurrent(io.userdata, batch, timeout);
+        ^
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:463:5: 0x13c945b in operateTimeout (netz-kcp-native-peer)
+    try batch.awaitConcurrent(io, timeout);
+    ^
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io/net.zig:1171:41: 0x14d04db in receiveTimeout (netz-kcp-native-peer)
+        const maybe_err, const count = (try io.operateTimeout(.{ .net_receive = .{
+                                        ^
+/nav_env/project-z/netz/src/kcp/runtime/socket.zig:44:9: 0x143f6c7 in receive (netz-kcp-native-peer)
+        return self.raw.receiveTimeout(self.io, buffer, .{ .deadline = deadline });
+        ^
+/nav_env/project-z/netz/src/kcp/runtime/endpoint.zig:192:71: 0x144f8d3 in poll (netz-kcp-native-peer)
+                if (types.nowNs(self.io) >= deadline.raw.nanoseconds) return error.Timeout;
+                                                                      ^
+/nav_env/project-z/netz/src/kcp/runtime/connection.zig:113:17: 0x145551b in closeWithDeadline (netz-kcp-native-peer)
+            _ = try self.owner.poll(deadline);
+                ^
+/nav_env/project-z/netz/src/kcp/runtime/connection.zig:117:9: 0x14555cf in closeWithTimeout (netz-kcp-native-peer)
+        return self.closeWithDeadline(types.deadline(self.owner.io, timeout));
+        ^
+/nav_env/project-z/netz/tools/interop/kcp/native/transport.zig:43:9: 0x145573b in drain (netz-kcp-native-peer)
+        try self.connection.closeWithTimeout(.fromSeconds(30));
+        ^
+/nav_env/project-z/netz/tools/interop/kcp/bench_peer.zig:117:5: 0x145860f in run__anon_32308 (netz-kcp-native-peer)
+    try peer.drain();
+    ^
+/nav_env/project-z/netz/tools/interop/kcp/native/peer.zig:3:5: 0x1458b83 in main (netz-kcp-native-peer)
+    return @import("kcp_workload").run(init, @import("transport.zig"));
+    ^
