@@ -1,0 +1,22 @@
+Build Summary: 12/12 steps succeeded; 48/48 tests passed
+test-kcp success
++- run test 44 pass (44 total) 11ms MaxRSS:18M
+   +- compile test ReleaseFast native success 23s MaxRSS:905M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 6ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 7ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 21ms MaxRSS:17M
+   +- compile test ReleaseFast native success 16s MaxRSS:754M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)

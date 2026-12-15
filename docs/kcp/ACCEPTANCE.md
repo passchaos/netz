@@ -29,7 +29,7 @@ A successful optimization or a reduced benchmark is progress, not completion.
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Compatible codec implemented; packet groups/expiry/transport pending |
-| Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Pending |
+| Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Established packet codec and Go vectors implemented; handshake/peer validation pending |
 | Portability and integration | Public package API, runnable examples, Linux/macOS/Windows compile gates and supported-platform runtime gates | Pending |
 
 ## Required performance evidence

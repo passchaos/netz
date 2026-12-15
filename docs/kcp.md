@@ -130,3 +130,23 @@ promoted after consuming the current message. Merely configuring a large receive
 window does not preallocate the entire window on the first small read. This
 keeps sparse large-window sessions within a small allocator budget while still
 performing fallible reservation before delivering application bytes.
+
+`netz.kcp.crypto.Context` protects established native UDP packets with reusable
+vail AES-128-GCM, AES-256-GCM or ChaCha20-Poly1305 contexts. HKDF-SHA256 derives
+distinct client/server traffic secrets from a PSK and a fresh authenticated
+connection transcript. Routing metadata, packet counters, key epochs and peer
+key confirmations are authenticated. An 8192-packet replay window accepts
+reordering and rejects duplicate/stale counters only after valid packets mark it.
+
+The sender never wraps packet counters. Conservative packet/byte budgets trigger
+key updates; another update waits for authenticated peer confirmation. The
+receiver prepares at most one next generation and retains one previous
+production key for reordered packets. Failed authentication never advances
+replay/epoch state, and authentication attempts have a fixed budget. Context
+teardown wipes key material. Complete packet bytes and derived secrets match
+independent Go HKDF/AEAD fixtures for all three suites.
+
+This is the established-packet codec. Its transcript inputs must be fresh and
+peer-authenticated; the production handshake/connection layer supplies that
+contract. It is not a standalone dial/listener API and does not replace the
+remaining production transport acceptance gates.
