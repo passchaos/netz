@@ -1,0 +1,1 @@
+{"protocol":"kcp_turbo","role":"client","mode":"echo","iterations":300,"warmup":30,"payload_bytes":1024,"total_bytes":307200,"checksum":39052980,"elapsed_ns":5231419,"p50_ns":16222,"p99_ns":31362,"sent_bytes":353834,"sent_datagrams":332,"received_bytes":353833,"received_datagrams":332,"kcp_retransmits":0}

@@ -74,3 +74,6 @@ fragmentation, empty messages, fast retransmit, zero-window recovery (including
 a dropped WINS), bounded queues, malformed packets and every allocation failure.
 The C build disables undefined-behavior instrumentation because ikcp's
 container-of macro computes field offsets through a null-pointer expression.
+
+The [KCP / QUIC real UDP comparison](benchmarks/kcp-quic.md) documents
+`zig build bench-kcp-quic`, its configuration, delivery verification and timing scope.

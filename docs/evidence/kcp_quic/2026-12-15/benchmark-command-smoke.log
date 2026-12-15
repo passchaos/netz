@@ -1,0 +1,194 @@
+RUN loopback echo payload=64 pair=1 kcp
+PASS kcp 0.0160 ms checksum=56716
+RUN loopback echo payload=64 pair=1 kcp_fast
+PASS kcp_fast 0.0159 ms checksum=56716
+RUN loopback echo payload=64 pair=1 kcp_turbo
+PASS kcp_turbo 0.0157 ms checksum=56716
+RUN loopback echo payload=64 pair=1 quic
+PASS quic 0.0270 ms checksum=56716
+RUN loopback echo payload=1024 pair=1 kcp
+PASS kcp 0.0163 ms checksum=1040524
+RUN loopback echo payload=1024 pair=1 kcp_fast
+PASS kcp_fast 0.0179 ms checksum=1040524
+RUN loopback echo payload=1024 pair=1 kcp_turbo
+PASS kcp_turbo 0.0169 ms checksum=1040524
+RUN loopback echo payload=1024 pair=1 quic
+PASS quic 0.0275 ms checksum=1040524
+RUN loopback bulk payload=32768 pair=1 kcp
+PASS kcp 0.0260 MiB/s checksum=8354968
+RUN loopback bulk payload=32768 pair=1 kcp_fast
+PASS kcp_fast 0.4170 MiB/s checksum=8354968
+RUN loopback bulk payload=32768 pair=1 kcp_turbo
+PASS kcp_turbo 234.7153 MiB/s checksum=8354968
+RUN loopback bulk payload=32768 pair=1 quic
+PASS quic 15.0267 MiB/s checksum=8354968
+[
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp",
+    "samples": 1,
+    "median": 0.02604252232629085,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.0017330777757700035,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.0017330777757700035,
+    "ratio_max": 0.0017330777757700035,
+    "wire_bytes_per_application_byte": 1.0420379638671875
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_fast",
+    "samples": 1,
+    "median": 0.4169957179877308,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.027750231040647506,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.027750231040647506,
+    "ratio_max": 0.027750231040647506,
+    "wire_bytes_per_application_byte": 1.0420379638671875
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_turbo",
+    "samples": 1,
+    "median": 234.71533723899654,
+    "p99_ms": null,
+    "median_ratio_to_quic": 15.619836262580742,
+    "wins_vs_quic": 1,
+    "ratio_min": 15.619836262580742,
+    "ratio_max": 15.619836262580742,
+    "wire_bytes_per_application_byte": 1.0427703857421875
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "quic",
+    "samples": 1,
+    "median": 15.02674761074713,
+    "p99_ms": null,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 1.0571441650390625
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp",
+    "samples": 1,
+    "median": 0.015963,
+    "p99_ms": 0.045056,
+    "median_ratio_to_quic": 0.5908064695214479,
+    "wins_vs_quic": 1,
+    "ratio_min": 0.5908064695214479,
+    "ratio_max": 0.5908064695214479,
+    "wire_bytes_per_application_byte": 4.662109375
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_fast",
+    "samples": 1,
+    "median": 0.015889,
+    "p99_ms": 0.017316,
+    "median_ratio_to_quic": 0.5880676560938599,
+    "wins_vs_quic": 1,
+    "ratio_min": 0.5880676560938599,
+    "ratio_max": 0.5880676560938599,
+    "wire_bytes_per_application_byte": 4.662109375
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_turbo",
+    "samples": 1,
+    "median": 0.015704,
+    "p99_ms": 0.016722,
+    "median_ratio_to_quic": 0.5812206225248898,
+    "wins_vs_quic": 1,
+    "ratio_min": 0.5812206225248898,
+    "ratio_max": 0.5812206225248898,
+    "wire_bytes_per_application_byte": 4.662109375
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "quic",
+    "samples": 1,
+    "median": 0.027019,
+    "p99_ms": 0.028176,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 5.318359375
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "kcp",
+    "samples": 1,
+    "median": 0.016316,
+    "p99_ms": 0.017917,
+    "median_ratio_to_quic": 0.5941084368058843,
+    "wins_vs_quic": 1,
+    "ratio_min": 0.5941084368058843,
+    "ratio_max": 0.5941084368058843,
+    "wire_bytes_per_application_byte": 2.6351318359375
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "kcp_fast",
+    "samples": 1,
+    "median": 0.017851,
+    "p99_ms": 0.051093,
+    "median_ratio_to_quic": 0.6500018206313949,
+    "wins_vs_quic": 1,
+    "ratio_min": 0.6500018206313949,
+    "ratio_max": 0.6500018206313949,
+    "wire_bytes_per_application_byte": 2.6351318359375
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "kcp_turbo",
+    "samples": 1,
+    "median": 0.01687,
+    "p99_ms": 0.018241,
+    "median_ratio_to_quic": 0.6142810326621272,
+    "wins_vs_quic": 1,
+    "ratio_min": 0.6142810326621272,
+    "ratio_max": 0.6142810326621272,
+    "wire_bytes_per_application_byte": 2.6351318359375
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "quic",
+    "samples": 1,
+    "median": 0.027463,
+    "p99_ms": 0.030333,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 2.6761474609375
+  }
+]

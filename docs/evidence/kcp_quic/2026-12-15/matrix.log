@@ -1,0 +1,842 @@
+RUN loopback echo payload=64 pair=1 kcp
+PASS kcp 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=1 kcp_fast
+PASS kcp_fast 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=1 kcp_turbo
+PASS kcp_turbo 0.0151 ms checksum=2160180
+RUN loopback echo payload=64 pair=1 quic
+PASS quic 0.0262 ms checksum=2160180
+RUN loopback echo payload=64 pair=2 quic
+PASS quic 0.0263 ms checksum=2160180
+RUN loopback echo payload=64 pair=2 kcp_turbo
+PASS kcp_turbo 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=2 kcp_fast
+PASS kcp_fast 0.0155 ms checksum=2160180
+RUN loopback echo payload=64 pair=2 kcp
+PASS kcp 0.0156 ms checksum=2160180
+RUN loopback echo payload=64 pair=3 kcp
+PASS kcp 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=3 kcp_fast
+PASS kcp_fast 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=3 kcp_turbo
+PASS kcp_turbo 0.0149 ms checksum=2160180
+RUN loopback echo payload=64 pair=3 quic
+PASS quic 0.0263 ms checksum=2160180
+RUN loopback echo payload=64 pair=4 quic
+PASS quic 0.0261 ms checksum=2160180
+RUN loopback echo payload=64 pair=4 kcp_turbo
+PASS kcp_turbo 0.0158 ms checksum=2160180
+RUN loopback echo payload=64 pair=4 kcp_fast
+PASS kcp_fast 0.0156 ms checksum=2160180
+RUN loopback echo payload=64 pair=4 kcp
+PASS kcp 0.0156 ms checksum=2160180
+RUN loopback echo payload=64 pair=5 kcp
+PASS kcp 0.0156 ms checksum=2160180
+RUN loopback echo payload=64 pair=5 kcp_fast
+PASS kcp_fast 0.0151 ms checksum=2160180
+RUN loopback echo payload=64 pair=5 kcp_turbo
+PASS kcp_turbo 0.0158 ms checksum=2160180
+RUN loopback echo payload=64 pair=5 quic
+PASS quic 0.0266 ms checksum=2160180
+RUN loopback echo payload=64 pair=6 quic
+PASS quic 0.0262 ms checksum=2160180
+RUN loopback echo payload=64 pair=6 kcp_turbo
+PASS kcp_turbo 0.0153 ms checksum=2160180
+RUN loopback echo payload=64 pair=6 kcp_fast
+PASS kcp_fast 0.0152 ms checksum=2160180
+RUN loopback echo payload=64 pair=6 kcp
+PASS kcp 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=7 kcp
+PASS kcp 0.0152 ms checksum=2160180
+RUN loopback echo payload=64 pair=7 kcp_fast
+PASS kcp_fast 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=7 kcp_turbo
+PASS kcp_turbo 0.0156 ms checksum=2160180
+RUN loopback echo payload=64 pair=7 quic
+PASS quic 0.0264 ms checksum=2160180
+RUN loopback echo payload=64 pair=8 quic
+PASS quic 0.0262 ms checksum=2160180
+RUN loopback echo payload=64 pair=8 kcp_turbo
+PASS kcp_turbo 0.0154 ms checksum=2160180
+RUN loopback echo payload=64 pair=8 kcp_fast
+PASS kcp_fast 0.0151 ms checksum=2160180
+RUN loopback echo payload=64 pair=8 kcp
+PASS kcp 0.0155 ms checksum=2160180
+RUN loopback echo payload=1024 pair=1 kcp
+PASS kcp 0.0165 ms checksum=39052980
+RUN loopback echo payload=1024 pair=1 kcp_fast
+PASS kcp_fast 0.0164 ms checksum=39052980
+RUN loopback echo payload=1024 pair=1 kcp_turbo
+PASS kcp_turbo 0.0165 ms checksum=39052980
+RUN loopback echo payload=1024 pair=1 quic
+PASS quic 0.0273 ms checksum=39052980
+RUN loopback echo payload=1024 pair=2 quic
+PASS quic 0.0270 ms checksum=39052980
+RUN loopback echo payload=1024 pair=2 kcp_turbo
+PASS kcp_turbo 0.0164 ms checksum=39052980
+RUN loopback echo payload=1024 pair=2 kcp_fast
+PASS kcp_fast 0.0163 ms checksum=39052980
+RUN loopback echo payload=1024 pair=2 kcp
+PASS kcp 0.0164 ms checksum=39052980
+RUN loopback echo payload=1024 pair=3 kcp
+PASS kcp 0.0162 ms checksum=39052980
+RUN loopback echo payload=1024 pair=3 kcp_fast
+PASS kcp_fast 0.0163 ms checksum=39052980
+RUN loopback echo payload=1024 pair=3 kcp_turbo
+PASS kcp_turbo 0.0166 ms checksum=39052980
+RUN loopback echo payload=1024 pair=3 quic
+PASS quic 0.0267 ms checksum=39052980
+RUN loopback echo payload=1024 pair=4 quic
+PASS quic 0.0271 ms checksum=39052980
+RUN loopback echo payload=1024 pair=4 kcp_turbo
+PASS kcp_turbo 0.0163 ms checksum=39052980
+RUN loopback echo payload=1024 pair=4 kcp_fast
+PASS kcp_fast 0.0166 ms checksum=39052980
+RUN loopback echo payload=1024 pair=4 kcp
+PASS kcp 0.0157 ms checksum=39052980
+RUN loopback echo payload=1024 pair=5 kcp
+PASS kcp 0.0155 ms checksum=39052980
+RUN loopback echo payload=1024 pair=5 kcp_fast
+PASS kcp_fast 0.0158 ms checksum=39052980
+RUN loopback echo payload=1024 pair=5 kcp_turbo
+PASS kcp_turbo 0.0166 ms checksum=39052980
+RUN loopback echo payload=1024 pair=5 quic
+PASS quic 0.0274 ms checksum=39052980
+RUN loopback echo payload=1024 pair=6 quic
+PASS quic 0.0270 ms checksum=39052980
+RUN loopback echo payload=1024 pair=6 kcp_turbo
+PASS kcp_turbo 0.0162 ms checksum=39052980
+RUN loopback echo payload=1024 pair=6 kcp_fast
+PASS kcp_fast 0.0164 ms checksum=39052980
+RUN loopback echo payload=1024 pair=6 kcp
+PASS kcp 0.0164 ms checksum=39052980
+RUN loopback echo payload=1024 pair=7 kcp
+PASS kcp 0.0164 ms checksum=39052980
+RUN loopback echo payload=1024 pair=7 kcp_fast
+PASS kcp_fast 0.0162 ms checksum=39052980
+RUN loopback echo payload=1024 pair=7 kcp_turbo
+PASS kcp_turbo 0.0163 ms checksum=39052980
+RUN loopback echo payload=1024 pair=7 quic
+PASS quic 0.0271 ms checksum=39052980
+RUN loopback echo payload=1024 pair=8 quic
+PASS quic 0.0271 ms checksum=39052980
+RUN loopback echo payload=1024 pair=8 kcp_turbo
+PASS kcp_turbo 0.0163 ms checksum=39052980
+RUN loopback echo payload=1024 pair=8 kcp_fast
+PASS kcp_fast 0.0164 ms checksum=39052980
+RUN loopback echo payload=1024 pair=8 kcp
+PASS kcp 0.0162 ms checksum=39052980
+RUN loopback bulk payload=32768 pair=1 kcp
+PASS kcp 0.1970 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=1 kcp_fast
+PASS kcp_fast 2.0828 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=1 kcp_turbo
+PASS kcp_turbo 30.8361 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=1 quic
+PASS quic 84.2294 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=2 quic
+PASS quic 84.0112 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=2 kcp_turbo
+PASS kcp_turbo 30.7576 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=2 kcp_fast
+PASS kcp_fast 2.0614 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=2 kcp
+PASS kcp 0.1527 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=3 kcp
+PASS kcp 0.1990 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=3 kcp_fast
+PASS kcp_fast 1.5265 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=3 kcp_turbo
+PASS kcp_turbo 30.8574 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=3 quic
+PASS quic 81.9219 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=4 quic
+PASS quic 82.9272 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=4 kcp_turbo
+PASS kcp_turbo 30.7718 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=4 kcp_fast
+PASS kcp_fast 1.5270 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=4 kcp
+PASS kcp 0.2000 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=5 kcp
+PASS kcp 0.1527 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=5 kcp_fast
+PASS kcp_fast 2.0617 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=5 kcp_turbo
+PASS kcp_turbo 30.8611 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=5 quic
+PASS quic 85.0438 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=6 quic
+PASS quic 85.2963 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=6 kcp_turbo
+PASS kcp_turbo 30.8105 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=6 kcp_fast
+PASS kcp_fast 2.0203 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=6 kcp
+PASS kcp 0.1527 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=7 kcp
+PASS kcp 0.1527 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=7 kcp_fast
+PASS kcp_fast 2.0945 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=7 kcp_turbo
+PASS kcp_turbo 30.8254 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=7 quic
+PASS quic 86.9222 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=8 quic
+PASS quic 87.0832 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=8 kcp_turbo
+PASS kcp_turbo 30.8883 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=8 kcp_fast
+PASS kcp_fast 1.5270 MiB/s checksum=534721984
+RUN loopback bulk payload=32768 pair=8 kcp
+PASS kcp 0.2041 MiB/s checksum=534721984
+RUN rtt20 echo payload=64 pair=1 kcp
+PASS kcp 20.2042 ms checksum=427110
+RUN rtt20 echo payload=64 pair=1 kcp_fast
+PASS kcp_fast 20.1796 ms checksum=427110
+RUN rtt20 echo payload=64 pair=1 kcp_turbo
+PASS kcp_turbo 20.2226 ms checksum=427110
+RUN rtt20 echo payload=64 pair=1 quic
+PASS quic 20.2302 ms checksum=427110
+RUN rtt20 echo payload=64 pair=2 quic
+PASS quic 20.2506 ms checksum=427110
+RUN rtt20 echo payload=64 pair=2 kcp_turbo
+PASS kcp_turbo 20.2261 ms checksum=427110
+RUN rtt20 echo payload=64 pair=2 kcp_fast
+PASS kcp_fast 20.2086 ms checksum=427110
+RUN rtt20 echo payload=64 pair=2 kcp
+PASS kcp 20.2262 ms checksum=427110
+RUN rtt20 echo payload=64 pair=3 kcp
+PASS kcp 20.1719 ms checksum=427110
+RUN rtt20 echo payload=64 pair=3 kcp_fast
+PASS kcp_fast 20.2000 ms checksum=427110
+RUN rtt20 echo payload=64 pair=3 kcp_turbo
+PASS kcp_turbo 20.2097 ms checksum=427110
+RUN rtt20 echo payload=64 pair=3 quic
+PASS quic 20.1872 ms checksum=427110
+RUN rtt20 echo payload=64 pair=4 quic
+PASS quic 20.2390 ms checksum=427110
+RUN rtt20 echo payload=64 pair=4 kcp_turbo
+PASS kcp_turbo 20.1601 ms checksum=427110
+RUN rtt20 echo payload=64 pair=4 kcp_fast
+PASS kcp_fast 20.2016 ms checksum=427110
+RUN rtt20 echo payload=64 pair=4 kcp
+PASS kcp 20.1872 ms checksum=427110
+RUN rtt20 echo payload=64 pair=5 kcp
+PASS kcp 20.1723 ms checksum=427110
+RUN rtt20 echo payload=64 pair=5 kcp_fast
+PASS kcp_fast 20.2066 ms checksum=427110
+RUN rtt20 echo payload=64 pair=5 kcp_turbo
+PASS kcp_turbo 20.1763 ms checksum=427110
+RUN rtt20 echo payload=64 pair=5 quic
+PASS quic 20.2362 ms checksum=427110
+RUN rtt20 echo payload=64 pair=6 quic
+PASS quic 20.1991 ms checksum=427110
+RUN rtt20 echo payload=64 pair=6 kcp_turbo
+PASS kcp_turbo 20.1776 ms checksum=427110
+RUN rtt20 echo payload=64 pair=6 kcp_fast
+PASS kcp_fast 20.1711 ms checksum=427110
+RUN rtt20 echo payload=64 pair=6 kcp
+PASS kcp 20.1754 ms checksum=427110
+RUN rtt20 echo payload=64 pair=7 kcp
+PASS kcp 20.1814 ms checksum=427110
+RUN rtt20 echo payload=64 pair=7 kcp_fast
+PASS kcp_fast 20.1787 ms checksum=427110
+RUN rtt20 echo payload=64 pair=7 kcp_turbo
+PASS kcp_turbo 20.1847 ms checksum=427110
+RUN rtt20 echo payload=64 pair=7 quic
+PASS quic 20.1755 ms checksum=427110
+RUN rtt20 echo payload=64 pair=8 quic
+PASS quic 20.2254 ms checksum=427110
+RUN rtt20 echo payload=64 pair=8 kcp_turbo
+PASS kcp_turbo 20.1617 ms checksum=427110
+RUN rtt20 echo payload=64 pair=8 kcp_fast
+PASS kcp_fast 20.1643 ms checksum=427110
+RUN rtt20 echo payload=64 pair=8 kcp
+PASS kcp 20.1980 ms checksum=427110
+RUN rtt20 bulk payload=32768 pair=1 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=1 kcp_fast
+PASS kcp_fast 0.2551 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=1 kcp_turbo
+PASS kcp_turbo 9.9263 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=1 quic
+PASS quic 3.3449 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=2 quic
+PASS quic 3.3437 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=2 kcp_turbo
+PASS kcp_turbo 9.9245 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=2 kcp_fast
+PASS kcp_fast 0.3140 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=2 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=3 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=3 kcp_fast
+PASS kcp_fast 0.3201 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=3 kcp_turbo
+PASS kcp_turbo 10.2441 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=3 quic
+PASS quic 3.0526 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=4 quic
+PASS quic 2.9996 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=4 kcp_turbo
+PASS kcp_turbo 10.2858 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=4 kcp_fast
+PASS kcp_fast 0.3247 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=4 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=5 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=5 kcp_fast
+PASS kcp_fast 0.3083 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=5 kcp_turbo
+PASS kcp_turbo 11.3943 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=5 quic
+PASS quic 2.9923 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=6 quic
+PASS quic 2.6891 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=6 kcp_turbo
+PASS kcp_turbo 10.1195 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=6 kcp_fast
+PASS kcp_fast 0.3121 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=6 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=7 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=7 kcp_fast
+PASS kcp_fast 0.3288 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=7 kcp_turbo
+PASS kcp_turbo 10.7776 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=7 quic
+PASS quic 2.9196 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=8 quic
+PASS quic 2.9596 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=8 kcp_turbo
+PASS kcp_turbo 8.0712 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=8 kcp_fast
+PASS kcp_fast 0.3290 MiB/s checksum=66839800
+RUN rtt20 bulk payload=32768 pair=8 kcp
+PASS kcp 0.0532 MiB/s checksum=66839800
+RUN rtt20_loss1 echo payload=64 pair=1 kcp
+PASS kcp 20.1721 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=1 kcp_fast
+PASS kcp_fast 20.1804 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=1 kcp_turbo
+PASS kcp_turbo 20.1621 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=1 quic
+PASS quic 20.2301 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=2 quic
+PASS quic 20.2219 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=2 kcp_turbo
+PASS kcp_turbo 20.1883 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=2 kcp_fast
+PASS kcp_fast 20.1822 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=2 kcp
+PASS kcp 20.4505 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=3 kcp
+PASS kcp 20.3917 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=3 kcp_fast
+PASS kcp_fast 20.2887 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=3 kcp_turbo
+PASS kcp_turbo 20.2082 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=3 quic
+PASS quic 20.2396 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=4 quic
+PASS quic 20.2596 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=4 kcp_turbo
+PASS kcp_turbo 20.1991 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=4 kcp_fast
+PASS kcp_fast 20.2104 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=4 kcp
+PASS kcp 20.2154 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=5 kcp
+PASS kcp 20.2261 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=5 kcp_fast
+PASS kcp_fast 20.2187 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=5 kcp_turbo
+PASS kcp_turbo 20.2206 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=5 quic
+PASS quic 20.3095 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=6 quic
+PASS quic 20.4553 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=6 kcp_turbo
+PASS kcp_turbo 20.8578 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=6 kcp_fast
+PASS kcp_fast 20.6039 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=6 kcp
+PASS kcp 20.5597 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=7 kcp
+PASS kcp 20.3238 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=7 kcp_fast
+PASS kcp_fast 20.2844 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=7 kcp_turbo
+PASS kcp_turbo 20.2919 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=7 quic
+PASS quic 20.3243 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=8 quic
+PASS quic 20.4273 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=8 kcp_turbo
+PASS kcp_turbo 20.2720 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=8 kcp_fast
+PASS kcp_fast 20.2738 ms checksum=427110
+RUN rtt20_loss1 echo payload=64 pair=8 kcp
+PASS kcp 20.3011 ms checksum=427110
+RUN rtt20_loss1 bulk payload=32768 pair=1 kcp
+PASS kcp 0.0256 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=1 kcp_fast
+PASS kcp_fast 0.1492 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=1 kcp_turbo
+PASS kcp_turbo 4.5041 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=1 quic
+PASS quic 0.6749 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=2 quic
+PASS quic 2.3003 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=2 kcp_turbo
+PASS kcp_turbo 4.9833 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=2 kcp_fast
+PASS kcp_fast 0.2109 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=2 kcp
+PASS kcp 0.0379 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=3 kcp
+PASS kcp 0.0374 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=3 kcp_fast
+PASS kcp_fast 0.1805 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=3 kcp_turbo
+PASS kcp_turbo 4.9166 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=3 quic
+PASS quic 2.8254 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=4 quic
+PASS quic 1.7948 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=4 kcp_turbo
+PASS kcp_turbo 4.5154 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=4 kcp_fast
+PASS kcp_fast 0.1381 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=4 kcp
+PASS kcp 0.0278 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=5 kcp
+PASS kcp 0.0313 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=5 kcp_fast
+PASS kcp_fast 0.1567 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=5 kcp_turbo
+PASS kcp_turbo 3.3272 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=5 quic
+PASS quic 2.1571 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=6 quic
+PASS quic 0.9557 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=6 kcp_turbo
+PASS kcp_turbo 6.1966 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=6 kcp_fast
+PASS kcp_fast 0.2959 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=6 kcp
+PASS kcp 0.0481 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=7 kcp
+PASS kcp 0.0270 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=7 kcp_fast
+PASS kcp_fast 0.1582 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=7 kcp_turbo
+PASS kcp_turbo 2.7792 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=7 quic
+PASS quic 2.3677 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=8 quic
+PASS quic 1.4967 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=8 kcp_turbo
+PASS kcp_turbo 3.5789 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=8 kcp_fast
+PASS kcp_fast 0.1791 MiB/s checksum=66839800
+RUN rtt20_loss1 bulk payload=32768 pair=8 kcp
+PASS kcp 0.0294 MiB/s checksum=66839800
+[
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp",
+    "samples": 8,
+    "median": 0.17485748007514712,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.0020783110459097276,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.0017564314579112188,
+    "ratio_max": 0.0024292398645470413,
+    "wire_bytes_per_application_byte": 1.038273572921753
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_fast",
+    "samples": 8,
+    "median": 2.0408528678102345,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.02389138561613627,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.017534547375233692,
+    "ratio_max": 0.02472783085981571,
+    "wire_bytes_per_application_byte": 1.038273572921753
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_turbo",
+    "samples": 8,
+    "median": 30.830744016051597,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.36449093722315873,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.3546316991184813,
+    "ratio_max": 0.376668509703026,
+    "wire_bytes_per_application_byte": 1.0395209789276123
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "quic",
+    "samples": 8,
+    "median": 84.63661482576214,
+    "p99_ms": null,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 1.0577306747436523
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp",
+    "samples": 8,
+    "median": 0.015472,
+    "p99_ms": 0.024019,
+    "median_ratio_to_quic": 0.5881071178364001,
+    "wins_vs_quic": 8,
+    "ratio_min": 0.5753196009256099,
+    "ratio_max": 0.5967754289215687,
+    "wire_bytes_per_application_byte": 3.85765625
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_fast",
+    "samples": 8,
+    "median": 0.015389,
+    "p99_ms": 0.026857,
+    "median_ratio_to_quic": 0.5848622709249094,
+    "wins_vs_quic": 8,
+    "ratio_min": 0.5678775571600481,
+    "ratio_max": 0.5992647058823529,
+    "wire_bytes_per_application_byte": 3.85765625
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_turbo",
+    "samples": 8,
+    "median": 0.0153995,
+    "p99_ms": 0.0338105,
+    "median_ratio_to_quic": 0.5868204888558909,
+    "wins_vs_quic": 8,
+    "ratio_min": 0.5672345603894129,
+    "ratio_max": 0.604204963235294,
+    "wire_bytes_per_application_byte": 3.85765625
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "quic",
+    "samples": 8,
+    "median": 0.026255,
+    "p99_ms": 0.039686,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 4.421875
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "kcp",
+    "samples": 8,
+    "median": 0.0163005,
+    "p99_ms": 0.017186,
+    "median_ratio_to_quic": 0.604827045832522,
+    "wins_vs_quic": 8,
+    "ratio_min": 0.5672922447787353,
+    "ratio_max": 0.6086548918138522,
+    "wire_bytes_per_application_byte": 2.303603515625
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "kcp_fast",
+    "samples": 8,
+    "median": 0.016338,
+    "p99_ms": 0.024903500000000002,
+    "median_ratio_to_quic": 0.6041423079805375,
+    "wins_vs_quic": 8,
+    "ratio_min": 0.5781729224477873,
+    "ratio_max": 0.6115367614557241,
+    "wire_bytes_per_application_byte": 2.303603515625
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "kcp_turbo",
+    "samples": 8,
+    "median": 0.0163705,
+    "p99_ms": 0.017236,
+    "median_ratio_to_quic": 0.6039971209296191,
+    "wins_vs_quic": 8,
+    "ratio_min": 0.6001701875763069,
+    "ratio_max": 0.6222297221284734,
+    "wire_bytes_per_application_byte": 2.303603515625
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "protocol": "quic",
+    "samples": 8,
+    "median": 0.027083,
+    "p99_ms": 0.0443745,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 2.342890625
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp",
+    "samples": 8,
+    "median": 0.05319411808754271,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.01775896868259089,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.015903330766535342,
+    "ratio_max": 0.019780438664900243,
+    "wire_bytes_per_application_byte": 1.0386714935302734
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_fast",
+    "samples": 8,
+    "median": 0.3170683190139119,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.1065650153305805,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.07627617944820986,
+    "ratio_max": 0.11604539380506466,
+    "wire_bytes_per_application_byte": 1.0386714935302734
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_turbo",
+    "samples": 8,
+    "median": 10.181829162229823,
+    "p99_ms": null,
+    "median_ratio_to_quic": 3.3924485821434764,
+    "wins_vs_quic": 8,
+    "ratio_min": 2.7271276418950543,
+    "ratio_max": 3.8079109857376263,
+    "wire_bytes_per_application_byte": 1.0398616790771484
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "quic",
+    "samples": 8,
+    "median": 2.99594258509865,
+    "p99_ms": null,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 1.0569849014282227
+  },
+  {
+    "condition": "rtt20",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp",
+    "samples": 8,
+    "median": 20.1843195,
+    "p99_ms": 21.2972725,
+    "median_ratio_to_quic": 0.9987540078729683,
+    "wins_vs_quic": 7,
+    "ratio_min": 0.9968386895028065,
+    "ratio_max": 1.0002940699916318,
+    "wire_bytes_per_application_byte": 3.829947916666667
+  },
+  {
+    "condition": "rtt20",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_fast",
+    "samples": 8,
+    "median": 20.189760999999997,
+    "p99_ms": 22.675050499999998,
+    "median_ratio_to_quic": 0.998343715450247,
+    "wins_vs_quic": 6,
+    "ratio_min": 0.9969797897328475,
+    "ratio_max": 1.0006298534380833,
+    "wire_bytes_per_application_byte": 3.829947916666667
+  },
+  {
+    "condition": "rtt20",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_turbo",
+    "samples": 8,
+    "median": 20.181139,
+    "p99_ms": 23.0909975,
+    "median_ratio_to_quic": 0.9988594197805365,
+    "wins_vs_quic": 6,
+    "ratio_min": 0.9961002496765154,
+    "ratio_max": 1.0011141693691994,
+    "wire_bytes_per_application_byte": 3.829947916666667
+  },
+  {
+    "condition": "rtt20",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "quic",
+    "samples": 8,
+    "median": 20.227801499999998,
+    "p99_ms": 25.483576,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 4.365104166666667
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp",
+    "samples": 8,
+    "median": 0.0303338670629718,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.01597143642794159,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.011416215992740725,
+    "ratio_max": 0.050290191619593534,
+    "wire_bytes_per_application_byte": 1.0583629608154297
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_fast",
+    "samples": 8,
+    "median": 0.1686888731175972,
+    "p99_ms": null,
+    "median_ratio_to_quic": 0.08432755950811874,
+    "wins_vs_quic": 0,
+    "ratio_min": 0.06389734898710157,
+    "ratio_max": 0.3095823909606457,
+    "wire_bytes_per_application_byte": 1.0583629608154297
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "kcp_turbo",
+    "samples": 8,
+    "median": 4.509785915662743,
+    "p99_ms": null,
+    "median_ratio_to_quic": 2.2787523845208018,
+    "wins_vs_quic": 8,
+    "ratio_min": 1.1737838723215837,
+    "ratio_max": 6.6740951851849575,
+    "wire_bytes_per_application_byte": 1.0517864227294922
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "protocol": "quic",
+    "samples": 8,
+    "median": 1.9759407050825157,
+    "p99_ms": null,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 1.069930076599121
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp",
+    "samples": 8,
+    "median": 20.312435999999998,
+    "p99_ms": 185.5017285,
+    "median_ratio_to_quic": 0.9988960690531019,
+    "wins_vs_quic": 5,
+    "ratio_min": 0.9938212612254146,
+    "ratio_max": 1.011306564409117,
+    "wire_bytes_per_application_byte": 3.88203125
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_fast",
+    "samples": 8,
+    "median": 20.246283499999997,
+    "p99_ms": 56.620309,
+    "median_ratio_to_quic": 0.9978027217860455,
+    "wins_vs_quic": 6,
+    "ratio_min": 0.9924863814654382,
+    "ratio_max": 1.007266577098999,
+    "wire_bytes_per_application_byte": 3.88203125
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "kcp_turbo",
+    "samples": 8,
+    "median": 20.214404000000002,
+    "p99_ms": 55.931428,
+    "median_ratio_to_quic": 0.9976764970399645,
+    "wins_vs_quic": 7,
+    "ratio_min": 0.9923984599439143,
+    "ratio_max": 1.0196781293530899,
+    "wire_bytes_per_application_byte": 3.88203125
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "echo",
+    "payload": 64,
+    "protocol": "quic",
+    "samples": 8,
+    "median": 20.284551999999998,
+    "p99_ms": 67.80916500000001,
+    "median_ratio_to_quic": 1.0,
+    "wins_vs_quic": 0,
+    "ratio_min": 1.0,
+    "ratio_max": 1.0,
+    "wire_bytes_per_application_byte": 4.416145833333333
+  }
+]

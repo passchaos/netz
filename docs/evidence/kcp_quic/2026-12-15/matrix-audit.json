@@ -1,0 +1,16 @@
+{
+  "verified_trials": 224,
+  "verified_rows": 28,
+  "minimum_pairs": 8,
+  "binary_sha256": "7214c444212a9c1f2425e898d1f21b81d7ce43ed5963062adc29bcc08ebb72bb",
+  "losses": {
+    "rtt20": [
+      23552,
+      0
+    ],
+    "rtt20_loss1": [
+      24364,
+      225
+    ]
+  }
+}

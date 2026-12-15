@@ -1,0 +1,1 @@
+{"protocol":"kcp_fast","role":"server","mode":"echo","iterations":60,"warmup":5,"payload_bytes":64,"total_bytes":3840,"checksum":427110,"elapsed_ns":1215446372,"p50_ns":20175923,"p99_ns":21860323,"sent_bytes":7353,"sent_datagrams":67,"received_bytes":7354,"received_datagrams":67,"kcp_retransmits":0}

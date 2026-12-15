@@ -128,3 +128,4 @@ zig build verify-evidence
 ```
 
 - [KCP](kcp.md): native reliable UDP ARQ, configuration, and official ikcp interop.
+- [KCP / QUIC performance](benchmarks/kcp-quic.md): verified real UDP echo and bulk comparison.
