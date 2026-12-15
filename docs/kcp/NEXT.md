@@ -98,3 +98,9 @@ Authenticated close metadata now validates before changing remote EOF, and
 authenticated abort returns ConnectionClosed. Two focused regressions raise
 the current Debug gate to 74 tests; the fixed production baseline binaries
 remain at 562da769c.
+
+The first full production baseline launch failed because copied binaries lacked
+executable mode; no protocol workload ran. All 448 failures are retained under
+production-baseline/. Executable modes and input validation/cleanup are fixed;
+new measurements must use production-baseline-v2/ and the fixed native source
+manifest at 562da769c, rather than overwriting the failed run.

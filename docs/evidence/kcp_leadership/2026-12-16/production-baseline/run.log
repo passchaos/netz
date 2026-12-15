@@ -1,0 +1,897 @@
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": false, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": false, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 2, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 3, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 4, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 5, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 6, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 7, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 8, "implementation": "netz", "protocol": "native_fec_immediate"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+FAIL kcp-go: [Errno 10] No child processes
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+FAIL netz: [Errno 10] No child processes
+[]

@@ -69,15 +69,23 @@ def main():
         parser.error('output must be new or empty; preserve earlier evidence')
     args.output.mkdir(parents=True,exist_ok=True)
     binaries = {key:value.resolve() for key,value in [('netz',args.native),('kcp-go',args.reference)]}
+    for implementation,binary in binaries.items():
+        if not binary.is_file() or not os.access(binary,os.X_OK):
+            parser.error(f'{implementation} binary is missing or not executable: {binary}')
     manifest = json.loads(args.reference.with_suffix('.manifest.json').read_text())
     reference_hash = hashlib.sha256(binaries['kcp-go'].read_bytes()).hexdigest()
     if manifest['reference_commit'] != 'f7d332cad5a5abc5ded9bc02f89f81803ffff866' or manifest['binary_sha256'] != reference_hash:
         parser.error('reference manifest does not match pinned binary')
+    native_manifest_path = args.native.with_suffix('.manifest.json')
+    native_manifest = json.loads(native_manifest_path.read_text()) if native_manifest_path.exists() else None
+    if native_manifest and native_manifest['binary_sha256']!=hashlib.sha256(binaries['netz'].read_bytes()).hexdigest():
+        parser.error('native source manifest does not match fixed binary')
     sources = [ROOT/'bench_peer.zig',ROOT/'native/transport.zig',ROOT/'benchmark.py',Path(__file__).resolve(),Path(__file__).resolve().parent/'reference/main.go']
-    result = {'schema':1,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+    runner_commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+    result = {'schema':1,'source_commit':native_manifest['source_commit'] if native_manifest else runner_commit,'runner_source_commit':runner_commit,'native_build':native_manifest,
               'binary_sha256':{key:hashlib.sha256(value.read_bytes()).hexdigest() for key,value in binaries.items()},
               'reference_build':manifest,'benchmark_sources':{str(p.relative_to(Path.cwd())):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
-              'runtime_sources':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src/kcp').rglob('*.zig'))},
+              'runtime_sources':native_manifest['runtime_sources'] if native_manifest else {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src/kcp').rglob('*.zig'))},
               'zig_version':subprocess.check_output(['zig','version'],text=True).strip(),
               'host':platform.platform(),'cpus':dict(zip(['client','server','relay'],cpus)), 'controller_cpu':controller_cpu, 'load_before':os.getloadavg(),
               'requested_pairs':args.pairs,'requested_conditions':args.conditions,'requested_cases':args.cases,'requested_fec':args.fec,'requested_congestion':args.congestion,'quick':args.quick,'mtu':1280,'windows_segments':256,'interval_ms':10,'nodelay':1,'fast_resend':2,

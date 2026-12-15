@@ -35,6 +35,11 @@ uses the PSK directly with random nonces. Sustained AES-256-GCM is compared;
 these different security/close semantics must not be presented as equivalent.
 
 At least eight alternating rounds are used, on fixed client/server/relay CPUs.
+Fixed native copies can carry a `.manifest.json` with their source revision,
+KCP source hashes and binary hash; the runner validates it so later source
+changes cannot be attributed to an older binary. Preserve executable mode when
+copying binaries. Nonexecutable inputs are rejected before starting any trials.
+
 All raw logs and failures are preserved; a new/empty output directory is
 required. The checker reconstructs requested coverage, verifies both checksums
 and sender completion, and recomputes paired ratios/bootstrap uncertainty.

@@ -9,6 +9,7 @@ from pathlib import Path
 import platform
 import random
 import select
+import signal
 import socket
 import statistics
 import subprocess
@@ -87,7 +88,10 @@ def wait_child(process, deadline):
             return {"exit_code": process.returncode, "user_s": usage.ru_utime,
                     "system_s": usage.ru_stime, "max_rss_kib": usage.ru_maxrss}
         if time.monotonic() >= deadline:
-            process.kill()
+            try:
+                os.kill(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
             _, status, _ = os.wait4(process.pid, 0)
             process.returncode = os.waitstatus_to_exitcode(status)
             raise TimeoutError(f"benchmark process {process.pid} exceeded deadline")
@@ -139,9 +143,18 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
     finally:
         for process in processes.values():
             if process.returncode is None:
-                process.kill()
-                os.wait4(process.pid, 0)
-                process.returncode = -9
+                # Popen.kill() first polls/reaps an already exited child; a
+                # following wait4 then masks the original peer error with
+                # ECHILD. Keep this cleanup independent of Popen's reaper.
+                try:
+                    os.kill(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                try:
+                    _, status, _ = os.wait4(process.pid, 0)
+                    process.returncode = os.waitstatus_to_exitcode(status)
+                except ChildProcessError:
+                    process.returncode = -9
         for handle in handles.values():
             handle.close()
         if relay:
