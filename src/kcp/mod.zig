@@ -2,6 +2,7 @@
 //! A session has no sockets, handshake, authentication, encryption, FEC or
 //! multiplexing. The application establishes a matching conversation ID,
 //! supplies monotonic time, and carries output datagrams over its UDP runtime.
+pub const fec = @import("fec/mod.zig");
 pub const wire = @import("wire.zig");
 pub const Session = @import("session.zig").Session;
 pub const Config = @import("session.zig").Config;
@@ -9,6 +10,7 @@ pub const Output = @import("session.zig").Output;
 pub const Stats = @import("session.zig").Stats;
 test {
     _ = wire;
+    _ = fec;
     _ = @import("session_test.zig");
     _ = @import("ack_test.zig");
 }

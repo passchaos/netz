@@ -91,3 +91,17 @@ The [KCP / QUIC real UDP comparison](benchmarks/kcp-quic.md) documents
 `zig build bench-kcp-quic`, its configuration, delivery verification and timing scope.
 
 For matching-policy implementation comparisons, run `zig build bench-kcp-ikcp -Doptimize=ReleaseFast`. The [acceptance contract](kcp/ACCEPTANCE.md) tracks the full production transport and performance objective.
+
+`netz.kcp.fec.Codec` supplies systematic Reed-Solomon coding compatible with
+kcp-go's default GF(256) Vandermonde matrix. Create it with a positive data and
+parity shard count whose sum is at most 256. Supply distinct, equally sized
+mutable buffers for all shards. `encode` fills parity without allocating or
+changing data shards. `reconstruct` accepts a presence bitmap and caller-owned
+missing buffers; it recovers from up to the configured parity count of erasures.
+All validation and fallible allocation complete before recovered bytes change.
+The codec does not guess corrupted shards; authenticated transport must decide
+which shards are present and valid before calling it.
+
+The codec includes exact interoperability fixtures from
+`github.com/klauspost/reedsolomon v1.14.2`. Packet framing, group expiry and
+production UDP integration are tracked separately by the acceptance contract.
