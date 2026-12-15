@@ -1,0 +1,1118 @@
+{
+  "schema": 1,
+  "pairs": 8,
+  "iterations": 100,
+  "counts": [
+    256
+  ],
+  "payloads": [
+    1024
+  ],
+  "fec_profiles": [
+    "on"
+  ],
+  "shapes": [
+    "native_shared"
+  ],
+  "executors": 1,
+  "cpus": [
+    7,
+    8
+  ],
+  "binaries": {
+    "baseline": {
+      "source_commit": "70212af3bfc57dbd3266e31bf9e3c68c3fccae92",
+      "runtime_patch": "diff --git a/src/kcp/runtime/admission.zig b/src/kcp/runtime/admission.zig\nindex 4a379902d..99e1ca595 100644\n--- a/src/kcp/runtime/admission.zig\n+++ b/src/kcp/runtime/admission.zig\n@@ -11,7 +11,7 @@ pub const ClientState = struct {\n     out: [hs.wire.cookie_size]u8,\n     out_len: usize,\n     deadline: std.Io.Clock.Timestamp,\n-    has_peer: bool = false,\n+    peer_instance: ?u64 = null,\n     connected: bool = false,\n     last_sent: u64 = 0,\n     cookie_at: u64 = 0,\n@@ -44,18 +44,18 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres\n             .accepted => {\n                 var response = try p.client.accept(bytes, self.options.psk);\n                 defer std.crypto.secureZero(u8, &response.master);\n-                if (p.has_peer) {\n-                    const old = try self.peer(p.id);\n+                if (p.peer_instance) |instance| {\n+                    const old = try self.peerInstance(p.id, instance);\n                     if (bytes.len == old.accepted.len and std.mem.eql(u8, bytes, &old.accepted)) {\n                         try old.send(.connect_ack, &.{});\n                         return;\n                     }\n-                    self.remove(p.id);\n-                    p.has_peer = false;\n+                    self.removeInstance(p.id, instance);\n+                    p.peer_instance = null;\n                 }\n                 const created = try self.create(p.id, from, response.master, p.client.hello[16..48].*, response.server_nonce, p.client.parameters, response.parameters, false);\n                 @memcpy(&created.accepted, bytes);\n-                p.has_peer = true;\n+                p.peer_instance = created.instance;\n                 try created.send(.connect_ack, &.{});\n                 p.last_sent = now;\n                 return;\n@@ -76,6 +76,10 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres\n         .hello => {\n             if (bytes.len != hs.wire.hello_size) return error.InvalidHandshake;\n             try hs.wire.verify(bytes, self.options.psk);\n+            if (self.pending.contains(h.connection_id)) {\n+                try reject(self, bytes, from);\n+                return;\n+            }\n             const client = try hs.wire.Parameters.decode(bytes[80..92]);\n             var selected = self.options.parameters;\n             selected.mtu = @min(selected.mtu, client.mtu);\n@@ -92,6 +96,10 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres\n         },\n         .finish => {\n             try server.validate(bytes, from, @truncate(now / 5000), self.options.psk);\n+            if (self.pending.contains(h.connection_id)) {\n+                try reject(self, bytes, from);\n+                return;\n+            }\n             if (self.peers.get(h.connection_id)) |old| {\n                 if (old.local_source) |expected| {\n                     const actual = self.operation_source orelse return error.InvalidHandshake;\n@@ -135,8 +143,8 @@ pub fn tick(self: *Impl, now: u64) !void {\n             continue;\n         }\n         if (p.last_sent != 0 and now - p.last_sent < 100) continue;\n-        if (p.has_peer) {\n-            const peer = self.peer(p.id) catch |err| {\n+        if (p.peer_instance) |instance| {\n+            const peer = self.peerInstance(p.id, instance) catch |err| {\n                 p.failure = err;\n                 self.changed();\n                 continue;\n@@ -192,7 +200,9 @@ pub fn connect(self: *Impl, address: std.Io.net.IpAddress, deadline: std.Io.Cloc\n         var guard = self.lock();\n         defer guard.unlock();\n         _ = self.pending.remove(id);\n-        if (!pending.connected) self.remove(id);\n+        if (!pending.connected) {\n+            if (pending.peer_instance) |instance| self.removeInstance(id, instance);\n+        }\n         self.changed();\n     }\n     while (true) {\n@@ -202,8 +212,12 @@ pub fn connect(self: *Impl, address: std.Io.net.IpAddress, deadline: std.Io.Cloc\n             return err;\n         }\n         if (pending.connected) {\n+            const instance = pending.peer_instance orelse {\n+                guard.unlock();\n+                return error.ConnectionClosed;\n+            };\n             guard.unlock();\n-            return .{ .owner = self, .id = id };\n+            return .{ .owner = self, .id = id, .instance = instance };\n         }\n         const generation = self.generation;\n         guard.unlock();\ndiff --git a/src/kcp/runtime/close_test.zig b/src/kcp/runtime/close_test.zig\nindex 9f7023c3a..b351683ef 100644\n--- a/src/kcp/runtime/close_test.zig\n+++ b/src/kcp/runtime/close_test.zig\n@@ -74,7 +74,7 @@ test \"close output failure retains closing state and rejects subsequent writes\"\n     try std.testing.expectError(error.SystemResources, peer.closing(.graceful));\n     try std.testing.expect(peer.local_closing);\n     try std.testing.expectEqual(@import(\"types.zig\").Status.closing, peer.status);\n-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };\n+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };\n     try std.testing.expectError(error.ConnectionClosed, conn.sendWithTimeout(\"late write\", .fromSeconds(1)));\n     try std.testing.expectEqual(@as(usize, 0), peer.session.pendingSend());\n }\ndiff --git a/src/kcp/runtime/connection.zig b/src/kcp/runtime/connection.zig\nindex 907cf3bdf..1a7f0fc0d 100644\n--- a/src/kcp/runtime/connection.zig\n+++ b/src/kcp/runtime/connection.zig\n@@ -8,10 +8,11 @@ const Direction = enum { read, write };\n pub const Connection = struct {\n     owner: *Impl,\n     id: u64,\n+    instance: u64,\n     fn acquire(self: *Connection, direction: Direction, deadline: std.Io.Clock.Timestamp) !void {\n         while (true) {\n             var guard = try self.owner.lockBefore(deadline);\n-            const p = self.owner.peer(self.id) catch |err| {\n+            const p = self.owner.peerInstance(self.id, self.instance) catch |err| {\n                 guard.unlock();\n                 return err;\n             };\n@@ -33,6 +34,7 @@ pub const Connection = struct {\n         var guard = self.owner.lock();\n         defer guard.unlock();\n         if (self.owner.peers.get(self.id)) |p| {\n+            if (p.instance != self.instance) return;\n             switch (direction) {\n                 .read => p.read_busy = false,\n                 .write => p.write_busy = false,\n@@ -91,7 +93,7 @@ pub const Connection = struct {\n             const generation = self.owner.generation;\n             const queued = queued: {\n                 defer guard.unlock();\n-                const p = try self.owner.peer(self.id);\n+                const p = try self.owner.peerInstance(self.id, self.instance);\n                 if (p.local.stream and committed.* == bytes.len) return;\n                 break :queued try self.queue(bytes, committed, p);\n             };\n@@ -122,7 +124,7 @@ pub const Connection = struct {\n             const generation = self.owner.generation;\n             {\n                 defer guard.unlock();\n-                const p = try self.owner.peer(self.id);\n+                const p = try self.owner.peerInstance(self.id, self.instance);\n                 if (p.start < p.end) {\n                     defer p.reschedule(self.owner.operation_now_ms);\n                     const count = @min(out.len, p.end - p.start);\n@@ -166,7 +168,7 @@ pub const Connection = struct {\n             var generation: u64 = undefined;\n             {\n                 defer guard.unlock();\n-                const p = try self.owner.peer(self.id);\n+                const p = try self.owner.peerInstance(self.id, self.instance);\n                 if (p.status == .draining) return;\n                 defer p.reschedule(self.owner.operation_now_ms);\n                 p.start = p.end;\n@@ -192,13 +194,13 @@ pub const Connection = struct {\n     pub fn localAddress(self: Connection) !std.Io.net.IpAddress {\n         var guard = self.owner.lock();\n         defer guard.unlock();\n-        const p = try self.owner.peer(self.id);\n+        const p = try self.owner.peerInstance(self.id, self.instance);\n         return if (p.local_source) |source| source.address else self.owner.socket.raw.address;\n     }\n     pub fn remoteAddress(self: Connection) !std.Io.net.IpAddress {\n         var guard = self.owner.lock();\n         defer guard.unlock();\n-        return (try self.owner.peer(self.id)).address;\n+        return (try self.owner.peerInstance(self.id, self.instance)).address;\n     }\n     /// Zero when the authenticated handshake did not enable datagrams.\n     pub fn maxDatagramSize(self: Connection) usize {\n@@ -221,6 +223,6 @@ pub const Connection = struct {\n     pub fn abort(self: *Connection) void {\n         var guard = self.owner.lock();\n         defer guard.unlock();\n-        self.owner.remove(self.id);\n+        self.owner.removeInstance(self.id, self.instance);\n     }\n };\ndiff --git a/src/kcp/runtime/datagrams.zig b/src/kcp/runtime/datagrams.zig\nindex 02bb5a401..3d80487e0 100644\n--- a/src/kcp/runtime/datagrams.zig\n+++ b/src/kcp/runtime/datagrams.zig\n@@ -49,13 +49,13 @@ pub fn capacity(peer: *Peer) usize {\n pub fn maximum(conn: Connection) usize {\n     var guard = conn.owner.lock();\n     defer guard.unlock();\n-    const p = conn.owner.peers.get(conn.id) orelse return 0;\n+    const p = conn.owner.peerInstance(conn.id, conn.instance) catch return 0;\n     return capacity(p);\n }\n pub fn send(conn: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timestamp) !void {\n     var guard = try conn.owner.lockBefore(deadline);\n     defer guard.unlock();\n-    const p = try conn.owner.peer(conn.id);\n+    const p = try conn.owner.peerInstance(conn.id, conn.instance);\n     const max = capacity(p);\n     if (max == 0) return error.DatagramsUnsupported;\n     if (bytes.len > max) return error.DatagramTooLarge;\n@@ -70,7 +70,7 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !\n         const generation = conn.owner.generation;\n         {\n             defer guard.unlock();\n-            const p = try conn.owner.peer(conn.id);\n+            const p = try conn.owner.peerInstance(conn.id, conn.instance);\n             if (capacity(p) == 0) return error.DatagramsUnsupported;\n             const q = &p.datagrams.?;\n             if (q.peek()) |bytes| {\ndiff --git a/src/kcp/runtime/endpoint.zig b/src/kcp/runtime/endpoint.zig\nindex a8a5c734d..a7b6fe2f8 100644\n--- a/src/kcp/runtime/endpoint.zig\n+++ b/src/kcp/runtime/endpoint.zig\n@@ -96,8 +96,9 @@ pub const Endpoint = struct {\n             var guard = try self.impl.lockBefore(deadline);\n             if (self.impl.accepted.items.len > 0) {\n                 const id = self.impl.accepted.orderedRemove(0);\n+                const instance = self.impl.peers.get(id).?.instance;\n                 guard.unlock();\n-                return .{ .owner = self.impl, .id = id };\n+                return .{ .owner = self.impl, .id = id, .instance = instance };\n             }\n             const generation = self.impl.generation;\n             guard.unlock();\ndiff --git a/src/kcp/runtime/fast_socket_test.zig b/src/kcp/runtime/fast_socket_test.zig\nindex 4271e28ee..f2dd139e5 100644\n--- a/src/kcp/runtime/fast_socket_test.zig\n+++ b/src/kcp/runtime/fast_socket_test.zig\n@@ -66,7 +66,7 @@ test \"cancelled busy native receive yields after committing packet and releasing\n     endpoint.impl.socket.fast_received = 63;\n     try std.testing.expectError(error.Canceled, endpoint.poll(until));\n     try std.testing.expect(Probe.unlocked and Probe.queued);\n-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };\n+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };\n     var out: [4]u8 = undefined;\n     try std.testing.expectEqual(out.len, try conn.readWithTimeout(&out, .fromSeconds(1)));\n     try std.testing.expectEqualStrings(\"keep\", &out);\ndiff --git a/src/kcp/runtime/lifecycle_test.zig b/src/kcp/runtime/lifecycle_test.zig\nindex 488855cb0..9fdd5c5f0 100644\n--- a/src/kcp/runtime/lifecycle_test.zig\n+++ b/src/kcp/runtime/lifecycle_test.zig\n@@ -37,7 +37,7 @@ test \"authenticated abort is a connection error rather than a graceful EOF\" {\n     var close: [9]u8 = @splat(0);\n     close[8] = 1;\n     _ = try peer.input(.{ .header = .{ .kind = .close, .connection_id = 42, .epoch = 0, .packet_number = 0, .seen_epoch = 0 }, .bytes = &close, .key_updated = false });\n-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };\n+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };\n     var out: [1]u8 = undefined;\n     try std.testing.expectError(error.ConnectionClosed, conn.readWithTimeout(&out, .fromSeconds(1)));\n }\n@@ -90,7 +90,7 @@ test \"UDP endpoint initialization releases every allocator failure point\" {\n fn inputStream(peer: *Peer, sequence: u32, bytes: []const u8) !void {\n     const wire = @import(\"../wire.zig\");\n     var packet: [wire.overhead + 32]u8 = undefined;\n-    (wire.Header{ .conv = @truncate(peer.id), .command = .push, .window = 256, .sequence = sequence, .length = @intCast(bytes.len) }).encode(packet[0..wire.overhead]);\n+    (wire.Header{ .conv = @truncate(peer.timer.id), .command = .push, .window = 256, .sequence = sequence, .length = @intCast(bytes.len) }).encode(packet[0..wire.overhead]);\n     @memcpy(packet[wire.overhead..][0..bytes.len], bytes);\n     try peer.session.inputAt(packet[0 .. wire.overhead + bytes.len], 100);\n }\n@@ -103,7 +103,7 @@ test \"stream reads preserve prefixes empty ARQ segments and expired deadline sta\n     const peer = try endpoint.impl.create(42, endpoint.address(), psk, [_]u8{1} ** 32, [_]u8{2} ** 32, .{}, .{}, false);\n     try inputStream(peer, 0, \"\");\n     try inputStream(peer, 1, \"abcdef\");\n-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };\n+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };\n     var prefix: [2]u8 = undefined;\n     try std.testing.expectEqual(prefix.len, try conn.readWithTimeout(&prefix, .fromSeconds(1)));\n     try std.testing.expectEqualStrings(\"ab\", &prefix);\ndiff --git a/src/kcp/runtime/mod.zig b/src/kcp/runtime/mod.zig\nindex e49644c05..601971588 100644\n--- a/src/kcp/runtime/mod.zig\n+++ b/src/kcp/runtime/mod.zig\n@@ -17,5 +17,6 @@ test {\n     _ = @import(\"source_socket.zig\");\n     _ = @import(\"source_test.zig\");\n     _ = @import(\"timer_test.zig\");\n+    _ = @import(\"generation_test.zig\");\n     _ = @import(\"datagrams_test.zig\");\n }\ndiff --git a/src/kcp/runtime/owner.zig b/src/kcp/runtime/owner.zig\nindex 574114e8a..5a3af152d 100644\n--- a/src/kcp/runtime/owner.zig\n+++ b/src/kcp/runtime/owner.zig\n@@ -32,6 +32,7 @@ pub const Impl = struct {\n     operation_now_ms: u64 = 0,\n     operation_source: ?@import(\"source_info.zig\").Info = null,\n     stats: types.Stats = .{},\n+    next_instance: u64 = 1,\n \n     pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {\n         if (deadline.clock != .awake) return error.InvalidDeadline;\n@@ -75,6 +76,15 @@ pub const Impl = struct {\n     pub fn peer(self: *Impl, id: u64) !*Peer {\n         return self.peers.get(id) orelse error.ConnectionClosed;\n     }\n+    pub fn peerInstance(self: *Impl, id: u64, instance: u64) !*Peer {\n+        const p = try self.peer(id);\n+        if (p.instance != instance) return error.ConnectionClosed;\n+        return p;\n+    }\n+    pub fn removeInstance(self: *Impl, id: u64, instance: u64) void {\n+        const p = self.peers.get(id) orelse return;\n+        if (p.instance == instance) self.remove(id);\n+    }\n     pub fn remove(self: *Impl, id: u64) void {\n         if (self.peers.fetchRemove(id)) |entry| {\n             self.timers.remove(&entry.value.timer);\n@@ -101,7 +111,7 @@ pub const Impl = struct {\n         const c = self.counts();\n         var count = c.active + c.pending;\n         var it = self.pending.valueIterator();\n-        while (it.next()) |p| if (!p.*.has_peer) {\n+        while (it.next()) |p| if (p.*.peer_instance == null) {\n             count += 1;\n         };\n         return count;\n@@ -110,6 +120,7 @@ pub const Impl = struct {\n         // One wire ID must retain one peer and one indexed timer. In particular,\n         // an accepted outgoing handshake cannot replace an admitted server peer.\n         if (self.peers.contains(id)) return error.ConnectionIdCollision;\n+        if (self.next_instance == std.math.maxInt(u64)) return error.ConnectionInstanceExhausted;\n         // Bound retained peers as well as active/pending admission. Repeated\n         // local reconnects cannot grow draining storage without a limit.\n         if (self.peers.count() >= self.timers.storage.len) return error.ConnectionLimit;\n@@ -119,6 +130,7 @@ pub const Impl = struct {\n         try p.init(self, id, address, master, nonce, server_nonce, local, remote, server);\n         errdefer p.deinit();\n         try self.peers.put(id, p);\n+        self.next_instance += 1;\n         p.reschedule(self.operation_now_ms);\n         return p;\n     }\ndiff --git a/src/kcp/runtime/peer.zig b/src/kcp/runtime/peer.zig\nindex 79702757e..d94ef33d8 100644\n--- a/src/kcp/runtime/peer.zig\n+++ b/src/kcp/runtime/peer.zig\n@@ -9,7 +9,7 @@ const types = @import(\"types.zig\");\n const datagram = @import(\"datagrams.zig\");\n pub const Peer = struct {\n     owner: *Impl,\n-    id: u64,\n+    instance: u64,\n     timer: @import(\"timer_queue.zig\").Node,\n     address: std.Io.net.IpAddress,\n     local_source: ?@import(\"source_info.zig\").Info = null,\n@@ -54,7 +54,7 @@ pub const Peer = struct {\n         errdefer session.deinit();\n         session.remote_window = remote.receive_window;\n         const now = owner.operation_now_ms;\n-        self.* = .{ .owner = owner, .id = id, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };\n+        self.* = .{ .owner = owner, .instance = owner.next_instance, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };\n         errdefer std.crypto.secureZero(u8, std.mem.asBytes(&self.keys));\n         if (local.datagrams and remote.datagrams) self.datagrams = try datagram.Queue.init(allocator, owner.options.max_queued_datagrams, owner.options.max_queued_datagram_bytes);\n         errdefer if (self.datagrams) |*q| q.deinit();\n@@ -157,7 +157,7 @@ pub const Peer = struct {\n                     // Every fresh authenticated retry needs confirmation: the\n                     // first pong may have been lost after server admission.\n                     try self.send(.pong, &.{});\n-                    if (admitted) return .{ .accepted = self.id };\n+                    if (admitted) return .{ .accepted = self.timer.id };\n                 }\n             },\n             .ping => try self.send(.pong, &.{}),\n@@ -178,7 +178,7 @@ pub const Peer = struct {\n                 if (self.reason != .graceful or try self.finishRemote()) {\n                     self.status = .draining;\n                     self.drain_until = now + self.owner.options.drain_timeout_ms;\n-                    return .{ .closed = .{ .id = self.id, .reason = self.reason } };\n+                    return .{ .closed = .{ .id = self.timer.id, .reason = self.reason } };\n                 }\n             },\n             .close_ack => {\n@@ -186,7 +186,7 @@ pub const Peer = struct {\n                 self.close_ack = true;\n                 self.status = .draining;\n                 self.drain_until = now + self.owner.options.drain_timeout_ms;\n-                return .{ .closed = .{ .id = self.id, .reason = self.reason } };\n+                return .{ .closed = .{ .id = self.timer.id, .reason = self.reason } };\n             },\n             .oob => {\n                 const q = if (self.datagrams) |*q| q else return error.UnsupportedPacket;\n@@ -196,12 +196,12 @@ pub const Peer = struct {\n                     return null;\n                 }\n                 self.owner.stats.received_oob += 1;\n-                return .{ .datagram = self.id };\n+                return .{ .datagram = self.timer.id };\n             },\n         }\n         if (self.status != .draining) {\n             if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try self.session.flush();\n-            if (self.session.peekSize() != null) return .{ .readable = self.id };\n+            if (self.session.peekSize() != null) return .{ .readable = self.timer.id };\n         }\n         return null;\n     }\ndiff --git a/src/kcp/runtime/pump.zig b/src/kcp/runtime/pump.zig\nindex 978843ca4..defc75abe 100644\n--- a/src/kcp/runtime/pump.zig\n+++ b/src/kcp/runtime/pump.zig\n@@ -15,7 +15,7 @@ fn tick(self: *Impl, now: u64) !?types.Event {\n         const p = self.peers.get(timer.id).?;\n         self.stats.timer_visits += 1;\n         if (p.status == .draining) {\n-            self.remove(p.id);\n+            self.remove(p.timer.id);\n             continue;\n         }\n         defer p.rescheduleAfterTick(now);\n@@ -24,13 +24,13 @@ fn tick(self: *Impl, now: u64) !?types.Event {\n             p.status = .draining;\n             p.drain_until = now + self.options.drain_timeout_ms;\n             self.changed();\n-            if (event == null) event = .{ .closed = .{ .id = p.id, .reason = .idle } };\n+            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = .idle } };\n             continue;\n         }\n         try p.tick(now);\n         if (try p.finishRemote()) {\n             self.changed();\n-            if (event == null) event = .{ .closed = .{ .id = p.id, .reason = p.reason } };\n+            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = p.reason } };\n         }\n     }\n     return event;\n@@ -112,12 +112,12 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {\n     };\n     defer p.reschedule(self.operation_now_ms);\n     if (self.operation_source) |source| p.local_source = source;\n-    if (self.pending.get(p.id)) |pending| {\n-        if (!p.server) pending.connected = true;\n+    if (self.pending.get(p.timer.id)) |pending| {\n+        if (!p.server and pending.peer_instance == p.instance) pending.connected = true;\n     }\n     const was_pending = p.server and p.status == .pending;\n     const result = p.input(opened) catch |err| {\n-        if (was_pending and p.status == .active) self.admitted(p.id);\n+        if (was_pending and p.status == .active) self.admitted(p.timer.id);\n         if (!invalid(err)) return err;\n         self.stats.invalid_packets += 1;\n         return null;\n@@ -125,10 +125,10 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {\n     if (was_pending and p.status != .draining) {\n         if (p.status == .pending) {\n             p.status = .active;\n-            self.admitted(p.id);\n+            self.admitted(p.timer.id);\n             try p.send(.pong, &.{});\n-        } else self.admitted(p.id);\n-        return .{ .accepted = p.id };\n+        } else self.admitted(p.timer.id);\n+        return .{ .accepted = p.timer.id };\n     }\n     return result;\n }\ndiff --git a/src/kcp/runtime/timer_test.zig b/src/kcp/runtime/timer_test.zig\nindex d40abac76..fbdf8ba13 100644\n--- a/src/kcp/runtime/timer_test.zig\n+++ b/src/kcp/runtime/timer_test.zig\n@@ -58,8 +58,8 @@ test \"aborted timed peer leaves no stale timer and retained peer creation is bou\n     _ = try create(endpoint.impl, 42, false);\n     _ = try create(endpoint.impl, 43, false);\n     try std.testing.expectError(error.ConnectionLimit, create(endpoint.impl, 44, false));\n-    var first: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };\n-    var second: runtime.Connection = .{ .owner = endpoint.impl, .id = 43 };\n+    var first: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };\n+    var second: runtime.Connection = .{ .owner = endpoint.impl, .id = 43, .instance = (try endpoint.impl.peer(43)).instance };\n     first.abort();\n     second.abort();\n     const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromMilliseconds(20) });\n@@ -115,7 +115,7 @@ test \"queuing behind a full window still flushes a due retransmission\" {\n     p.session.flush_at = @truncate(now + 1000);\n     p.session.send_buffer.items[0].resend_at = @truncate(now - 1);\n     p.reschedule(now);\n-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };\n+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };\n     try std.testing.expectEqual(@as(usize, 3), try conn.sendWithTimeout(\"two\", .fromSeconds(1)));\n     const received = try receiver.open(&plain, (try remote.receive(io, &packet)).data);\n     const h = try @import(\"../wire.zig\").Header.decode(received.bytes);\n",
+      "new_sources": {
+        "src/kcp/runtime/generation_test.zig": "//! Stale handles cannot target a newly admitted peer reusing the same wire ID.\nconst std = @import(\"std\");\nconst runtime = @import(\"mod.zig\");\nconst backend = @import(\"../../runtime.zig\");\nconst Socket = @import(\"socket.zig\").Socket;\nconst hs = @import(\"../handshake/mod.zig\");\nconst crypto = @import(\"../crypto/mod.zig\");\nconst psk = [_]u8{0x42} ** 32;\nconst Client = struct {\n    socket: Socket,\n    keys: crypto.Context,\n    connection: runtime.Connection,\n    fn deinit(self: *Client) void {\n        self.keys.deinit();\n        self.socket.deinit();\n    }\n    fn abortRemote(self: *Client, server: *runtime.Endpoint) !void {\n        var bytes: [1280]u8 = undefined;\n        var payload: [9]u8 = @splat(0);\n        payload[8] = 1;\n        const deadline = std.Io.Clock.Timestamp.fromNow(server.impl.io, .{ .clock = .awake, .raw = .fromSeconds(5) });\n        try self.socket.send(server.address(), try self.keys.seal(&bytes, .close, &payload), deadline);\n        _ = try server.poll(deadline);\n        while (server.impl.peers.contains(self.connection.id)) _ = try server.poll(deadline);\n    }\n};\nfn connect(server: *runtime.Endpoint, id: u64, salt: u8) !Client {\n    const io = server.impl.io;\n    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(5) });\n    var socket = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    errdefer socket.deinit();\n    var handshake = try hs.Client.init([_]u8{salt} ** 32, [_]u8{salt +% 1} ** 32, id, 0, server.impl.options.parameters, psk);\n    defer handshake.deinit();\n    var buffer: [1280]u8 = undefined;\n    var idle: std.Io.Event = .unset;\n    try socket.send(server.address(), &handshake.hello, deadline);\n    _ = try server.poll(deadline);\n    const challenge = socket.receiveWake(&buffer, deadline, &idle);\n    const finish = try handshake.finish(challenge.packet.?.data, psk);\n    try socket.send(server.address(), &finish, deadline);\n    _ = try server.poll(deadline);\n    const accepted = socket.receiveWake(&buffer, deadline, &idle);\n    var response = try handshake.accept(accepted.packet.?.data, psk);\n    defer std.crypto.secureZero(u8, &response.master);\n    var keys = try crypto.Context.init(response.master, handshake.hello[16..48].*, response.server_nonce, id, response.parameters.suite, .client, .{});\n    errdefer keys.deinit();\n    try socket.send(server.address(), try keys.seal(&buffer, .connect_ack, &.{}), deadline);\n    _ = try server.poll(deadline);\n    const connection = try server.acceptWithDeadline(deadline);\n    const pong = socket.receiveWake(&buffer, deadline, &idle);\n    var plain: [1280]u8 = undefined;\n    try std.testing.expectEqual(crypto.wire.Kind.pong, (try keys.open(&plain, pong.packet.?.data)).header.kind);\n    return .{ .socket = socket, .keys = keys, .connection = connection };\n}\ntest \"expired connection handle cannot read addresses or operate on a reused wire ID\" {\n    var io_backend = try backend.Backend.initWithExecutors(std.testing.allocator, 1);\n    defer io_backend.deinit();\n    const io = io_backend.io();\n    var server = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk, .parameters = .{ .datagrams = true }, .drain_timeout_ms = 1 });\n    defer server.deinit();\n    var first = try connect(&server, 42, 3);\n    defer first.deinit();\n    var stale = first.connection;\n    try first.abortRemote(&server);\n    try std.testing.expectError(error.ConnectionClosed, stale.remoteAddress());\n    var second = try connect(&server, 42, 7);\n    defer second.deinit();\n    defer second.connection.abort();\n    try std.testing.expect((try second.connection.remoteAddress()).eql(&second.socket.raw.address));\n    try std.testing.expectError(error.ConnectionClosed, stale.remoteAddress());\n    try std.testing.expectError(error.ConnectionClosed, stale.localAddress());\n    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(1) });\n    var committed: usize = 0;\n    try std.testing.expectError(error.ConnectionClosed, stale.writeWithDeadline(\"old private data\", &committed, deadline));\n    try std.testing.expectEqual(@as(usize, 0), committed);\n    var output: [16]u8 = undefined;\n    try std.testing.expectError(error.ConnectionClosed, stale.readWithDeadline(&output, deadline));\n    try std.testing.expectError(error.ConnectionClosed, stale.sendDatagramWithDeadline(\"old private data\", deadline));\n    try std.testing.expectError(error.ConnectionClosed, stale.readDatagramWithDeadline(&output, deadline));\n    try std.testing.expectEqual(@as(usize, 0), stale.maxDatagramSize());\n    try std.testing.expectError(error.ConnectionClosed, stale.closeWithDeadline(deadline));\n}\ntest \"aborting an expired handle preserves the newly admitted connection\" {\n    var io_backend = try backend.Backend.initWithExecutors(std.testing.allocator, 1);\n    defer io_backend.deinit();\n    var server = try runtime.Endpoint.bind(std.testing.allocator, io_backend.io(), .{ .ip4 = .loopback(0) }, .{ .psk = psk, .drain_timeout_ms = 1 });\n    defer server.deinit();\n    var first = try connect(&server, 42, 3);\n    defer first.deinit();\n    var stale = first.connection;\n    try first.abortRemote(&server);\n    var second = try connect(&server, 42, 7);\n    defer second.deinit();\n    defer second.connection.abort();\n    stale.abort();\n    try std.testing.expectEqual(@as(usize, 1), server.impl.peers.count());\n    try std.testing.expect((try second.connection.remoteAddress()).eql(&second.socket.raw.address));\n}\n\nfn pendingConnect(endpoint: *runtime.Endpoint, remote: std.Io.net.IpAddress) anyerror!runtime.Connection {\n    return endpoint.connectWithTimeout(remote, .fromSeconds(1));\n}\ntest \"an incoming handshake cannot allocate a peer using an outgoing reserved ID\" {\n    var io_backend = try backend.Backend.initWithExecutors(std.testing.allocator, 1);\n    defer io_backend.deinit();\n    const io = io_backend.io();\n    var endpoint = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk });\n    defer endpoint.deinit();\n    var target = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    defer target.deinit();\n    var incoming = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    defer incoming.deinit();\n    var future = try std.Io.concurrent(io, pendingConnect, .{ &endpoint, target.raw.address });\n    defer if (future.cancel(io)) |value| {\n        var conn = value;\n        conn.abort();\n    } else |_| {};\n    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(2) });\n    var bytes: [1280]u8 = undefined;\n    var idle: std.Io.Event = .unset;\n    const hello = target.receiveWake(&bytes, deadline, &idle);\n    const id = (try hs.wire.Header.decode(hello.packet.?.data)).connection_id;\n    var attacker = try hs.Client.init([_]u8{7} ** 32, [_]u8{8} ** 32, id, 0, .{}, psk);\n    defer attacker.deinit();\n    try incoming.send(endpoint.address(), &attacker.hello, deadline);\n    const response = incoming.receiveWake(&bytes, deadline, &idle);\n    try std.testing.expectEqual(hs.wire.Kind.rejected, (try hs.wire.Header.decode(response.packet.?.data)).kind);\n    try std.testing.expectEqual(@as(usize, 0), endpoint.impl.peers.count());\n    try std.testing.expectEqual(@as(usize, 1), endpoint.impl.pending.count());\n}\n\ntest \"cancelled provisional connect cannot remove a peer it does not own\" {\n    var io_backend = try backend.Backend.initWithExecutors(std.testing.allocator, 1);\n    defer io_backend.deinit();\n    const io = io_backend.io();\n    var endpoint = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk });\n    defer endpoint.deinit();\n    var target = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    defer target.deinit();\n    var future = try std.Io.concurrent(io, pendingConnect, .{ &endpoint, target.raw.address });\n    var joined = false;\n    defer if (!joined) {\n        if (future.cancel(io)) |value| {\n            var conn = value;\n            conn.abort();\n        } else |_| {}\n    };\n    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(2) });\n    var bytes: [1280]u8 = undefined;\n    var idle: std.Io.Event = .unset;\n    const hello = target.receiveWake(&bytes, deadline, &idle);\n    const id = (try hs.wire.Header.decode(hello.packet.?.data)).connection_id;\n    const peer = peer: {\n        var guard = endpoint.impl.lock();\n        defer guard.unlock();\n        // Exercise cleanup ownership even when another internal operation has\n        // occupied the ID after this client reserved it without creating a peer.\n        break :peer try endpoint.impl.create(id, target.raw.address, psk, [_]u8{1} ** 32, [_]u8{2} ** 32, .{}, .{}, true);\n    };\n    const result = future.cancel(io);\n    joined = true;\n    if (result) |value| {\n        var conn = value;\n        conn.abort();\n        return error.UnexpectedConnection;\n    } else |err| try std.testing.expectEqual(error.Canceled, err);\n    try std.testing.expectEqual(peer, try endpoint.impl.peer(id));\n    try std.testing.expectEqual(@as(usize, 0), endpoint.impl.pending.count());\n}\n"
+      },
+      "runtime_sources": {
+        "src/kcp/ack.zig": "7a8ac975af5a5a11a7142e1ad0b3b40b020569b6dddef0a72d21ec44fbe4f7f1",
+        "src/kcp/configure.zig": "28dae861d7fa3bb2d03a7d7a691a0c3fcf202b4c8dd47b405591d4f3c4d95225",
+        "src/kcp/crypto/context.zig": "89feb3e9b0402ddf37e4cda183388636273efe449908b029a9db0565a765e7d0",
+        "src/kcp/crypto/keys.zig": "a644e743ee0e65abf467988c07a87f9f67b63e441bd4ae5a2930b60f829903d5",
+        "src/kcp/crypto/mod.zig": "4a5602a43b841131497228d7c561fdebdf621bd561b84c8c9e56e92cda688ed7",
+        "src/kcp/crypto/replay.zig": "f0a1ad18fa0584880e22a7ba139e22b3f519864ee84a42c9a962eac3d4caf1b1",
+        "src/kcp/crypto/wire.zig": "d592295054ff060a0f871538aaec4bc34573b12ebf068039ecd95eb6f2a02a02",
+        "src/kcp/fec/codec.zig": "eb34575f4dd66eb26d02644472a49a983b0b605bc381504e7c4c0cb2496ea5c0",
+        "src/kcp/fec/decoder.zig": "b2972fd6efdba75aa06519c56ed664c3d7d766725765a37b286d023a66f97b9f",
+        "src/kcp/fec/encoder.zig": "f251faf6243493262c7e88a84dcaa06127c1af37a6821c9782d021f84f0bff29",
+        "src/kcp/fec/gf256.zig": "d115e2e6d3452451a5a44bfa753effce3e4ae93ae051e5bd31cb11f5648b2a8c",
+        "src/kcp/fec/group.zig": "baa7d6ac48fb50d05098e511da4f51deb426502a4400fd1c1c31acb5ec667342",
+        "src/kcp/fec/matrix.zig": "b747f2193d76a9417c20991d00caf1081a9dc3fc4085a1dcd46b0d2a7e9724b3",
+        "src/kcp/fec/mod.zig": "d3a13cbba8eecb40e35efa1697ee82511872af65a4bf69020ae8261da70bdc68",
+        "src/kcp/fec/packet.zig": "a24d3074f098df4a5dc3a44dc77287135d6d39baa716280622ddc36fee61c7c3",
+        "src/kcp/fec/vector.zig": "4dae6fff097b082854b819798475c795c0214af29ffa8a44258fb0bdb1de69f6",
+        "src/kcp/flush.zig": "aa020c7af02a495e9a2ea727c5a4f2a16ecbc16794a960179852515b3e27016d",
+        "src/kcp/handshake/mod.zig": "d78bb2cec874cdd34182b63787fdc10d37632035ee43618ebd62bf027f425b08",
+        "src/kcp/handshake/protocol.zig": "f6835c0c0274816089e13881ec08b9878df06212477d91527b866e7d702bd7ad",
+        "src/kcp/handshake/wire.zig": "6778e706e54cb034796a5a931d23f18f996f6bae43a87bec54c5d2d8e1ef48e7",
+        "src/kcp/mod.zig": "2d8a7b313a2b030325430a0dd5e4a9c551b199b6fcd04ab72833e2bd9e529088",
+        "src/kcp/output.zig": "da7f086c339bbb35b764ac66de8e00e847b94539512d224f960f5ebf876b62c6",
+        "src/kcp/receive.zig": "754fa8d65ba13657216cefc91ea6f7643e5d19db65ea24d858111c0e9ff21b85",
+        "src/kcp/runtime/admission.zig": "dbf8359aac7bae6b0960c61bf24d726f6d72a95b06cce5aa8fb674c01361d558",
+        "src/kcp/runtime/connection.zig": "eef09e3f12bba54d9f10de42712799e90b0665b738b0cd0338a01b3e2def0ec7",
+        "src/kcp/runtime/datagrams.zig": "2083f2bc0186b73ae3a763a24e87e50fdafaff269129a75ff136498630af5d65",
+        "src/kcp/runtime/endpoint.zig": "ff6c1d181317b196c2d057707e55e5e322da3a250ee99dd9c5ef3f2d5269c37e",
+        "src/kcp/runtime/fast_socket.zig": "96ca45741064612d5e0cee67d82d662495d5d2c6144097a2c3371d0f0f26831f",
+        "src/kcp/runtime/linux_address.zig": "162ca870a0109fe847d17deafa7415a4b8888842ae4df1404b9e88186bb66186",
+        "src/kcp/runtime/linux_error.zig": "7414fc9d0415fafe92bc3288f13fcecc186420a6b13b7bf658820b5c6f169100",
+        "src/kcp/runtime/linux_socket.zig": "e398a835f03fa089f3e6dd30243ddadb5a9090f469abd2e77fb3ee32393a5457",
+        "src/kcp/runtime/linux_source_socket.zig": "b05c7137d8082ffc5523552c6ee15fae5326358aad3a5aa3cdc21fc8a1eeaca0",
+        "src/kcp/runtime/mod.zig": "0cebacc16e9ec141498582f3e5a72f3f91df50b2869abd3d30913b14b22fdec6",
+        "src/kcp/runtime/owner.zig": "e058714a2910ef06ae3742aa2dc5f91151f23d626891c6f665362c9a629c21df",
+        "src/kcp/runtime/peer.zig": "925c97dcabb94fb8d619eb2edba328160984c8e68b3efdcb8a6fe078ebd8333c",
+        "src/kcp/runtime/pump.zig": "094cc884c7934d9fbcc1c1ac8cdb808c4f200c30d8378058e735b26d0f3ea858",
+        "src/kcp/runtime/socket.zig": "682b1f538df3e50fc2d72283913361d54ab0f77c2a1bc54f6c1e1a0e0dee10f3",
+        "src/kcp/runtime/source_info.zig": "ad89941f471823e6f8101989c13f2c0947eca1e2429762b29b084fbf5753e1a3",
+        "src/kcp/runtime/source_socket.zig": "f39b04bccc4c3021e2306a8344001ae8305abf007ededc35c4f0f813652f555c",
+        "src/kcp/runtime/timer_queue.zig": "429aeabcf0cda63fa7b5e704d20dacfa6dda02e8142c2224efbaa7bd6344fb68",
+        "src/kcp/runtime/types.zig": "075c27fd4c9de17339126069145de4968482c4e70ecfabfd801def4962d7a17b",
+        "src/kcp/session.zig": "38310d64bbf973cf9be7dcb6a86ce1c14a8d7065318a1a83f83f0e71b61ff5b2",
+        "src/kcp/state.zig": "dfe5c78877189a32ee874e0aaabe092b9236d062388b7335d9fffd1df4908f1d",
+        "src/kcp/wire.zig": "6f5ed5b1655291384a20932339314e63681b56fed076043c62a08b7eb683afa4"
+      },
+      "optimize": "ReleaseFast",
+      "build_log": "zig-out/kcp-generation-layout-release.log",
+      "binary_sha256": "e9dfffb07c7be3dd4884a6e31712d1fa80fa523158ad1efb69849b5103fc9f08",
+      "workload_source": "//! Concurrent byte-verified echo scaling over shared or independent endpoints.\nconst std = @import(\"std\");\nconst netz = @import(\"netz\");\nconst runtime = netz.kcp.runtime;\nconst Future = std.Io.Future(anyerror!void);\nconst psk = [_]u8{0x42} ** 32;\nconst State = struct {\n    allocator: std.mem.Allocator,\n    io: std.Io,\n    count: usize,\n    iterations: usize,\n    payload: usize,\n    options: runtime.Options,\n    samples: []u64,\n    sums: []u64,\n    mutex: std.Io.Mutex = .init,\n    ready: usize = 0,\n    complete: usize = 0,\n    sent_bytes: u64 = 0,\n    received_bytes: u64 = 0,\n    ready_event: std.Io.Event = .unset,\n    start_event: std.Io.Event = .unset,\n    done_event: std.Io.Event = .unset,\n    fn mark(self: *State, done: bool) void {\n        self.mutex.lockUncancelable(self.io);\n        defer self.mutex.unlock(self.io);\n        const counter = if (done) &self.complete else &self.ready;\n        counter.* += 1;\n        if (counter.* == self.count) (if (done) &self.done_event else &self.ready_event).set(self.io);\n    }\n    fn wait(self: *State, event: *std.Io.Event, seconds: i64) !void {\n        const deadline = std.Io.Clock.Timestamp.fromNow(self.io, .{ .clock = .awake, .raw = .fromSeconds(seconds) });\n        while (true) {\n            event.waitTimeout(self.io, .{ .deadline = deadline }) catch |err| switch (err) {\n                error.Timeout => {\n                    if (std.Io.Clock.awake.now(self.io).nanoseconds >= deadline.raw.nanoseconds) return err;\n                    continue;\n                },\n                else => return err,\n            };\n            return;\n        }\n    }\n};\nfn now(io: std.Io) u64 {\n    return @intCast(std.Io.Clock.awake.now(io).nanoseconds);\n}\nfn read(conn: *runtime.Connection, out: []u8) !void {\n    var used: usize = 0;\n    while (used < out.len) {\n        const n = try conn.readWithTimeout(out[used..], .fromSeconds(30));\n        if (n == 0) return error.EarlyEof;\n        used += n;\n    }\n}\nfn write(conn: *runtime.Connection, bytes: []const u8) !void {\n    var committed: usize = 0;\n    try conn.writeWithDeadline(bytes, &committed, .fromNow(conn.owner.io, .{ .clock = .awake, .raw = .fromSeconds(30) }));\n}\nfn fill(bytes: []u8, id: usize, sequence: usize) void {\n    for (bytes, 0..) |*byte, index| byte.* = @truncate(index * 17 + id * 13 + 3);\n    std.mem.writeInt(u64, bytes[0..8], sequence, .little);\n}\nfn client(state: *State, shared: ?*runtime.Endpoint, address: std.Io.net.IpAddress, id: usize) anyerror!void {\n    var local_options = state.options;\n    local_options.max_connections = 1;\n    local_options.max_pending = 1;\n    local_options.max_draining = 1;\n    var owned: ?runtime.Endpoint = if (shared == null) try runtime.Endpoint.bind(state.allocator, state.io, .{ .ip4 = .loopback(0) }, local_options) else null;\n    defer if (owned) |*endpoint| endpoint.deinit();\n    const endpoint = shared orelse &owned.?;\n    var conn = try endpoint.connectWithTimeout(address, .fromSeconds(30));\n    defer conn.abort();\n    var ready: [16]u8 = undefined;\n    std.mem.writeInt(u32, ready[0..4], @intCast(id), .little);\n    std.mem.writeInt(u32, ready[4..8], @intCast(state.iterations), .little);\n    std.mem.writeInt(u32, ready[8..12], @intCast(state.payload), .little);\n    std.mem.writeInt(u32, ready[12..16], 0x4b435053, .little);\n    try write(&conn, &ready);\n    var acknowledged: [16]u8 = undefined;\n    try read(&conn, &acknowledged);\n    if (!std.mem.eql(u8, &ready, &acknowledged)) return error.ReadyMismatch;\n    state.mark(false);\n    try state.wait(&state.start_event, 30);\n    const bytes = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(bytes);\n    const out = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(out);\n    try write(&conn, &.{0x56});\n    for (0..state.iterations) |sequence| {\n        fill(bytes, id, sequence);\n        const started = now(state.io);\n        try write(&conn, bytes);\n        try read(&conn, out);\n        if (!std.mem.eql(u8, bytes, out)) return error.PayloadMismatch;\n        state.samples[id * state.iterations + sequence] = now(state.io) - started;\n        for (out) |byte| state.sums[id] += byte;\n    }\n    try write(&conn, &.{0x7f});\n    var receipt: [16]u8 = undefined;\n    try read(&conn, &receipt);\n    if (std.mem.readInt(u64, receipt[0..8], .little) != state.iterations * state.payload or std.mem.readInt(u64, receipt[8..16], .little) != state.sums[id]) return error.ReceiptMismatch;\n    state.mark(true);\n    try write(&conn, &.{0x6f});\n    try conn.closeWithTimeout(.fromSeconds(30));\n    if (owned) |endpoint_value| {\n        const traffic = endpoint_value.stats();\n        state.mutex.lockUncancelable(state.io);\n        state.sent_bytes += traffic.sent_bytes;\n        state.received_bytes += traffic.received_bytes;\n        state.mutex.unlock(state.io);\n    }\n    try std.Io.sleep(state.io, .fromMilliseconds(500), .awake);\n}\nfn server(state: *State, value: runtime.Connection) anyerror!void {\n    var conn = value;\n    defer conn.abort();\n    var ready: [16]u8 = undefined;\n    try read(&conn, &ready);\n    const id = std.mem.readInt(u32, ready[0..4], .little);\n    if (id >= state.count or std.mem.readInt(u32, ready[4..8], .little) != state.iterations or std.mem.readInt(u32, ready[8..12], .little) != state.payload or std.mem.readInt(u32, ready[12..16], .little) != 0x4b435053) return error.InvalidReady;\n    try write(&conn, &ready);\n    var go: [1]u8 = undefined;\n    try read(&conn, &go);\n    if (go[0] != 0x56) return error.InvalidGo;\n    const bytes = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(bytes);\n    const expected = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(expected);\n    for (0..state.iterations) |sequence| {\n        fill(expected, id, sequence);\n        try read(&conn, bytes);\n        if (!std.mem.eql(u8, expected, bytes)) return error.PayloadMismatch;\n        for (bytes) |byte| state.sums[id] += byte;\n        try write(&conn, bytes);\n    }\n    try read(&conn, &go);\n    if (go[0] != 0x7f) return error.InvalidDone;\n    var receipt: [16]u8 = undefined;\n    std.mem.writeInt(u64, receipt[0..8], state.iterations * state.payload, .little);\n    std.mem.writeInt(u64, receipt[8..16], state.sums[id], .little);\n    try write(&conn, &receipt);\n    try read(&conn, &go);\n    if (go[0] != 0x6f) return error.InvalidReceiptAck;\n    try conn.closeWithTimeout(.fromSeconds(30));\n    try std.Io.sleep(state.io, .fromMilliseconds(500), .awake);\n}\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    if (args.len != 9) return error.InvalidArgument;\n    const is_server = std.mem.eql(u8, args[1], \"server\");\n    if (!is_server and !std.mem.eql(u8, args[1], \"client\")) return error.InvalidArgument;\n    const port = try std.fmt.parseInt(u16, args[2], 10);\n    const count = try std.fmt.parseInt(usize, args[3], 10);\n    const iterations = try std.fmt.parseInt(usize, args[4], 10);\n    const payload = try std.fmt.parseInt(usize, args[5], 10);\n    const fec = try std.fmt.parseInt(u1, args[6], 10);\n    const shared = try std.fmt.parseInt(u1, args[7], 10);\n    const executors = try std.fmt.parseInt(u8, args[8], 10);\n    if (count == 0 or count > 1024 or iterations == 0 or iterations > 10000 or payload < 8 or payload > 32768 or executors == 0 or executors > 16) return error.InvalidArgument;\n    const allocator = std.heap.c_allocator;\n    var backend = try netz.runtime.Backend.initWithExecutors(allocator, executors);\n    defer backend.deinit();\n    const io = backend.io();\n    var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = .{ .psk = psk, .parameters = .{ .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true }, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };\n    defer allocator.free(state.samples);\n    defer allocator.free(state.sums);\n    @memset(state.samples, 0);\n    @memset(state.sums, 0);\n    var endpoint: ?runtime.Endpoint = if (is_server or shared == 1) try runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(if (is_server) port else 0) }, state.options) else null;\n    defer if (endpoint) |*owner| owner.deinit();\n    const futures = try allocator.alloc(Future, count);\n    defer allocator.free(futures);\n    var used: usize = 0;\n    defer for (futures[0..used]) |*future| future.cancel(io) catch {};\n    var elapsed: u64 = 0;\n    if (is_server) {\n        while (used < count) : (used += 1) {\n            var conn = try endpoint.?.acceptWithTimeout(.fromSeconds(30));\n            futures[used] = std.Io.concurrent(io, server, .{ &state, conn }) catch |err| {\n                conn.abort();\n                return err;\n            };\n        }\n    } else {\n        while (used < count) : (used += 1) futures[used] = try std.Io.concurrent(io, client, .{ &state, if (shared == 1) &endpoint.? else null, std.Io.net.IpAddress{ .ip4 = .loopback(port) }, used });\n        try state.wait(&state.ready_event, 30);\n        const started = now(io);\n        state.start_event.set(io);\n        try state.wait(&state.done_event, 120);\n        elapsed = now(io) - started;\n    }\n    for (futures) |*future| try future.await(io);\n    std.mem.sort(u64, state.samples, {}, std.sort.asc(u64));\n    var checksum: u64 = 0;\n    for (state.sums) |sum| checksum += sum;\n    const stats = if (endpoint) |owner| owner.stats() else runtime.Stats{ .sent_bytes = state.sent_bytes, .received_bytes = state.received_bytes };\n    std.debug.print(\"{{\\\"protocol\\\":\\\"{s}\\\",\\\"role\\\":\\\"{s}\\\",\\\"connections\\\":{d},\\\"iterations\\\":{d},\\\"payload_bytes\\\":{d},\\\"total_bytes\\\":{d},\\\"checksum\\\":{d},\\\"elapsed_ns\\\":{d},\\\"p50_ns\\\":{d},\\\"p99_ns\\\":{d},\\\"sent_bytes\\\":{d},\\\"received_bytes\\\":{d}}}\\n\", .{ if (shared == 1) \"native_shared\" else \"native_isolated\", if (is_server) \"server\" else \"client\", count, iterations, payload, count * iterations * payload, checksum, elapsed, if (is_server) 0 else state.samples[(state.samples.len - 1) / 2], if (is_server) 0 else state.samples[(state.samples.len * 99 + 99) / 100 - 1], if (!is_server and shared == 0) state.sent_bytes else stats.sent_bytes, if (!is_server and shared == 0) state.received_bytes else stats.received_bytes });\n}\n"
+    },
+    "candidate": {
+      "source_commit": "ad780f7d1eecc4c14380881d492a9a79ba38328e",
+      "runtime_patch": "diff --git a/src/kcp/runtime/connection.zig b/src/kcp/runtime/connection.zig\nindex 1a7f0fc0d..a6cf045c1 100644\n--- a/src/kcp/runtime/connection.zig\n+++ b/src/kcp/runtime/connection.zig\n@@ -54,6 +54,9 @@ pub const Connection = struct {\n             try s.flush();\n     }\n     fn queue(self: *Connection, bytes: []const u8, committed: *usize, p: *Peer) !bool {\n+        return self.owner.withOutput(queueWork, .{ self, bytes, committed, p });\n+    }\n+    fn queueWork(self: *Connection, bytes: []const u8, committed: *usize, p: *Peer) anyerror!bool {\n         if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;\n         if (!p.local.stream) {\n             defer p.reschedule(self.owner.operation_now_ms);\ndiff --git a/src/kcp/runtime/datagrams.zig b/src/kcp/runtime/datagrams.zig\nindex 3d80487e0..2a81d29e7 100644\n--- a/src/kcp/runtime/datagrams.zig\n+++ b/src/kcp/runtime/datagrams.zig\n@@ -83,6 +83,6 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !\n             }\n             if (p.status == .draining) return error.ConnectionClosed;\n         }\n-        _ = try conn.owner.pollAfter(deadline, generation);\n+        _ = try conn.owner.pollDatagramAfter(deadline, generation, conn.id);\n     }\n }\ndiff --git a/src/kcp/runtime/datagrams_test.zig b/src/kcp/runtime/datagrams_test.zig\nindex c13183fbc..19c37c03e 100644\n--- a/src/kcp/runtime/datagrams_test.zig\n+++ b/src/kcp/runtime/datagrams_test.zig\n@@ -128,6 +128,7 @@ test \"tampered replayed and overflowing encrypted datagrams never enter applicat\n     var server_conn = try accepted.await(io);\n     defer server_conn.abort();\n     const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(5) });\n+    const received_target = listener.stats().received_datagrams + 4;\n     {\n         var guard = try client.impl.lockBefore(deadline);\n         defer guard.unlock();\n@@ -141,7 +142,7 @@ test \"tampered replayed and overflowing encrypted datagrams never enter applicat\n         try client.impl.send(listener.address(), packet);\n     }\n     try conn.sendDatagramWithTimeout(\"overflow\", .fromSeconds(5));\n-    for (0..4) |_| _ = try listener.poll(deadline);\n+    while (listener.stats().received_datagrams < received_target) _ = try listener.poll(deadline);\n     var out: [16]u8 = undefined;\n     const n = try server_conn.readDatagramWithTimeout(&out, .fromSeconds(5));\n     try std.testing.expectEqualStrings(\"valid\", out[0..n]);\n@@ -151,6 +152,34 @@ test \"tampered replayed and overflowing encrypted datagrams never enter applicat\n     try std.testing.expectError(error.Timeout, server_conn.readDatagramWithTimeout(&out, .fromMilliseconds(10)));\n }\n \n+test \"active datagram reader with one queue slot preserves a kernel batch\" {\n+    var backend = try net_runtime.Backend.initWithExecutors(std.testing.allocator, 1);\n+    defer backend.deinit();\n+    const io = backend.io();\n+    const options: runtime.Options = .{ .psk = psk, .parameters = .{ .datagrams = true }, .max_queued_datagrams = 1 };\n+    var listener = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, options);\n+    defer listener.deinit();\n+    var client = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, options);\n+    defer client.deinit();\n+    var accepted = try std.Io.concurrent(io, accept, .{&listener});\n+    defer if (accepted.cancel(io)) |value| {\n+        var conn = value;\n+        conn.abort();\n+    } else |_| {};\n+    var conn = try client.connectWithTimeout(listener.address(), .fromSeconds(5));\n+    defer conn.abort();\n+    var server_conn = try accepted.await(io);\n+    defer server_conn.abort();\n+    for ([_][]const u8{ \"one\", \"two\", \"three\" }) |message| try conn.sendDatagramWithTimeout(message, .fromSeconds(1));\n+    var buffer: [16]u8 = undefined;\n+    for ([_][]const u8{ \"one\", \"two\", \"three\" }) |message| {\n+        const count = try server_conn.readDatagramWithTimeout(&buffer, .fromSeconds(1));\n+        try std.testing.expectEqualStrings(message, buffer[0..count]);\n+    }\n+    try std.testing.expectEqual(@as(u64, 3), listener.stats().received_oob);\n+    try std.testing.expectEqual(@as(u64, 0), listener.stats().dropped_oob);\n+}\n+\n fn allocatePeer(allocator: std.mem.Allocator, io: std.Io) !void {\n     const parameters: @import(\"../handshake/mod.zig\").wire.Parameters = .{ .datagrams = true, .fec_data = 3, .fec_parity = 2 };\n     var endpoint = try runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk, .parameters = parameters });\ndiff --git a/src/kcp/runtime/endpoint.zig b/src/kcp/runtime/endpoint.zig\nindex a7b6fe2f8..234720e74 100644\n--- a/src/kcp/runtime/endpoint.zig\n+++ b/src/kcp/runtime/endpoint.zig\n@@ -22,8 +22,16 @@ pub const Endpoint = struct {\n         var socket = try Socket.bind(io, local_address, options.network_interface);\n         errdefer socket.deinit();\n         const capacity = @max(options.parameters.mtu, hs.wire.accepted_size);\n-        const rx = try allocator.alloc(u8, capacity);\n+        const batch_size: usize = if (socket.nativeIo()) options.udp_batch_size else 1;\n+        const rx = try allocator.alloc(u8, capacity * batch_size);\n         errdefer allocator.free(rx);\n+        const rx_stage = if (batch_size > 1) try allocator.create(@import(\"udp/receive.zig\").Stage) else null;\n+        errdefer if (rx_stage) |stage| allocator.destroy(stage);\n+        if (rx_stage) |stage| stage.* = .init(rx, capacity, batch_size);\n+        const tx_queue = if (batch_size > 1) try allocator.create(@import(\"udp/transmit.zig\").Queue) else null;\n+        errdefer if (tx_queue) |queue| allocator.destroy(queue);\n+        if (tx_queue) |queue| queue.* = try .init(allocator, batch_size, @max(capacity, hs.wire.cookie_size));\n+        errdefer if (tx_queue) |queue| queue.deinit(allocator);\n         const plain = try allocator.alloc(u8, capacity);\n         errdefer allocator.free(plain);\n         var secret: [32]u8 = undefined;\n@@ -37,7 +45,7 @@ pub const Endpoint = struct {\n         var pending = std.AutoHashMap(u64, *admission.ClientState).init(allocator);\n         errdefer pending.deinit();\n         try pending.ensureTotalCapacity(@intCast(options.max_pending));\n-        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .timers = timers, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)) };\n+        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .timers = timers, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)), .rx_stage = rx_stage, .tx_queue = tx_queue };\n         return .{ .impl = impl };\n     }\n     /// Wake all endpoint operations. Join them before calling deinit.\n@@ -62,6 +70,11 @@ pub const Endpoint = struct {\n         p.socket.deinit();\n         p.handshake.deinit();\n         p.allocator.free(p.rx);\n+        if (p.rx_stage) |stage| p.allocator.destroy(stage);\n+        if (p.tx_queue) |queue| {\n+            queue.deinit(p.allocator);\n+            p.allocator.destroy(queue);\n+        }\n         p.allocator.free(p.plain);\n         p.timers.deinit(p.allocator);\n         std.crypto.secureZero(u8, &p.options.psk);\ndiff --git a/src/kcp/runtime/mod.zig b/src/kcp/runtime/mod.zig\nindex 601971588..37502562b 100644\n--- a/src/kcp/runtime/mod.zig\n+++ b/src/kcp/runtime/mod.zig\n@@ -18,5 +18,6 @@ test {\n     _ = @import(\"source_test.zig\");\n     _ = @import(\"timer_test.zig\");\n     _ = @import(\"generation_test.zig\");\n+    _ = @import(\"udp/batch_test.zig\");\n     _ = @import(\"datagrams_test.zig\");\n }\ndiff --git a/src/kcp/runtime/owner.zig b/src/kcp/runtime/owner.zig\nindex 5a3af152d..3d929dbe3 100644\n--- a/src/kcp/runtime/owner.zig\n+++ b/src/kcp/runtime/owner.zig\n@@ -8,6 +8,7 @@ const admission = @import(\"admission.zig\");\n const pump = @import(\"pump.zig\");\n const Guard = @import(\"../../internal/mutex_guard.zig\").Guard;\n const timers = @import(\"timer_queue.zig\");\n+const udp = @import(\"udp/types.zig\");\n pub const Counts = struct { active: usize = 0, pending: usize = 0, draining: usize = 0 };\n pub const Impl = struct {\n     allocator: std.mem.Allocator,\n@@ -33,6 +34,9 @@ pub const Impl = struct {\n     operation_source: ?@import(\"source_info.zig\").Info = null,\n     stats: types.Stats = .{},\n     next_instance: u64 = 1,\n+    rx_stage: ?*@import(\"udp/receive.zig\").Stage = null,\n+    tx_queue: ?*@import(\"udp/transmit.zig\").Queue = null,\n+    output_depth: usize = 0,\n \n     pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {\n         if (deadline.clock != .awake) return error.InvalidDeadline;\n@@ -69,10 +73,43 @@ pub const Impl = struct {\n         return self.sendFrom(to, bytes, self.operation_source);\n     }\n     pub fn sendFrom(self: *Impl, to: std.Io.net.IpAddress, bytes: []const u8, source: ?@import(\"source_info.zig\").Info) !void {\n+        if (self.output_depth > 0) {\n+            if (self.tx_queue) |queue| {\n+                if (queue.full()) try self.flushOutput();\n+                try queue.push(.{ .address = to, .bytes = bytes, .source = source });\n+                return;\n+            }\n+        }\n+        try self.flushOutput();\n         try self.socket.sendFrom(to, bytes, source, self.operation_deadline);\n         self.stats.sent_datagrams += 1;\n         self.stats.sent_bytes += bytes.len;\n     }\n+    pub fn flushOutput(self: *Impl) !void {\n+        const queue = self.tx_queue orelse return;\n+        var storage: [udp.max_batch]udp.Outgoing = undefined;\n+        while (queue.count > 0) {\n+            const packets = queue.view(&storage);\n+            const sent = try self.socket.sendMany(packets, self.operation_deadline);\n+            for (packets[0..sent]) |packet| {\n+                self.stats.sent_datagrams += 1;\n+                self.stats.sent_bytes += packet.bytes.len;\n+            }\n+            queue.consume(sent);\n+        }\n+    }\n+    /// Nested scopes share owned ciphertext, and every result flushes before\n+    /// returning. A failed flush retains its complete unsent suffix for retry.\n+    pub fn withOutput(self: *Impl, comptime call: anytype, args: anytype) @typeInfo(@TypeOf(call)).@\"fn\".return_type.? {\n+        if (self.tx_queue == null or !self.socket.nativeIo()) return @call(.auto, call, args);\n+        self.output_depth += 1;\n+        const result = @call(.auto, call, args);\n+        self.output_depth -= 1;\n+        if (self.output_depth == 0) self.flushOutput() catch |err| {\n+            if (result) |_| return err else |original| return original;\n+        };\n+        return result;\n+    }\n     pub fn peer(self: *Impl, id: u64) !*Peer {\n         return self.peers.get(id) orelse error.ConnectionClosed;\n     }\n@@ -143,6 +180,9 @@ pub const Impl = struct {\n         return self.pollAfter(deadline, null);\n     }\n     pub fn pollAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?types.Event {\n-        return pump.poll(self, deadline, observed);\n+        return pump.poll(self, deadline, observed, null);\n+    }\n+    pub fn pollDatagramAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, id: u64) !?types.Event {\n+        return pump.poll(self, deadline, observed, id);\n     }\n };\ndiff --git a/src/kcp/runtime/peer.zig b/src/kcp/runtime/peer.zig\nindex d94ef33d8..b2921109b 100644\n--- a/src/kcp/runtime/peer.zig\n+++ b/src/kcp/runtime/peer.zig\n@@ -113,6 +113,9 @@ pub const Peer = struct {\n         try self.owner.sendFrom(self.address, packet, self.local_source);\n     }\n     pub fn closing(self: *Peer, reason: types.CloseReason) !void {\n+        return self.owner.withOutput(closeWork, .{ self, reason });\n+    }\n+    fn closeWork(self: *Peer, reason: types.CloseReason) anyerror!void {\n         defer self.reschedule(self.owner.operation_now_ms);\n         var payload: [9]u8 = undefined;\n         std.mem.writeInt(u64, payload[0..8], self.tx_bytes, .little);\ndiff --git a/src/kcp/runtime/pump.zig b/src/kcp/runtime/pump.zig\nindex defc75abe..4705fdcc6 100644\n--- a/src/kcp/runtime/pump.zig\n+++ b/src/kcp/runtime/pump.zig\n@@ -5,7 +5,7 @@ const types = @import(\"types.zig\");\n const crypto = @import(\"../crypto/mod.zig\");\n const admission = @import(\"admission.zig\");\n \n-fn tick(self: *Impl, now: u64) !?types.Event {\n+fn tick(self: *Impl, now: u64) anyerror!?types.Event {\n     // Timer work has no received packet's destination. Peers use their saved\n     // source, while unbound client handshakes use ordinary route selection.\n     self.operation_source = null;\n@@ -72,7 +72,7 @@ fn invalid(err: anyerror) bool {\n     };\n }\n \n-fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {\n+fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Event {\n     defer self.changed();\n     self.stats.received_datagrams += 1;\n     self.stats.received_bytes += packet.data.len;\n@@ -133,7 +133,28 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {\n     return result;\n }\n \n-pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?types.Event {\n+fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerror!?types.Event {\n+    const stage = self.rx_stage.?;\n+    const now = self.operation_now_ms;\n+    var event: ?types.Event = null;\n+    while (stage.pending()) {\n+        const index = stage.cursor;\n+        stage.cursor += 1;\n+        self.operation_now_ms = now;\n+        self.operation_source = stage.sources[index];\n+        const received = try dispatch(self, stage.messages[index]);\n+        event = event orelse received;\n+        if (failure == null and wanted_datagram != null) {\n+            if (received) |value| switch (value) {\n+                .datagram => |id| if (id == wanted_datagram.?) break,\n+                else => {},\n+            };\n+        }\n+    }\n+    return event;\n+}\n+\n+pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64) !?types.Event {\n     var guard = try self.lockBefore(deadline);\n     const generation = observed orelse self.generation;\n     if (generation != self.generation) {\n@@ -158,7 +179,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ\n     }\n     self.wake.reset();\n     self.operation_source = null;\n-    const event = tick(self, self.operation_now_ms) catch |err| {\n+    const event = self.withOutput(tick, .{ self, self.operation_now_ms }) catch |err| {\n         guard.unlock();\n         return err;\n     };\n@@ -177,7 +198,14 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ\n     }\n     if (next_ns <= ns) next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns + std.time.ns_per_ms);\n     guard.unlock();\n-    const received = self.socket.receiveWake(self.rx, .{ .clock = .awake, .raw = .{ .nanoseconds = next_ns } }, &self.wake);\n+    const receive_deadline: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .{ .nanoseconds = next_ns } };\n+    var received: @import(\"socket.zig\").Socket.Received = .{};\n+    const stage_ready = if (self.rx_stage) |stage|\n+        self.socket.receiveManyWake(stage, receive_deadline, &self.wake)\n+    else ready: {\n+        received = self.socket.receiveWake(self.rx, receive_deadline, &self.wake);\n+        break :ready false;\n+    };\n     // Preserve a packet that completed alongside cancellation. Its state is\n     // committed under an uncancelable lock before returning the caller error.\n     guard = self.lock();\n@@ -185,16 +213,27 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ\n     if (self.closed) return error.EndpointClosed;\n     self.operation_deadline = deadline;\n     self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;\n-    self.operation_source = received.local_source;\n-    const result = if (received.packet) |packet| try dispatch(self, packet) else null;\n-    if (received.failure) |err| {\n+    const failure = if (self.rx_stage) |stage| stage.failure else received.failure;\n+    var should_yield = received.should_yield;\n+    const result = if (self.rx_stage) |stage| result: {\n+        stage.failure = null;\n+        defer if (!stage.pending()) {\n+            should_yield = stage.should_yield;\n+            stage.clear();\n+        };\n+        break :result if (stage_ready) try self.withOutput(dispatchStage, .{ self, wanted_datagram, failure }) else null;\n+    } else result: {\n+        self.operation_source = received.local_source;\n+        break :result if (received.packet) |packet| try self.withOutput(dispatch, .{ self, packet }) else null;\n+    };\n+    if (failure) |err| {\n         if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;\n     }\n     const completed = result orelse completed: {\n         self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;\n-        break :completed try tick(self, self.operation_now_ms);\n+        break :completed try self.withOutput(tick, .{ self, self.operation_now_ms });\n     };\n-    if (received.should_yield) {\n+    if (should_yield) {\n         // State progress is committed and visible before yielding. Other peers\n         // can read/write/abort while the receive buffer stays exclusively owned.\n         guard.unlock();\ndiff --git a/src/kcp/runtime/socket.zig b/src/kcp/runtime/socket.zig\nindex 3cc6b3c72..2e3dcc239 100644\n--- a/src/kcp/runtime/socket.zig\n+++ b/src/kcp/runtime/socket.zig\n@@ -5,6 +5,9 @@ const fast = @import(\"fast_socket.zig\");\n const source_info = @import(\"source_info.zig\");\n const source_socket = @import(\"source_socket.zig\");\n const binding = @import(\"../../internal/socket_binding.zig\");\n+const batch = @import(\"udp/native.zig\");\n+const udp = @import(\"udp/types.zig\");\n+const Stage = @import(\"udp/receive.zig\").Stage;\n pub const Socket = struct {\n     io: std.Io,\n     raw: std.Io.net.Socket,\n@@ -26,7 +29,7 @@ pub const Socket = struct {\n         }\n         return socket;\n     }\n-    fn nativeIo(self: *const Socket) bool {\n+    pub fn nativeIo(self: *const Socket) bool {\n         const native = self.fast_io orelse return false;\n         return native.userdata == self.io.userdata and native.vtable == self.io.vtable;\n     }\n@@ -70,6 +73,20 @@ pub const Socket = struct {\n             },\n         }\n     }\n+    /// Return an actual kernel-committed prefix. The caller owns every unsent\n+    /// packet until this method completes and retains the suffix on failure.\n+    pub fn sendMany(self: *Socket, packets: []const udp.Outgoing, deadline: std.Io.Clock.Timestamp) !usize {\n+        if (deadline.clock != .awake) return error.InvalidDeadline;\n+        if (deadline.raw.nanoseconds <= std.Io.Clock.awake.now(self.io).nanoseconds) return error.Timeout;\n+        try self.io.checkCancel();\n+        if (self.nativeIo()) {\n+            const count = try batch.send(self.raw.handle, packets);\n+            if (count != 0) return count;\n+        }\n+        const first = packets[0];\n+        try self.sendFrom(first.address, first.bytes, first.source, deadline);\n+        return 1;\n+    }\n     pub const Received = struct {\n         packet: ?std.Io.net.IncomingMessage = null,\n         failure: ?anyerror = null,\n@@ -170,4 +187,51 @@ pub const Socket = struct {\n         self.annotate(&out);\n         return out;\n     }\n+    /// The receive mutex owns the stage through native read or joined fallback.\n+    /// Pending raw packets are never overwritten, including after cancellation.\n+    pub fn receiveManyWake(self: *Socket, stage: *Stage, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) bool {\n+        if (deadline.clock != .awake) {\n+            stage.failure = error.InvalidDeadline;\n+            return false;\n+        }\n+        if (deadline.raw.nanoseconds <= std.Io.Clock.awake.now(self.io).nanoseconds) {\n+            stage.failure = error.Timeout;\n+            return false;\n+        }\n+        self.io.checkCancel() catch |err| {\n+            stage.failure = err;\n+            return false;\n+        };\n+        if (stage.pending()) return true;\n+        stage.clear();\n+        if (self.nativeIo()) {\n+            const count = batch.receive(self.raw.handle, stage.buffers[0..stage.capacity], &stage.messages, if (self.source_enabled) stage.controls[0..stage.capacity] else null) catch |err| {\n+                stage.failure = err;\n+                return false;\n+            };\n+            if (count > 0) {\n+                stage.count = count;\n+                self.fast_received += count;\n+                stage.should_yield = self.fast_received >= 64;\n+                if (stage.should_yield) self.fast_received = 0;\n+                for (stage.messages[0..count], 0..) |message, i| {\n+                    stage.sources[i] = if (self.source_enabled)\n+                        source_info.parse(message.control, self.raw.address.getPort()) catch null\n+                    else\n+                        null;\n+                    if (self.source_enabled and stage.sources[i] == null) stage.messages[i].flags.trunc = true;\n+                }\n+                return true;\n+            }\n+        }\n+        const received = self.receiveWake(stage.buffers[0], deadline, event);\n+        if (received.packet) |packet| {\n+            stage.messages[0] = packet;\n+            stage.sources[0] = received.local_source;\n+            stage.count = 1;\n+            stage.should_yield = received.should_yield;\n+        }\n+        stage.failure = received.failure;\n+        return received.packet != null;\n+    }\n };\ndiff --git a/src/kcp/runtime/types.zig b/src/kcp/runtime/types.zig\nindex 2b8d7f680..e57b619b0 100644\n--- a/src/kcp/runtime/types.zig\n+++ b/src/kcp/runtime/types.zig\n@@ -15,10 +15,12 @@ pub const Options = struct {\n     max_send_segments: usize = 512,\n     congestion_control: bool = true,\n     fec_protect_acks: bool = false,\n+    udp_batch_size: u8 = 32,\n     max_queued_datagrams: usize = 32,\n     max_queued_datagram_bytes: usize = 65536,\n     network_interface: ?@import(\"../../runtime.zig\").NetworkInterface = null,\n     pub fn validate(self: Options) !void {\n+        if (self.udp_batch_size == 0 or self.udp_batch_size > @import(\"udp/types.zig\").max_batch) return error.InvalidOptions;\n         try self.parameters.validate();\n         if (self.parameters.datagrams and (self.max_queued_datagrams == 0 or self.max_queued_datagrams > 65535 or self.max_queued_datagram_bytes == 0 or self.max_queued_datagram_bytes > 64 * 1024 * 1024)) return error.InvalidOptions;\n         if (self.max_connections == 0 or self.max_connections > 65535 or self.max_pending == 0 or self.max_pending > self.max_connections or self.max_draining > 65535 or self.handshake_timeout_ms == 0 or self.drain_timeout_ms == 0 or self.send_window == 0 or self.max_send_segments == 0) return error.InvalidOptions;\n",
+      "new_sources": {
+        "src/kcp/runtime/udp/batch_test.zig": "//! Kernel UDP batching, source routing, and raw-stage deadline/cancellation ownership.\nconst std = @import(\"std\");\nconst builtin = @import(\"builtin\");\nconst net = std.Io.net;\nconst native = @import(\"native.zig\");\nconst types = @import(\"types.zig\");\nconst source = @import(\"../source_info.zig\");\nconst Socket = @import(\"../socket.zig\").Socket;\nconst Stage = @import(\"receive.zig\").Stage;\nconst Backend = @import(\"../../../runtime.zig\").Backend;\n\ntest \"batch UDP preserves both IP families, empty packets and truncation order\" {\n    if (comptime builtin.os.tag != .linux) return error.SkipZigTest;\n    var threaded = std.Io.Threaded.init(std.testing.allocator, .{});\n    defer threaded.deinit();\n    const io = threaded.io();\n    for ([_]net.IpAddress{ .{ .ip4 = .loopback(0) }, .{ .ip6 = .loopback(0) } }) |local| {\n        const receiver = try local.bind(io, .{ .mode = .dgram, .protocol = .udp });\n        defer receiver.close(io);\n        const sender = try local.bind(io, .{ .mode = .dgram, .protocol = .udp });\n        defer sender.close(io);\n        var packets: [4]types.Outgoing = undefined;\n        for ([_][]const u8{ \"one\", \"\", \"too long\", \"end\" }, 0..) |bytes, i| packets[i] = .{ .address = receiver.address, .bytes = bytes };\n        try std.testing.expectEqual(@as(usize, 4), try native.send(sender.handle, &packets));\n        var storage: [4][4]u8 = undefined;\n        var buffers: [4][]u8 = undefined;\n        for (&buffers, 0..) |*buffer, i| buffer.* = &storage[i];\n        var received: [4]net.IncomingMessage = undefined;\n        try std.testing.expectEqual(@as(usize, 4), try native.receive(receiver.handle, &buffers, &received, null));\n        try std.testing.expectEqualStrings(\"one\", received[0].data);\n        try std.testing.expectEqual(@as(usize, 0), received[1].data.len);\n        try std.testing.expectEqualStrings(\"too \", received[2].data);\n        try std.testing.expect(received[2].flags.trunc);\n        try std.testing.expectEqualStrings(\"end\", received[3].data);\n        for (received) |packet| try std.testing.expect(packet.from.eql(&sender.address));\n        try std.testing.expectEqual(@as(usize, 0), try native.receive(receiver.handle, &buffers, &received, null));\n    }\n}\ntest \"batch send reports committed prefix before an oversized datagram\" {\n    if (comptime builtin.os.tag != .linux) return error.SkipZigTest;\n    var threaded = std.Io.Threaded.init(std.testing.allocator, .{});\n    defer threaded.deinit();\n    const io = threaded.io();\n    const local: net.IpAddress = .{ .ip4 = .loopback(0) };\n    const receiver = try local.bind(io, .{ .mode = .dgram, .protocol = .udp });\n    defer receiver.close(io);\n    const sender = try local.bind(io, .{ .mode = .dgram, .protocol = .udp });\n    defer sender.close(io);\n    const huge = try std.testing.allocator.alloc(u8, 65508);\n    defer std.testing.allocator.free(huge);\n    const packets: [3]types.Outgoing = .{ .{ .address = receiver.address, .bytes = \"first\" }, .{ .address = receiver.address, .bytes = huge }, .{ .address = receiver.address, .bytes = \"after\" } };\n    try std.testing.expectEqual(@as(usize, 1), try native.send(sender.handle, &packets));\n    try std.testing.expectError(error.MessageOversize, native.send(sender.handle, packets[1..]));\n    var bytes: [16]u8 = undefined;\n    try std.testing.expectEqualStrings(\"first\", (try receiver.receive(io, &bytes)).data);\n    try std.testing.expectEqual(@as(usize, 1), try native.send(sender.handle, packets[2..]));\n    try std.testing.expectEqualStrings(\"after\", (try receiver.receive(io, &bytes)).data);\n}\ntest \"wildcard batch preserves each IPv4 reply destination and IPv6 interface\" {\n    if (comptime builtin.os.tag != .linux) return error.SkipZigTest;\n    var threaded = std.Io.Threaded.init(std.testing.allocator, .{});\n    defer threaded.deinit();\n    const io = threaded.io();\n    for ([_]net.IpAddress{ .{ .ip4 = .unspecified(0) }, .{ .ip6 = .unspecified(0) } }) |local| {\n        const listener = try local.bind(io, .{ .mode = .dgram, .protocol = .udp });\n        defer listener.close(io);\n        try source.enable(listener.handle, local);\n        const bind: net.IpAddress = switch (local) {\n            .ip4 => .{ .ip4 = .loopback(0) },\n            .ip6 => .{ .ip6 = .loopback(0) },\n        };\n        const client = try bind.bind(io, .{ .mode = .dgram, .protocol = .udp });\n        defer client.close(io);\n        const first: net.IpAddress = switch (local) {\n            .ip4 => .{ .ip4 = .loopback(listener.address.getPort()) },\n            .ip6 => .{ .ip6 = .loopback(listener.address.getPort()) },\n        };\n        var second = first;\n        if (second == .ip4) second.ip4.bytes[3] = 2;\n        var packets: [2]types.Outgoing = .{ .{ .address = first, .bytes = \"one\" }, .{ .address = second, .bytes = \"two\" } };\n        try std.testing.expectEqual(@as(usize, 2), try native.send(client.handle, &packets));\n        var storage: [2][64]u8 = undefined;\n        var buffers: [2][]u8 = .{ &storage[0], &storage[1] };\n        var controls: [2][64]u8 align(8) = undefined;\n        var received: [2]net.IncomingMessage = undefined;\n        try std.testing.expectEqual(@as(usize, 2), try native.receive(listener.handle, &buffers, &received, &controls));\n        const expected: [2]net.IpAddress = .{ first, second };\n        for (received, 0..) |packet, i| {\n            const info = (try source.parse(packet.control, listener.address.getPort())).?;\n            try std.testing.expect(info.address.eql(&expected[i]));\n            packets[i] = .{ .address = client.address, .bytes = packet.data, .source = info };\n        }\n        try std.testing.expectEqual(@as(usize, 2), try native.send(listener.handle, &packets));\n        try std.testing.expectEqual(@as(usize, 2), try native.receive(client.handle, &buffers, &received, null));\n        for (received, 0..) |packet, i| try std.testing.expect(packet.from.eql(&expected[i]));\n    }\n}\ntest \"expired and cancelled batch reads retain kernel and staged packets\" {\n    if (comptime builtin.os.tag != .linux) return error.SkipZigTest;\n    var backend = try Backend.initWithExecutors(std.testing.allocator, 1);\n    defer backend.deinit();\n    const io = backend.io();\n    var receiver = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    defer receiver.deinit();\n    var sender = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    defer sender.deinit();\n    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(1) });\n    try sender.send(receiver.raw.address, \"one\", deadline);\n    try sender.send(receiver.raw.address, \"two\", deadline);\n    var data: [32]u8 = undefined;\n    var stage = Stage.init(&data, 8, 4);\n    var idle: std.Io.Event = .unset;\n    const expired: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .{ .nanoseconds = std.Io.Clock.awake.now(io).nanoseconds - 1 } };\n    try std.testing.expect(!receiver.receiveManyWake(&stage, expired, &idle));\n    try std.testing.expectEqual(@as(usize, 0), stage.count);\n    stage.failure = null;\n    try std.testing.expect(receiver.receiveManyWake(&stage, deadline, &idle));\n    try std.testing.expectEqual(@as(usize, 2), stage.count);\n    stage.cursor = 1;\n    try std.testing.expect(!receiver.receiveManyWake(&stage, expired, &idle));\n    try std.testing.expectEqual(@as(usize, 1), stage.cursor);\n    const Probe = struct {\n        fn cancel(_: ?*anyopaque) std.Io.Cancelable!void {\n            return error.Canceled;\n        }\n    };\n    var table = io.vtable.*;\n    table.checkCancel = Probe.cancel;\n    receiver.io = .{ .userdata = io.userdata, .vtable = &table };\n    try std.testing.expect(!receiver.receiveManyWake(&stage, deadline, &idle));\n    try std.testing.expectEqual(error.Canceled, stage.failure.?);\n    try std.testing.expectEqual(@as(usize, 1), stage.cursor);\n    receiver.io = io;\n    stage.failure = null;\n    try std.testing.expect(receiver.receiveManyWake(&stage, deadline, &idle));\n    try std.testing.expectEqualStrings(\"two\", stage.messages[stage.cursor].data);\n}\n\ntest \"cancelled fair batch yield commits every packet before releasing the state lock\" {\n    if (comptime builtin.os.tag != .linux) return error.SkipZigTest;\n    const runtime = @import(\"../mod.zig\");\n    const crypto = @import(\"../../crypto/mod.zig\");\n    const wire = @import(\"../../wire.zig\");\n    const psk = [_]u8{0x42} ** 32;\n    var backend = try Backend.initWithExecutors(std.testing.allocator, 1);\n    defer backend.deinit();\n    const io = backend.io();\n    var endpoint = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk });\n    defer endpoint.deinit();\n    var sender = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    defer sender.deinit();\n    const peer = try endpoint.impl.create(42, sender.raw.address, psk, [_]u8{1} ** 32, [_]u8{2} ** 32, .{}, .{}, false);\n    var keys = try crypto.Context.init(psk, [_]u8{1} ** 32, [_]u8{2} ** 32, 42, .aes_256_gcm, .server, .{});\n    defer keys.deinit();\n    var encrypted: [32][1280]u8 = undefined;\n    var packets: [32]types.Outgoing = undefined;\n    for (&packets, 0..) |*packet, i| {\n        var data: [wire.overhead + 4]u8 = undefined;\n        (wire.Header{ .conv = 42, .command = .push, .window = 256, .sequence = @intCast(i), .length = 4 }).encode(data[0..wire.overhead]);\n        @memset(data[wire.overhead..], @intCast(i));\n        packet.* = .{ .address = endpoint.address(), .bytes = try keys.seal(&encrypted[i], .data, &data) };\n    }\n    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(1) });\n    var sent: usize = 0;\n    while (sent < packets.len) sent += try sender.sendMany(packets[sent..], deadline);\n    const Probe = struct {\n        var owner: *@import(\"../owner.zig\").Impl = undefined;\n        var unlocked: bool = false;\n        var committed: bool = false;\n        fn sleep(_: ?*anyopaque, _: std.Io.Timeout) std.Io.Cancelable!void {\n            unlocked = owner.state_mutex.tryLock();\n            if (unlocked) {\n                defer owner.state_mutex.unlock(owner.io);\n                committed = owner.peers.get(42).?.session.receive_queue.items.len == 32;\n            }\n            return error.Canceled;\n        }\n    };\n    Probe.owner = endpoint.impl;\n    var table = io.vtable.*;\n    table.sleep = Probe.sleep;\n    endpoint.impl.io = .{ .userdata = io.userdata, .vtable = &table };\n    endpoint.impl.socket.fast_received = 32;\n    try std.testing.expectError(error.Canceled, endpoint.poll(deadline));\n    try std.testing.expect(Probe.unlocked and Probe.committed);\n    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = peer.instance };\n    var data: [4]u8 = undefined;\n    for (0..32) |i| {\n        try std.testing.expectEqual(data.len, try conn.readWithDeadline(&data, deadline));\n        for (data) |byte| try std.testing.expectEqual(@as(u8, @intCast(i)), byte);\n    }\n}\n\ntest \"failed output retains owned ciphertext and successful retry accounts every packet\" {\n    if (comptime builtin.os.tag != .linux) return error.SkipZigTest;\n    const runtime = @import(\"../mod.zig\");\n    var backend = try Backend.initWithExecutors(std.testing.allocator, 1);\n    defer backend.deinit();\n    const io = backend.io();\n    var endpoint = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = [_]u8{0x42} ** 32 });\n    defer endpoint.deinit();\n    var receiver = try Socket.bind(io, .{ .ip4 = .loopback(0) }, null);\n    defer receiver.deinit();\n    const queue = endpoint.impl.tx_queue.?;\n    try queue.push(.{ .address = receiver.raw.address, .bytes = \"pending-one\" });\n    try queue.push(.{ .address = receiver.raw.address, .bytes = \"pending-two\" });\n    endpoint.impl.operation_deadline = .{ .clock = .awake, .raw = .{ .nanoseconds = std.Io.Clock.awake.now(io).nanoseconds - 1 } };\n    try std.testing.expectError(error.Timeout, endpoint.impl.flushOutput());\n    try std.testing.expectEqual(@as(usize, 2), queue.count);\n    try std.testing.expectEqual(@as(u64, 0), endpoint.stats().sent_datagrams);\n    endpoint.impl.operation_deadline = .fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(1) });\n    try endpoint.impl.flushOutput();\n    try std.testing.expectEqual(@as(usize, 0), queue.count);\n    try std.testing.expectEqual(@as(u64, 2), endpoint.stats().sent_datagrams);\n    try std.testing.expectEqual(@as(u64, 22), endpoint.stats().sent_bytes);\n    var bytes: [32]u8 = undefined;\n    try std.testing.expectEqualStrings(\"pending-one\", (try receiver.raw.receive(io, &bytes)).data);\n    try std.testing.expectEqualStrings(\"pending-two\", (try receiver.raw.receive(io, &bytes)).data);\n}\n",
+        "src/kcp/runtime/udp/linux_batch.zig": "//! Allocation-free Linux UDP scatter/gather with per-message reply sources.\nconst std = @import(\"std\");\nconst linux = std.os.linux;\nconst address = @import(\"../linux_address.zig\");\nconst errors = @import(\"../linux_error.zig\");\nconst source = @import(\"../source_info.zig\");\nconst types = @import(\"types.zig\");\npub fn receive(fd: std.Io.net.Socket.Handle, buffers: []const []u8, out: []std.Io.net.IncomingMessage, controls: ?[][64]u8) !usize {\n    std.debug.assert(buffers.len > 0 and buffers.len <= types.max_batch and out.len >= buffers.len);\n    var addresses: [types.max_batch]address.Address = undefined;\n    var vectors: [types.max_batch]std.posix.iovec = undefined;\n    var messages: [types.max_batch]linux.mmsghdr = undefined;\n    for (buffers, 0..) |buffer, i| {\n        vectors[i] = .{ .base = buffer.ptr, .len = buffer.len };\n        messages[i] = .{ .hdr = .{ .name = &addresses[i].any, .namelen = @sizeOf(address.Address), .iov = @ptrCast(&vectors[i]), .iovlen = 1, .control = if (controls) |c| &c[i] else null, .controllen = if (controls != null) 64 else 0, .flags = 0 }, .len = 0 };\n    }\n    const rc = linux.recvmmsg(fd, &messages, @intCast(buffers.len), linux.MSG.DONTWAIT | linux.MSG.TRUNC, null);\n    const count = switch (linux.errno(rc)) {\n        .SUCCESS => rc,\n        .AGAIN, .INTR => return 0,\n        else => |err| return errors.mapError(err),\n    };\n    for (messages[0..count], 0..) |message, i| out[i] = .{ .from = try address.unpack(addresses[i]), .data = buffers[i][0..@min(message.len, buffers[i].len)], .control = if (controls) |c| c[i][0..@min(message.hdr.controllen, 64)] else &.{}, .flags = .{ .eor = message.hdr.flags & linux.MSG.EOR != 0, .trunc = message.len > buffers[i].len or message.hdr.flags & linux.MSG.TRUNC != 0, .ctrunc = message.hdr.flags & linux.MSG.CTRUNC != 0, .oob = message.hdr.flags & linux.MSG.OOB != 0, .errqueue = message.hdr.flags & linux.MSG.ERRQUEUE != 0 } };\n    return count;\n}\npub fn send(fd: std.Io.net.Socket.Handle, packets: []const types.Outgoing) !usize {\n    std.debug.assert(packets.len > 0 and packets.len <= types.max_batch);\n    var targets: [types.max_batch]address.Address = undefined;\n    var controls: [types.max_batch]source.Control = undefined;\n    var vectors: [types.max_batch]std.posix.iovec = undefined;\n    var messages: [types.max_batch]linux.mmsghdr = undefined;\n    for (packets, 0..) |packet, i| {\n        vectors[i] = .{ .base = @constCast(packet.bytes.ptr), .len = packet.bytes.len };\n        targets[i] = address.pack(packet.address);\n        const control: []const u8 = if (packet.source) |info| try controls[i].encode(info) else &.{};\n        messages[i] = .{ .hdr = .{ .name = &targets[i].any, .namelen = address.length(packet.address), .iov = @ptrCast(&vectors[i]), .iovlen = 1, .control = if (control.len > 0) @constCast(control.ptr) else null, .controllen = control.len, .flags = 0 }, .len = 0 };\n    }\n    const rc = linux.sendmmsg(fd, &messages, @intCast(packets.len), linux.MSG.DONTWAIT | linux.MSG.NOSIGNAL);\n    const count = switch (linux.errno(rc)) {\n        .SUCCESS => rc,\n        .AGAIN, .INTR => return 0,\n        else => |err| return errors.mapError(err),\n    };\n    for (messages[0..count], 0..) |message, i| if (message.len != packets[i].bytes.len) return error.MessageOversize;\n    return count;\n}\n",
+        "src/kcp/runtime/udp/native.zig": "//! Portable dispatch for optional own-provider Linux UDP batches.\nconst std = @import(\"std\");\nconst builtin = @import(\"builtin\");\nconst Native = if (builtin.os.tag == .linux) @import(\"linux_batch.zig\") else struct {};\npub fn receive(fd: std.Io.net.Socket.Handle, buffers: []const []u8, messages: []std.Io.net.IncomingMessage, controls: ?[][64]u8) !usize {\n    if (comptime builtin.os.tag == .linux) return Native.receive(fd, buffers, messages, controls);\n    return 0;\n}\npub fn send(fd: std.Io.net.Socket.Handle, packets: []const @import(\"types.zig\").Outgoing) !usize {\n    if (comptime builtin.os.tag == .linux) return Native.send(fd, packets);\n    return 0;\n}\n",
+        "src/kcp/runtime/udp/receive.zig": "//! Receive-owner staging. Undispatched kernel packets remain owned by the endpoint.\nconst std = @import(\"std\");\nconst types = @import(\"types.zig\");\npub const Stage = struct {\n    buffers: [types.max_batch][]u8 = undefined,\n    messages: [types.max_batch]std.Io.net.IncomingMessage = undefined,\n    controls: [types.max_batch][64]u8 align(8) = undefined,\n    sources: [types.max_batch]?types.Source = undefined,\n    capacity: usize,\n    count: usize = 0,\n    cursor: usize = 0,\n    failure: ?anyerror = null,\n    should_yield: bool = false,\n    pub fn init(data: []u8, stride: usize, count: usize) Stage {\n        std.debug.assert(count > 1 and count <= types.max_batch and data.len >= count * stride);\n        var self: Stage = .{ .capacity = count };\n        for (self.buffers[0..count], 0..) |*buffer, i| buffer.* = data[i * stride ..][0..stride];\n        return self;\n    }\n    pub fn pending(self: *const Stage) bool {\n        return self.cursor < self.count;\n    }\n    pub fn clear(self: *Stage) void {\n        std.debug.assert(!self.pending());\n        self.count = 0;\n        self.cursor = 0;\n        self.should_yield = false;\n    }\n};\n",
+        "src/kcp/runtime/udp/transmit.zig": "//! Fixed-capacity owned ciphertext ring. Partial sends release only committed prefixes.\nconst std = @import(\"std\");\nconst types = @import(\"types.zig\");\npub const Queue = struct {\n    const Entry = struct { address: std.Io.net.IpAddress, source: ?types.Source, len: usize };\n    data: []u8,\n    entries: [types.max_batch]Entry = undefined,\n    capacity: usize,\n    stride: usize,\n    count: usize = 0,\n    head: usize = 0,\n    pub fn init(allocator: std.mem.Allocator, capacity: usize, mtu: usize) !Queue {\n        std.debug.assert(capacity > 1 and capacity <= types.max_batch);\n        return .{ .data = try allocator.alloc(u8, capacity * mtu), .capacity = capacity, .stride = mtu };\n    }\n    pub fn deinit(self: *Queue, allocator: std.mem.Allocator) void {\n        allocator.free(self.data);\n        self.* = undefined;\n    }\n    pub fn full(self: *const Queue) bool {\n        return self.count == self.capacity;\n    }\n    pub fn push(self: *Queue, packet: types.Outgoing) !void {\n        if (packet.bytes.len > self.stride) return error.MessageOversize;\n        if (self.full()) return error.SendQueueFull;\n        const index = (self.head + self.count) % self.capacity;\n        @memcpy(self.data[index * self.stride ..][0..packet.bytes.len], packet.bytes);\n        self.entries[index] = .{ .address = packet.address, .source = packet.source, .len = packet.bytes.len };\n        self.count += 1;\n    }\n    pub fn view(self: *Queue, out: *[types.max_batch]types.Outgoing) []const types.Outgoing {\n        for (out[0..self.count], 0..) |*packet, i| {\n            const index = (self.head + i) % self.capacity;\n            const entry = self.entries[index];\n            packet.* = .{ .address = entry.address, .source = entry.source, .bytes = self.data[index * self.stride ..][0..entry.len] };\n        }\n        return out[0..self.count];\n    }\n    pub fn consume(self: *Queue, count: usize) void {\n        std.debug.assert(count <= self.count);\n        self.head = (self.head + count) % self.capacity;\n        self.count -= count;\n    }\n};\ntest \"ciphertext queue owns bytes and preserves partial prefix and wraparound\" {\n    var queue = try Queue.init(std.testing.allocator, 3, 64);\n    defer queue.deinit(std.testing.allocator);\n    var bytes: [3]u8 = .{ 1, 2, 3 };\n    const address: std.Io.net.IpAddress = .{ .ip4 = .loopback(1234) };\n    try queue.push(.{ .address = address, .bytes = &bytes });\n    bytes[0] = 9;\n    try queue.push(.{ .address = address, .bytes = \"second\" });\n    try queue.push(.{ .address = address, .bytes = \"third\" });\n    var view: [types.max_batch]types.Outgoing = undefined;\n    try std.testing.expectEqual(@as(u8, 1), queue.view(&view)[0].bytes[0]);\n    queue.consume(1);\n    try queue.push(.{ .address = address, .bytes = \"fourth\" });\n    const packets = queue.view(&view);\n    try std.testing.expectEqualStrings(\"second\", packets[0].bytes);\n    try std.testing.expectEqualStrings(\"third\", packets[1].bytes);\n    try std.testing.expectEqualStrings(\"fourth\", packets[2].bytes);\n    try std.testing.expectError(error.SendQueueFull, queue.push(.{ .address = address, .bytes = \"extra\" }));\n    queue.consume(3);\n    try std.testing.expectEqual(@as(usize, 0), queue.count);\n}\n",
+        "src/kcp/runtime/udp/types.zig": "//! Borrowed UDP packets; queued ciphertext and source metadata have separate owners.\nconst std = @import(\"std\");\npub const max_batch = 32;\npub const Source = @import(\"../source_info.zig\").Info;\npub const Outgoing = struct { address: std.Io.net.IpAddress, bytes: []const u8, source: ?Source = null };\n"
+      },
+      "runtime_sources": {
+        "src/kcp/ack.zig": "7a8ac975af5a5a11a7142e1ad0b3b40b020569b6dddef0a72d21ec44fbe4f7f1",
+        "src/kcp/configure.zig": "28dae861d7fa3bb2d03a7d7a691a0c3fcf202b4c8dd47b405591d4f3c4d95225",
+        "src/kcp/crypto/context.zig": "89feb3e9b0402ddf37e4cda183388636273efe449908b029a9db0565a765e7d0",
+        "src/kcp/crypto/keys.zig": "a644e743ee0e65abf467988c07a87f9f67b63e441bd4ae5a2930b60f829903d5",
+        "src/kcp/crypto/mod.zig": "4a5602a43b841131497228d7c561fdebdf621bd561b84c8c9e56e92cda688ed7",
+        "src/kcp/crypto/replay.zig": "f0a1ad18fa0584880e22a7ba139e22b3f519864ee84a42c9a962eac3d4caf1b1",
+        "src/kcp/crypto/wire.zig": "d592295054ff060a0f871538aaec4bc34573b12ebf068039ecd95eb6f2a02a02",
+        "src/kcp/fec/codec.zig": "eb34575f4dd66eb26d02644472a49a983b0b605bc381504e7c4c0cb2496ea5c0",
+        "src/kcp/fec/decoder.zig": "b2972fd6efdba75aa06519c56ed664c3d7d766725765a37b286d023a66f97b9f",
+        "src/kcp/fec/encoder.zig": "f251faf6243493262c7e88a84dcaa06127c1af37a6821c9782d021f84f0bff29",
+        "src/kcp/fec/gf256.zig": "d115e2e6d3452451a5a44bfa753effce3e4ae93ae051e5bd31cb11f5648b2a8c",
+        "src/kcp/fec/group.zig": "baa7d6ac48fb50d05098e511da4f51deb426502a4400fd1c1c31acb5ec667342",
+        "src/kcp/fec/matrix.zig": "b747f2193d76a9417c20991d00caf1081a9dc3fc4085a1dcd46b0d2a7e9724b3",
+        "src/kcp/fec/mod.zig": "d3a13cbba8eecb40e35efa1697ee82511872af65a4bf69020ae8261da70bdc68",
+        "src/kcp/fec/packet.zig": "a24d3074f098df4a5dc3a44dc77287135d6d39baa716280622ddc36fee61c7c3",
+        "src/kcp/fec/vector.zig": "4dae6fff097b082854b819798475c795c0214af29ffa8a44258fb0bdb1de69f6",
+        "src/kcp/flush.zig": "aa020c7af02a495e9a2ea727c5a4f2a16ecbc16794a960179852515b3e27016d",
+        "src/kcp/handshake/mod.zig": "d78bb2cec874cdd34182b63787fdc10d37632035ee43618ebd62bf027f425b08",
+        "src/kcp/handshake/protocol.zig": "f6835c0c0274816089e13881ec08b9878df06212477d91527b866e7d702bd7ad",
+        "src/kcp/handshake/wire.zig": "6778e706e54cb034796a5a931d23f18f996f6bae43a87bec54c5d2d8e1ef48e7",
+        "src/kcp/mod.zig": "2d8a7b313a2b030325430a0dd5e4a9c551b199b6fcd04ab72833e2bd9e529088",
+        "src/kcp/output.zig": "da7f086c339bbb35b764ac66de8e00e847b94539512d224f960f5ebf876b62c6",
+        "src/kcp/receive.zig": "754fa8d65ba13657216cefc91ea6f7643e5d19db65ea24d858111c0e9ff21b85",
+        "src/kcp/runtime/admission.zig": "dbf8359aac7bae6b0960c61bf24d726f6d72a95b06cce5aa8fb674c01361d558",
+        "src/kcp/runtime/connection.zig": "981edb03600fb817e506d46e2d4834b5c8c68dc71daf2a50e6557c7869bf9846",
+        "src/kcp/runtime/datagrams.zig": "088e98fff4412cddb7d155e315155a246f11c6c4e45e8372def203ad0036585d",
+        "src/kcp/runtime/endpoint.zig": "dfe142a21bc6e6646810e04378bd013384efb1f5c3ffa0804c017ea4dfebc250",
+        "src/kcp/runtime/fast_socket.zig": "96ca45741064612d5e0cee67d82d662495d5d2c6144097a2c3371d0f0f26831f",
+        "src/kcp/runtime/linux_address.zig": "162ca870a0109fe847d17deafa7415a4b8888842ae4df1404b9e88186bb66186",
+        "src/kcp/runtime/linux_error.zig": "7414fc9d0415fafe92bc3288f13fcecc186420a6b13b7bf658820b5c6f169100",
+        "src/kcp/runtime/linux_socket.zig": "e398a835f03fa089f3e6dd30243ddadb5a9090f469abd2e77fb3ee32393a5457",
+        "src/kcp/runtime/linux_source_socket.zig": "b05c7137d8082ffc5523552c6ee15fae5326358aad3a5aa3cdc21fc8a1eeaca0",
+        "src/kcp/runtime/mod.zig": "1b8ca9f2c49956a96245ee0c189b3d095755f1bb4da2c4b19e500e533c1249ea",
+        "src/kcp/runtime/owner.zig": "96d7cf2f21f46e2794cf38fd1bea6dc588b5335c28f274af17c08bd0629cb867",
+        "src/kcp/runtime/peer.zig": "7839766a7367719e1561a48a9f4db88bf034dece3a0b7f971474d566372b9888",
+        "src/kcp/runtime/pump.zig": "2c2f27717907db2ac06430b35e0d444d3d3a9da829f9dcd772ef40798b4a089e",
+        "src/kcp/runtime/socket.zig": "e0d5cc8c0bbf4945abe99358b95ace2f9cfa38afe3df92df516013d6f3ab534c",
+        "src/kcp/runtime/source_info.zig": "ad89941f471823e6f8101989c13f2c0947eca1e2429762b29b084fbf5753e1a3",
+        "src/kcp/runtime/source_socket.zig": "f39b04bccc4c3021e2306a8344001ae8305abf007ededc35c4f0f813652f555c",
+        "src/kcp/runtime/timer_queue.zig": "429aeabcf0cda63fa7b5e704d20dacfa6dda02e8142c2224efbaa7bd6344fb68",
+        "src/kcp/runtime/types.zig": "23ec7c9c58433cff03a6a23dba228bfa7b38ddda449d7571092ccb3db56e0ced",
+        "src/kcp/runtime/udp/linux_batch.zig": "a2683671f5ec9b7e83afc85f23d1499afa5b1370ac2413275d70dc4edb3c146b",
+        "src/kcp/runtime/udp/native.zig": "0cdc1cdf078d9fbfd9db7f1ad2cec9874e502b3f0123f71ac1564647fcb7b128",
+        "src/kcp/runtime/udp/receive.zig": "cef5ef7359445d7b978ad69cebe206f57089b1ae0b943ac2b8978fd2aca0aa95",
+        "src/kcp/runtime/udp/transmit.zig": "b7fabc91954d466d7e2470db3d59f88d4f30943418fc984680e688b74784518f",
+        "src/kcp/runtime/udp/types.zig": "7e8c1e673e299f6a4395da4e3bc5904477bb4f131d65000fdd12310d6f5fc666",
+        "src/kcp/session.zig": "38310d64bbf973cf9be7dcb6a86ce1c14a8d7065318a1a83f83f0e71b61ff5b2",
+        "src/kcp/state.zig": "dfe5c78877189a32ee874e0aaabe092b9236d062388b7335d9fffd1df4908f1d",
+        "src/kcp/wire.zig": "6f5ed5b1655291384a20932339314e63681b56fed076043c62a08b7eb683afa4"
+      },
+      "optimize": "ReleaseFast",
+      "build_log": "zig-out/kcp-batch-release.log",
+      "zig_version": "0.16.0",
+      "binary_sha256": "8725374ffe1a2ea21fa771aded47c91129887e291a7e80d8ec712f81dab0a88e",
+      "workload_source": "//! Concurrent byte-verified echo scaling over shared or independent endpoints.\nconst std = @import(\"std\");\nconst netz = @import(\"netz\");\nconst runtime = netz.kcp.runtime;\nconst Future = std.Io.Future(anyerror!void);\nconst psk = [_]u8{0x42} ** 32;\nconst State = struct {\n    allocator: std.mem.Allocator,\n    io: std.Io,\n    count: usize,\n    iterations: usize,\n    payload: usize,\n    options: runtime.Options,\n    samples: []u64,\n    sums: []u64,\n    mutex: std.Io.Mutex = .init,\n    ready: usize = 0,\n    complete: usize = 0,\n    sent_bytes: u64 = 0,\n    received_bytes: u64 = 0,\n    ready_event: std.Io.Event = .unset,\n    start_event: std.Io.Event = .unset,\n    done_event: std.Io.Event = .unset,\n    fn mark(self: *State, done: bool) void {\n        self.mutex.lockUncancelable(self.io);\n        defer self.mutex.unlock(self.io);\n        const counter = if (done) &self.complete else &self.ready;\n        counter.* += 1;\n        if (counter.* == self.count) (if (done) &self.done_event else &self.ready_event).set(self.io);\n    }\n    fn wait(self: *State, event: *std.Io.Event, seconds: i64) !void {\n        const deadline = std.Io.Clock.Timestamp.fromNow(self.io, .{ .clock = .awake, .raw = .fromSeconds(seconds) });\n        while (true) {\n            event.waitTimeout(self.io, .{ .deadline = deadline }) catch |err| switch (err) {\n                error.Timeout => {\n                    if (std.Io.Clock.awake.now(self.io).nanoseconds >= deadline.raw.nanoseconds) return err;\n                    continue;\n                },\n                else => return err,\n            };\n            return;\n        }\n    }\n};\nfn now(io: std.Io) u64 {\n    return @intCast(std.Io.Clock.awake.now(io).nanoseconds);\n}\nfn read(conn: *runtime.Connection, out: []u8) !void {\n    var used: usize = 0;\n    while (used < out.len) {\n        const n = try conn.readWithTimeout(out[used..], .fromSeconds(30));\n        if (n == 0) return error.EarlyEof;\n        used += n;\n    }\n}\nfn write(conn: *runtime.Connection, bytes: []const u8) !void {\n    var committed: usize = 0;\n    try conn.writeWithDeadline(bytes, &committed, .fromNow(conn.owner.io, .{ .clock = .awake, .raw = .fromSeconds(30) }));\n}\nfn fill(bytes: []u8, id: usize, sequence: usize) void {\n    for (bytes, 0..) |*byte, index| byte.* = @truncate(index * 17 + id * 13 + 3);\n    std.mem.writeInt(u64, bytes[0..8], sequence, .little);\n}\nfn client(state: *State, shared: ?*runtime.Endpoint, address: std.Io.net.IpAddress, id: usize) anyerror!void {\n    var local_options = state.options;\n    local_options.max_connections = 1;\n    local_options.max_pending = 1;\n    local_options.max_draining = 1;\n    var owned: ?runtime.Endpoint = if (shared == null) try runtime.Endpoint.bind(state.allocator, state.io, .{ .ip4 = .loopback(0) }, local_options) else null;\n    defer if (owned) |*endpoint| endpoint.deinit();\n    const endpoint = shared orelse &owned.?;\n    var conn = try endpoint.connectWithTimeout(address, .fromSeconds(30));\n    defer conn.abort();\n    var ready: [16]u8 = undefined;\n    std.mem.writeInt(u32, ready[0..4], @intCast(id), .little);\n    std.mem.writeInt(u32, ready[4..8], @intCast(state.iterations), .little);\n    std.mem.writeInt(u32, ready[8..12], @intCast(state.payload), .little);\n    std.mem.writeInt(u32, ready[12..16], 0x4b435053, .little);\n    try write(&conn, &ready);\n    var acknowledged: [16]u8 = undefined;\n    try read(&conn, &acknowledged);\n    if (!std.mem.eql(u8, &ready, &acknowledged)) return error.ReadyMismatch;\n    state.mark(false);\n    try state.wait(&state.start_event, 30);\n    const bytes = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(bytes);\n    const out = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(out);\n    try write(&conn, &.{0x56});\n    for (0..state.iterations) |sequence| {\n        fill(bytes, id, sequence);\n        const started = now(state.io);\n        try write(&conn, bytes);\n        try read(&conn, out);\n        if (!std.mem.eql(u8, bytes, out)) return error.PayloadMismatch;\n        state.samples[id * state.iterations + sequence] = now(state.io) - started;\n        for (out) |byte| state.sums[id] += byte;\n    }\n    try write(&conn, &.{0x7f});\n    var receipt: [16]u8 = undefined;\n    try read(&conn, &receipt);\n    if (std.mem.readInt(u64, receipt[0..8], .little) != state.iterations * state.payload or std.mem.readInt(u64, receipt[8..16], .little) != state.sums[id]) return error.ReceiptMismatch;\n    state.mark(true);\n    try write(&conn, &.{0x6f});\n    try conn.closeWithTimeout(.fromSeconds(30));\n    if (owned) |endpoint_value| {\n        const traffic = endpoint_value.stats();\n        state.mutex.lockUncancelable(state.io);\n        state.sent_bytes += traffic.sent_bytes;\n        state.received_bytes += traffic.received_bytes;\n        state.mutex.unlock(state.io);\n    }\n    try std.Io.sleep(state.io, .fromMilliseconds(500), .awake);\n}\nfn server(state: *State, value: runtime.Connection) anyerror!void {\n    var conn = value;\n    defer conn.abort();\n    var ready: [16]u8 = undefined;\n    try read(&conn, &ready);\n    const id = std.mem.readInt(u32, ready[0..4], .little);\n    if (id >= state.count or std.mem.readInt(u32, ready[4..8], .little) != state.iterations or std.mem.readInt(u32, ready[8..12], .little) != state.payload or std.mem.readInt(u32, ready[12..16], .little) != 0x4b435053) return error.InvalidReady;\n    try write(&conn, &ready);\n    var go: [1]u8 = undefined;\n    try read(&conn, &go);\n    if (go[0] != 0x56) return error.InvalidGo;\n    const bytes = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(bytes);\n    const expected = try state.allocator.alloc(u8, state.payload);\n    defer state.allocator.free(expected);\n    for (0..state.iterations) |sequence| {\n        fill(expected, id, sequence);\n        try read(&conn, bytes);\n        if (!std.mem.eql(u8, expected, bytes)) return error.PayloadMismatch;\n        for (bytes) |byte| state.sums[id] += byte;\n        try write(&conn, bytes);\n    }\n    try read(&conn, &go);\n    if (go[0] != 0x7f) return error.InvalidDone;\n    var receipt: [16]u8 = undefined;\n    std.mem.writeInt(u64, receipt[0..8], state.iterations * state.payload, .little);\n    std.mem.writeInt(u64, receipt[8..16], state.sums[id], .little);\n    try write(&conn, &receipt);\n    try read(&conn, &go);\n    if (go[0] != 0x6f) return error.InvalidReceiptAck;\n    try conn.closeWithTimeout(.fromSeconds(30));\n    try std.Io.sleep(state.io, .fromMilliseconds(500), .awake);\n}\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    if (args.len != 9) return error.InvalidArgument;\n    const is_server = std.mem.eql(u8, args[1], \"server\");\n    if (!is_server and !std.mem.eql(u8, args[1], \"client\")) return error.InvalidArgument;\n    const port = try std.fmt.parseInt(u16, args[2], 10);\n    const count = try std.fmt.parseInt(usize, args[3], 10);\n    const iterations = try std.fmt.parseInt(usize, args[4], 10);\n    const payload = try std.fmt.parseInt(usize, args[5], 10);\n    const fec = try std.fmt.parseInt(u1, args[6], 10);\n    const shared = try std.fmt.parseInt(u1, args[7], 10);\n    const executors = try std.fmt.parseInt(u8, args[8], 10);\n    if (count == 0 or count > 1024 or iterations == 0 or iterations > 10000 or payload < 8 or payload > 32768 or executors == 0 or executors > 16) return error.InvalidArgument;\n    const allocator = std.heap.c_allocator;\n    var backend = try netz.runtime.Backend.initWithExecutors(allocator, executors);\n    defer backend.deinit();\n    const io = backend.io();\n    var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = .{ .psk = psk, .parameters = .{ .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true }, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };\n    defer allocator.free(state.samples);\n    defer allocator.free(state.sums);\n    @memset(state.samples, 0);\n    @memset(state.sums, 0);\n    var endpoint: ?runtime.Endpoint = if (is_server or shared == 1) try runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(if (is_server) port else 0) }, state.options) else null;\n    defer if (endpoint) |*owner| owner.deinit();\n    const futures = try allocator.alloc(Future, count);\n    defer allocator.free(futures);\n    var used: usize = 0;\n    defer for (futures[0..used]) |*future| future.cancel(io) catch {};\n    var elapsed: u64 = 0;\n    if (is_server) {\n        while (used < count) : (used += 1) {\n            var conn = try endpoint.?.acceptWithTimeout(.fromSeconds(30));\n            futures[used] = std.Io.concurrent(io, server, .{ &state, conn }) catch |err| {\n                conn.abort();\n                return err;\n            };\n        }\n    } else {\n        while (used < count) : (used += 1) futures[used] = try std.Io.concurrent(io, client, .{ &state, if (shared == 1) &endpoint.? else null, std.Io.net.IpAddress{ .ip4 = .loopback(port) }, used });\n        try state.wait(&state.ready_event, 30);\n        const started = now(io);\n        state.start_event.set(io);\n        try state.wait(&state.done_event, 120);\n        elapsed = now(io) - started;\n    }\n    for (futures) |*future| try future.await(io);\n    std.mem.sort(u64, state.samples, {}, std.sort.asc(u64));\n    var checksum: u64 = 0;\n    for (state.sums) |sum| checksum += sum;\n    const stats = if (endpoint) |owner| owner.stats() else runtime.Stats{ .sent_bytes = state.sent_bytes, .received_bytes = state.received_bytes };\n    std.debug.print(\"{{\\\"protocol\\\":\\\"{s}\\\",\\\"role\\\":\\\"{s}\\\",\\\"connections\\\":{d},\\\"iterations\\\":{d},\\\"payload_bytes\\\":{d},\\\"total_bytes\\\":{d},\\\"checksum\\\":{d},\\\"elapsed_ns\\\":{d},\\\"p50_ns\\\":{d},\\\"p99_ns\\\":{d},\\\"sent_bytes\\\":{d},\\\"received_bytes\\\":{d}}}\\n\", .{ if (shared == 1) \"native_shared\" else \"native_isolated\", if (is_server) \"server\" else \"client\", count, iterations, payload, count * iterations * payload, checksum, elapsed, if (is_server) 0 else state.samples[(state.samples.len - 1) / 2], if (is_server) 0 else state.samples[(state.samples.len * 99 + 99) / 100 - 1], if (!is_server and shared == 0) state.sent_bytes else stats.sent_bytes, if (!is_server and shared == 0) state.received_bytes else stats.received_bytes });\n}\n"
+    }
+  },
+  "runner_sources": {
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/compare_native.py": "#!/usr/bin/env python3\n\"\"\"Alternating fixed-native scaling pairs with identical payloads and CPUs.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport random\nimport statistics\nimport run as scaling\n\n\ndef summary(trials):\n    rows = []\n    for count, payload, fec, shape in sorted({(t['count'], t['payload'], t['fec'], t['version']) for t in trials}):\n        selected = {label: {t['pair']: t for t in trials if t['build'] == label and\n                    (t['count'], t['payload'], t['fec'], t['version']) == (count, payload, fec, shape)}\n                    for label in ['baseline', 'candidate']}\n        pairs = sorted(selected['baseline'].keys() & selected['candidate'].keys())\n        if not pairs:\n            continue\n        ratios = [selected['candidate'][p]['aggregate_mib_s'] / selected['baseline'][p]['aggregate_mib_s'] for p in pairs]\n        rng = random.Random(93173)\n        boot = sorted(statistics.median(rng.choices(ratios, k=len(ratios))) for _ in range(5000))\n        row = {'count': count, 'payload': payload, 'fec': fec, 'shape': shape, 'pairs': len(pairs),\n               'paired_speedup': statistics.median(ratios), 'wins': sum(r > 1 for r in ratios), 'ci95': [boot[124], boot[4874]]}\n        for label, records in selected.items():\n            row[label + '_mib_s'] = statistics.median(records[p]['aggregate_mib_s'] for p in pairs)\n            row[label + '_p99_ms'] = statistics.median(records[p]['records']['client']['p99_ns'] / 1e6 for p in pairs)\n            row[label + '_cpu_s'] = statistics.median(sum(r['user_s'] + r['system_s'] for r in records[p]['resources'].values()) for p in pairs)\n            row[label + '_rss_kib'] = statistics.median(sum(r['process_peak_rss_kib'] for r in records[p]['resources'].values()) for p in pairs)\n        rows.append(row)\n    return rows\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('baseline', type=Path)\n    parser.add_argument('candidate', type=Path)\n    parser.add_argument('--output', type=Path, required=True)\n    parser.add_argument('--counts', nargs='+', type=int, default=[1, 8, 64, 256])\n    parser.add_argument('--payloads', nargs='+', type=int, default=[64, 1024])\n    parser.add_argument('--fec', nargs='+', choices=['off', 'on'], default=['off', 'on'])\n    parser.add_argument('--shapes', nargs='+', choices=['native_shared', 'native_isolated'], default=['native_shared'])\n    parser.add_argument('--pairs', type=int, default=8)\n    parser.add_argument('--iterations', type=int, default=100)\n    parser.add_argument('--executors', type=int, default=1)\n    parser.add_argument('--cpus', nargs=2, type=int)\n    args = parser.parse_args()\n    if not 1 <= args.pairs <= 64 or not 1 <= args.iterations <= 10000 or not 1 <= args.executors <= 16:\n        parser.error('invalid rounds/iterations/executors')\n    if any(not 1 <= n <= 1024 for n in args.counts) or any(not 8 <= p <= 32768 for p in args.payloads):\n        parser.error('invalid workload')\n    allowed = sorted(os.sched_getaffinity(0))\n    cpus = args.cpus or allowed[-2:]\n    if len(set(cpus)) != 2 or not set(cpus) <= set(allowed):\n        parser.error('two distinct allowed CPUs required')\n    if args.output.exists() and any(args.output.iterdir()):\n        parser.error('new or empty output required')\n    binaries = {label: getattr(args, label).resolve() for label in ['baseline', 'candidate']}\n    manifests = {}\n    for label, binary in binaries.items():\n        if not os.access(binary, os.X_OK):\n            parser.error(f'nonexecutable binary: {binary}')\n        manifest = json.loads(binary.with_suffix('.manifest.json').read_text())\n        if manifest['binary_sha256'] != hashlib.sha256(binary.read_bytes()).hexdigest():\n            parser.error(f'{label} manifest mismatch')\n        manifests[label] = manifest\n    args.output.mkdir(parents=True, exist_ok=True)\n    for label in binaries:\n        (args.output / label).mkdir()\n    controller = next((c for c in allowed if c not in cpus), None)\n    if controller is not None:\n        os.sched_setaffinity(0, {controller})\n    result = {'schema': 1, 'pairs': args.pairs, 'iterations': args.iterations, 'counts': args.counts,\n              'payloads': args.payloads, 'fec_profiles': args.fec, 'shapes': args.shapes,\n              'executors': args.executors, 'cpus': cpus, 'binaries': manifests,\n              'runner_sources': {str(p): p.read_text() for p in [Path(__file__), Path(scaling.__file__), Path(__file__).with_name('resources.py')]},\n              'load_before': os.getloadavg(), 'trials': [], 'failures': []}\n    for count in args.counts:\n        for payload in args.payloads:\n            for fec in args.fec:\n                for shape in args.shapes:\n                    for pair in range(1, args.pairs + 1):\n                        for label in (['baseline', 'candidate'] if pair % 2 else ['candidate', 'baseline']):\n                            print(f'RUN {label} {shape} n={count} p={payload} fec={fec} r={pair}', flush=True)\n                            try:\n                                trial = scaling.trial({'native': binaries[label]}, args.output / label, shape, count,\n                                                      args.iterations, payload, fec == 'on', pair, cpus, args.executors)\n                                trial['build'] = label\n                                result['trials'].append(trial)\n                                print(f\"PASS {trial['aggregate_mib_s']:.3f} MiB/s\", flush=True)\n                            except Exception as exc:\n                                result['failures'].append({'build': label, 'count': count, 'payload': payload,\n                                                           'fec': fec, 'shape': shape, 'pair': pair, 'error': str(exc)})\n                                print(f'FAIL {exc}', flush=True)\n                            result['summary'] = summary(result['trials'])\n                            (args.output / 'results.partial.json').write_text(json.dumps(result, indent=2) + '\\n')\n    result['load_after'] = os.getloadavg()\n    (args.output / 'results.json').write_text(json.dumps(result, indent=2) + '\\n')\n    (args.output / 'results.partial.json').unlink()\n    print(json.dumps(result['summary'], indent=2), flush=True)\n    if result['failures']:\n        raise SystemExit(1)\n\n\nif __name__ == '__main__':\n    main()\n",
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/run.py": "#!/usr/bin/env python3\n\"\"\"Byte-verified shared/isolated native and stock kcp-go connection scaling.\"\"\"\nimport argparse\nimport hashlib\nimport importlib.util\nimport json\nimport os\nfrom pathlib import Path\nimport random\nimport statistics\nimport subprocess\nimport time\nimport resources as peer_resources\nspec=importlib.util.spec_from_file_location('production',Path(__file__).resolve().parents[1]/'production/run.py')\nproduction=importlib.util.module_from_spec(spec);spec.loader.exec_module(production)\n\ndef checksum(count,iterations,payload):\n    total=0\n    for index in range(count):\n        template=bytes((i*17+index*13+3)&255 for i in range(payload))\n        total+=sum(sum(sequence.to_bytes(8,'little')+template[8:]) for sequence in range(iterations))\n    return total\n\ndef trial(binaries,out,version,count,iterations,payload,fec,pair,cpus,executors):\n    port=production.udp.free_ports()[1]\n    logs={role:out/f'n{count}-p{payload}-fec{int(fec)}-r{pair}-{version}-{role}.log' for role in ['server','client']}\n    processes={};handles={};resources={}\n    try:\n        for role,cpu in [('server',cpus[1]),('client',cpus[0])]:\n            handles[role]=logs[role].open('w')\n            command=['taskset','-c',str(cpu),str(binaries['go' if version=='go' else 'native']),role,str(port),str(count),str(iterations),str(payload),str(int(fec)),str(int(version=='native_shared')),str(executors)]\n            processes[role]=subprocess.Popen(command,stdout=handles[role],stderr=subprocess.STDOUT)\n            if role=='server':time.sleep(0.1)\n        deadline=time.monotonic()+180\n        resources=peer_resources.wait_peers(processes,binaries['go' if version=='go' else 'native'],deadline)\n        for role in ['client','server']:\n            if resources[role]['exit_code']!=0:raise RuntimeError(f'{version} {role} failed: {logs[role].read_text()[-3000:]}')\n    finally:\n        for process in processes.values():\n            if process.returncode is None:\n                try:os.kill(process.pid,9)\n                except ProcessLookupError:pass\n                try:_,status,_=os.wait4(process.pid,0);process.returncode=os.waitstatus_to_exitcode(status)\n                except ChildProcessError:process.returncode=-9\n        for handle in handles.values():handle.close()\n    records={role:production.udp.record(path) for role,path in logs.items()}\n    expected=checksum(count,iterations,payload)\n    for role,record in records.items():\n        if (record['protocol'],record['role'],record['connections'],record['iterations'],record['payload_bytes'],record['total_bytes'],record['checksum'])!=(version,role,count,iterations,payload,count*iterations*payload,expected):raise ValueError(f'invalid completed identity: {record}')\n        if min(record['sent_bytes'],record['received_bytes'])<=0:raise ValueError('missing transport traffic')\n    client=records['client']\n    if not 0<client['p50_ns']<=client['p99_ns'] or client['elapsed_ns']<=0:raise ValueError('invalid timing')\n    return {'version':version,'count':count,'iterations':iterations,'payload':payload,'fec':fec,'pair':pair,'records':records,'resources':resources,\n            'aggregate_mib_s':count*iterations*payload*1e9/client['elapsed_ns']/1048576}\n\ndef summary(trials):\n    rows=[]\n    for count,payload,fec in sorted({(r['count'],r['payload'],r['fec']) for r in trials}):\n        group=[r for r in trials if (r['count'],r['payload'],r['fec'])==(count,payload,fec)]\n        reference={r['pair']:r for r in group if r['version']=='go'}\n        for version in ['native_shared','native_isolated']:\n            selected={r['pair']:r for r in group if r['version']==version};pairs=sorted(reference.keys() & selected.keys())\n            if not pairs:continue\n            ratios=[selected[p]['aggregate_mib_s']/reference[p]['aggregate_mib_s'] for p in pairs]\n            rng=random.Random(93173);boot=sorted(statistics.median(rng.choices(ratios,k=len(ratios))) for _ in range(5000))\n            row={'count':count,'payload':payload,'fec':fec,'version':version,'pairs':len(pairs),'native_mib_s':statistics.median(selected[p]['aggregate_mib_s'] for p in pairs),\n                 'go_mib_s':statistics.median(reference[p]['aggregate_mib_s'] for p in pairs),'paired_speedup':statistics.median(ratios),'wins':sum(r>1 for r in ratios),'ci95':[boot[124],boot[4874]]}\n            for label,records in [('native',selected),('go',reference)]:\n                row[label+'_p50_ms']=statistics.median(records[p]['records']['client']['p50_ns']/1e6 for p in pairs)\n                row[label+'_p99_ms']=statistics.median(records[p]['records']['client']['p99_ns']/1e6 for p in pairs)\n                row[label+'_cpu_s']=statistics.median(sum(v['user_s']+v['system_s'] for v in records[p]['resources'].values()) for p in pairs)\n                key='process_peak_rss_kib' if all(v.get('process_peak_rss_kib') is not None for p in pairs for v in records[p]['resources'].values()) else 'max_rss_kib'\n                row[label+'_rss_kib']=statistics.median(sum(v[key] for v in records[p]['resources'].values()) for p in pairs)\n            rows.append(row)\n    return rows\n\ndef main():\n    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('native',type=Path);parser.add_argument('reference',type=Path)\n    parser.add_argument('--output',type=Path,required=True);parser.add_argument('--counts',nargs='+',type=int,default=[1,8,64,256]);parser.add_argument('--payloads',nargs='+',type=int,default=[64,1024])\n    parser.add_argument('--fec',nargs='+',choices=['off','on'],default=['off','on']);parser.add_argument('--pairs',type=int,default=8);parser.add_argument('--iterations',type=int,default=100)\n    parser.add_argument('--cpus',nargs=2,type=int);parser.add_argument('--executors',type=int,default=1);args=parser.parse_args()\n    if not 1<=args.pairs<=64 or not 1<=args.iterations<=10000 or any(not 1<=n<=1024 for n in args.counts) or any(not 8<=p<=32768 for p in args.payloads):parser.error('invalid workload')\n    allowed=sorted(os.sched_getaffinity(0));cpus=args.cpus or allowed[-2:]\n    if len(set(cpus))!=2 or not set(cpus)<=set(allowed):parser.error('two distinct allowed CPUs required')\n    if args.output.exists() and any(args.output.iterdir()):parser.error('new or empty output required')\n    args.output.mkdir(parents=True,exist_ok=True);binaries={'native':args.native.resolve(),'go':args.reference.resolve()}\n    for binary in binaries.values():\n        if not os.access(binary,os.X_OK):parser.error(f'nonexecutable binary {binary}')\n    manifest=json.loads(args.reference.with_suffix('.manifest.json').read_text())\n    if manifest['reference_commit']!='f7d332cad5a5abc5ded9bc02f89f81803ffff866' or manifest['binary_sha256']!=hashlib.sha256(binaries['go'].read_bytes()).hexdigest():parser.error('pinned reference mismatch')\n    controller=next((c for c in allowed if c not in cpus),None)\n    if controller is not None:os.sched_setaffinity(0,{controller})\n    native_manifest_path=args.native.with_suffix('.manifest.json')\n    native_manifest=json.loads(native_manifest_path.read_text()) if native_manifest_path.exists() else None\n    if native_manifest and native_manifest['binary_sha256']!=hashlib.sha256(binaries['native'].read_bytes()).hexdigest():parser.error('native manifest mismatch')\n    result={'native_build':native_manifest,'schema':2,'rss_source':'proc_status_VmHWM_after_exec','counts':args.counts,'payloads':args.payloads,'fec_profiles':args.fec,'pairs':args.pairs,'iterations':args.iterations,'cpus':cpus,'executors':args.executors,\n            'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'binary_sha256':{k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in binaries.items()},\n            'reference_build':manifest,'sources':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path(__file__),Path(__file__).with_name('resources.py'),Path(__file__).with_name('native.zig'),Path(__file__).parent/'reference/main.go']},\n            'load_before':os.getloadavg(),'trials':[],'failures':[]}\n    for count in args.counts:\n        for payload in args.payloads:\n            for fec_value in args.fec:\n                for pair in range(1,args.pairs+1):\n                    order=['native_shared','native_isolated','go']\n                    if pair%2==0:order.reverse()\n                    for version in order:\n                        print(f'RUN n={count} p={payload} fec={fec_value} r={pair} {version}',flush=True)\n                        try:\n                            record=trial(binaries,args.output,version,count,args.iterations,payload,fec_value=='on',pair,cpus,args.executors)\n                            result['trials'].append(record);print(f\"PASS {record['aggregate_mib_s']:.3f} MiB/s\",flush=True)\n                        except Exception as exc:\n                            result['failures'].append({'count':count,'payload':payload,'fec':fec_value,'pair':pair,'version':version,'error':str(exc)});print(f'FAIL {exc}',flush=True)\n                        result['summary']=summary(result['trials']);(args.output/'results.partial.json').write_text(json.dumps(result,indent=2)+'\\n')\n    result['load_after']=os.getloadavg();(args.output/'results.json').write_text(json.dumps(result,indent=2)+'\\n');(args.output/'results.partial.json').unlink();print(json.dumps(result['summary'],indent=2),flush=True)\n    if result['failures']:raise SystemExit(1)\nif __name__=='__main__':main()\n",
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/resources.py": "\"\"\"Capture both peers' CPU usage and their own address-space peak RSS on Linux.\"\"\"\nimport os\nfrom pathlib import Path\nimport time\n\n\ndef sample_rss(pid, executable):\n    \"\"\"Ignore taskset and the inherited controller image before exec.\"\"\"\n    try:\n        proc = Path('/proc') / str(pid)\n        if (proc / 'exe').resolve(strict=True) != executable:\n            return None\n        fields = dict(line.split(':', 1) for line in (proc / 'status').read_text().splitlines() if ':' in line)\n        return int(fields['VmHWM'].split()[0])\n    except (FileNotFoundError, ProcessLookupError, PermissionError, KeyError):\n        return None\n\n\ndef wait_peers(processes, executable, deadline):\n    pending = set(processes)\n    peaks = {role: 0 for role in pending}\n    samples = {role: 0 for role in pending}\n    resources = {}\n    while pending:\n        for role in list(pending):\n            process = processes[role]\n            rss = sample_rss(process.pid, executable)\n            if rss is not None:\n                peaks[role] = max(peaks[role], rss)\n                samples[role] += 1\n            pid, status, usage = os.wait4(process.pid, os.WNOHANG)\n            if pid:\n                process.returncode = os.waitstatus_to_exitcode(status)\n                resources[role] = {\n                    'exit_code': process.returncode,\n                    'user_s': usage.ru_utime, 'system_s': usage.ru_stime,\n                    'max_rss_kib': usage.ru_maxrss,\n                    'process_peak_rss_kib': peaks[role] if samples[role] else None,\n                    'rss_samples': samples[role],\n                }\n                pending.remove(role)\n        if pending and time.monotonic() >= deadline:\n            raise TimeoutError(f'benchmark peers exceeded deadline: {sorted(pending)}')\n        if pending:\n            time.sleep(0.01)\n    return resources\n"
+  },
+  "load_before": [
+    8.1728515625,
+    10.8271484375,
+    10.9970703125
+  ],
+  "trials": [
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115147352,
+          "received_bytes": 114953555
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1468176727,
+          "p50_ns": 14433660,
+          "p99_ns": 16111781,
+          "sent_bytes": 114953607,
+          "received_bytes": 115141630
+        }
+      },
+      "resources": {
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.270411,
+          "system_s": 0.18553799999999998,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17280,
+          "rss_samples": 198
+        },
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.221472,
+          "system_s": 0.238728,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18088,
+          "rss_samples": 201
+        }
+      },
+      "aggregate_mib_s": 17.027922824443465,
+      "build": "baseline"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115147345,
+          "received_bytes": 114807066
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1291069933,
+          "p50_ns": 12750198,
+          "p99_ns": 14057072,
+          "sent_bytes": 114807066,
+          "received_bytes": 115137001
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.026752,
+          "system_s": 0.253165,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19244,
+          "rss_samples": 181
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.155067,
+          "system_s": 0.123905,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19348,
+          "rss_samples": 181
+        }
+      },
+      "aggregate_mib_s": 19.363784533273613,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115140899,
+          "received_bytes": 114795939
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1294831490,
+          "p50_ns": 12783300,
+          "p99_ns": 13980543,
+          "sent_bytes": 114795939,
+          "received_bytes": 115136959
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.036654,
+          "system_s": 0.24374099999999999,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19276,
+          "rss_samples": 180
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.057829,
+          "system_s": 0.22173099999999998,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19312,
+          "rss_samples": 181
+        }
+      },
+      "aggregate_mib_s": 19.307531669622893,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115152788,
+          "received_bytes": 115006244
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1482301435,
+          "p50_ns": 14566524,
+          "p99_ns": 16319293,
+          "sent_bytes": 115006296,
+          "received_bytes": 115149164
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.231607,
+          "system_s": 0.257389,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18040,
+          "rss_samples": 201
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.331246,
+          "system_s": 0.146138,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17316,
+          "rss_samples": 201
+        }
+      },
+      "aggregate_mib_s": 16.865665383370555,
+      "build": "baseline"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115161316,
+          "received_bytes": 115125440
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1482347970,
+          "p50_ns": 14607942,
+          "p99_ns": 16224903,
+          "sent_bytes": 115125492,
+          "received_bytes": 115144156
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.2952249999999998,
+          "system_s": 0.196187,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18036,
+          "rss_samples": 200
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.300984,
+          "system_s": 0.180116,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17460,
+          "rss_samples": 200
+        }
+      },
+      "aggregate_mib_s": 16.865135923517336,
+      "build": "baseline"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115132598,
+          "received_bytes": 114798606
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1299242956,
+          "p50_ns": 12787569,
+          "p99_ns": 14166074,
+          "sent_bytes": 114798606,
+          "received_bytes": 115132546
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.9761489999999999,
+          "system_s": 0.306571,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19276,
+          "rss_samples": 180
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.061164,
+          "system_s": 0.220996,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19328,
+          "rss_samples": 181
+        }
+      },
+      "aggregate_mib_s": 19.241974631879398,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115129035,
+          "received_bytes": 114908790
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1288432095,
+          "p50_ns": 12674558,
+          "p99_ns": 14089971,
+          "sent_bytes": 114908790,
+          "received_bytes": 115129035
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.990447,
+          "system_s": 0.280699,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19272,
+          "rss_samples": 180
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.063472,
+          "system_s": 0.207263,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19296,
+          "rss_samples": 180
+        }
+      },
+      "aggregate_mib_s": 19.40342847482389,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115160166,
+          "received_bytes": 115123244
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1452951801,
+          "p50_ns": 14287084,
+          "p99_ns": 16117854,
+          "sent_bytes": 115123296,
+          "received_bytes": 115154138
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.200412,
+          "system_s": 0.261242,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18068,
+          "rss_samples": 198
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.277475,
+          "system_s": 0.17357599999999998,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17504,
+          "rss_samples": 198
+        }
+      },
+      "aggregate_mib_s": 17.206351912564234,
+      "build": "baseline"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 5,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115149340,
+          "received_bytes": 115061474
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1455650048,
+          "p50_ns": 14362688,
+          "p99_ns": 15791628,
+          "sent_bytes": 115061526,
+          "received_bytes": 115133538
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.278014,
+          "system_s": 0.169367,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18104,
+          "rss_samples": 196
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.291761,
+          "system_s": 0.151493,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17208,
+          "rss_samples": 197
+        }
+      },
+      "aggregate_mib_s": 17.174457579518453,
+      "build": "baseline"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 5,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115146689,
+          "received_bytes": 114808542
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1303841374,
+          "p50_ns": 12877987,
+          "p99_ns": 14284132,
+          "sent_bytes": 114808542,
+          "received_bytes": 115138160
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.064619,
+          "system_s": 0.22613,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19260,
+          "rss_samples": 182
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.087405,
+          "system_s": 0.202572,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19328,
+          "rss_samples": 182
+        }
+      },
+      "aggregate_mib_s": 19.17411158943634,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 6,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115134848,
+          "received_bytes": 114817611
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1292716425,
+          "p50_ns": 12731448,
+          "p99_ns": 14103128,
+          "sent_bytes": 114817611,
+          "received_bytes": 115134563
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.986051,
+          "system_s": 0.290867,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19272,
+          "rss_samples": 180
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.072451,
+          "system_s": 0.20293799999999998,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19328,
+          "rss_samples": 181
+        }
+      },
+      "aggregate_mib_s": 19.33912149371816,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 6,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115162431,
+          "received_bytes": 115118705
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1451320085,
+          "p50_ns": 14253130,
+          "p99_ns": 16276616,
+          "sent_bytes": 115118757,
+          "received_bytes": 115157201
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.275452,
+          "system_s": 0.184392,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18080,
+          "rss_samples": 197
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.309515,
+          "system_s": 0.13786299999999999,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17452,
+          "rss_samples": 198
+        }
+      },
+      "aggregate_mib_s": 17.22569697641854,
+      "build": "baseline"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 7,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115145783,
+          "received_bytes": 115037774
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1460604624,
+          "p50_ns": 14396060,
+          "p99_ns": 15886342,
+          "sent_bytes": 115037826,
+          "received_bytes": 115141182
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.277809,
+          "system_s": 0.18845499999999998,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18048,
+          "rss_samples": 198
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.256375,
+          "system_s": 0.200782,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17352,
+          "rss_samples": 199
+        }
+      },
+      "aggregate_mib_s": 17.116199407568082,
+      "build": "baseline"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 7,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115148030,
+          "received_bytes": 114844002
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1438191127,
+          "p50_ns": 14514792,
+          "p99_ns": 16055540,
+          "sent_bytes": 114844002,
+          "received_bytes": 115138784
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.119469,
+          "system_s": 0.306907,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19252,
+          "rss_samples": 195
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.199188,
+          "system_s": 0.227408,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19332,
+          "rss_samples": 195
+        }
+      },
+      "aggregate_mib_s": 17.382946905081273,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 8,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115145398,
+          "received_bytes": 114815775
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1458550409,
+          "p50_ns": 14436114,
+          "p99_ns": 15519864,
+          "sent_bytes": 114815775,
+          "received_bytes": 115129550
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.177042,
+          "system_s": 0.277132,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19256,
+          "rss_samples": 198
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.215326,
+          "system_s": 0.239509,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 19320,
+          "rss_samples": 198
+        }
+      },
+      "aggregate_mib_s": 17.140305776020664,
+      "build": "candidate"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 8,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 115156853,
+          "received_bytes": 115124639
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1538404255,
+          "p50_ns": 14876325,
+          "p99_ns": 17550517,
+          "sent_bytes": 115124691,
+          "received_bytes": 115154929
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 1.337214,
+          "system_s": 0.19897199999999998,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 18108,
+          "rss_samples": 204
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 1.358461,
+          "system_s": 0.18143199999999998,
+          "max_rss_kib": 25592,
+          "process_peak_rss_kib": 17500,
+          "rss_samples": 204
+        }
+      },
+      "aggregate_mib_s": 16.250605079092168,
+      "build": "baseline"
+    }
+  ],
+  "failures": [],
+  "summary": [
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "native_shared",
+      "pairs": 8,
+      "paired_speedup": 1.1251900359631684,
+      "wins": 8,
+      "ci95": [
+        1.0547487735132506,
+        1.140932081374317
+      ],
+      "baseline_mib_s": 17.072061116005774,
+      "baseline_p99_ms": 16.171378500000003,
+      "baseline_cpu_s": 2.919785,
+      "baseline_rss_kib": 35448.0,
+      "candidate_mib_s": 19.274753150751145,
+      "candidate_p99_ms": 14.134601,
+      "candidate_cpu_s": 2.5624174999999996,
+      "candidate_rss_kib": 38588.0
+    }
+  ],
+  "load_after": [
+    9.06201171875,
+    10.77685546875,
+    10.974609375
+  ]
+}

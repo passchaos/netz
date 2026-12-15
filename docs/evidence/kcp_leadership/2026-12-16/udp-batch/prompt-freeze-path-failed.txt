@@ -1,0 +1,1 @@
+First freeze attempt selected missing tools/interop/kcp/production/native.zig. Only production binary copied; no manifest or performance workload completed. Correct owning source is tools/interop/kcp/native/peer.zig. Existing copied binary was byte-verified against completed build before writing its manifest.

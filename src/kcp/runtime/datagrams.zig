@@ -83,6 +83,6 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
             }
             if (p.status == .draining) return error.ConnectionClosed;
         }
-        _ = try conn.owner.pollAfter(deadline, generation);
+        _ = try conn.owner.pollDatagramAfter(deadline, generation, conn.id);
     }
 }

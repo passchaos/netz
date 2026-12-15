@@ -18,5 +18,8 @@ test {
     _ = @import("source_test.zig");
     _ = @import("timer_test.zig");
     _ = @import("generation_test.zig");
+    _ = @import("udp/batch_test.zig");
+    _ = @import("udp/prompt_test.zig");
+    _ = @import("udp/options_test.zig");
     _ = @import("datagrams_test.zig");
 }

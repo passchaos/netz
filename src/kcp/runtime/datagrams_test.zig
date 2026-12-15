@@ -128,6 +128,7 @@ test "tampered replayed and overflowing encrypted datagrams never enter applicat
     var server_conn = try accepted.await(io);
     defer server_conn.abort();
     const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(5) });
+    const received_target = listener.stats().received_datagrams + 4;
     {
         var guard = try client.impl.lockBefore(deadline);
         defer guard.unlock();
@@ -141,7 +142,7 @@ test "tampered replayed and overflowing encrypted datagrams never enter applicat
         try client.impl.send(listener.address(), packet);
     }
     try conn.sendDatagramWithTimeout("overflow", .fromSeconds(5));
-    for (0..4) |_| _ = try listener.poll(deadline);
+    while (listener.stats().received_datagrams < received_target) _ = try listener.poll(deadline);
     var out: [16]u8 = undefined;
     const n = try server_conn.readDatagramWithTimeout(&out, .fromSeconds(5));
     try std.testing.expectEqualStrings("valid", out[0..n]);
@@ -149,6 +150,34 @@ test "tampered replayed and overflowing encrypted datagrams never enter applicat
     try std.testing.expectEqual(@as(u64, 1), listener.stats().dropped_oob);
     try std.testing.expectEqual(@as(u64, 2), listener.stats().authentication_failures);
     try std.testing.expectError(error.Timeout, server_conn.readDatagramWithTimeout(&out, .fromMilliseconds(10)));
+}
+
+test "active datagram reader with one queue slot preserves a kernel batch" {
+    var backend = try net_runtime.Backend.initWithExecutors(std.testing.allocator, 1);
+    defer backend.deinit();
+    const io = backend.io();
+    const options: runtime.Options = .{ .psk = psk, .parameters = .{ .datagrams = true }, .max_queued_datagrams = 1 };
+    var listener = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, options);
+    defer listener.deinit();
+    var client = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, options);
+    defer client.deinit();
+    var accepted = try std.Io.concurrent(io, accept, .{&listener});
+    defer if (accepted.cancel(io)) |value| {
+        var conn = value;
+        conn.abort();
+    } else |_| {};
+    var conn = try client.connectWithTimeout(listener.address(), .fromSeconds(5));
+    defer conn.abort();
+    var server_conn = try accepted.await(io);
+    defer server_conn.abort();
+    for ([_][]const u8{ "one", "two", "three" }) |message| try conn.sendDatagramWithTimeout(message, .fromSeconds(1));
+    var buffer: [16]u8 = undefined;
+    for ([_][]const u8{ "one", "two", "three" }) |message| {
+        const count = try server_conn.readDatagramWithTimeout(&buffer, .fromSeconds(1));
+        try std.testing.expectEqualStrings(message, buffer[0..count]);
+    }
+    try std.testing.expectEqual(@as(u64, 3), listener.stats().received_oob);
+    try std.testing.expectEqual(@as(u64, 0), listener.stats().dropped_oob);
 }
 
 fn allocatePeer(allocator: std.mem.Allocator, io: std.Io) !void {

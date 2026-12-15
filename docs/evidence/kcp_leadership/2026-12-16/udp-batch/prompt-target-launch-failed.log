@@ -1,0 +1,8 @@
+usage: compare_native.py [-h] --output OUTPUT [--counts COUNTS [COUNTS ...]]
+                         [--payloads PAYLOADS [PAYLOADS ...]]
+                         [--fec {off,on} [{off,on} ...]]
+                         [--shapes {native_shared,native_isolated} [{native_shared,native_isolated} ...]]
+                         [--pairs PAIRS] [--iterations ITERATIONS]
+                         [--executors EXECUTORS] [--cpus CPUS CPUS]
+                         baseline candidate
+compare_native.py: error: nonexecutable binary: /nav_env/project-z/netz/zig-out/bin/netz-kcp-udp-batch-prompt-scaling

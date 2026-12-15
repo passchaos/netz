@@ -5,6 +5,9 @@ const fast = @import("fast_socket.zig");
 const source_info = @import("source_info.zig");
 const source_socket = @import("source_socket.zig");
 const binding = @import("../../internal/socket_binding.zig");
+const batch = @import("udp/native.zig");
+const udp = @import("udp/types.zig");
+const Stage = @import("udp/receive.zig").Stage;
 pub const Socket = struct {
     io: std.Io,
     raw: std.Io.net.Socket,
@@ -26,7 +29,7 @@ pub const Socket = struct {
         }
         return socket;
     }
-    fn nativeIo(self: *const Socket) bool {
+    pub fn nativeIo(self: *const Socket) bool {
         const native = self.fast_io orelse return false;
         return native.userdata == self.io.userdata and native.vtable == self.io.vtable;
     }
@@ -69,6 +72,25 @@ pub const Socket = struct {
                 return error.Timeout;
             },
         }
+    }
+    /// Return an actual kernel-committed prefix. The caller owns every unsent
+    /// packet until this method completes and retains the suffix on failure.
+    pub fn sendMany(self: *Socket, packets: []const udp.Outgoing, deadline: std.Io.Clock.Timestamp) !usize {
+        if (packets.len == 1) {
+            const first = packets[0];
+            try self.sendFrom(first.address, first.bytes, first.source, deadline);
+            return 1;
+        }
+        if (deadline.clock != .awake) return error.InvalidDeadline;
+        if (deadline.raw.nanoseconds <= std.Io.Clock.awake.now(self.io).nanoseconds) return error.Timeout;
+        try self.io.checkCancel();
+        if (self.nativeIo()) {
+            const count = try batch.send(self.raw.handle, packets);
+            if (count != 0) return count;
+        }
+        const first = packets[0];
+        try self.sendFrom(first.address, first.bytes, first.source, deadline);
+        return 1;
     }
     pub const Received = struct {
         packet: ?std.Io.net.IncomingMessage = null,
@@ -169,5 +191,77 @@ pub const Socket = struct {
         if (caller_error) |err| out.failure = err;
         self.annotate(&out);
         return out;
+    }
+    /// The receive mutex owns the stage through native read or joined fallback.
+    /// Pending raw packets are never overwritten, including after cancellation.
+    fn annotateMany(self: *Socket, stage: *Stage, start: usize, count: usize) void {
+        for (stage.messages[start..][0..count], start..) |message, i| {
+            stage.sources[i] = if (self.source_enabled)
+                source_info.parse(message.control, self.raw.address.getPort()) catch null
+            else
+                null;
+            if (self.source_enabled and stage.sources[i] == null) stage.messages[i].flags.trunc = true;
+        }
+    }
+    pub fn receiveManyWake(self: *Socket, stage: *Stage, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) bool {
+        if (deadline.clock != .awake) {
+            stage.failure = error.InvalidDeadline;
+            return false;
+        }
+        if (deadline.raw.nanoseconds <= std.Io.Clock.awake.now(self.io).nanoseconds) {
+            stage.failure = error.Timeout;
+            return false;
+        }
+        self.io.checkCancel() catch |err| {
+            stage.failure = err;
+            return false;
+        };
+        stage.failure = null;
+        if (stage.pending()) return true;
+        stage.clear();
+        if (self.nativeIo()) {
+            const count = batch.receive(self.raw.handle, stage.buffers[0..stage.capacity], &stage.messages, if (self.source_enabled) stage.controls[0..stage.capacity] else null) catch |err| {
+                stage.failure = err;
+                return false;
+            };
+            if (count > 0) {
+                stage.count = count;
+                self.fast_received += count;
+                stage.should_yield = self.fast_received >= 64;
+                if (stage.should_yield) self.fast_received = 0;
+                self.annotateMany(stage, 0, count);
+                return true;
+            }
+        }
+        const received = self.receiveWake(stage.buffers[0], deadline, event);
+        if (received.packet) |packet| {
+            stage.messages[0] = packet;
+            stage.sources[0] = received.local_source;
+            stage.count = 1;
+            stage.should_yield = received.should_yield;
+        }
+        stage.failure = received.failure;
+        if (received.packet != null and received.failure == null and self.nativeIo() and
+            std.Io.Clock.awake.now(self.io).nanoseconds < deadline.raw.nanoseconds)
+        {
+            self.io.checkCancel() catch |err| {
+                stage.failure = err;
+                return true;
+            };
+            // A blocking wait returns one packet. Drain the available suffix
+            // before dispatch, so one wake serves a full batch rather than
+            // waking every connection once for that first packet alone.
+            const count = batch.receive(self.raw.handle, stage.buffers[1..stage.capacity], stage.messages[1..], if (self.source_enabled) stage.controls[1..stage.capacity] else null) catch |err| {
+                stage.failure = err;
+                return true;
+            };
+            self.annotateMany(stage, 1, count);
+            stage.count += count;
+            if (self.fast_received == 0 and !received.should_yield) self.fast_received = 1;
+            self.fast_received += count;
+            stage.should_yield = received.should_yield or self.fast_received >= 64;
+            if (self.fast_received >= 64) self.fast_received = 0;
+        }
+        return received.packet != null;
     }
 };

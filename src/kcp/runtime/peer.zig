@@ -113,6 +113,9 @@ pub const Peer = struct {
         try self.owner.sendFrom(self.address, packet, self.local_source);
     }
     pub fn closing(self: *Peer, reason: types.CloseReason) !void {
+        return self.owner.withOutput(closeWork, .{ self, reason });
+    }
+    fn closeWork(self: *Peer, reason: types.CloseReason) anyerror!void {
         defer self.reschedule(self.owner.operation_now_ms);
         var payload: [9]u8 = undefined;
         std.mem.writeInt(u64, payload[0..8], self.tx_bytes, .little);

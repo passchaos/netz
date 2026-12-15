@@ -22,8 +22,16 @@ pub const Endpoint = struct {
         var socket = try Socket.bind(io, local_address, options.network_interface);
         errdefer socket.deinit();
         const capacity = @max(options.parameters.mtu, hs.wire.accepted_size);
-        const rx = try allocator.alloc(u8, capacity);
+        const batch_size: usize = if (socket.nativeIo()) options.udp_batch_size else 1;
+        const rx = try allocator.alloc(u8, capacity * batch_size);
         errdefer allocator.free(rx);
+        const rx_stage = if (batch_size > 1) try allocator.create(@import("udp/receive.zig").Stage) else null;
+        errdefer if (rx_stage) |stage| allocator.destroy(stage);
+        if (rx_stage) |stage| stage.* = .init(rx, capacity, batch_size);
+        const tx_queue = if (batch_size > 1) try allocator.create(@import("udp/transmit.zig").Queue) else null;
+        errdefer if (tx_queue) |queue| allocator.destroy(queue);
+        if (tx_queue) |queue| queue.* = try .init(allocator, batch_size, @max(capacity, hs.wire.cookie_size));
+        errdefer if (tx_queue) |queue| queue.deinit(allocator);
         const plain = try allocator.alloc(u8, capacity);
         errdefer allocator.free(plain);
         var secret: [32]u8 = undefined;
@@ -37,7 +45,7 @@ pub const Endpoint = struct {
         var pending = std.AutoHashMap(u64, *admission.ClientState).init(allocator);
         errdefer pending.deinit();
         try pending.ensureTotalCapacity(@intCast(options.max_pending));
-        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .timers = timers, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)) };
+        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .timers = timers, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)), .rx_stage = rx_stage, .tx_queue = tx_queue };
         return .{ .impl = impl };
     }
     /// Wake all endpoint operations. Join them before calling deinit.
@@ -62,6 +70,11 @@ pub const Endpoint = struct {
         p.socket.deinit();
         p.handshake.deinit();
         p.allocator.free(p.rx);
+        if (p.rx_stage) |stage| p.allocator.destroy(stage);
+        if (p.tx_queue) |queue| {
+            queue.deinit(p.allocator);
+            p.allocator.destroy(queue);
+        }
         p.allocator.free(p.plain);
         p.timers.deinit(p.allocator);
         std.crypto.secureZero(u8, &p.options.psk);

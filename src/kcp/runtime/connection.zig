@@ -54,6 +54,13 @@ pub const Connection = struct {
             try s.flush();
     }
     fn queue(self: *Connection, bytes: []const u8, committed: *usize, p: *Peer) !bool {
+        // Keep prompt single-message systematic output before FEC parity work.
+        // Large transfers and multi-peer endpoints still coalesce their output.
+        if (self.owner.peers.count() == 1 and bytes.len <= p.session.mss() and p.session.pendingSend() <= 1)
+            return self.queueWork(bytes, committed, p);
+        return self.owner.withOutput(queueWork, .{ self, bytes, committed, p });
+    }
+    fn queueWork(self: *Connection, bytes: []const u8, committed: *usize, p: *Peer) anyerror!bool {
         if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
         if (!p.local.stream) {
             defer p.reschedule(self.owner.operation_now_ms);

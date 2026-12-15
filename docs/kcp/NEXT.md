@@ -251,3 +251,47 @@ Connection identity continuation:
   configuration, reduce measured clock/FEC work, and complete rate-control,
   resource/lifecycle/security and supported-platform qualification. Do not
   claim industry leadership while the N256 FEC and other full gates remain open.
+
+Native UDP batch continuation:
+
+- Linux own-provider recvmmsg/sendmmsg, per-message wildcard source routing,
+  owned ciphertext rings and raw receive stages are integrated under
+  src/kcp/runtime/udp/. Storage is bounded at bind; batch size 1-32 is
+  configurable. Other providers/platforms retain std.Io behavior.
+- Final Debug has 123 runtime/core tests; ReleaseFast plus interop has 127 tests.
+  Windows GNU compiles, authenticated echo and native/scaling builds pass.
+  Three final tests cover systematic data commit before parity, sizes 1/2/32
+  and the portable Threaded provider. Both final binaries are byte-identical
+  to the fixed prompt qualification candidates; evidence records the hashes.
+- Raw stages preserve expired/cancelled and undispatched datagrams; fair yield
+  follows committed state and unlock. Output owns reused ciphertext and consumes
+  only actual sent prefixes. Waiting receive drains the available suffix before
+  dispatch. Counters describe input/output groups rather than syscall tracing.
+- All initial failures and intermediate candidates remain under udp-batch*.
+  The single-packet candidate severely regresses N1/1024/FEC (paired 0.749,
+  CI 0.665-0.918). Prompt small single-peer writes preserve systematic output
+  before parity. The final full native matrix has 256 completed transfers / 16
+  rows; N1 intervals cross parity, N64/N256 all eight rows win 8/8, gains
+  1.120-1.242 with intervals above parity. N256/1024/FEC is 17.035 to 19.094
+  MiB/s, paired 1.131, CI 1.114-1.195, CPU 2.939 to 2.589 seconds.
+- Final 64 4 MiB direct transfers / four rows pass: no-FEC congestion off/on
+  177.758/182.893 to 238.161/241.311 MiB/s; FEC with congestion off/on
+  144.901/147.522 to 188.789/183.839 MiB/s. Paired gains 1.265-1.341,
+  all intervals exceed parity. FEC/congestion wins 7/8; its slow pair remains.
+- Final stock-Go matrix has 384 completed transfers / 32 rows, no failures,
+  29/32 throughput intervals above parity. N256/1024/FEC shared remains slower:
+  19.017 versus Go 28.448 MiB/s, paired 0.657, CI 0.639-0.681, CPU 2.602
+  versus 1.564 seconds. Isolated endpoint tails also remain worse. Native 5 ms
+  partial groups and all parity remain unchanged; Go stock 500 ms policy is
+  recorded explicitly. Full source/binary/runner and raw log evidence is under
+  udp-batch-prompt-scaling/. Do not claim completion from throughput alone.
+- Fixed binaries are netz-kcp-udp-batch-prompt-production/scaling. Complete
+  implementation/verification changes require commit, pull/rebase,
+  relevant re-verification and push before the checkpoint is complete.
+- Next remove redundant encoder virtual-column zeros and receiver eager full
+  storage zeros, initializing virtual coding prefixes only during actual
+  recovery. A /tmp source draft and poisoned-storage erasure test are prepared
+  but uncompiled; no gain is claimed. Preserve FEC service, qualify fixed
+  scaling/bulk comparisons, then finish protection policy, rate/pacing,
+  lifecycle/security/resource/platform and every original acceptance gate.
+  Keep the full industry-leading goal active.

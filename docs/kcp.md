@@ -318,3 +318,37 @@ still follows shutdown and joining all borrowed-handle operations.
 The peer reuses its timer node's wire ID, so adding instance identity does not
 increase peer size or move the session/crypto fields. The instance allocator
 follows the endpoint's hot operation fields.
+
+### Native UDP batches
+
+`Options.udp_batch_size` defaults to 32 and accepts 1–32. A value of one uses
+the existing packet path. Matching own-provider Linux Zio sockets reserve raw
+receive slots and an owned ciphertext ring at bind time, and use nonblocking
+`recvmmsg`/`sendmmsg`. Other platforms/providers retain ordinary `std.Io` paths.
+Every packet retains its own remote address and wildcard local source/interface.
+
+The receive mutex owns staged raw packets through dispatch and joined I/O waits.
+Packets completed alongside cancellation are committed before the caller error;
+expired admission leaves both kernel and staged packets intact. A datagram read
+stops when its message is available, retaining the rest of a raw batch so an
+active one-slot application queue does not lose messages from batching alone.
+Fair yielding follows committed state and releasing the endpoint state mutex.
+
+Nested output scopes copy sealed packets before peer buffers are reused and
+flush ARQ/FEC/handshake/close output before returning. Small single-peer writes
+retain immediate systematic FEC data output before parity computation. Partial sends consume only
+the committed prefix; failure retains the owned suffix for the next operation's
+fresh deadline. Sent traffic counters advance on kernel commit. Encryption
+counters and pending frames remain immutable while queued.
+After a blocking wait returns one packet, the native path drains the available
+suffix before dispatch. `Stats.sent_batches`, `received_batches` and
+`max_received_batch` expose committed output groups and dispatched input groups;
+single direct output counts as one group. These supplement the packet/byte totals.
+
+The [fixed batch qualification](evidence/kcp_leadership/2026-12-16/udp-batch-prompt-bulk-pairs/README.md)
+verifies all 64 four-profile 4 MiB transfers. Paired gains are 1.265-1.341,
+with every interval above parity. The
+[full stock-Go scaling comparison](evidence/kcp_leadership/2026-12-16/udp-batch-prompt-scaling/README.md)
+verifies 384 transfers and 29/32 throughput wins with intervals above parity;
+N256 FEC and isolated endpoint tail gaps remain. This is a qualified
+implementation improvement; full industry-leading acceptance remains open.

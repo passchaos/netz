@@ -5,7 +5,7 @@ const types = @import("types.zig");
 const crypto = @import("../crypto/mod.zig");
 const admission = @import("admission.zig");
 
-fn tick(self: *Impl, now: u64) !?types.Event {
+fn tick(self: *Impl, now: u64) anyerror!?types.Event {
     // Timer work has no received packet's destination. Peers use their saved
     // source, while unbound client handshakes use ordinary route selection.
     self.operation_source = null;
@@ -72,7 +72,7 @@ fn invalid(err: anyerror) bool {
     };
 }
 
-fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
+fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Event {
     defer self.changed();
     self.stats.received_datagrams += 1;
     self.stats.received_bytes += packet.data.len;
@@ -133,7 +133,32 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
     return result;
 }
 
-pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?types.Event {
+fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerror!?types.Event {
+    const stage = self.rx_stage.?;
+    if (stage.cursor == 0 and stage.count > 0) {
+        self.stats.received_batches += 1;
+        self.stats.max_received_batch = @max(self.stats.max_received_batch, stage.count);
+    }
+    const now = self.operation_now_ms;
+    var event: ?types.Event = null;
+    while (stage.pending()) {
+        const index = stage.cursor;
+        stage.cursor += 1;
+        self.operation_now_ms = now;
+        self.operation_source = stage.sources[index];
+        const received = try dispatch(self, stage.messages[index]);
+        event = event orelse received;
+        if (failure == null and wanted_datagram != null) {
+            if (received) |value| switch (value) {
+                .datagram => |id| if (id == wanted_datagram.?) break,
+                else => {},
+            };
+        }
+    }
+    return event;
+}
+
+pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64) !?types.Event {
     var guard = try self.lockBefore(deadline);
     const generation = observed orelse self.generation;
     if (generation != self.generation) {
@@ -158,7 +183,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     }
     self.wake.reset();
     self.operation_source = null;
-    const event = tick(self, self.operation_now_ms) catch |err| {
+    const event = self.withOutput(tick, .{ self, self.operation_now_ms }) catch |err| {
         guard.unlock();
         return err;
     };
@@ -177,7 +202,14 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     }
     if (next_ns <= ns) next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns + std.time.ns_per_ms);
     guard.unlock();
-    const received = self.socket.receiveWake(self.rx, .{ .clock = .awake, .raw = .{ .nanoseconds = next_ns } }, &self.wake);
+    const receive_deadline: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .{ .nanoseconds = next_ns } };
+    var received: @import("socket.zig").Socket.Received = .{};
+    const stage_ready = if (self.rx_stage) |stage|
+        self.socket.receiveManyWake(stage, receive_deadline, &self.wake)
+    else ready: {
+        received = self.socket.receiveWake(self.rx, receive_deadline, &self.wake);
+        break :ready false;
+    };
     // Preserve a packet that completed alongside cancellation. Its state is
     // committed under an uncancelable lock before returning the caller error.
     guard = self.lock();
@@ -185,16 +217,27 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     if (self.closed) return error.EndpointClosed;
     self.operation_deadline = deadline;
     self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;
-    self.operation_source = received.local_source;
-    const result = if (received.packet) |packet| try dispatch(self, packet) else null;
-    if (received.failure) |err| {
+    const failure = if (self.rx_stage) |stage| stage.failure else received.failure;
+    var should_yield = received.should_yield;
+    const result = if (self.rx_stage) |stage| result: {
+        stage.failure = null;
+        defer if (!stage.pending()) {
+            should_yield = stage.should_yield;
+            stage.clear();
+        };
+        break :result if (stage_ready) try self.withOutput(dispatchStage, .{ self, wanted_datagram, failure }) else null;
+    } else result: {
+        self.operation_source = received.local_source;
+        break :result if (received.packet) |packet| try self.withOutput(dispatch, .{ self, packet }) else null;
+    };
+    if (failure) |err| {
         if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;
     }
     const completed = result orelse completed: {
         self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;
-        break :completed try tick(self, self.operation_now_ms);
+        break :completed try self.withOutput(tick, .{ self, self.operation_now_ms });
     };
-    if (received.should_yield) {
+    if (should_yield) {
         // State progress is committed and visible before yielding. Other peers
         // can read/write/abort while the receive buffer stays exclusively owned.
         guard.unlock();

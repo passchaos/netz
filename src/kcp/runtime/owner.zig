@@ -8,6 +8,7 @@ const admission = @import("admission.zig");
 const pump = @import("pump.zig");
 const Guard = @import("../../internal/mutex_guard.zig").Guard;
 const timers = @import("timer_queue.zig");
+const udp = @import("udp/types.zig");
 pub const Counts = struct { active: usize = 0, pending: usize = 0, draining: usize = 0 };
 pub const Impl = struct {
     allocator: std.mem.Allocator,
@@ -33,6 +34,9 @@ pub const Impl = struct {
     operation_source: ?@import("source_info.zig").Info = null,
     stats: types.Stats = .{},
     next_instance: u64 = 1,
+    rx_stage: ?*@import("udp/receive.zig").Stage = null,
+    tx_queue: ?*@import("udp/transmit.zig").Queue = null,
+    output_depth: usize = 0,
 
     pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {
         if (deadline.clock != .awake) return error.InvalidDeadline;
@@ -69,9 +73,44 @@ pub const Impl = struct {
         return self.sendFrom(to, bytes, self.operation_source);
     }
     pub fn sendFrom(self: *Impl, to: std.Io.net.IpAddress, bytes: []const u8, source: ?@import("source_info.zig").Info) !void {
+        if (self.output_depth > 0) {
+            if (self.tx_queue) |queue| {
+                if (queue.full()) try self.flushOutput();
+                try queue.push(.{ .address = to, .bytes = bytes, .source = source });
+                return;
+            }
+        }
+        try self.flushOutput();
         try self.socket.sendFrom(to, bytes, source, self.operation_deadline);
+        self.stats.sent_batches += 1;
         self.stats.sent_datagrams += 1;
         self.stats.sent_bytes += bytes.len;
+    }
+    pub fn flushOutput(self: *Impl) !void {
+        const queue = self.tx_queue orelse return;
+        var storage: [udp.max_batch]udp.Outgoing = undefined;
+        while (queue.count > 0) {
+            const packets = queue.view(&storage);
+            const sent = try self.socket.sendMany(packets, self.operation_deadline);
+            self.stats.sent_batches += 1;
+            for (packets[0..sent]) |packet| {
+                self.stats.sent_datagrams += 1;
+                self.stats.sent_bytes += packet.bytes.len;
+            }
+            queue.consume(sent);
+        }
+    }
+    /// Nested scopes share owned ciphertext, and every result flushes before
+    /// returning. A failed flush retains its complete unsent suffix for retry.
+    pub fn withOutput(self: *Impl, comptime call: anytype, args: anytype) @typeInfo(@TypeOf(call)).@"fn".return_type.? {
+        if (self.tx_queue == null or !self.socket.nativeIo()) return @call(.auto, call, args);
+        self.output_depth += 1;
+        const result = @call(.auto, call, args);
+        self.output_depth -= 1;
+        if (self.output_depth == 0) self.flushOutput() catch |err| {
+            if (result) |_| return err else |original| return original;
+        };
+        return result;
     }
     pub fn peer(self: *Impl, id: u64) !*Peer {
         return self.peers.get(id) orelse error.ConnectionClosed;
@@ -143,6 +182,9 @@ pub const Impl = struct {
         return self.pollAfter(deadline, null);
     }
     pub fn pollAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?types.Event {
-        return pump.poll(self, deadline, observed);
+        return pump.poll(self, deadline, observed, null);
+    }
+    pub fn pollDatagramAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, id: u64) !?types.Event {
+        return pump.poll(self, deadline, observed, id);
     }
 };

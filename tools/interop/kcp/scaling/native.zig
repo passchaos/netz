@@ -195,5 +195,6 @@ pub fn main(init: std.process.Init) !void {
     var checksum: u64 = 0;
     for (state.sums) |sum| checksum += sum;
     const stats = if (endpoint) |owner| owner.stats() else runtime.Stats{ .sent_bytes = state.sent_bytes, .received_bytes = state.received_bytes };
+    std.debug.print("{{\"udp_batches\":{{\"sent\":{d},\"received\":{d},\"max_received\":{d}}}}}\n", .{ stats.sent_batches, stats.received_batches, stats.max_received_batch });
     std.debug.print("{{\"protocol\":\"{s}\",\"role\":\"{s}\",\"connections\":{d},\"iterations\":{d},\"payload_bytes\":{d},\"total_bytes\":{d},\"checksum\":{d},\"elapsed_ns\":{d},\"p50_ns\":{d},\"p99_ns\":{d},\"sent_bytes\":{d},\"received_bytes\":{d}}}\n", .{ if (shared == 1) "native_shared" else "native_isolated", if (is_server) "server" else "client", count, iterations, payload, count * iterations * payload, checksum, elapsed, if (is_server) 0 else state.samples[(state.samples.len - 1) / 2], if (is_server) 0 else state.samples[(state.samples.len * 99 + 99) / 100 - 1], if (!is_server and shared == 0) state.sent_bytes else stats.sent_bytes, if (!is_server and shared == 0) state.received_bytes else stats.received_bytes });
 }

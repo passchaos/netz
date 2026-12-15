@@ -27,7 +27,7 @@ A successful optimization or a reduced benchmark is progress, not completion.
 | ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core and authenticated UDP integration tested |
 | Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Core setters, partial stream reads and committed-prefix deadline APIs implemented; expanded pressure gates pending |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
-| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension and Linux wildcard destination/interface preservation implemented; expanded lifecycle/platform gates pending |
+| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; expanded lifecycle/platform gates pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring packet groups, authenticated UDP integration and erasure tests implemented; adaptive runtime/production comparison gates pending |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; comparative qualification pending |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go vectors implemented; expanded security/production gates pending |
@@ -76,3 +76,12 @@ incoming handshakes cannot occupy outgoing reserved IDs. Wire formats are
 unchanged. Six shared/isolated runtime smoke transfers and 64 fixed bulk pairs
 verify the final build; no-FEC intervals exceed parity and FEC intervals cross it.
 This safety change does not complete the remaining production/performance gates.
+
+Native UDP batching additionally passes 127 ReleaseFast/interop tests, 123 Debug
+runtime/core tests and Windows GNU compilation. Final production/scaling binaries
+are byte-identical to the fixed qualification candidates. All 256 direct native
+scaling and 64 4 MiB bulk transfers verify completion, with proven N64/N256 and
+bulk implementation gains. The final stock-Go matrix has 384 verified transfers
+and 29/32 throughput intervals above parity. N256 FEC remains slower (shared
+1024-byte ratio 0.657), and isolated endpoint tail latency remains worse. These
+retained limitations keep the complete functionality/performance goal open.
