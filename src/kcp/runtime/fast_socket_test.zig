@@ -66,7 +66,7 @@ test "cancelled busy native receive yields after committing packet and releasing
     endpoint.impl.socket.fast_received = 63;
     try std.testing.expectError(error.Canceled, endpoint.poll(until));
     try std.testing.expect(Probe.unlocked and Probe.queued);
-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };
+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };
     var out: [4]u8 = undefined;
     try std.testing.expectEqual(out.len, try conn.readWithTimeout(&out, .fromSeconds(1)));
     try std.testing.expectEqualStrings("keep", &out);

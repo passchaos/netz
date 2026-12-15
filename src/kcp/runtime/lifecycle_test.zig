@@ -37,7 +37,7 @@ test "authenticated abort is a connection error rather than a graceful EOF" {
     var close: [9]u8 = @splat(0);
     close[8] = 1;
     _ = try peer.input(.{ .header = .{ .kind = .close, .connection_id = 42, .epoch = 0, .packet_number = 0, .seen_epoch = 0 }, .bytes = &close, .key_updated = false });
-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };
+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };
     var out: [1]u8 = undefined;
     try std.testing.expectError(error.ConnectionClosed, conn.readWithTimeout(&out, .fromSeconds(1)));
 }
@@ -90,7 +90,7 @@ test "UDP endpoint initialization releases every allocator failure point" {
 fn inputStream(peer: *Peer, sequence: u32, bytes: []const u8) !void {
     const wire = @import("../wire.zig");
     var packet: [wire.overhead + 32]u8 = undefined;
-    (wire.Header{ .conv = @truncate(peer.id), .command = .push, .window = 256, .sequence = sequence, .length = @intCast(bytes.len) }).encode(packet[0..wire.overhead]);
+    (wire.Header{ .conv = @truncate(peer.timer.id), .command = .push, .window = 256, .sequence = sequence, .length = @intCast(bytes.len) }).encode(packet[0..wire.overhead]);
     @memcpy(packet[wire.overhead..][0..bytes.len], bytes);
     try peer.session.inputAt(packet[0 .. wire.overhead + bytes.len], 100);
 }
@@ -103,7 +103,7 @@ test "stream reads preserve prefixes empty ARQ segments and expired deadline sta
     const peer = try endpoint.impl.create(42, endpoint.address(), psk, [_]u8{1} ** 32, [_]u8{2} ** 32, .{}, .{}, false);
     try inputStream(peer, 0, "");
     try inputStream(peer, 1, "abcdef");
-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };
+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };
     var prefix: [2]u8 = undefined;
     try std.testing.expectEqual(prefix.len, try conn.readWithTimeout(&prefix, .fromSeconds(1)));
     try std.testing.expectEqualStrings("ab", &prefix);

@@ -224,3 +224,30 @@ Indexed timer continuation:
   then implement batched UDP and configurable protection policy, improve the
   measured FEC/clock/task costs, and complete rate/lifecycle/platform gates.
   Preserve the complete industry-leading goal as active.
+
+Connection identity continuation:
+
+- 70212af3b completed commit/pull/reverification/push for indexed timers and
+  window scans, with all timing attempts and failed intermediate regressions
+  preserved. The complete industry-leading goal remains open.
+- Three real UDP regressions reproduce stale handles reading a re-admitted
+  peer's address, stale abort deleting that peer, and a server offering a cookie
+  for an outgoing reserved ID. Instance identity and authenticated admission
+  reservation checks fix these failures. Provisional cleanup now removes only
+  its own instance; an additional cancellation-ownership regression passes.
+- Debug/ReleaseFast pass 115 tests and Windows GNU compiles; authenticated echo
+  and native/scaling builds pass. The final 64 fixed 4 MiB pairs verify bytes:
+  both no-FEC intervals exceed parity, FEC intervals cross parity. Final real
+  shared/isolated UDP smoke and commit/pull/reverify/push are completing.
+  Keep instance checks on every connection path and avoid retaining Peer
+  pointers across unlocked poll. Wire formats remain unchanged.
+- Initial four-profile 4 MiB pairs show near parity but about 0.4% FEC/congestion
+  cost. Preserve that intermediate evidence. The current version reuses the
+  timer-node wire ID instead of duplicating it in Peer and places the instance
+  allocator after hot Owner fields; functional/window/crypto layout stays stable.
+  Final fixed binary names are netz-kcp-generation-layout-production and
+  netz-kcp-generation-layout-scaling; preserve all intermediate records.
+- Next integrate the verified UDP batch prototype and protection-policy
+  configuration, reduce measured clock/FEC work, and complete rate-control,
+  resource/lifecycle/security and supported-platform qualification. Do not
+  claim industry leadership while the N256 FEC and other full gates remain open.

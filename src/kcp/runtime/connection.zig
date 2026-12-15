@@ -8,10 +8,11 @@ const Direction = enum { read, write };
 pub const Connection = struct {
     owner: *Impl,
     id: u64,
+    instance: u64,
     fn acquire(self: *Connection, direction: Direction, deadline: std.Io.Clock.Timestamp) !void {
         while (true) {
             var guard = try self.owner.lockBefore(deadline);
-            const p = self.owner.peer(self.id) catch |err| {
+            const p = self.owner.peerInstance(self.id, self.instance) catch |err| {
                 guard.unlock();
                 return err;
             };
@@ -33,6 +34,7 @@ pub const Connection = struct {
         var guard = self.owner.lock();
         defer guard.unlock();
         if (self.owner.peers.get(self.id)) |p| {
+            if (p.instance != self.instance) return;
             switch (direction) {
                 .read => p.read_busy = false,
                 .write => p.write_busy = false,
@@ -91,7 +93,7 @@ pub const Connection = struct {
             const generation = self.owner.generation;
             const queued = queued: {
                 defer guard.unlock();
-                const p = try self.owner.peer(self.id);
+                const p = try self.owner.peerInstance(self.id, self.instance);
                 if (p.local.stream and committed.* == bytes.len) return;
                 break :queued try self.queue(bytes, committed, p);
             };
@@ -122,7 +124,7 @@ pub const Connection = struct {
             const generation = self.owner.generation;
             {
                 defer guard.unlock();
-                const p = try self.owner.peer(self.id);
+                const p = try self.owner.peerInstance(self.id, self.instance);
                 if (p.start < p.end) {
                     defer p.reschedule(self.owner.operation_now_ms);
                     const count = @min(out.len, p.end - p.start);
@@ -166,7 +168,7 @@ pub const Connection = struct {
             var generation: u64 = undefined;
             {
                 defer guard.unlock();
-                const p = try self.owner.peer(self.id);
+                const p = try self.owner.peerInstance(self.id, self.instance);
                 if (p.status == .draining) return;
                 defer p.reschedule(self.owner.operation_now_ms);
                 p.start = p.end;
@@ -192,13 +194,13 @@ pub const Connection = struct {
     pub fn localAddress(self: Connection) !std.Io.net.IpAddress {
         var guard = self.owner.lock();
         defer guard.unlock();
-        const p = try self.owner.peer(self.id);
+        const p = try self.owner.peerInstance(self.id, self.instance);
         return if (p.local_source) |source| source.address else self.owner.socket.raw.address;
     }
     pub fn remoteAddress(self: Connection) !std.Io.net.IpAddress {
         var guard = self.owner.lock();
         defer guard.unlock();
-        return (try self.owner.peer(self.id)).address;
+        return (try self.owner.peerInstance(self.id, self.instance)).address;
     }
     /// Zero when the authenticated handshake did not enable datagrams.
     pub fn maxDatagramSize(self: Connection) usize {
@@ -221,6 +223,6 @@ pub const Connection = struct {
     pub fn abort(self: *Connection) void {
         var guard = self.owner.lock();
         defer guard.unlock();
-        self.owner.remove(self.id);
+        self.owner.removeInstance(self.id, self.instance);
     }
 };

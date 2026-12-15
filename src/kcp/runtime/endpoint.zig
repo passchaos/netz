@@ -96,8 +96,9 @@ pub const Endpoint = struct {
             var guard = try self.impl.lockBefore(deadline);
             if (self.impl.accepted.items.len > 0) {
                 const id = self.impl.accepted.orderedRemove(0);
+                const instance = self.impl.peers.get(id).?.instance;
                 guard.unlock();
-                return .{ .owner = self.impl, .id = id };
+                return .{ .owner = self.impl, .id = id, .instance = instance };
             }
             const generation = self.impl.generation;
             guard.unlock();

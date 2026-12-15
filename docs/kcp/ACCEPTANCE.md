@@ -68,3 +68,11 @@ Default partial-FEC policy, packet/byte work, batching, rate control and all
 remaining service/security/resource/platform gates still require qualification.
 The final duplicate-ID creation guard is separately tested and does not relabel
 the frozen timing qualification binaries.
+
+Peer-instance protection additionally passes 115 Debug/ReleaseFast tests and
+Windows GNU compile: stale handles cannot operate on re-admitted IDs, abort and
+provisional cancellation remove only their own instance, and authenticated
+incoming handshakes cannot occupy outgoing reserved IDs. Wire formats are
+unchanged. Six shared/isolated runtime smoke transfers and 64 fixed bulk pairs
+verify the final build; no-FEC intervals exceed parity and FEC intervals cross it.
+This safety change does not complete the remaining production/performance gates.

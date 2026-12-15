@@ -49,13 +49,13 @@ pub fn capacity(peer: *Peer) usize {
 pub fn maximum(conn: Connection) usize {
     var guard = conn.owner.lock();
     defer guard.unlock();
-    const p = conn.owner.peers.get(conn.id) orelse return 0;
+    const p = conn.owner.peerInstance(conn.id, conn.instance) catch return 0;
     return capacity(p);
 }
 pub fn send(conn: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timestamp) !void {
     var guard = try conn.owner.lockBefore(deadline);
     defer guard.unlock();
-    const p = try conn.owner.peer(conn.id);
+    const p = try conn.owner.peerInstance(conn.id, conn.instance);
     const max = capacity(p);
     if (max == 0) return error.DatagramsUnsupported;
     if (bytes.len > max) return error.DatagramTooLarge;
@@ -70,7 +70,7 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
         const generation = conn.owner.generation;
         {
             defer guard.unlock();
-            const p = try conn.owner.peer(conn.id);
+            const p = try conn.owner.peerInstance(conn.id, conn.instance);
             if (capacity(p) == 0) return error.DatagramsUnsupported;
             const q = &p.datagrams.?;
             if (q.peek()) |bytes| {

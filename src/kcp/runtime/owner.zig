@@ -32,6 +32,7 @@ pub const Impl = struct {
     operation_now_ms: u64 = 0,
     operation_source: ?@import("source_info.zig").Info = null,
     stats: types.Stats = .{},
+    next_instance: u64 = 1,
 
     pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {
         if (deadline.clock != .awake) return error.InvalidDeadline;
@@ -75,6 +76,15 @@ pub const Impl = struct {
     pub fn peer(self: *Impl, id: u64) !*Peer {
         return self.peers.get(id) orelse error.ConnectionClosed;
     }
+    pub fn peerInstance(self: *Impl, id: u64, instance: u64) !*Peer {
+        const p = try self.peer(id);
+        if (p.instance != instance) return error.ConnectionClosed;
+        return p;
+    }
+    pub fn removeInstance(self: *Impl, id: u64, instance: u64) void {
+        const p = self.peers.get(id) orelse return;
+        if (p.instance == instance) self.remove(id);
+    }
     pub fn remove(self: *Impl, id: u64) void {
         if (self.peers.fetchRemove(id)) |entry| {
             self.timers.remove(&entry.value.timer);
@@ -101,7 +111,7 @@ pub const Impl = struct {
         const c = self.counts();
         var count = c.active + c.pending;
         var it = self.pending.valueIterator();
-        while (it.next()) |p| if (!p.*.has_peer) {
+        while (it.next()) |p| if (p.*.peer_instance == null) {
             count += 1;
         };
         return count;
@@ -110,6 +120,7 @@ pub const Impl = struct {
         // One wire ID must retain one peer and one indexed timer. In particular,
         // an accepted outgoing handshake cannot replace an admitted server peer.
         if (self.peers.contains(id)) return error.ConnectionIdCollision;
+        if (self.next_instance == std.math.maxInt(u64)) return error.ConnectionInstanceExhausted;
         // Bound retained peers as well as active/pending admission. Repeated
         // local reconnects cannot grow draining storage without a limit.
         if (self.peers.count() >= self.timers.storage.len) return error.ConnectionLimit;
@@ -119,6 +130,7 @@ pub const Impl = struct {
         try p.init(self, id, address, master, nonce, server_nonce, local, remote, server);
         errdefer p.deinit();
         try self.peers.put(id, p);
+        self.next_instance += 1;
         p.reschedule(self.operation_now_ms);
         return p;
     }

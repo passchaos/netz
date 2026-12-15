@@ -1,0 +1,106 @@
+RUN n=8 p=1024 fec=off r=1 native_shared
+PASS 60.623 MiB/s
+RUN n=8 p=1024 fec=off r=1 native_isolated
+PASS 56.991 MiB/s
+RUN n=8 p=1024 fec=off r=1 go
+PASS 36.909 MiB/s
+RUN n=8 p=1024 fec=on r=1 native_shared
+PASS 51.708 MiB/s
+RUN n=8 p=1024 fec=on r=1 native_isolated
+PASS 48.863 MiB/s
+RUN n=8 p=1024 fec=on r=1 go
+PASS 36.850 MiB/s
+[
+  {
+    "count": 8,
+    "payload": 1024,
+    "fec": false,
+    "version": "native_shared",
+    "pairs": 1,
+    "native_mib_s": 60.622586396594244,
+    "go_mib_s": 36.9091047214174,
+    "paired_speedup": 1.6424832532287494,
+    "wins": 1,
+    "ci95": [
+      1.6424832532287494,
+      1.6424832532287494
+    ],
+    "native_p50_ms": 0.105974,
+    "native_p99_ms": 0.22668,
+    "native_cpu_s": 0.030133,
+    "native_rss_kib": 7620,
+    "go_p50_ms": 0.176763,
+    "go_p99_ms": 0.561493,
+    "go_cpu_s": 0.041930999999999996,
+    "go_rss_kib": 13220
+  },
+  {
+    "count": 8,
+    "payload": 1024,
+    "fec": false,
+    "version": "native_isolated",
+    "pairs": 1,
+    "native_mib_s": 56.99124038252302,
+    "go_mib_s": 36.9091047214174,
+    "paired_speedup": 1.5440970679912611,
+    "wins": 1,
+    "ci95": [
+      1.5440970679912611,
+      1.5440970679912611
+    ],
+    "native_p50_ms": 0.121993,
+    "native_p99_ms": 0.276051,
+    "native_cpu_s": 0.03164,
+    "native_rss_kib": 8080,
+    "go_p50_ms": 0.176763,
+    "go_p99_ms": 0.561493,
+    "go_cpu_s": 0.041930999999999996,
+    "go_rss_kib": 13220
+  },
+  {
+    "count": 8,
+    "payload": 1024,
+    "fec": true,
+    "version": "native_shared",
+    "pairs": 1,
+    "native_mib_s": 51.70808089586128,
+    "go_mib_s": 36.849769022110195,
+    "paired_speedup": 1.4032131616574304,
+    "wins": 1,
+    "ci95": [
+      1.4032131616574304,
+      1.4032131616574304
+    ],
+    "native_p50_ms": 0.129364,
+    "native_p99_ms": 0.293395,
+    "native_cpu_s": 0.034837,
+    "native_rss_kib": 7928,
+    "go_p50_ms": 0.202254,
+    "go_p99_ms": 0.37872,
+    "go_cpu_s": 0.046258999999999995,
+    "go_rss_kib": 14456
+  },
+  {
+    "count": 8,
+    "payload": 1024,
+    "fec": true,
+    "version": "native_isolated",
+    "pairs": 1,
+    "native_mib_s": 48.86289400301402,
+    "go_mib_s": 36.849769022110195,
+    "paired_speedup": 1.326002721311383,
+    "wins": 1,
+    "ci95": [
+      1.326002721311383,
+      1.326002721311383
+    ],
+    "native_p50_ms": 0.131947,
+    "native_p99_ms": 0.27982,
+    "native_cpu_s": 0.036302,
+    "native_rss_kib": 8528,
+    "go_p50_ms": 0.202254,
+    "go_p99_ms": 0.37872,
+    "go_cpu_s": 0.046258999999999995,
+    "go_rss_kib": 14456
+  }
+]

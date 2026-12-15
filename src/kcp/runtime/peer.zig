@@ -9,7 +9,7 @@ const types = @import("types.zig");
 const datagram = @import("datagrams.zig");
 pub const Peer = struct {
     owner: *Impl,
-    id: u64,
+    instance: u64,
     timer: @import("timer_queue.zig").Node,
     address: std.Io.net.IpAddress,
     local_source: ?@import("source_info.zig").Info = null,
@@ -54,7 +54,7 @@ pub const Peer = struct {
         errdefer session.deinit();
         session.remote_window = remote.receive_window;
         const now = owner.operation_now_ms;
-        self.* = .{ .owner = owner, .id = id, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
+        self.* = .{ .owner = owner, .instance = owner.next_instance, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
         errdefer std.crypto.secureZero(u8, std.mem.asBytes(&self.keys));
         if (local.datagrams and remote.datagrams) self.datagrams = try datagram.Queue.init(allocator, owner.options.max_queued_datagrams, owner.options.max_queued_datagram_bytes);
         errdefer if (self.datagrams) |*q| q.deinit();
@@ -157,7 +157,7 @@ pub const Peer = struct {
                     // Every fresh authenticated retry needs confirmation: the
                     // first pong may have been lost after server admission.
                     try self.send(.pong, &.{});
-                    if (admitted) return .{ .accepted = self.id };
+                    if (admitted) return .{ .accepted = self.timer.id };
                 }
             },
             .ping => try self.send(.pong, &.{}),
@@ -178,7 +178,7 @@ pub const Peer = struct {
                 if (self.reason != .graceful or try self.finishRemote()) {
                     self.status = .draining;
                     self.drain_until = now + self.owner.options.drain_timeout_ms;
-                    return .{ .closed = .{ .id = self.id, .reason = self.reason } };
+                    return .{ .closed = .{ .id = self.timer.id, .reason = self.reason } };
                 }
             },
             .close_ack => {
@@ -186,7 +186,7 @@ pub const Peer = struct {
                 self.close_ack = true;
                 self.status = .draining;
                 self.drain_until = now + self.owner.options.drain_timeout_ms;
-                return .{ .closed = .{ .id = self.id, .reason = self.reason } };
+                return .{ .closed = .{ .id = self.timer.id, .reason = self.reason } };
             },
             .oob => {
                 const q = if (self.datagrams) |*q| q else return error.UnsupportedPacket;
@@ -196,12 +196,12 @@ pub const Peer = struct {
                     return null;
                 }
                 self.owner.stats.received_oob += 1;
-                return .{ .datagram = self.id };
+                return .{ .datagram = self.timer.id };
             },
         }
         if (self.status != .draining) {
             if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try self.session.flush();
-            if (self.session.peekSize() != null) return .{ .readable = self.id };
+            if (self.session.peekSize() != null) return .{ .readable = self.timer.id };
         }
         return null;
     }

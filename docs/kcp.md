@@ -300,3 +300,21 @@ Application reads/writes reschedule after state progress. When ACK input has
 already refilled the send window, adding a stream tail avoids a second full
 in-flight scan. ACKs, window control and already due retransmissions retain
 immediate flush behavior, including a due segment behind a full window.
+
+### Connection instance identity
+
+Obtain `Connection` values from endpoint connect/accept operations. Each value
+includes the wire ID and an endpoint-local instance number; copies retain that
+identity. Reads, writes, close, address/datagram queries and abort validate both
+under the endpoint state lock. After a peer is removed, an old handle returns
+`ConnectionClosed` even if another handshake reuses its wire ID. A stale abort
+leaves the new peer intact, and `maxDatagramSize` is zero for a stale handle.
+
+Provisional client handshakes track the instance they created. Cancellation and
+acceptance renewal remove only that instance. Authenticated incoming HELLO and
+FINISH cannot occupy an ID reserved by an outgoing connect. These local instance
+numbers do not alter KCP, FEC, AEAD or handshake wire bytes. Endpoint destruction
+still follows shutdown and joining all borrowed-handle operations.
+The peer reuses its timer node's wire ID, so adding instance identity does not
+increase peer size or move the session/crypto fields. The instance allocator
+follows the endpoint's hot operation fields.

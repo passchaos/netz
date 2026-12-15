@@ -58,8 +58,8 @@ test "aborted timed peer leaves no stale timer and retained peer creation is bou
     _ = try create(endpoint.impl, 42, false);
     _ = try create(endpoint.impl, 43, false);
     try std.testing.expectError(error.ConnectionLimit, create(endpoint.impl, 44, false));
-    var first: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };
-    var second: runtime.Connection = .{ .owner = endpoint.impl, .id = 43 };
+    var first: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };
+    var second: runtime.Connection = .{ .owner = endpoint.impl, .id = 43, .instance = (try endpoint.impl.peer(43)).instance };
     first.abort();
     second.abort();
     const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromMilliseconds(20) });
@@ -115,7 +115,7 @@ test "queuing behind a full window still flushes a due retransmission" {
     p.session.flush_at = @truncate(now + 1000);
     p.session.send_buffer.items[0].resend_at = @truncate(now - 1);
     p.reschedule(now);
-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };
+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };
     try std.testing.expectEqual(@as(usize, 3), try conn.sendWithTimeout("two", .fromSeconds(1)));
     const received = try receiver.open(&plain, (try remote.receive(io, &packet)).data);
     const h = try @import("../wire.zig").Header.decode(received.bytes);

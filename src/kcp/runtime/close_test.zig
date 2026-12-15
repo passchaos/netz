@@ -74,7 +74,7 @@ test "close output failure retains closing state and rejects subsequent writes" 
     try std.testing.expectError(error.SystemResources, peer.closing(.graceful));
     try std.testing.expect(peer.local_closing);
     try std.testing.expectEqual(@import("types.zig").Status.closing, peer.status);
-    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42 };
+    var conn: runtime.Connection = .{ .owner = endpoint.impl, .id = 42, .instance = (try endpoint.impl.peer(42)).instance };
     try std.testing.expectError(error.ConnectionClosed, conn.sendWithTimeout("late write", .fromSeconds(1)));
     try std.testing.expectEqual(@as(usize, 0), peer.session.pendingSend());
 }

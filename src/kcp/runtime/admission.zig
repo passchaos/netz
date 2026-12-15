@@ -11,7 +11,7 @@ pub const ClientState = struct {
     out: [hs.wire.cookie_size]u8,
     out_len: usize,
     deadline: std.Io.Clock.Timestamp,
-    has_peer: bool = false,
+    peer_instance: ?u64 = null,
     connected: bool = false,
     last_sent: u64 = 0,
     cookie_at: u64 = 0,
@@ -44,18 +44,18 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
             .accepted => {
                 var response = try p.client.accept(bytes, self.options.psk);
                 defer std.crypto.secureZero(u8, &response.master);
-                if (p.has_peer) {
-                    const old = try self.peer(p.id);
+                if (p.peer_instance) |instance| {
+                    const old = try self.peerInstance(p.id, instance);
                     if (bytes.len == old.accepted.len and std.mem.eql(u8, bytes, &old.accepted)) {
                         try old.send(.connect_ack, &.{});
                         return;
                     }
-                    self.remove(p.id);
-                    p.has_peer = false;
+                    self.removeInstance(p.id, instance);
+                    p.peer_instance = null;
                 }
                 const created = try self.create(p.id, from, response.master, p.client.hello[16..48].*, response.server_nonce, p.client.parameters, response.parameters, false);
                 @memcpy(&created.accepted, bytes);
-                p.has_peer = true;
+                p.peer_instance = created.instance;
                 try created.send(.connect_ack, &.{});
                 p.last_sent = now;
                 return;
@@ -76,6 +76,10 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
         .hello => {
             if (bytes.len != hs.wire.hello_size) return error.InvalidHandshake;
             try hs.wire.verify(bytes, self.options.psk);
+            if (self.pending.contains(h.connection_id)) {
+                try reject(self, bytes, from);
+                return;
+            }
             const client = try hs.wire.Parameters.decode(bytes[80..92]);
             var selected = self.options.parameters;
             selected.mtu = @min(selected.mtu, client.mtu);
@@ -92,6 +96,10 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
         },
         .finish => {
             try server.validate(bytes, from, @truncate(now / 5000), self.options.psk);
+            if (self.pending.contains(h.connection_id)) {
+                try reject(self, bytes, from);
+                return;
+            }
             if (self.peers.get(h.connection_id)) |old| {
                 if (old.local_source) |expected| {
                     const actual = self.operation_source orelse return error.InvalidHandshake;
@@ -135,8 +143,8 @@ pub fn tick(self: *Impl, now: u64) !void {
             continue;
         }
         if (p.last_sent != 0 and now - p.last_sent < 100) continue;
-        if (p.has_peer) {
-            const peer = self.peer(p.id) catch |err| {
+        if (p.peer_instance) |instance| {
+            const peer = self.peerInstance(p.id, instance) catch |err| {
                 p.failure = err;
                 self.changed();
                 continue;
@@ -192,7 +200,9 @@ pub fn connect(self: *Impl, address: std.Io.net.IpAddress, deadline: std.Io.Cloc
         var guard = self.lock();
         defer guard.unlock();
         _ = self.pending.remove(id);
-        if (!pending.connected) self.remove(id);
+        if (!pending.connected) {
+            if (pending.peer_instance) |instance| self.removeInstance(id, instance);
+        }
         self.changed();
     }
     while (true) {
@@ -202,8 +212,12 @@ pub fn connect(self: *Impl, address: std.Io.net.IpAddress, deadline: std.Io.Cloc
             return err;
         }
         if (pending.connected) {
+            const instance = pending.peer_instance orelse {
+                guard.unlock();
+                return error.ConnectionClosed;
+            };
             guard.unlock();
-            return .{ .owner = self, .id = id };
+            return .{ .owner = self, .id = id, .instance = instance };
         }
         const generation = self.generation;
         guard.unlock();

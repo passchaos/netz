@@ -15,7 +15,7 @@ fn tick(self: *Impl, now: u64) !?types.Event {
         const p = self.peers.get(timer.id).?;
         self.stats.timer_visits += 1;
         if (p.status == .draining) {
-            self.remove(p.id);
+            self.remove(p.timer.id);
             continue;
         }
         defer p.rescheduleAfterTick(now);
@@ -24,13 +24,13 @@ fn tick(self: *Impl, now: u64) !?types.Event {
             p.status = .draining;
             p.drain_until = now + self.options.drain_timeout_ms;
             self.changed();
-            if (event == null) event = .{ .closed = .{ .id = p.id, .reason = .idle } };
+            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = .idle } };
             continue;
         }
         try p.tick(now);
         if (try p.finishRemote()) {
             self.changed();
-            if (event == null) event = .{ .closed = .{ .id = p.id, .reason = p.reason } };
+            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = p.reason } };
         }
     }
     return event;
@@ -112,12 +112,12 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
     };
     defer p.reschedule(self.operation_now_ms);
     if (self.operation_source) |source| p.local_source = source;
-    if (self.pending.get(p.id)) |pending| {
-        if (!p.server) pending.connected = true;
+    if (self.pending.get(p.timer.id)) |pending| {
+        if (!p.server and pending.peer_instance == p.instance) pending.connected = true;
     }
     const was_pending = p.server and p.status == .pending;
     const result = p.input(opened) catch |err| {
-        if (was_pending and p.status == .active) self.admitted(p.id);
+        if (was_pending and p.status == .active) self.admitted(p.timer.id);
         if (!invalid(err)) return err;
         self.stats.invalid_packets += 1;
         return null;
@@ -125,10 +125,10 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
     if (was_pending and p.status != .draining) {
         if (p.status == .pending) {
             p.status = .active;
-            self.admitted(p.id);
+            self.admitted(p.timer.id);
             try p.send(.pong, &.{});
-        } else self.admitted(p.id);
-        return .{ .accepted = p.id };
+        } else self.admitted(p.timer.id);
+        return .{ .accepted = p.timer.id };
     }
     return result;
 }
