@@ -18,7 +18,7 @@ pub fn send(handle: net.Socket.Handle, to: net.IpAddress, bytes: []const u8) !bo
     const n = switch (std.os.linux.errno(rc)) {
         .SUCCESS => rc,
         .AGAIN, .INTR => return false,
-        else => |err| return mapError(err),
+        else => |err| return @import("linux_error.zig").mapError(err),
     };
     if (n != bytes.len) return error.MessageOversize;
     return true;
@@ -30,7 +30,7 @@ pub fn receive(handle: net.Socket.Handle, buffer: []u8) !?net.IncomingMessage {
     const n = switch (std.os.linux.errno(rc)) {
         .SUCCESS => rc,
         .AGAIN, .INTR => return null,
-        else => |err| return mapError(err),
+        else => |err| return @import("linux_error.zig").mapError(err),
     };
     const from: net.IpAddress = switch (address.any.family) {
         std.posix.AF.INET => .{ .ip4 = .{ .bytes = @bitCast(address.ip4.addr), .port = std.mem.bigToNative(u16, address.ip4.port) } },
@@ -38,19 +38,4 @@ pub fn receive(handle: net.Socket.Handle, buffer: []u8) !?net.IncomingMessage {
         else => return error.AddressFamilyUnsupported,
     };
     return .{ .from = from, .data = buffer[0..@min(n, buffer.len)], .control = &.{}, .flags = .{ .eor = false, .trunc = n > buffer.len, .ctrunc = false, .oob = false, .errqueue = false } };
-}
-fn mapError(err: std.os.linux.E) net.Socket.SendError {
-    return switch (err) {
-        .ACCES, .PERM => error.AccessDenied,
-        .AFNOSUPPORT => error.AddressFamilyUnsupported,
-        .CONNREFUSED => error.ConnectionRefused,
-        .CONNRESET => error.ConnectionResetByPeer,
-        .HOSTUNREACH => error.HostUnreachable,
-        .MSGSIZE => error.MessageOversize,
-        .NETDOWN => error.NetworkDown,
-        .NETUNREACH => error.NetworkUnreachable,
-        .NOBUFS, .NOMEM => error.SystemResources,
-        .NOTCONN => error.SocketUnconnected,
-        else => std.posix.unexpectedErrno(err),
-    };
 }

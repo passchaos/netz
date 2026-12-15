@@ -13,5 +13,8 @@ test {
     _ = @import("fast_socket.zig");
     _ = @import("fast_socket_test.zig");
     _ = @import("handshake_retry_test.zig");
+    _ = @import("source_info.zig");
+    _ = @import("source_socket.zig");
+    _ = @import("source_test.zig");
     _ = @import("datagrams_test.zig");
 }

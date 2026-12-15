@@ -28,6 +28,7 @@ pub const Impl = struct {
     progress: std.atomic.Value(u32) = .init(0),
     closed: bool = false,
     operation_deadline: std.Io.Clock.Timestamp,
+    operation_source: ?@import("source_info.zig").Info = null,
     stats: types.Stats = .{},
 
     pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {
@@ -60,7 +61,10 @@ pub const Impl = struct {
         self.wake.set(self.io);
     }
     pub fn send(self: *Impl, to: std.Io.net.IpAddress, bytes: []const u8) !void {
-        try self.socket.send(to, bytes, self.operation_deadline);
+        return self.sendFrom(to, bytes, self.operation_source);
+    }
+    pub fn sendFrom(self: *Impl, to: std.Io.net.IpAddress, bytes: []const u8, source: ?@import("source_info.zig").Info) !void {
+        try self.socket.sendFrom(to, bytes, source, self.operation_deadline);
         self.stats.sent_datagrams += 1;
         self.stats.sent_bytes += bytes.len;
     }

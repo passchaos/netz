@@ -173,6 +173,17 @@ pub const Connection = struct {
     pub fn closeWithTimeout(self: *Connection, timeout: std.Io.Duration) !void {
         return self.closeWithDeadline(types.deadline(self.owner.io, timeout));
     }
+    pub fn localAddress(self: Connection) !std.Io.net.IpAddress {
+        var guard = self.owner.lock();
+        defer guard.unlock();
+        const p = try self.owner.peer(self.id);
+        return if (p.local_source) |source| source.address else self.owner.socket.raw.address;
+    }
+    pub fn remoteAddress(self: Connection) !std.Io.net.IpAddress {
+        var guard = self.owner.lock();
+        defer guard.unlock();
+        return (try self.owner.peer(self.id)).address;
+    }
     /// Zero when the authenticated handshake did not enable datagrams.
     pub fn maxDatagramSize(self: Connection) usize {
         return @import("datagrams.zig").maximum(self);

@@ -6,6 +6,9 @@ const crypto = @import("../crypto/mod.zig");
 const admission = @import("admission.zig");
 
 fn tick(self: *Impl, now: u64) !?types.Event {
+    // Timer work has no received packet's destination. Peers use their saved
+    // source, while unbound client handshakes use ordinary route selection.
+    self.operation_source = null;
     try admission.tick(self, now);
     self.expired.clearRetainingCapacity();
     var event: ?types.Event = null;
@@ -94,10 +97,21 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) !?types.Event {
         self.stats.invalid_packets += 1;
         return null;
     }
+    if (p.local_source) |expected| {
+        const actual = self.operation_source orelse {
+            self.stats.invalid_packets += 1;
+            return null;
+        };
+        if (!expected.eql(actual)) {
+            self.stats.invalid_packets += 1;
+            return null;
+        }
+    }
     const opened = p.keys.open(self.plain, packet.data) catch {
         self.stats.authentication_failures += 1;
         return null;
     };
+    if (self.operation_source) |source| p.local_source = source;
     if (self.pending.get(p.id)) |pending| {
         if (!p.server) pending.connected = true;
     }
@@ -143,6 +157,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
         self.changed();
     }
     self.wake.reset();
+    self.operation_source = null;
     const event = tick(self, types.nowNs(self.io) / std.time.ns_per_ms) catch |err| {
         guard.unlock();
         return err;
@@ -170,6 +185,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64) !?typ
     defer guard.unlock();
     if (self.closed) return error.EndpointClosed;
     self.operation_deadline = deadline;
+    self.operation_source = received.local_source;
     const result = if (received.packet) |packet| try dispatch(self, packet) else null;
     if (received.failure) |err| {
         if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;

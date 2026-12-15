@@ -69,6 +69,9 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
             else => {},
         };
     }
+    var server = self.handshake;
+    defer server.deinit();
+    if (self.operation_source) |source| server.cookie_secret = @import("source_info.zig").cookieSecret(self.handshake.cookie_secret, source);
     switch (h.kind) {
         .hello => {
             if (bytes.len != hs.wire.hello_size) return error.InvalidHandshake;
@@ -84,13 +87,18 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
                 try reject(self, bytes, from);
                 return;
             }
-            const challenge = try self.handshake.challenge(bytes, from, @truncate(now / 5000), selected, self.options.psk);
+            const challenge = try server.challenge(bytes, from, @truncate(now / 5000), selected, self.options.psk);
             try self.send(from, &challenge);
         },
         .finish => {
-            try self.handshake.validate(bytes, from, @truncate(now / 5000), self.options.psk);
+            try server.validate(bytes, from, @truncate(now / 5000), self.options.psk);
             if (self.peers.get(h.connection_id)) |old| {
+                if (old.local_source) |expected| {
+                    const actual = self.operation_source orelse return error.InvalidHandshake;
+                    if (!expected.eql(actual)) return error.InvalidHandshake;
+                }
                 if (!from.eql(&old.address) or !std.mem.eql(u8, bytes[4..92], old.hello[4..92])) return error.InvalidHandshake;
+                if (self.operation_source) |source| old.local_source = source;
                 try self.send(from, &old.accepted);
                 return;
             }
@@ -104,7 +112,7 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
             var nonce: [32]u8 = undefined;
             try std.Io.randomSecure(self.io, &private);
             try std.Io.randomSecure(self.io, &nonce);
-            var accepted = try self.handshake.accept(bytes, from, @truncate(now / 5000), private, nonce, self.options.psk);
+            var accepted = try server.accept(bytes, from, @truncate(now / 5000), private, nonce, self.options.psk);
             defer std.crypto.secureZero(u8, &accepted.master);
             const p = try self.create(h.connection_id, from, accepted.master, bytes[16..48].*, accepted.server_nonce, accepted.server_parameters, accepted.client_parameters, true);
             @memcpy(&p.hello, bytes[0..92]);

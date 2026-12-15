@@ -204,7 +204,7 @@ connect/accept/read/write/close operations cooperatively service those timers.
 before `deinit`; the endpoint must outlive its borrowed handles. Concurrent
 destruction without joining is unsupported.
 
-Batched I/O, wildcard reply-source preservation, rate control and expanded
+Batched I/O, rate control and expanded
 production/performance gates remain open. Current concurrency regressions do
 not establish industry leadership.
 Run `zig build run-kcp-echo` for a real authenticated UDP + FEC recipe.
@@ -258,3 +258,21 @@ periodically renews the handshake if encrypted confirmation remains absent.
 A restarted server supplies fresh acceptance entropy and keys; an unchanged
 acceptance preserves the existing packet counter. Client lifetimes remain
 bounded by the earlier configured/caller deadline.
+
+### Wildcard listeners and connection addresses
+
+Linux endpoints using their own Zio provider enable destination packet info
+when bound to `0.0.0.0` or `::`. Handshake replies, authenticated data, FEC
+parity and timer output use the actual local destination and interface retained
+by each connection. IPv6 link-local addresses retain their scope. Cookies bind
+the remote address and actual local address/port, so a cookie obtained through
+one local address cannot be replayed through another on the same wildcard socket.
+Authenticated input can refresh the interface while preserving local-address
+identity. Explicitly bound sockets and other I/O providers retain ordinary UDP
+source selection; native destination capture is currently Linux-specific.
+
+`Connection.localAddress()` and `remoteAddress()` return the connection's
+addresses under the endpoint state lock and fail after the peer is removed.
+The former returns the actual destination for a source-aware wildcard listener,
+or the socket's bound address otherwise. Real IPv4 two-address and IPv6 tests
+cover authenticated echo/close, FEC timers and cross-address cookie rejection.

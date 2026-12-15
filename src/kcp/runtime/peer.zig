@@ -11,6 +11,7 @@ pub const Peer = struct {
     owner: *Impl,
     id: u64,
     address: std.Io.net.IpAddress,
+    local_source: ?@import("source_info.zig").Info = null,
     session: core.Session,
     keys: crypto.Context,
     encoder: ?fec.Encoder = null,
@@ -52,7 +53,7 @@ pub const Peer = struct {
         errdefer session.deinit();
         session.remote_window = remote.receive_window;
         const now = types.nowNs(owner.io) / std.time.ns_per_ms;
-        self.* = .{ .owner = owner, .id = id, .address = address, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
+        self.* = .{ .owner = owner, .id = id, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
         errdefer std.crypto.secureZero(u8, std.mem.asBytes(&self.keys));
         if (local.datagrams and remote.datagrams) self.datagrams = try datagram.Queue.init(allocator, owner.options.max_queued_datagrams, owner.options.max_queued_datagram_bytes);
         errdefer if (self.datagrams) |*q| q.deinit();
@@ -108,7 +109,7 @@ pub const Peer = struct {
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         const packet = try self.keys.seal(self.out, kind, bytes);
-        try self.owner.send(self.address, packet);
+        try self.owner.sendFrom(self.address, packet, self.local_source);
     }
     pub fn closing(self: *Peer, reason: types.CloseReason) !void {
         var payload: [9]u8 = undefined;

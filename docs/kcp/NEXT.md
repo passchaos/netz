@@ -158,3 +158,25 @@ Native UDP fast-path checkpoint:
 - /tmp/netz-kcp-packetinfo.zig independently verifies wildcard IPv4 replies
   preserve the destination 127.0.0.2. Integrate source preservation next, add
   batching and rate control, then complete all original acceptance gates.
+
+Source-address checkpoint:
+
+- Linux own-provider wildcard endpoints retain destination/interface metadata
+  and send handshake, data and timer/FEC output from each peer's local address.
+  IPv6 link-local scope is preserved. Cookies bind the local address/port and
+  reject replay across addresses sharing one wildcard listener.
+- `Connection.localAddress()` and `remoteAddress()` expose copied addresses.
+  Real two-local-address IPv4 and IPv6 authenticated echo/close tests pass.
+  Debug/ReleaseFast pass 103 tests; Windows GNU compile passes. Native capture
+  on other providers/platforms and macOS runtime remain open.
+- Full independent scaling evidence has 384 verified trials, 32 paired rows,
+  no failures. Shared native N256/1024/FEC is 9.449 vs stock kcp-go 29.869 MiB/s
+  (paired ratio 0.316); p99 28.31 vs 13.58 ms and CPU 5.31 vs 1.54 s.
+  The baseline stays frozen at fbac3642c. Tooling/evidence is being committed
+  separately from source control.
+- A verified N256/1024/FEC profile records `pump.tick` at 30.95% client / 27.19%
+  server, `owner.pollAfter` at 22.03% / 23.25%, clock at 14.48% / 15.69% and
+  memset at 4.15% / 6.81%. Next eliminate per-packet full-peer timer scans with
+  bounded indexed scheduling, then measure before changing FEC storage.
+  Batching, rate control, delayed/bandwidth/scaling/resource/platform acceptance
+  and full industry-leading qualification remain required; keep the goal active.
