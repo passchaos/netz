@@ -31,7 +31,7 @@ fn run(fast: bool, stream: bool) !void {
     defer to_c.deinit();
     var to_zig: Queue = .{};
     defer to_zig.deinit();
-    var native = try kcp.Session.init(a, 123, .{ .mtu = 200, .interval_ms = if (fast) 10 else 100, .nodelay = if (fast) 1 else 0, .fast_resend = if (fast) 2 else 0, .congestion_control = !fast, .stream = stream }, .{ .context = &to_c, .send = Queue.emit });
+    var native = try kcp.Session.init(a, 123, .{ .mtu = 200, .interval_ms = if (fast) 10 else 100, .nodelay = if (fast) 1 else 0, .fast_resend = if (fast) 2 else 0, .congestion_control = !fast, .stream = stream, .ack_flush_threshold = if (fast) 1 else 0 }, .{ .context = &to_c, .send = Queue.emit });
     defer native.deinit();
     const ref = netz_ikcp_create(123, @intFromBool(fast), @intFromBool(stream), Queue.emitC, &to_zig) orelse return error.OutOfMemory;
     defer netz_ikcp_destroy(ref);

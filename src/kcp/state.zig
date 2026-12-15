@@ -15,11 +15,18 @@ pub const Config = struct {
     dead_link: u32 = 20,
     max_send_segments: usize = 4096,
     max_pending_acks: usize = 8192,
+    /// Zero preserves caller/update-driven ACK output; one ACKs every segment.
+    ack_flush_threshold: u16 = 0,
+    /// Independent maximum ACK delay, zero uses the ordinary update interval.
+    ack_max_delay_ms: u32 = 0,
+    /// Promptly acknowledge gaps and duplicates to accelerate peer recovery.
+    ack_on_reorder: bool = false,
 
     pub fn validate(self: Config) error{InvalidConfig}!void {
         if (self.mtu < 50 or self.mtu > 65507 or self.send_window == 0 or
             self.receive_window < 128 or self.interval_ms < 10 or self.interval_ms > 5000 or
-            self.dead_link == 0 or self.max_send_segments == 0 or self.max_pending_acks == 0)
+            self.dead_link == 0 or self.max_send_segments == 0 or self.max_pending_acks == 0 or
+            self.ack_max_delay_ms > 5000 or self.ack_flush_threshold > self.max_pending_acks)
             return error.InvalidConfig;
     }
 };

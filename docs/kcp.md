@@ -35,6 +35,18 @@ the next update deadline if no intervening send/input occurs. `flush` can force
 output with the last update timestamp after an input or send (including immediate
 ACKs); calling it before the first update does nothing, like official ikcp.
 
+`inputAt(packet, now_ms)` supplies a fresh clock without flushing unrelated
+pending data. `flushAcks()` emits only ACKs, so callers can acknowledge incoming
+traffic without advancing data retransmissions or transmitting queued writes.
+The optional `ack_flush_threshold` sends ACKs after that many pending segments;
+1 provides immediate ACKs. `ack_max_delay_ms` supplies an independent upper
+bound from the first pending ACK, reflected in `check` and serviced by `update`.
+`ack_on_reorder` promptly acknowledges gaps and duplicates. Defaults preserve
+manual/update-driven output. A useful bounded batch policy is a threshold of
+16 segments, a maximum delay of 1 ms and prompt gap ACKs. Failed output retains
+pending ACKs and their deadline for retry. These options do not change KCP wire
+encoding or peer requirements.
+
 The default configuration matches ikcp: MTU 1400, send window 32, receive window
 128, interval 100 ms, RTO 200 ms, congestion control enabled. The receive window
 must be at least 128. Messages are limited to 127 MSS-sized fragments, matching

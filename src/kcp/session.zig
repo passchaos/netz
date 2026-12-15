@@ -4,6 +4,7 @@ const wire = @import("wire.zig");
 const state = @import("state.zig");
 const receiver = @import("receive.zig");
 const sender = @import("flush.zig");
+const ack = @import("ack.zig");
 pub const Config = state.Config;
 pub const Stats = state.Stats;
 pub const Output = struct {
@@ -24,6 +25,8 @@ pub const Session = struct {
     receive_queue: state.Queue = .empty,
     receive_buffer: state.Queue = .empty,
     acks: std.ArrayList(state.Ack) = .empty,
+    ack_due_at: ?u32 = null,
+    reordered_input: bool = false,
     send_una: u32 = 0,
     send_next: u32 = 0,
     receive_next: u32 = 0,
@@ -109,7 +112,18 @@ pub const Session = struct {
     }
     /// Input one complete UDP payload; call update with a fresh clock first.
     pub fn input(self: *Session, packet: []const u8) !void {
+        self.reordered_input = false;
         try receiver.input(self, packet);
+        try ack.afterInput(self);
+    }
+    /// Input with a fresh monotonic timestamp without flushing unrelated data.
+    pub fn inputAt(self: *Session, packet: []const u8, now_ms: u32) !void {
+        self.current = now_ms;
+        try self.input(packet);
+    }
+    /// Send only pending ACKs; never transmit data or advance retransmit state.
+    pub fn flushAcks(self: *Session) !void {
+        try ack.flush(self);
     }
     /// Size of the next complete message (or next segment in stream mode).
     pub fn peekSize(self: *const Session) ?usize {
@@ -159,6 +173,8 @@ pub const Session = struct {
             self.flush_at +%= self.config.interval_ms;
             if (wire.diff(now_ms, self.flush_at) >= 0) self.flush_at = now_ms +% self.config.interval_ms;
             try self.flush();
+        } else if (ack.due(self, now_ms)) {
+            try self.flushAcks();
         }
     }
     /// Force immediate ACK/data output using the last update timestamp.
@@ -173,6 +189,11 @@ pub const Session = struct {
         if (delta >= 10000 or delta < -10000) flush_at = now_ms;
         if (wire.diff(now_ms, flush_at) >= 0) return now_ms;
         var wait_ms: u32 = @min(self.config.interval_ms, @as(u32, @intCast(wire.diff(flush_at, now_ms))));
+        if (self.ack_due_at) |deadline| {
+            const wait = wire.diff(deadline, now_ms);
+            if (wait <= 0) return now_ms;
+            wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
+        }
         for (self.send_buffer.items) |s| {
             const wait = wire.diff(s.resend_at, now_ms);
             if (wait <= 0) return now_ms;

@@ -64,6 +64,7 @@ pub fn input(k: anytype, packet: []const u8) !void {
                             try k.receive_buffer.insert(k.allocator, i, .{ .data = owned, .sequence = h.sequence, .fragment = h.fragment });
                         }
                     }
+                    if (h.sequence != k.receive_next) k.reordered_input = true;
                     k.acks.appendAssumeCapacity(.{ .sequence = h.sequence, .timestamp = h.timestamp });
                     try state.promote(k);
                 }

@@ -10,4 +10,5 @@ pub const Stats = @import("session.zig").Stats;
 test {
     _ = wire;
     _ = @import("session_test.zig");
+    _ = @import("ack_test.zig");
 }

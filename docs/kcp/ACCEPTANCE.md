@@ -1,0 +1,57 @@
+# KCP functionality and performance acceptance
+
+User objective: make netz KCP industry-leading in functionality and performance.
+The confirmed scope includes the protocol core and production UDP transport,
+connection management, FEC, and authenticated encryption. The previous
+KCP-versus-QUIC benchmark alone does not establish this objective.
+
+This goal remains open until every gate below has current, reproducible evidence.
+A successful optimization or a reduced benchmark is progress, not completion.
+
+## Reference implementations
+
+- Official ikcp: pinned `b1a7a2101dcbb96017681a500d6b82bbe5a88766`,
+  repository-owned MIT reference under `tools/interop/kcp/reference/`.
+- kcp-go: upstream snapshot `f7d332cad5a5abc5ded9bc02f89f81803ffff866`.
+  Production transport includes FEC, authenticated encryption, batched UDP,
+  connection/listener APIs and a shared timer scheduler. Its source and version
+  must be pinned in the eventual comparison harness.
+- QUIC remains an additional reliable-transport comparison, with encryption,
+  congestion and ACK-policy differences recorded explicitly.
+
+## Required functionality
+
+| Area | Acceptance evidence | Current status |
+|---|---|---|
+| Official KCP ARQ wire and ordered delivery | Bidirectional official reference interop in message/stream modes, loss/reordering/duplicates, sequence/clock wrap | Initial gate passes |
+| ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core implemented and tested; production integration pending |
+| Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Pending |
+| Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
+| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Pending |
+| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Pending |
+| Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Pending |
+| Portability and integration | Public package API, runnable examples, Linux/macOS/Windows compile gates and supported-platform runtime gates | Pending |
+
+## Required performance evidence
+
+1. Preserve fixed-binary baselines before changing hot-path code.
+2. Compare netz and official ikcp on the same UDP driver and application shape,
+   matching MTU, windows, ACK policy, timer precision, congestion, buffering,
+   batching, byte verification and receiver completion timing.
+3. Compare the full production transport against kcp-go, recording differences
+   in runtime, FEC, encryption, scheduling and wire overhead.
+4. Cover small-message p50/p99, completed bulk throughput, concurrent sessions,
+   idle/active connection scaling, CPU, allocations, retained memory, UDP traffic,
+   and bounded queue behavior. Include loopback, delayed/lossy links, bandwidth
+   caps, burst loss/reordering and bottleneck contention.
+5. Use at least eight alternating rounds on fixed CPUs. Preserve every raw log,
+   failed/slow attempt, source/version/binary hash, checksum and resource count.
+   Report paired ratios/wins and uncertainty; a confidence interval crossing
+   parity is not a proven win. Shared-host load limits absolute-capacity claims.
+6. Do not establish industry leadership from a tuned KCP-versus-QUIC subset,
+   disabled congestion alone, sender-only enqueue speed, incompatible security,
+   or one favorable workload. Remaining parity gaps keep the objective open.
+
+Each verified functional change is committed, pulled/rebased, reverified and
+pushed, according to the working agreement. Performance and reliability changes
+are recorded together with their evidence.
