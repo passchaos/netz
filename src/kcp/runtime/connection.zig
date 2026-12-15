@@ -15,7 +15,10 @@ pub const Connection = struct {
                 guard.unlock();
                 return err;
             };
-            const busy = if (direction == .read) &p.read_busy else &p.write_busy;
+            const busy = switch (direction) {
+                .read => &p.read_busy,
+                .write => &p.write_busy,
+            };
             if (!busy.*) {
                 busy.* = true;
                 guard.unlock();
@@ -30,7 +33,10 @@ pub const Connection = struct {
         var guard = self.owner.lock();
         defer guard.unlock();
         if (self.owner.peers.get(self.id)) |p| {
-            if (direction == .read) p.read_busy = false else p.write_busy = false;
+            switch (direction) {
+                .read => p.read_busy = false,
+                .write => p.write_busy = false,
+            }
         }
         self.owner.changed();
     }
@@ -162,6 +168,24 @@ pub const Connection = struct {
     }
     pub fn closeWithTimeout(self: *Connection, timeout: std.Io.Duration) !void {
         return self.closeWithDeadline(types.deadline(self.owner.io, timeout));
+    }
+    /// Zero when the authenticated handshake did not enable datagrams.
+    pub fn maxDatagramSize(self: Connection) usize {
+        return @import("datagrams.zig").maximum(self);
+    }
+    /// Authenticated unreliable message: bypasses ARQ and FEC. Empty is valid.
+    pub fn sendDatagramWithDeadline(self: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timestamp) !void {
+        return @import("datagrams.zig").send(self, bytes, deadline);
+    }
+    pub fn sendDatagramWithTimeout(self: *Connection, bytes: []const u8, timeout: std.Io.Duration) !void {
+        return self.sendDatagramWithDeadline(bytes, types.deadline(self.owner.io, timeout));
+    }
+    /// A short output buffer preserves the complete queued datagram.
+    pub fn readDatagramWithDeadline(self: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
+        return @import("datagrams.zig").receive(self, out, deadline);
+    }
+    pub fn readDatagramWithTimeout(self: *Connection, out: []u8, timeout: std.Io.Duration) !usize {
+        return self.readDatagramWithDeadline(out, types.deadline(self.owner.io, timeout));
     }
     pub fn abort(self: *Connection) void {
         var guard = self.owner.lock();

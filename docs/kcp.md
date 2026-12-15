@@ -204,7 +204,27 @@ connect/accept/read/write/close operations cooperatively service those timers.
 before `deinit`; the endpoint must outlive its borrowed handles. Concurrent
 destruction without joining is unsupported.
 
-Batched I/O, wildcard reply-source preservation, OOB/rate-control and expanded
+Batched I/O, wildcard reply-source preservation, rate control and expanded
 production/performance gates remain open. Current concurrency regressions do
 not establish industry leadership.
 Run `zig build run-kcp-echo` for a real authenticated UDP + FEC recipe.
+
+### Authenticated unreliable datagrams
+
+Set `Options.parameters.datagrams = true` on both endpoints to negotiate
+unreliable messages in the authenticated handshake. `Connection.maxDatagramSize`
+is zero when either endpoint did not enable them. A datagram occupies at most
+the negotiated UDP MTU minus 44 AEAD bytes and bypasses ARQ/FEC. It shares the
+connection's directional keys, packet counters, replay window and key updates.
+
+`sendDatagramWithDeadline` and `readDatagramWithDeadline` run alongside reliable
+stream reads/writes. Empty messages are valid. A short output returns
+`BufferTooSmall` while retaining the complete message. `max_queued_datagrams`
+(default 32) and `max_queued_datagram_bytes` (default 65536) bound retained
+payloads; overflow drops messages and increments `Stats.dropped_oob`. Sent and
+accepted messages appear in `sent_oob`/`received_oob`, and `Event.datagram`
+notifies a receiver. Close does not guarantee delivery of unreliable messages.
+
+The capability uses bit 1 of the authenticated parameter flags; bit 0 remains
+stream mode and reserved bits are rejected. Legacy default packets and the
+independent handshake vectors remain unchanged when datagrams are disabled.

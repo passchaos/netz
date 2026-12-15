@@ -14,16 +14,19 @@ pub const Options = struct {
     send_window: u16 = 256,
     max_send_segments: usize = 512,
     congestion_control: bool = true,
+    max_queued_datagrams: usize = 32,
+    max_queued_datagram_bytes: usize = 65536,
     network_interface: ?@import("../../runtime.zig").NetworkInterface = null,
     pub fn validate(self: Options) !void {
         try self.parameters.validate();
+        if (self.parameters.datagrams and (self.max_queued_datagrams == 0 or self.max_queued_datagrams > 65535 or self.max_queued_datagram_bytes == 0 or self.max_queued_datagram_bytes > 64 * 1024 * 1024)) return error.InvalidOptions;
         if (self.max_connections == 0 or self.max_connections > 65535 or self.max_pending == 0 or self.max_pending > self.max_connections or self.max_draining > 65535 or self.handshake_timeout_ms == 0 or self.drain_timeout_ms == 0 or self.send_window == 0 or self.max_send_segments == 0) return error.InvalidOptions;
     }
 };
 pub const Status = enum { pending, active, closing, draining };
 pub const CloseReason = enum(u8) { graceful = 0, aborted = 1, idle = 2, protocol = 3 };
-pub const Event = union(enum) { accepted: u64, readable: u64, closed: struct { id: u64, reason: CloseReason } };
-pub const Stats = struct { accepted: u64 = 0, rejected: u64 = 0, invalid_packets: u64 = 0, authentication_failures: u64 = 0, received_datagrams: u64 = 0, sent_datagrams: u64 = 0, received_bytes: u64 = 0, sent_bytes: u64 = 0 };
+pub const Event = union(enum) { accepted: u64, readable: u64, datagram: u64, closed: struct { id: u64, reason: CloseReason } };
+pub const Stats = struct { sent_oob: u64 = 0, received_oob: u64 = 0, dropped_oob: u64 = 0, accepted: u64 = 0, rejected: u64 = 0, invalid_packets: u64 = 0, authentication_failures: u64 = 0, received_datagrams: u64 = 0, sent_datagrams: u64 = 0, received_bytes: u64 = 0, sent_bytes: u64 = 0 };
 pub fn nowNs(io: std.Io) u64 {
     return @intCast(std.Io.Clock.awake.now(io).nanoseconds);
 }

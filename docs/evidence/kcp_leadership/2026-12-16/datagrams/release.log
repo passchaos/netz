@@ -1,0 +1,34 @@
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+Build Summary: 15/15 steps succeeded; 83/83 tests passed
+test-kcp success
++- run test 79 pass (79 total) 665ms MaxRSS:17M
+   +- compile test ReleaseFast native cached 9s MaxRSS:39M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 5ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 4ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 18ms MaxRSS:16M
+   +- compile test ReleaseFast native success 15s MaxRSS:708M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+run-kcp-echo success
++- run exe netz-kcp-echo success 4ms
+   +- compile exe netz-kcp-echo ReleaseFast native cached 2m MaxRSS:39M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+

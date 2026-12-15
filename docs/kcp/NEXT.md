@@ -81,7 +81,7 @@ Latest verified runtime checkpoint:
   Endpoints still require all operations joined before destruction. Next add
   batching/wildcard reply-source control and the kcp-go production comparator.
 - Also expand lifecycle/admission/idle/reconnect/close-loss/portability tests,
-  implement OOB/rate control, and profile/qualify performance against all
+  complete rate control and qualify OOB, and profile/qualify performance against all
   original acceptance gates. The complete industry-leading objective stays active.
 
 Production comparator checkpoint:
@@ -108,3 +108,18 @@ manifest at 562da769c, rather than overwriting the failed run.
 Client handshake lifetimes now honor handshake_timeout_ms as well as the caller
 deadline. Cancel/admission-limit/blackhole and all endpoint initialization
 allocation-failure regressions pass; current Debug gate is 76 tests.
+
+Native authenticated datagrams now have explicit capability negotiation, MTU
+bounds, bounded owned queues, empty-message and short-output behavior, and can
+overlap blocked stream reads. Tamper/replay/overflow and allocation failures
+are covered. Debug/ReleaseFast pass 83 tests and Windows GNU compilation passes in this
+checkpoint; commit/pull/reverification/push records the completed feature. Rate control, batched I/O
+and wildcard reply-source control still remain open.
+
+The corrected eight-round production baseline has completed: 448 verified
+transfers / 28 paired rows, no failed samples. Evidence under production-baseline-v2
+includes all unfavorable results: congestion-enabled loopback bulk is 95.3 vs
+115.4 MiB/s, FEC+congestion 57.7 vs 96.3. Profile under production-profile shows
+clock reads (22% client / 37% receiver), FEC encoding (19% client) and repeated
+runtime/deadline work. Next optimize measured costs while preserving strict
+deadlines and requalify against fixed baselines. No industry-leading claim.

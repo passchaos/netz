@@ -6,6 +6,7 @@ const crypto = @import("../crypto/mod.zig");
 const fec = @import("../fec/mod.zig");
 const hs = @import("../handshake/mod.zig");
 const types = @import("types.zig");
+const datagram = @import("datagrams.zig");
 pub const Peer = struct {
     owner: *Impl,
     id: u64,
@@ -14,6 +15,7 @@ pub const Peer = struct {
     keys: crypto.Context,
     encoder: ?fec.Encoder = null,
     decoder: ?fec.Decoder = null,
+    datagrams: ?datagram.Queue = null,
     out: []u8,
     pending: []u8,
     start: usize = 0,
@@ -51,6 +53,9 @@ pub const Peer = struct {
         session.remote_window = remote.receive_window;
         const now = types.nowNs(owner.io) / std.time.ns_per_ms;
         self.* = .{ .owner = owner, .id = id, .address = address, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
+        errdefer std.crypto.secureZero(u8, std.mem.asBytes(&self.keys));
+        if (local.datagrams and remote.datagrams) self.datagrams = try datagram.Queue.init(allocator, owner.options.max_queued_datagrams, owner.options.max_queued_datagram_bytes);
+        errdefer if (self.datagrams) |*q| q.deinit();
         if (local.fec_data > 0) {
             self.encoder = try fec.Encoder.init(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu }, .{ .context = self, .send = fecOutput });
             errdefer self.encoder.?.deinit();
@@ -66,6 +71,7 @@ pub const Peer = struct {
     pub fn deinit(self: *Peer) void {
         self.session.deinit();
         self.keys.deinit();
+        if (self.datagrams) |*q| q.deinit();
         if (self.encoder) |*e| e.deinit();
         if (self.decoder) |*d| d.deinit();
         self.owner.allocator.free(self.out);
@@ -154,7 +160,16 @@ pub const Peer = struct {
                 self.drain_until = now + self.owner.options.drain_timeout_ms;
                 return .{ .closed = .{ .id = self.id, .reason = self.reason } };
             },
-            .oob => return error.UnsupportedPacket,
+            .oob => {
+                const q = if (self.datagrams) |*q| q else return error.UnsupportedPacket;
+                if (self.status != .active) return null;
+                if (!try q.push(opened.bytes)) {
+                    self.owner.stats.dropped_oob += 1;
+                    return null;
+                }
+                self.owner.stats.received_oob += 1;
+                return .{ .datagram = self.id };
+            },
         }
         if (self.status != .draining) {
             if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try self.session.flush();

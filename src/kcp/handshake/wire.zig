@@ -35,6 +35,7 @@ pub const Parameters = struct {
     fec_data: u8 = 0,
     fec_parity: u8 = 0,
     stream: bool = true,
+    datagrams: bool = false,
     ack_threshold: u16 = 16,
     ack_delay_ms: u16 = 1,
     pub fn validate(self: Parameters) !void {
@@ -44,18 +45,18 @@ pub const Parameters = struct {
     pub fn encode(self: Parameters, out: *[12]u8) void {
         std.mem.writeInt(u16, out[0..2], self.mtu, .little);
         std.mem.writeInt(u16, out[2..4], self.receive_window, .little);
-        out[4..8].* = .{ @intFromEnum(self.suite), self.fec_data, self.fec_parity, @intFromBool(self.stream) };
+        out[4..8].* = .{ @intFromEnum(self.suite), self.fec_data, self.fec_parity, @as(u8, @intFromBool(self.stream)) | (@as(u8, @intFromBool(self.datagrams)) << 1) };
         std.mem.writeInt(u16, out[8..10], self.ack_threshold, .little);
         std.mem.writeInt(u16, out[10..12], self.ack_delay_ms, .little);
     }
     pub fn decode(bytes: *const [12]u8) !Parameters {
-        if (bytes[7] > 1) return error.InvalidParameters;
+        if (bytes[7] & 0xfc != 0) return error.InvalidParameters;
         const p: Parameters = .{ .mtu = std.mem.readInt(u16, bytes[0..2], .little), .receive_window = std.mem.readInt(u16, bytes[2..4], .little), .suite = switch (bytes[4]) {
             1 => .aes_128_gcm,
             2 => .aes_256_gcm,
             3 => .chacha20_poly1305,
             else => return error.InvalidParameters,
-        }, .fec_data = bytes[5], .fec_parity = bytes[6], .stream = bytes[7] == 1, .ack_threshold = std.mem.readInt(u16, bytes[8..10], .little), .ack_delay_ms = std.mem.readInt(u16, bytes[10..12], .little) };
+        }, .fec_data = bytes[5], .fec_parity = bytes[6], .stream = bytes[7] & 1 != 0, .datagrams = bytes[7] & 2 != 0, .ack_threshold = std.mem.readInt(u16, bytes[8..10], .little), .ack_delay_ms = std.mem.readInt(u16, bytes[10..12], .little) };
         try p.validate();
         return p;
     }

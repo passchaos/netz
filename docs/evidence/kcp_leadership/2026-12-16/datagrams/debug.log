@@ -1,0 +1,36 @@
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+Build Summary: 15/15 steps succeeded; 83/83 tests passed
+test-kcp success
++- run test 79 pass (79 total) 1s MaxRSS:17M
+   +- compile test Debug native success 16s MaxRSS:914M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 13ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 5ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 351ms MaxRSS:16M
+   +- compile test Debug native success 7s MaxRSS:597M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+run-kcp-echo success
++- run exe netz-kcp-echo success 69ms
+   +- compile exe netz-kcp-echo Debug native success 14s MaxRSS:811M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+

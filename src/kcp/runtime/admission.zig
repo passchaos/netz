@@ -77,6 +77,7 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
             var selected = self.options.parameters;
             selected.mtu = @min(selected.mtu, client.mtu);
             selected.stream = client.stream;
+            selected.datagrams = selected.datagrams and client.datagrams;
             if (selected.suite != client.suite or selected.fec_data != client.fec_data or selected.fec_parity != client.fec_parity) return error.InvalidParameters;
             const c = self.counts();
             if (self.occupied() >= self.options.max_connections or c.pending + self.pending.count() >= self.options.max_pending) {

@@ -49,7 +49,7 @@ pub const Client = struct {
         return result;
     }
     fn acceptParameters(self: *const Client, p: wire.Parameters) !void {
-        if (p.suite != self.parameters.suite or p.stream != self.parameters.stream or p.mtu > self.parameters.mtu or p.fec_data != self.parameters.fec_data or p.fec_parity != self.parameters.fec_parity) return error.InvalidParameters;
+        if ((p.datagrams and !self.parameters.datagrams) or p.suite != self.parameters.suite or p.stream != self.parameters.stream or p.mtu > self.parameters.mtu or p.fec_data != self.parameters.fec_data or p.fec_parity != self.parameters.fec_parity) return error.InvalidParameters;
     }
     pub fn accept(self: *const Client, bytes: []const u8, psk: [32]u8) !struct { master: [32]u8, server_nonce: [32]u8, parameters: wire.Parameters } {
         if (bytes.len != wire.accepted_size) return error.InvalidHandshake;
@@ -102,7 +102,7 @@ pub const Server = struct {
         try wire.verify(hello, psk);
         const client = try wire.Parameters.decode(hello[80..92]);
         try parameters.validate();
-        if (client.suite != parameters.suite or client.stream != parameters.stream or parameters.mtu > client.mtu or client.fec_data != parameters.fec_data or client.fec_parity != parameters.fec_parity) return error.InvalidParameters;
+        if ((parameters.datagrams and !client.datagrams) or client.suite != parameters.suite or client.stream != parameters.stream or parameters.mtu > client.mtu or client.fec_data != parameters.fec_data or client.fec_parity != parameters.fec_parity) return error.InvalidParameters;
         var packet: [wire.cookie_size]u8 = undefined;
         @memcpy(packet[0..92], hello[0..92]);
         packet[3] = @intFromEnum(wire.Kind.cookie);

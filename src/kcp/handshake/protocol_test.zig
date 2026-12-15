@@ -86,3 +86,16 @@ test "complete handshake and derived master match independent Go vector" {
     expected = try std.fmt.hexToBytes(&buffer, parsed.value.master);
     try std.testing.expectEqualSlices(u8, expected, &accepted.master);
 }
+
+test "authenticated datagram capability cannot exceed client advertisement" {
+    var client = try hs.Client.init([_]u8{1} ** 32, [_]u8{2} ** 32, 42, 0, .{}, psk);
+    defer client.deinit();
+    var server: hs.Server = .{ .cookie_secret = [_]u8{9} ** 32 };
+    defer server.deinit();
+    const address: std.Io.net.IpAddress = .{ .ip4 = .loopback(12345) };
+    try std.testing.expectError(error.InvalidParameters, server.challenge(&client.hello, address, 1, .{ .datagrams = true }, psk));
+    var cookie = try server.challenge(&client.hello, address, 1, .{}, psk);
+    cookie[99] |= 2;
+    hs.wire.sign(&cookie, psk);
+    try std.testing.expectError(error.InvalidParameters, client.finish(&cookie, psk));
+}
