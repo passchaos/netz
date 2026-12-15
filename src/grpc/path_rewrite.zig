@@ -34,11 +34,14 @@ pub fn outputLen(
     rewrite: *const RegexRewrite,
     input: []const u8,
 ) Error!usize {
-    var workspace = try regex.ReplaceWorkspace.init(
+    var workspace = regex.ReplaceWorkspace.init(
         allocator,
         rewrite.program,
         rewrite.limits,
-    );
+    ) catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => return error.RegexLimitExceeded,
+    };
     defer workspace.deinit();
     return workspace.replaceAllLen(input, rewrite.substitution) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
@@ -55,11 +58,14 @@ pub fn apply(
     input: []const u8,
     output: []u8,
 ) std.mem.Allocator.Error![]const u8 {
-    var workspace = try regex.ReplaceWorkspace.init(
+    var workspace = regex.ReplaceWorkspace.init(
         allocator,
         rewrite.program,
         rewrite.limits,
-    );
+    ) catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => return error.OutOfMemory,
+    };
     defer workspace.deinit();
     return workspace.replaceAllInto(input, rewrite.substitution, output) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
