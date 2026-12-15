@@ -104,3 +104,7 @@ executable mode; no protocol workload ran. All 448 failures are retained under
 production-baseline/. Executable modes and input validation/cleanup are fixed;
 new measurements must use production-baseline-v2/ and the fixed native source
 manifest at 562da769c, rather than overwriting the failed run.
+
+Client handshake lifetimes now honor handshake_timeout_ms as well as the caller
+deadline. Cancel/admission-limit/blackhole and all endpoint initialization
+allocation-failure regressions pass; current Debug gate is 76 tests.

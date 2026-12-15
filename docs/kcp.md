@@ -176,7 +176,8 @@ Complete handshake packets and masters match an independent Go vector.
 accept, poll, data and close operations. It owns per-peer ARQ/FEC/crypto state,
 validates return-address cookies before allocating server peers and exposes a
 server connection only after encrypted confirmation. Handshake retries and
-pending/active/draining admission limits are bounded. Connections derive fresh
+pending/active/draining admission limits are bounded. Client and server pending
+handshakes honor `handshake_timeout_ms`; caller deadlines can shorten that bound. Connections derive fresh
 traffic keys from ephemeral X25519 and authenticated acceptance entropy.
 
 `Connection.writeWithDeadline(bytes, &committed, deadline)` preserves the exact

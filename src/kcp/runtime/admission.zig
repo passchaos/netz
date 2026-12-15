@@ -147,6 +147,10 @@ pub fn tick(self: *Impl, now: u64) !void {
 
 pub fn connect(self: *Impl, address: std.Io.net.IpAddress, deadline: std.Io.Clock.Timestamp) !Connection {
     try self.validateDeadline(deadline);
+    const handshake_deadline: std.Io.Clock.Timestamp = .{
+        .clock = .awake,
+        .raw = .{ .nanoseconds = @min(deadline.raw.nanoseconds, @as(i96, types.nowNs(self.io)) + @as(i96, self.options.handshake_timeout_ms) * std.time.ns_per_ms) },
+    };
     var private: [32]u8 = undefined;
     defer std.crypto.secureZero(u8, &private);
     var nonce: [32]u8 = undefined;
@@ -157,7 +161,7 @@ pub fn connect(self: *Impl, address: std.Io.net.IpAddress, deadline: std.Io.Cloc
     const id = std.mem.readInt(u64, &identifier, .little);
     var client = try hs.Client.init(private, nonce, id, self.options.key_id, self.options.parameters, self.options.psk);
     defer client.deinit();
-    var pending: ClientState = .{ .address = address, .client = client, .id = id, .out = undefined, .out_len = client.hello.len, .deadline = deadline };
+    var pending: ClientState = .{ .address = address, .client = client, .id = id, .out = undefined, .out_len = client.hello.len, .deadline = handshake_deadline };
     @memcpy(pending.out[0..client.hello.len], &client.hello);
     defer std.crypto.secureZero(u8, std.mem.asBytes(&pending));
     {
