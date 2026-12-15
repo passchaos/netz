@@ -1,0 +1,33 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 400  of event 'cycles:u'
+# Event count (approx.): 3356870875
+#
+# Overhead  Command          Shared Object                 Symbol                                                                              IPC   [IPC Coverage]
+# ........  ...............  ............................  ..................................................................................  ....................
+#
+    37.11%  netz-kcp-produc  [vdso]                        [.] __kernel_clock_gettime                                                          -      -            
+     7.19%  netz-kcp-produc  netz-kcp-production-baseline  [.] crypto.modes.ctr__anon_32221                                                    -      -            
+     5.80%  netz-kcp-produc  netz-kcp-production-baseline  [.] compiler_rt.memset                                                              -      -            
+     2.94%  netz-kcp-produc  netz-kcp-production-baseline  [.] bench_peer.run__anon_2627                                                       -      -            
+     2.86%  netz-kcp-produc  netz-kcp-production-baseline  [.] task.spawnTask                                                                  -      -            
+     2.60%  netz-kcp-produc  netz-kcp-production-baseline  [.] runtime.Executor.scheduleTask                                                   -      -            
+     2.45%  netz-kcp-produc  netz-kcp-production-baseline  [.] crypto.aead.ghash.hashBlocksPmull                                               -      -            
+     2.43%  netz-kcp-produc  netz-kcp-production-baseline  [.] task.Closure.free__anon_45199                                                   -      -            
+     2.20%  netz-kcp-produc  [unknown]                     [k] 0xffffb3d0cdf17b24                                                              -      -            
+     1.84%  netz-kcp-produc  netz-kcp-production-baseline  [.] task.TaskPool.alloc                                                             -      -            
+     1.82%  netz-kcp-produc  netz-kcp-production-baseline  [.] coro.stack_pool.StackPool.acquire                                               -      -            
+     1.72%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.fec.codec.Codec.init                                                        -      -            
+     1.56%  netz-kcp-produc  netz-kcp-production-baseline  [.] sync.Futex.wake                                                                 -      -            
+     1.53%  netz-kcp-produc  netz-kcp-production-baseline  [.] awaitable.Awaitable.release                                                     -      -            
+     1.21%  netz-kcp-produc  netz-kcp-production-baseline  [.] coro.stack_pool.StackPool.release                                               -      -            
+     1.20%  netz-kcp-produc  netz-kcp-production-baseline  [.] Io.TypeErasedQueue.putUncancelable                                              -      -            
+     1.19%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.fec.matrix.invert                                                           -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

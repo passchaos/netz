@@ -1,0 +1,454 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 452  of event 'cycles:u'
+# Event count (approx.): 4521192750
+#
+# Overhead  Command          Shared Object                 Symbol                                                                                  IPC   [IPC Coverage]
+# ........  ...............  ............................  ......................................................................................  ....................
+#
+    22.07%  netz-kcp-produc  [vdso]                        [.] __kernel_clock_gettime                                                              -      -            
+            |
+            ---__kernel_clock_gettime
+               __GI___clock_gettime (inlined)
+               os.time.now (inlined)
+               |          
+               |--15.58%--time.Timestamp.now (inlined)
+               |          |          
+               |          |--12.51%--io.nowImpl
+               |          |          Io.Clock.now (inlined)
+               |          |          |          
+               |          |          |--7.47%--kcp.runtime.types.nowNs (inlined)
+               |          |          |          |          
+               |          |          |          |--2.21%--kcp.runtime.owner.Impl.validateDeadline (inlined)
+               |          |          |          |          kcp.runtime.owner.Impl.lockBefore
+               |          |          |          |          |          
+               |          |          |          |          |--1.12%--kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |          |          |          |          transport.Transport.write
+               |          |          |          |          |          bench_peer.run__anon_2627
+               |          |          |          |          |          
+               |          |          |          |           --1.09%--kcp.runtime.pump.poll (inlined)
+               |          |          |          |                     kcp.runtime.owner.Impl.pollAfter
+               |          |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |          |          |                     transport.Transport.write
+               |          |          |          |                     bench_peer.run__anon_2627
+               |          |          |          |          
+               |          |          |          |--2.19%--kcp.runtime.pump.poll (inlined)
+               |          |          |          |          kcp.runtime.owner.Impl.pollAfter
+               |          |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |          |          |          transport.Transport.write
+               |          |          |          |          bench_peer.run__anon_2627
+               |          |          |          |          
+               |          |          |           --1.10%--kcp.runtime.peer.Peer.recovered
+               |          |          |                     kcp.fec.decoder.Decoder.deliver
+               |          |          |                     kcp.fec.decoder.Decoder.push (inlined)
+               |          |          |                     kcp.runtime.peer.Peer.input
+               |          |          |                     kcp.runtime.pump.dispatch
+               |          |          |                     kcp.runtime.pump.poll (inlined)
+               |          |          |                     kcp.runtime.owner.Impl.pollAfter
+               |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |          |                     transport.Transport.write
+               |          |          |                     bench_peer.run__anon_2627
+               |          |          |          
+               |          |           --3.95%--Io.Clock.Timestamp.durationFromNow (inlined)
+               |          |                     internal.deadline.usableAwake (inlined)
+               |          |                     internal.timed_mutex.lock (inlined)
+               |          |                     internal.mutex_guard.Guard.initBefore (inlined)
+               |          |                     kcp.runtime.owner.Impl.lockBefore
+               |          |                     |          
+               |          |                     |--2.19%--kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |                     |          transport.Transport.write
+               |          |                     |          bench_peer.run__anon_2627
+               |          |                     |          
+               |          |                      --1.76%--kcp.runtime.pump.poll (inlined)
+               |          |                                kcp.runtime.owner.Impl.pollAfter
+               |          |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |                                transport.Transport.write
+               |          |                                bench_peer.run__anon_2627
+               |          |          
+               |           --3.07%--runtime.Executor.run
+               |                     task.AnyTask.yieldFrom__anon_46561 (inlined)
+               |                     task.AnyTask.yield__anon_46558
+               |                     common.Waiter.waitTask__anon_46553 (inlined)
+               |                     common.Waiter.wait__anon_46539
+               |                     sync.Futex.wait
+               |                     |          
+               |                     |--1.75%--group.Group.cancel
+               |                     |          |          
+               |                     |           --1.09%--Io.Group.cancel (inlined)
+               |                     |                     Io.Select(kcp.runtime.socket.Socket.Wake).cancel (inlined)
+               |                     |                     kcp.runtime.socket.Socket.receiveWake
+               |                     |                     kcp.runtime.pump.poll (inlined)
+               |                     |                     kcp.runtime.owner.Impl.pollAfter
+               |                     |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |                     |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |                     |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |                     |                     transport.Transport.write
+               |                     |                     bench_peer.run__anon_2627
+               |                     |          
+               |                      --1.31%--io.futexWaitImpl
+               |                                Io.futexWaitTimeout__anon_6928 (inlined)
+               |                                Io.futexWait__anon_23447 (inlined)
+               |                                Io.Condition.waitInner
+               |                                Io.Condition.wait (inlined)
+               |                                Io.TypeErasedQueue.getLocked
+               |                                Io.TypeErasedQueue.get (inlined)
+               |          
+                --6.50%--ev.loop.LoopState.updateNow (inlined)
+                          ev.loop.Loop.poll
+                          |          
+                          |--5.40%--runtime.Executor.run
+                          |          task.AnyTask.yieldFrom__anon_46561 (inlined)
+                          |          task.AnyTask.yield__anon_46558
+                          |          common.Waiter.waitTask__anon_46553 (inlined)
+                          |          common.Waiter.wait__anon_46539
+                          |          sync.Futex.wait
+                          |          |          
+                          |          |--2.94%--io.futexWaitImpl
+                          |          |          Io.futexWaitTimeout__anon_6928 (inlined)
+                          |          |          Io.futexWait__anon_23447 (inlined)
+                          |          |          Io.Condition.waitInner
+                          |          |          Io.Condition.wait (inlined)
+                          |          |          Io.TypeErasedQueue.getLocked
+                          |          |          Io.TypeErasedQueue.get (inlined)
+                          |          |          |          
+                          |          |          |--1.62%--Io.Queue(kcp.runtime.socket.Socket.send.Result).get (inlined)
+                          |          |          |          Io.Queue(kcp.runtime.socket.Socket.send.Result).getOne (inlined)
+                          |          |          |          Io.Select(kcp.runtime.socket.Socket.send.Result).await (inlined)
+                          |          |          |          kcp.runtime.socket.Socket.send (inlined)
+                          |          |          |          kcp.runtime.owner.Impl.send
+                          |          |          |          kcp.runtime.peer.Peer.send
+                          |          |          |          kcp.fec.encoder.Encoder.emit (inlined)
+                          |          |          |          |          
+                          |          |          |           --1.10%--kcp.fec.encoder.Encoder.push (inlined)
+                          |          |          |                     kcp.runtime.peer.Peer.arqOutput
+                          |          |          |                     kcp.output.Writer.emit__anon_7895 (inlined)
+                          |          |          |                     kcp.flush.flush__anon_7848 (inlined)
+                          |          |          |                     kcp.session.Session.flush
+                          |          |          |                     kcp.runtime.peer.Peer.input
+                          |          |          |                     kcp.runtime.pump.dispatch
+                          |          |          |                     kcp.runtime.pump.poll (inlined)
+                          |          |          |                     kcp.runtime.owner.Impl.pollAfter
+                          |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          |          |          |                     transport.Transport.write
+                          |          |          |                     bench_peer.run__anon_2627
+                          |          |          |          
+                          |          |           --1.32%--Io.Queue(kcp.runtime.socket.Socket.Wake).get (inlined)
+                          |          |                     Io.Queue(kcp.runtime.socket.Socket.Wake).getOne (inlined)
+                          |          |                     Io.Select(kcp.runtime.socket.Socket.Wake).await (inlined)
+                          |          |                     kcp.runtime.socket.Socket.receiveWake
+                          |          |                     kcp.runtime.pump.poll (inlined)
+                          |          |                     kcp.runtime.owner.Impl.pollAfter
+                          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          |          |                     transport.Transport.write
+                          |          |                     bench_peer.run__anon_2627
+                          |          |          
+                          |           --2.46%--group.Group.cancel
+                          |                     |          
+                          |                     |--1.36%--Io.Group.cancel (inlined)
+                          |                     |          Io.Select(kcp.runtime.socket.Socket.Wake).cancel (inlined)
+                          |                     |          kcp.runtime.socket.Socket.receiveWake
+                          |                     |          kcp.runtime.pump.poll (inlined)
+                          |                     |          kcp.runtime.owner.Impl.pollAfter
+                          |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          |                     |          transport.Transport.write
+                          |                     |          bench_peer.run__anon_2627
+                          |                     |          
+                          |                      --1.10%--Io.Select(kcp.runtime.socket.Socket.send.Result).cancelDiscard (inlined)
+                          |                                kcp.runtime.socket.Socket.send (inlined)
+                          |                                kcp.runtime.owner.Impl.send
+                          |                                kcp.runtime.peer.Peer.send
+                          |                                kcp.fec.encoder.Encoder.emit (inlined)
+                          |          
+                           --1.10%--runtime.Executor.park (inlined)
+                                     runtime.Executor.parkAndSearch (inlined)
+                                     runtime.Executor.run
+                                     task.AnyTask.yieldFrom__anon_46561 (inlined)
+                                     task.AnyTask.yield__anon_46558
+                                     common.Waiter.waitTask__anon_46553 (inlined)
+                                     common.Waiter.wait__anon_46539
+                                     sync.Futex.wait
+                                     io.futexWaitImpl
+                                     Io.futexWaitTimeout__anon_6928 (inlined)
+                                     Io.futexWait__anon_23447 (inlined)
+                                     Io.Condition.waitInner
+                                     Io.Condition.wait (inlined)
+                                     Io.TypeErasedQueue.getLocked
+                                     Io.TypeErasedQueue.get (inlined)
+                                     Io.Queue(kcp.runtime.socket.Socket.Wake).get (inlined)
+                                     Io.Queue(kcp.runtime.socket.Socket.Wake).getOne (inlined)
+                                     Io.Select(kcp.runtime.socket.Socket.Wake).await (inlined)
+                                     kcp.runtime.socket.Socket.receiveWake
+                                     kcp.runtime.pump.poll (inlined)
+                                     kcp.runtime.owner.Impl.pollAfter
+                                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                                     transport.Transport.write
+                                     bench_peer.run__anon_2627
+
+    19.04%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.fec.encoder.Encoder.finish                                                      -      -            
+            |          
+            |--10.75%--kcp.fec.gf256.mul (inlined)
+            |          kcp.fec.gf256.addMul (inlined)
+            |          kcp.fec.codec.Codec.codeRow (inlined)
+            |          kcp.fec.codec.Codec.encode (inlined)
+            |          kcp.fec.encoder.Encoder.finish
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_7895 (inlined)
+            |          kcp.flush.flush__anon_7848 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.poll (inlined)
+            |          kcp.runtime.owner.Impl.pollAfter
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2627
+            |          
+             --8.30%--kcp.fec.gf256.addMul (inlined)
+                       kcp.fec.codec.Codec.codeRow (inlined)
+                       kcp.fec.codec.Codec.encode (inlined)
+                       kcp.fec.encoder.Encoder.finish
+                       kcp.fec.encoder.Encoder.push (inlined)
+                       kcp.runtime.peer.Peer.arqOutput
+                       kcp.output.Writer.emit__anon_7895 (inlined)
+                       kcp.flush.flush__anon_7848 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.poll (inlined)
+                       kcp.runtime.owner.Impl.pollAfter
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2627
+
+     7.54%  netz-kcp-produc  netz-kcp-production-baseline  [.] compiler_rt.memset                                                                  -      -            
+            |
+            ---compiler_rt.memset
+               |          
+               |--2.84%--kcp.fec.group.Group.store (inlined)
+               |          kcp.fec.decoder.Decoder.push (inlined)
+               |          kcp.runtime.peer.Peer.input
+               |          kcp.runtime.pump.dispatch
+               |          kcp.runtime.pump.poll (inlined)
+               |          kcp.runtime.owner.Impl.pollAfter
+               |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          transport.Transport.write
+               |          bench_peer.run__anon_2627
+               |          
+               |--1.97%--kcp.fec.group.Group.init (inlined)
+               |          kcp.fec.decoder.Decoder.push (inlined)
+               |          kcp.runtime.peer.Peer.input
+               |          kcp.runtime.pump.dispatch
+               |          kcp.runtime.pump.poll (inlined)
+               |          kcp.runtime.owner.Impl.pollAfter
+               |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          transport.Transport.write
+               |          bench_peer.run__anon_2627
+               |          
+               |--1.63%--kcp.fec.codec.Codec.codeRow (inlined)
+               |          kcp.fec.codec.Codec.encode (inlined)
+               |          kcp.fec.encoder.Encoder.finish
+               |          kcp.fec.encoder.Encoder.push (inlined)
+               |          kcp.runtime.peer.Peer.arqOutput
+               |          kcp.output.Writer.emit__anon_7895 (inlined)
+               |          kcp.flush.flush__anon_7848 (inlined)
+               |          kcp.session.Session.flush
+               |          kcp.runtime.peer.Peer.input
+               |          kcp.runtime.pump.dispatch
+               |          kcp.runtime.pump.poll (inlined)
+               |          kcp.runtime.owner.Impl.pollAfter
+               |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          transport.Transport.write
+               |          bench_peer.run__anon_2627
+               |          
+                --1.09%--kcp.fec.encoder.Encoder.push (inlined)
+                          kcp.runtime.peer.Peer.arqOutput
+                          kcp.output.Writer.emit__anon_7895 (inlined)
+                          kcp.flush.flush__anon_7848 (inlined)
+                          kcp.session.Session.flush
+                          kcp.runtime.peer.Peer.input
+                          kcp.runtime.pump.dispatch
+                          kcp.runtime.pump.poll (inlined)
+                          kcp.runtime.owner.Impl.pollAfter
+                          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          transport.Transport.write
+                          bench_peer.run__anon_2627
+
+     7.23%  netz-kcp-produc  netz-kcp-production-baseline  [.] crypto.modes.ctr__anon_32221                                                        -      -            
+            |          
+            |--5.70%--crypto.aes.armcrypto.Block.encrypt (inlined)
+            |          |          
+            |           --4.82%--crypto.aes.armcrypto.Block.parallel.encryptWide__anon_32520 (inlined)
+            |                     crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_32271 (inlined)
+            |                     crypto.modes.ctrSlice__anon_32226 (inlined)
+            |                     crypto.modes.ctr__anon_32221
+            |                     crypto.block.aes_ctr.xorWithTagMask__anon_36735 (inlined)
+            |                     crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |                     kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     kcp.crypto.context.Context.seal (inlined)
+            |                     kcp.runtime.peer.Peer.send
+            |                     kcp.fec.encoder.Encoder.emit (inlined)
+            |                     |          
+            |                      --3.94%--kcp.fec.encoder.Encoder.push (inlined)
+            |                                kcp.runtime.peer.Peer.arqOutput
+            |                                kcp.output.Writer.emit__anon_7895 (inlined)
+            |                                kcp.flush.flush__anon_7848 (inlined)
+            |                                kcp.session.Session.flush
+            |                                kcp.runtime.peer.Peer.input
+            |                                kcp.runtime.pump.dispatch
+            |                                kcp.runtime.pump.poll (inlined)
+            |                                kcp.runtime.owner.Impl.pollAfter
+            |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                                transport.Transport.write
+            |                                bench_peer.run__anon_2627
+            |          
+             --1.32%--crypto.aes.armcrypto.Block.xorBytes (inlined)
+                       |          
+                        --1.10%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_32271 (inlined)
+                                  crypto.modes.ctrSlice__anon_32226 (inlined)
+                                  crypto.modes.ctr__anon_32221
+                                  crypto.block.aes_ctr.xorWithTagMask__anon_36735 (inlined)
+                                  crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+                                  kcp.crypto.keys.Cipher.encrypt (inlined)
+                                  kcp.crypto.context.Context.seal (inlined)
+                                  kcp.runtime.peer.Peer.send
+                                  kcp.fec.encoder.Encoder.emit (inlined)
+                                  kcp.fec.encoder.Encoder.push (inlined)
+                                  kcp.runtime.peer.Peer.arqOutput
+                                  kcp.output.Writer.emit__anon_7895 (inlined)
+                                  kcp.flush.flush__anon_7848 (inlined)
+                                  kcp.session.Session.flush
+                                  kcp.runtime.peer.Peer.input
+                                  kcp.runtime.pump.dispatch
+                                  kcp.runtime.pump.poll (inlined)
+                                  kcp.runtime.owner.Impl.pollAfter
+                                  kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                                  kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                                  kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                                  transport.Transport.write
+                                  bench_peer.run__anon_2627
+
+     6.13%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.session.Session.flush                                                           -      -            
+            |          
+            |--3.29%--kcp.flush.flush__anon_7848 (inlined)
+            |          kcp.session.Session.flush
+            |          |          
+            |          |--1.75%--kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.poll (inlined)
+            |          |          kcp.runtime.owner.Impl.pollAfter
+            |          |          |          
+            |          |           --1.53%--kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     transport.Transport.write
+            |          |                     bench_peer.run__anon_2627
+            |          |          
+            |           --1.53%--kcp.runtime.connection.Connection.queue (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2627
+            |          
+             --2.62%--mem.copyForwards__anon_36624 (inlined)
+                       kcp.state.removePrefix (inlined)
+                       kcp.flush.flush__anon_7848 (inlined)
+                       kcp.session.Session.flush
+                       |          
+                       |--1.31%--kcp.runtime.peer.Peer.input
+                       |          kcp.runtime.pump.dispatch
+                       |          kcp.runtime.pump.poll (inlined)
+                       |          kcp.runtime.owner.Impl.pollAfter
+                       |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       |          transport.Transport.write
+                       |          bench_peer.run__anon_2627
+                       |          
+                        --1.31%--kcp.runtime.connection.Connection.queue (inlined)
+                                  kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                                  kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                                  kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                                  transport.Transport.write
+                                  bench_peer.run__anon_2627
+
+     3.28%  netz-kcp-produc  netz-kcp-production-baseline  [.] task.spawnTask                                                                      -      -            
+     2.42%  netz-kcp-produc  netz-kcp-production-baseline  [.] crypto.aead.ghash.hashBlocksPmull                                                   -      -            
+            |          
+             --1.32%--crypto.aead.ghash.loadBlockPmull (inlined)
+                       crypto.aead.ghash.hashBlocksPmull
+
+     1.98%  netz-kcp-produc  netz-kcp-production-baseline  [.] compiler_rt.memcpy.memcpyFast                                                       -      -            
+            |          
+             --1.10%--compiler_rt.memcpy.copyBlocks (inlined)
+                       compiler_rt.memcpy.copyBlocksAlignedSource (inlined)
+                       compiler_rt.memcpy.copyForwards (inlined)
+                       compiler_rt.memcpy.memcpyFast
+
+     1.75%  netz-kcp-produc  netz-kcp-production-baseline  [.] sync.Futex.wake                                                                     -      -            
+     1.57%  netz-kcp-produc  netz-kcp-production-baseline  [.] runtime.Executor.scheduleTask                                                       -      -            
+     1.55%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.session.Session.inputAt                                                         -      -            
+            |
+            ---mem.copyForwards__anon_36624 (inlined)
+               kcp.state.removePrefix (inlined)
+               kcp.state.discard (inlined)
+               kcp.receive.input__anon_8926 (inlined)
+               kcp.session.Session.input (inlined)
+               kcp.session.Session.inputAt
+               kcp.runtime.peer.Peer.recovered
+               kcp.fec.decoder.Decoder.deliver
+               kcp.fec.decoder.Decoder.push (inlined)
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.poll (inlined)
+               kcp.runtime.owner.Impl.pollAfter
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2627
+
+     1.32%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.runtime.owner.Impl.pollAfter                                                    -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

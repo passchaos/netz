@@ -1,0 +1,28 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 452  of event 'cycles:u'
+# Event count (approx.): 4521192750
+#
+# Overhead  Command          Shared Object                 Symbol                                                                                  IPC   [IPC Coverage]
+# ........  ...............  ............................  ......................................................................................  ....................
+#
+    22.07%  netz-kcp-produc  [vdso]                        [.] __kernel_clock_gettime                                                              -      -            
+    19.04%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.fec.encoder.Encoder.finish                                                      -      -            
+     7.54%  netz-kcp-produc  netz-kcp-production-baseline  [.] compiler_rt.memset                                                                  -      -            
+     7.23%  netz-kcp-produc  netz-kcp-production-baseline  [.] crypto.modes.ctr__anon_32221                                                        -      -            
+     6.13%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.session.Session.flush                                                           -      -            
+     3.28%  netz-kcp-produc  netz-kcp-production-baseline  [.] task.spawnTask                                                                      -      -            
+     2.42%  netz-kcp-produc  netz-kcp-production-baseline  [.] crypto.aead.ghash.hashBlocksPmull                                                   -      -            
+     1.98%  netz-kcp-produc  netz-kcp-production-baseline  [.] compiler_rt.memcpy.memcpyFast                                                       -      -            
+     1.75%  netz-kcp-produc  netz-kcp-production-baseline  [.] sync.Futex.wake                                                                     -      -            
+     1.57%  netz-kcp-produc  netz-kcp-production-baseline  [.] runtime.Executor.scheduleTask                                                       -      -            
+     1.55%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.session.Session.inputAt                                                         -      -            
+     1.32%  netz-kcp-produc  netz-kcp-production-baseline  [.] kcp.runtime.owner.Impl.pollAfter                                                    -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

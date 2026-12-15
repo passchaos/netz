@@ -1,0 +1,61 @@
+{
+  "condition": "loopback",
+  "pair": 1,
+  "protocol": "native_fec_cc",
+  "mode": "bulk",
+  "payload": 32768,
+  "records": {
+    "server": {
+      "protocol": "native_fec_cc",
+      "role": "server",
+      "mode": "bulk",
+      "iterations": 1,
+      "warmup": 0,
+      "payload_bytes": 32768,
+      "total_bytes": 134217728,
+      "checksum": 17111511040,
+      "elapsed_ns": 0,
+      "p50_ns": 0,
+      "p99_ns": 0,
+      "sent_bytes": 11477977,
+      "sent_datagrams": 145289,
+      "received_bytes": 185959136,
+      "received_datagrams": 145289,
+      "kcp_retransmits": 0
+    },
+    "client": {
+      "protocol": "native_fec_cc",
+      "role": "client",
+      "mode": "bulk",
+      "iterations": 1,
+      "warmup": 0,
+      "payload_bytes": 32768,
+      "total_bytes": 134217728,
+      "checksum": 17111511040,
+      "elapsed_ns": 2298631329,
+      "p50_ns": 0,
+      "p99_ns": 0,
+      "sent_bytes": 185959136,
+      "sent_datagrams": 145289,
+      "received_bytes": 11477977,
+      "received_datagrams": 145289,
+      "kcp_retransmits": 0
+    }
+  },
+  "resources": {
+    "client": {
+      "exit_code": 0,
+      "user_s": 1.641548,
+      "system_s": 0.5051329999999999,
+      "max_rss_kib": 19584
+    },
+    "server": {
+      "exit_code": 0,
+      "user_s": 1.333232,
+      "system_s": 0.5278419999999999,
+      "max_rss_kib": 18688
+    }
+  },
+  "relay": null,
+  "throughput_mib_s": 55.685310813059054
+}
