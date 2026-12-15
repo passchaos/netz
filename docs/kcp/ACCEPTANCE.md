@@ -25,7 +25,7 @@ A successful optimization or a reduced benchmark is progress, not completion.
 |---|---|---|
 | Official KCP ARQ wire and ordered delivery | Bidirectional official reference interop in message/stream modes, loss/reordering/duplicates, sequence/clock wrap | Initial gate passes |
 | ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core implemented and tested; production integration pending |
-| Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Pending |
+| Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Validated setters implemented; partial-stream and production APIs pending |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Compatible codec implemented; packet groups/expiry/transport pending |

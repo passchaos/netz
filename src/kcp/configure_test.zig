@@ -1,0 +1,117 @@
+const std = @import("std");
+const kcp = @import("mod.zig");
+const a = std.testing.allocator;
+fn discard(_: ?*anyopaque, _: []const u8) !void {}
+fn session(allocator: std.mem.Allocator) !kcp.Session {
+    return kcp.Session.init(allocator, 42, .{}, .{ .send = discard });
+}
+
+test "MTU changes preserve fragments and reject unsafe shrink" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.send(&([_]u8{1} ** 1500));
+    const original = s.send_queue.items[0].data;
+    try std.testing.expectError(error.MtuBusy, s.setMtu(200));
+    try std.testing.expectEqual(@as(u32, 1400), s.config.mtu);
+    try s.setMtu(1600);
+    try std.testing.expectEqual(@as(u32, 1576), s.mss());
+    try std.testing.expectEqual(original.ptr, s.send_queue.items[0].data.ptr);
+    try std.testing.expectEqual(@as(u8, 1), s.send_queue.items[0].fragment);
+    try std.testing.expectError(error.InvalidConfig, s.setMtu(49));
+}
+test "failed MTU allocation leaves packet buffer and queued message unchanged" {
+    var failing = std.testing.FailingAllocator.init(a, .{});
+    var s = try session(failing.allocator());
+    defer s.deinit();
+    try s.send("keep");
+    const original = s.packet_buffer.ptr;
+    failing.fail_index = failing.alloc_index;
+    try std.testing.expectError(error.OutOfMemory, s.setMtu(1600));
+    try std.testing.expectEqual(@as(u32, 1400), s.config.mtu);
+    try std.testing.expectEqual(original, s.packet_buffer.ptr);
+    try std.testing.expectEqualStrings("keep", s.send_queue.items[0].data);
+}
+test "window and timing changes preserve in-flight segments" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.send("in flight");
+    try s.update(0);
+    try s.flush();
+    const sn = s.send_buffer.items[0].sequence;
+    try s.setWindows(64, 256);
+    try s.setTiming(1, 10, 2, false);
+    try std.testing.expectEqual(sn, s.send_buffer.items[0].sequence);
+    try std.testing.expectEqual(@as(u32, 0), s.check(0));
+    try std.testing.expectEqual(@as(u2, 2), s.probe);
+    try std.testing.expectError(error.InvalidConfig, s.setWindows(0, 128));
+    try std.testing.expectError(error.InvalidConfig, s.setTiming(1, 9, 2, false));
+}
+test "minimum RTO and ACK reconfiguration respect observed state and first arrival" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.setMinimumRto(1000);
+    try std.testing.expectEqual(@as(u32, 1000), s.rx_rto);
+    try std.testing.expectError(error.InvalidConfig, s.setMinimumRto(0));
+    var packet: [24]u8 = undefined;
+    (kcp.wire.Header{ .conv = 42, .command = .push, .window = 128 }).encode(&packet);
+    try s.update(100);
+    try s.inputAt(&packet, 100);
+    s.current = 102;
+    try s.setAckPolicy(16, 1, false);
+    try std.testing.expectEqual(@as(?u32, 101), s.ack_due_at);
+    try std.testing.expectEqual(@as(u32, 102), s.check(102));
+    try s.update(102);
+    try std.testing.expectEqual(@as(usize, 0), s.acks.items.len);
+}
+test "stream mode switches require quiescent application data" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.setStreamMode(true);
+    try s.send("stream");
+    try std.testing.expectError(error.StreamModeBusy, s.setStreamMode(false));
+    try s.setStreamMode(true);
+}
+
+test "zero millisecond RTT remains a valid adaptive timeout sample" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.setTiming(1, 10, 2, false);
+    try s.setMinimumRto(1);
+    try std.testing.expectEqual(@as(u32, 200), s.rx_rto);
+    var packet: [24]u8 = undefined;
+    (kcp.wire.Header{ .conv = 42, .command = .ack, .window = 128, .timestamp = 10 }).encode(&packet);
+    try s.inputAt(&packet, 10);
+    try std.testing.expectEqual(@as(u32, 10), s.rx_rto);
+    try s.setMinimumRto(100);
+    try std.testing.expectEqual(@as(u32, 100), s.rx_rto);
+}
+
+test "impossible cumulative ACK cannot discard in-flight application data" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.send("keep");
+    try s.update(0);
+    try s.flush();
+    try std.testing.expectEqual(@as(u32, 1), s.send_next);
+    var packet: [24]u8 = undefined;
+    (kcp.wire.Header{ .conv = 42, .command = .ack, .window = 0, .unacknowledged = 2 }).encode(&packet);
+    try std.testing.expectError(error.InvalidAcknowledgment, s.input(&packet));
+    try std.testing.expectEqual(@as(usize, 1), s.send_buffer.items.len);
+    try std.testing.expectEqualStrings("keep", s.send_buffer.items[0].data);
+    try std.testing.expectEqual(@as(u32, 128), s.remote_window);
+}
+
+test "large receive windows keep tiny reads within allocator budget" {
+    var memory: [16384]u8 = undefined;
+    var fixed = std.heap.FixedBufferAllocator.init(&memory);
+    var s = try session(fixed.allocator());
+    defer s.deinit();
+    try s.setWindows(64, 65535);
+    var packet: [28]u8 = undefined;
+    (kcp.wire.Header{ .conv = 42, .command = .push, .window = 128, .length = 4 }).encode(packet[0..24]);
+    @memcpy(packet[24..28], "tiny");
+    try s.inputAt(&packet, 0);
+    var output: [4]u8 = undefined;
+    try std.testing.expectEqual(@as(usize, 4), try s.recv(&output));
+    try std.testing.expectEqualStrings("tiny", &output);
+}

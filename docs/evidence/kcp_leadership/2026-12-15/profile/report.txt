@@ -1,0 +1,24 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 449  of event 'cycles:u'
+# Event count (approx.): 1852728974
+#
+# Overhead  Symbol                               IPC   [IPC Coverage]
+# ........  ...................................  ....................
+#
+    26.81%  [.] transport.Transport.service      -      -
+    26.69%  [.] bench_peer.run__anon_2627        -      -
+     8.93%  [.] __kernel_clock_gettime           -      -
+     5.72%  [.] kcp.session.Session.flush        -      -
+     4.36%  [.] compiler_rt.memcpy.memcpyFast    -      -
+     4.13%  [.] _int_malloc                      -      -
+     1.48%  [.] _int_free_create_chunk           -      -
+     1.46%  [.] common.timedWaitForIoClock       -      -
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

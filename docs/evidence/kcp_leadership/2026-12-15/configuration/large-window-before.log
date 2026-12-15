@@ -1,0 +1,44 @@
+test-kcp
++- run test 3 pass, 1 fail (4 total)
+error: 'kcp.configure_test.test.large receive windows keep tiny reads within allocator budget' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x12c5c0b in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:286:5: 0x14036e7 in allocWithSizeAndAlignment__anon_43573 (test)
+           return self.allocBytesWithAlignment(alignment, byte_count, return_address);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x14031eb in allocAdvancedWithRetAddr (test)
+           const ptr: [*]align(a.toByteUnits()) T = @ptrCast(try self.allocWithSizeAndAlignment(@sizeOf(T), a, n, return_address));
+                                                             ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:262:5: 0x140325b in alignedAlloc__anon_43513 (test)
+           return self.allocAdvancedWithRetAddr(T, alignment, n, @returnAddress());
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/array_list.zig:1235:36: 0x1402a3b in ensureTotalCapacityPrecise (test)
+                       const new_memory = try gpa.alignedAlloc(T, alignment, new_capacity);
+                                          ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/array_list.zig:1211:13: 0x14026db in ensureTotalCapacity (test)
+                   return self.ensureTotalCapacityPrecise(gpa, growCapacity(new_capacity));
+                   ^
+       /nav_env/project-z/netz/src/kcp/session.zig:170:9: 0x13ff2b7 in recv (test)
+               try self.receive_queue.ensureTotalCapacity(self.allocator, self.config.receive_window);
+               ^
+       /nav_env/project-z/netz/src/kcp/configure_test.zig:115:48: 0x13ffd57 in test.large receive windows keep tiny reads within allocator budget (test)
+           try std.testing.expectEqual(@as(usize, 4), try s.recv(&output));
+                                                      ^
+failed command: ./.zig-cache/o/ba08d678bbd15a5820da3541b79970c3/test --cache-dir=./.zig-cache --seed=0xc3b97b0a --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 3/4 tests passed (1 failed)
+test-kcp transitive failure
++- run test 3 pass, 1 fail (4 total)
+   +- compile test Debug native success 3s MaxRSS:637M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 8ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/78b85e9c5f43f40d93893c89668b9877/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xc3b97b0a -Z33d19570ba02d07d test-kcp -Doptimize=Debug -Dtest-filter=large receive windows --summary all

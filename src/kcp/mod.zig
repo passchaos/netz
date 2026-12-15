@@ -13,4 +13,5 @@ test {
     _ = fec;
     _ = @import("session_test.zig");
     _ = @import("ack_test.zig");
+    _ = @import("configure_test.zig");
 }

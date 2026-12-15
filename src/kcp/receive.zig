@@ -12,6 +12,7 @@ pub fn input(k: anytype, packet: []const u8) !void {
     while (offset < packet.len) {
         const h = try wire.Header.decode(packet[offset..]);
         if (h.conv != k.conv) return error.ConversationMismatch;
+        if (wire.diff(h.unacknowledged, k.send_next) > 0) return error.InvalidAcknowledgment;
         if (h.length > packet.len - offset - wire.overhead or
             (h.command != .push and (h.length != 0 or h.fragment != 0)) or
             (h.command == .push and h.fragment >= 128)) return error.InvalidLength;

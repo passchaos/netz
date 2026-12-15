@@ -5,6 +5,7 @@ const state = @import("state.zig");
 const receiver = @import("receive.zig");
 const sender = @import("flush.zig");
 const ack = @import("ack.zig");
+const configure = @import("configure.zig");
 pub const Config = state.Config;
 pub const Stats = state.Stats;
 pub const Output = struct {
@@ -26,6 +27,7 @@ pub const Session = struct {
     receive_buffer: state.Queue = .empty,
     acks: std.ArrayList(state.Ack) = .empty,
     ack_due_at: ?u32 = null,
+    ack_first_at: ?u32 = null,
     reordered_input: bool = false,
     send_una: u32 = 0,
     send_next: u32 = 0,
@@ -39,6 +41,7 @@ pub const Session = struct {
     updated: bool = false,
     rx_rto: u32 = 200,
     smoothed_rtt: u32 = 0,
+    rtt_sampled: bool = false,
     rtt_variance: u32 = 0,
     probe: u2 = 0,
     probe_wait: u32 = 0,
@@ -67,6 +70,25 @@ pub const Session = struct {
     }
     pub fn unusedWindow(self: *const Session) u16 {
         return @intCast(self.config.receive_window -| self.receive_queue.items.len);
+    }
+
+    pub fn setMtu(self: *Session, value: u32) !void {
+        try configure.mtu(self, value);
+    }
+    pub fn setWindows(self: *Session, send_window: u16, receive_window: u16) !void {
+        try configure.windows(self, send_window, receive_window);
+    }
+    pub fn setTiming(self: *Session, nodelay: u2, interval_ms: u32, fast_resend: u32, congestion_control: bool) !void {
+        try configure.timing(self, nodelay, interval_ms, fast_resend, congestion_control);
+    }
+    pub fn setMinimumRto(self: *Session, milliseconds: u32) !void {
+        try configure.minimumRto(self, milliseconds);
+    }
+    pub fn setAckPolicy(self: *Session, threshold: u16, maximum_delay_ms: u32, on_reorder: bool) !void {
+        try configure.ackPolicy(self, threshold, maximum_delay_ms, on_reorder);
+    }
+    pub fn setStreamMode(self: *Session, enabled: bool) !void {
+        try configure.streamMode(self, enabled);
     }
 
     /// Copy an entire message atomically, preserving message boundaries unless
@@ -113,7 +135,10 @@ pub const Session = struct {
     /// Input one complete UDP payload; call update with a fresh clock first.
     pub fn input(self: *Session, packet: []const u8) !void {
         self.reordered_input = false;
-        try receiver.input(self, packet);
+        receiver.input(self, packet) catch |err| {
+            ack.schedule(self);
+            return err;
+        };
         try ack.afterInput(self);
     }
     /// Input with a fresh monotonic timestamp without flushing unrelated data.
@@ -141,8 +166,17 @@ pub const Session = struct {
     pub fn recv(self: *Session, out: []u8) !usize {
         const size = self.peekSize() orelse return error.WouldBlock;
         if (out.len < size) return error.BufferTooSmall;
-        // Reserve before consuming so allocation failure cannot lose delivery.
-        try self.receive_queue.ensureTotalCapacity(self.allocator, self.config.receive_window);
+        // Reserve only the space that buffered segments could occupy after
+        // consuming this message. A large advertised window does not justify
+        // allocating the whole window for a single small receive.
+        var consumed: usize = 0;
+        for (self.receive_queue.items) |segment| {
+            consumed += 1;
+            if (segment.fragment == 0) break;
+        }
+        const remaining = self.receive_queue.items.len - consumed;
+        const promote_count = @min(self.receive_buffer.items.len, self.config.receive_window -| remaining);
+        try self.receive_queue.ensureTotalCapacity(self.allocator, remaining + promote_count);
         const recover = self.receive_queue.items.len >= self.config.receive_window;
         var copied: usize = 0;
         var count: usize = 0;

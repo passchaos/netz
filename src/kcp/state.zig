@@ -8,6 +8,7 @@ pub const Config = struct {
     interval_ms: u32 = 100,
     /// 0: standard RTO backoff, 1: 1.5x segment RTO, 2: half current RTT RTO.
     nodelay: u2 = 0,
+    minimum_rto_ms: ?u32 = null,
     fast_resend: u32 = 0,
     fast_limit: u32 = 5,
     congestion_control: bool = true,
@@ -26,7 +27,8 @@ pub const Config = struct {
         if (self.mtu < 50 or self.mtu > 65507 or self.send_window == 0 or
             self.receive_window < 128 or self.interval_ms < 10 or self.interval_ms > 5000 or
             self.dead_link == 0 or self.max_send_segments == 0 or self.max_pending_acks == 0 or
-            self.ack_max_delay_ms > 5000 or self.ack_flush_threshold > self.max_pending_acks)
+            self.ack_max_delay_ms > 5000 or self.ack_flush_threshold > self.max_pending_acks or
+            (self.minimum_rto_ms != null and (self.minimum_rto_ms.? == 0 or self.minimum_rto_ms.? > 60000)))
             return error.InvalidConfig;
     }
 };
@@ -86,5 +88,14 @@ pub fn updateRtt(k: anytype, rtt: u32) void {
         k.rtt_variance = @intCast((@as(u64, k.rtt_variance) * 3 + delta) / 4);
         k.smoothed_rtt = @max(1, @as(u32, @intCast((@as(u64, k.smoothed_rtt) * 7 + rtt) / 8)));
     }
-    k.rx_rto = @intCast(std.math.clamp(@as(u64, k.smoothed_rtt) + @max(k.config.interval_ms, @as(u64, k.rtt_variance) * 4), if (k.config.nodelay > 0) @as(u64, 30) else 100, 60000));
+    k.rtt_sampled = true;
+    recomputeRto(k);
+}
+pub fn recomputeRto(k: anytype) void {
+    const minimum = k.config.minimum_rto_ms orelse (if (k.config.nodelay > 0) @as(u32, 30) else 100);
+    if (!k.rtt_sampled) {
+        k.rx_rto = @max(k.rx_rto, minimum);
+        return;
+    }
+    k.rx_rto = @intCast(std.math.clamp(@as(u64, k.smoothed_rtt) + @max(k.config.interval_ms, @as(u64, k.rtt_variance) * 4), minimum, 60000));
 }

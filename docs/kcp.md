@@ -105,3 +105,28 @@ which shards are present and valid before calling it.
 The codec includes exact interoperability fixtures from
 `github.com/klauspost/reedsolomon v1.14.2`. Packet framing, group expiry and
 production UDP integration are tracked separately by the acceptance contract.
+
+Runtime configuration is available through validated setters. `setMtu` permits
+increases and safe decreases, and returns `MtuBusy` when an existing outgoing
+fragment would exceed the new MSS. Allocation failure leaves the old buffer and
+messages intact. `setWindows` preserves buffered/in-flight data and advertises
+receive-window changes; the receive window must remain at least 128.
+`setTiming` changes nodelay, update interval, fast retransmit and congestion
+control without rewriting in-flight segments. `setMinimumRto` overrides the
+normal 100 ms / fast 30 ms floor while retaining observed RTT estimation.
+`setAckPolicy` updates scheduling without performing I/O and anchors a new
+maximum delay to the first pending ACK's arrival. Call `update` at `check`'s
+returned deadline. `setStreamMode` requires empty application queues when the
+mode changes, avoiding reinterpretation of pending payloads.
+
+Complete input prevalidation also rejects cumulative acknowledgments beyond the
+local `send_next` sequence, preventing impossible ACKs from silently discarding
+in-flight application data. Old acknowledgments remain acceptable under wrapping
+serial arithmetic. This strengthens official ikcp's permissive input behavior
+while preserving valid peer interoperability.
+
+Receive queue capacity is reserved from the buffered data that could be
+promoted after consuming the current message. Merely configuring a large receive
+window does not preallocate the entire window on the first small read. This
+keeps sparse large-window sessions within a small allocator budget while still
+performing fallible reservation before delivering application bytes.
