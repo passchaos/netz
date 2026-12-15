@@ -1,0 +1,1 @@
+{"protocol":"netz_batch","role":"server","mode":"echo","iterations":300,"warmup":30,"payload_bytes":64,"total_bytes":19200,"checksum":2160180,"elapsed_ns":9956958,"p50_ns":14657,"p99_ns":56408,"sent_bytes":37033,"sent_datagrams":333,"received_bytes":37034,"received_datagrams":333,"kcp_retransmits":0}

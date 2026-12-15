@@ -137,6 +137,9 @@ pub const Transport = struct {
             }
         }
     }
+    pub fn retransmissions(self: *Transport) u64 {
+        return if (self.native) |s| s.stats.timeout_retransmits + s.stats.fast_retransmits else 0;
+    }
     pub fn drain(self: *Transport) !void {
         const deadline = nowNs(self.endpoint.io) + timeout_ms * std.time.ns_per_ms;
         if (self.native) |*s| {

@@ -16,5 +16,14 @@ pub fn add(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builti
     const run = b.addSystemCommand(&.{ "python3", "tools/interop/kcp/benchmark.py" });
     run.addArtifactArg(peer);
     if (b.args) |args| run.addArgs(args);
+    const workload = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/bench_peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{.{ .name = "netz", .module = netz }} });
+    const comparison_module = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/comparison/peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_workload", .module = workload } } });
+    comparison_module.addCSourceFiles(.{ .files = &.{ "tools/interop/kcp/reference/ikcp.c", "tools/interop/kcp/comparison/ikcp_bridge.c" }, .flags = &.{ "-std=c99", "-fno-sanitize=undefined" } });
+    const comparison = b.addExecutable(.{ .name = "netz-kcp-ikcp-bench", .root_module = comparison_module });
+    b.step("build-kcp-ikcp-bench", "Build identical-driver KCP and official ikcp comparison").dependOn(&b.addInstallArtifact(comparison, .{}).step);
+    const compare_run = b.addSystemCommand(&.{ "python3", "tools/interop/kcp/comparison/run.py" });
+    compare_run.addArtifactArg(comparison);
+    if (b.args) |args| compare_run.addArgs(args);
+    b.step("bench-kcp-ikcp", "Compare byte-verified netz KCP and official ikcp under matching ACK policies").dependOn(&compare_run.step);
     b.step("bench-kcp-quic", "Compare verified KCP and encrypted QUIC echo/throughput on real UDP").dependOn(&run.step);
 }

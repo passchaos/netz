@@ -5,9 +5,10 @@ import hashlib
 import json
 from pathlib import Path
 import statistics
+import subprocess
 
 
-def check(path, binary, min_pairs):
+def check(path, binary, min_pairs, source_revision=None):
     result = json.loads(path.read_text())
     protocols = {"kcp", "kcp_fast", "kcp_turbo", "quic"}
     assert result["schema"] == 1 and result["mtu"] == 1280
@@ -17,7 +18,8 @@ def check(path, binary, min_pairs):
         assert result["quick"] is False, "smoke results cannot establish performance"
     assert hashlib.sha256(binary.read_bytes()).hexdigest() == result["binary_sha256"]
     for name, digest in result["benchmark_sources"].items():
-        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, f"source changed: {name}"
+        contents = subprocess.check_output(["git", "show", f"{source_revision}:{name}"]) if source_revision else Path(name).read_bytes()
+        assert hashlib.sha256(contents).hexdigest() == digest, f"source changed: {name}"
     groups, identities = {}, set()
     losses = {"rtt20": [0, 0], "rtt20_loss1": [0, 0]}
     for trial in result["trials"]:
@@ -94,8 +96,9 @@ def main():
     parser.add_argument("results", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--min-pairs", type=int, default=8)
+    parser.add_argument("--source-revision", help="Verify historical benchmark sources from this Git revision")
     args = parser.parse_args()
-    print(json.dumps(check(args.results, args.binary, args.min_pairs), indent=2))
+    print(json.dumps(check(args.results, args.binary, args.min_pairs, args.source_revision), indent=2))
 
 
 if __name__ == "__main__":

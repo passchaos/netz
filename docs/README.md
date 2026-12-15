@@ -129,3 +129,6 @@ zig build verify-evidence
 
 - [KCP](kcp.md): native reliable UDP ARQ, configuration, and official ikcp interop.
 - [KCP / QUIC performance](benchmarks/kcp-quic.md): verified real UDP echo and bulk comparison.
+
+- [KCP acceptance](kcp/ACCEPTANCE.md): production transport, FEC, authenticated encryption and industry-comparison gates.
+- [Direct ikcp comparison](evidence/kcp_leadership/2026-12-15/README.md): matching ACK policies and identical UDP driver.

@@ -52,6 +52,8 @@ A successful optimization or a reduced benchmark is progress, not completion.
    disabled congestion alone, sender-only enqueue speed, incompatible security,
    or one favorable workload. Remaining parity gaps keep the objective open.
 
+Initial same-driver ikcp baseline: [2026-12-15 evidence](../evidence/kcp_leadership/2026-12-15/README.md). Only one scenario establishes a gain; industry leadership remains unproven.
+
 Each verified functional change is committed, pulled/rebased, reverified and
 pushed, according to the working agreement. Performance and reliability changes
 are recorded together with their evidence.

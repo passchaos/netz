@@ -56,3 +56,5 @@ of the regression build. No other process was interrupted.
 [benchmark-command-smoke.log](benchmark-command-smoke.log) verifies the
 `zig build bench-kcp-quic` command with a reduced loopback matrix; the broader
 28-trial functional smoke additionally passed the independent checker.
+
+Later benchmark refactors and ACK APIs change the current benchmark sources. To audit this historical matrix, use the original `cf978897d` source snapshot via the checker's `--source-revision=cf978897d` option and the recorded fixed binary. The original working-session binary was preserved as `zig-out/bin/netz-kcp-quic-baseline`; it is not a portable committed artifact.

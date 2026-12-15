@@ -89,3 +89,5 @@ container-of macro computes field offsets through a null-pointer expression.
 
 The [KCP / QUIC real UDP comparison](benchmarks/kcp-quic.md) documents
 `zig build bench-kcp-quic`, its configuration, delivery verification and timing scope.
+
+For matching-policy implementation comparisons, run `zig build bench-kcp-ikcp -Doptimize=ReleaseFast`. The [acceptance contract](kcp/ACCEPTANCE.md) tracks the full production transport and performance objective.

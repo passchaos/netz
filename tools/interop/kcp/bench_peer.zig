@@ -4,11 +4,15 @@ const netz = @import("netz");
 const transport = @import("transport.zig");
 const Mode = enum { echo, bulk };
 pub fn main(init: std.process.Init) !void {
+    return run(init, transport);
+}
+
+pub fn run(init: std.process.Init, comptime implementation: type) !void {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
     if (args.len != 10) return error.InvalidArgument;
     const server = std.mem.eql(u8, args[1], "server");
     if (!server and !std.mem.eql(u8, args[1], "client")) return error.InvalidArgument;
-    const protocol = std.meta.stringToEnum(transport.Protocol, args[2]) orelse return error.InvalidArgument;
+    const protocol = std.meta.stringToEnum(implementation.Protocol, args[2]) orelse return error.InvalidArgument;
     const own_port = try std.fmt.parseInt(u16, args[3], 10);
     const peer_port = try std.fmt.parseInt(u16, args[4], 10);
     const mode = std.meta.stringToEnum(Mode, args[5]) orelse return error.InvalidArgument;
@@ -23,13 +27,13 @@ pub fn main(init: std.process.Init) !void {
     const io = backend.io();
     var traffic: netz.quic.runtime.SocketTrafficCounters = .{};
     var endpoint = try netz.quic.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(own_port) }, .{
-        .max_datagram_size = transport.mtu,
+        .max_datagram_size = implementation.mtu,
         .enable_gso_send = false,
         .enable_gro_receive = false,
         .socket_traffic_counters = &traffic,
     });
     defer endpoint.deinit();
-    var peer: transport.Transport = undefined;
+    var peer: implementation.Transport = undefined;
     try peer.init(&endpoint, .{ .ip4 = .loopback(peer_port) }, protocol, server);
     defer peer.deinit();
     const payload = try allocator.alloc(u8, payload_size);
@@ -56,7 +60,7 @@ pub fn main(init: std.process.Init) !void {
     if (mode == .echo) {
         for (0..iterations + warmup) |i| {
             if (payload.len >= 8) std.mem.writeInt(u64, payload[0..8], i, .little);
-            const started = transport.nowNs(io);
+            const started = implementation.nowNs(io);
             if (server) {
                 try peer.read(out);
                 if (!std.mem.eql(u8, payload, out)) return error.PayloadMismatch;
@@ -66,7 +70,7 @@ pub fn main(init: std.process.Init) !void {
                 try peer.read(out);
                 if (!std.mem.eql(u8, payload, out)) return error.PayloadMismatch;
             }
-            const elapsed = transport.nowNs(io) - started;
+            const elapsed = implementation.nowNs(io) - started;
             if (i >= warmup) {
                 samples[i - warmup] = elapsed;
                 elapsed_ns += elapsed;
@@ -80,7 +84,7 @@ pub fn main(init: std.process.Init) !void {
             if (done[0] != 0x7f) return error.InvalidDone;
         } else try peer.write(&.{0x7f});
     } else {
-        const started = transport.nowNs(io);
+        const started = implementation.nowNs(io);
         var processed: usize = 0;
         while (processed < total) {
             if (payload.len >= 8) std.mem.writeInt(u64, payload[0..8], processed, .little);
@@ -103,14 +107,14 @@ pub fn main(init: std.process.Init) !void {
         } else {
             try peer.read(&receipt);
             if (std.mem.readInt(u64, receipt[0..8], .little) != total or std.mem.readInt(u64, receipt[8..16], .little) != checksum) return error.InvalidReceipt;
-            elapsed_ns = transport.nowNs(io) - started;
+            elapsed_ns = implementation.nowNs(io) - started;
             try peer.write(&.{0x7f});
         }
     }
     try peer.drain();
     if (mode == .echo) std.mem.sort(u64, samples, {}, std.sort.asc(u64));
     const stats = traffic.stats();
-    const retransmits = if (peer.native) |s| s.stats.timeout_retransmits + s.stats.fast_retransmits else 0;
+    const retransmits = peer.retransmissions();
     std.debug.print("{{\"protocol\":\"{s}\",\"role\":\"{s}\",\"mode\":\"{s}\",\"iterations\":{d},\"warmup\":{d},\"payload_bytes\":{d},\"total_bytes\":{d},\"checksum\":{d},\"elapsed_ns\":{d},\"p50_ns\":{d},\"p99_ns\":{d},\"sent_bytes\":{d},\"sent_datagrams\":{d},\"received_bytes\":{d},\"received_datagrams\":{d},\"kcp_retransmits\":{d}}}\n", .{
         @tagName(protocol),       if (server) "server" else "client", @tagName(mode),                                          iterations,                                                            warmup,           payload_size,         if (mode == .bulk) total else iterations * payload_size,
         checksum,                 elapsed_ns,                         if (mode == .echo) samples[(iterations - 1) / 2] else 0, if (mode == .echo) samples[((iterations * 99 + 99) / 100) - 1] else 0, stats.sent_bytes, stats.sent_datagrams, stats.received_bytes,
