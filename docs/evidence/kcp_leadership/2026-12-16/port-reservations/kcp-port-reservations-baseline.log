@@ -1,0 +1,41 @@
+FF
+======================================================================
+FAIL: test_failed_peer_spawn_releases_all_reservations (__main__.PortsTest.test_failed_peer_spawn_releases_all_reservations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 94, in test_failed_peer_spawn_releases_all_reservations
+    self.trial()
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 75, in trial
+    return benchmark.trial(Path('/unused-peer'), Path(self.directory.name), 'rtt20',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/benchmark.py", line 172, in trial
+    relay = Relay(client_port, server_port, 10, loss, 7300 + pair, cpus[2], **profile)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 39, in __init__
+    test.assert_held(client)
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 24, in assert_held
+    with self.assertRaises(OSError) as raised:
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_relay_cannot_claim_reserved_peer_ports_and_release_is_per_role (__main__.PortsTest.test_relay_cannot_claim_reserved_peer_ports_and_release_is_per_role)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 85, in test_relay_cannot_claim_reserved_peer_ports_and_release_is_per_role
+    self.trial()
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 75, in trial
+    return benchmark.trial(Path('/unused-peer'), Path(self.directory.name), 'rtt20',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/benchmark.py", line 172, in trial
+    relay = Relay(client_port, server_port, 10, loss, 7300 + pair, cpus[2], **profile)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 39, in __init__
+    test.assert_held(client)
+  File "/nav_env/project-z/netz/tools/interop/kcp/ports_test.py", line 24, in assert_held
+    with self.assertRaises(OSError) as raised:
+AssertionError: OSError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+FAILED (failures=2)

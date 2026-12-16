@@ -95,17 +95,30 @@ class Relay(threading.Thread):
 
     def close(self):
         self.stop_event.set()
-        self.join(timeout=2)
+        if self.ident is not None:
+            self.join(timeout=2)
         self.sock.close()
         if self.error:
             raise RuntimeError(self.error)
 
 
-def free_ports():
-    sockets = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(2)]
+def reserve_ports():
+    sockets = []
     try:
-        for sock in sockets:
+        for _ in range(2):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sockets.append(sock)
             sock.bind(("127.0.0.1", 0))
+        return sockets
+    except BaseException:
+        for sock in sockets:
+            sock.close()
+        raise
+
+
+def free_ports():
+    sockets = reserve_ports()
+    try:
         return [sock.getsockname()[1] for sock in sockets]
     finally:
         for sock in sockets:
@@ -158,27 +171,31 @@ def expected_checksum(mode, iterations, payload, total, warmup):
 
 
 def trial(binary, output, condition, mode, payload, total, iterations, warmup, pair, protocol, cpus, resource_collector=None):
-    client_port, server_port = free_ports()
+    reservations = dict(zip(('client', 'server'), reserve_ports()))
+    client_port, server_port = (reservations[role].getsockname()[1] for role in ('client', 'server'))
     relay = None
-    if condition != "loopback":
-        conditions = {
-            "rtt20": {}, "rtt20_loss1": {"loss": 0.01},
-            "rtt20_rate10": {"bandwidth": 1250000, "queue_bytes": 81920, "shared_bandwidth": True},
-            "rtt20_burst3": {"burst_every": 100, "burst_length": 3},
-            "rtt20_reorder5": {"reorder_ms": 5},
-        }
-        profile = conditions[condition].copy()
-        loss = profile.pop("loss", 0)
-        relay = Relay(client_port, server_port, 10, loss, 7300 + pair, cpus[2], **profile)
-        relay.start()
     name = f"{condition}-{mode}-{payload}-r{pair}-{protocol}"
     common = [mode, str(iterations), str(warmup), str(payload), str(total)]
     logs = {role: output / f"{name}-{role}.log" for role in ("server", "client")}
     handles, processes, resources = {}, {}, {}
     try:
+        if condition != "loopback":
+            conditions = {
+                "rtt20": {}, "rtt20_loss1": {"loss": 0.01},
+                "rtt20_rate10": {"bandwidth": 1250000, "queue_bytes": 81920, "shared_bandwidth": True},
+                "rtt20_burst3": {"burst_every": 100, "burst_length": 3},
+                "rtt20_reorder5": {"reorder_ms": 5},
+            }
+            profile = conditions[condition].copy()
+            loss = profile.pop("loss", 0)
+            relay = Relay(client_port, server_port, 10, loss, 7300 + pair, cpus[2], **profile)
+            relay.start()
         for role, own, peer, cpu in [("server", server_port, client_port, cpus[1]), ("client", client_port, server_port, cpus[0])]:
             handles[role] = logs[role].open("w")
             args = ["taskset", "-c", str(cpu), str(binary), role, protocol, str(own), str(relay.port if relay else peer)] + common
+            # Keep both ports protected during relay allocation and release
+            # each reservation immediately before that peer binds its port.
+            reservations[role].close()
             processes[role] = subprocess.Popen(args, stdout=handles[role], stderr=subprocess.STDOUT)
             if role == "server":
                 # Startup stays outside the measured READY and workload phase.
@@ -192,6 +209,8 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
             if resources[role]["exit_code"]:
                 raise RuntimeError(f"{name} {role} failed: {logs[role].read_text()[-3000:]}")
     finally:
+        for reservation in reservations.values():
+            reservation.close()
         for process in processes.values():
             if process.returncode is None:
                 # Popen.kill() first polls/reaps an already exited child; a
@@ -224,6 +243,7 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
     return {"condition": condition, "pair": pair, "protocol": protocol, "mode": mode, "payload": payload,
             "records": records, "resources": resources,
             "write_rate_configs": {role: write_rate_record(path) for role, path in logs.items()},
+            "ports": {"client": client_port, "server": server_port, "relay": None if not relay else relay.port},
             "relay": None if not relay else {"seen": relay.counts, "dropped": relay.dropped, "queue_dropped": relay.queue_dropped,
                          "burst_dropped": relay.burst_dropped, "peak_queued_bytes": relay.peak_queued,
                          "bandwidth_bytes_s": relay.bandwidth, "queue_limit_bytes": relay.queue_limit,

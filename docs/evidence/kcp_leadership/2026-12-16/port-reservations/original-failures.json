@@ -1,0 +1,17 @@
+{
+  "completed_transfers": 447,
+  "failures": [
+    {
+      "condition": "rtt20_loss1",
+      "mode": "echo",
+      "payload": 64,
+      "fec": true,
+      "congestion": true,
+      "pair": 3,
+      "implementation": "kcp-go",
+      "protocol": "go_fec_cc",
+      "error": "rtt20_loss1-echo-64-r3-go_fec_cc client failed: invalid barrier 127\n"
+    }
+  ],
+  "original_matrix": "../data-recovery-production/results.json"
+}
