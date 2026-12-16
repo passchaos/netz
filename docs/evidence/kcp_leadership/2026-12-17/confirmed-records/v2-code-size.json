@@ -1,0 +1,6 @@
+{
+  "kcp.runtime.key_updates.mod.tick": 320,
+  "kcp.runtime.peer.Peer.send": 344,
+  "kcp.runtime.key_updates.output.send": 1040,
+  "kcp.crypto.context.Context.seal": 3212
+}

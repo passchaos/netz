@@ -111,27 +111,17 @@ pub const Peer = struct {
         try self.session.inputAt(bytes, @truncate(self.owner.operation_now_ms));
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
-        // A confirmed OOB epoch with room for this record has no probe work.
-        // seal still enforces nonce exhaustion and every packet/byte limit.
-        if (self.datagrams == null or (kind == .oob and self.keys.tx.epoch <= self.keys.confirmed_tx_epoch and !self.keys.needsUpdate(bytes.len))) {
+        if (self.datagrams == null) {
             const packet = try self.keys.seal(self.out, kind, bytes);
             return self.owner.sendFrom(self.address, packet, self.local_source);
         }
-        try key_updates.prepare(self, bytes.len);
-        try key_updates.reserveReply(self, kind);
-        const packet = self.keys.seal(self.out, kind, bytes) catch |err| {
-            if (err == error.KeyUpdatePending and kind == .pong and bytes.len == 0) {
-                if (key_updates.cachedReply(self)) |reply| return self.owner.sendFrom(self.address, reply, self.local_source);
-            }
-            return err;
-        };
-        if (kind == .pong and bytes.len == 0) key_updates.rememberReply(self, packet);
-        try key_updates.arm(self);
-        try self.owner.sendFrom(self.address, packet, self.local_source);
-        // The application packet has already been sent. A failed auxiliary
-        // probe retains its retry deadline and must not fail that successful
-        // output, which could cause an application to send it again.
-        key_updates.tick(self, self.owner.operation_now_ms) catch {};
+        // Confirmed records within budget have no probe work. A pong for a
+        // nonzero receive epoch still needs its authenticated reply retained.
+        if (self.keys.tx.epoch > self.keys.confirmed_tx_epoch or
+            self.keys.needsUpdate(bytes.len) or (kind == .pong and self.keys.rx.epoch != 0))
+            return key_updates.send(self, kind, bytes);
+        const packet = try self.keys.seal(self.out, kind, bytes);
+        return self.owner.sendFrom(self.address, packet, self.local_source);
     }
     pub fn closing(self: *Peer, reason: types.CloseReason) !void {
         return self.owner.withOutput(closeWork, .{ self, reason });

@@ -1,0 +1,203 @@
+{
+  "baseline_commit": "3d2cdde3b46d0c4c10d8278b23897eb7c48313ba",
+  "baseline_directory": "/nav_env/project-z/netz-records-baseline",
+  "debug": [
+    "zig",
+    "build",
+    "test-kcp",
+    "run-kcp-echo",
+    "-Doptimize=Debug",
+    "--summary",
+    "all"
+  ],
+  "release": [
+    "zig",
+    "build",
+    "test-kcp",
+    "interop-kcp",
+    "build-kcp-native-peer",
+    "build-kcp-scaling-peer",
+    "-Doptimize=ReleaseFast",
+    "-j3",
+    "--summary",
+    "all"
+  ],
+  "capability_environment": {
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "1"
+  },
+  "driver_files": [
+    "tools/interop/kcp/native/peer.zig",
+    "tools/interop/kcp/native/transport.zig",
+    "tools/interop/kcp/scaling/native.zig"
+  ],
+  "bulk_default": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+    },
+    "args": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-candidate-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/bulk-default"
+    ]
+  },
+  "bulk_capability": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "1"
+    },
+    "args": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-candidate-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/bulk-capability"
+    ]
+  },
+  "scaling_capability": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "1"
+    },
+    "args": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-scaling",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-candidate-scaling",
+      "--counts",
+      "64",
+      "256",
+      "--payloads",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/scaling-capability"
+    ]
+  },
+  "oob": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+    },
+    "args": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/key-confirmation/oob.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-oob-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-candidate-oob-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/oob"
+    ]
+  },
+  "baseline_oob_build": [
+    "zig",
+    "build",
+    "build-kcp-native-peer",
+    "-Doptimize=ReleaseFast",
+    "-Dkcp-oob-bench=true",
+    "-j1",
+    "--prefix",
+    "/tmp/netz-kcp-records-baseline-oob",
+    "--summary",
+    "all"
+  ],
+  "v2_bulk_default": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+    },
+    "args": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-v2-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/v2-bulk-default"
+    ]
+  },
+  "v2_bulk_capability": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "1"
+    },
+    "args": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-v2-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/v2-bulk-capability"
+    ]
+  },
+  "v2_scaling_capability": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "1"
+    },
+    "args": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-scaling",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-v2-scaling",
+      "--counts",
+      "64",
+      "256",
+      "--payloads",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/v2-scaling-capability"
+    ]
+  },
+  "v2_oob": {
+    "env": {
+      "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+    },
+    "args": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/key-confirmation/oob.py",
+      "/nav_env/project-z/netz-records-baseline/zig-out/bin/netz-kcp-records-baseline-oob-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-records-v2-oob-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/confirmed-records/v2-oob"
+    ]
+  },
+  "v2_release": [
+    "zig",
+    "build",
+    "test-kcp",
+    "interop-kcp",
+    "build-kcp-native-peer",
+    "build-kcp-scaling-peer",
+    "-Doptimize=ReleaseFast",
+    "-j3",
+    "--summary",
+    "all"
+  ]
+}

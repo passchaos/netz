@@ -1,0 +1,129 @@
+RUN baseline p=64 fec=False r=1
+PASS
+RUN candidate p=64 fec=False r=1
+PASS
+RUN candidate p=64 fec=False r=2
+PASS
+RUN baseline p=64 fec=False r=2
+PASS
+RUN baseline p=64 fec=False r=3
+PASS
+RUN candidate p=64 fec=False r=3
+PASS
+RUN candidate p=64 fec=False r=4
+PASS
+RUN baseline p=64 fec=False r=4
+PASS
+RUN baseline p=64 fec=False r=5
+PASS
+RUN candidate p=64 fec=False r=5
+PASS
+RUN candidate p=64 fec=False r=6
+PASS
+RUN baseline p=64 fec=False r=6
+PASS
+RUN baseline p=64 fec=False r=7
+PASS
+RUN candidate p=64 fec=False r=7
+PASS
+RUN candidate p=64 fec=False r=8
+PASS
+RUN baseline p=64 fec=False r=8
+PASS
+RUN baseline p=64 fec=True r=1
+PASS
+RUN candidate p=64 fec=True r=1
+PASS
+RUN candidate p=64 fec=True r=2
+PASS
+RUN baseline p=64 fec=True r=2
+PASS
+RUN baseline p=64 fec=True r=3
+PASS
+RUN candidate p=64 fec=True r=3
+PASS
+RUN candidate p=64 fec=True r=4
+PASS
+RUN baseline p=64 fec=True r=4
+PASS
+RUN baseline p=64 fec=True r=5
+PASS
+RUN candidate p=64 fec=True r=5
+PASS
+RUN candidate p=64 fec=True r=6
+PASS
+RUN baseline p=64 fec=True r=6
+PASS
+RUN baseline p=64 fec=True r=7
+PASS
+RUN candidate p=64 fec=True r=7
+PASS
+RUN candidate p=64 fec=True r=8
+PASS
+RUN baseline p=64 fec=True r=8
+PASS
+RUN baseline p=1024 fec=False r=1
+PASS
+RUN candidate p=1024 fec=False r=1
+PASS
+RUN candidate p=1024 fec=False r=2
+PASS
+RUN baseline p=1024 fec=False r=2
+PASS
+RUN baseline p=1024 fec=False r=3
+PASS
+RUN candidate p=1024 fec=False r=3
+PASS
+RUN candidate p=1024 fec=False r=4
+PASS
+RUN baseline p=1024 fec=False r=4
+PASS
+RUN baseline p=1024 fec=False r=5
+PASS
+RUN candidate p=1024 fec=False r=5
+PASS
+RUN candidate p=1024 fec=False r=6
+PASS
+RUN baseline p=1024 fec=False r=6
+PASS
+RUN baseline p=1024 fec=False r=7
+PASS
+RUN candidate p=1024 fec=False r=7
+PASS
+RUN candidate p=1024 fec=False r=8
+PASS
+RUN baseline p=1024 fec=False r=8
+PASS
+RUN baseline p=1024 fec=True r=1
+PASS
+RUN candidate p=1024 fec=True r=1
+PASS
+RUN candidate p=1024 fec=True r=2
+PASS
+RUN baseline p=1024 fec=True r=2
+PASS
+RUN baseline p=1024 fec=True r=3
+PASS
+RUN candidate p=1024 fec=True r=3
+PASS
+RUN candidate p=1024 fec=True r=4
+PASS
+RUN baseline p=1024 fec=True r=4
+PASS
+RUN baseline p=1024 fec=True r=5
+PASS
+RUN candidate p=1024 fec=True r=5
+PASS
+RUN candidate p=1024 fec=True r=6
+PASS
+RUN baseline p=1024 fec=True r=6
+PASS
+RUN baseline p=1024 fec=True r=7
+PASS
+RUN candidate p=1024 fec=True r=7
+PASS
+RUN candidate p=1024 fec=True r=8
+PASS
+RUN baseline p=1024 fec=True r=8
+PASS
+PASS 64 OOB echo transfers, 4 paired rows

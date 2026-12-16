@@ -3,6 +3,7 @@
 const Peer = @import("../peer.zig").Peer;
 pub const State = @import("state.zig").State;
 pub const interval_ms = @import("state.zig").interval_ms;
+pub const send = @import("output.zig").send;
 
 pub fn prepare(peer: *Peer, size: usize) !void {
     const q = if (peer.datagrams) |*q| q else return;
@@ -86,6 +87,7 @@ pub fn replay(peer: *Peer, packet: []const u8) !bool {
 }
 
 test {
+    _ = @import("records_test.zig");
     _ = @import("confirmed_test.zig");
     _ = @import("test.zig");
     _ = @import("lifecycle_test.zig");

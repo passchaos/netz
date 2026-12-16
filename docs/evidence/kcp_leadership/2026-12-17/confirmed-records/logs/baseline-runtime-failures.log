@@ -1,0 +1,166 @@
+test-kcp
++- run test 215 pass, 3 fail (218 total)
+error: 'kcp.runtime.key_updates.records_test.test.confirmed ARQ write survives receive confirmation allocation failure' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x138d9cb in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x152c9d7 in create__anon_53945 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/mod.zig:12:23: 0x1523eeb in prepare (test)
+               const value = try q.allocator.create(State);
+                             ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:120:9: 0x1527c0b in send (test)
+               try key_updates.prepare(self, bytes.len);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:93:9: 0x1578b5f in arqOutput (test)
+               try self.send(.data, bytes);
+               ^
+       /nav_env/project-z/netz/src/kcp/output.zig:7:9: 0x14d0263 in emit__anon_44427 (test)
+               try k.output.send(k.output.context, k.packet_buffer[0..self.used]);
+               ^
+       /nav_env/project-z/netz/src/kcp/flush.zig:94:5: 0x14daba7 in flush__anon_45155 (test)
+           try writer.emit(k);
+           ^
+       /nav_env/project-z/netz/src/kcp/session.zig:216:9: 0x14dad97 in flush (test)
+               try sender.flush(self);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:21:13: 0x16a7157 in flushQueued (test)
+                   try s.flush();
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:56:9: 0x16a80d3 in queueWork (test)
+               try self.flushQueued(p);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:27:13: 0x16a45b3 in queue (test)
+                   return self.queueWork(bytes, committed, p);
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:66:75: 0x16a47a7 in submit__anon_99321 (test)
+           const store = connection.owner.write_rates orelse return .{ .queued = try enqueue(connection, bytes, committed, p) };
+                                                                                 ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:73:31: 0x16a2273 in writeWithDeadline (test)
+                       break :queued try @import("rates/mod.zig").submit(self, bytes, committed, p, queue);
+                                     ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/records_test.zig:67:9: 0x16a3527 in run (test)
+               try result;
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/records_test.zig:76:5: 0x16a9a9f in test.confirmed ARQ write survives receive confirmation allocation failure (test)
+           try run(false, false);
+           ^
+error: 'kcp.runtime.key_updates.records_test.test.confirmed FEC ARQ write survives receive confirmation allocation failure' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x138d9cb in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x152c9d7 in create__anon_53945 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/mod.zig:12:23: 0x1523eeb in prepare (test)
+               const value = try q.allocator.create(State);
+                             ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:120:9: 0x1527c0b in send (test)
+               try key_updates.prepare(self, bytes.len);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:107:9: 0x1528193 in fecOutput (test)
+               try self.send(.data_fec, bytes);
+               ^
+       /nav_env/project-z/netz/src/kcp/fec/encoder.zig:115:9: 0x1577ab3 in emit (test)
+               try self.output.send(self.output.context, self.frame[0 .. packet.header_size + shard.len]);
+               ^
+       /nav_env/project-z/netz/src/kcp/fec/encoder.zig:109:9: 0x15788f7 in push (test)
+               try self.emit(@intCast(index), 0, shard[0 .. payload.len + 2]);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:89:17: 0x1578b1f in arqOutput (test)
+                       try e.push(bytes, @truncate(self.owner.operation_now_ms));
+                       ^
+       /nav_env/project-z/netz/src/kcp/output.zig:7:9: 0x14d0263 in emit__anon_44427 (test)
+               try k.output.send(k.output.context, k.packet_buffer[0..self.used]);
+               ^
+       /nav_env/project-z/netz/src/kcp/flush.zig:94:5: 0x14daba7 in flush__anon_45155 (test)
+           try writer.emit(k);
+           ^
+       /nav_env/project-z/netz/src/kcp/session.zig:216:9: 0x14dad97 in flush (test)
+               try sender.flush(self);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:21:13: 0x16a7157 in flushQueued (test)
+                   try s.flush();
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:56:9: 0x16a80d3 in queueWork (test)
+               try self.flushQueued(p);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:27:13: 0x16a45b3 in queue (test)
+                   return self.queueWork(bytes, committed, p);
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:66:75: 0x16a47a7 in submit__anon_99321 (test)
+           const store = connection.owner.write_rates orelse return .{ .queued = try enqueue(connection, bytes, committed, p) };
+                                                                                 ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:73:31: 0x16a2273 in writeWithDeadline (test)
+                       break :queued try @import("rates/mod.zig").submit(self, bytes, committed, p, queue);
+                                     ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/records_test.zig:67:9: 0x16a3527 in run (test)
+               try result;
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/records_test.zig:79:5: 0x16a9a2f in test.confirmed FEC ARQ write survives receive confirmation allocation failure (test)
+           try run(true, false);
+           ^
+error: 'kcp.runtime.key_updates.records_test.test.confirmed graceful close survives receive confirmation allocation failure' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x138d9cb in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x152c9d7 in create__anon_53945 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/mod.zig:12:23: 0x1523eeb in prepare (test)
+               const value = try q.allocator.create(State);
+                             ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:120:9: 0x1527c0b in send (test)
+               try key_updates.prepare(self, bytes.len);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:93:9: 0x1578b5f in arqOutput (test)
+               try self.send(.data, bytes);
+               ^
+       /nav_env/project-z/netz/src/kcp/output.zig:7:9: 0x14d0263 in emit__anon_44427 (test)
+               try k.output.send(k.output.context, k.packet_buffer[0..self.used]);
+               ^
+       /nav_env/project-z/netz/src/kcp/flush.zig:94:5: 0x14daba7 in flush__anon_45155 (test)
+           try writer.emit(k);
+           ^
+       /nav_env/project-z/netz/src/kcp/session.zig:216:9: 0x14dad97 in flush (test)
+               try sender.flush(self);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:152:9: 0x168e39f in closeWork (test)
+               try self.session.flush();
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/owner.zig:139:9: 0x168de1f in withOutput__anon_98601 (test)
+               return result;
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:137:9: 0x168c84b in closing (test)
+               return self.owner.withOutput(closeWork, .{ self, reason });
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:144:72: 0x1692f37 in closeWithDeadline (test)
+                       if (!p.local_closing and p.session.pendingSend() == 0) try p.closing(.graceful);
+                                                                              ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:152:9: 0x16934b3 in closeWithTimeout (test)
+               return self.closeWithDeadline(types.deadline(self.owner.io, timeout));
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/records_test.zig:57:9: 0x16a31a3 in run (test)
+               try result;
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/records_test.zig:82:5: 0x16a3867 in test.confirmed graceful close survives receive confirmation allocation failure (test)
+           try run(false, true);
+           ^
+failed command: ./.zig-cache/o/41b363b4fad18b5d0d9311105da82bb0/test --cache-dir=./.zig-cache --seed=0xf2ad1b06 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 215/218 tests passed (3 failed)
+test-kcp transitive failure
++- run test 215 pass, 3 fail (218 total)
+   +- compile test Debug native success 10s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xf2ad1b06 -Zbc9910acfd59d7e1 test-kcp -Doptimize=Debug --summary all

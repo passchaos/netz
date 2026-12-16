@@ -1,0 +1,3 @@
+PASS rejected missing actual capability record
+PASS rejected repeated actual capability record
+PASS rejected wrong actual capability record

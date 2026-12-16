@@ -5,6 +5,7 @@ pub const Protocol = enum { native, native_fec, native_immediate, native_fec_imm
 pub const mtu = 1280;
 pub var write_rate: netz.kcp.runtime.WriteRateLimit = .{};
 pub var fec_policy: ?netz.kcp.runtime.FecPolicy = null;
+pub var datagram_capability: bool = false;
 const per_connection = @import("kcp_notification_options").per_connection;
 const datagrams = @import("kcp_notification_options").datagrams;
 pub fn nowNs(io: std.Io) u64 {
@@ -13,7 +14,7 @@ pub fn nowNs(io: std.Io) u64 {
 pub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protocol: Protocol) !netz.kcp.runtime.Endpoint {
     const fec = protocol == .native_fec or protocol == .native_fec_immediate or protocol == .native_fec_cc;
     const immediate = protocol != .native and protocol != .native_fec;
-    var options: netz.kcp.runtime.Options = .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .datagrams = datagrams, .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .fec_policy = if (fec) fec_policy orelse .{} else .{}, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc };
+    var options: netz.kcp.runtime.Options = .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .datagrams = datagrams or datagram_capability, .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .fec_policy = if (fec) fec_policy orelse .{} else .{}, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc };
     if (comptime @hasField(netz.kcp.runtime.Options, "notification_policy")) options.notification_policy = if (per_connection) .per_connection else .broadcast else if (per_connection) return error.UnsupportedNotificationPolicy;
     var endpoint = try netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, options);
     errdefer endpoint.deinit();
@@ -34,6 +35,9 @@ pub const Transport = struct {
     pub fn init(self: *Transport, endpoint: *netz.kcp.runtime.Endpoint, peer: std.Io.net.IpAddress, protocol: Protocol, server: bool) !void {
         _ = protocol;
         self.* = .{ .endpoint = endpoint, .connection = if (server) try endpoint.acceptWithTimeout(.fromSeconds(30)) else try endpoint.connectWithTimeout(peer, .fromSeconds(30)), .server = server };
+        const actual_datagrams = self.connection.maxDatagramSize() > 0;
+        if (actual_datagrams != (datagrams or datagram_capability)) return error.DatagramCapabilityMismatch;
+        std.debug.print("{{\"datagram_capability\":{s}}}\n", .{if (actual_datagrams) "true" else "false"});
         const protected = endpoint.impl.options.parameters.fec_data > 0;
         try @import("kcp_fec_policy").verify(&self.connection, protected, fec_policy orelse .{});
         @import("kcp_fec_policy").report(fec_policy orelse .{}, protected, 1);

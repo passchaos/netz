@@ -1,5 +1,30 @@
 # KCP goal continuation
 
+## Confirmed-record checkpoint (2026-12-17)
+
+Confirmed ARQ/FEC/control records now avoid unnecessary confirmation allocation
+when OOB is negotiated and their TX epoch has room. Three real UDP regressions
+reproduce OutOfMemory in the old runtime; reliable/FEC writes and graceful close
+now succeed under continued confirmation allocation failure. Fresh-pong caching,
+nonce/packet/byte limits, key-update retries and instance/deadline boundaries
+remain. Optional record output lives in key_updates/output.zig; Peer.send keeps
+its explicit original non-OOB branch and direct send path.
+
+218 Debug, 222 ReleaseFast/official C and public encrypted FEC echo pass. Both
+320-transfer candidates are retained and independently byte checked, 640 total.
+The first has default throughput and isolated p99/CPU costs and is not selected.
+The final candidate has scoped reliable-capability bulk and OOB64 p50 gains;
+all default/scaling throughput intervals cross parity. Two small scaling RSS
+costs, a tiny isolated wire cost and OOB1024/FEC p50 cost remain explicit.
+[Confirmed-record evidence](../evidence/kcp_leadership/2026-12-17/confirmed-records/README.md)
+contains every source/binary/dependency identity, actual capability record,
+failure, metric and negative row. Do not claim universal/default performance
+adoption or completion of the original strongest-KCP objective.
+
+The whole goal stays active. Continue original default notification costs,
+full reference/service/resource qualification, FEC wire efficiency and adaptive
+policy/pacing work rather than reducing the objective to these record repairs.
+
 ## Confirmed-send checkpoint (2026-12-17)
 
 Confirmed OOB records within current packet/byte budgets now use the direct

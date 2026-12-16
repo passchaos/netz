@@ -1,0 +1,426 @@
+RUN baseline native_shared n=64 p=1024 fec=off r=1
+PASS 70.914 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=1
+PASS 77.489 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=2
+PASS 77.430 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=off r=2
+PASS 78.104 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=off r=3
+PASS 79.411 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=3
+PASS 78.552 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=4
+PASS 76.279 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=off r=4
+PASS 74.273 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=off r=5
+PASS 76.693 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=5
+PASS 62.994 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=6
+PASS 78.003 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=off r=6
+PASS 74.133 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=off r=7
+PASS 78.789 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=7
+PASS 75.587 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=off r=8
+PASS 73.227 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=off r=8
+PASS 74.512 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=1
+PASS 55.090 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=1
+PASS 53.201 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=2
+PASS 52.927 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=2
+PASS 53.357 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=3
+PASS 49.842 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=3
+PASS 49.591 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=4
+PASS 51.960 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=4
+PASS 54.446 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=5
+PASS 54.940 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=5
+PASS 54.955 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=6
+PASS 54.940 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=6
+PASS 54.885 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=7
+PASS 55.379 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=7
+PASS 54.060 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=off r=8
+PASS 54.077 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=off r=8
+PASS 54.593 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=1
+PASS 60.602 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=1
+PASS 61.282 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=2
+PASS 59.928 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=2
+PASS 58.077 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=3
+PASS 60.827 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=3
+PASS 61.734 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=4
+PASS 62.768 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=4
+PASS 59.674 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=5
+PASS 59.995 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=5
+PASS 61.498 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=6
+PASS 54.716 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=6
+PASS 54.770 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=7
+PASS 56.027 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=7
+PASS 59.140 MiB/s
+RUN candidate native_shared n=64 p=1024 fec=on r=8
+PASS 62.496 MiB/s
+RUN baseline native_shared n=64 p=1024 fec=on r=8
+PASS 61.996 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=1
+PASS 39.935 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=1
+PASS 40.862 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=2
+PASS 40.659 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=2
+PASS 39.644 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=3
+PASS 39.935 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=3
+PASS 40.060 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=4
+PASS 38.753 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=4
+PASS 39.901 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=5
+PASS 40.279 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=5
+PASS 41.090 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=6
+PASS 40.660 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=6
+PASS 39.405 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=7
+PASS 40.868 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=7
+PASS 40.647 MiB/s
+RUN candidate native_isolated n=64 p=1024 fec=on r=8
+PASS 40.707 MiB/s
+RUN baseline native_isolated n=64 p=1024 fec=on r=8
+PASS 40.809 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=1
+PASS 59.939 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=1
+PASS 60.649 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=2
+PASS 60.751 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=2
+PASS 61.021 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=3
+PASS 60.894 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=3
+PASS 59.702 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=4
+PASS 52.727 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=4
+PASS 56.043 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=5
+PASS 57.839 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=5
+PASS 61.587 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=6
+PASS 61.361 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=6
+PASS 52.954 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=7
+PASS 54.522 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=7
+PASS 59.593 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=off r=8
+PASS 59.462 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=off r=8
+PASS 51.324 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=1
+PASS 50.176 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=1
+PASS 49.680 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=2
+PASS 48.634 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=2
+PASS 50.329 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=3
+PASS 50.292 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=3
+PASS 45.731 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=4
+PASS 50.694 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=4
+PASS 50.465 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=5
+PASS 46.978 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=5
+PASS 49.269 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=6
+PASS 50.237 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=6
+PASS 50.641 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=7
+PASS 49.865 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=7
+PASS 50.421 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=off r=8
+PASS 49.786 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=off r=8
+PASS 50.896 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=1
+PASS 22.910 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=1
+PASS 23.517 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=2
+PASS 19.968 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=2
+PASS 22.811 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=3
+PASS 22.853 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=3
+PASS 22.678 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=4
+PASS 23.616 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=4
+PASS 22.764 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=5
+PASS 23.246 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=5
+PASS 22.997 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=6
+PASS 23.271 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=6
+PASS 23.165 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=7
+PASS 23.507 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=7
+PASS 21.506 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=8
+PASS 20.999 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=8
+PASS 23.115 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=1
+PASS 32.667 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=1
+PASS 32.914 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=2
+PASS 33.272 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=2
+PASS 33.385 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=3
+PASS 32.649 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=3
+PASS 33.031 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=4
+PASS 32.174 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=4
+PASS 32.942 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=5
+PASS 32.390 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=5
+PASS 32.738 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=6
+PASS 31.790 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=6
+PASS 32.911 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=7
+PASS 31.658 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=7
+PASS 33.186 MiB/s
+RUN candidate native_isolated n=256 p=1024 fec=on r=8
+PASS 31.535 MiB/s
+RUN baseline native_isolated n=256 p=1024 fec=on r=8
+PASS 33.853 MiB/s
+[
+  {
+    "count": 64,
+    "payload": 1024,
+    "fec": false,
+    "shape": "native_isolated",
+    "pairs": 8,
+    "paired_speedup": 0.9912411204273606,
+    "wins": 2,
+    "ci95": [
+      0.9657028793293323,
+      1.0002737206437358
+    ],
+    "baseline_mib_s": 54.73883273555414,
+    "baseline_p99_ms": 1.6224355,
+    "baseline_cpu_s": 0.236446,
+    "baseline_rss_kib": 18142.0,
+    "candidate_mib_s": 53.63048227694768,
+    "candidate_p99_ms": 1.7772605000000001,
+    "candidate_cpu_s": 0.238614,
+    "candidate_rss_kib": 18120.0
+  },
+  {
+    "count": 64,
+    "payload": 1024,
+    "fec": false,
+    "shape": "native_shared",
+    "pairs": 8,
+    "paired_speedup": 0.9902731819504124,
+    "wins": 3,
+    "ci95": [
+      0.9593668155148931,
+      1.052202253636018
+    ],
+    "baseline_mib_s": 75.60230768060646,
+    "baseline_p99_ms": 1.4628695,
+    "baseline_cpu_s": 0.16372199999999998,
+    "baseline_rss_kib": 10872.0,
+    "candidate_mib_s": 76.85447996481908,
+    "candidate_p99_ms": 1.2119655,
+    "candidate_cpu_s": 0.163315,
+    "candidate_rss_kib": 10866.0
+  },
+  {
+    "count": 64,
+    "payload": 1024,
+    "fec": true,
+    "shape": "native_isolated",
+    "pairs": 8,
+    "paired_speedup": 1.0116267708386104,
+    "wins": 5,
+    "ci95": [
+      0.9945919388379778,
+      1.025604169507903
+    ],
+    "baseline_mib_s": 39.93542499288054,
+    "baseline_p99_ms": 2.2431289999999997,
+    "baseline_cpu_s": 0.31815499999999997,
+    "baseline_rss_kib": 22046.0,
+    "candidate_mib_s": 40.659408572531646,
+    "candidate_p99_ms": 2.176407,
+    "candidate_cpu_s": 0.312257,
+    "candidate_rss_kib": 22062.0
+  },
+  {
+    "count": 64,
+    "payload": 1024,
+    "fec": true,
+    "shape": "native_shared",
+    "pairs": 8,
+    "paired_speedup": 1.0199825941489535,
+    "wins": 7,
+    "ci95": [
+      1.0080499843456194,
+      1.051845482184985
+    ],
+    "baseline_mib_s": 59.83429358607084,
+    "baseline_p99_ms": 2.069007,
+    "baseline_cpu_s": 0.2064075,
+    "baseline_rss_kib": 15244.0,
+    "candidate_mib_s": 61.38968327815547,
+    "candidate_p99_ms": 1.666787,
+    "candidate_cpu_s": 0.203308,
+    "candidate_rss_kib": 15274.0
+  },
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": false,
+    "shape": "native_isolated",
+    "pairs": 8,
+    "paired_speedup": 0.9910734146167683,
+    "wins": 3,
+    "ci95": [
+      0.9663210527267788,
+      1.011155754863865
+    ],
+    "baseline_mib_s": 50.31050810063752,
+    "baseline_p99_ms": 45.332827,
+    "baseline_cpu_s": 1.0259925,
+    "baseline_rss_kib": 46678.0,
+    "candidate_mib_s": 49.73315709332529,
+    "candidate_p99_ms": 45.719077,
+    "candidate_cpu_s": 1.0404645,
+    "candidate_rss_kib": 47096.0
+  },
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": false,
+    "shape": "native_shared",
+    "pairs": 8,
+    "paired_speedup": 1.0383303151832304,
+    "wins": 5,
+    "ci95": [
+      0.9804254512887897,
+      1.1585628426941141
+    ],
+    "baseline_mib_s": 56.940671277769574,
+    "baseline_p99_ms": 5.332169,
+    "baseline_cpu_s": 0.8955489999999999,
+    "baseline_rss_kib": 21032.0,
+    "candidate_mib_s": 60.17553461860747,
+    "candidate_p99_ms": 4.812829,
+    "candidate_cpu_s": 0.8463105,
+    "candidate_rss_kib": 21042.0
+  },
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": true,
+    "shape": "native_isolated",
+    "pairs": 8,
+    "paired_speedup": 1.002084298369049,
+    "wins": 4,
+    "ci95": [
+      0.9659357366223371,
+      1.0116749365257316
+    ],
+    "baseline_mib_s": 32.789108535610424,
+    "baseline_p99_ms": 54.171237500000004,
+    "baseline_cpu_s": 1.53046,
+    "baseline_rss_kib": 62398.0,
+    "candidate_mib_s": 32.82585270806703,
+    "candidate_p99_ms": 54.5549345,
+    "candidate_cpu_s": 1.530488,
+    "candidate_rss_kib": 62490.0
+  },
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": true,
+    "shape": "native_shared",
+    "pairs": 8,
+    "paired_speedup": 0.9908310419635855,
+    "wins": 3,
+    "ci95": [
+      0.9084683276722721,
+      1.026520953896235
+    ],
+    "baseline_mib_s": 23.012088136596347,
+    "baseline_p99_ms": 12.1961075,
+    "baseline_cpu_s": 2.125467,
+    "baseline_rss_kib": 33170.0,
+    "candidate_mib_s": 22.83762197795327,
+    "candidate_p99_ms": 13.202928,
+    "candidate_cpu_s": 2.1456074999999997,
+    "candidate_rss_kib": 32910.0
+  }
+]
