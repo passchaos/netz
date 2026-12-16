@@ -7,6 +7,11 @@ The full gate list is [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## Current checkpoint (2026-12-16)
 
+The user explicitly narrowed subsequent platform work to the current
+Linux/aarch64 host. Defer Windows/macOS development and verification; retain
+their completed historical evidence. Concentrate all remaining functionality,
+throughput, tail latency, CPU/allocation/memory and security work on this host.
+
 Connection application-byte rate limits are implemented and verified: Debug
 146 tests, ReleaseFast/official ikcp interop 150 tests, Windows GNU, formal
 32-bit bucket compilation and authenticated echo. The instance-owned optional
@@ -26,16 +31,30 @@ checkpoint follows the required commit/pull/reverify/push sequence. Complete evi
 are under `write-rate-boundary`, `write-rate-native-scaling`,
 `write-rate-native-bulk`, `write-rate-production`, and `write-rate-echo`.
 
-Next preserve the completed rate binary as baseline, then integrate data-only
-FEC recovery while keeping generic full reconstruction and all parity output.
-The independent draft covers bounded 4+2 erasures; additional no-allocation and
-allocation-error buffer/flag regressions are written but uncompiled. The
+The rate checkpoint is fully committed/pulled/reverified/pushed as `547de2b3d`.
+Fixed next-stage baselines are `netz-kcp-rate-qualified-production/scaling`.
+Data-only FEC recovery is now integrated while keeping generic full reconstruction
+and all parity output. The new packet callback-failure regression fails on the
+rate baseline because it reconstructs unused parity; the candidate passes all
+152 Debug tests, six pinned codec profiles through 32+16, bounded 4+2 erasures,
+no-allocation/error buffer/flag tests and packet retry/compaction. Current-platform
+ReleaseFast/interop 156, authenticated echo and production/scaling builds pass.
+All 256 fixed native scaling and 64 bulk intervals cross parity; no significant
+regression or proven optimization gain is established. The first stock-Go full
+matrix (447 successes + one startup EADDRINUSE) remains preserved. The independent
+port-reservation fix `48ddbf0fa` is committed/pulled/reverified/pushed; the same
+fixed candidate now passes the complete 448-transfer rerun / 28 rows, zero
+failures, 24 proven ratios above parity. RTT20 congestion bulk still loses,
+1.076 versus 1.116 MiB/s, ratio 0.964. Save evidence with the final functional
+commit/pull/reverify/push sequence. The
 operations/ draft reuses the continuously held first direction guard and has
 uncompiled clock-count, expired-ready-input and unused-guard regressions.
-Neither draft is a production feature or a measured optimization yet.
+operation draft and a separate bounded available-stream-prefix draft are not
+integrated or measured optimizations. Take a fresh current-platform CPU profile
+before choosing the next read/state/wake change.
 
 Finish protection-policy/wire pacing/scheduling, full lifecycle/security/resource,
-supported-platform runtime and current official ikcp/QUIC comparative gates.
+native Linux/aarch64 integration and current official ikcp/QUIC comparative gates.
 The latest pushed stock-Go scaling still loses N256 shared 1024/FEC (22.273
 versus 29.932 MiB/s) and isolated tails (51.176 versus 13.733 ms). The complete
 user goal stays active. Every functional checkpoint requires commit, pull/rebase,

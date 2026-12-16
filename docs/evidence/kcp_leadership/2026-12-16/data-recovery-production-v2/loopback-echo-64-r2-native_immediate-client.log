@@ -1,0 +1,1 @@
+{"protocol":"native_immediate","role":"client","mode":"echo","iterations":300,"warmup":30,"payload_bytes":64,"total_bytes":19200,"checksum":2160180,"elapsed_ns":6496985,"p50_ns":21565,"p99_ns":22296,"sent_bytes":66598,"sent_datagrams":667,"received_bytes":66742,"received_datagrams":668,"kcp_retransmits":0}

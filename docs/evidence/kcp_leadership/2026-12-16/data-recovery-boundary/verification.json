@@ -1,0 +1,23 @@
+{
+  "platform": "Linux/aarch64",
+  "debug_tests": 152,
+  "release_core_and_interop_tests": 156,
+  "authenticated_udp_echo": "pass",
+  "matrices": {
+    "data-recovery-native-bulk": {
+      "transfers": 64,
+      "rows": 4,
+      "result_sha256": "b0b097705d7f34bdf891b694740061e614c90cfcc4573ced3c27a21ebe3a6f78"
+    },
+    "data-recovery-native-scaling": {
+      "transfers": 256,
+      "rows": 16,
+      "result_sha256": "4444c54ac887e880ac3afdf1ba6d6672978779419ff6426c00dba275e2a2cf52"
+    },
+    "data-recovery-production-v2": {
+      "transfers": 448,
+      "rows": 28,
+      "result_sha256": "0a237f0a6785206163c2e688363f3cb55121ad0656003345b0f67ce271b5f8d4"
+    }
+  }
+}

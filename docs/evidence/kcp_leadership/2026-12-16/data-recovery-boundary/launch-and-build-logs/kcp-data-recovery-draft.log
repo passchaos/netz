@@ -1,0 +1,6 @@
+/tmp/netz-kcp-data-recovery-candidate/codec.zig:87:19: error: local constant 'parity' shadows function parameter from outer scope
+            const parity = selected[count - 1];
+                  ^~~~~~
+/tmp/netz-kcp-data-recovery-candidate/codec.zig:68:92: note: previous declaration here
+    fn reconstructMode(self: *const Codec, shards: []const []u8, present: []bool, comptime parity: bool) !void {
+                                                                                           ^~~~~~

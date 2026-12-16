@@ -60,6 +60,14 @@ pub const Codec = struct {
     /// Missing buffers are supplied by the caller. All fallible work completes
     /// before writing any recovered bytes, preserving buffers on allocation error.
     pub fn reconstruct(self: *const Codec, shards: []const []u8, present: []bool) !void {
+        return self.reconstructMode(shards, present, true);
+    }
+    /// Recover missing data only. Missing parity buffers and flags stay intact;
+    /// packet receivers can deliver data without regenerating unused parity.
+    pub fn reconstructData(self: *const Codec, shards: []const []u8, present: []bool) !void {
+        return self.reconstructMode(shards, present, false);
+    }
+    fn reconstructMode(self: *const Codec, shards: []const []u8, present: []bool, comptime reconstruct_parity: bool) !void {
         try self.validate(shards);
         if (present.len != self.total()) return error.InvalidShardCount;
         var selected: [256]usize = undefined;
@@ -101,7 +109,9 @@ pub const Codec = struct {
                 for (selected[0..count], 0..) |index, column| gf.addMul(inverse[row * count + column], shards[index], shards[row]);
             }
         }
-        for (self.data_shards..self.total()) |row| if (!present[row]) self.codeRow(shards, row, self.data_shards);
-        @memset(present, true);
+        if (reconstruct_parity) {
+            for (self.data_shards..self.total()) |row| if (!present[row]) self.codeRow(shards, row, self.data_shards);
+            @memset(present, true);
+        } else @memset(present[0..self.data_shards], true);
     }
 };

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/check.py", line 88, in <module>
+    main()
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/check.py", line 86, in main
+    check(args.result,args.qualification)
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/check.py", line 15, in check
+    raise ValueError(f"{len(result['failures'])} failed attempts remain")
+ValueError: 1 failed attempts remain

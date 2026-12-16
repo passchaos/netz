@@ -112,7 +112,7 @@ pub const Group = struct {
         // Virtual data buffers are read only by actual reconstruction. Fully
         // delivered physical groups compact before recovery and need no zeros.
         for (self.real..self.data) |i| @memset(self.shards.?[i], 0);
-        try self.codec.?.reconstruct(self.shards.?, self.present());
+        try self.codec.?.reconstructData(self.shards.?, self.present());
         for (0..self.real) |i| _ = try packet.dataPayload(self.shards.?[i]);
     }
     pub fn allDelivered(self: *Group) bool {

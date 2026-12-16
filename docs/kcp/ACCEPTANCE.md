@@ -8,6 +8,12 @@ KCP-versus-QUIC benchmark alone does not establish this objective.
 This goal remains open until every gate below has current, reproducible evidence.
 A successful optimization or a reduced benchmark is progress, not completion.
 
+The user narrowed the platform scope on 2026-12-16: focus optimization and
+acceptance on the current Linux/aarch64 host. Windows/macOS work is deferred;
+already completed cross-platform evidence remains historical and is not a
+current completion requirement. The full current-platform functionality,
+performance, service, security and resource gates remain required.
+
 ## Reference implementations
 
 - Official ikcp: pinned `b1a7a2101dcbb96017681a500d6b82bbe5a88766`,
@@ -29,10 +35,10 @@ A successful optimization or a reduced benchmark is progress, not completion.
 | Application write rate | Exact per-instance application-byte budget, atomic messages, partial prefixes, dynamic configuration and interruptible waits | Integer bucket, optional instance store and real UDP deadline/cancel/abort/shutdown/remote-close/isolation tests implemented; fixed stock-Go six-link bulk 384 and loopback echo 128 qualifications pass; cap/scheduling differences and bandwidth gaps remain explicit |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; expanded lifecycle/platform gates pending |
-| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring packet groups, authenticated UDP integration and erasure tests implemented; adaptive runtime/production comparison gates pending |
+| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; fixed 320 native and 448 stock-Go comparisons pass, adaptive policy gates remain open |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; comparative qualification pending |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go vectors implemented; expanded security/production gates pending |
-| Portability and integration | Public package API, runnable examples, Linux/macOS/Windows compile gates and supported-platform runtime gates | Pending |
+| Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 qualification required; Windows/macOS work deferred by the user |
 
 ## Required performance evidence
 

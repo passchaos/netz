@@ -1,0 +1,5 @@
+1/4 data_test.test.data-only recovery preserves missing parity for every bounded erasure...OK
+2/4 gf256.test.field multiplication and every nonzero inverse...OK
+3/4 vector.test.all coefficients tails and unaligned vectors match polynomial multiplication...OK
+4/4 vector.test.exact in place multiply XOR preserves source within each vector...OK
+All 4 tests passed.

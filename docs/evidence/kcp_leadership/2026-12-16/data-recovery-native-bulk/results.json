@@ -1,0 +1,4511 @@
+{
+  "schema": 1,
+  "runner_sha256": "f34000ea20993e9f6beb622f8daed4b743b53c64b05824ce5ef248f3e4495864",
+  "pairs": 8,
+  "bytes": 4194304,
+  "cpus": [
+    9,
+    12,
+    13
+  ],
+  "load_before": [
+    7.568359375,
+    8.92529296875,
+    8.4326171875
+  ],
+  "binaries": {
+    "baseline": {
+      "sha256": "5488956361190b9d69ef27176ab52e3ee3e83e3a0e4c6c61fbbf4ddb4c145486",
+      "source": {
+        "source_commit": "547de2b3dc62cb1741e356071a6cc18dac27510d",
+        "runtime_patch": "",
+        "new_sources": {},
+        "runtime_sources": {
+          "src/kcp/ack.zig": "7a8ac975af5a5a11a7142e1ad0b3b40b020569b6dddef0a72d21ec44fbe4f7f1",
+          "src/kcp/ack_test.zig": "69f44f3aa69bdc7b521234fc23ec65f74d5e74cc220ed8a495dcec91a5126931",
+          "src/kcp/configure.zig": "28dae861d7fa3bb2d03a7d7a691a0c3fcf202b4c8dd47b405591d4f3c4d95225",
+          "src/kcp/configure_test.zig": "af5308160f3b46c95a0eba0cbf41efcf60cb9bdb74622f061ab55de3962de6cc",
+          "src/kcp/crypto/context.zig": "89feb3e9b0402ddf37e4cda183388636273efe449908b029a9db0565a765e7d0",
+          "src/kcp/crypto/context_test.zig": "5d0594b977eb982f425fef21e907f86e3e92d43a7a6e8b276424533bfa9854e1",
+          "src/kcp/crypto/keys.zig": "a644e743ee0e65abf467988c07a87f9f67b63e441bd4ae5a2930b60f829903d5",
+          "src/kcp/crypto/mod.zig": "4a5602a43b841131497228d7c561fdebdf621bd561b84c8c9e56e92cda688ed7",
+          "src/kcp/crypto/replay.zig": "f0a1ad18fa0584880e22a7ba139e22b3f519864ee84a42c9a962eac3d4caf1b1",
+          "src/kcp/crypto/wire.zig": "d592295054ff060a0f871538aaec4bc34573b12ebf068039ecd95eb6f2a02a02",
+          "src/kcp/fec/codec.zig": "eb34575f4dd66eb26d02644472a49a983b0b605bc381504e7c4c0cb2496ea5c0",
+          "src/kcp/fec/codec_test.zig": "c84b02b7ed63e1e69d9567cd191ee2b7b8bdd52e663601a7f860be089fd97bf8",
+          "src/kcp/fec/decoder.zig": "b2972fd6efdba75aa06519c56ed664c3d7d766725765a37b286d023a66f97b9f",
+          "src/kcp/fec/encoder.zig": "dcab5ee7fd13f1ed189ece00b3744c0da11fffc9994e3962614653428c94ccd5",
+          "src/kcp/fec/gf256.zig": "d115e2e6d3452451a5a44bfa753effce3e4ae93ae051e5bd31cb11f5648b2a8c",
+          "src/kcp/fec/group.zig": "927439ae09d103faf2b0bb924cc9b2dbb9511a538c12fa1c5e133cf1fea16aed",
+          "src/kcp/fec/matrix.zig": "b747f2193d76a9417c20991d00caf1081a9dc3fc4085a1dcd46b0d2a7e9724b3",
+          "src/kcp/fec/mod.zig": "c984c680ecd3c75d0845d45671e9ccc48f52e0119654ad5d88488171504c0178",
+          "src/kcp/fec/packet.zig": "a24d3074f098df4a5dc3a44dc77287135d6d39baa716280622ddc36fee61c7c3",
+          "src/kcp/fec/packet_test.zig": "6cb9b0dc51a9397072248d627093c6194f5a6d719ce86164291cd9b62650a8a5",
+          "src/kcp/fec/pipeline_test.zig": "f901f3516a5ab1996cad281dc4dc28d1108804db43daabf77b2a935140eb2a9f",
+          "src/kcp/fec/prepared_test.zig": "a1fa6c9026eb67f4c8e2ad306e3d8508c8b33b13dfa25a558d724d38c7d604c0",
+          "src/kcp/fec/vector.zig": "4dae6fff097b082854b819798475c795c0214af29ffa8a44258fb0bdb1de69f6",
+          "src/kcp/fec/zeroing_test.zig": "fd637d2010c4faf27a14221b62c4d432a857dd9d43464315f9f0d7d9ac789076",
+          "src/kcp/flush.zig": "aa020c7af02a495e9a2ea727c5a4f2a16ecbc16794a960179852515b3e27016d",
+          "src/kcp/handshake/mod.zig": "d78bb2cec874cdd34182b63787fdc10d37632035ee43618ebd62bf027f425b08",
+          "src/kcp/handshake/protocol.zig": "f6835c0c0274816089e13881ec08b9878df06212477d91527b866e7d702bd7ad",
+          "src/kcp/handshake/protocol_test.zig": "c245f47048b9d357674521b7b9b4695763d8ced3fd2691e7872b0e21ecb96b47",
+          "src/kcp/handshake/wire.zig": "6778e706e54cb034796a5a931d23f18f996f6bae43a87bec54c5d2d8e1ef48e7",
+          "src/kcp/mod.zig": "2d8a7b313a2b030325430a0dd5e4a9c551b199b6fcd04ab72833e2bd9e529088",
+          "src/kcp/output.zig": "da7f086c339bbb35b764ac66de8e00e847b94539512d224f960f5ebf876b62c6",
+          "src/kcp/receive.zig": "754fa8d65ba13657216cefc91ea6f7643e5d19db65ea24d858111c0e9ff21b85",
+          "src/kcp/runtime/ack_fec_test.zig": "3ca33b08d45341a701d836f7f6c3b759121c3cf3f9f88581ea1c59313a609bcc",
+          "src/kcp/runtime/admission.zig": "dbf8359aac7bae6b0960c61bf24d726f6d72a95b06cce5aa8fb674c01361d558",
+          "src/kcp/runtime/close_test.zig": "396a6c404e2d7e77cf41a405be3fd85595adfeda42c424a1f82fa61da4a1fa64",
+          "src/kcp/runtime/concurrency_test.zig": "3c1d32a25a679b77173079969c049aaadc06666c2a323f4cf04a97674f6b845c",
+          "src/kcp/runtime/connection.zig": "c0c4cbe017f51219afefbc51ce9d7b693a4c80973d179db5e59c839d4cfcee21",
+          "src/kcp/runtime/datagrams.zig": "cb956481191abc992cdff2114c4c58792b2a574a32ce3e0654fcf55cfe2ef74c",
+          "src/kcp/runtime/datagrams_test.zig": "037434ec4327cca352924f8520922d9183f85cb76acf7918f758565a6551d618",
+          "src/kcp/runtime/endpoint.zig": "8d4310e32cc6187ce6e79f11402388e3ab3d14d51bdb530d27ad046b718b12b3",
+          "src/kcp/runtime/fast_socket.zig": "96ca45741064612d5e0cee67d82d662495d5d2c6144097a2c3371d0f0f26831f",
+          "src/kcp/runtime/fast_socket_test.zig": "72d58a5682b770e135424287a8eea3f5067881dc836ba5fabb49db85539520e5",
+          "src/kcp/runtime/generation_test.zig": "9c4807fd800c04dd60bfd3814765fff878f1325686d22b2a32d667388c4b431d",
+          "src/kcp/runtime/handshake_retry_test.zig": "a60869f85f7a6b944ec8e17c9d965b1f5d96b067a898b52000e7ee8277364762",
+          "src/kcp/runtime/lifecycle_test.zig": "090a7fe6cc81a2429ff07b1edb062ff5c9f57880bf54f5846f03f889f50bec25",
+          "src/kcp/runtime/linux_address.zig": "162ca870a0109fe847d17deafa7415a4b8888842ae4df1404b9e88186bb66186",
+          "src/kcp/runtime/linux_error.zig": "7414fc9d0415fafe92bc3288f13fcecc186420a6b13b7bf658820b5c6f169100",
+          "src/kcp/runtime/linux_socket.zig": "e398a835f03fa089f3e6dd30243ddadb5a9090f469abd2e77fb3ee32393a5457",
+          "src/kcp/runtime/linux_source_socket.zig": "b05c7137d8082ffc5523552c6ee15fae5326358aad3a5aa3cdc21fc8a1eeaca0",
+          "src/kcp/runtime/mod.zig": "39c92e3e2933e2d01a41a1f54ae2540836de8166a4ace3bd4aab11688f3c2e2b",
+          "src/kcp/runtime/owner.zig": "887c1359d65f658b56253ff2981dd7a8b3550f6a05d056ce7dbd3ec90412694e",
+          "src/kcp/runtime/peer.zig": "7839766a7367719e1561a48a9f4db88bf034dece3a0b7f971474d566372b9888",
+          "src/kcp/runtime/pump.zig": "40653ab96f2285c387bd1483e537dc3e985307e5d396686a87cf04684b9c1296",
+          "src/kcp/runtime/rates/bucket.zig": "a0affc3ff40884e437c8905212c8998a46374cf37002e10032777b29e1040cb5",
+          "src/kcp/runtime/rates/lifecycle_test.zig": "f8e7b3658f3416a41de9fa42e01d808deccd2c9ae053810beea4f1b6fd7ffa19",
+          "src/kcp/runtime/rates/limits.zig": "727fac7995ef9f3d7f2890f1f81c0157b50fb7280f247118f11cb99340057c6f",
+          "src/kcp/runtime/rates/mod.zig": "3c2c9b169f3ed68b027239fffea62a40967ee51164a51511c36e3a440a0047a3",
+          "src/kcp/runtime/rates/runtime_test.zig": "7997f838431b73542c1f017a0687e9303b47e11974dbb169940f2734293327d8",
+          "src/kcp/runtime/rates/test_support.zig": "69c0fe11730726da4aaff7a09636d634fab0278b694b5c8bdb2c848adb33143b",
+          "src/kcp/runtime/runtime_test.zig": "e2657e6c1dac9241a16eafb9f3bc0d041b1909f5715ed32bf5f0b9fb2fa434be",
+          "src/kcp/runtime/socket.zig": "a9d79694b50e89df45e026cce78190a15de35997473fdd7547684c429ea8d206",
+          "src/kcp/runtime/source_info.zig": "ad89941f471823e6f8101989c13f2c0947eca1e2429762b29b084fbf5753e1a3",
+          "src/kcp/runtime/source_socket.zig": "f39b04bccc4c3021e2306a8344001ae8305abf007ededc35c4f0f813652f555c",
+          "src/kcp/runtime/source_test.zig": "d48b9833c38278cc67a0a230065b5429377eb227f48ae54a72dc4ef608856ac1",
+          "src/kcp/runtime/timer_queue.zig": "429aeabcf0cda63fa7b5e704d20dacfa6dda02e8142c2224efbaa7bd6344fb68",
+          "src/kcp/runtime/timer_test.zig": "11fa4b8dba58f091c1599ff8df399d6581bff3be5f000d81b0a0f43f3733757d",
+          "src/kcp/runtime/types.zig": "37010b9f27ee63ede981c89b62701780ee0cfcf87bd6b802cededf9764b6950d",
+          "src/kcp/runtime/udp/batch_test.zig": "f95938cc5a519654d76af05cfced4df161f8acbe07a95bc189c2d1b355818679",
+          "src/kcp/runtime/udp/linux_batch.zig": "a2683671f5ec9b7e83afc85f23d1499afa5b1370ac2413275d70dc4edb3c146b",
+          "src/kcp/runtime/udp/native.zig": "0cdc1cdf078d9fbfd9db7f1ad2cec9874e502b3f0123f71ac1564647fcb7b128",
+          "src/kcp/runtime/udp/options_test.zig": "5a80bee38270b7aef46341e63bd7175250d99cc20fe37a35ae1b0b33504e03cc",
+          "src/kcp/runtime/udp/prompt_test.zig": "816ab6a81768a9e1c80a0524b65c7e0155fd7f264faee299bd088bd18eadb593",
+          "src/kcp/runtime/udp/reader_dispatch.zig": "e95d8a5cf5dc0034618e4f2fc1c5717e6c002722f6366550ba2dfa19f7dba6e2",
+          "src/kcp/runtime/udp/reader_pool.zig": "8a33dafc91bec4db138777bd8e65e2fc19ebc14f1d104acc4b0fa119df2417ac",
+          "src/kcp/runtime/udp/reader_socket.zig": "1de87df620977949e60ab800a2e6bccbe291165d6fcd363c38b28eb6c600d2c2",
+          "src/kcp/runtime/udp/reader_test.zig": "cfefece7d45f7a275042460f77afee0cdffcac97a6e489821925157e88b066e5",
+          "src/kcp/runtime/udp/receive.zig": "aeb42db6abe34a2df24f3ebb140c88f412601a023e625e6acfb586f39a6b39e9",
+          "src/kcp/runtime/udp/transmit.zig": "b7fabc91954d466d7e2470db3d59f88d4f30943418fc984680e688b74784518f",
+          "src/kcp/runtime/udp/types.zig": "7e8c1e673e299f6a4395da4e3bc5904477bb4f131d65000fdd12310d6f5fc666",
+          "src/kcp/session.zig": "38310d64bbf973cf9be7dcb6a86ce1c14a8d7065318a1a83f83f0e71b61ff5b2",
+          "src/kcp/session_test.zig": "2b64c93be70c5cb48d381967ea56e2da057b79d5a2ea2189f1c7f4cec339b956",
+          "src/kcp/state.zig": "dfe5c78877189a32ee874e0aaabe092b9236d062388b7335d9fffd1df4908f1d",
+          "src/kcp/wire.zig": "6f5ed5b1655291384a20932339314e63681b56fed076043c62a08b7eb683afa4"
+        },
+        "workload_sources": {
+          "tools/interop/kcp/bench_peer.zig": "//! KCP / encrypted QUIC established-connection application measurements.\nconst std = @import(\"std\");\nconst netz = @import(\"netz\");\nconst transport = @import(\"transport.zig\");\nconst Mode = enum { echo, bulk };\npub fn main(init: std.process.Init) !void {\n    return run(init, transport);\n}\n\npub fn run(init: std.process.Init, comptime implementation: type) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    if (args.len != 10) return error.InvalidArgument;\n    const server = std.mem.eql(u8, args[1], \"server\");\n    if (!server and !std.mem.eql(u8, args[1], \"client\")) return error.InvalidArgument;\n    const protocol = std.meta.stringToEnum(implementation.Protocol, args[2]) orelse return error.InvalidArgument;\n    const own_port = try std.fmt.parseInt(u16, args[3], 10);\n    const peer_port = try std.fmt.parseInt(u16, args[4], 10);\n    const mode = std.meta.stringToEnum(Mode, args[5]) orelse return error.InvalidArgument;\n    const iterations = try std.fmt.parseInt(usize, args[6], 10);\n    const warmup = try std.fmt.parseInt(usize, args[7], 10);\n    const payload_size = try std.fmt.parseInt(usize, args[8], 10);\n    const total = try std.fmt.parseInt(usize, args[9], 10);\n    if (iterations == 0 or iterations > 100000 or warmup > 10000 or payload_size == 0 or payload_size > 32768 or total == 0 or total > 1024 * 1024 * 1024) return error.InvalidArgument;\n    const allocator = std.heap.c_allocator;\n    var backend = try netz.runtime.Backend.initWithExecutors(allocator, 1);\n    defer backend.deinit();\n    const io = backend.io();\n    var traffic: netz.quic.runtime.SocketTrafficCounters = .{};\n    var endpoint = if (comptime @hasDecl(implementation, \"bindEndpoint\"))\n        try implementation.bindEndpoint(allocator, io, own_port, protocol)\n    else\n        try netz.quic.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(own_port) }, .{\n            .max_datagram_size = implementation.mtu,\n            .enable_gso_send = false,\n            .enable_gro_receive = false,\n            .socket_traffic_counters = &traffic,\n        });\n    defer endpoint.deinit();\n    var peer: implementation.Transport = undefined;\n    try peer.init(&endpoint, .{ .ip4 = .loopback(peer_port) }, protocol, server);\n    defer peer.deinit();\n    const payload = try allocator.alloc(u8, payload_size);\n    defer allocator.free(payload);\n    const out = try allocator.alloc(u8, payload_size);\n    defer allocator.free(out);\n    for (payload, 0..) |*b, i| b.* = @truncate(i * 17 + 3);\n    // Untimed READY exchange brings both processes into the application phase.\n    if (server) {\n        var ready: [1]u8 = undefined;\n        try peer.read(&ready);\n        if (ready[0] != 0x55) return error.InvalidReady;\n        try peer.write(&ready);\n    } else {\n        try peer.write(&.{0x55});\n        var ready: [1]u8 = undefined;\n        try peer.read(&ready);\n        if (ready[0] != 0x55) return error.InvalidReady;\n    }\n    const samples = try allocator.alloc(u64, iterations);\n    defer allocator.free(samples);\n    var checksum: u64 = 0;\n    var elapsed_ns: u64 = 0;\n    if (mode == .echo) {\n        for (0..iterations + warmup) |i| {\n            if (payload.len >= 8) std.mem.writeInt(u64, payload[0..8], i, .little);\n            const started = implementation.nowNs(io);\n            if (server) {\n                try peer.read(out);\n                if (!std.mem.eql(u8, payload, out)) return error.PayloadMismatch;\n                try peer.write(out);\n            } else {\n                try peer.write(payload);\n                try peer.read(out);\n                if (!std.mem.eql(u8, payload, out)) return error.PayloadMismatch;\n            }\n            const elapsed = implementation.nowNs(io) - started;\n            if (i >= warmup) {\n                samples[i - warmup] = elapsed;\n                elapsed_ns += elapsed;\n                for (out) |b| checksum += b;\n            }\n        }\n        // Ensure last echo reaches the client before terminating the server.\n        if (server) {\n            var done: [1]u8 = undefined;\n            try peer.read(&done);\n            if (done[0] != 0x7f) return error.InvalidDone;\n        } else try peer.write(&.{0x7f});\n    } else {\n        const started = implementation.nowNs(io);\n        var processed: usize = 0;\n        while (processed < total) {\n            if (payload.len >= 8) std.mem.writeInt(u64, payload[0..8], processed, .little);\n            const count = @min(payload_size, total - processed);\n            if (server) {\n                try peer.read(out[0..count]);\n                if (!std.mem.eql(u8, payload[0..count], out[0..count])) return error.PayloadMismatch;\n            } else try peer.write(payload[0..count]);\n            for (payload[0..count]) |b| checksum += b;\n            processed += count;\n        }\n        var receipt: [16]u8 = undefined;\n        if (server) {\n            std.mem.writeInt(u64, receipt[0..8], total, .little);\n            std.mem.writeInt(u64, receipt[8..16], checksum, .little);\n            try peer.write(&receipt);\n            var ack: [1]u8 = undefined;\n            try peer.read(&ack);\n            if (ack[0] != 0x7f) return error.InvalidDone;\n        } else {\n            try peer.read(&receipt);\n            if (std.mem.readInt(u64, receipt[0..8], .little) != total or std.mem.readInt(u64, receipt[8..16], .little) != checksum) return error.InvalidReceipt;\n            elapsed_ns = implementation.nowNs(io) - started;\n            try peer.write(&.{0x7f});\n        }\n    }\n    try peer.drain();\n    if (mode == .echo) std.mem.sort(u64, samples, {}, std.sort.asc(u64));\n    const stats = if (comptime @hasDecl(implementation, \"traffic\")) implementation.traffic(&endpoint) else traffic.stats();\n    const retransmits = peer.retransmissions();\n    std.debug.print(\"{{\\\"protocol\\\":\\\"{s}\\\",\\\"role\\\":\\\"{s}\\\",\\\"mode\\\":\\\"{s}\\\",\\\"iterations\\\":{d},\\\"warmup\\\":{d},\\\"payload_bytes\\\":{d},\\\"total_bytes\\\":{d},\\\"checksum\\\":{d},\\\"elapsed_ns\\\":{d},\\\"p50_ns\\\":{d},\\\"p99_ns\\\":{d},\\\"sent_bytes\\\":{d},\\\"sent_datagrams\\\":{d},\\\"received_bytes\\\":{d},\\\"received_datagrams\\\":{d},\\\"kcp_retransmits\\\":{d}}}\\n\", .{\n        @tagName(protocol),       if (server) \"server\" else \"client\", @tagName(mode),                                          iterations,                                                            warmup,           payload_size,         if (mode == .bulk) total else iterations * payload_size,\n        checksum,                 elapsed_ns,                         if (mode == .echo) samples[(iterations - 1) / 2] else 0, if (mode == .echo) samples[((iterations * 99 + 99) / 100) - 1] else 0, stats.sent_bytes, stats.sent_datagrams, stats.received_bytes,\n        stats.received_datagrams, retransmits,\n    });\n}\n",
+          "tools/interop/kcp/native/peer.zig": "const std = @import(\"std\");\npub fn main(init: std.process.Init) !void {\n    const transport = @import(\"transport.zig\");\n    if (init.environ_map.get(\"NETZ_KCP_WRITE_RATE\")) |value| transport.write_rate.bytes_per_second = try std.fmt.parseInt(u64, value, 10);\n    if (init.environ_map.get(\"NETZ_KCP_WRITE_BURST\")) |value| transport.write_rate.burst_bytes = try std.fmt.parseInt(u64, value, 10);\n    try transport.write_rate.validate();\n    return @import(\"kcp_workload\").run(init, transport);\n}\n",
+          "tools/interop/kcp/native/transport.zig": "//! Native authenticated UDP fixture using the same verified application workload.\nconst std = @import(\"std\");\nconst netz = @import(\"netz\");\npub const Protocol = enum { native, native_fec, native_immediate, native_fec_immediate, native_cc, native_fec_cc };\npub const mtu = 1280;\npub var write_rate: netz.kcp.runtime.WriteRateLimit = .{};\npub fn nowNs(io: std.Io) u64 {\n    return @intCast(std.Io.Clock.awake.now(io).nanoseconds);\n}\npub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protocol: Protocol) !netz.kcp.runtime.Endpoint {\n    const fec = protocol == .native_fec or protocol == .native_fec_immediate or protocol == .native_fec_cc;\n    const immediate = protocol != .native and protocol != .native_fec;\n    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc });\n}\npub fn traffic(endpoint: *netz.kcp.runtime.Endpoint) netz.kcp.runtime.Stats {\n    return endpoint.stats();\n}\npub const Transport = struct {\n    endpoint: *netz.kcp.runtime.Endpoint,\n    connection: netz.kcp.runtime.Connection,\n    server: bool,\n    pub fn init(self: *Transport, endpoint: *netz.kcp.runtime.Endpoint, peer: std.Io.net.IpAddress, protocol: Protocol, server: bool) !void {\n        _ = protocol;\n        self.* = .{ .endpoint = endpoint, .connection = if (server) try endpoint.acceptWithTimeout(.fromSeconds(30)) else try endpoint.connectWithTimeout(peer, .fromSeconds(30)), .server = server };\n        if (write_rate.bytes_per_second > 0) {\n            try self.connection.setWriteRateLimit(write_rate);\n            const effective = try self.connection.writeRateLimit();\n            std.debug.print(\"{{\\\"write_rate\\\":{{\\\"bytes_per_second\\\":{d},\\\"burst_bytes\\\":{d},\\\"policy\\\":\\\"before_arq\\\"}}}}\\n\", .{ effective.bytes_per_second, effective.burst_bytes });\n        }\n    }\n    pub fn deinit(self: *Transport) void {\n        self.connection.abort();\n    }\n    pub fn write(self: *Transport, bytes: []const u8) !void {\n        var offset: usize = 0;\n        while (offset < bytes.len) {\n            const n = try self.connection.sendWithTimeout(bytes[offset..], .fromSeconds(30));\n            if (n == 0) return error.NoProgress;\n            offset += n;\n        }\n    }\n    pub fn read(self: *Transport, out: []u8) !void {\n        var offset: usize = 0;\n        while (offset < out.len) {\n            const n = try self.connection.readWithTimeout(out[offset..], .fromSeconds(30));\n            if (n == 0) return error.EarlyEof;\n            offset += n;\n        }\n    }\n    pub fn drain(self: *Transport) !void {\n        try self.connection.closeWithTimeout(.fromSeconds(30));\n        {\n            const until = std.Io.Clock.Timestamp.fromNow(self.endpoint.impl.io, .{ .clock = .awake, .raw = .fromMilliseconds(500) });\n            while (true) {\n                _ = self.endpoint.poll(until) catch |err| switch (err) {\n                    error.Timeout => break,\n                    else => return err,\n                };\n            }\n        }\n    }\n    pub fn retransmissions(self: *Transport) u64 {\n        const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;\n        return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;\n    }\n};\n"
+        },
+        "optimize": "ReleaseFast",
+        "build_log": "zig-out/kcp-write-rate-final-postpull-verification.log",
+        "zig_version": "0.16.0",
+        "binary_sha256": "5488956361190b9d69ef27176ab52e3ee3e83e3a0e4c6c61fbbf4ddb4c145486"
+      }
+    },
+    "candidate": {
+      "sha256": "25a0370e70e2a8f010c92ff4bc7b846ac0408f235fdcf9e344c58e6e323745e0",
+      "source": {
+        "source_commit": "547de2b3dc62cb1741e356071a6cc18dac27510d",
+        "runtime_patch": "diff --git a/src/kcp/fec/codec.zig b/src/kcp/fec/codec.zig\nindex 379d21105..a9ef493cc 100644\n--- a/src/kcp/fec/codec.zig\n+++ b/src/kcp/fec/codec.zig\n@@ -60,6 +60,14 @@ pub const Codec = struct {\n     /// Missing buffers are supplied by the caller. All fallible work completes\n     /// before writing any recovered bytes, preserving buffers on allocation error.\n     pub fn reconstruct(self: *const Codec, shards: []const []u8, present: []bool) !void {\n+        return self.reconstructMode(shards, present, true);\n+    }\n+    /// Recover missing data only. Missing parity buffers and flags stay intact;\n+    /// packet receivers can deliver data without regenerating unused parity.\n+    pub fn reconstructData(self: *const Codec, shards: []const []u8, present: []bool) !void {\n+        return self.reconstructMode(shards, present, false);\n+    }\n+    fn reconstructMode(self: *const Codec, shards: []const []u8, present: []bool, comptime reconstruct_parity: bool) !void {\n         try self.validate(shards);\n         if (present.len != self.total()) return error.InvalidShardCount;\n         var selected: [256]usize = undefined;\n@@ -101,7 +109,9 @@ pub const Codec = struct {\n                 for (selected[0..count], 0..) |index, column| gf.addMul(inverse[row * count + column], shards[index], shards[row]);\n             }\n         }\n-        for (self.data_shards..self.total()) |row| if (!present[row]) self.codeRow(shards, row, self.data_shards);\n-        @memset(present, true);\n+        if (reconstruct_parity) {\n+            for (self.data_shards..self.total()) |row| if (!present[row]) self.codeRow(shards, row, self.data_shards);\n+            @memset(present, true);\n+        } else @memset(present[0..self.data_shards], true);\n     }\n };\ndiff --git a/src/kcp/fec/group.zig b/src/kcp/fec/group.zig\nindex 4ca85f3cf..5776aced3 100644\n--- a/src/kcp/fec/group.zig\n+++ b/src/kcp/fec/group.zig\n@@ -112,7 +112,7 @@ pub const Group = struct {\n         // Virtual data buffers are read only by actual reconstruction. Fully\n         // delivered physical groups compact before recovery and need no zeros.\n         for (self.real..self.data) |i| @memset(self.shards.?[i], 0);\n-        try self.codec.?.reconstruct(self.shards.?, self.present());\n+        try self.codec.?.reconstructData(self.shards.?, self.present());\n         for (0..self.real) |i| _ = try packet.dataPayload(self.shards.?[i]);\n     }\n     pub fn allDelivered(self: *Group) bool {\ndiff --git a/src/kcp/fec/mod.zig b/src/kcp/fec/mod.zig\nindex abb93e499..a5ab155fe 100644\n--- a/src/kcp/fec/mod.zig\n+++ b/src/kcp/fec/mod.zig\n@@ -11,4 +11,5 @@ test {\n     _ = @import(\"packet_test.zig\");\n     _ = @import(\"pipeline_test.zig\");\n     _ = @import(\"zeroing_test.zig\");\n+    _ = @import(\"recovery/mod.zig\");\n }\n",
+        "new_sources": {
+          "src/kcp/fec/recovery/codec_test.zig": "const std = @import(\"std\");\nconst Codec = @import(\"../codec.zig\").Codec;\nconst Golden = struct { data: usize, parity: usize, size: usize, shards: []const []const u8 };\n\ntest \"data-only maximum erasures match every pinned Reed-Solomon reference profile\" {\n    const allocator = std.testing.allocator;\n    const parsed = try std.json.parseFromSlice([]Golden, allocator, @embedFile(\"../fixtures/reedsolomon.json\"), .{});\n    defer parsed.deinit();\n    for (parsed.value) |case| {\n        var codec = try Codec.init(allocator, case.data, case.parity);\n        defer codec.deinit();\n        const storage = try allocator.alloc(u8, codec.total() * case.size);\n        defer allocator.free(storage);\n        const shards = try allocator.alloc([]u8, codec.total());\n        defer allocator.free(shards);\n        for (shards, case.shards, 0..) |*shard, hex, index| {\n            shard.* = storage[index * case.size ..][0..case.size];\n            _ = try std.fmt.hexToBytes(shard.*, hex);\n        }\n        var flags: [256]bool = @splat(true);\n        const missing_data = @min(case.data, case.parity);\n        for (0..missing_data) |index| {\n            @memset(shards[index], 0xa5);\n            flags[index] = false;\n        }\n        for (case.data..case.data + case.parity - missing_data) |index| {\n            @memset(shards[index], 0xa5);\n            flags[index] = false;\n        }\n        try codec.reconstructData(shards, flags[0..codec.total()]);\n        const expected = try allocator.alloc(u8, case.size);\n        defer allocator.free(expected);\n        for (0..case.data) |index| {\n            _ = try std.fmt.hexToBytes(expected, case.shards[index]);\n            try std.testing.expectEqualSlices(u8, expected, shards[index]);\n            try std.testing.expect(flags[index]);\n        }\n        for (case.data..case.data + case.parity - missing_data) |index| {\n            try std.testing.expect(!flags[index]);\n            for (shards[index]) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);\n        }\n    }\n}\n\ntest \"data-only recovery preserves missing parity for every bounded erasure\" {\n    var codec = try Codec.init(std.testing.allocator, 4, 2);\n    defer codec.deinit();\n    var encoded: [6][64]u8 = undefined;\n    for (encoded[0..4], 0..) |*shard, index| for (shard, 0..) |*byte, offset| {\n        byte.* = @truncate(index * 73 + offset * 11);\n    };\n    var originals: [6][]u8 = undefined;\n    for (&originals, 0..) |*shard, index| shard.* = &encoded[index];\n    try codec.encode(&originals);\n    for (0..64) |mask| {\n        if (@popCount(mask) > 2) continue;\n        var storage = encoded;\n        var shards: [6][]u8 = undefined;\n        var present: [6]bool = @splat(true);\n        for (&shards, 0..) |*shard, index| {\n            shard.* = &storage[index];\n            if (mask & (@as(usize, 1) << @intCast(index)) != 0) {\n                present[index] = false;\n                @memset(shard.*, 0xa5);\n            }\n        }\n        try codec.reconstructData(&shards, &present);\n        for (0..4) |index| {\n            try std.testing.expect(present[index]);\n            try std.testing.expectEqualSlices(u8, &encoded[index], shards[index]);\n        }\n        for (4..6) |index| {\n            if (mask & (@as(usize, 1) << @intCast(index)) == 0) continue;\n            try std.testing.expect(!present[index]);\n            for (shards[index]) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);\n        }\n    }\n}\n\ntest \"data-only recovery needs no allocation when every data shard is present\" {\n    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});\n    var codec = try Codec.init(failing.allocator(), 4, 2);\n    defer codec.deinit();\n    var storage: [6][65]u8 = @splat(@splat(0xa5));\n    var shards: [6][]u8 = undefined;\n    for (&shards, 0..) |*shard, index| shard.* = &storage[index];\n    var present = [_]bool{ true, true, true, true, false, false };\n    failing.fail_index = failing.alloc_index;\n    try codec.reconstructData(&shards, &present);\n    try std.testing.expectEqualDeep([_]bool{ true, true, true, true, false, false }, present);\n    for (storage[4..6]) |parity| for (parity) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);\n}\n\ntest \"decode allocation failures preserve both data buffers and missing flags\" {\n    var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{});\n    var codec = try Codec.init(failing.allocator(), 4, 2);\n    defer codec.deinit();\n    var encoded: [6][65]u8 = undefined;\n    var shards: [6][]u8 = undefined;\n    for (&shards, 0..) |*shard, index| {\n        shard.* = &encoded[index];\n        for (shard.*, 0..) |*byte, offset| byte.* = @truncate(index * 73 + offset * 11);\n    }\n    try codec.encode(&shards);\n    for (0..2) |index| {\n        @memset(shards[0], 0xa5);\n        @memset(shards[1], 0xa5);\n        const before = encoded;\n        var present = [_]bool{ false, false, true, true, true, true };\n        const flags = present;\n        failing.fail_index = failing.alloc_index + index;\n        try std.testing.expectError(error.OutOfMemory, codec.reconstructData(&shards, &present));\n        try std.testing.expectEqualDeep(before, encoded);\n        try std.testing.expectEqualDeep(flags, present);\n    }\n}\n",
+          "src/kcp/fec/recovery/mod.zig": "test {\n    _ = @import(\"codec_test.zig\");\n    _ = @import(\"pipeline_test.zig\");\n}\n",
+          "src/kcp/fec/recovery/pipeline_test.zig": "const std = @import(\"std\");\nconst fec = @import(\"../mod.zig\");\nconst Capture = struct {\n    frames: [6][128]u8 = undefined,\n    lengths: [6]usize = @splat(0),\n    count: usize = 0,\n    fn send(context: ?*anyopaque, bytes: []const u8) anyerror!void {\n        const self: *Capture = @ptrCast(@alignCast(context.?));\n        @memcpy(self.frames[self.count][0..bytes.len], bytes);\n        self.lengths[self.count] = bytes.len;\n        self.count += 1;\n    }\n    fn frame(self: *Capture, index: usize) []const u8 {\n        return self.frames[index][0..self.lengths[index]];\n    }\n};\nconst Received = struct {\n    fail_recovery: bool = true,\n    physical: usize = 0,\n    recovered: usize = 0,\n    fn receive(context: ?*anyopaque, bytes: []const u8, recovered: bool) anyerror!void {\n        const self: *Received = @ptrCast(@alignCast(context.?));\n        if (recovered) {\n            try std.testing.expectEqualStrings(\"lost\", bytes);\n            if (self.fail_recovery) return error.InjectedDeliveryFailure;\n            self.recovered += 1;\n        } else {\n            try std.testing.expect(std.mem.eql(u8, bytes, \"second\") or std.mem.eql(u8, bytes, \"third\"));\n            self.physical += 1;\n        }\n    }\n};\n\ntest \"packet recovery leaves absent parity untouched across callback failure and retry\" {\n    const allocator = std.testing.allocator;\n    var codec = try fec.Codec.init(allocator, 4, 2);\n    defer codec.deinit();\n    var capture: Capture = .{};\n    var encoder = try fec.Encoder.initShared(allocator, .{ .data_shards = 4, .parity_shards = 2, .max_payload = 64 }, .{ .context = &capture, .send = Capture.send }, codec);\n    defer encoder.deinit();\n    try encoder.push(\"lost\", 0);\n    try encoder.push(\"second\", 0);\n    try encoder.push(\"third\", 0);\n    try encoder.finish();\n    var decoder = try fec.Decoder.initShared(allocator, .{ .max_payload = 64, .max_shards = 6 }, codec);\n    defer decoder.deinit();\n    var received: Received = .{};\n    const delivery: @import(\"../decoder.zig\").Delivery = .{ .context = &received, .receive = Received.receive };\n    _ = try decoder.push(capture.frame(1), 1, delivery);\n    _ = try decoder.push(capture.frame(2), 1, delivery);\n    const group = &decoder.groups.items[0];\n    const parity = group.storage.?[5 * group.stride ..][0..group.stride];\n    @memset(parity, 0xa5);\n    try std.testing.expectError(error.InjectedDeliveryFailure, decoder.push(capture.frame(3), 2, delivery));\n    try std.testing.expect(group.present()[0]);\n    try std.testing.expect(!group.present()[5]);\n    for (parity) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);\n    try std.testing.expect(!group.completed);\n    try std.testing.expectEqual(@as(usize, 2), received.physical);\n    try std.testing.expectEqual(@as(usize, 0), received.recovered);\n    received.fail_recovery = false;\n    try decoder.drain(delivery);\n    try std.testing.expectEqual(@as(usize, 1), received.recovered);\n    try std.testing.expectEqual(@as(usize, 0), decoder.retained_bytes);\n    _ = try decoder.push(capture.frame(4), 3, delivery);\n    try std.testing.expectEqual(@as(usize, 1), received.recovered);\n    try std.testing.expectEqual(@as(u64, 1), decoder.stats.recovered);\n}\n"
+        },
+        "runtime_sources": {
+          "src/kcp/ack.zig": "7a8ac975af5a5a11a7142e1ad0b3b40b020569b6dddef0a72d21ec44fbe4f7f1",
+          "src/kcp/ack_test.zig": "69f44f3aa69bdc7b521234fc23ec65f74d5e74cc220ed8a495dcec91a5126931",
+          "src/kcp/configure.zig": "28dae861d7fa3bb2d03a7d7a691a0c3fcf202b4c8dd47b405591d4f3c4d95225",
+          "src/kcp/configure_test.zig": "af5308160f3b46c95a0eba0cbf41efcf60cb9bdb74622f061ab55de3962de6cc",
+          "src/kcp/crypto/context.zig": "89feb3e9b0402ddf37e4cda183388636273efe449908b029a9db0565a765e7d0",
+          "src/kcp/crypto/context_test.zig": "5d0594b977eb982f425fef21e907f86e3e92d43a7a6e8b276424533bfa9854e1",
+          "src/kcp/crypto/keys.zig": "a644e743ee0e65abf467988c07a87f9f67b63e441bd4ae5a2930b60f829903d5",
+          "src/kcp/crypto/mod.zig": "4a5602a43b841131497228d7c561fdebdf621bd561b84c8c9e56e92cda688ed7",
+          "src/kcp/crypto/replay.zig": "f0a1ad18fa0584880e22a7ba139e22b3f519864ee84a42c9a962eac3d4caf1b1",
+          "src/kcp/crypto/wire.zig": "d592295054ff060a0f871538aaec4bc34573b12ebf068039ecd95eb6f2a02a02",
+          "src/kcp/fec/codec.zig": "453d591161fb216fe0b398c417c049414c47a501c2c60fbe33c2fdd26c1068d7",
+          "src/kcp/fec/codec_test.zig": "c84b02b7ed63e1e69d9567cd191ee2b7b8bdd52e663601a7f860be089fd97bf8",
+          "src/kcp/fec/decoder.zig": "b2972fd6efdba75aa06519c56ed664c3d7d766725765a37b286d023a66f97b9f",
+          "src/kcp/fec/encoder.zig": "dcab5ee7fd13f1ed189ece00b3744c0da11fffc9994e3962614653428c94ccd5",
+          "src/kcp/fec/gf256.zig": "d115e2e6d3452451a5a44bfa753effce3e4ae93ae051e5bd31cb11f5648b2a8c",
+          "src/kcp/fec/group.zig": "747ef2a02f73e0430a5b232ceef33aef5d1e488f28f9f74b2530fe89cc96c7b8",
+          "src/kcp/fec/matrix.zig": "b747f2193d76a9417c20991d00caf1081a9dc3fc4085a1dcd46b0d2a7e9724b3",
+          "src/kcp/fec/mod.zig": "20380bbdaaba8822d6f885de7a41438905871017f620d19cd4d2a0d96df73a01",
+          "src/kcp/fec/packet.zig": "a24d3074f098df4a5dc3a44dc77287135d6d39baa716280622ddc36fee61c7c3",
+          "src/kcp/fec/packet_test.zig": "6cb9b0dc51a9397072248d627093c6194f5a6d719ce86164291cd9b62650a8a5",
+          "src/kcp/fec/pipeline_test.zig": "f901f3516a5ab1996cad281dc4dc28d1108804db43daabf77b2a935140eb2a9f",
+          "src/kcp/fec/prepared_test.zig": "a1fa6c9026eb67f4c8e2ad306e3d8508c8b33b13dfa25a558d724d38c7d604c0",
+          "src/kcp/fec/recovery/codec_test.zig": "77525fb969a6fc065cd0abda4de3b2cfd817552b8ec191f6d02dce0c88755f13",
+          "src/kcp/fec/recovery/mod.zig": "9320c5f2c887e66c07603652fc1b0663ace614d4a4a21ec51e0ecb21fc84eeee",
+          "src/kcp/fec/recovery/pipeline_test.zig": "0a891801c109aa0b55449e4d4acf81c44ea720767615259ccceb974fadeffe7d",
+          "src/kcp/fec/vector.zig": "4dae6fff097b082854b819798475c795c0214af29ffa8a44258fb0bdb1de69f6",
+          "src/kcp/fec/zeroing_test.zig": "fd637d2010c4faf27a14221b62c4d432a857dd9d43464315f9f0d7d9ac789076",
+          "src/kcp/flush.zig": "aa020c7af02a495e9a2ea727c5a4f2a16ecbc16794a960179852515b3e27016d",
+          "src/kcp/handshake/mod.zig": "d78bb2cec874cdd34182b63787fdc10d37632035ee43618ebd62bf027f425b08",
+          "src/kcp/handshake/protocol.zig": "f6835c0c0274816089e13881ec08b9878df06212477d91527b866e7d702bd7ad",
+          "src/kcp/handshake/protocol_test.zig": "c245f47048b9d357674521b7b9b4695763d8ced3fd2691e7872b0e21ecb96b47",
+          "src/kcp/handshake/wire.zig": "6778e706e54cb034796a5a931d23f18f996f6bae43a87bec54c5d2d8e1ef48e7",
+          "src/kcp/mod.zig": "2d8a7b313a2b030325430a0dd5e4a9c551b199b6fcd04ab72833e2bd9e529088",
+          "src/kcp/output.zig": "da7f086c339bbb35b764ac66de8e00e847b94539512d224f960f5ebf876b62c6",
+          "src/kcp/receive.zig": "754fa8d65ba13657216cefc91ea6f7643e5d19db65ea24d858111c0e9ff21b85",
+          "src/kcp/runtime/ack_fec_test.zig": "3ca33b08d45341a701d836f7f6c3b759121c3cf3f9f88581ea1c59313a609bcc",
+          "src/kcp/runtime/admission.zig": "dbf8359aac7bae6b0960c61bf24d726f6d72a95b06cce5aa8fb674c01361d558",
+          "src/kcp/runtime/close_test.zig": "396a6c404e2d7e77cf41a405be3fd85595adfeda42c424a1f82fa61da4a1fa64",
+          "src/kcp/runtime/concurrency_test.zig": "3c1d32a25a679b77173079969c049aaadc06666c2a323f4cf04a97674f6b845c",
+          "src/kcp/runtime/connection.zig": "c0c4cbe017f51219afefbc51ce9d7b693a4c80973d179db5e59c839d4cfcee21",
+          "src/kcp/runtime/datagrams.zig": "cb956481191abc992cdff2114c4c58792b2a574a32ce3e0654fcf55cfe2ef74c",
+          "src/kcp/runtime/datagrams_test.zig": "037434ec4327cca352924f8520922d9183f85cb76acf7918f758565a6551d618",
+          "src/kcp/runtime/endpoint.zig": "8d4310e32cc6187ce6e79f11402388e3ab3d14d51bdb530d27ad046b718b12b3",
+          "src/kcp/runtime/fast_socket.zig": "96ca45741064612d5e0cee67d82d662495d5d2c6144097a2c3371d0f0f26831f",
+          "src/kcp/runtime/fast_socket_test.zig": "72d58a5682b770e135424287a8eea3f5067881dc836ba5fabb49db85539520e5",
+          "src/kcp/runtime/generation_test.zig": "9c4807fd800c04dd60bfd3814765fff878f1325686d22b2a32d667388c4b431d",
+          "src/kcp/runtime/handshake_retry_test.zig": "a60869f85f7a6b944ec8e17c9d965b1f5d96b067a898b52000e7ee8277364762",
+          "src/kcp/runtime/lifecycle_test.zig": "090a7fe6cc81a2429ff07b1edb062ff5c9f57880bf54f5846f03f889f50bec25",
+          "src/kcp/runtime/linux_address.zig": "162ca870a0109fe847d17deafa7415a4b8888842ae4df1404b9e88186bb66186",
+          "src/kcp/runtime/linux_error.zig": "7414fc9d0415fafe92bc3288f13fcecc186420a6b13b7bf658820b5c6f169100",
+          "src/kcp/runtime/linux_socket.zig": "e398a835f03fa089f3e6dd30243ddadb5a9090f469abd2e77fb3ee32393a5457",
+          "src/kcp/runtime/linux_source_socket.zig": "b05c7137d8082ffc5523552c6ee15fae5326358aad3a5aa3cdc21fc8a1eeaca0",
+          "src/kcp/runtime/mod.zig": "39c92e3e2933e2d01a41a1f54ae2540836de8166a4ace3bd4aab11688f3c2e2b",
+          "src/kcp/runtime/owner.zig": "887c1359d65f658b56253ff2981dd7a8b3550f6a05d056ce7dbd3ec90412694e",
+          "src/kcp/runtime/peer.zig": "7839766a7367719e1561a48a9f4db88bf034dece3a0b7f971474d566372b9888",
+          "src/kcp/runtime/pump.zig": "40653ab96f2285c387bd1483e537dc3e985307e5d396686a87cf04684b9c1296",
+          "src/kcp/runtime/rates/bucket.zig": "a0affc3ff40884e437c8905212c8998a46374cf37002e10032777b29e1040cb5",
+          "src/kcp/runtime/rates/lifecycle_test.zig": "f8e7b3658f3416a41de9fa42e01d808deccd2c9ae053810beea4f1b6fd7ffa19",
+          "src/kcp/runtime/rates/limits.zig": "727fac7995ef9f3d7f2890f1f81c0157b50fb7280f247118f11cb99340057c6f",
+          "src/kcp/runtime/rates/mod.zig": "3c2c9b169f3ed68b027239fffea62a40967ee51164a51511c36e3a440a0047a3",
+          "src/kcp/runtime/rates/runtime_test.zig": "7997f838431b73542c1f017a0687e9303b47e11974dbb169940f2734293327d8",
+          "src/kcp/runtime/rates/test_support.zig": "69c0fe11730726da4aaff7a09636d634fab0278b694b5c8bdb2c848adb33143b",
+          "src/kcp/runtime/runtime_test.zig": "e2657e6c1dac9241a16eafb9f3bc0d041b1909f5715ed32bf5f0b9fb2fa434be",
+          "src/kcp/runtime/socket.zig": "a9d79694b50e89df45e026cce78190a15de35997473fdd7547684c429ea8d206",
+          "src/kcp/runtime/source_info.zig": "ad89941f471823e6f8101989c13f2c0947eca1e2429762b29b084fbf5753e1a3",
+          "src/kcp/runtime/source_socket.zig": "f39b04bccc4c3021e2306a8344001ae8305abf007ededc35c4f0f813652f555c",
+          "src/kcp/runtime/source_test.zig": "d48b9833c38278cc67a0a230065b5429377eb227f48ae54a72dc4ef608856ac1",
+          "src/kcp/runtime/timer_queue.zig": "429aeabcf0cda63fa7b5e704d20dacfa6dda02e8142c2224efbaa7bd6344fb68",
+          "src/kcp/runtime/timer_test.zig": "11fa4b8dba58f091c1599ff8df399d6581bff3be5f000d81b0a0f43f3733757d",
+          "src/kcp/runtime/types.zig": "37010b9f27ee63ede981c89b62701780ee0cfcf87bd6b802cededf9764b6950d",
+          "src/kcp/runtime/udp/batch_test.zig": "f95938cc5a519654d76af05cfced4df161f8acbe07a95bc189c2d1b355818679",
+          "src/kcp/runtime/udp/linux_batch.zig": "a2683671f5ec9b7e83afc85f23d1499afa5b1370ac2413275d70dc4edb3c146b",
+          "src/kcp/runtime/udp/native.zig": "0cdc1cdf078d9fbfd9db7f1ad2cec9874e502b3f0123f71ac1564647fcb7b128",
+          "src/kcp/runtime/udp/options_test.zig": "5a80bee38270b7aef46341e63bd7175250d99cc20fe37a35ae1b0b33504e03cc",
+          "src/kcp/runtime/udp/prompt_test.zig": "816ab6a81768a9e1c80a0524b65c7e0155fd7f264faee299bd088bd18eadb593",
+          "src/kcp/runtime/udp/reader_dispatch.zig": "e95d8a5cf5dc0034618e4f2fc1c5717e6c002722f6366550ba2dfa19f7dba6e2",
+          "src/kcp/runtime/udp/reader_pool.zig": "8a33dafc91bec4db138777bd8e65e2fc19ebc14f1d104acc4b0fa119df2417ac",
+          "src/kcp/runtime/udp/reader_socket.zig": "1de87df620977949e60ab800a2e6bccbe291165d6fcd363c38b28eb6c600d2c2",
+          "src/kcp/runtime/udp/reader_test.zig": "cfefece7d45f7a275042460f77afee0cdffcac97a6e489821925157e88b066e5",
+          "src/kcp/runtime/udp/receive.zig": "aeb42db6abe34a2df24f3ebb140c88f412601a023e625e6acfb586f39a6b39e9",
+          "src/kcp/runtime/udp/transmit.zig": "b7fabc91954d466d7e2470db3d59f88d4f30943418fc984680e688b74784518f",
+          "src/kcp/runtime/udp/types.zig": "7e8c1e673e299f6a4395da4e3bc5904477bb4f131d65000fdd12310d6f5fc666",
+          "src/kcp/session.zig": "38310d64bbf973cf9be7dcb6a86ce1c14a8d7065318a1a83f83f0e71b61ff5b2",
+          "src/kcp/session_test.zig": "2b64c93be70c5cb48d381967ea56e2da057b79d5a2ea2189f1c7f4cec339b956",
+          "src/kcp/state.zig": "dfe5c78877189a32ee874e0aaabe092b9236d062388b7335d9fffd1df4908f1d",
+          "src/kcp/wire.zig": "6f5ed5b1655291384a20932339314e63681b56fed076043c62a08b7eb683afa4"
+        },
+        "workload_sources": {
+          "tools/interop/kcp/bench_peer.zig": "//! KCP / encrypted QUIC established-connection application measurements.\nconst std = @import(\"std\");\nconst netz = @import(\"netz\");\nconst transport = @import(\"transport.zig\");\nconst Mode = enum { echo, bulk };\npub fn main(init: std.process.Init) !void {\n    return run(init, transport);\n}\n\npub fn run(init: std.process.Init, comptime implementation: type) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    if (args.len != 10) return error.InvalidArgument;\n    const server = std.mem.eql(u8, args[1], \"server\");\n    if (!server and !std.mem.eql(u8, args[1], \"client\")) return error.InvalidArgument;\n    const protocol = std.meta.stringToEnum(implementation.Protocol, args[2]) orelse return error.InvalidArgument;\n    const own_port = try std.fmt.parseInt(u16, args[3], 10);\n    const peer_port = try std.fmt.parseInt(u16, args[4], 10);\n    const mode = std.meta.stringToEnum(Mode, args[5]) orelse return error.InvalidArgument;\n    const iterations = try std.fmt.parseInt(usize, args[6], 10);\n    const warmup = try std.fmt.parseInt(usize, args[7], 10);\n    const payload_size = try std.fmt.parseInt(usize, args[8], 10);\n    const total = try std.fmt.parseInt(usize, args[9], 10);\n    if (iterations == 0 or iterations > 100000 or warmup > 10000 or payload_size == 0 or payload_size > 32768 or total == 0 or total > 1024 * 1024 * 1024) return error.InvalidArgument;\n    const allocator = std.heap.c_allocator;\n    var backend = try netz.runtime.Backend.initWithExecutors(allocator, 1);\n    defer backend.deinit();\n    const io = backend.io();\n    var traffic: netz.quic.runtime.SocketTrafficCounters = .{};\n    var endpoint = if (comptime @hasDecl(implementation, \"bindEndpoint\"))\n        try implementation.bindEndpoint(allocator, io, own_port, protocol)\n    else\n        try netz.quic.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(own_port) }, .{\n            .max_datagram_size = implementation.mtu,\n            .enable_gso_send = false,\n            .enable_gro_receive = false,\n            .socket_traffic_counters = &traffic,\n        });\n    defer endpoint.deinit();\n    var peer: implementation.Transport = undefined;\n    try peer.init(&endpoint, .{ .ip4 = .loopback(peer_port) }, protocol, server);\n    defer peer.deinit();\n    const payload = try allocator.alloc(u8, payload_size);\n    defer allocator.free(payload);\n    const out = try allocator.alloc(u8, payload_size);\n    defer allocator.free(out);\n    for (payload, 0..) |*b, i| b.* = @truncate(i * 17 + 3);\n    // Untimed READY exchange brings both processes into the application phase.\n    if (server) {\n        var ready: [1]u8 = undefined;\n        try peer.read(&ready);\n        if (ready[0] != 0x55) return error.InvalidReady;\n        try peer.write(&ready);\n    } else {\n        try peer.write(&.{0x55});\n        var ready: [1]u8 = undefined;\n        try peer.read(&ready);\n        if (ready[0] != 0x55) return error.InvalidReady;\n    }\n    const samples = try allocator.alloc(u64, iterations);\n    defer allocator.free(samples);\n    var checksum: u64 = 0;\n    var elapsed_ns: u64 = 0;\n    if (mode == .echo) {\n        for (0..iterations + warmup) |i| {\n            if (payload.len >= 8) std.mem.writeInt(u64, payload[0..8], i, .little);\n            const started = implementation.nowNs(io);\n            if (server) {\n                try peer.read(out);\n                if (!std.mem.eql(u8, payload, out)) return error.PayloadMismatch;\n                try peer.write(out);\n            } else {\n                try peer.write(payload);\n                try peer.read(out);\n                if (!std.mem.eql(u8, payload, out)) return error.PayloadMismatch;\n            }\n            const elapsed = implementation.nowNs(io) - started;\n            if (i >= warmup) {\n                samples[i - warmup] = elapsed;\n                elapsed_ns += elapsed;\n                for (out) |b| checksum += b;\n            }\n        }\n        // Ensure last echo reaches the client before terminating the server.\n        if (server) {\n            var done: [1]u8 = undefined;\n            try peer.read(&done);\n            if (done[0] != 0x7f) return error.InvalidDone;\n        } else try peer.write(&.{0x7f});\n    } else {\n        const started = implementation.nowNs(io);\n        var processed: usize = 0;\n        while (processed < total) {\n            if (payload.len >= 8) std.mem.writeInt(u64, payload[0..8], processed, .little);\n            const count = @min(payload_size, total - processed);\n            if (server) {\n                try peer.read(out[0..count]);\n                if (!std.mem.eql(u8, payload[0..count], out[0..count])) return error.PayloadMismatch;\n            } else try peer.write(payload[0..count]);\n            for (payload[0..count]) |b| checksum += b;\n            processed += count;\n        }\n        var receipt: [16]u8 = undefined;\n        if (server) {\n            std.mem.writeInt(u64, receipt[0..8], total, .little);\n            std.mem.writeInt(u64, receipt[8..16], checksum, .little);\n            try peer.write(&receipt);\n            var ack: [1]u8 = undefined;\n            try peer.read(&ack);\n            if (ack[0] != 0x7f) return error.InvalidDone;\n        } else {\n            try peer.read(&receipt);\n            if (std.mem.readInt(u64, receipt[0..8], .little) != total or std.mem.readInt(u64, receipt[8..16], .little) != checksum) return error.InvalidReceipt;\n            elapsed_ns = implementation.nowNs(io) - started;\n            try peer.write(&.{0x7f});\n        }\n    }\n    try peer.drain();\n    if (mode == .echo) std.mem.sort(u64, samples, {}, std.sort.asc(u64));\n    const stats = if (comptime @hasDecl(implementation, \"traffic\")) implementation.traffic(&endpoint) else traffic.stats();\n    const retransmits = peer.retransmissions();\n    std.debug.print(\"{{\\\"protocol\\\":\\\"{s}\\\",\\\"role\\\":\\\"{s}\\\",\\\"mode\\\":\\\"{s}\\\",\\\"iterations\\\":{d},\\\"warmup\\\":{d},\\\"payload_bytes\\\":{d},\\\"total_bytes\\\":{d},\\\"checksum\\\":{d},\\\"elapsed_ns\\\":{d},\\\"p50_ns\\\":{d},\\\"p99_ns\\\":{d},\\\"sent_bytes\\\":{d},\\\"sent_datagrams\\\":{d},\\\"received_bytes\\\":{d},\\\"received_datagrams\\\":{d},\\\"kcp_retransmits\\\":{d}}}\\n\", .{\n        @tagName(protocol),       if (server) \"server\" else \"client\", @tagName(mode),                                          iterations,                                                            warmup,           payload_size,         if (mode == .bulk) total else iterations * payload_size,\n        checksum,                 elapsed_ns,                         if (mode == .echo) samples[(iterations - 1) / 2] else 0, if (mode == .echo) samples[((iterations * 99 + 99) / 100) - 1] else 0, stats.sent_bytes, stats.sent_datagrams, stats.received_bytes,\n        stats.received_datagrams, retransmits,\n    });\n}\n",
+          "tools/interop/kcp/native/peer.zig": "const std = @import(\"std\");\npub fn main(init: std.process.Init) !void {\n    const transport = @import(\"transport.zig\");\n    if (init.environ_map.get(\"NETZ_KCP_WRITE_RATE\")) |value| transport.write_rate.bytes_per_second = try std.fmt.parseInt(u64, value, 10);\n    if (init.environ_map.get(\"NETZ_KCP_WRITE_BURST\")) |value| transport.write_rate.burst_bytes = try std.fmt.parseInt(u64, value, 10);\n    try transport.write_rate.validate();\n    return @import(\"kcp_workload\").run(init, transport);\n}\n",
+          "tools/interop/kcp/native/transport.zig": "//! Native authenticated UDP fixture using the same verified application workload.\nconst std = @import(\"std\");\nconst netz = @import(\"netz\");\npub const Protocol = enum { native, native_fec, native_immediate, native_fec_immediate, native_cc, native_fec_cc };\npub const mtu = 1280;\npub var write_rate: netz.kcp.runtime.WriteRateLimit = .{};\npub fn nowNs(io: std.Io) u64 {\n    return @intCast(std.Io.Clock.awake.now(io).nanoseconds);\n}\npub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protocol: Protocol) !netz.kcp.runtime.Endpoint {\n    const fec = protocol == .native_fec or protocol == .native_fec_immediate or protocol == .native_fec_cc;\n    const immediate = protocol != .native and protocol != .native_fec;\n    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc });\n}\npub fn traffic(endpoint: *netz.kcp.runtime.Endpoint) netz.kcp.runtime.Stats {\n    return endpoint.stats();\n}\npub const Transport = struct {\n    endpoint: *netz.kcp.runtime.Endpoint,\n    connection: netz.kcp.runtime.Connection,\n    server: bool,\n    pub fn init(self: *Transport, endpoint: *netz.kcp.runtime.Endpoint, peer: std.Io.net.IpAddress, protocol: Protocol, server: bool) !void {\n        _ = protocol;\n        self.* = .{ .endpoint = endpoint, .connection = if (server) try endpoint.acceptWithTimeout(.fromSeconds(30)) else try endpoint.connectWithTimeout(peer, .fromSeconds(30)), .server = server };\n        if (write_rate.bytes_per_second > 0) {\n            try self.connection.setWriteRateLimit(write_rate);\n            const effective = try self.connection.writeRateLimit();\n            std.debug.print(\"{{\\\"write_rate\\\":{{\\\"bytes_per_second\\\":{d},\\\"burst_bytes\\\":{d},\\\"policy\\\":\\\"before_arq\\\"}}}}\\n\", .{ effective.bytes_per_second, effective.burst_bytes });\n        }\n    }\n    pub fn deinit(self: *Transport) void {\n        self.connection.abort();\n    }\n    pub fn write(self: *Transport, bytes: []const u8) !void {\n        var offset: usize = 0;\n        while (offset < bytes.len) {\n            const n = try self.connection.sendWithTimeout(bytes[offset..], .fromSeconds(30));\n            if (n == 0) return error.NoProgress;\n            offset += n;\n        }\n    }\n    pub fn read(self: *Transport, out: []u8) !void {\n        var offset: usize = 0;\n        while (offset < out.len) {\n            const n = try self.connection.readWithTimeout(out[offset..], .fromSeconds(30));\n            if (n == 0) return error.EarlyEof;\n            offset += n;\n        }\n    }\n    pub fn drain(self: *Transport) !void {\n        try self.connection.closeWithTimeout(.fromSeconds(30));\n        {\n            const until = std.Io.Clock.Timestamp.fromNow(self.endpoint.impl.io, .{ .clock = .awake, .raw = .fromMilliseconds(500) });\n            while (true) {\n                _ = self.endpoint.poll(until) catch |err| switch (err) {\n                    error.Timeout => break,\n                    else => return err,\n                };\n            }\n        }\n    }\n    pub fn retransmissions(self: *Transport) u64 {\n        const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;\n        return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;\n    }\n};\n"
+        },
+        "optimize": "ReleaseFast",
+        "zig_version": "0.16.0",
+        "build_log": "zig-out/kcp-data-recovery-release.log",
+        "binary_sha256": "25a0370e70e2a8f010c92ff4bc7b846ac0408f235fdcf9e344c58e6e323745e0"
+      }
+    }
+  },
+  "trials": [
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17983016,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.011715,
+          "system_s": 0.005755,
+          "max_rss_kib": 25380
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.016375,
+          "max_rss_kib": 25380
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 222.4320992652178,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17188628,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.012511,
+          "system_s": 0.004587,
+          "max_rss_kib": 25636
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003987,
+          "system_s": 0.012166999999999999,
+          "max_rss_kib": 25636
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 232.7120000502658,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16645320,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.01367,
+          "system_s": 0.003779,
+          "max_rss_kib": 25636
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.010273,
+          "system_s": 0.007006999999999999,
+          "max_rss_kib": 25636
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 240.30778621258108,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16684350,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003457,
+          "system_s": 0.013854,
+          "max_rss_kib": 25636
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004363,
+          "system_s": 0.013151999999999999,
+          "max_rss_kib": 25636
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 239.7456298866902,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16998307,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010136,
+          "system_s": 0.006966,
+          "max_rss_kib": 25764
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.012296999999999999,
+          "system_s": 0.0039299999999999995,
+          "max_rss_kib": 25764
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 235.3175525068467,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17255780,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006523999999999999,
+          "system_s": 0.010413,
+          "max_rss_kib": 25764
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003962,
+          "system_s": 0.012301,
+          "max_rss_kib": 25764
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 231.80638603412885,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16538076,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.005292,
+          "system_s": 0.011486999999999999,
+          "max_rss_kib": 25764
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011352,
+          "system_s": 0.005761,
+          "max_rss_kib": 25764
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 241.86610340888504,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17412055,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.012364,
+          "system_s": 0.004612,
+          "max_rss_kib": 25764
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.013156999999999999,
+          "system_s": 0.003215,
+          "max_rss_kib": 25764
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 229.72589967123352,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17098061,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.012761,
+          "system_s": 0.004151,
+          "max_rss_kib": 25892
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011028,
+          "system_s": 0.00531,
+          "max_rss_kib": 25892
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 233.944656063632,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236838,
+          "sent_datagrams": 3480,
+          "received_bytes": 4431051,
+          "received_datagrams": 3480,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16548213,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4431051,
+          "sent_datagrams": 3480,
+          "received_bytes": 236838,
+          "received_datagrams": 3480,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006711,
+          "system_s": 0.010258999999999999,
+          "max_rss_kib": 25892
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.010064,
+          "system_s": 0.006578,
+          "max_rss_kib": 25892
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 241.71794259597698,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16709888,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.007123,
+          "system_s": 0.010034999999999999,
+          "max_rss_kib": 25892
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004299,
+          "system_s": 0.012905,
+          "max_rss_kib": 25892
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 239.37922264948753,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16580517,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010111,
+          "system_s": 0.006934,
+          "max_rss_kib": 25892
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003002,
+          "system_s": 0.014249,
+          "max_rss_kib": 25892
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 241.2470009228301,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16669940,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.008638,
+          "system_s": 0.008317,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.017405999999999998,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 239.9528732556926,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17348006,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006698,
+          "system_s": 0.010173999999999999,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.009783,
+          "system_s": 0.006706999999999999,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 230.57404983604457,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16392796,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013581,
+          "system_s": 0.003685,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.016641,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 244.00962471563727,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236786,
+          "sent_datagrams": 3479,
+          "received_bytes": 4430930,
+          "received_datagrams": 3478,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17356986,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430930,
+          "sent_datagrams": 3478,
+          "received_bytes": 236786,
+          "received_datagrams": 3479,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006914999999999999,
+          "system_s": 0.010768999999999999,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011732999999999999,
+          "system_s": 0.005889999999999999,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 230.45475752529845,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16667054,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003374,
+          "system_s": 0.014069,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002791,
+          "system_s": 0.014615,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 239.9944225296204,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18444630,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010331,
+          "system_s": 0.007018,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004163,
+          "system_s": 0.013005,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 216.86528816246246,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16681526,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.008452,
+          "system_s": 0.00887,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006823,
+          "system_s": 0.010702999999999999,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 239.78621620108376,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16672163,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013059999999999999,
+          "system_s": 0.0042239999999999995,
+          "max_rss_kib": 26020
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004301,
+          "system_s": 0.01315,
+          "max_rss_kib": 26020
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 239.92087889255882,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16848648,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010001,
+          "system_s": 0.007233,
+          "max_rss_kib": 26148
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.012889999999999999,
+          "system_s": 0.004262,
+          "max_rss_kib": 26148
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 237.40777301537784,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18461458,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006875999999999999,
+          "system_s": 0.01047,
+          "max_rss_kib": 26148
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.008558,
+          "system_s": 0.008761,
+          "max_rss_kib": 26148
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 216.66761097633784,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16642741,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004247,
+          "system_s": 0.01307,
+          "max_rss_kib": 26148
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006724,
+          "system_s": 0.010558999999999999,
+          "max_rss_kib": 26148
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 240.3450248970407,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16599857,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0027489999999999997,
+          "system_s": 0.014603,
+          "max_rss_kib": 26148
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006821,
+          "system_s": 0.010636999999999999,
+          "max_rss_kib": 26148
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 240.96593121253997,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18823574,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0043939999999999995,
+          "system_s": 0.01388,
+          "max_rss_kib": 26276
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.013810999999999999,
+          "system_s": 0.003704,
+          "max_rss_kib": 26276
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 212.49949664181733,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236226,
+          "sent_datagrams": 3471,
+          "received_bytes": 4430439,
+          "received_datagrams": 3471,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 17641792,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430439,
+          "sent_datagrams": 3471,
+          "received_bytes": 236226,
+          "received_datagrams": 3471,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.01095,
+          "system_s": 0.0072,
+          "max_rss_kib": 26276
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.017998,
+          "max_rss_kib": 26276
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 226.73433628511208,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18486908,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.009054999999999999,
+          "system_s": 0.009264999999999999,
+          "max_rss_kib": 26276
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.008385,
+          "system_s": 0.008849,
+          "max_rss_kib": 26276
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 216.36933553193427,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18524612,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013193999999999999,
+          "system_s": 0.004693,
+          "max_rss_kib": 26276
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.014763,
+          "system_s": 0.003136,
+          "max_rss_kib": 26276
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 215.92894901118578,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 16981065,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010359,
+          "system_s": 0.007298,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0070409999999999995,
+          "system_s": 0.010879,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 235.55648600367527,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18371239,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0060209999999999994,
+          "system_s": 0.011741999999999999,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.014100999999999999,
+          "system_s": 0.0028799999999999997,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 217.73164020129508,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18906156,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010520999999999999,
+          "system_s": 0.007153,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.00579,
+          "system_s": 0.011807,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 211.57129984540484,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 236174,
+          "sent_datagrams": 3470,
+          "received_bytes": 4430318,
+          "received_datagrams": 3469,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 18352152,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 4430318,
+          "sent_datagrams": 3469,
+          "received_bytes": 236174,
+          "received_datagrams": 3470,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.01735,
+          "system_s": 0.0,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011556,
+          "system_s": 0.005539,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 217.95809014659426,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21359611,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.008484,
+          "system_s": 0.012809,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.010350999999999999,
+          "system_s": 0.010097,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 187.26932807905538,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21463033,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004154,
+          "system_s": 0.017276,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.013124,
+          "system_s": 0.006456,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 186.36695009507744,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21144463,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.007058,
+          "system_s": 0.014154,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.010093999999999999,
+          "system_s": 0.010244,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.1748208502623,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21477781,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0215,
+          "system_s": 0.0,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.009929,
+          "system_s": 0.009779,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 186.2389787846333,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21517143,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0035619999999999996,
+          "system_s": 0.017854,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.007821,
+          "system_s": 0.011679,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 185.8982858458486,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21221243,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.017787,
+          "system_s": 0.003427,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004099,
+          "system_s": 0.016225,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 188.49037259504544,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21856778,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.014287,
+          "system_s": 0.007153,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.013288,
+          "system_s": 0.006536999999999999,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 183.0095908921251,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21156520,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010336999999999999,
+          "system_s": 0.010831,
+          "max_rss_kib": 26404
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011451999999999999,
+          "system_s": 0.008962,
+          "max_rss_kib": 26404
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.06701102071608,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21249953,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.014166,
+          "system_s": 0.0068189999999999995,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011866,
+          "system_s": 0.008154999999999999,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 188.23571045074783,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21810890,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.017023,
+          "system_s": 0.004118,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.009942999999999999,
+          "system_s": 0.009611,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 183.39462534541232,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21476327,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.007056,
+          "system_s": 0.014162,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.015264999999999999,
+          "system_s": 0.004079999999999999,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 186.2515876201736,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21348225,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0028989999999999997,
+          "system_s": 0.018579,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011396,
+          "system_s": 0.00902,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 187.36920751022626,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21504501,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010707,
+          "system_s": 0.010942,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003351,
+          "system_s": 0.017047,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 186.00757115917267,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21955421,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.014358999999999999,
+          "system_s": 0.007411,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.009883,
+          "system_s": 0.009805999999999999,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 182.1873513607414,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 22162899,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.014107,
+          "system_s": 0.007258,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.007880999999999999,
+          "system_s": 0.011975,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 180.48180429825538,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_fec_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 239031,
+          "sent_datagrams": 3511,
+          "received_bytes": 5815413,
+          "received_datagrams": 4557,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21694373,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5815413,
+          "sent_datagrams": 4557,
+          "received_bytes": 239031,
+          "received_datagrams": 3511,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.014355999999999999,
+          "system_s": 0.006953,
+          "max_rss_kib": 26532
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006562,
+          "system_s": 0.013054999999999999,
+          "max_rss_kib": 26532
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 184.37960848188607,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 22801487,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010418,
+          "system_s": 0.010622999999999999,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.01299,
+          "system_s": 0.006481,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 175.4271552552691,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 1,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21178833,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003904,
+          "system_s": 0.017255,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004086,
+          "system_s": 0.016352,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 188.8678191097687,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 24607668,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010554,
+          "system_s": 0.01051,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.008065,
+          "system_s": 0.011984999999999999,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 162.5509576933499,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 2,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21084525,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010282,
+          "system_s": 0.010733999999999999,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.012353,
+          "system_s": 0.008066,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.71259727217,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21093008,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013524999999999999,
+          "system_s": 0.007546,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0058249999999999994,
+          "system_s": 0.014639999999999999,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.63630033231865,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 3,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21163334,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003428,
+          "system_s": 0.01761,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006718,
+          "system_s": 0.01363,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.00613674575092,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21065131,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006803999999999999,
+          "system_s": 0.014169999999999999,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.008065,
+          "system_s": 0.012178,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.88725966147564,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 4,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21183370,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003446,
+          "system_s": 0.017697,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.012039999999999999,
+          "system_s": 0.008014,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 188.82736788339156,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21152050,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013911999999999999,
+          "system_s": 0.00737,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.016345,
+          "system_s": 0.004066,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.10696599147602,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 5,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21268419,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010223,
+          "system_s": 0.010626,
+          "max_rss_kib": 26660
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.012086,
+          "system_s": 0.008284999999999999,
+          "max_rss_kib": 26660
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 188.0722774927464,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21155476,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.017141999999999998,
+          "system_s": 0.003861,
+          "max_rss_kib": 26788
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.00997,
+          "system_s": 0.010326,
+          "max_rss_kib": 26788
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.07634127447665,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 6,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21066827,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010775999999999999,
+          "system_s": 0.010286,
+          "max_rss_kib": 26788
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005046,
+          "system_s": 0.015177,
+          "max_rss_kib": 26788
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.87197265160054,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 22270234,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.008978,
+          "system_s": 0.012138,
+          "max_rss_kib": 26788
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.008136,
+          "system_s": 0.012317,
+          "max_rss_kib": 26788
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 179.61194300877125,
+      "version": "baseline"
+    },
+    {
+      "condition": "loopback",
+      "pair": 7,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21458591,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010407,
+          "system_s": 0.010936999999999999,
+          "max_rss_kib": 26788
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003984,
+          "system_s": 0.016245,
+          "max_rss_kib": 26788
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 186.4055286761372,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21357817,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013902999999999999,
+          "system_s": 0.007353999999999999,
+          "max_rss_kib": 26788
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.015116999999999998,
+          "system_s": 0.00513,
+          "max_rss_kib": 26788
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 187.28505820608913,
+      "version": "candidate"
+    },
+    {
+      "condition": "loopback",
+      "pair": 8,
+      "protocol": "native_fec_cc",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "native_fec_cc",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 238623,
+          "sent_datagrams": 3505,
+          "received_bytes": 5811099,
+          "received_datagrams": 4548,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "native_fec_cc",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 4194304,
+          "checksum": 534721984,
+          "elapsed_ns": 21081415,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5811099,
+          "sent_datagrams": 4548,
+          "received_bytes": 238623,
+          "received_datagrams": 3505,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.017684,
+          "system_s": 0.0033859999999999997,
+          "max_rss_kib": 26788
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006764999999999999,
+          "system_s": 0.013522,
+          "max_rss_kib": 26788
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "relay": null,
+      "throughput_mib_s": 189.74058430138584,
+      "version": "baseline"
+    }
+  ],
+  "failures": [],
+  "summary": [
+    {
+      "protocol": "native_cc",
+      "pairs": 8,
+      "baseline_median": 236.48212950952654,
+      "candidate_median": 217.29846418187878,
+      "paired_speedup": 0.9840602121940951,
+      "wins": 2,
+      "bootstrap_median_ci95": [
+        0.9126390775853132,
+        1.002039497356724
+      ]
+    },
+    {
+      "protocol": "native_fec_cc",
+      "pairs": 8,
+      "baseline_median": 189.37163316189734,
+      "candidate_median": 188.47004830125755,
+      "paired_speedup": 0.9962433157311972,
+      "wins": 3,
+      "bootstrap_median_ci95": [
+        0.9870585088354301,
+        1.0378236856278216
+      ]
+    },
+    {
+      "protocol": "native_fec_immediate",
+      "pairs": 8,
+      "baseline_median": 186.75415343184434,
+      "candidate_median": 184.82310648279298,
+      "paired_speedup": 0.986748609830887,
+      "wins": 2,
+      "bootstrap_median_ci95": [
+        0.9742817922606551,
+        1.0139435753127184
+      ]
+    },
+    {
+      "protocol": "native_immediate",
+      "pairs": 8,
+      "baseline_median": 234.63110428523936,
+      "candidate_median": 239.84350443103432,
+      "paired_speedup": 1.0177859175245487,
+      "wins": 5,
+      "bootstrap_median_ci95": [
+        0.9850790285921587,
+        1.0528464737977985
+      ]
+    }
+  ],
+  "load_after": [
+    8.35888671875,
+    8.91259765625,
+    8.4501953125
+  ]
+}

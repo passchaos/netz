@@ -1,0 +1,7 @@
+1/6 data_test.test.data-only recovery preserves missing parity for every bounded erasure...OK
+2/6 data_test.test.data-only recovery needs no allocation when every data shard is present...OK
+3/6 data_test.test.decode allocation failures preserve both data buffers and missing flags...OK
+4/6 gf256.test.field multiplication and every nonzero inverse...OK
+5/6 vector.test.all coefficients tails and unaligned vectors match polynomial multiplication...OK
+6/6 vector.test.exact in place multiply XOR preserves source within each vector...OK
+All 6 tests passed.

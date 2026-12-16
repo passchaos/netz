@@ -102,6 +102,14 @@ All validation and fallible allocation complete before recovered bytes change.
 The codec does not guess corrupted shards; authenticated transport must decide
 which shards are present and valid before calling it.
 
+`reconstructData` recovers missing data while preserving absent parity buffers
+and their false presence flags. It shares the same validation and allocation
+failure guarantees as full reconstruction. Native packet groups use this path
+because application delivery consumes data shards. A failed delivery callback
+retains recovered data for `Decoder.drain` to retry; successful delivery compacts
+the group into its bounded duplicate tombstone. Generic `reconstruct` continues
+to restore both data and parity.
+
 The codec includes exact interoperability fixtures from
 `github.com/klauspost/reedsolomon v1.14.2`. Packet framing, group expiry and
 production UDP integration are tracked separately by the acceptance contract.

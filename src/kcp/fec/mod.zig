@@ -11,4 +11,5 @@ test {
     _ = @import("packet_test.zig");
     _ = @import("pipeline_test.zig");
     _ = @import("zeroing_test.zig");
+    _ = @import("recovery/mod.zig");
 }
