@@ -1,0 +1,24 @@
+test-kcp
++- run test
+   +- compile test Debug native 1 errors
+src/kcp/runtime/protection/settings.zig:13:12: error: invalid builtin function: '@Type'
+    return @Type(.{ .@"struct" = .{ .layout = .auto, .fields = &result, .decls = &.{}, .is_tuple = false } });
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -ODebug --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz --dep test_scope_options -Mroot=/nav_env/project-z/netz/src/test_scope.zig -ODebug --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/47d597d6f164817a78c1e653f7aa73ae/vort-br-record-optimal.o .zig-cache/o/b9ad8e890267de7552275819dcb06dad/vort-zstd-huffman-x2.o -ODebug -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -ODebug --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -ODebug -Mkron=/nav_env/project-z/kron/src/root.zig -ODebug -Mregexz=/nav_env/project-z/regexz/src/root.zig -ODebug -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -Mtest_scope_options=.zig-cache/c/065f740e16dd5e8d7d567407804e29c5/options.zig -ODebug -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --test-filter kcp. --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 6/9 steps succeeded (1 failed)
+test-kcp transitive failure
++- run test transitive failure
+   +- compile test Debug native 1 errors
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/342a0d5df9cfd68bc9128e310cda7f74/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x6982e72c -Z3eaad26b7c6a313b test-kcp -Doptimize=Debug --summary all

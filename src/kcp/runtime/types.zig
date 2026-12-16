@@ -15,6 +15,8 @@ pub const Options = struct {
     max_send_segments: usize = 512,
     congestion_control: bool = true,
     fec_protect_acks: bool = false,
+    /// Initial policy for every negotiated FEC connection, before first data.
+    fec_policy: @import("protection/parameters.zig").Policy = .{},
     udp_batch_size: u8 = 32,
     max_queued_datagrams: usize = 32,
     max_queued_datagram_bytes: usize = 65536,
@@ -22,6 +24,10 @@ pub const Options = struct {
     pub fn validate(self: Options) !void {
         if (self.udp_batch_size == 0 or self.udp_batch_size > @import("udp/types.zig").max_batch) return error.InvalidOptions;
         try self.parameters.validate();
+        try self.fec_policy.validate();
+        if (self.parameters.fec_data == 0) {
+            if (!std.meta.eql(self.fec_policy, @as(@TypeOf(self.fec_policy), .{}))) return error.FecDisabled;
+        } else if (self.fec_policy.min_parity_data_shards > self.parameters.fec_data) return error.InvalidFecPolicy;
         if (self.parameters.datagrams and (self.max_queued_datagrams == 0 or self.max_queued_datagrams > 65535 or self.max_queued_datagram_bytes == 0 or self.max_queued_datagram_bytes > 64 * 1024 * 1024)) return error.InvalidOptions;
         if (self.max_connections == 0 or self.max_connections > 65535 or self.max_pending == 0 or self.max_pending > self.max_connections or self.max_draining > 65535 or self.handshake_timeout_ms == 0 or self.drain_timeout_ms == 0 or self.send_window == 0 or self.max_send_segments == 0) return error.InvalidOptions;
     }

@@ -87,3 +87,13 @@ results do not establish unrestricted throughput leadership. Process-lifetime
 CPU comes from `wait4`; RSS comes from sampled `/proc/<pid>/status` VmHWM only
 after `/proc/<pid>/exe` matches the fixed peer binary. Missing peer RSS samples
 fail the run, and inherited controller `ru_maxrss` is retained only as raw data.
+
+`--native-fec-policy GROUP_MS RETAINED_MS MIN_DATA GAP_MS` configures the native
+initial FEC policy before the first application packet. Raw policy reports and
+the actual connection's getter must match the request; the independent checker
+also matches raw receipts. The settings apply only to native FEC cases. A
+500/500/10/500 experiment emits full-group parity, retaining a bounded native
+500 ms receiver age. Stock Go uses a 500 ms final-packet gap and group-distance
+retention without an elapsed age. Go includes pure ACKs in FEC, while native
+fixtures keep their AEAD and exclude them from FEC. Preserve all of these
+differences, measured losses and latency/resource tradeoffs in comparisons.

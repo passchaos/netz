@@ -4,13 +4,14 @@ const netz = @import("netz");
 pub const Protocol = enum { native, native_fec, native_immediate, native_fec_immediate, native_cc, native_fec_cc };
 pub const mtu = 1280;
 pub var write_rate: netz.kcp.runtime.WriteRateLimit = .{};
+pub var fec_policy: ?netz.kcp.runtime.FecPolicy = null;
 pub fn nowNs(io: std.Io) u64 {
     return @intCast(std.Io.Clock.awake.now(io).nanoseconds);
 }
 pub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protocol: Protocol) !netz.kcp.runtime.Endpoint {
     const fec = protocol == .native_fec or protocol == .native_fec_immediate or protocol == .native_fec_cc;
     const immediate = protocol != .native and protocol != .native_fec;
-    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc });
+    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .fec_policy = if (fec) fec_policy orelse .{} else .{}, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc });
 }
 pub fn traffic(endpoint: *netz.kcp.runtime.Endpoint) netz.kcp.runtime.Stats {
     return endpoint.stats();
@@ -22,6 +23,9 @@ pub const Transport = struct {
     pub fn init(self: *Transport, endpoint: *netz.kcp.runtime.Endpoint, peer: std.Io.net.IpAddress, protocol: Protocol, server: bool) !void {
         _ = protocol;
         self.* = .{ .endpoint = endpoint, .connection = if (server) try endpoint.acceptWithTimeout(.fromSeconds(30)) else try endpoint.connectWithTimeout(peer, .fromSeconds(30)), .server = server };
+        const protected = endpoint.impl.options.parameters.fec_data > 0;
+        try @import("kcp_fec_policy").verify(&self.connection, protected, fec_policy orelse .{});
+        @import("kcp_fec_policy").report(fec_policy orelse .{}, protected, 1);
         if (write_rate.bytes_per_second > 0) {
             try self.connection.setWriteRateLimit(write_rate);
             const effective = try self.connection.writeRateLimit();

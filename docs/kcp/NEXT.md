@@ -526,3 +526,40 @@ FEC policy continuation:
   loopback throughput. Refresh current profiles before optimizing repeated clock
   reads and shared broadcast wake work. Automatic adaptation, pacing, lifecycle/
   security/resource pressure and current official ikcp/QUIC acceptance stay open.
+
+
+Initial endpoint policy checkpoint:
+
+- Pushed source baseline c26b6de46 is authoritative. `Options.fec_policy` now
+  supplies immutable initial outgoing/retention controls before first connected
+  or accepted data; per-instance overrides/reuse retain endpoint defaults.
+  Input bounds/profile validation precedes UDP/allocation. Pure policy data is
+  separated from connection mutation; reflected runtime settings preserve every
+  other option and the existing 848/4960/176 Owner/Peer/Encoder layout.
+- The current source passes Debug180/ReleaseFast+official C interop184, public
+  initial-policy echo, all metadata-buffer/allocation-failure and raw-evidence
+  forgery tests. Exact baseline/candidate binaries and source/build/dependency
+  provenance are preserved; no unsuccessful/slow attempt is discarded.
+- All 1168 main transfers verify: default bulk64/native scaling256, same-binary
+  policy256, stock-Go384 and six-condition production208. Default scaling has
+  no demonstrated gain/regression; no-FEC/congestion bulk has a small gain.
+- Experimental policy is 500/500 ms, minimum10, gap500 on 10+3. N256/1024 shared
+  changes 21.548 to 45.193 MiB/s on the same binary (2.1071, 2.0494-2.1304,
+  8/8 wins). Seven policy rows improve, N8/64 isolated regresses (0.9323).
+  Stock-Go has 28/32 intervals above parity; N256 shared is 43.449 versus Go
+  23.961 (1.7901, 1.5634-1.9197). Isolated is 37.407 versus 23.961, with
+  p99 47.185 versus 16.772 ms. RTT20 bulk remains slower, ratio0.9698.
+- All protection/service differences stay explicit: Go protects pure ACKs with
+  FEC and uses group-distance retention without an elapsed age; native pure ACKs
+  keep AEAD and the experiment delays/skips partial parity with bounded500ms
+  retention. This evidence supports an option, not a uniform default promotion
+  or completion of the original objective. Match ACK protection and sparse loss
+  repair before any future adaptation/default decision.
+- Current fixed-policy profiles on separate CPUs verify 250 MiB each direction,
+  exact settings and zero lost samples. Raw captures are losslessly retained with
+  SHA256. Clock cost remains 19.93/21.39%; profile time/RSS cannot rank capacity.
+- Next reduce scoped admission/clock/broadcast-wake overhead while preserving
+  receiver handoff, deadlines, cancellation and instance lifetime. Finish matched
+  FEC protection, adaptation/pacing and every original service/security/resource/
+  current official ikcp/QUIC gate. The full Linux/aarch64 goal stays active.
+  This checkpoint requires the commit/pull/reverification/push sequence.

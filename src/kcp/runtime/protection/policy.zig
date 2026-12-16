@@ -2,23 +2,7 @@
 const std = @import("std");
 const Connection = @import("../connection.zig").Connection;
 const types = @import("../types.zig");
-pub const Policy = struct {
-    /// Seal a partial outgoing group after this many milliseconds.
-    max_group_age_ms: u32 = 5,
-    /// Retain incomplete incoming groups for recovery for this many milliseconds.
-    max_retained_age_ms: u32 = 100,
-    /// Emit parity for a sealed group only when it holds at least this many data shards.
-    min_parity_data_shards: u8 = 1,
-    /// Skip parity when the last two data shards of a group were at least this
-    /// many milliseconds apart. Zero disables the gap check.
-    skip_parity_gap_ms: u32 = 0,
-    pub fn validate(self: Policy) !void {
-        if (self.max_group_age_ms == 0 or self.max_group_age_ms > 60000 or
-            self.max_retained_age_ms == 0 or self.max_retained_age_ms > 60000 or
-            self.min_parity_data_shards == 0 or self.skip_parity_gap_ms > 60000)
-            return error.InvalidFecPolicy;
-    }
-};
+pub const Policy = @import("parameters.zig").Policy;
 pub fn set(connection: *Connection, policy: Policy) !void {
     try policy.validate();
     const owner = connection.owner;

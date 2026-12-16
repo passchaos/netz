@@ -1,0 +1,71 @@
+build-kcp-native-peer
++- install netz-kcp-native-peer
+   +- compile exe netz-kcp-native-peer ReleaseFast native 1 errors
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io/Writer.zig:665:13: error: missing opening {
+            @compileError("missing opening {");
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+referenced by:
+    print__anon_35853: /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/debug.zig:311:39
+    report: tools/interop/kcp/protection/peer.zig:32:20
+    7 reference(s) hidden; use '-freference-trace=9' to see all references
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -OReleaseFast --dep netz --dep kcp_workload --dep kcp_fec_policy -Mroot=/nav_env/project-z/netz/tools/interop/kcp/native/peer.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -OReleaseFast --dep netz -Mkcp_workload=/nav_env/project-z/netz/tools/interop/kcp/bench_peer.zig -OReleaseFast --dep netz -Mkcp_fec_policy=/nav_env/project-z/netz/tools/interop/kcp/protection/peer.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-native-peer --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+build-kcp-scaling-peer
++- install netz-kcp-scaling-peer
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native 1 errors
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io/Writer.zig:665:13: error: missing opening {
+            @compileError("missing opening {");
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+referenced by:
+    print__anon_30474: /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/debug.zig:311:39
+    report: tools/interop/kcp/protection/peer.zig:32:20
+    5 reference(s) hidden; use '-freference-trace=7' to see all references
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -OReleaseFast --dep netz --dep kcp_fec_policy -Mroot=/nav_env/project-z/netz/tools/interop/kcp/scaling/native.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -OReleaseFast --dep netz -Mkcp_fec_policy=/nav_env/project-z/netz/tools/interop/kcp/protection/peer.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-scaling-peer --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 12/18 steps succeeded (2 failed); 184/184 tests passed
+test-kcp success
++- run test 180 pass (180 total) 1s MaxRSS:20M
+   +- compile test ReleaseFast native success 3m MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 5ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 19ms MaxRSS:18M
+   +- compile test ReleaseFast native success 15s MaxRSS:758M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-native-peer transitive failure
++- install netz-kcp-native-peer transitive failure
+   +- compile exe netz-kcp-native-peer ReleaseFast native 1 errors
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-scaling-peer transitive failure
++- install netz-kcp-scaling-peer transitive failure
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native 1 errors
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/c17e8d78f7a9755875e74c76fb518d64/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xa2892e0c -Zea98bf10ec483bf8 test-kcp interop-kcp build-kcp-native-peer build-kcp-scaling-peer -Doptimize=ReleaseFast --summary all

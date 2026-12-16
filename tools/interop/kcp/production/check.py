@@ -32,6 +32,13 @@ def check(path, qualification):
         if identity in actual:
             raise ValueError(f'duplicate transfer: {identity}')
         actual.add(identity)
+        if 'native_fec_policy' in result:
+            name=f"{trial['condition']}-{trial['mode']}-{trial['payload']}-r{trial['pair']}-{trial['protocol']}"
+            if set(trial.get('fec_policies',{}))!={'client','server'}:raise ValueError('missing FEC policy records')
+            for role in ['client','server']:
+                policy=run.udp.fec_policy.record(path.parent/f'{name}-{role}.log',required=trial['implementation']=='netz')
+                if policy!=trial['fec_policies'][role]:raise ValueError('raw FEC policy mismatch')
+                run.udp.fec_policy.validate(policy,result['native_fec_policy'],trial['fec'],1,native=trial['implementation']=='netz',required=True)
         if 'write_rate' in result:
             rate = result['write_rate']
             run.validate_rate(trial,rate['bytes_per_second'],rate['burst_bytes'])

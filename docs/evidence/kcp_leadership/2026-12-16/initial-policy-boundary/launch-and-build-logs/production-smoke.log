@@ -1,0 +1,28 @@
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.2667 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2591 MiB/s
+[
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 1,
+    "netz_median": 0.26668554032237796,
+    "kcp_go_median": 0.2591260558749327,
+    "paired_speedup": 1.0291730000748895,
+    "wins": 1,
+    "bootstrap_median_ci95": [
+      1.0291730000748895,
+      1.0291730000748895
+    ],
+    "netz_cpu_s": 0.009512,
+    "netz_rss_kib": 7564,
+    "netz_wire_bytes_per_application_byte": 1.4625244140625,
+    "kcp_go_cpu_s": 0.013593,
+    "kcp_go_rss_kib": 12712,
+    "kcp_go_wire_bytes_per_application_byte": 1.5198974609375
+  }
+]

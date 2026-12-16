@@ -24,6 +24,19 @@ def main():
         if key in actual:
             raise ValueError('duplicate transfer')
         actual.add(key)
+        if 'native_fec_policies' in r and 'fec_policies' in trial:
+            if set(trial['fec_policies']) != {'client', 'server'}:
+                raise ValueError('missing FEC policy peer')
+            requested = r['native_fec_policies'][trial['build']]
+            name = f"n{trial['count']}-p{trial['payload']}-fec{int(trial['fec'])}-r{trial['pair']}-{trial['version']}"
+            for role in ['client', 'server']:
+                log = args.result.parent / trial['build'] / f'{name}-{role}.log'
+                policy = compare.scaling.fec_policy.record(log, required=requested is not None)
+                if policy != trial['fec_policies'][role]:
+                    raise ValueError('raw FEC policy mismatch')
+                compare.scaling.fec_policy.validate(policy, requested, trial['fec'], trial['count'])
+        elif r.get('native_fec_policies', {}).get(trial['build']) is not None:
+            raise ValueError('requested FEC policy is unverified')
         checksum = compare.scaling.checksum(trial['count'], trial['iterations'], trial['payload'])
         if set(trial['records']) != {'server', 'client'} or set(trial['resources']) != {'server', 'client'}:
             raise ValueError('missing peer')

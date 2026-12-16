@@ -21,6 +21,15 @@ def main():
         key=tuple(trial[k] for k in ['count','payload','fec','pair','version'])
         if key in actual:raise ValueError('duplicate scaling transfer')
         actual.add(key);checksum=scaling.checksum(trial['count'],trial['iterations'],trial['payload'])
+        if r['schema']>=3:
+            name=f"n{trial['count']}-p{trial['payload']}-fec{int(trial['fec'])}-r{trial['pair']}-{trial['version']}"
+            if set(trial['records'])!={'client','server'} or set(trial['resources'])!={'client','server'} or set(trial.get('fec_policies',{}))!={'client','server'}:raise ValueError('missing peer or FEC policy record')
+            for role in ['client','server']:
+                path=args.result.parent/f'{name}-{role}.log'
+                actual_policy=scaling.fec_policy.record(path,required=trial['version']!='go')
+                if actual_policy!=trial['fec_policies'][role]:raise ValueError('raw FEC policy mismatch')
+                scaling.fec_policy.validate(actual_policy,r['native_fec_policy'],trial['fec'],trial['count'],native=trial['version']!='go',required=True)
+                if scaling.production.udp.record(path)!=trial['records'][role]:raise ValueError('raw completed transfer mismatch')
         for role,record in trial['records'].items():
             if (record['protocol'],record['role'],record['connections'],record['iterations'],record['payload_bytes'],record['total_bytes'],record['checksum'])!=(trial['version'],role,trial['count'],trial['iterations'],trial['payload'],trial['count']*trial['iterations']*trial['payload'],checksum):raise ValueError('invalid byte identity')
             if trial['resources'][role]['exit_code']!=0 or min(record['sent_bytes'],record['received_bytes'])<=0:raise ValueError('failed peer or missing traffic')

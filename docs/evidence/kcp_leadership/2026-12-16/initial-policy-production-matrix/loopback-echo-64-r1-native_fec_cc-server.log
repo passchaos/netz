@@ -1,0 +1,2 @@
+{"fec_policy":{"max_group_age_ms":500,"max_retained_age_ms":500,"min_parity_data_shards":10,"skip_parity_gap_ms":500,"verified_connections":1}}
+{"protocol":"native_fec_cc","role":"server","mode":"echo","iterations":300,"warmup":30,"payload_bytes":64,"total_bytes":19200,"checksum":2160180,"elapsed_ns":6469884,"p50_ns":21183,"p99_ns":34748,"sent_bytes":84551,"sent_datagrams":767,"received_bytes":84407,"received_datagrams":766,"kcp_retransmits":0}

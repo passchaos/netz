@@ -46,11 +46,17 @@ def main():
     parser.add_argument('--iterations', type=int, default=100)
     parser.add_argument('--executors', type=int, default=1)
     parser.add_argument('--cpus', nargs=2, type=int)
+    parser.add_argument('--baseline-fec-policy', nargs=4, type=int, metavar=('GROUP_MS', 'RETAINED_MS', 'MIN_DATA', 'GAP_MS'))
+    parser.add_argument('--candidate-fec-policy', nargs=4, type=int, metavar=('GROUP_MS', 'RETAINED_MS', 'MIN_DATA', 'GAP_MS'))
     args = parser.parse_args()
     if not 1 <= args.pairs <= 64 or not 1 <= args.iterations <= 10000 or not 1 <= args.executors <= 16:
         parser.error('invalid rounds/iterations/executors')
     if any(not 1 <= n <= 1024 for n in args.counts) or any(not 8 <= p <= 32768 for p in args.payloads):
         parser.error('invalid workload')
+    try:
+        policies = {label: scaling.fec_policy.requested(getattr(args, label + '_fec_policy')) for label in ['baseline', 'candidate']}
+    except ValueError as error:
+        parser.error(str(error))
     allowed = sorted(os.sched_getaffinity(0))
     cpus = args.cpus or allowed[-2:]
     if len(set(cpus)) != 2 or not set(cpus) <= set(allowed):
@@ -75,7 +81,8 @@ def main():
     result = {'schema': 1, 'pairs': args.pairs, 'iterations': args.iterations, 'counts': args.counts,
               'payloads': args.payloads, 'fec_profiles': args.fec, 'shapes': args.shapes,
               'executors': args.executors, 'cpus': cpus, 'binaries': manifests,
-              'runner_sources': {str(p): p.read_text() for p in [Path(__file__), Path(scaling.__file__), Path(__file__).with_name('resources.py')]},
+              'native_fec_policies': policies,
+              'runner_sources': {str(p): p.read_text() for p in [Path(__file__), Path(scaling.__file__), Path(__file__).with_name('resources.py'), Path(scaling.fec_policy.__file__)]},
               'load_before': os.getloadavg(), 'trials': [], 'failures': []}
     for count in args.counts:
         for payload in args.payloads:
@@ -86,7 +93,7 @@ def main():
                             print(f'RUN {label} {shape} n={count} p={payload} fec={fec} r={pair}', flush=True)
                             try:
                                 trial = scaling.trial({'native': binaries[label]}, args.output / label, shape, count,
-                                                      args.iterations, payload, fec == 'on', pair, cpus, args.executors)
+                                                      args.iterations, payload, fec == 'on', pair, cpus, args.executors, policies[label])
                                 trial['build'] = label
                                 result['trials'].append(trial)
                                 print(f"PASS {trial['aggregate_mib_s']:.3f} MiB/s", flush=True)

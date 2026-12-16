@@ -7,6 +7,7 @@ const types = @import("types.zig");
 const hs = @import("../handshake/mod.zig");
 const admission = @import("admission.zig");
 const Connection = @import("connection.zig").Connection;
+const initial = @import("protection/initial.zig");
 pub const Impl = @import("owner.zig").Impl;
 pub const Endpoint = struct {
     impl: *Impl,
@@ -36,8 +37,8 @@ pub const Endpoint = struct {
         errdefer if (tx_queue) |queue| allocator.destroy(queue);
         if (tx_queue) |queue| queue.* = try .init(allocator, batch_size, @max(capacity, hs.wire.cookie_size));
         errdefer if (tx_queue) |queue| queue.deinit(allocator);
-        const plain = try allocator.alloc(u8, capacity);
-        errdefer allocator.free(plain);
+        const plain = try initial.init(allocator, capacity, options.parameters.fec_data > 0, options.fec_policy);
+        errdefer initial.deinit(allocator, plain, options.parameters.fec_data > 0);
         var secret: [32]u8 = undefined;
         defer std.crypto.secureZero(u8, &secret);
         try std.Io.randomSecure(io, &secret);
@@ -49,7 +50,7 @@ pub const Endpoint = struct {
         var pending = std.AutoHashMap(u64, *admission.ClientState).init(allocator);
         errdefer pending.deinit();
         try pending.ensureTotalCapacity(@intCast(options.max_pending));
-        impl.* = .{ .allocator = allocator, .io = io, .options = options, .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .timers = timers, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)), .rx_stage = rx_stage, .tx_queue = tx_queue };
+        impl.* = .{ .allocator = allocator, .io = io, .options = @import("protection/settings.zig").copy(options), .socket = socket, .handshake = .{ .cookie_secret = secret }, .fec_codec = fec_codec, .peers = std.AutoHashMap(u64, *Peer).init(allocator), .pending = pending, .rx = rx, .plain = plain, .timers = timers, .accepted = accepted, .operation_deadline = types.deadline(io, .fromSeconds(1)), .rx_stage = rx_stage, .tx_queue = tx_queue };
         return .{ .impl = impl };
     }
     /// Wake all endpoint operations. Join them before calling deinit.
@@ -83,7 +84,7 @@ pub const Endpoint = struct {
             queue.deinit(p.allocator);
             p.allocator.destroy(queue);
         }
-        p.allocator.free(p.plain);
+        initial.deinit(p.allocator, p.plain, p.options.parameters.fec_data > 0);
         p.timers.deinit(p.allocator);
         std.crypto.secureZero(u8, &p.options.psk);
         p.allocator.destroy(p);

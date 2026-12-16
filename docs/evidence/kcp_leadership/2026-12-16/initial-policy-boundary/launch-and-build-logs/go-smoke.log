@@ -1,0 +1,58 @@
+RUN n=1 p=64 fec=on r=1 native_shared
+PASS 2.891 MiB/s
+RUN n=1 p=64 fec=on r=1 native_isolated
+PASS 2.784 MiB/s
+RUN n=1 p=64 fec=on r=1 go
+PASS 1.279 MiB/s
+[
+  {
+    "count": 1,
+    "payload": 64,
+    "fec": true,
+    "version": "native_shared",
+    "pairs": 1,
+    "native_mib_s": 2.890691379524286,
+    "go_mib_s": 1.2794037021385596,
+    "paired_speedup": 2.2594052015735246,
+    "wins": 1,
+    "ci95": [
+      2.2594052015735246,
+      2.2594052015735246
+    ],
+    "native_p50_ms": 0.020366,
+    "native_p99_ms": 0.028106,
+    "native_cpu_s": 0.008683,
+    "native_rss_kib": 7336,
+    "native_wire_bytes_per_application_byte": 8.22703125,
+    "go_p50_ms": 0.038604,
+    "go_p99_ms": 0.102157,
+    "go_cpu_s": 0.013765,
+    "go_rss_kib": 11768,
+    "go_wire_bytes_per_application_byte": 8.19546875
+  },
+  {
+    "count": 1,
+    "payload": 64,
+    "fec": true,
+    "version": "native_isolated",
+    "pairs": 1,
+    "native_mib_s": 2.7837482719916005,
+    "go_mib_s": 1.2794037021385596,
+    "paired_speedup": 2.175816958586634,
+    "wins": 1,
+    "ci95": [
+      2.175816958586634,
+      2.175816958586634
+    ],
+    "native_p50_ms": 0.021301,
+    "native_p99_ms": 0.027347,
+    "native_cpu_s": 0.008788,
+    "native_rss_kib": 7328,
+    "native_wire_bytes_per_application_byte": 8.25578125,
+    "go_p50_ms": 0.038604,
+    "go_p99_ms": 0.102157,
+    "go_cpu_s": 0.013765,
+    "go_rss_kib": 11768,
+    "go_wire_bytes_per_application_byte": 8.19546875
+  }
+]

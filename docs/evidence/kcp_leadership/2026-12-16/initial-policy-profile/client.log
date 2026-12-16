@@ -1,0 +1,5 @@
+{"fec_policy":{"max_group_age_ms":500,"max_retained_age_ms":500,"min_parity_data_shards":10,"skip_parity_gap_ms":500,"verified_connections":256}}
+{"udp_batches":{"sent":275433,"received":18595,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":1000,"payload_bytes":1024,"total_bytes":262144000,"checksum":33194542080,"elapsed_ns":5503000133,"p50_ns":5453091,"p99_ns":7013296,"sent_bytes":384722640,"received_bytes":384750992}
+[ perf record: Woken up 37 times to write data ]
+[ perf record: Captured and wrote 9.102 MB zig-out/kcp-initial-policy-profile/client.data (1111 samples) ]

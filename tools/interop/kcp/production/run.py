@@ -73,11 +73,14 @@ def main():
     parser.add_argument('--bulk-bytes',type=int)
     parser.add_argument('--write-rate',type=int,default=0)
     parser.add_argument('--write-burst',type=int,default=0)
+    parser.add_argument('--native-fec-policy',nargs=4,type=int,metavar=('GROUP_MS','RETAINED_MS','MIN_DATA','GAP_MS'))
     args = parser.parse_args()
     if not 1<=args.pairs<=64 or (args.bulk_bytes is not None and not 1<=args.bulk_bytes<=1073741824):
         parser.error('invalid pairs or bulk size')
     if not 0<=args.write_rate<=4294967295 or not 0<=args.write_burst<=9223372036854775807 or (args.write_rate==0 and args.write_burst!=0):
         parser.error('invalid rate/burst')
+    try: requested_policy=udp.fec_policy.requested(args.native_fec_policy)
+    except ValueError as error: parser.error(str(error))
     os.environ['NETZ_KCP_WRITE_RATE']=str(args.write_rate)
     os.environ['NETZ_KCP_WRITE_BURST']=str(args.write_burst)
     allowed_cpus = sorted(os.sched_getaffinity(0))
@@ -102,9 +105,10 @@ def main():
     native_manifest = json.loads(native_manifest_path.read_text()) if native_manifest_path.exists() else None
     if native_manifest and native_manifest['binary_sha256']!=hashlib.sha256(binaries['netz'].read_bytes()).hexdigest():
         parser.error('native source manifest does not match fixed binary')
-    sources = [ROOT/'bench_peer.zig',ROOT/'native/peer.zig',ROOT/'native/transport.zig',ROOT/'benchmark.py',ROOT/'scaling/resources.py',Path(__file__).resolve(),Path(__file__).resolve().parent/'reference/main.go']
+    sources = [ROOT/'bench_peer.zig',ROOT/'native/peer.zig',ROOT/'native/transport.zig',ROOT/'protection/peer.zig',ROOT/'protection/policy.py',ROOT/'benchmark.py',ROOT/'scaling/resources.py',Path(__file__).resolve(),Path(__file__).resolve().parent/'reference/main.go']
     runner_commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-    result = {'schema':1,'source_commit':native_manifest['source_commit'] if native_manifest else runner_commit,'runner_source_commit':runner_commit,'native_build':native_manifest,
+    result = {'schema':2,'source_commit':native_manifest['source_commit'] if native_manifest else runner_commit,'runner_source_commit':runner_commit,'native_build':native_manifest,
+              'native_fec_policy':requested_policy,'reference_fec_policy':{'full_groups_only':True,'skip_parity_gap_ms':500,'retained_group_distance':3,'retention_expiry':'group distance, no elapsed-time age bound'},
               'binary_sha256':{key:hashlib.sha256(value.read_bytes()).hexdigest() for key,value in binaries.items()},
               'reference_build':manifest,'benchmark_sources':{str(p.relative_to(Path.cwd())):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
               'runtime_sources':native_manifest['runtime_sources'] if native_manifest else {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src/kcp').rglob('*.zig'))},
@@ -118,6 +122,7 @@ def main():
               'write_rate':{'bytes_per_second':args.write_rate,'burst_bytes':args.write_burst or args.write_rate,'unit':'accepted application bytes','native_policy':'before ARQ enqueue','go_policy':'wait after ARQ enqueue'},
               'batching':'stock kcp-go batching preserved; native bounded Linux UDP batches',
               'fec_profile':[10,3],'crypto_overhead':{'netz':44,'kcp-go':28},'fec_overhead':{'netz':11,'kcp-go':8},
+              'ack_fec_scope':{'native':'data and window control; pure ACKs use AEAD without FEC','kcp_go':'all ARQ output including ACKs'},
               'trials':[],'failures':[]}
     def save(final=False):
         result['summary'] = summarize(result['trials'])
@@ -144,7 +149,7 @@ def main():
                             identity = {'condition':condition,'mode':mode,'payload':payload,'fec':fec,'congestion':cc,'pair':pair,'implementation':implementation,'protocol':protocol}
                             print('RUN '+json.dumps(identity),flush=True)
                             try:
-                                record = udp.trial(binaries[implementation],args.output,condition,mode,payload,total,iterations if mode=='echo' else 1,warmup if mode=='echo' else 0,pair,protocol,cpus,resource_collector=peer_resources.wait_peers)
+                                record = udp.trial(binaries[implementation],args.output,condition,mode,payload,total,iterations if mode=='echo' else 1,warmup if mode=='echo' else 0,pair,protocol,cpus,resource_collector=peer_resources.wait_peers,native_fec_policy=requested_policy,require_fec_policy=True)
                                 record.update(identity)
                                 validate_rate(record,args.write_rate,args.write_burst)
                                 if any(not resource['process_peak_rss_kib'] or resource['rss_samples']<=0 for resource in record['resources'].values()):

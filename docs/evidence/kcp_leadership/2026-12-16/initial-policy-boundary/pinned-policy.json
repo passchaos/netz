@@ -1,0 +1,25 @@
+{
+  "reference_commit": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+  "source_sha256": {
+    "fec": "a95d36dae0d6582001de47b824e7652b7c163d35bb22c59091535510e373f87f",
+    "sess": "dbc137920e2f91e75f7e2cb88f24e860287142d26deee032c8afa67896254862"
+  },
+  "outgoing_policy": "Parity only on complete groups, skipped when the final two data packets have a gap at least 500 ms.",
+  "incoming_policy": "Groups more than three shard-set intervals behind the newest group are discarded; there is no elapsed-time age bound.",
+  "experimental_native_policy": {
+    "max_group_age_ms": 500,
+    "max_retained_age_ms": 500,
+    "min_parity_data_shards": 10,
+    "skip_parity_gap_ms": 500
+  },
+  "defaults_preserved": {
+    "max_group_age_ms": 5,
+    "max_retained_age_ms": 100,
+    "min_parity_data_shards": 1,
+    "skip_parity_gap_ms": 0
+  },
+  "ack_fec_scope": {
+    "native": "Data-bearing and window-control ARQ output; pure ACKs keep AEAD without FEC.",
+    "kcp_go": "All ARQ output, including ACKs, passes through FEC."
+  }
+}

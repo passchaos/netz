@@ -144,3 +144,23 @@ significant regression. Complete stock-Go scaling verifies 384 transfers and
 14.150 ms. Automatic adaptation, pacing and every original current-platform
 service/security/resource/interop/performance gate remain open. No remaining
 requirement is removed or considered achieved by this functional checkpoint.
+
+
+Initial endpoint FEC policy additionally passes 180 Debug and 184
+ReleaseFast/official C interop tests. New connected/accepted peers inherit
+validated local controls before first data; overrides and ID reuse preserve
+instance isolation. Packet buffers exclude immutable policy tails, all allocation
+failure points release storage, and hot state retains all 73 baseline offsets.
+Default implementation qualification verifies 320 transfers with no significant
+regression. An explicit 500/500/10/500 experiment has 256 same-binary policy and
+384 stock-Go transfers plus 208 six-condition service transfers, all verified.
+N256/1024/shared improves 21.548 to 45.193 MiB/s on the same executable, paired
+2.1071 (2.0494-2.1304, 8/8 wins). Stock-Go scaling has 28/32 throughput intervals
+above parity; N256 shared is 43.449 versus 23.961 MiB/s, paired 1.7901, while
+isolated p99 remains 47.185 versus 16.772 ms. N8/64 isolated regresses under the
+experimental policy, and RTT20 bulk is slower than Go, ratio 0.9698. Pure-ACK FEC
+scope, partial recovery age, receiver retention and security/wire overhead differ;
+no uniform default or industry-leading claim follows. Current verified profiles
+still show 19.93/21.39% clock cycles. Automatic adaptation, matched protection,
+pacing and all original current-platform security/service/resource/interop gates
+remain open. Evidence is under initial-policy-boundary and its referenced matrices.

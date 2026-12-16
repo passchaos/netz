@@ -2,6 +2,7 @@
 """Pinned, alternating real-UDP KCP / encrypted QUIC application comparison."""
 import argparse
 import hashlib
+import importlib.util
 import heapq
 import json
 import os
@@ -17,6 +18,9 @@ import threading
 import time
 
 PROTOCOLS = ["kcp", "kcp_fast", "kcp_turbo", "quic"]
+_spec = importlib.util.spec_from_file_location('kcp_fec_policy', Path(__file__).parent / 'protection/policy.py')
+fec_policy = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fec_policy)
 
 
 class Relay(threading.Thread):
@@ -170,7 +174,7 @@ def expected_checksum(mode, iterations, payload, total, warmup):
     return checksum
 
 
-def trial(binary, output, condition, mode, payload, total, iterations, warmup, pair, protocol, cpus, resource_collector=None):
+def trial(binary, output, condition, mode, payload, total, iterations, warmup, pair, protocol, cpus, resource_collector=None, native_fec_policy=None, require_fec_policy=False):
     reservations = dict(zip(('client', 'server'), reserve_ports()))
     client_port, server_port = (reservations[role].getsockname()[1] for role in ('client', 'server'))
     relay = None
@@ -196,7 +200,8 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
             # Keep both ports protected during relay allocation and release
             # each reservation immediately before that peer binds its port.
             reservations[role].close()
-            processes[role] = subprocess.Popen(args, stdout=handles[role], stderr=subprocess.STDOUT)
+            environment = fec_policy.environment(os.environ, native_fec_policy, protocol.startswith('native') and 'fec' in protocol)
+            processes[role] = subprocess.Popen(args, stdout=handles[role], stderr=subprocess.STDOUT, env=environment)
             if role == "server":
                 # Startup stays outside the measured READY and workload phase.
                 time.sleep(0.1)
@@ -230,6 +235,9 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
         if relay:
             relay.close()
     records = {role: record(path) for role, path in logs.items()}
+    policies = {role: fec_policy.record(path, required=require_fec_policy and protocol.startswith('native')) for role, path in logs.items()}
+    for policy in policies.values():
+        fec_policy.validate(policy, native_fec_policy, 'fec' in protocol, 1, native=protocol.startswith('native'), required=require_fec_policy)
     expected = expected_checksum(mode, iterations, payload, total, warmup)
     for role, result in records.items():
         if (result["protocol"], result["role"], result["mode"], result["iterations"], result["warmup"], result["payload_bytes"], result["total_bytes"], result["checksum"]) != (
@@ -240,7 +248,7 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
     client = records["client"]
     if client["elapsed_ns"] <= 0 or (mode == "echo" and (client["p50_ns"] <= 0 or client["p99_ns"] < client["p50_ns"])):
         raise RuntimeError("invalid timing")
-    return {"condition": condition, "pair": pair, "protocol": protocol, "mode": mode, "payload": payload,
+    result = {"condition": condition, "pair": pair, "protocol": protocol, "mode": mode, "payload": payload,
             "records": records, "resources": resources,
             "write_rate_configs": {role: write_rate_record(path) for role, path in logs.items()},
             "ports": {"client": client_port, "server": server_port, "relay": None if not relay else relay.port},
@@ -250,6 +258,9 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
                          "burst_every": relay.burst_every, "burst_length": relay.burst_length, "burst_phase": relay.burst_phase,
                          "reorder_ms": relay.reorder * 1000, "shared_bandwidth": relay.shared_bandwidth},
             "throughput_mib_s": total * 1e9 / client["elapsed_ns"] / 1048576 if mode == "bulk" else None}
+    if require_fec_policy or native_fec_policy is not None or any(policy is not None for policy in policies.values()):
+        result['fec_policies'] = policies
+    return result
 
 
 def summarize(trials):

@@ -23,7 +23,7 @@ pub fn main(init: std.process.Init) !void {
     defer backend.deinit();
     const io = backend.io();
     // Shared example key; applications provision their own peer credentials.
-    const options = netz.kcp.runtime.Options{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = 3, .fec_parity = 2 } };
+    const options = netz.kcp.runtime.Options{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = 3, .fec_parity = 2 }, .fec_policy = .{ .max_group_age_ms = 10, .max_retained_age_ms = 200 } };
     var listener = try netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(0) }, options);
     defer listener.deinit();
     var client = try netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(0) }, options);
@@ -32,6 +32,7 @@ pub fn main(init: std.process.Init) !void {
     defer task.cancel(io) catch {};
     var connection = try client.connectWithTimeout(listener.address(), .fromSeconds(5));
     defer connection.abort();
+    if (!std.meta.eql(options.fec_policy, try connection.fecPolicy())) return error.FecPolicyMismatch;
     const message = "hello over authenticated KCP";
     _ = try connection.sendWithTimeout(message, .fromSeconds(5));
     var output: [message.len]u8 = undefined;

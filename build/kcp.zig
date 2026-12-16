@@ -17,14 +17,15 @@ pub fn add(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builti
     run.addArtifactArg(peer);
     if (b.args) |args| run.addArgs(args);
     const workload = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/bench_peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{.{ .name = "netz", .module = netz }} });
-    const native = b.addExecutable(.{ .name = "netz-kcp-native-peer", .root_module = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/native/peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_workload", .module = workload } } }) });
+    const fec_policy = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/protection/peer.zig"), .target = target, .optimize = optimize, .imports = &.{.{ .name = "netz", .module = netz }} });
+    const native = b.addExecutable(.{ .name = "netz-kcp-native-peer", .root_module = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/native/peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_workload", .module = workload }, .{ .name = "kcp_fec_policy", .module = fec_policy } } }) });
     b.step("build-kcp-native-peer", "Build authenticated native UDP benchmark peer").dependOn(&b.addInstallArtifact(native, .{}).step);
     const scaling = b.addExecutable(.{ .name = "netz-kcp-scaling-peer", .root_module = b.createModule(.{
         .root_source_file = b.path("tools/interop/kcp/scaling/native.zig"),
         .target = target,
         .optimize = optimize,
         .link_libc = true,
-        .imports = &.{.{ .name = "netz", .module = netz }},
+        .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_fec_policy", .module = fec_policy } },
     }) });
     b.step("build-kcp-scaling-peer", "Build concurrent shared and isolated KCP scaling peer").dependOn(&b.addInstallArtifact(scaling, .{}).step);
     const comparison_module = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/comparison/peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_workload", .module = workload } } });

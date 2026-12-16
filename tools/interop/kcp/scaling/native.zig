@@ -4,6 +4,7 @@ const netz = @import("netz");
 const runtime = netz.kcp.runtime;
 const Future = std.Io.Future(anyerror!void);
 const psk = [_]u8{0x42} ** 32;
+const protection = @import("kcp_fec_policy");
 const State = struct {
     allocator: std.mem.Allocator,
     io: std.Io,
@@ -71,6 +72,7 @@ fn client(state: *State, shared: ?*runtime.Endpoint, address: std.Io.net.IpAddre
     const endpoint = shared orelse &owned.?;
     var conn = try endpoint.connectWithTimeout(address, .fromSeconds(30));
     defer conn.abort();
+    try protection.verify(&conn, state.options.parameters.fec_data > 0, state.options.fec_policy);
     var ready: [16]u8 = undefined;
     std.mem.writeInt(u32, ready[0..4], @intCast(id), .little);
     std.mem.writeInt(u32, ready[4..8], @intCast(state.iterations), .little);
@@ -115,6 +117,7 @@ fn client(state: *State, shared: ?*runtime.Endpoint, address: std.Io.net.IpAddre
 fn server(state: *State, value: runtime.Connection) anyerror!void {
     var conn = value;
     defer conn.abort();
+    try protection.verify(&conn, state.options.parameters.fec_data > 0, state.options.fec_policy);
     var ready: [16]u8 = undefined;
     try read(&conn, &ready);
     const id = std.mem.readInt(u32, ready[0..4], .little);
@@ -162,7 +165,8 @@ pub fn main(init: std.process.Init) !void {
     var backend = try netz.runtime.Backend.initWithExecutors(allocator, executors);
     defer backend.deinit();
     const io = backend.io();
-    var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = .{ .psk = psk, .parameters = .{ .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true }, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };
+    const configured_policy = try protection.read(init.environ_map);
+    var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = .{ .psk = psk, .parameters = .{ .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .fec_policy = if (fec == 1) configured_policy orelse .{} else .{}, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true }, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };
     defer allocator.free(state.samples);
     defer allocator.free(state.sums);
     @memset(state.samples, 0);
@@ -191,6 +195,7 @@ pub fn main(init: std.process.Init) !void {
         elapsed = now(io) - started;
     }
     for (futures) |*future| try future.await(io);
+    protection.report(state.options.fec_policy, fec == 1, count);
     std.mem.sort(u64, state.samples, {}, std.sort.asc(u64));
     var checksum: u64 = 0;
     for (state.sums) |sum| checksum += sum;

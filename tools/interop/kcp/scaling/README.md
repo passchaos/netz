@@ -52,3 +52,20 @@ process-specific peak RSS. Use `check_native.py --qualification` to verify all
 requested pairs and at least eight full rounds. A targeted count/payload matrix
 establishes gains only in those rows; the full stock-Go matrix still governs
 production scaling qualification.
+
+`--native-fec-policy GROUP_MS RETAINED_MS MIN_DATA GAP_MS` selects the native
+initial 10+3 protection policy for FEC cases. Every native connection verifies
+its inherited settings before READY; each process emits one raw policy record
+with its verified connection count. Schema 3 checks those records and raw
+completed receipts independently, including disabled FEC. Go remains unmodified.
+Rows also record total sent UDP bytes from both peers per client application
+byte, including setup/drain. Controlled environment variables are removed for
+default/Go/non-FEC trials, so ambient policy cannot alter qualification.
+
+`compare_native.py --baseline-fec-policy ... --candidate-fec-policy ...` can
+compare two policies on the same fixed executable. Preserve their differences:
+native defaults protect partial groups at 5 ms; a 500/500/10/500 experiment
+generates parity only on complete groups. Go uses a 500 ms final-packet gap,
+group-distance retention and FEC for all ARQ output including ACKs. Native pure
+ACKs have AEAD without FEC in these fixtures. Longer ages reduce partial recovery
+service and increase retention; throughput alone does not justify a new default.

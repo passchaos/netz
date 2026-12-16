@@ -188,6 +188,15 @@ no gap check. Ages must be 1-60000 ms, the minimum count 1 through the negotiate
 data-shard count, and the gap 0-60000 ms. Invalid settings leave prior policy
 intact; connections without negotiated FEC return `FecDisabled`.
 
+`runtime.Options.fec_policy` supplies the initial policy before any data is
+sent on newly connected or accepted FEC sessions. Client and listener settings
+are independent; per-connection setters override their inherited copy. Reusing
+a removed connection ID starts with the endpoint's initial policy again.
+Binding validates all bounds and the configured shard count before allocating
+or opening UDP. Nondefault policy with FEC disabled returns `FecDisabled`.
+The [authenticated echo example](../examples/kcp/kcp_echo.zig) demonstrates
+initial configuration and checks the connected session's inherited policy.
+
 Changing ages immediately reschedules existing group deadlines and wakes the
 endpoint poller. The parity decision uses the policy at sealing time. Once
 coding has started, remaining parity survives policy changes and output errors

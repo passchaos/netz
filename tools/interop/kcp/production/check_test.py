@@ -95,6 +95,45 @@ class EvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'raw completed transfer'):
             self.check(forged)
 
+    def test_current_policy_requires_explicit_native_record_and_rejects_duplicates(self):
+        current = copy.deepcopy(self.result)
+        current['native_fec_policy'] = None
+        for trial in current['trials']:
+            trial['fec_policies'] = dict.fromkeys(['client', 'server'], None)
+        for role in ['client', 'server']:
+            log = self.path.parent / f'loopback-bulk-32768-r1-native_immediate-{role}.log'
+            log.write_text('{"fec_policy":null}\n' + log.read_text())
+        self.check(current)
+        log = self.path.parent / 'loopback-bulk-32768-r1-native_immediate-client.log'
+        original = log.read_text()
+        log.write_text(original.split('\n', 1)[1])
+        with self.assertRaisesRegex(ValueError, 'missing FEC policy'):
+            self.check(current)
+        log.write_text('{"fec_policy":null}\n' + original)
+        with self.assertRaisesRegex(ValueError, 'duplicate FEC policy'):
+            self.check(current)
+
+    def test_requested_policy_cannot_substitute_for_actual_inherited_settings(self):
+        current = copy.deepcopy(self.result)
+        current['native_fec_policy'] = checker.run.udp.fec_policy.requested([500, 100, 10, 500])
+        current['requested_fec'] = ['on']
+        for trial in current['trials']:
+            trial['fec'] = True
+            trial['protocol'] = 'native_fec_immediate' if trial['implementation'] == 'netz' else 'go_fec'
+            actual = checker.run.udp.fec_policy.expected(current['native_fec_policy'], trial['implementation'] == 'netz', 1)
+            trial['fec_policies'] = dict.fromkeys(['client', 'server'], actual)
+            for role, record in trial['records'].items():
+                record['protocol'] = trial['protocol']
+                log = self.path.parent / f"loopback-bulk-32768-r1-{trial['protocol']}-{role}.log"
+                policy = json.dumps({'fec_policy': actual}) + '\n' if trial['implementation'] == 'netz' else ''
+                log.write_text(policy + json.dumps({'write_rate': trial['write_rate_configs'][role]}) + '\n' + json.dumps(record) + '\n')
+        current['summary'] = checker.run.summarize(current['trials'])
+        self.check(current)
+        forged = copy.deepcopy(current)
+        forged['native_fec_policy']['min_parity_data_shards'] = 9
+        with self.assertRaisesRegex(ValueError, 'actual FEC policy'):
+            self.check(forged)
+
 
 if __name__ == '__main__':
     unittest.main()

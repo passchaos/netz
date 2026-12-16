@@ -13,7 +13,7 @@ pub const Counts = struct { active: usize = 0, pending: usize = 0, draining: usi
 pub const Impl = struct {
     allocator: std.mem.Allocator,
     io: std.Io,
-    options: types.Options,
+    options: @import("protection/settings.zig").Type(types.Options),
     socket: Socket,
     handshake: hs.Server,
     fec_codec: ?@import("../fec/mod.zig").Codec = null,
@@ -38,6 +38,10 @@ pub const Impl = struct {
     tx_queue: ?*@import("udp/transmit.zig").Queue = null,
     output_depth: usize = 0,
     write_rates: ?*@import("rates/mod.zig").Store = null,
+
+    pub fn initialFecPolicy(self: *const Impl) @import("protection/parameters.zig").Policy {
+        return @import("protection/initial.zig").get(self.plain, self.options.parameters.fec_data > 0);
+    }
 
     pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {
         if (deadline.clock != .awake) return error.InvalidDeadline;
