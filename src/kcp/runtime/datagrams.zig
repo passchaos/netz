@@ -89,9 +89,9 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
     };
     while (true) {
         var guard = try conn.owner.lockBefore(deadline);
+        defer guard.unlock();
         const generation = conn.owner.generation;
         {
-            defer guard.unlock();
             const p = try conn.owner.peerInstance(conn.id, conn.instance);
             if (capacity(p) == 0) return error.DatagramsUnsupported;
             const q = &p.datagrams.?;
@@ -116,6 +116,6 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
                 registered = true;
             }
         }
-        _ = try conn.owner.pollOperationAfter(deadline, generation, conn.id);
+        _ = try conn.owner.pollAdmitted(&guard, deadline, generation, conn.id);
     }
 }

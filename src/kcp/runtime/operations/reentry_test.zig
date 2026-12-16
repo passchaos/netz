@@ -157,7 +157,7 @@ test "connection progress wake uses the next state admission for a fresh deadlin
         const result = try exercise(kind, .ready);
         try std.testing.expectEqual(@as(?anyerror, null), result.failure);
         if (kind != .close) try std.testing.expectEqualStrings("ready", result.bytes[0..result.count]);
-        try std.testing.expectEqual(@as(usize, 3), result.clocks);
+        try std.testing.expectEqual(@as(usize, if (kind == .close) 3 else 2), result.clocks);
     }
 }
 test "expired progress wakes preserve ready bytes and release direction and reader ownership" {

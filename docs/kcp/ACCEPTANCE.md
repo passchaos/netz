@@ -184,3 +184,23 @@ Six-condition service has nine winning and four crossing intervals. Current
 verified full-policy profiles show clock14.39/17.41% versus prior19.93/21.39%.
 All unmatched protection, policy/resource/service costs and original adaptation,
 pacing, security/lifecycle and current official ikcp/QUIC gates remain open.
+
+
+Contention-aware admitted polling additionally passes188Debug/192ReleaseFast+
+official C tests and the public initial-policy echo. Continuously held state-only
+read/OOB/direction checks transfer matching original-deadline ownership into a
+locally owned pump guard. Single-peer/uncontended reads retain the original loop;
+write/close keep separate admission after possible I/O. Expected2/found3 clock
+regression is fixed while expiry, cancellation, reuse, prefixes and notification
+contracts pass. Hot state retains all73 offsets. Four rejected candidates retain
+all3664primary trials and regression evidence. The final1552trials all verify:
+default320native/full-policy256native have six demonstrated gains and no
+significant regression; default N256/1024/FEC paired1.0328(1.0153-1.0440).
+Default Go29/32 throughput intervals exceed parity, but shared22.477 versus
+Go27.366MiB/s still loses; isolated p9955.012 versus14.547ms. Full policy30/32
+intervals exceed parity, shared42.707 versus26.985(1.5830), while isolated p99
+46.540 versus14.551ms remains worse. Six-link service9/13wins retains RTT20bulk
+loss0.9734 and uncertain rows. Current250MiB/dir lossless profiles show clock
+11.07/8.10%, diagnostic only. Matched FEC protection, default bandwidth, tails,
+adaptation/pacing and all original security/lifecycle/resource/ikcp/QUIC gates
+remain open; no complete industry-leading claim follows.

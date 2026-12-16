@@ -209,4 +209,16 @@ pub const Impl = struct {
     pub fn pollOperationAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, datagram_id: ?u64) !?types.Event {
         return pump.pollForOperation(self, deadline, observed, datagram_id);
     }
+    /// Consumes a matching active admission guard after nonblocking state-only
+    /// inspection. Never use after allocation, I/O or any unlocked wait.
+    pub inline fn pollAdmitted(self: *Impl, guard: *Guard, deadline: std.Io.Clock.Timestamp, observed: u64, datagram_id: ?u64) !?types.Event {
+        // Uncontended socket polling keeps its established local admission
+        // path. Under contention, the still-held state guard avoids repeating
+        // admission just to park behind an existing receive owner.
+        if (self.receive_mutex.state.load(.acquire) == .unlocked) {
+            guard.unlock();
+            return pump.pollForOperation(self, deadline, observed, datagram_id);
+        }
+        return pump.pollAdmitted(self, guard, deadline, observed, datagram_id);
+    }
 };

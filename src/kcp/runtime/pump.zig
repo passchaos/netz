@@ -4,6 +4,7 @@ const Impl = @import("owner.zig").Impl;
 const types = @import("types.zig");
 const crypto = @import("../crypto/mod.zig");
 const admission = @import("admission.zig");
+const Guard = @import("../../internal/mutex_guard.zig").Guard;
 
 fn tick(self: *Impl, now: u64) anyerror!?types.Event {
     // Timer work has no received packet's destination. Peers use their saved
@@ -159,15 +160,25 @@ fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerro
 }
 
 pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64) !?types.Event {
-    return pollImpl(self, deadline, observed, wanted_datagram, true);
+    return pollImpl(self, deadline, observed, wanted_datagram, true, false, {});
 }
 /// A normal progress wake may already be expired. These callers immediately
 /// reenter lockBefore with their original deadline before inspecting peer state.
 pub fn pollForOperation(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64) !?types.Event {
-    return pollImpl(self, deadline, observed, wanted_datagram, false);
+    return pollImpl(self, deadline, observed, wanted_datagram, false, false, {});
 }
-fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64, comptime check_after_wait: bool) !?types.Event {
-    var guard = try self.lockBefore(deadline);
+/// State remained continuously held after original deadline admission.
+pub fn pollAdmitted(self: *Impl, guard: *Guard, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64) !?types.Event {
+    std.debug.assert(std.meta.eql(deadline, self.operation_deadline));
+    defer std.debug.assert(!guard.active);
+    return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard);
+}
+fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64, comptime check_after_wait: bool, comptime admitted: bool, initial: if (admitted) *Guard else void) !?types.Event {
+    var guard: Guard = if (admitted) initial.* else try self.lockBefore(deadline);
+    std.debug.assert(guard.active and guard.mutex == &self.state_mutex);
+    // Consume the caller's ownership once. The pump keeps its ordinary local
+    // guard across I/O; the caller cannot accidentally unlock it on return.
+    if (admitted) initial.active = false;
     const generation = observed orelse self.generation;
     if (generation != self.generation) {
         guard.unlock();

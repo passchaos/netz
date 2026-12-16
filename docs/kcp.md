@@ -349,6 +349,15 @@ post-wake clock check; public endpoint polling retains its existing check.
 Expiry/cancellation, interrupted receive state, committed write prefixes and
 same-direction ownership keep their contracts.
 
+For a shared endpoint or an existing receive owner, nonblocking readiness checks
+can transfer their continuously held admission guard into internal polling. The
+pump consumes caller ownership once into its local guard, then releases it for
+actual waits/I/O; the next entry validates the original deadline and instance.
+Uncontended single-peer reads retain their original loop, and write/close paths
+retain independent admission after possible I/O. This avoids repeated state
+unlock/relock merely to park behind an active receiver. Public polling keeps its
+existing validation. Read logic remains in the owning operations module.
+
 Incoming packets advance state generation while the receiver holds state.
 The full processed batch publishes one progress notification after output
 flush, including error returns, before unlock or yield. Receive-owner handoff

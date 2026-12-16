@@ -114,47 +114,7 @@ pub const Connection = struct {
         return self.sendWithDeadline(bytes, types.deadline(self.owner.io, timeout));
     }
     pub fn readWithDeadline(self: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
-        if (out.len == 0) return 0;
-        var first_guard = try operations.acquire(self, .read, deadline);
-        defer operations.release(self, .read);
-        defer first_guard.unlock();
-        while (true) {
-            const guard = try operations.next(&first_guard, self, deadline);
-            const generation = self.owner.generation;
-            {
-                defer guard.unlock();
-                const p = try self.owner.peerInstance(self.id, self.instance);
-                if (p.start < p.end) {
-                    defer p.reschedule(self.owner.operation_now_ms);
-                    const count = @min(out.len, p.end - p.start);
-                    @memcpy(out[0..count], p.pending[p.start..][0..count]);
-                    p.start += count;
-                    self.owner.changed();
-                    return count;
-                }
-                if (p.session.peekSize()) |size| {
-                    defer p.reschedule(self.owner.operation_now_ms);
-                    if (!p.local.stream or out.len >= size) {
-                        const n = try p.session.recv(out);
-                        p.rx_bytes += n;
-                        self.owner.changed();
-                        if (n > 0 or !p.local.stream) return n;
-                        continue;
-                    }
-                    p.end = try p.session.recv(p.pending);
-                    p.start = 0;
-                    p.rx_bytes += p.end;
-                    self.owner.changed();
-                    const count = @min(out.len, p.end);
-                    @memcpy(out[0..count], p.pending[0..count]);
-                    p.start = count;
-                    return count;
-                }
-                if (p.reason == .graceful and p.remote_final != null and p.rx_bytes >= p.remote_final.?) return 0;
-                if (p.status == .draining) return error.ConnectionClosed;
-            }
-            _ = try self.owner.pollOperationAfter(deadline, generation, null);
-        }
+        return operations.read(self, out, deadline);
     }
     pub fn readWithTimeout(self: *Connection, out: []u8, timeout: std.Io.Duration) !usize {
         return self.readWithDeadline(out, types.deadline(self.owner.io, timeout));

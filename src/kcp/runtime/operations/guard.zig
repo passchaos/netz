@@ -19,8 +19,7 @@ pub inline fn acquire(connection: *Connection, direction: Direction, deadline: s
             return guard;
         }
         const generation = connection.owner.generation;
-        guard.unlock();
-        _ = try connection.owner.pollOperationAfter(deadline, generation, null);
+        _ = try connection.owner.pollAdmitted(&guard, deadline, generation, null);
     }
 }
 

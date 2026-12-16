@@ -597,3 +597,35 @@ Shared wait reentry and receive-batch notification checkpoint:
   isolated tails, pacing and every original security/lifecycle/resource/current
   official ikcp/QUIC gate stay open. Evidence is under reentry-boundary and its
   referenced matrices. Required commit/pull/reverification/push defines completion.
+
+
+Admitted polling checkpoint:
+
+- Baseline59817a9bb is fixed. Nonblocking shared/read/OOB/direction inspection can
+  transfer its original admission guard into polling. The pump consumes it into
+  a local guard, then unlocks for actual wait/I/O; subsequent state entry checks
+  deadline and instance. Single-peer/uncontended reads use the original compiled
+  loop, while write/close retain independent admission. Read logic is cohesive in
+  operations/read.zig. Mutex/deadline/consumption assertions and all188Debug/
+  192ReleaseFast+official C tests/public echo pass;73hot-state offsets are intact.
+- Five fixed candidates preserve every patch, dependency/source/binary identity,
+  raw sample and checker. Caller-pointer/default N1/1024FEC, local-guard/full N1/64,
+  direct/full N1/1024 and contention-only/full isolatedN64 regressions are retained
+  and not adopted. Their3664trials plus final1552=5216primary trials remain.
+- Final admitted-specialized has320default native,256full native,384default Go,
+  384full Go and208six-link service trials, zero failures and all checks passing.
+  Six native gains/no significant regression; default N256/1024FEC1.0328
+  (1.0153-1.0440,7/8wins),21.290to22.045MiB/s. Other uncertain rows stay visible.
+- Default Go29/32 wins remains shared22.477versus27.366MiB/s(0.8094), isolated
+  p9955.012versus14.547ms. Full Go30/32wins has shared42.707versus26.985
+  (1.5830,1.4697-1.7003,8/8), isolated p9946.540versus14.551ms. FEC/ACK scopes,
+  partial deadlines, retention and crypto/wire security differences are explicit.
+  Six-link9/13wins retains RTT20bulk0.9734 and three uncertain rows.
+- Final250MiB/dir profiles verify exact settings/zero lost samples and preserve
+  gzip/SHA256captures. Clock shares11.07/8.10% are diagnostic, not timing/RSS rank.
+- Next prioritize actual per-connection wake subscriptions and receive-owner
+  handoff with stable cancellation/instance lifetime, then matched protection,
+  sparse repair/adaptation, default FEC bandwidth and all original pacing/
+  security/lifecycle/resource/current official ikcp/QUIC gates. The full goal
+  stays active. Evidence is under admitted-poll-boundary and referenced matrices;
+  commit/pull/reverification/push remains the functional completion boundary.
