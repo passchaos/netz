@@ -1,0 +1,6 @@
+src/peer_layout_probe.zig:3:12: error: found compile log statement
+comptime { @compileLog(@sizeOf(current), @sizeOf(original), @offsetOf(current, "session"), @offsetOf(original, "session"), @offsetOf(current, "keys"), @offsetOf(original, "keys")); }
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compile Log Output:
+@as(comptime_int, 4960), @as(comptime_int, 4960), @as(comptime_int, 3624), @as(comptime_int, 3624), @as(comptime_int, 0), @as(comptime_int, 0)

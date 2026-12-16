@@ -1,0 +1,24 @@
+test-kcp
++- run test 124 pass, 1 fail (125 total)
+error: 'kcp.runtime.udp.reader_test.test.blocked stream receiver preserves a batch for a waiting single-slot datagram reader' failed:
+       message 1: Timeout; accepted=1 dropped=2 max_batch=3
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:101:5: 0x169226b in test.blocked stream receiver preserves a batch for a waiting single-slot datagram reader (test)
+           try message_reader.await(io);
+           ^
+failed command: ./.zig-cache/o/3cb7199cccb4fad289372b78b856c926/test --cache-dir=./.zig-cache --seed=0x77013eb0 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 124/125 tests passed (1 failed)
+test-kcp transitive failure
++- run test 124 pass, 1 fail (125 total)
+   +- compile test Debug native success 8s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 7ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 7ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/342a0d5df9cfd68bc9128e310cda7f74/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x77013eb0 -Z5b241ebc30bea9f1 test-kcp -Doptimize=Debug --summary all

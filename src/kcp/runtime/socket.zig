@@ -204,6 +204,7 @@ pub const Socket = struct {
         }
     }
     pub fn receiveManyWake(self: *Socket, stage: *Stage, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) bool {
+        if (stage.pool.enabled) return @import("udp/reader_socket.zig").receive(self, stage, deadline, event);
         if (deadline.clock != .awake) {
             stage.failure = error.InvalidDeadline;
             return false;

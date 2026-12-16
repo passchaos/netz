@@ -141,7 +141,7 @@ fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerro
     }
     const now = self.operation_now_ms;
     var event: ?types.Event = null;
-    while (stage.pending()) {
+    while (stage.cursor < stage.count) {
         const index = stage.cursor;
         stage.cursor += 1;
         self.operation_now_ms = now;
@@ -191,6 +191,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
         guard.unlock();
         return event;
     }
+    if (self.rx_stage) |stage| if (stage.pool.enabled) @import("udp/reader_dispatch.zig").prepare(self, stage);
     const ns = types.nowNs(self.io);
     var next_ns: u64 = @intCast(deadline.raw.nanoseconds);
     if (self.timers.first()) |timer| next_ns = @min(next_ns, timer.at *| std.time.ns_per_ms);
@@ -222,9 +223,21 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
     const result = if (self.rx_stage) |stage| result: {
         stage.failure = null;
         defer if (!stage.pending()) {
-            should_yield = stage.should_yield;
+            should_yield = should_yield or stage.should_yield;
             stage.clear();
         };
+        if (stage.pool.enabled) {
+            if (stage.pool.new_count > 0) {
+                self.stats.received_batches += 1;
+                self.stats.max_received_batch = @max(self.stats.max_received_batch, stage.pool.new_count);
+            }
+            defer stage.pool.clearNew();
+            const readers = @import("udp/reader_dispatch.zig");
+            break :result if (stage_ready)
+                try self.withOutput(readers.process, .{ self, stage, wanted_datagram, failure, &should_yield, @as(readers.Dispatch, dispatch) })
+            else
+                null;
+        }
         break :result if (stage_ready) try self.withOutput(dispatchStage, .{ self, wanted_datagram, failure }) else null;
     } else result: {
         self.operation_source = received.local_source;
@@ -242,6 +255,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
         // can read/write/abort while the receive buffer stays exclusively owned.
         guard.unlock();
         try std.Io.sleep(self.io, .zero, .awake);
+        if (self.rx_stage) |stage| stage.should_yield = false;
     }
     return completed;
 }

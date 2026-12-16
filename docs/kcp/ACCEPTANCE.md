@@ -95,3 +95,14 @@ N256 shared 1024-byte FEC remains slower, ratio 0.763; isolated reaches uncertai
 parity, ratio 1.024, with a higher tail. Verified current CPU profiles show clock
 21-23% and memset 0.87-1.44%. No original feature, service, resource, security
 or supported-platform gate is removed or considered achieved by these gains.
+
+Concurrent message-reader repair additionally passes 133 Debug/137
+ReleaseFast/interop tests and Windows GNU. It fixes the verified three-valid-OOB
+batch dropping two messages while a stream receiver owns the socket. Held
+ciphertext stays bounded and other-peer reliable/handshake work progresses.
+Queue storage headers preserve the original Peer size and instance/source checks.
+Final fixed native 256 and bulk 64 transfers show no significant regression;
+most intervals cross parity. Full stock-Go 384 transfers has 30/32 throughput
+intervals above parity, with N256 shared FEC still slower and isolated tails
+still higher. No original remaining goal requirement is removed or completed
+by these results.

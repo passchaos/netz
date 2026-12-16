@@ -3,6 +3,7 @@ const std = @import("std");
 const Connection = @import("connection.zig").Connection;
 const Peer = @import("peer.zig").Peer;
 const crypto = @import("../crypto/mod.zig");
+pub const ReaderState = struct { waiters: u32 = 0, seen: bool = false };
 pub const Queue = struct {
     allocator: std.mem.Allocator,
     slots: []?[]u8,
@@ -11,14 +12,22 @@ pub const Queue = struct {
     head: usize = 0,
     len: usize = 0,
     pub fn init(allocator: std.mem.Allocator, count: usize, max_bytes: usize) !Queue {
-        if (count == 0 or max_bytes == 0) return error.InvalidDatagramLimits;
-        const slots = try allocator.alloc(?[]u8, count);
-        @memset(slots, null);
-        return .{ .allocator = allocator, .slots = slots, .max_bytes = max_bytes };
+        if (count == 0 or count == std.math.maxInt(usize) or max_bytes == 0) return error.InvalidDatagramLimits;
+        // Reader metadata occupies one storage element before the application
+        // slots, so neither Queue nor data-only Peer layout grows.
+        const storage = try allocator.alloc(?[]u8, count + 1);
+        @memset(storage, null);
+        var queue: Queue = .{ .allocator = allocator, .slots = storage[1..], .max_bytes = max_bytes };
+        queue.readerState().* = .{};
+        return queue;
+    }
+    pub fn readerState(self: *Queue) *ReaderState {
+        comptime std.debug.assert(@sizeOf(ReaderState) <= @sizeOf(?[]u8));
+        return @ptrCast(@alignCast(self.slots.ptr - 1));
     }
     pub fn deinit(self: *Queue) void {
         while (self.peek()) |_| self.pop();
-        self.allocator.free(self.slots);
+        self.allocator.free((self.slots.ptr - 1)[0 .. self.slots.len + 1]);
         self.* = undefined;
     }
     pub fn push(self: *Queue, bytes: []const u8) !bool {
@@ -65,6 +74,19 @@ pub fn send(conn: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timesta
     conn.owner.changed();
 }
 pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
+    var registered = false;
+    defer if (registered) {
+        var guard = conn.owner.lock();
+        defer guard.unlock();
+        if (conn.owner.peers.get(conn.id)) |p| {
+            if (p.instance == conn.instance) {
+                const readers = p.datagrams.?.readerState();
+                std.debug.assert(readers.waiters > 0);
+                readers.waiters -= 1;
+                conn.owner.changed();
+            }
+        }
+    };
     while (true) {
         var guard = try conn.owner.lockBefore(deadline);
         const generation = conn.owner.generation;
@@ -73,15 +95,26 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
             const p = try conn.owner.peerInstance(conn.id, conn.instance);
             if (capacity(p) == 0) return error.DatagramsUnsupported;
             const q = &p.datagrams.?;
+            const readers = q.readerState();
+            readers.seen = true;
             if (q.peek()) |bytes| {
                 if (out.len < bytes.len) return error.BufferTooSmall;
                 const len = bytes.len;
                 @memcpy(out[0..len], bytes);
                 q.pop();
+                if (registered) {
+                    readers.waiters -= 1;
+                    registered = false;
+                }
                 conn.owner.changed();
                 return len;
             }
             if (p.status == .draining) return error.ConnectionClosed;
+            if (!registered) {
+                if (readers.waiters == std.math.maxInt(u32)) return error.TooManyDatagramReaders;
+                readers.waiters += 1;
+                registered = true;
+            }
         }
         _ = try conn.owner.pollDatagramAfter(deadline, generation, conn.id);
     }

@@ -336,3 +336,69 @@ FEC initialization continuation:
   decoder uses ReconstructData; data-only recovery is another required candidate.
   Protection-policy configuration/adaptation, pacing/rate control, full original
   service/security/resource/platform and industry-leading acceptance stay open.
+
+Concurrent datagram-reader continuation (in progress):
+
+- Baseline 5fff5f042 is fully committed/pulled/reverified/pushed. A deterministic
+  real UDP test proves a waiting one-slot OOB reader loses two of three valid
+  encrypted packets while a blocked stream reader owns reception (max batch 3).
+- The ordered raw pool retains interested ciphertext, preserves copied source
+  metadata and skips blocked OOB while dispatching reliable/control packets.
+  Capacity is max(3, receive_batch_limit+1), at most 33; inactive cached messages
+  are dropped under incoming pressure to preserve socket-read capacity.
+- Debug 133, ReleaseFast/interop 137 and Windows GNU pass. Tests cover one/four
+  executors, batch 1/32, FEC off/on, Threaded provider, cancelled readers,
+  another peer's handshake/stream during OOB backlog, full-buffer reuse,
+  expiry/cancel ownership, extra-slot wildcard sources and ID reuse rejection.
+- Initial and layout-only candidates have significant default-path regressions;
+  preserve all reader-pool*/reader-layout* results. Reader metadata now occupies
+  a header in the existing datagram-slot allocation, leaving Queue/Peer field
+  layouts intact. Diagnostic verifies Peer 4960/4960, session 3624/3624, keys 0/0.
+- Current fixed binaries are netz-kcp-reader-header-production/scaling. Full native
+  256 transfers / 16 rows and four-profile 4 MiB 64 transfers pass; no interval
+  proves a significant regression, most cross parity. Complete stock-Go is live
+  under reader-header-scaling; join the existing handle, never restart on timeout.
+  Finish its independent checker and commit/pull/reverify/push before completion.
+- /tmp/netz-kcp-rate-candidate has four passing standalone integer-bucket tests
+  and a 32-bit compile gate. Production integration remains undone. Pinned Go
+  writeWait runs after ARQ enqueue; native pre-queue admission must record that
+  difference and prove deadlines/cancel/closure/partial-prefix/rate bounds.
+- /tmp/netz-kcp-data-recovery-candidate verifies data-only recovery across every
+  bounded 4+2 erasure while preserving missing parity buffers/flags; four tests
+  pass. It is not integrated. The pinned reference decoder uses ReconstructData.
+- /tmp/netz-kcp-platform-candidate has a parsed three-runner native KCP workflow
+  draft. Existing Windows/macOS CI compiles, but full native KCP runtime gates
+  are absent; the unauthenticated Actions API returned 403, no runtime evidence.
+  Keep all original protection-policy, pacing/rate, scheduling, security/resource/
+  interop/platform and industry-leading acceptance open and the goal active.
+
+Final concurrent-reader checkpoint:
+
+- The valid baseline regression reports accepted=1 dropped=2 max_batch=3. The
+  ordered raw pool now preserves interested ciphertext while reliable/control
+  frames and another peer's handshake progress. Incoming pressure evicts newest
+  inactive cached packets to retain receive capacity. All application bounds,
+  deadlines/cancellation and source/instance authentication remain in force.
+- Final reader state lives in a prefixed existing queue allocation, preserving
+  Queue/Peer field layouts. Diagnostics confirm Peer 4960/4960, session 3624/3624
+  and keys 0/0. Initial and layout-only regressions remain preserved; never relabel.
+- Debug 133, ReleaseFast/interop 137, Windows GNU, echo and native/scaling builds
+  pass. Tests cover 1/4 executors, 1/32 batches, FEC off/on, Threaded provider,
+  cancellation, queue/old-instance isolation, full raw-buffer reuse, expiry,
+  wildcard extra-slot source metadata and other-peer stream/handshake progress.
+- Final native 256 transfers / 16 rows and 4 MiB 64 transfers / four rows pass,
+  no statistically significant regression. Most intervals cross parity, so do
+  not claim a strict no-regression bound or general performance gain.
+- Final stock-Go has 384 transfers / 32 rows, zero failures and 30/32 throughput
+  intervals above parity. N256 shared FEC still loses: 64-byte ratio 0.884,
+  CI 0.865-0.898; 1024-byte 22.273 versus 29.932 MiB/s, ratio 0.744,
+  CI 0.739-0.762, CPU 2.206 versus 1.502 s. Isolated 1024/FEC wins throughput
+  1.035, CI 1.024-1.054, but p99 remains 51.176 versus 13.733 ms.
+- Fixed final binaries are netz-kcp-reader-header-production/scaling. Complete
+  code/evidence requires commit/pull/reverify/push. Source logs and unfavorable
+  attempts remain under reader-boundary, reader-pool*, reader-layout*, reader-header*.
+- Continue connection rate integration, data-only FEC recovery, protection-policy/
+  pacing/scheduling and every original security/resource/interop/platform gate.
+  The standalone rate and data-recovery drafts pass four tests each but are not
+  production features. Three-platform native CI draft is parsed but not installed;
+  the unauthenticated Actions API returns 403. Keep the complete goal active.

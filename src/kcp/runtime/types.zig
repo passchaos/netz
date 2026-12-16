@@ -29,7 +29,7 @@ pub const Options = struct {
 pub const Status = enum { pending, active, closing, draining };
 pub const CloseReason = enum(u8) { graceful = 0, aborted = 1, idle = 2, protocol = 3 };
 pub const Event = union(enum) { accepted: u64, readable: u64, datagram: u64, closed: struct { id: u64, reason: CloseReason } };
-pub const Stats = struct { timer_visits: u64 = 0, sent_oob: u64 = 0, received_oob: u64 = 0, dropped_oob: u64 = 0, accepted: u64 = 0, rejected: u64 = 0, invalid_packets: u64 = 0, authentication_failures: u64 = 0, received_datagrams: u64 = 0, sent_datagrams: u64 = 0, received_bytes: u64 = 0, sent_bytes: u64 = 0, sent_batches: u64 = 0, received_batches: u64 = 0, max_received_batch: usize = 0 };
+pub const Stats = struct { timer_visits: u64 = 0, sent_oob: u64 = 0, received_oob: u64 = 0, dropped_oob: u64 = 0, accepted: u64 = 0, rejected: u64 = 0, invalid_packets: u64 = 0, authentication_failures: u64 = 0, received_datagrams: u64 = 0, sent_datagrams: u64 = 0, received_bytes: u64 = 0, sent_bytes: u64 = 0, sent_batches: u64 = 0, received_batches: u64 = 0, max_received_batch: usize = 0, dropped_staged_datagrams: u64 = 0 };
 pub fn nowNs(io: std.Io) u64 {
     return @intCast(std.Io.Clock.awake.now(io).nanoseconds);
 }

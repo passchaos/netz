@@ -21,5 +21,6 @@ test {
     _ = @import("udp/batch_test.zig");
     _ = @import("udp/prompt_test.zig");
     _ = @import("udp/options_test.zig");
+    _ = @import("udp/reader_test.zig");
     _ = @import("datagrams_test.zig");
 }

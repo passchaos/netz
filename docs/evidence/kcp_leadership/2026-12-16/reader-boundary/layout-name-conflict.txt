@@ -1,0 +1,1 @@
+Initial layout build rejected an initBuffers loop capture named buffer because Stage now has a buffer accessor. Debug and Windows compilation failed before tests. The existing ReleaseFast build remains joined via its original handle; source is frozen until all compilation terminates. Rename the local capture without changing behavior, retain all failed logs, then reverify.

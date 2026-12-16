@@ -1,0 +1,115 @@
+interop-kcp
++- run test
+   +- compile test ReleaseFast native 1 errors
+src/kcp/runtime/udp/receive.zig:34:68: error: capture shadows declaration of 'buffer'
+        for (self.buffers[0..@min(count, types.max_batch)], 0..) |*buffer, i| buffer.* = data[i * stride ..][0..stride];
+                                                                   ^~~~~~
+src/kcp/runtime/udp/receive.zig:38:9: note: declared here
+    pub fn buffer(self: *Stage, slot: usize) []u8 {
+    ~~~~^~
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -cflags -std=c99 -fno-sanitize=undefined -- /nav_env/project-z/netz/tools/interop/kcp/reference/ikcp.c /nav_env/project-z/netz/tools/interop/kcp/reference_bridge.c -OReleaseFast --dep netz -Mroot=/nav_env/project-z/netz/tools/interop/kcp/interop_test.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+test-kcp
++- run test
+   +- compile test ReleaseFast native 1 errors
+src/kcp/runtime/udp/receive.zig:34:68: error: capture shadows declaration of 'buffer'
+        for (self.buffers[0..@min(count, types.max_batch)], 0..) |*buffer, i| buffer.* = data[i * stride ..][0..stride];
+                                                                   ^~~~~~
+src/kcp/runtime/udp/receive.zig:38:9: note: declared here
+    pub fn buffer(self: *Stage, slot: usize) []u8 {
+    ~~~~^~
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz --dep test_scope_options -Mroot=/nav_env/project-z/netz/src/test_scope.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -Mtest_scope_options=.zig-cache/c/065f740e16dd5e8d7d567407804e29c5/options.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --test-filter kcp. --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+build-kcp-native-peer
++- install netz-kcp-native-peer
+   +- compile exe netz-kcp-native-peer ReleaseFast native 1 errors
+src/kcp/runtime/udp/receive.zig:34:68: error: capture shadows declaration of 'buffer'
+        for (self.buffers[0..@min(count, types.max_batch)], 0..) |*buffer, i| buffer.* = data[i * stride ..][0..stride];
+                                                                   ^~~~~~
+src/kcp/runtime/udp/receive.zig:38:9: note: declared here
+    pub fn buffer(self: *Stage, slot: usize) []u8 {
+    ~~~~^~
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -OReleaseFast --dep netz --dep kcp_workload -Mroot=/nav_env/project-z/netz/tools/interop/kcp/native/peer.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -OReleaseFast --dep netz -Mkcp_workload=/nav_env/project-z/netz/tools/interop/kcp/bench_peer.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-native-peer --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+run-kcp-echo
++- run exe netz-kcp-echo
+   +- compile exe netz-kcp-echo ReleaseFast native 1 errors
+src/kcp/runtime/udp/receive.zig:34:68: error: capture shadows declaration of 'buffer'
+        for (self.buffers[0..@min(count, types.max_batch)], 0..) |*buffer, i| buffer.* = data[i * stride ..][0..stride];
+                                                                   ^~~~~~
+src/kcp/runtime/udp/receive.zig:38:9: note: declared here
+    pub fn buffer(self: *Stage, slot: usize) []u8 {
+    ~~~~^~
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -OReleaseFast --dep netz --dep harnessz --dep kron --dep support -Mroot=/nav_env/project-z/netz/examples/kcp/kcp_echo.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -OReleaseFast -Mharnessz=/nav_env/project-z/harnessz/src/root.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast --dep netz --dep harnessz -Msupport=/nav_env/project-z/netz/examples/support/root.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-echo --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+build-kcp-scaling-peer
++- install netz-kcp-scaling-peer
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native 1 errors
+src/kcp/runtime/udp/receive.zig:34:68: error: capture shadows declaration of 'buffer'
+        for (self.buffers[0..@min(count, types.max_batch)], 0..) |*buffer, i| buffer.* = data[i * stride ..][0..stride];
+                                                                   ^~~~~~
+src/kcp/runtime/udp/receive.zig:38:9: note: declared here
+    pub fn buffer(self: *Stage, slot: usize) []u8 {
+    ~~~~^~
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -OReleaseFast --dep netz -Mroot=/nav_env/project-z/netz/tools/interop/kcp/scaling/native.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-scaling-peer --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 6/21 steps succeeded (5 failed)
+test-kcp transitive failure
++- run test transitive failure
+   +- compile test ReleaseFast native 1 errors
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp transitive failure
++- run test transitive failure
+   +- compile test ReleaseFast native 1 errors
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+run-kcp-echo transitive failure
++- run exe netz-kcp-echo transitive failure
+   +- compile exe netz-kcp-echo ReleaseFast native 1 errors
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-native-peer transitive failure
++- install netz-kcp-native-peer transitive failure
+   +- compile exe netz-kcp-native-peer ReleaseFast native 1 errors
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-scaling-peer transitive failure
++- install netz-kcp-scaling-peer transitive failure
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native 1 errors
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/342a0d5df9cfd68bc9128e310cda7f74/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xa8f1e813 -Z2ec091ecfeb92ca9 test-kcp interop-kcp run-kcp-echo build-kcp-native-peer build-kcp-scaling-peer -Doptimize=ReleaseFast --summary all

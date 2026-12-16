@@ -363,3 +363,24 @@ but their intervals cross parity. The
 [current stock-Go comparison](evidence/kcp_leadership/2026-12-16/fec-lazy-padding-scaling/README.md)
 retains the N256 shared FEC gap and isolated tail limitations. These changes
 preserve wire framing, configured parity, allocation bounds and 5 ms deadlines.
+
+### Concurrent message readers
+
+Datagram-enabled endpoints retain interested ciphertext in an ordered bounded
+receive pool, up to 33 slots. A spare receive slot and pressure eviction let
+reliable/control traffic progress while message consumers drain their queues.
+Application queue count/byte limits remain enforced. Reader state occupies a
+header in the queue's allocation, preserving the data-only Peer layout. Held
+packets keep copied source metadata and their original connection instance;
+replacement sessions still authenticate with fresh keys. Capture groups and
+`Stats.dropped_staged_datagrams` distinguish raw staging pressure from
+`dropped_oob`, which counts authenticated application-queue rejection.
+
+[Complete concurrency evidence](evidence/kcp_leadership/2026-12-16/reader-boundary/README.md)
+includes the original three-packet/two-drop regression and 133 Debug/137
+ReleaseFast tests. The final 256 native and 64 bulk comparisons show no
+statistically significant regression; most intervals cross parity. The
+[current stock-Go matrix](evidence/kcp_leadership/2026-12-16/reader-header-scaling/README.md)
+verifies 384 transfers and 30/32 throughput wins with intervals above parity,
+while retaining shared N256 FEC and isolated tail limitations. Full acceptance
+remains open.

@@ -23,11 +23,15 @@ pub const Endpoint = struct {
         errdefer socket.deinit();
         const capacity = @max(options.parameters.mtu, hs.wire.accepted_size);
         const batch_size: usize = if (socket.nativeIo()) options.udp_batch_size else 1;
-        const rx = try allocator.alloc(u8, capacity * batch_size);
+        const receive_slots = if (options.parameters.datagrams) @max(batch_size + 1, 3) else batch_size;
+        const rx = try allocator.alloc(u8, capacity * receive_slots);
         errdefer allocator.free(rx);
-        const rx_stage = if (batch_size > 1) try allocator.create(@import("udp/receive.zig").Stage) else null;
+        const rx_stage = if (receive_slots > 1) try allocator.create(@import("udp/receive.zig").Stage) else null;
         errdefer if (rx_stage) |stage| allocator.destroy(stage);
-        if (rx_stage) |stage| stage.* = .init(rx, capacity, batch_size);
+        if (rx_stage) |stage| stage.* = if (options.parameters.datagrams)
+            .initPool(rx, capacity, receive_slots, batch_size)
+        else
+            .init(rx, capacity, batch_size);
         const tx_queue = if (batch_size > 1) try allocator.create(@import("udp/transmit.zig").Queue) else null;
         errdefer if (tx_queue) |queue| allocator.destroy(queue);
         if (tx_queue) |queue| queue.* = try .init(allocator, batch_size, @max(capacity, hs.wire.cookie_size));
