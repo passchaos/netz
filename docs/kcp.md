@@ -319,6 +319,31 @@ The peer reuses its timer node's wire ID, so adding instance identity does not
 increase peer size or move the session/crypto fields. The instance allocator
 follows the endpoint's hot operation fields.
 
+### Application write rate
+
+`Connection.setWriteRateLimit(.{ .bytes_per_second = rate, .burst_bytes = burst })`
+limits application bytes accepted into ARQ. `Connection.writeRateLimit()` returns
+the effective configuration. Both fields are `u64`; rate zero disables the
+limit, and burst zero selects one second of credit. A nonzero burst with rate
+zero returns `InvalidRateLimit`. Setting a nonzero configuration starts with a
+full burst, including when replacing an existing limit.
+
+The integer token bucket admits no byte before its credit is available. Stream
+writes may queue a prefix; `writeWithDeadline` reports the exact accepted prefix
+even if output, timeout or cancellation subsequently fails. Retry only the
+remaining suffix. Message writes remain atomic and return `RateBurstTooSmall`
+when the whole message exceeds the configured burst. Empty messages use no
+application credit. Encryption headers, ACKs, FEC, retransmissions and optional
+unreliable datagrams are excluded from this application-byte limit.
+
+Rate waits release endpoint state and continue polling UDP and due connection
+timers. Caller deadlines, cancellation, local abort, endpoint shutdown and
+authenticated remote close interrupt the wait. Disabling or replacing a limit
+wakes waiting operations; other connections retain their own budgets. Limits
+follow the connection instance and are removed with it. Endpoints allocate the
+limit map only while at least one connection is limited; unrestricted endpoints
+use the optional-store fast path without adding per-peer state.
+
 ### Native UDP batches
 
 `Options.udp_batch_size` defaults to 32 and accepts 1–32. A value of one uses

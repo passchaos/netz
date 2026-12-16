@@ -1,0 +1,2 @@
+{"write_rate":{"bytes_per_second":1048576,"burst_bytes":65536,"policy":"before_arq"}}
+{"protocol":"native_fec_cc","role":"server","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":524288,"checksum":66839800,"elapsed_ns":0,"p50_ns":0,"p99_ns":0,"sent_bytes":31473,"sent_datagrams":457,"received_bytes":768539,"received_datagrams":613,"kcp_retransmits":0}

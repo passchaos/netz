@@ -1,0 +1,4 @@
+info: access the help menu with "zig build -h"
+error: no step named 'kcp-echo'
+error: the following build command failed with exit code 1:
+.zig-cache/o/342a0d5df9cfd68bc9128e310cda7f74/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x3e951ad4 -Zb7341350246bf7bb test-kcp interop-kcp build-kcp-native-peer build-kcp-scaling-peer kcp-echo -Doptimize=ReleaseFast --summary all

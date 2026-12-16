@@ -1,0 +1,46 @@
+{
+  "debug_tests": 146,
+  "release_core_and_interop_tests": 150,
+  "windows_gnu_compile": "pass",
+  "bucket_32_bit_compile": "pass",
+  "authenticated_udp_echo": "pass",
+  "evidence_checker_regressions": 5,
+  "process_rss_regression": "pass",
+  "historical_448_transfer_checker": "pass",
+  "matrices": {
+    "write-rate-smoke": {
+      "completed_transfers": 16,
+      "paired_rows": 8,
+      "results_sha256": "f16307d1aad188e612a1ab66eacf67f0419c630e7bd20b8e261f8724fbece73a"
+    },
+    "write-rate-native-bulk": {
+      "completed_transfers": 64,
+      "paired_rows": 4,
+      "results_sha256": "f49f973301118619bd5a4f4b20449455a141cd29e35dcbed4bd0865bfa56b351"
+    },
+    "write-rate-native-scaling": {
+      "completed_transfers": 256,
+      "paired_rows": 16,
+      "results_sha256": "7aa28d3228370908d170634e54f55ac5d007c66de9388f7c84e6c24e5101db98"
+    },
+    "write-rate-production": {
+      "completed_transfers": 384,
+      "paired_rows": 24,
+      "results_sha256": "ebd68add792dab6653a25b3baac9961a35c3e8b327e3a13d035a89f3a65c92df"
+    },
+    "write-rate-echo": {
+      "completed_transfers": 128,
+      "paired_rows": 8,
+      "results_sha256": "26a1f85ca5b77b0480fb887b4d353bbc2ecb76269ca4928882271c36714e6fbc"
+    }
+  },
+  "post_pull": {
+    "release_core_and_interop_tests": 150,
+    "windows_gnu_compile": "pass",
+    "authenticated_udp_echo": "pass",
+    "rate_bulk_transfers": 384,
+    "rate_echo_transfers": 128,
+    "evidence_checker_regressions": 5,
+    "fixed_runtime_source_and_binary_hashes": "unchanged"
+  }
+}

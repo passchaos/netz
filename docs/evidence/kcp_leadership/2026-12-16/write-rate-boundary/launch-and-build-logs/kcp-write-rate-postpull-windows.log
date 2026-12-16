@@ -1,0 +1,18 @@
+Build Summary: 12/12 steps succeeded
+test-kcp-compile cached
++- compile test ReleaseFast x86_64-windows-gnu cached 37ms MaxRSS:40M
+   +- WriteFile cached
+   +- compile obj vort-br-record-optimal ReleaseFast x86_64-windows-gnu cached 8ms MaxRSS:38M
+   +- WriteFile cached
+   +- compile obj vort-zstd-huffman-x2 ReleaseFast x86_64-windows-gnu cached 12ms MaxRSS:38M
+   +- WriteFile cached
+   +- compile obj vort-crc32-pclmul ReleaseFast x86_64-windows-gnu cached 5ms MaxRSS:38M
+   +- WriteFile cached
+   +- compile obj vort-crc32c-sse42 ReleaseFast x86_64-windows-gnu cached 13ms MaxRSS:38M
+   +- compile obj vort-br-record-optimal ReleaseFast x86_64-windows-gnu (reused)
+   +- compile obj vort-zstd-huffman-x2 ReleaseFast x86_64-windows-gnu (reused)
+   +- compile obj vort-crc32-pclmul ReleaseFast x86_64-windows-gnu (reused)
+   +- compile obj vort-crc32c-sse42 ReleaseFast x86_64-windows-gnu (reused)
+   +- options cached
+   +- options cached
+

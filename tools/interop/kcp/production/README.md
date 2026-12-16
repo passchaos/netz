@@ -63,3 +63,27 @@ on real UDP. `--cpus client server relay` sets three distinct available CPUs;
 separate matrices can use disjoint sets, with identities preserved in results.
 Do not discard throttled/slow/failed cases. The independent checker verifies
 the requested matrix, rather than declaring global industry leadership.
+
+`--write-rate <bytes/s> --write-burst <bytes>` applies the same application-byte
+token bucket settings to both connections before the untimed READY exchange.
+Zero rate disables it; zero burst selects one second of credit. The common
+comparison range is a positive `uint32` rate and a positive `int64` burst.
+Native admission checks credit before ARQ enqueue; pinned stock kcp-go uses its
+public `SetBucket` and waits after enqueue. This scheduling difference is
+recorded and must remain explicit. Native atomic messages also require a burst
+large enough for the whole message; this benchmark uses streams.
+
+Pinned `juju/ratelimit v1.0.2` documents up to 1% rate quantization error in
+`NewBucketWithRate`. For example, requesting 1048576 bytes/s selects one byte
+every 953 ns, or about 1049317.943 bytes/s (+0.07076%). Native uses exact integer
+nanosecond credit. Keep the same requested settings and disclose the resulting
+precision difference; a cap-limited throughput difference is not a comparison
+of unrestricted protocol capacity.
+
+Each peer logs its requested rate, effective burst and policy. The runner and independent
+checker match these raw records to the request, verify bytes/completion, and
+check native completed bulk against burst plus elapsed rate credit. Rate-limited
+results do not establish unrestricted throughput leadership. Process-lifetime
+CPU comes from `wait4`; RSS comes from sampled `/proc/<pid>/status` VmHWM only
+after `/proc/<pid>/exe` matches the fixed peer binary. Missing peer RSS samples
+fail the run, and inherited controller `ru_maxrss` is retained only as raw data.

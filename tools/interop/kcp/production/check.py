@@ -32,6 +32,16 @@ def check(path, qualification):
         if identity in actual:
             raise ValueError(f'duplicate transfer: {identity}')
         actual.add(identity)
+        if 'write_rate' in result:
+            rate = result['write_rate']
+            run.validate_rate(trial,rate['bytes_per_second'],rate['burst_bytes'])
+            name = f"{trial['condition']}-{trial['mode']}-{trial['payload']}-r{trial['pair']}-{trial['protocol']}"
+            raw_configs = {role:run.udp.write_rate_record(path.parent/f'{name}-{role}.log') for role in ['client','server']}
+            if raw_configs!=trial['write_rate_configs']:
+                raise ValueError(f'raw write rate configuration mismatch: {identity}')
+            raw_records = {role:run.udp.record(path.parent/f'{name}-{role}.log') for role in ['client','server']}
+            if raw_records!=trial['records']:
+                raise ValueError(f'raw completed transfer mismatch: {identity}')
         for role,record in trial['records'].items():
             if record['role']!=role or record['mode']!=trial['mode'] or record['protocol']!=trial['protocol'] or record['payload_bytes']!=trial['payload']:
                 raise ValueError(f'wrong record identity: {identity}')
@@ -43,6 +53,10 @@ def check(path, qualification):
                 raise ValueError(f'missing traffic: {identity} {role}')
             if trial['resources'][role]['exit_code']!=0:
                 raise ValueError(f'failed peer: {identity} {role}')
+            if result.get('rss_scope')=='executable-verified per-process VmHWM':
+                resource = trial['resources'][role]
+                if resource['rss_samples']<=0 or not resource['process_peak_rss_kib']:
+                    raise ValueError(f'missing verified RSS samples: {identity} {role}')
         if trial['records']['client']['checksum']!=trial['records']['server']['checksum']:
             raise ValueError(f'completion checksum mismatch: {identity}')
         client = trial['records']['client']

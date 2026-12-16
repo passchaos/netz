@@ -102,12 +102,27 @@ pub const Connection = struct {
                 defer guard.unlock();
                 const p = try self.owner.peerInstance(self.id, self.instance);
                 if (p.local.stream and committed.* == bytes.len) return;
-                break :queued try self.queue(bytes, committed, p);
+                break :queued try @import("rates/mod.zig").submit(self, bytes, committed, p, queue);
             };
-            if (queued) {
+            if (queued.queued) {
                 if (committed.* == bytes.len) return;
-            } else _ = try self.owner.pollAfter(deadline, generation);
+            } else {
+                var wait_deadline = deadline;
+                if (queued.ready_ns) |ready| wait_deadline.raw.nanoseconds = @min(deadline.raw.nanoseconds, @as(@TypeOf(deadline.raw.nanoseconds), ready));
+                _ = self.owner.pollAfter(wait_deadline, generation) catch |err| {
+                    if (err == error.Timeout and wait_deadline.raw.nanoseconds < deadline.raw.nanoseconds) continue;
+                    return err;
+                };
+            }
         }
+    }
+    /// Limit accepted application bytes; zero disables. A zero burst selects
+    /// one second of credit. Protocol/FEC/retransmission/OOB traffic is excluded.
+    pub fn setWriteRateLimit(self: *Connection, config: @import("rates/mod.zig").Config) !void {
+        return @import("rates/mod.zig").set(self, config);
+    }
+    pub fn writeRateLimit(self: *Connection) !@import("rates/mod.zig").Config {
+        return @import("rates/mod.zig").get(self);
     }
     /// Return a queued prefix after partial progress. writeWithDeadline also
     /// exposes the error that followed that progress.

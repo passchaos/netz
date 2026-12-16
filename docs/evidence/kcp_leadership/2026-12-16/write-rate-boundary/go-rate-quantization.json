@@ -1,0 +1,10 @@
+{
+  "dependency": "github.com/juju/ratelimit v1.0.2",
+  "source_sha256": "d199e65f813ae782edc5b5824a7afa1e86fb9d403072691af483de3acf0b796b",
+  "requested_bytes_per_second": 1048576,
+  "quantum_bytes": 1,
+  "fill_interval_ns": 953,
+  "actual_bytes_per_second": 1049317.9433368312,
+  "relative_rate_error": 0.0007075723045646409,
+  "verification": "confirmed by public Bucket.Rate from the pinned production adapter module; see go-rate-probe.go and go-rate-probe.json"
+}

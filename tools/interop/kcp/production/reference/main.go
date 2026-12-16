@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/juju/ratelimit"
 	kcp "github.com/xtaci/kcp-go/v5"
 )
 
@@ -165,6 +166,29 @@ func run() error {
 	conn.SetWriteDelay(false)
 	if !conn.SetMtu(1280) {
 		return fmt.Errorf("MTU rejected")
+	}
+	var rate, burst uint64
+	if value := os.Getenv("NETZ_KCP_WRITE_RATE"); value != "" {
+		rate, err = strconv.ParseUint(value, 10, 32)
+		if err != nil {
+			return err
+		}
+	}
+	if value := os.Getenv("NETZ_KCP_WRITE_BURST"); value != "" {
+		burst, err = strconv.ParseUint(value, 10, 63)
+		if err != nil {
+			return err
+		}
+	}
+	if rate == 0 && burst != 0 {
+		return fmt.Errorf("invalid zero rate with burst")
+	}
+	if rate > 0 {
+		if burst == 0 {
+			burst = rate
+		}
+		conn.SetBucket(ratelimit.NewBucketWithRate(float64(rate), int64(burst)))
+		fmt.Fprintf(os.Stderr, "{\"write_rate\":{\"bytes_per_second\":%d,\"burst_bytes\":%d,\"policy\":\"after_arq\"}}\n", rate, burst)
 	}
 	p := peer{conn}
 	if err := byteExchange(p, server, 0x55); err != nil {

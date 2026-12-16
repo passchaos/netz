@@ -4,6 +4,7 @@ pub const Connection = @import("connection.zig").Connection;
 pub const Options = @import("types.zig").Options;
 pub const Event = @import("types.zig").Event;
 pub const Stats = @import("types.zig").Stats;
+pub const WriteRateLimit = @import("rates/mod.zig").Config;
 test {
     _ = @import("runtime_test.zig");
     _ = @import("concurrency_test.zig");
@@ -23,4 +24,5 @@ test {
     _ = @import("udp/options_test.zig");
     _ = @import("udp/reader_test.zig");
     _ = @import("datagrams_test.zig");
+    _ = @import("rates/mod.zig");
 }

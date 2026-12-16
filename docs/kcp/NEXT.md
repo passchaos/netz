@@ -5,6 +5,44 @@ including production UDP connections, FEC and authenticated encryption. It is
 not achieved. Do not reduce the objective to the completed core/benchmark work.
 The full gate list is [ACCEPTANCE.md](ACCEPTANCE.md).
 
+## Current checkpoint (2026-12-16)
+
+Connection application-byte rate limits are implemented and verified: Debug
+146 tests, ReleaseFast/official ikcp interop 150 tests, Windows GNU, formal
+32-bit bucket compilation and authenticated echo. The instance-owned optional
+store preserves exact committed prefixes and interruptible UDP/timer waits.
+All 256 fixed native scaling and 64 fixed 4 MiB default transfers pass their
+independent checkers; scaling intervals all cross parity and no bulk interval
+shows a significant regression. Do not turn these into a strict no-regression
+bound or an industry-leading performance claim.
+
+The six-link stock-Go application-rate bulk matrix has 384 verified transfers,
+24 paired rows and no failures. Preserve the measured losses and the distinct
+pre-enqueue/native versus post-enqueue/Go scheduling. Go's requested 1 MiB/s
+actually quantizes +0.07076%, confirmed by its public Bucket.Rate. Additional
+limited small-message qualification passes 128 transfers / eight rows, all p50
+intervals above parity and lower median p99, with no failures. The functional
+checkpoint follows the required commit/pull/reverify/push sequence. Complete evidence and fixed source manifests
+are under `write-rate-boundary`, `write-rate-native-scaling`,
+`write-rate-native-bulk`, `write-rate-production`, and `write-rate-echo`.
+
+Next preserve the completed rate binary as baseline, then integrate data-only
+FEC recovery while keeping generic full reconstruction and all parity output.
+The independent draft covers bounded 4+2 erasures; additional no-allocation and
+allocation-error buffer/flag regressions are written but uncompiled. The
+operations/ draft reuses the continuously held first direction guard and has
+uncompiled clock-count, expired-ready-input and unused-guard regressions.
+Neither draft is a production feature or a measured optimization yet.
+
+Finish protection-policy/wire pacing/scheduling, full lifecycle/security/resource,
+supported-platform runtime and current official ikcp/QUIC comparative gates.
+The latest pushed stock-Go scaling still loses N256 shared 1024/FEC (22.273
+versus 29.932 MiB/s) and isolated tails (51.176 versus 13.733 ms). The complete
+user goal stays active. Every functional checkpoint requires commit, pull/rebase,
+relevant re-verification and push before completion.
+
+## Historical checkpoint record
+
 Completed and pushed:
 
 - `895f38dba`: ACK-only output and bounded ACK count/deadline scheduling.

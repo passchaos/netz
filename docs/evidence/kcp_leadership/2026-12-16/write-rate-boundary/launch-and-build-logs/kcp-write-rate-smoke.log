@@ -1,0 +1,210 @@
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+PASS netz 1.3311 MiB/s
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+PASS kcp-go 1.3275 MiB/s
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+PASS netz 1.3307 MiB/s
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+PASS kcp-go 1.3294 MiB/s
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+PASS netz 1.3308 MiB/s
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+PASS kcp-go 1.3285 MiB/s
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.3309 MiB/s
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.3326 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_immediate"}
+PASS netz 1.2018 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go"}
+PASS kcp-go 1.3263 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_cc"}
+PASS netz 0.7088 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": false, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_cc"}
+PASS kcp-go 0.7246 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "netz", "protocol": "native_fec_immediate"}
+PASS netz 1.2022 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": false, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec"}
+PASS kcp-go 1.3308 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.7279 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7100 MiB/s
+[
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": false,
+    "congestion": false,
+    "pairs": 1,
+    "netz_median": 1.3310748861506358,
+    "kcp_go_median": 1.3275169047462918,
+    "paired_speedup": 1.0026801778505594,
+    "wins": 1,
+    "bootstrap_median_ci95": [
+      1.0026801778505594,
+      1.0026801778505594
+    ],
+    "netz_cpu_s": 0.007696,
+    "netz_rss_kib": 7576,
+    "netz_wire_bytes_per_application_byte": 1.1219024658203125,
+    "kcp_go_cpu_s": 0.012936999999999999,
+    "kcp_go_rss_kib": 13028,
+    "kcp_go_wire_bytes_per_application_byte": 1.0880470275878906
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": false,
+    "congestion": true,
+    "pairs": 1,
+    "netz_median": 1.3306988547744838,
+    "kcp_go_median": 1.3293801962115186,
+    "paired_speedup": 1.0009919348631213,
+    "wins": 1,
+    "bootstrap_median_ci95": [
+      1.0009919348631213,
+      1.0009919348631213
+    ],
+    "netz_cpu_s": 0.008874,
+    "netz_rss_kib": 7568,
+    "netz_wire_bytes_per_application_byte": 1.1213836669921875,
+    "kcp_go_cpu_s": 0.013236,
+    "kcp_go_rss_kib": 12660,
+    "kcp_go_wire_bytes_per_application_byte": 1.0881538391113281
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": false,
+    "pairs": 1,
+    "netz_median": 1.3308150409035318,
+    "kcp_go_median": 1.3284504172142009,
+    "paired_speedup": 1.001779986410249,
+    "wins": 1,
+    "bootstrap_median_ci95": [
+      1.001779986410249,
+      1.001779986410249
+    ],
+    "netz_cpu_s": 0.009117,
+    "netz_rss_kib": 7648,
+    "netz_wire_bytes_per_application_byte": 1.4693412780761719,
+    "kcp_go_cpu_s": 0.013423,
+    "kcp_go_rss_kib": 13672,
+    "kcp_go_wire_bytes_per_application_byte": 1.4394073486328125
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 1,
+    "netz_median": 1.3309300144453287,
+    "kcp_go_median": 1.332634727118759,
+    "paired_speedup": 0.998720795249636,
+    "wins": 0,
+    "bootstrap_median_ci95": [
+      0.998720795249636,
+      0.998720795249636
+    ],
+    "netz_cpu_s": 0.009488,
+    "netz_rss_kib": 7624,
+    "netz_wire_bytes_per_application_byte": 1.468780517578125,
+    "kcp_go_cpu_s": 0.014145999999999999,
+    "kcp_go_rss_kib": 12940,
+    "kcp_go_wire_bytes_per_application_byte": 1.43927001953125
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": false,
+    "congestion": false,
+    "pairs": 1,
+    "netz_median": 1.2018238166762178,
+    "kcp_go_median": 1.3263154762956972,
+    "paired_speedup": 0.9061372185996234,
+    "wins": 0,
+    "bootstrap_median_ci95": [
+      0.9061372185996234,
+      0.9061372185996234
+    ],
+    "netz_cpu_s": 0.01014,
+    "netz_rss_kib": 7552,
+    "netz_wire_bytes_per_application_byte": 1.1219024658203125,
+    "kcp_go_cpu_s": 0.013939,
+    "kcp_go_rss_kib": 13008,
+    "kcp_go_wire_bytes_per_application_byte": 1.0880470275878906
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": false,
+    "congestion": true,
+    "pairs": 1,
+    "netz_median": 0.7088364851998104,
+    "kcp_go_median": 0.7246441084375995,
+    "paired_speedup": 0.9781856734171593,
+    "wins": 0,
+    "bootstrap_median_ci95": [
+      0.9781856734171593,
+      0.9781856734171593
+    ],
+    "netz_cpu_s": 0.009218,
+    "netz_rss_kib": 7644,
+    "netz_wire_bytes_per_application_byte": 1.1189308166503906,
+    "kcp_go_cpu_s": 0.012199999999999999,
+    "kcp_go_rss_kib": 12708,
+    "kcp_go_wire_bytes_per_application_byte": 1.0873603820800781
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": false,
+    "pairs": 1,
+    "netz_median": 1.2021727878620172,
+    "kcp_go_median": 1.3308308036014198,
+    "paired_speedup": 0.9033250392226905,
+    "wins": 0,
+    "bootstrap_median_ci95": [
+      0.9033250392226905,
+      0.9033250392226905
+    ],
+    "netz_cpu_s": 0.009132000000000001,
+    "netz_rss_kib": 7608,
+    "netz_wire_bytes_per_application_byte": 1.4885139465332031,
+    "kcp_go_cpu_s": 0.012622,
+    "kcp_go_rss_kib": 13408,
+    "kcp_go_wire_bytes_per_application_byte": 1.4394073486328125
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 1,
+    "netz_median": 0.7279254736622703,
+    "kcp_go_median": 0.7099985200790847,
+    "paired_speedup": 1.0252492830283488,
+    "wins": 1,
+    "bootstrap_median_ci95": [
+      1.0252492830283488,
+      1.0252492830283488
+    ],
+    "netz_cpu_s": 0.009544,
+    "netz_rss_kib": 7688,
+    "netz_wire_bytes_per_application_byte": 1.5728988647460938,
+    "kcp_go_cpu_s": 0.015799,
+    "kcp_go_rss_kib": 13040,
+    "kcp_go_wire_bytes_per_application_byte": 1.438812255859375
+  }
+]

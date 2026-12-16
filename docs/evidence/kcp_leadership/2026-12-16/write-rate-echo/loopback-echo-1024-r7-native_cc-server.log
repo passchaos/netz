@@ -1,0 +1,2 @@
+{"write_rate":{"bytes_per_second":1048576,"burst_bytes":65536,"policy":"before_arq"}}
+{"protocol":"native_cc","role":"server","mode":"echo","iterations":300,"warmup":30,"payload_bytes":1024,"total_bytes":307200,"checksum":39052980,"elapsed_ns":259000055,"p50_ns":976007,"p99_ns":978933,"sent_bytes":383542,"sent_datagrams":668,"received_bytes":383398,"received_datagrams":667,"kcp_retransmits":0}

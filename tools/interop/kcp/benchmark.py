@@ -138,6 +138,14 @@ def record(path):
     return records[0]
 
 
+def write_rate_record(path):
+    configs = [json.loads(line)["write_rate"] for line in path.read_text().splitlines()
+               if line.startswith('{"write_rate":')]
+    if len(configs) > 1:
+        raise RuntimeError(f"duplicate write rate configuration in {path}")
+    return configs[0] if configs else None
+
+
 def expected_checksum(mode, iterations, payload, total, warmup):
     block = bytes((i * 17 + 3) & 255 for i in range(payload))
     if mode == "echo":
@@ -149,7 +157,7 @@ def expected_checksum(mode, iterations, payload, total, warmup):
     return checksum
 
 
-def trial(binary, output, condition, mode, payload, total, iterations, warmup, pair, protocol, cpus):
+def trial(binary, output, condition, mode, payload, total, iterations, warmup, pair, protocol, cpus, resource_collector=None):
     client_port, server_port = free_ports()
     relay = None
     if condition != "loopback":
@@ -176,8 +184,11 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
                 # Startup stays outside the measured READY and workload phase.
                 time.sleep(0.1)
         deadline = time.monotonic() + 120
+        if resource_collector is not None:
+            resources = resource_collector(processes, binary, deadline)
         for role in ("client", "server"):
-            resources[role] = wait_child(processes[role], deadline)
+            if resource_collector is None:
+                resources[role] = wait_child(processes[role], deadline)
             if resources[role]["exit_code"]:
                 raise RuntimeError(f"{name} {role} failed: {logs[role].read_text()[-3000:]}")
     finally:
@@ -212,6 +223,7 @@ def trial(binary, output, condition, mode, payload, total, iterations, warmup, p
         raise RuntimeError("invalid timing")
     return {"condition": condition, "pair": pair, "protocol": protocol, "mode": mode, "payload": payload,
             "records": records, "resources": resources,
+            "write_rate_configs": {role: write_rate_record(path) for role, path in logs.items()},
             "relay": None if not relay else {"seen": relay.counts, "dropped": relay.dropped, "queue_dropped": relay.queue_dropped,
                          "burst_dropped": relay.burst_dropped, "peak_queued_bytes": relay.peak_queued,
                          "bandwidth_bytes_s": relay.bandwidth, "queue_limit_bytes": relay.queue_limit,

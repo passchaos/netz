@@ -1,4 +1,8 @@
 const std = @import("std");
 pub fn main(init: std.process.Init) !void {
-    return @import("kcp_workload").run(init, @import("transport.zig"));
+    const transport = @import("transport.zig");
+    if (init.environ_map.get("NETZ_KCP_WRITE_RATE")) |value| transport.write_rate.bytes_per_second = try std.fmt.parseInt(u64, value, 10);
+    if (init.environ_map.get("NETZ_KCP_WRITE_BURST")) |value| transport.write_rate.burst_bytes = try std.fmt.parseInt(u64, value, 10);
+    try transport.write_rate.validate();
+    return @import("kcp_workload").run(init, transport);
 }

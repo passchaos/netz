@@ -3,6 +3,7 @@ const std = @import("std");
 const netz = @import("netz");
 pub const Protocol = enum { native, native_fec, native_immediate, native_fec_immediate, native_cc, native_fec_cc };
 pub const mtu = 1280;
+pub var write_rate: netz.kcp.runtime.WriteRateLimit = .{};
 pub fn nowNs(io: std.Io) u64 {
     return @intCast(std.Io.Clock.awake.now(io).nanoseconds);
 }
@@ -21,6 +22,11 @@ pub const Transport = struct {
     pub fn init(self: *Transport, endpoint: *netz.kcp.runtime.Endpoint, peer: std.Io.net.IpAddress, protocol: Protocol, server: bool) !void {
         _ = protocol;
         self.* = .{ .endpoint = endpoint, .connection = if (server) try endpoint.acceptWithTimeout(.fromSeconds(30)) else try endpoint.connectWithTimeout(peer, .fromSeconds(30)), .server = server };
+        if (write_rate.bytes_per_second > 0) {
+            try self.connection.setWriteRateLimit(write_rate);
+            const effective = try self.connection.writeRateLimit();
+            std.debug.print("{{\"write_rate\":{{\"bytes_per_second\":{d},\"burst_bytes\":{d},\"policy\":\"before_arq\"}}}}\n", .{ effective.bytes_per_second, effective.burst_bytes });
+        }
     }
     pub fn deinit(self: *Transport) void {
         self.connection.abort();

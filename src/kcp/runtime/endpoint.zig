@@ -68,6 +68,10 @@ pub const Endpoint = struct {
             p.allocator.destroy(entry.*);
         }
         p.peers.deinit();
+        if (p.write_rates) |store| {
+            store.deinit();
+            p.allocator.destroy(store);
+        }
         if (p.fec_codec) |*codec| codec.deinit();
         p.pending.deinit();
         p.accepted.deinit(p.allocator);

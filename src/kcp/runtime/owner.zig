@@ -37,6 +37,7 @@ pub const Impl = struct {
     rx_stage: ?*@import("udp/receive.zig").Stage = null,
     tx_queue: ?*@import("udp/transmit.zig").Queue = null,
     output_depth: usize = 0,
+    write_rates: ?*@import("rates/mod.zig").Store = null,
 
     pub fn validateDeadline(self: *Impl, deadline: std.Io.Clock.Timestamp) !void {
         if (deadline.clock != .awake) return error.InvalidDeadline;
@@ -126,6 +127,7 @@ pub const Impl = struct {
     }
     pub fn remove(self: *Impl, id: u64) void {
         if (self.peers.fetchRemove(id)) |entry| {
+            @import("rates/mod.zig").remove(self, entry.value.instance);
             self.timers.remove(&entry.value.timer);
             entry.value.deinit();
             self.allocator.destroy(entry.value);

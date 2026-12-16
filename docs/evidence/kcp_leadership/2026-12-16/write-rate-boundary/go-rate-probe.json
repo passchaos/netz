@@ -1,0 +1,1 @@
+{"actual_bytes_per_second":1049317.9433368312,"burst_bytes":65536,"dependency":"github.com/juju/ratelimit v1.0.2","relative_rate_error":0.0007075723045646409,"requested_bytes_per_second":1048576}
