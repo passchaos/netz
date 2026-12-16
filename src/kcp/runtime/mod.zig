@@ -5,6 +5,7 @@ pub const Options = @import("types.zig").Options;
 pub const Event = @import("types.zig").Event;
 pub const Stats = @import("types.zig").Stats;
 pub const WriteRateLimit = @import("rates/mod.zig").Config;
+pub const FecPolicy = @import("protection/mod.zig").Policy;
 test {
     _ = @import("runtime_test.zig");
     _ = @import("concurrency_test.zig");
@@ -26,4 +27,5 @@ test {
     _ = @import("datagrams_test.zig");
     _ = @import("rates/mod.zig");
     _ = @import("operations/mod.zig");
+    _ = @import("protection/mod.zig");
 }

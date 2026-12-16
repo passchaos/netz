@@ -35,7 +35,7 @@ performance, service, security and resource gates remain required.
 | Application write rate | Exact per-instance application-byte budget, atomic messages, partial prefixes, dynamic configuration and interruptible waits | Integer bucket, optional instance store and real UDP deadline/cancel/abort/shutdown/remote-close/isolation tests implemented; fixed stock-Go six-link bulk 384 and loopback echo 128 qualifications pass; cap/scheduling differences and bandwidth gaps remain explicit |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; expanded lifecycle/platform gates pending |
-| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; fixed 320 native and 448 stock-Go comparisons pass, adaptive policy gates remain open |
+| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; current default-path comparisons and automatic adaptation/service qualification remain open |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; comparative qualification pending |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go vectors implemented; expanded security/production gates pending |
 | Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 qualification required; Windows/macOS work deferred by the user |
@@ -126,3 +126,21 @@ transfers and 29/32 throughput intervals above parity. N256 shared 1024-byte
 FEC still loses (21.790 versus 28.518 MiB/s, ratio 0.7567) and isolated p99
 remains 51.957 versus 13.935 ms. No original remaining goal requirement is
 removed or completed by these results.
+
+
+Per-connection FEC protection additionally passes 174 Debug and 178
+ReleaseFast/official C interop tests plus the current public authenticated FEC
+example. Validated setters change outgoing age, incoming retention, parity
+threshold and gap decisions per instance, rescheduling existing groups. Full
+systematic delivery, clock/group wrap, prior history, output failures and ARQ
+fallback retain their contracts. Policy state occupies 16 additional bytes in an
+existing frame allocation; Peer/Encoder/Owner sizes and all 73 field offsets
+match baseline. The rejected first candidate's two significant regressions and
+all 704 transfers remain preserved. The refined complete 320 native transfers
+have all 20 throughput intervals crossing parity, no demonstrated gain or
+significant regression. Complete stock-Go scaling verifies 384 transfers and
+29/32 intervals above parity: N256 shared 1024/FEC remains slower, 21.261 versus
+28.294 MiB/s, paired 0.7472 (0.7454-0.7649). Isolated p99 remains 52.459 versus
+14.150 ms. Automatic adaptation, pacing and every original current-platform
+service/security/resource/interop/performance gate remain open. No remaining
+requirement is removed or considered achieved by this functional checkpoint.

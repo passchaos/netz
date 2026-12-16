@@ -1,0 +1,6 @@
+pub const Policy = @import("policy.zig").Policy;
+pub const set = @import("policy.zig").set;
+pub const get = @import("policy.zig").get;
+test {
+    _ = @import("policy_test.zig");
+}

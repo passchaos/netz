@@ -1,0 +1,23 @@
+    <24b38>   DW_AT_name        : (indirect string, offset: 0x23e0d): kcp.runtime.peer.Peer
+    <24b3c>   DW_AT_byte_size   : 4960
+    <24b3e>   DW_AT_decl_file   : 186
+    <24b3f>   DW_AT_decl_line   : 252
+    <24b40>   DW_AT_alignment   : 16
+ <2><24b41>: Abbrev Number: 9 (DW_TAG_member)
+    <24b42>   DW_AT_name        : (indirect string, offset: 0x1c17c): keys
+--
+    <252a1>   DW_AT_name        : (indirect string, offset: 0x23f6e): kcp.fec.encoder.Encoder
+    <252a5>   DW_AT_byte_size   : 176
+    <252a6>   DW_AT_decl_file   : 183
+    <252a7>   DW_AT_decl_line   : 159
+    <252a8>   DW_AT_alignment   : 8
+ <2><252a9>: Abbrev Number: 9 (DW_TAG_member)
+    <252aa>   DW_AT_name        : (indirect string, offset: 0x21e5a): allocator
+--
+    <25345>   DW_AT_name        : (indirect string, offset: 0x1f506): kcp.fec.policy.Settings
+    <25349>   DW_AT_byte_size   : 8
+    <2534a>   DW_AT_decl_file   : 182
+    <2534b>   DW_AT_decl_line   : 13
+    <2534c>   DW_AT_alignment   : 4
+ <2><2534d>: Abbrev Number: 9 (DW_TAG_member)
+    <2534e>   DW_AT_name        : (indirect string, offset: 0x1f18a): max_group_age_ms

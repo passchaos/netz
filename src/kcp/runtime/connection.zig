@@ -92,6 +92,14 @@ pub const Connection = struct {
     pub fn writeRateLimit(self: *Connection) !@import("rates/mod.zig").Config {
         return @import("rates/mod.zig").get(self);
     }
+    /// Configure per-direction FEC sealing age, parity threshold/gap and local
+    /// incoming retention. Requires negotiated FEC on this connection instance.
+    pub fn setFecPolicy(self: *Connection, policy: @import("protection/mod.zig").Policy) !void {
+        return @import("protection/mod.zig").set(self, policy);
+    }
+    pub fn fecPolicy(self: *Connection) !@import("protection/mod.zig").Policy {
+        return @import("protection/mod.zig").get(self);
+    }
     /// Return a queued prefix after partial progress. writeWithDeadline also
     /// exposes the error that followed that progress.
     pub fn sendWithDeadline(self: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timestamp) !usize {

@@ -170,6 +170,35 @@ parity output can resume. Delivery callbacks borrow data and must not re-enter
 the decoder. Input must already be peer-authenticated; KCP handles duplicates
 that arrive after FEC cache expiry. Tests compose encrypted FEC and ordered ARQ.
 
+Standalone `fec.Encoder` accepts `min_parity_data_shards` and
+`skip_parity_gap_ms` at creation. `setParityPolicy(fec.ParityPolicy)` validates
+later changes without allocating or emitting packets; `parityPolicy()` returns
+the current controls. Timestamp history remains available when a gap check is
+enabled mid-group. Policy/history occupies 16 bytes after the maximum output
+frame in its existing allocation; borrowed packet slices exclude these bytes.
+Owned MTU/shard/age settings and the encoder's enclosing object layout retain
+their original sizes.
+
+`Connection.setFecPolicy(policy)` changes outgoing partial-group sealing age,
+the minimum real-data count for parity, an optional gap threshold between the
+last two data shards, and local incoming group retention.
+`Connection.fecPolicy()` returns these per-instance settings. Defaults retain
+5 ms sealing, 100 ms incoming retention, parity for every nonempty group, and
+no gap check. Ages must be 1-60000 ms, the minimum count 1 through the negotiated
+data-shard count, and the gap 0-60000 ms. Invalid settings leave prior policy
+intact; connections without negotiated FEC return `FecDisabled`.
+
+Changing ages immediately reschedules existing group deadlines and wakes the
+endpoint poller. The parity decision uses the policy at sealing time. Once
+coding has started, remaining parity survives policy changes and output errors
+with its original group/index. Skipped groups still emit systematic data and
+advance group identity; losses in those groups rely on ordinary ARQ retransmit.
+A singleton has no inter-shard gap, including across clock/group wrap.
+Longer sealing ages or higher minimum counts reduce partial-group redundancy
+while delaying or reducing FEC recovery. Incoming retention stays within the
+existing group/byte caps. These local settings preserve negotiated shard counts
+and packet encoding; applications can adapt them using their own link policy.
+
 `handshake.Client` and `handshake.Server` provide PSK-authenticated ephemeral
 X25519 handshake primitives. HMAC-SHA256 binds connection/key IDs, both parameter
 sets and public keys; stateless cookies bind the return IP/port and issuance

@@ -492,3 +492,37 @@ Final concurrent-reader checkpoint:
   The standalone rate and data-recovery drafts pass four tests each but are not
   production features. Three-platform native CI draft is parsed but not installed;
   the unauthenticated Actions API returns 403. Keep the complete goal active.
+
+
+FEC policy continuation:
+
+- Baseline is pushed 4db3727fd. Per-connection FEC policy now validates outgoing
+  sealing age, incoming retention, parity data threshold and final-two-shard gap.
+  It reschedules existing deadlines and validates instance identity under state.
+  Standalone parity setters retain pre-activation timestamp history and failed
+  parity output resumes its original group/index. Skipped partial groups retain
+  normal ARQ retransmission and encrypted duplicate suppression.
+- The first fixed candidate passes 172 Debug/176 ReleaseFast+interop tests and
+  all 704 transfers, but FEC/no-CC bulk and N1/1024/FEC significantly regress.
+  It is not adopted; all exact manifests, raw attempts and checks are retained.
+- The refinement stores 16 bytes of policy/history after the maximum output frame
+  in the existing allocation. Peer/Encoder/Owner remain 4960/176/848 bytes and all
+  73 direct field offsets match baseline. Debug174, ReleaseFast+interop178 and
+  the current public authenticated FEC echo pass. Full native 256 scaling and
+  64 bulk transfers pass; every throughput interval crosses parity, with no
+  proven gain or significant regression. Full stock-Go verifies 384 transfers,
+  zero failures and 29/32 throughput intervals above parity. N256/1024/FEC
+  shared is 21.261 versus Go 28.294 MiB/s, paired 0.7472 (0.7454-0.7649).
+  Isolated is 27.923 versus 28.294, paired 0.9695 (0.9306-1.0031), with p99
+  52.459 versus Go 14.150 ms. These remaining gaps keep the complete goal open.
+- Evidence is under fec-policy-boundary and fec-policy-frame-* on 2026-12-16.
+  All independent checkers pass. The required commit/pull/reverification/push
+  sequence defines checkpoint completion. Preserve prior native and Go gaps
+  and the full original objective.
+- Next expose initial endpoint policy and record policy settings in real
+  comparative workloads. Compare full-group protection with stock Go's 500 ms
+  gap rule while retaining explicit partial-recovery, loss, service/resource and
+  default-policy gates. Do not promote a reduced-redundancy default from favorable
+  loopback throughput. Refresh current profiles before optimizing repeated clock
+  reads and shared broadcast wake work. Automatic adaptation, pacing, lifecycle/
+  security/resource pressure and current official ikcp/QUIC acceptance stay open.
