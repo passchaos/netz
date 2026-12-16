@@ -164,3 +164,23 @@ no uniform default or industry-leading claim follows. Current verified profiles
 still show 19.93/21.39% clock cycles. Automatic adaptation, matched protection,
 pacing and all original current-platform security/service/resource/interop gates
 remain open. Evidence is under initial-policy-boundary and its referenced matrices.
+
+
+Operation reentry and committed receive-batch notification additionally pass
+188 Debug and 192 ReleaseFast/official C interop tests plus the public initial
+FEC echo. A normal progress wake reuses the caller's next fresh original-deadline
+admission, reducing four clock reads to three while preserving expiry, cancel,
+closed/reused instances and exact prefixes. Real authenticated stream/OOB/mixed
+batches reduce four/five notifications to two; error paths publish receive state
+before unchanged handoff. Owner/Peer/Encoder sizes and all 73 offsets are intact.
+All 1552 main transfers pass independent checks. Native default/full-policy
+implementation comparisons have eight proven gains and no significant regression:
+default N256/1024/FEC is 1.0820 (1.0435-1.1293, 8/8), full policy 1.0412
+(1.0233-1.2184). Default Go has 26/32 intervals above parity but shared N256 FEC
+still loses, 21.962 versus 27.505 MiB/s, ratio0.7995; isolated p99 is 54.176
+versus 14.402 ms. Full-policy Go has 31/32 intervals above parity, shared N256
+47.305 versus 28.324 (1.6610), but isolated p99 remains 47.528 versus 14.105.
+Six-condition service has nine winning and four crossing intervals. Current
+verified full-policy profiles show clock14.39/17.41% versus prior19.93/21.39%.
+All unmatched protection, policy/resource/service costs and original adaptation,
+pacing, security/lifecycle and current official ikcp/QUIC gates remain open.

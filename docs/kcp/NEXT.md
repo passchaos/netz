@@ -563,3 +563,37 @@ Initial endpoint policy checkpoint:
   FEC protection, adaptation/pacing and every original service/security/resource/
   current official ikcp/QUIC gate. The full Linux/aarch64 goal stays active.
   This checkpoint requires the commit/pull/reverification/push sequence.
+
+
+Shared wait reentry and receive-batch notification checkpoint:
+
+- Baseline is pushed9f9ca7a20. Operation loops reenter original-deadline/instance
+  admission after every wake, so their internal poll omits the redundant clock
+  check. Public poll/accept/handshake keep their check. Baseline tests reproduce
+  expected3/found4 clocks; new read/busy-read/OOB/close paths use3. Expiry, cancel,
+  shutdown/reuse, unconsumed replacement bytes and four-byte rate prefixes pass.
+- Input advances every packet generation under state, then publishes the complete
+  batch after output flush on success/error, before state unlock/yield. Original
+  receive-owner handoff and other notifications stay immediate. Real encrypted
+  three-packet/mixed batches reproduce4/5 wakes before and2 afterward. OOB OOM
+  retains authenticated receive state. All188Debug/192ReleaseFast+official C
+  tests, public echo, hot sizes848/4960/176 and73member offsets pass.
+- Clock-only source/builds are retained as reentry-clock, without ranking them.
+  Final fixed binaries are reentry-progress. All1552main trials verify: native
+  default bulk64/scaling256, full-policy native256, default Go384/full Go384 and
+  service208. Eight native gains/no significant regressions remain explicit;
+  default N256/1024/FEC1.0820(1.0435-1.1293,8/8), full-policy shared1.0412.
+- Default Go26/32 intervals beat parity; N256 shared1024/FEC remains21.962 versus
+  Go27.505, paired0.7995, isolated p9954.176 versus14.402ms. Full policy31/32
+  intervals beat parity; N256 shared47.305 versus28.324, paired1.6610, isolated
+  p9947.528 versus14.105ms. Protection, retention, crypto/wire and quality differ.
+  Six-condition service9/13wins retains all four uncertain rows and cap context.
+- Current full-policy profiles verify250MiB each direction, actual settings and
+  zero lost samples; lossless gzip/SHA256 captures are retained. Clock14.39/17.41%
+  versus previous19.93/21.39% is diagnostic, not instrumented capacity ranking.
+- Next reduce remaining repeated admission and global/per-peer wake costs with
+  lifetime-safe cancellation/handoff, then quantify matched ACK protection and
+  sparse repair/adaptation without sacrificing quality. Default N256 bandwidth,
+  isolated tails, pacing and every original security/lifecycle/resource/current
+  official ikcp/QUIC gate stay open. Evidence is under reentry-boundary and its
+  referenced matrices. Required commit/pull/reverification/push defines completion.

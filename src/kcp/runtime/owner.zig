@@ -70,6 +70,9 @@ pub const Impl = struct {
     /// select has been joined, while holding both locks, so no reset races wait.
     pub fn changed(self: *Impl) void {
         self.generation +%= 1;
+        self.notify();
+    }
+    fn notify(self: *Impl) void {
         _ = self.progress.fetchAdd(1, .release);
         self.io.futexWake(u32, &self.progress.raw, std.math.maxInt(u32));
         self.wake.set(self.io);
@@ -116,6 +119,14 @@ pub const Impl = struct {
             if (result) |_| return err else |original| return original;
         };
         return result;
+    }
+    /// Incoming dispatch marks each packet's generation while state is held.
+    /// Publish the complete batch after output flush, including error returns,
+    /// before callers release state or yield with the receive buffer owned.
+    pub fn withInputProgress(self: *Impl, comptime call: anytype, args: anytype) @typeInfo(@TypeOf(call)).@"fn".return_type.? {
+        const before = self.generation;
+        defer if (self.generation != before) self.notify();
+        return self.withOutput(call, args);
     }
     pub fn peer(self: *Impl, id: u64) !*Peer {
         return self.peers.get(id) orelse error.ConnectionClosed;
@@ -192,5 +203,10 @@ pub const Impl = struct {
     }
     pub fn pollDatagramAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, id: u64) !?types.Event {
         return pump.poll(self, deadline, observed, id);
+    }
+    /// Connection loops must perform fresh deadline/instance admission on the
+    /// next iteration, including after a spurious or expired progress wake.
+    pub fn pollOperationAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, datagram_id: ?u64) !?types.Event {
+        return pump.pollForOperation(self, deadline, observed, datagram_id);
     }
 };

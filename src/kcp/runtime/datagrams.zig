@@ -116,6 +116,6 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
                 registered = true;
             }
         }
-        _ = try conn.owner.pollDatagramAfter(deadline, generation, conn.id);
+        _ = try conn.owner.pollOperationAfter(deadline, generation, conn.id);
     }
 }

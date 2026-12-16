@@ -1,0 +1,5 @@
+{"fec_policy":{"max_group_age_ms":500,"max_retained_age_ms":500,"min_parity_data_shards":10,"skip_parity_gap_ms":500,"verified_connections":256}}
+{"udp_batches":{"sent":275756,"received":19181,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":1000,"payload_bytes":1024,"total_bytes":262144000,"checksum":33194542080,"elapsed_ns":5458560601,"p50_ns":5385712,"p99_ns":7367807,"sent_bytes":384726204,"received_bytes":384752396}
+[ perf record: Woken up 38 times to write data ]
+[ perf record: Captured and wrote 9.054 MB zig-out/kcp-reentry-profile/client.data (1105 samples) ]

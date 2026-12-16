@@ -77,7 +77,7 @@ pub const Connection = struct {
             } else {
                 var wait_deadline = deadline;
                 if (queued.ready_ns) |ready| wait_deadline.raw.nanoseconds = @min(deadline.raw.nanoseconds, @as(@TypeOf(deadline.raw.nanoseconds), ready));
-                _ = self.owner.pollAfter(wait_deadline, generation) catch |err| {
+                _ = self.owner.pollOperationAfter(wait_deadline, generation, null) catch |err| {
                     if (err == error.Timeout and wait_deadline.raw.nanoseconds < deadline.raw.nanoseconds) continue;
                     return err;
                 };
@@ -153,7 +153,7 @@ pub const Connection = struct {
                 if (p.reason == .graceful and p.remote_final != null and p.rx_bytes >= p.remote_final.?) return 0;
                 if (p.status == .draining) return error.ConnectionClosed;
             }
-            _ = try self.owner.pollAfter(deadline, generation);
+            _ = try self.owner.pollOperationAfter(deadline, generation, null);
         }
     }
     pub fn readWithTimeout(self: *Connection, out: []u8, timeout: std.Io.Duration) !usize {
@@ -185,7 +185,7 @@ pub const Connection = struct {
                 self.owner.changed();
                 generation = self.owner.generation;
             }
-            _ = try self.owner.pollAfter(deadline, generation);
+            _ = try self.owner.pollOperationAfter(deadline, generation, null);
         }
     }
     pub fn closeWithTimeout(self: *Connection, timeout: std.Io.Duration) !void {

@@ -1,0 +1,3 @@
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":64}}
+{"udp_batches":{"sent":7246,"received":554,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":64,"iterations":100,"payload_bytes":64,"total_bytes":409600,"checksum":46038400,"elapsed_ns":59146154,"p50_ns":526133,"p99_ns":970469,"sent_bytes":1720782,"received_bytes":1724284}

@@ -1,0 +1,61 @@
+test-kcp
++- run test 185 pass, 3 fail (188 total)
+error: 'kcp.runtime.udp.progress_test.test.three authenticated stream packets produce one committed batch wake and one handoff wake' failed:
+       expected 2, found 4
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14cbec7 in expectEqualInner__anon_44458 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16d7b5f in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/progress_test.zig:65:5: 0x16d7c53 in exercise (test)
+           try std.testing.expectEqual(@as(usize, 2), Probe.wakes);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/progress_test.zig:78:5: 0x16d9d6f in test.three authenticated stream packets produce one committed batch wake and one handoff wake (test)
+           try exercise(false, false, false);
+           ^
+error: 'kcp.runtime.udp.progress_test.test.mixed valid and invalid packets keep data and counters with one committed batch wake' failed:
+       expected 2, found 5
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14cbec7 in expectEqualInner__anon_44458 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16d7b5f in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/progress_test.zig:65:5: 0x16d7c53 in exercise (test)
+           try std.testing.expectEqual(@as(usize, 2), Probe.wakes);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/progress_test.zig:81:5: 0x16d9cfb in test.mixed valid and invalid packets keep data and counters with one committed batch wake (test)
+           try exercise(false, true, false);
+           ^
+error: 'kcp.runtime.udp.progress_test.test.three authenticated OOB packets use the same committed batch notification' failed:
+       expected 2, found 4
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14cbec7 in expectEqualInner__anon_44458 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16d7b5f in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/progress_test.zig:65:5: 0x16d7c53 in exercise (test)
+           try std.testing.expectEqual(@as(usize, 2), Probe.wakes);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/progress_test.zig:84:5: 0x16d9c83 in test.three authenticated OOB packets use the same committed batch notification (test)
+           try exercise(true, false, false);
+           ^
+failed command: ./.zig-cache/o/d76f0acb9ea1859ee94906adc7227db0/test --cache-dir=./.zig-cache --seed=0xa9719aee --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 185/188 tests passed (3 failed)
+test-kcp transitive failure
++- run test 185 pass, 3 fail (188 total)
+   +- compile test Debug native success 12s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 7ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/c17e8d78f7a9755875e74c76fb518d64/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xa9719aee -Z5a1e0c32b36ad52c test-kcp -Doptimize=Debug --summary all

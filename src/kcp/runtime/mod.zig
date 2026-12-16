@@ -24,6 +24,7 @@ test {
     _ = @import("udp/prompt_test.zig");
     _ = @import("udp/options_test.zig");
     _ = @import("udp/reader_test.zig");
+    _ = @import("udp/progress_test.zig");
     _ = @import("datagrams_test.zig");
     _ = @import("rates/mod.zig");
     _ = @import("operations/mod.zig");

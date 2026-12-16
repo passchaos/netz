@@ -73,7 +73,7 @@ fn invalid(err: anyerror) bool {
 }
 
 fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Event {
-    defer self.changed();
+    defer self.generation +%= 1;
     self.stats.received_datagrams += 1;
     self.stats.received_bytes += packet.data.len;
     if (packet.flags.trunc or packet.data.len < 4) {
@@ -159,6 +159,14 @@ fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerro
 }
 
 pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64) !?types.Event {
+    return pollImpl(self, deadline, observed, wanted_datagram, true);
+}
+/// A normal progress wake may already be expired. These callers immediately
+/// reenter lockBefore with their original deadline before inspecting peer state.
+pub fn pollForOperation(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64) !?types.Event {
+    return pollImpl(self, deadline, observed, wanted_datagram, false);
+}
+fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64, comptime check_after_wait: bool) !?types.Event {
     var guard = try self.lockBefore(deadline);
     const generation = observed orelse self.generation;
     if (generation != self.generation) {
@@ -172,7 +180,7 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
         const progress = self.progress.load(.acquire);
         guard.unlock();
         try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });
-        try self.validateDeadline(deadline);
+        if (check_after_wait) try self.validateDeadline(deadline);
         return null;
     }
     defer {
@@ -234,14 +242,14 @@ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
             defer stage.pool.clearNew();
             const readers = @import("udp/reader_dispatch.zig");
             break :result if (stage_ready)
-                try self.withOutput(readers.process, .{ self, stage, wanted_datagram, failure, &should_yield, @as(readers.Dispatch, dispatch) })
+                try self.withInputProgress(readers.process, .{ self, stage, wanted_datagram, failure, &should_yield, @as(readers.Dispatch, dispatch) })
             else
                 null;
         }
-        break :result if (stage_ready) try self.withOutput(dispatchStage, .{ self, wanted_datagram, failure }) else null;
+        break :result if (stage_ready) try self.withInputProgress(dispatchStage, .{ self, wanted_datagram, failure }) else null;
     } else result: {
         self.operation_source = received.local_source;
-        break :result if (received.packet) |packet| try self.withOutput(dispatch, .{ self, packet }) else null;
+        break :result if (received.packet) |packet| try self.withInputProgress(dispatch, .{ self, packet }) else null;
     };
     if (failure) |err| {
         if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;

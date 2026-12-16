@@ -342,6 +342,20 @@ Absolute caller deadlines and socket cancellation use fresh clock samples;
 packet/core/FEC processing shares the monotonic millisecond sample acquired
 under the state lock.
 
+Connection operations reenter state admission immediately after a progress
+wait. That admission validates the original deadline before inspecting the
+connection instance or consuming data. Their internal poll skips a redundant
+post-wake clock check; public endpoint polling retains its existing check.
+Expiry/cancellation, interrupted receive state, committed write prefixes and
+same-direction ownership keep their contracts.
+
+Incoming packets advance state generation while the receiver holds state.
+The full processed batch publishes one progress notification after output
+flush, including error returns, before unlock or yield. Receive-owner handoff
+still notifies waiters; other state changes notify immediately. Generation and
+progress are wakeup versions rather than packet counts. Wire and queue settings
+remain unchanged.
+
 Application reads/writes reschedule after state progress. When ACK input has
 already refilled the send window, adding a stream tail avoids a second full
 in-flight scan. ACKs, window control and already due retransmissions retain
