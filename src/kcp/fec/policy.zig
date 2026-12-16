@@ -20,4 +20,6 @@ pub const State = struct {
     policy: ParityPolicy,
     last_push_at: u32 = 0,
     last_gap_ms: u32 = 0,
+    acknowledged: @import("acknowledged.zig").State = .{},
+    parity_limit: u8 = 0,
 };

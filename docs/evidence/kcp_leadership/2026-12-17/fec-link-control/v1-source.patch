@@ -1,0 +1,143 @@
+diff --git a/src/kcp/fec/encoder.zig b/src/kcp/fec/encoder.zig
+index cf8620511..dc8530558 100644
+--- a/src/kcp/fec/encoder.zig
++++ b/src/kcp/fec/encoder.zig
+@@ -85,12 +85,18 @@ pub const Encoder = struct {
+     pub fn parityPolicy(self: *const Encoder) policy.ParityPolicy {
+         return self.policyState().policy;
+     }
++    /// Only authenticated, validated cumulative ARQ progress belongs here.
++    /// Raw FEC users omit this call and retain their original parity behavior.
++    pub fn acknowledge(self: *Encoder, prefix: u32) void {
++        self.policyState().acknowledged.acknowledge(prefix);
++    }
+     /// A failed output is treated as a lost datagram; its group/index is never
+     /// reused for different data. Continue update/push after a transient failure.
+     pub fn push(self: *Encoder, payload: []const u8, now_ms: u32) !void {
+         if (payload.len == 0 or payload.len > self.config.max_payload) return error.InvalidFecPayload;
+         if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
+         const state = self.policyState();
++        state.acknowledged.observe(payload);
+         if (self.count == 0) {
+             state.last_gap_ms = 0;
+         } else {
+@@ -122,7 +128,7 @@ pub const Encoder = struct {
+         if (self.count == 0) return;
+         const state = self.policyState();
+         const skip_gap = state.policy.skip_parity_gap_ms != 0 and state.last_gap_ms >= state.policy.skip_parity_gap_ms;
+-        const emit_parity = self.parity_ready or (self.count >= state.policy.min_parity_data_shards and !skip_gap);
++        const emit_parity = self.parity_ready or (self.count >= state.policy.min_parity_data_shards and !skip_gap and !state.acknowledged.delivered());
+         if (emit_parity and !self.parity_ready) {
+             // encodePrefix never reads unused data columns.
+             for (self.shards, 0..) |*s, i| {
+@@ -147,6 +153,7 @@ pub const Encoder = struct {
+         self.parity_cursor = 0;
+         self.first_at = null;
+         state.last_gap_ms = 0;
++        state.acknowledged.reset();
+     }
+     pub fn update(self: *Encoder, now_ms: u32) !void {
+         if (self.count == self.config.data_shards or self.parity_ready or (self.first_at != null and packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) >= 0)) try self.finish();
+diff --git a/src/kcp/fec/policy.zig b/src/kcp/fec/policy.zig
+index 369dd007f..e5468e350 100644
+--- a/src/kcp/fec/policy.zig
++++ b/src/kcp/fec/policy.zig
+@@ -20,4 +20,5 @@ pub const State = struct {
+     policy: ParityPolicy,
+     last_push_at: u32 = 0,
+     last_gap_ms: u32 = 0,
++    acknowledged: @import("acknowledged.zig").State = .{},
+ };
+diff --git a/src/kcp/runtime/peer.zig b/src/kcp/runtime/peer.zig
+index af111c119..9bd009eb3 100644
+--- a/src/kcp/runtime/peer.zig
++++ b/src/kcp/runtime/peer.zig
+@@ -64,6 +64,7 @@ pub const Peer = struct {
+             const protection = owner.initialFecPolicy();
+             self.encoder = try fec.Encoder.initShared(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu, .max_group_age_ms = protection.max_group_age_ms, .min_parity_data_shards = protection.min_parity_data_shards, .skip_parity_gap_ms = protection.skip_parity_gap_ms }, .{ .context = self, .send = fecOutput }, prepared);
+             errdefer self.encoder.?.deinit();
++            self.encoder.?.acknowledge(self.session.send_una);
+             self.decoder = try fec.Decoder.initShared(allocator, .{ .max_payload = arq_mtu, .max_shards = @intCast(prepared.total()), .max_age_ms = protection.max_retained_age_ms }, prepared);
+         }
+         std.crypto.secureZero(u8, std.mem.asBytes(&keys));
+@@ -108,7 +109,11 @@ pub const Peer = struct {
+     }
+     fn recovered(context: ?*anyopaque, bytes: []const u8, _: bool) !void {
+         const self: *Peer = @ptrCast(@alignCast(context.?));
++        try self.inputArq(bytes);
++    }
++    fn inputArq(self: *Peer, bytes: []const u8) !void {
+         try self.session.inputAt(bytes, @truncate(self.owner.operation_now_ms));
++        if (self.encoder) |*encoder| encoder.acknowledge(self.session.send_una);
+     }
+     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
+         if (self.datagrams == null) {
+@@ -158,7 +163,7 @@ pub const Peer = struct {
+         if (opened.key_updated) try self.send(.pong, &.{});
+         switch (opened.header.kind) {
+             .data => {
+-                if (self.status != .draining) try self.session.inputAt(opened.bytes, @truncate(now));
++                if (self.status != .draining) try self.inputArq(opened.bytes);
+             },
+             .data_fec => {
+                 if (self.decoder == null) return error.InvalidPacket;
+diff --git a/src/kcp/runtime/protection/mod.zig b/src/kcp/runtime/protection/mod.zig
+index 9fda03c70..bdf42cf9f 100644
+--- a/src/kcp/runtime/protection/mod.zig
++++ b/src/kcp/runtime/protection/mod.zig
+@@ -2,6 +2,7 @@ pub const Policy = @import("policy.zig").Policy;
+ pub const set = @import("policy.zig").set;
+ pub const get = @import("policy.zig").get;
+ test {
++    _ = @import("acknowledged_test.zig");
+     _ = @import("policy_test.zig");
+     _ = @import("initial_test.zig");
+ }
+diff --git a/tools/interop/kcp/bench_peer.zig b/tools/interop/kcp/bench_peer.zig
+index 47679f852..5a0fd6eb4 100644
+--- a/tools/interop/kcp/bench_peer.zig
++++ b/tools/interop/kcp/bench_peer.zig
+@@ -20,6 +20,9 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
+     const warmup = try std.fmt.parseInt(usize, args[7], 10);
+     const payload_size = try std.fmt.parseInt(usize, args[8], 10);
+     const total = try std.fmt.parseInt(usize, args[9], 10);
++    const interval_ms = if (init.environ_map.get("NETZ_KCP_ECHO_INTERVAL_MS")) |value| try std.fmt.parseInt(u16, value, 10) else 0;
++    if (interval_ms > 1000 or (mode != .echo and interval_ms != 0)) return error.InvalidArgument;
++    std.debug.print("{{\"echo_interval_ms\":{d}}}\n", .{interval_ms});
+     if (iterations == 0 or iterations > 100000 or warmup > 10000 or payload_size == 0 or payload_size > 32768 or total == 0 or total > 1024 * 1024 * 1024) return error.InvalidArgument;
+     const allocator = std.heap.c_allocator;
+     var backend = try netz.runtime.Backend.initWithExecutors(allocator, 1);
+@@ -79,6 +82,12 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
+                 elapsed_ns += elapsed;
+                 for (out) |b| checksum += b;
+             }
++            if (!server and interval_ms > 0) {
++                if (comptime @hasDecl(implementation.Transport, "idle"))
++                    try peer.idle(.fromMilliseconds(interval_ms))
++                else
++                    try std.Io.sleep(io, .fromMilliseconds(interval_ms), .awake);
++            }
+         }
+         // Ensure last echo reaches the client before terminating the server.
+         if (server) {
+diff --git a/tools/interop/kcp/native/transport.zig b/tools/interop/kcp/native/transport.zig
+index efd80eb36..9a9b0af63 100644
+--- a/tools/interop/kcp/native/transport.zig
++++ b/tools/interop/kcp/native/transport.zig
+@@ -84,6 +84,16 @@ pub const Transport = struct {
+             }
+         }
+     }
++    /// Periodic workloads keep their owned protocol timers running between
++    /// measured round trips; the interval itself is outside response latency.
++    pub fn idle(self: *Transport, duration: std.Io.Duration) !void {
++        const io = self.endpoint.impl.io;
++        const until = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = duration });
++        while (true) _ = self.endpoint.poll(until) catch |err| switch (err) {
++            error.Timeout => break,
++            else => return err,
++        };
++    }
+     pub fn retransmissions(self: *Transport) u64 {
+         const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;
+         return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;

@@ -85,12 +85,18 @@ pub const Encoder = struct {
     pub fn parityPolicy(self: *const Encoder) policy.ParityPolicy {
         return self.policyState().policy;
     }
+    /// Only authenticated, validated cumulative ARQ progress belongs here.
+    /// Raw FEC users omit this call and retain their original parity behavior.
+    pub fn acknowledge(self: *Encoder, prefix: u32) void {
+        self.policyState().acknowledged.acknowledge(prefix);
+    }
     /// A failed output is treated as a lost datagram; its group/index is never
     /// reused for different data. Continue update/push after a transient failure.
     pub fn push(self: *Encoder, payload: []const u8, now_ms: u32) !void {
         if (payload.len == 0 or payload.len > self.config.max_payload) return error.InvalidFecPayload;
         if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
         const state = self.policyState();
+        state.acknowledged.observe(payload);
         if (self.count == 0) {
             state.last_gap_ms = 0;
         } else {
@@ -124,6 +130,9 @@ pub const Encoder = struct {
         const skip_gap = state.policy.skip_parity_gap_ms != 0 and state.last_gap_ms >= state.policy.skip_parity_gap_ms;
         const emit_parity = self.parity_ready or (self.count >= state.policy.min_parity_data_shards and !skip_gap);
         if (emit_parity and !self.parity_ready) {
+            // A standard parity record announces the real partial-group count
+            // so the receiver can compact its already-delivered data storage.
+            state.parity_limit = if (state.acknowledged.delivered()) 1 else self.config.parity_shards;
             // encodePrefix never reads unused data columns.
             for (self.shards, 0..) |*s, i| {
                 const buffer = self.storage[i * self.stride() ..][0..self.max_length];
@@ -134,7 +143,7 @@ pub const Encoder = struct {
             self.parity_ready = true;
         }
         if (emit_parity) {
-            while (self.parity_cursor < self.config.parity_shards) {
+            while (self.parity_cursor < state.parity_limit) {
                 const index = self.config.data_shards + self.parity_cursor;
                 self.parity_cursor += 1;
                 try self.emit(@intCast(index), @intCast(self.count), self.shards[index]);
@@ -147,6 +156,8 @@ pub const Encoder = struct {
         self.parity_cursor = 0;
         self.first_at = null;
         state.last_gap_ms = 0;
+        state.acknowledged.reset();
+        state.parity_limit = 0;
     }
     pub fn update(self: *Encoder, now_ms: u32) !void {
         if (self.count == self.config.data_shards or self.parity_ready or (self.first_at != null and packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) >= 0)) try self.finish();

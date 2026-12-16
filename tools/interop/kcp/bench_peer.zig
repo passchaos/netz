@@ -20,6 +20,9 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
     const warmup = try std.fmt.parseInt(usize, args[7], 10);
     const payload_size = try std.fmt.parseInt(usize, args[8], 10);
     const total = try std.fmt.parseInt(usize, args[9], 10);
+    const interval_ms = if (init.environ_map.get("NETZ_KCP_ECHO_INTERVAL_MS")) |value| try std.fmt.parseInt(u16, value, 10) else 0;
+    if (interval_ms > 1000 or (mode != .echo and interval_ms != 0)) return error.InvalidArgument;
+    std.debug.print("{{\"echo_interval_ms\":{d}}}\n", .{interval_ms});
     if (iterations == 0 or iterations > 100000 or warmup > 10000 or payload_size == 0 or payload_size > 32768 or total == 0 or total > 1024 * 1024 * 1024) return error.InvalidArgument;
     const allocator = std.heap.c_allocator;
     var backend = try netz.runtime.Backend.initWithExecutors(allocator, 1);
@@ -78,6 +81,12 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
                 samples[i - warmup] = elapsed;
                 elapsed_ns += elapsed;
                 for (out) |b| checksum += b;
+            }
+            if (!server and interval_ms > 0) {
+                if (comptime @hasDecl(implementation.Transport, "idle"))
+                    try peer.idle(.fromMilliseconds(interval_ms))
+                else
+                    try std.Io.sleep(io, .fromMilliseconds(interval_ms), .awake);
             }
         }
         // Ensure last echo reaches the client before terminating the server.

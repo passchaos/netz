@@ -1,0 +1,236 @@
+{
+  "baseline": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-records-v2-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/default-stock-go"
+  ],
+  "environment": {
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "policy": [
+    5,
+    100,
+    1,
+    0
+  ],
+  "candidate_stock_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-fec-ack-candidate-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/candidate-stock-go"
+  ],
+  "periodic": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+    "/nav_env/project-z/netz-fec-ack-baseline/zig-out/bin/netz-kcp-fec-ack-baseline-production",
+    "zig-out/bin/netz-kcp-fec-ack-candidate-production",
+    "--pairs",
+    "8",
+    "--interval-ms",
+    "10",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic-10ms"
+  ],
+  "bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "/nav_env/project-z/netz-fec-ack-baseline/zig-out/bin/netz-kcp-fec-ack-baseline-production",
+    "zig-out/bin/netz-kcp-fec-ack-candidate-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk"
+  ],
+  "scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "/nav_env/project-z/netz-fec-ack-baseline/zig-out/bin/netz-kcp-fec-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-fec-ack-candidate-scaling",
+    "--counts",
+    "64",
+    "256",
+    "--payloads",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/scaling"
+  ],
+  "candidate_environment": {
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0",
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0"
+  },
+  "v2_candidate_stock_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-fec-ack-v2-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-candidate-stock-go"
+  ],
+  "v2_periodic": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+    "/nav_env/project-z/netz-fec-ack-baseline/zig-out/bin/netz-kcp-fec-ack-baseline-production",
+    "zig-out/bin/netz-kcp-fec-ack-v2-production",
+    "--pairs",
+    "8",
+    "--interval-ms",
+    "10",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-periodic-10ms"
+  ],
+  "v2_bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "/nav_env/project-z/netz-fec-ack-baseline/zig-out/bin/netz-kcp-fec-ack-baseline-production",
+    "zig-out/bin/netz-kcp-fec-ack-v2-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-bulk"
+  ],
+  "v2_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "/nav_env/project-z/netz-fec-ack-baseline/zig-out/bin/netz-kcp-fec-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-fec-ack-v2-scaling",
+    "--counts",
+    "64",
+    "256",
+    "--payloads",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-scaling"
+  ],
+  "v2_independent_checkers": {
+    "periodic": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-periodic-10ms/results.json"
+    ],
+    "scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-scaling/results.json",
+      "--qualification"
+    ],
+    "scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-scaling/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-bulk/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-candidate-stock-go/results.json",
+      "--qualification"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-bulk/results.json"
+    ]
+  },
+  "v2_final_build": [
+    "zig",
+    "build",
+    "test-kcp",
+    "interop-kcp",
+    "build-kcp-native-peer",
+    "build-kcp-scaling-peer",
+    "-Doptimize=ReleaseFast",
+    "-j3",
+    "--summary",
+    "all"
+  ],
+  "v2_final_debug": [
+    "zig",
+    "build",
+    "test-kcp",
+    "-Doptimize=Debug",
+    "-j1",
+    "--summary",
+    "all"
+  ],
+  "v2_public_echo": [
+    "zig",
+    "build",
+    "run-kcp-echo",
+    "-Doptimize=Debug",
+    "-j1",
+    "--summary",
+    "all"
+  ]
+}

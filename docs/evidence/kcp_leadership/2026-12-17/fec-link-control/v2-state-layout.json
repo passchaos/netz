@@ -1,0 +1,8 @@
+{
+  "binary": "zig-out/bin/netz-kcp-fec-ack-v2-production",
+  "binary_sha256": "e92cb9d5aff75c4946e8b77f3aee9922683e42b5504c2ea2be415648b731a061",
+  "sizes": {
+    "kcp.fec.acknowledged.State": 20,
+    "kcp.fec.policy.State": 40
+  }
+}

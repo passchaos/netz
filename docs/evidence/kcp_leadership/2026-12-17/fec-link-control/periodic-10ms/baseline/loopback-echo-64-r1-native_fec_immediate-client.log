@@ -1,0 +1,6 @@
+{"echo_interval_ms":10}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":1}}
+{"protocol":"native_fec_immediate","role":"client","mode":"echo","iterations":100,"warmup":10,"payload_bytes":64,"total_bytes":6400,"checksum":714350,"elapsed_ns":3267513,"p50_ns":28453,"p99_ns":82362,"sent_bytes":71020,"sent_datagrams":557,"received_bytes":71164,"received_datagrams":558,"kcp_retransmits":0}

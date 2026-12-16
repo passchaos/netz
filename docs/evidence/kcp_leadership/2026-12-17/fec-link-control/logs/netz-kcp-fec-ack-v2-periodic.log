@@ -1,0 +1,66 @@
+['python3', 'docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py', '/nav_env/project-z/netz-fec-ack-baseline/zig-out/bin/netz-kcp-fec-ack-baseline-production', 'zig-out/bin/netz-kcp-fec-ack-v2-production', '--pairs', '8', '--interval-ms', '10', '--output', 'docs/evidence/kcp_leadership/2026-12-17/fec-link-control/v2-periodic-10ms']
+RUN baseline periodic p=64 r=1
+PASS
+RUN candidate periodic p=64 r=1
+PASS
+RUN candidate periodic p=64 r=2
+PASS
+RUN baseline periodic p=64 r=2
+PASS
+RUN baseline periodic p=64 r=3
+PASS
+RUN candidate periodic p=64 r=3
+PASS
+RUN candidate periodic p=64 r=4
+PASS
+RUN baseline periodic p=64 r=4
+PASS
+RUN baseline periodic p=64 r=5
+PASS
+RUN candidate periodic p=64 r=5
+PASS
+RUN candidate periodic p=64 r=6
+PASS
+RUN baseline periodic p=64 r=6
+PASS
+RUN baseline periodic p=64 r=7
+PASS
+RUN candidate periodic p=64 r=7
+PASS
+RUN candidate periodic p=64 r=8
+PASS
+RUN baseline periodic p=64 r=8
+PASS
+RUN baseline periodic p=1024 r=1
+PASS
+RUN candidate periodic p=1024 r=1
+PASS
+RUN candidate periodic p=1024 r=2
+PASS
+RUN baseline periodic p=1024 r=2
+PASS
+RUN baseline periodic p=1024 r=3
+PASS
+RUN candidate periodic p=1024 r=3
+PASS
+RUN candidate periodic p=1024 r=4
+PASS
+RUN baseline periodic p=1024 r=4
+PASS
+RUN baseline periodic p=1024 r=5
+PASS
+RUN candidate periodic p=1024 r=5
+PASS
+RUN candidate periodic p=1024 r=6
+PASS
+RUN baseline periodic p=1024 r=6
+PASS
+RUN baseline periodic p=1024 r=7
+PASS
+RUN candidate periodic p=1024 r=7
+PASS
+RUN candidate periodic p=1024 r=8
+PASS
+RUN baseline periodic p=1024 r=8
+PASS
+PASS 32 periodic reliable transfers and all raw intervals/receipts/resources

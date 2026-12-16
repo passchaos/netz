@@ -84,6 +84,16 @@ pub const Transport = struct {
             }
         }
     }
+    /// Periodic workloads keep their owned protocol timers running between
+    /// measured round trips; the interval itself is outside response latency.
+    pub fn idle(self: *Transport, duration: std.Io.Duration) !void {
+        const io = self.endpoint.impl.io;
+        const until = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = duration });
+        while (true) _ = self.endpoint.poll(until) catch |err| switch (err) {
+            error.Timeout => break,
+            else => return err,
+        };
+    }
     pub fn retransmissions(self: *Transport) u64 {
         const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;
         return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;

@@ -1,0 +1,77 @@
+run-kcp-echo
++- run exe netz-kcp-echo
+   +- compile exe netz-kcp-echo Debug native 2 errors
+src/kcp/fec/encoder.zig:91:40: error: expected type '*T', found '*align(1) T'
+        self.policyState().acknowledged.acknowledge(prefix);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+src/kcp/fec/encoder.zig:91:40: note: T = kcp.fec.acknowledged.State
+src/kcp/fec/encoder.zig:91:40: note: pointer alignment '1' cannot cast into pointer alignment '4'
+src/kcp/fec/acknowledged.zig:8:30: note: parameter type declared here
+    pub fn acknowledge(self: *State, prefix: u32) void {
+                             ^~~~~~
+referenced by:
+    inputArq: src/kcp/runtime/peer.zig:116:57
+    input: src/kcp/runtime/peer.zig:166:64
+    10 reference(s) hidden; use '-freference-trace=12' to see all references
+src/kcp/fec/encoder.zig:131:138: error: expected type '*const T', found '*align(1) T'
+        const emit_parity = self.parity_ready or (self.count >= state.policy.min_parity_data_shards and !skip_gap and !state.acknowledged.delivered());
+                                                                                                                       ~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+src/kcp/fec/encoder.zig:131:138: note: T = kcp.fec.acknowledged.State
+src/kcp/fec/encoder.zig:131:138: note: pointer alignment '1' cannot cast into pointer alignment '4'
+src/kcp/fec/acknowledged.zig:32:28: note: parameter type declared here
+    pub fn delivered(self: *const State) bool {
+                           ^~~~~~~~~~~~
+error: 2 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -ODebug --dep netz --dep harnessz --dep kron --dep support -Mroot=/nav_env/project-z/netz/examples/kcp/kcp_echo.zig -ODebug --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -ODebug -Mharnessz=/nav_env/project-z/harnessz/src/root.zig -ODebug -Mkron=/nav_env/project-z/kron/src/root.zig -ODebug --dep netz --dep harnessz -Msupport=/nav_env/project-z/netz/examples/support/root.zig -ODebug --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/47d597d6f164817a78c1e653f7aa73ae/vort-br-record-optimal.o .zig-cache/o/b9ad8e890267de7552275819dcb06dad/vort-zstd-huffman-x2.o -ODebug -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -ODebug --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -ODebug -Mregexz=/nav_env/project-z/regexz/src/root.zig -ODebug -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -ODebug -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-echo --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+test-kcp
++- run test
+   +- compile test Debug native 2 errors
+src/kcp/fec/encoder.zig:91:40: error: expected type '*T', found '*align(1) T'
+        self.policyState().acknowledged.acknowledge(prefix);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+src/kcp/fec/encoder.zig:91:40: note: T = kcp.fec.acknowledged.State
+src/kcp/fec/encoder.zig:91:40: note: pointer alignment '1' cannot cast into pointer alignment '4'
+src/kcp/fec/acknowledged.zig:8:30: note: parameter type declared here
+    pub fn acknowledge(self: *State, prefix: u32) void {
+                             ^~~~~~
+referenced by:
+    init: src/kcp/runtime/peer.zig:67:39
+    test.invalid authenticated close reason preserves remote final and application state: src/kcp/runtime/lifecycle_test.zig:14:18
+    4 reference(s) hidden; use '-freference-trace=6' to see all references
+src/kcp/fec/encoder.zig:131:138: error: expected type '*const T', found '*align(1) T'
+        const emit_parity = self.parity_ready or (self.count >= state.policy.min_parity_data_shards and !skip_gap and !state.acknowledged.delivered());
+                                                                                                                       ~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+src/kcp/fec/encoder.zig:131:138: note: T = kcp.fec.acknowledged.State
+src/kcp/fec/encoder.zig:131:138: note: pointer alignment '1' cannot cast into pointer alignment '4'
+src/kcp/fec/acknowledged.zig:32:28: note: parameter type declared here
+    pub fn delivered(self: *const State) bool {
+                           ^~~~~~~~~~~~
+error: 2 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -ODebug --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz --dep test_scope_options -Mroot=/nav_env/project-z/netz/src/test_scope.zig -ODebug --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/47d597d6f164817a78c1e653f7aa73ae/vort-br-record-optimal.o .zig-cache/o/b9ad8e890267de7552275819dcb06dad/vort-zstd-huffman-x2.o -ODebug -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -ODebug --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -ODebug -Mkron=/nav_env/project-z/kron/src/root.zig -ODebug -Mregexz=/nav_env/project-z/regexz/src/root.zig -ODebug -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -Mtest_scope_options=.zig-cache/c/065f740e16dd5e8d7d567407804e29c5/options.zig -ODebug -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --test-filter kcp. --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 6/12 steps succeeded (2 failed)
+test-kcp transitive failure
++- run test transitive failure
+   +- compile test Debug native 2 errors
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 7ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo transitive failure
++- run exe netz-kcp-echo transitive failure
+   +- compile exe netz-kcp-echo Debug native 2 errors
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x140e2ddd -Za0b2781d38f22a27 test-kcp run-kcp-echo -Doptimize=Debug --summary all

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "v2_bulk",
+    "exit_code": 0
+  },
+  {
+    "name": "bulk_check",
+    "exit_code": 0
+  },
+  {
+    "name": "v2_candidate_stock_go",
+    "exit_code": 0
+  },
+  {
+    "name": "stock_go_check",
+    "exit_code": 0
+  }
+]

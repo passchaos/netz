@@ -64,6 +64,7 @@ pub const Peer = struct {
             const protection = owner.initialFecPolicy();
             self.encoder = try fec.Encoder.initShared(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu, .max_group_age_ms = protection.max_group_age_ms, .min_parity_data_shards = protection.min_parity_data_shards, .skip_parity_gap_ms = protection.skip_parity_gap_ms }, .{ .context = self, .send = fecOutput }, prepared);
             errdefer self.encoder.?.deinit();
+            self.encoder.?.acknowledge(self.session.send_una);
             self.decoder = try fec.Decoder.initShared(allocator, .{ .max_payload = arq_mtu, .max_shards = @intCast(prepared.total()), .max_age_ms = protection.max_retained_age_ms }, prepared);
         }
         std.crypto.secureZero(u8, std.mem.asBytes(&keys));
@@ -108,7 +109,11 @@ pub const Peer = struct {
     }
     fn recovered(context: ?*anyopaque, bytes: []const u8, _: bool) !void {
         const self: *Peer = @ptrCast(@alignCast(context.?));
+        try self.inputArq(bytes);
+    }
+    fn inputArq(self: *Peer, bytes: []const u8) !void {
         try self.session.inputAt(bytes, @truncate(self.owner.operation_now_ms));
+        if (self.encoder) |*encoder| encoder.acknowledge(self.session.send_una);
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         if (self.datagrams == null) {
@@ -158,7 +163,7 @@ pub const Peer = struct {
         if (opened.key_updated) try self.send(.pong, &.{});
         switch (opened.header.kind) {
             .data => {
-                if (self.status != .draining) try self.session.inputAt(opened.bytes, @truncate(now));
+                if (self.status != .draining) try self.inputArq(opened.bytes);
             },
             .data_fec => {
                 if (self.decoder == null) return error.InvalidPacket;

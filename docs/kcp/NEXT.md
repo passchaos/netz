@@ -892,3 +892,32 @@ Experimental save checkpoint:
 - Savecode/evidence onkcp-notification-policy, pullorigin/main, rerun relevant
  verification andpush. Continue default-cost/automatic scheduling andexplicit
  SECURITY-NEXT runtime key-confirmation-loss qualification afterward.
+
+
+ACK-aware FEC checkpoint (2026-12-17):
+
+- V1 removed all parity after authenticated cumulative ARQ delivery proof.
+  Despite 512 successful baseline/V1 transfers, it delayed partial-group
+  compaction and increased receiver RSS substantially. It is rejected; all
+  fixed sources, failures, negative resource rows and raw receipts are retained
+  under docs/evidence/kcp_leadership/2026-12-17/fec-link-control.
+- V2 retains one standard parity to announce the actual group size and release
+  delivered receiver storage. Unknown/control/unacknowledged groups retain
+  configured redundancy. Mid-group tracking activation remains conservative;
+  coded output retries keep the selected parity limit despite later ACKs.
+- 225 Debug, 229 ReleaseFast/official C, public authenticated FEC echo, both
+  optimized peers and all 73 original offsets/848/4960/176 sizes pass. The
+  existing encoder tail grows by 24 bytes; no per-group allocation is added.
+- All 368 final transfers independently pass: 32 periodic, 128 concurrent,
+  64 native bulk and 144 current-default stock Go. All 880 prior/final primary
+  transfers and source/binary/dependency identities are preserved. Periodic
+  64/1024-byte UDP bytes fall about 44%/49%; CPU/tail intervals cross parity.
+  FEC isolated N64/N256 throughput improves about 8%/14% with favorable paired
+  intervals; shared and ordinary bulk throughput intervals cross parity. V1
+  storage growth is removed, while small measured RSS costs remain recorded.
+- Impaired bulk versus clean pinned stock Go still has intervals crossing
+  parity. RTT20 small echo retains about 22.3 UDP bytes/application byte versus
+  Go 8.9-9.4. Complete service/resource/lifecycle/security/reference gates,
+  default notification costs and adaptive FEC/pacing remain open. Keep the
+  complete strongest-KCP objective active; this checkpoint is not proof of
+  industry leadership or a strict all-resource no-regression result.

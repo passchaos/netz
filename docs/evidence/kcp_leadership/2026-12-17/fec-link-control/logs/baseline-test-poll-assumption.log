@@ -1,0 +1,27 @@
+test-kcp
++- run test 218 pass, 1 fail (219 total)
+error: 'kcp.runtime.protection.acknowledged_test.test.acknowledged reliable partial FEC group expires without redundant parity' failed:
+       expected error.Timeout, found null
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:65:9: 0x16d1be7 in expectError__anon_103579 (test)
+               return error.TestExpectedError;
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/acknowledged_test.zig:48:5: 0x16d252f in test.acknowledged reliable partial FEC group expires without redundant parity (test)
+           try std.testing.expectError(error.Timeout, pair.client.poll(@import("../types.zig").deadline(io, .fromMilliseconds(80))));
+           ^
+failed command: ./.zig-cache/o/af55d7541c6db1dc2acfaa61e48e533b/test --cache-dir=./.zig-cache --seed=0x15287238 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 218/219 tests passed (1 failed)
+test-kcp transitive failure
++- run test 218 pass, 1 fail (219 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x15287238 -Z51dcce115ef2ee1b test-kcp -Doptimize=Debug --summary all
