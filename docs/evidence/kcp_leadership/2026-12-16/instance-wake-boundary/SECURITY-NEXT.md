@@ -16,7 +16,11 @@ transmit epoch remains unconfirmed. runtime/peer.zig sends a pong on an observed
 receive-key update and on a ping; its current tick covers ARQ, FEC and close work.
 OOB input has no ordinary reliable ACK. Existing context tests supply a
 confirmation directly, so they do not establish runtime recovery for this loss.
-This is an identified coverage gap, not yet a reproduced runtime failure.
+This was an identified coverage gap at this checkpoint. The subsequent
+[key-confirmation qualification](../../2026-12-17/key-confirmation/README.md)
+reproduces the single-direction failure and a simultaneous-update deadlock,
+then verifies the bounded runtime repair. Preserve this original investigation
+as the reason for that separate change.
 
 After the current fixed-source wake qualification, use small valid crypto
 budgets on real connected UDP peers with their owned pumps running, drop the

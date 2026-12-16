@@ -7,6 +7,7 @@ const fec = @import("../fec/mod.zig");
 const hs = @import("../handshake/mod.zig");
 const types = @import("types.zig");
 const datagram = @import("datagrams.zig");
+const key_updates = @import("key_updates/mod.zig");
 pub const Peer = struct {
     owner: *Impl,
     instance: u64,
@@ -110,8 +111,25 @@ pub const Peer = struct {
         try self.session.inputAt(bytes, @truncate(self.owner.operation_now_ms));
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
-        const packet = try self.keys.seal(self.out, kind, bytes);
+        if (self.datagrams == null) {
+            const packet = try self.keys.seal(self.out, kind, bytes);
+            return self.owner.sendFrom(self.address, packet, self.local_source);
+        }
+        try key_updates.prepare(self, bytes.len);
+        try key_updates.reserveReply(self, kind);
+        const packet = self.keys.seal(self.out, kind, bytes) catch |err| {
+            if (err == error.KeyUpdatePending and kind == .pong and bytes.len == 0) {
+                if (key_updates.cachedReply(self)) |reply| return self.owner.sendFrom(self.address, reply, self.local_source);
+            }
+            return err;
+        };
+        if (kind == .pong and bytes.len == 0) key_updates.rememberReply(self, packet);
+        try key_updates.arm(self);
         try self.owner.sendFrom(self.address, packet, self.local_source);
+        // The application packet has already been sent. A failed auxiliary
+        // probe retains its retry deadline and must not fail that successful
+        // output, which could cause an application to send it again.
+        key_updates.tick(self, self.owner.operation_now_ms) catch {};
     }
     pub fn closing(self: *Peer, reason: types.CloseReason) !void {
         return self.owner.withOutput(closeWork, .{ self, reason });
@@ -211,6 +229,7 @@ pub const Peer = struct {
     }
     pub fn tick(self: *Peer, now: u64) !void {
         if (self.status == .draining) return;
+        try key_updates.tick(self, now);
         const active = self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0;
         if (active) try self.session.update(@truncate(now));
         if (self.encoder) |*e| try e.update(@truncate(now));
@@ -234,6 +253,7 @@ pub const Peer = struct {
         }
         if (self.local_closing) next_ms = @min(next_ms, self.last_close + 100);
         if (self.remoteReady()) next_ms = @min(next_ms, now);
+        if (key_updates.next(self, now)) |at| next_ms = @min(next_ms, at);
         return next_ms;
     }
     fn remoteReady(self: *const Peer) bool {

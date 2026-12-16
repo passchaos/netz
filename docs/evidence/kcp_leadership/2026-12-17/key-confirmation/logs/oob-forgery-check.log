@@ -1,0 +1,3 @@
+PASS rejected missing coverage or summary mismatch
+PASS rejected checksum raw byte record mismatch
+PASS rejected flag missing or repeated actual OOB workload record

@@ -108,10 +108,15 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Eve
             return null;
         }
     }
-    const opened = p.keys.open(self.plain, packet.data) catch {
+    const opened = p.keys.open(self.plain, packet.data) catch |err| {
+        if (err == error.Replay and try @import("key_updates/mod.zig").replay(p, packet.data)) {
+            p.reschedule(self.operation_now_ms);
+            return null;
+        }
         self.stats.authentication_failures += 1;
         return null;
     };
+    @import("key_updates/mod.zig").acknowledge(p);
     defer @import("waiters/signals.zig").mark(self, p);
     defer p.reschedule(self.operation_now_ms);
     if (self.operation_source) |source| p.local_source = source;

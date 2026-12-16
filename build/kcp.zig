@@ -20,6 +20,7 @@ pub fn add(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builti
     const fec_policy = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/protection/peer.zig"), .target = target, .optimize = optimize, .imports = &.{.{ .name = "netz", .module = netz }} });
     const notification_options = b.addOptions();
     notification_options.addOption(bool, "per_connection", b.option(bool, "kcp-per-connection-notify", "Use per-connection notifications in KCP benchmark peers") orelse false);
+    notification_options.addOption(bool, "datagrams", b.option(bool, "kcp-oob-bench", "Use negotiated OOB datagrams in the native echo benchmark") orelse false);
     const native = b.addExecutable(.{ .name = "netz-kcp-native-peer", .root_module = b.createModule(.{ .root_source_file = b.path("tools/interop/kcp/native/peer.zig"), .target = target, .optimize = optimize, .link_libc = true, .imports = &.{ .{ .name = "netz", .module = netz }, .{ .name = "kcp_workload", .module = workload }, .{ .name = "kcp_fec_policy", .module = fec_policy }, .{ .name = "kcp_notification_options", .module = notification_options.createModule() } } }) });
     b.step("build-kcp-native-peer", "Build authenticated native UDP benchmark peer").dependOn(&b.addInstallArtifact(native, .{}).step);
     const scaling = b.addExecutable(.{ .name = "netz-kcp-scaling-peer", .root_module = b.createModule(.{

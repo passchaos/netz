@@ -3,7 +3,14 @@ const std = @import("std");
 const Connection = @import("connection.zig").Connection;
 const Peer = @import("peer.zig").Peer;
 const crypto = @import("../crypto/mod.zig");
-pub const ReaderState = struct { waiters: u32 = 0, seen: bool = false };
+pub const ReaderState = struct {
+    waiters: u32 = 0,
+    seen: bool = false,
+    key_probe: ?*@import("key_updates/state.zig").State = null,
+    last_probe_reply_ms: u64 = 0,
+    replied_to_probe: bool = false,
+};
+const reader_slots = 2;
 pub const Queue = struct {
     allocator: std.mem.Allocator,
     slots: []?[]u8,
@@ -12,22 +19,23 @@ pub const Queue = struct {
     head: usize = 0,
     len: usize = 0,
     pub fn init(allocator: std.mem.Allocator, count: usize, max_bytes: usize) !Queue {
-        if (count == 0 or count == std.math.maxInt(usize) or max_bytes == 0) return error.InvalidDatagramLimits;
-        // Reader metadata occupies one storage element before the application
+        if (count == 0 or count > std.math.maxInt(usize) - reader_slots or max_bytes == 0) return error.InvalidDatagramLimits;
+        // Reader metadata occupies storage elements before the application
         // slots, so neither Queue nor data-only Peer layout grows.
-        const storage = try allocator.alloc(?[]u8, count + 1);
+        const storage = try allocator.alloc(?[]u8, count + reader_slots);
         @memset(storage, null);
-        var queue: Queue = .{ .allocator = allocator, .slots = storage[1..], .max_bytes = max_bytes };
+        var queue: Queue = .{ .allocator = allocator, .slots = storage[reader_slots..], .max_bytes = max_bytes };
         queue.readerState().* = .{};
         return queue;
     }
     pub fn readerState(self: *Queue) *ReaderState {
-        comptime std.debug.assert(@sizeOf(ReaderState) <= @sizeOf(?[]u8));
-        return @ptrCast(@alignCast(self.slots.ptr - 1));
+        comptime std.debug.assert(@sizeOf(ReaderState) <= reader_slots * @sizeOf(?[]u8));
+        return @ptrCast(@alignCast(self.slots.ptr - reader_slots));
     }
     pub fn deinit(self: *Queue) void {
         while (self.peek()) |_| self.pop();
-        self.allocator.free((self.slots.ptr - 1)[0 .. self.slots.len + 1]);
+        if (self.readerState().key_probe) |probe| self.allocator.destroy(probe);
+        self.allocator.free((self.slots.ptr - reader_slots)[0 .. self.slots.len + reader_slots]);
         self.* = undefined;
     }
     pub fn push(self: *Queue, bytes: []const u8) !bool {
@@ -62,16 +70,25 @@ pub fn maximum(conn: Connection) usize {
     return capacity(p);
 }
 pub fn send(conn: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timestamp) !void {
-    var guard = try conn.owner.lockBefore(deadline);
-    defer guard.unlock();
-    const p = try conn.owner.peerInstance(conn.id, conn.instance);
-    const max = capacity(p);
-    if (max == 0) return error.DatagramsUnsupported;
-    if (bytes.len > max) return error.DatagramTooLarge;
-    if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
-    try p.send(.oob, bytes);
-    conn.owner.stats.sent_oob += 1;
-    conn.owner.changedPeer(p);
+    while (true) {
+        var guard = try conn.owner.lockBefore(deadline);
+        defer guard.unlock();
+        const p = try conn.owner.peerInstance(conn.id, conn.instance);
+        const max = capacity(p);
+        if (max == 0) return error.DatagramsUnsupported;
+        if (bytes.len > max) return error.DatagramTooLarge;
+        if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
+        p.send(.oob, bytes) catch |err| {
+            if (err != error.KeyUpdatePending) return err;
+            const generation = conn.owner.generation;
+            guard.unlock();
+            _ = try conn.owner.pollConnectionAfter(deadline, generation, .{ .id = conn.id, .instance = conn.instance }, null);
+            continue;
+        };
+        conn.owner.stats.sent_oob += 1;
+        conn.owner.changedPeer(p);
+        return;
+    }
 }
 pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
     var registered = false;

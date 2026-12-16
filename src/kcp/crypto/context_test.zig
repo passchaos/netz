@@ -78,6 +78,54 @@ test "key updates retain reordered previous packets and require confirmation" {
     _ = try server.open(&out, next);
     try std.testing.expectEqual(@as(u32, 2), server.rx.epoch);
 }
+
+test "replayed key probes verify every suite without advancing replay or key confirmation" {
+    inline for (std.meta.tags(crypto.Suite)) |suite| {
+        var client = try context(suite, .client, .{ .packets = 1 });
+        defer client.deinit();
+        var server = try context(suite, .server, .{});
+        defer server.deinit();
+        var first: [64]u8 = undefined;
+        _ = try client.seal(&first, .data, "old");
+        var probe: [crypto.wire.overhead]u8 = undefined;
+        const packet = try client.seal(&probe, .ping, &.{});
+        try std.testing.expectError(error.InvalidPacket, server.verifyReplayedPing(packet));
+        var out: [1]u8 = undefined;
+        _ = try server.open(&out, packet);
+        const replay = server.replay;
+        const rx_epoch = server.rx.epoch;
+        const confirmation = server.confirmed_tx_epoch;
+        try server.verifyReplayedPing(packet);
+        try std.testing.expectEqualDeep(replay, server.replay);
+        try std.testing.expectEqual(rx_epoch, server.rx.epoch);
+        try std.testing.expectEqual(confirmation, server.confirmed_tx_epoch);
+        probe[probe.len - 1] ^= 1;
+        try std.testing.expectError(error.AuthenticationFailed, server.verifyReplayedPing(&probe));
+        try std.testing.expectEqualDeep(replay, server.replay);
+        try std.testing.expectEqual(@as(u64, 1), server.authentication_failures);
+        server.limits.authentication_failures = 1;
+        try std.testing.expectError(error.AuthenticationLimitExceeded, server.verifyReplayedPing(&probe));
+    }
+}
+test "replay confirmation rejects application data, epoch zero and wrong routing" {
+    var client = try context(.aes_256_gcm, .client, .{});
+    defer client.deinit();
+    var server = try context(.aes_256_gcm, .server, .{});
+    defer server.deinit();
+    var packet: [64]u8 = undefined;
+    var out: [32]u8 = undefined;
+    const data = try client.seal(&packet, .data, "x");
+    _ = try server.open(&out, data);
+    try std.testing.expectError(error.InvalidPacket, server.verifyReplayedPing(data));
+    const ping = try client.seal(&packet, .ping, &.{});
+    _ = try server.open(&out, ping);
+    try std.testing.expectError(error.InvalidPacket, server.verifyReplayedPing(ping));
+    var header = try crypto.wire.Header.decode(ping);
+    header.epoch = 1;
+    header.connection_id = 99;
+    header.encode(packet[0..crypto.wire.size]);
+    try std.testing.expectError(error.InvalidPacket, server.verifyReplayedPing(packet[0..ping.len]));
+}
 test "failed seal preserves counters and packet counter cannot wrap" {
     var client = try context(.aes_128_gcm, .client, .{});
     defer client.deinit();

@@ -1,0 +1,42 @@
+test-kcp
++- run test 203 pass, 1 fail (204 total)
+error: 'kcp.runtime.key_update_test.test.OOB key updates retry lost confirmations without new nonces or duplicate delivery' failed:
+       OOB message 4: KeyUpdatePending; dropped confirmations=1
+       /nav_env/project-z/netz/src/kcp/crypto/context.zig:47:54: 0x1520993 in updateKeys (test)
+               if (self.confirmed_tx_epoch < self.tx.epoch) return error.KeyUpdatePending;
+                                                            ^
+       /nav_env/project-z/netz/src/kcp/crypto/context.zig:61:173: 0x1520e5f in seal (test)
+               if (self.epoch_packets >= self.limits.packets or self.epoch_bytes > self.limits.plaintext_bytes or plaintext.len > self.limits.plaintext_bytes -| self.epoch_bytes) try self.updateKeys();
+                                                                                                                                                                                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:113:24: 0x15242c7 in send (test)
+               const packet = try self.keys.seal(self.out, kind, bytes);
+                              ^
+       /nav_env/project-z/netz/src/kcp/runtime/datagrams.zig:72:5: 0x16dcfd7 in send (test)
+           try p.send(.oob, bytes);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:171:9: 0x16dd393 in sendDatagramWithDeadline (test)
+               return @import("datagrams.zig").send(self, bytes, deadline);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:174:9: 0x16dd46b in sendDatagramWithTimeout (test)
+               return self.sendDatagramWithDeadline(bytes, types.deadline(self.owner.io, timeout));
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_update_test.zig:86:13: 0x17a2c4b in test.OOB key updates retry lost confirmations without new nonces or duplicate delivery (test)
+                   return err;
+                   ^
+failed command: ./.zig-cache/o/63611a7da04e05a446818086178da6e2/test --cache-dir=./.zig-cache --seed=0xd72aa949 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 203/204 tests passed (1 failed)
+test-kcp transitive failure
++- run test 203 pass, 1 fail (204 total)
+   +- compile test Debug native success 10s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 5ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/8866901e303b63673d97ffcecd07a1bf/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xd72aa949 -Z01bb493a88e64041 test-kcp -Doptimize=Debug -j2 --summary all

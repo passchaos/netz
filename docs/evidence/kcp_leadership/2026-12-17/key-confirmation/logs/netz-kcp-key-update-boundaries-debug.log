@@ -1,0 +1,44 @@
+test-kcp
++- run test 209 pass, 1 fail (210 total)
+error: 'kcp.runtime.key_updates.test.test.failed auxiliary probe preserves successful OOB output and bounded retry deadline' failed:
+       /nav_env/project-z/netz/src/kcp/runtime/socket.zig:69:31: 0x152476b in sendFrom (test)
+                   .sent => |result| try result,
+                                     ^
+       /nav_env/project-z/netz/src/kcp/runtime/owner.zig:110:9: 0x152624f in sendFrom (test)
+               try self.socket.sendFrom(to, bytes, source, self.operation_deadline);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/mod.zig:51:5: 0x152658f in tick (test)
+           try peer.owner.sendFrom(peer.address, &value.packet, peer.local_source);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:122:9: 0x1526aa3 in send (test)
+               try key_updates.tick(self, self.owner.operation_now_ms);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/datagrams.zig:82:48: 0x165ddd7 in send (test)
+                   if (err != error.KeyUpdatePending) return err;
+                                                      ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:171:9: 0x165e33b in sendDatagramWithDeadline (test)
+               return @import("datagrams.zig").send(self, bytes, deadline);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:174:9: 0x165e413 in sendDatagramWithTimeout (test)
+               return self.sendDatagramWithDeadline(bytes, types.deadline(self.owner.io, timeout));
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/test.zig:111:5: 0x1661a6b in test.failed auxiliary probe preserves successful OOB output and bounded retry deadline (test)
+           try pair.outgoing.sendDatagramWithTimeout("once", .fromSeconds(1));
+           ^
+failed command: ./.zig-cache/o/35139c2ec80328cf85e394fa0f50bfce/test --cache-dir=./.zig-cache --seed=0xb9bdda98 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 209/210 tests passed (1 failed)
+test-kcp transitive failure
++- run test 209 pass, 1 fail (210 total)
+   +- compile test Debug native success 10s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/8866901e303b63673d97ffcecd07a1bf/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xb9bdda98 -Z4f10b2edbcf29ff7 test-kcp -Doptimize=Debug --summary all

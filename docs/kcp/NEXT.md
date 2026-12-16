@@ -1,5 +1,29 @@
 # KCP goal continuation
 
+## Key-confirmation checkpoint (2026-12-17)
+
+The next runtime security gap is now reproduced and repaired. Lost encrypted
+confirmations stop unidirectional OOB sends; the first repair also reproduces a
+simultaneous-update deadlock after both transmit budgets are exhausted. Cached
+probe and pong ciphertext, a reserved control record, 100 ms retry/reply bounds
+and original-deadline exact-instance waits address those cases. The final Debug
+suite passes 213 tests and ReleaseFast/official C passes 217, including all AEAD suites, allocation/output failure,
+duplex recovery and both notification policies' timeout/cancel/abort/shutdown/
+remote-close boundaries. The evidence and qualification state are in
+[key-confirmation/README.md](../evidence/kcp_leadership/2026-12-17/key-confirmation/README.md).
+
+All 192 matching-driver transfers pass independent checks: 64 ordinary bulk,
+64 N64/N256 shared scaling and 64 OOB echo. All ordinary/scaling throughput
+intervals cross parity. OOB 1024/no-FEC p50 has a measured paired cost of about
+0.75%, and three small OOB RSS costs remain explicit. Save the functionality
+repair experimentally; do not claim zero default cost or industry leadership.
+Next remove avoidable confirmation work from already-confirmed OOB sends and
+requalify against these fixed sources. Preserve every current negative row.
+
+Keep the full original objective active. This repair does not settle default
+notification costs, automatic scheduling, isolated tails, FEC wire efficiency,
+pacing/adaptation or full current official ikcp/QUIC/service/resource gates.
+
 The active user objective is industry-leading functionality and performance,
 including production UDP connections, FEC and authenticated encryption. It is
 not achieved. Do not reduce the objective to the completed core/benchmark work.

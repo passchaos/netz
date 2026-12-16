@@ -51,6 +51,9 @@ pub const Context = struct {
         self.epoch_packets = 0;
         self.epoch_bytes = 0;
     }
+    pub inline fn needsUpdate(self: *const Context, size: usize) bool {
+        return self.epoch_packets >= self.limits.packets or self.epoch_bytes > self.limits.plaintext_bytes or size > self.limits.plaintext_bytes -| self.epoch_bytes;
+    }
     /// Caller-owned buffers must be disjoint, or plaintext must start at the
     /// ciphertext portion of out. Counter zero is valid; maxInt(u64) is reserved.
     pub fn seal(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8) ![]u8 {
@@ -58,7 +61,7 @@ pub const Context = struct {
         if (out.len < plaintext.len + wire.overhead) return error.BufferTooSmall;
         if (self.next_packet_number == std.math.maxInt(u64)) return error.PacketCounterExhausted;
         if (plaintext.len > self.limits.plaintext_bytes) return error.RecordLimitExceeded;
-        if (self.epoch_packets >= self.limits.packets or self.epoch_bytes > self.limits.plaintext_bytes or plaintext.len > self.limits.plaintext_bytes -| self.epoch_bytes) try self.updateKeys();
+        if (self.needsUpdate(plaintext.len)) try self.updateKeys();
         const header: wire.Header = .{ .kind = kind, .connection_id = self.connection_id, .epoch = self.tx.epoch, .packet_number = self.next_packet_number, .seen_epoch = self.rx.epoch };
         header.encode(out[0..wire.size]);
         var tag: [16]u8 = undefined;
@@ -68,6 +71,21 @@ pub const Context = struct {
         self.epoch_packets += 1;
         self.epoch_bytes += plaintext.len;
         return out[0 .. wire.overhead + plaintext.len];
+    }
+    /// Authenticate an already-seen empty current-epoch probe. This permits a
+    /// bounded confirmation reply without accepting replayed application data,
+    /// promoting keys, confirming TX, or advancing the replay window.
+    pub fn verifyReplayedPing(self: *Context, packet: []const u8) !void {
+        const header = try wire.Header.decode(packet);
+        if (packet.len != wire.overhead or header.kind != .ping or header.connection_id != self.connection_id or
+            header.epoch == 0 or header.epoch != self.rx.epoch or header.seen_epoch > self.tx.epoch or
+            header.packet_number == std.math.maxInt(u64) or !self.replay.seen(header.packet_number)) return error.InvalidPacket;
+        if (self.authentication_failures >= self.limits.authentication_failures) return error.AuthenticationLimitExceeded;
+        var empty: [0]u8 = .{};
+        self.rx.cipher.decrypt(&empty, &.{}, packet[wire.size..][0..16].*, packet[0..wire.size], header.nonce()) catch |err| {
+            self.authentication_failures += 1;
+            return err;
+        };
     }
     pub fn open(self: *Context, out: []u8, packet: []const u8) !Opened {
         const header = try wire.Header.decode(packet);
