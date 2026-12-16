@@ -352,3 +352,14 @@ with every interval above parity. The
 verifies 384 transfers and 29/32 throughput wins with intervals above parity;
 N256 FEC and isolated endpoint tail gaps remain. This is a qualified
 implementation improvement; full industry-leading acceptance remains open.
+
+FEC buffers initialize only bytes needed by coding. The encoder excludes virtual
+columns and pads actual data lengths before parity generation; the receiver pads
+physical data and clears virtual coding prefixes only before reconstruction.
+[Complete initialization evidence](evidence/kcp_leadership/2026-12-16/fec-lazy-padding-pairs/README.md)
+verifies 256 native transfers, with N64/N256 FEC paired gains 1.173-1.202 and
+no interval demonstrating a significant regression. All 64 bulk transfers pass,
+but their intervals cross parity. The
+[current stock-Go comparison](evidence/kcp_leadership/2026-12-16/fec-lazy-padding-scaling/README.md)
+retains the N256 shared FEC gap and isolated tail limitations. These changes
+preserve wire framing, configured parity, allocation bounds and 5 ms deadlines.

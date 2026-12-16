@@ -1,0 +1,7 @@
+{
+  "loadavg": "13.39 13.01 12.05 11/1043 3339580",
+  "external_compile_root_pid": 3332800,
+  "external_compile_workspace": "/nav_env/project-z/zkv",
+  "external_compile_command": "zig build check test-lmdb-process -Doptimize=ReleaseSafe --summary all -j5",
+  "note": "Observed concurrent external compilation after the fixed performance job started. This task had joined all own compilations before measurements. Retain all results and treat absolute rates as shared-host observations; do not infer a CPU quota."
+}

@@ -1,0 +1,4 @@
+{"udp_batches":{"sent":92928,"received":12320,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":300,"payload_bytes":1024,"total_bytes":78643200,"checksum":9957281280,"elapsed_ns":3450949039,"p50_ns":11398059,"p99_ns":13038194,"sent_bytes":344173361,"received_bytes":344511994}
+[ perf record: Woken up 25 times to write data ]
+[ perf record: Captured and wrote 6.017 MB docs/evidence/kcp_leadership/2026-12-16/fec-lazy-padding-profile/client.data (701 samples) ]

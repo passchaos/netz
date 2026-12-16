@@ -85,3 +85,13 @@ bulk implementation gains. The final stock-Go matrix has 384 verified transfers
 and 29/32 throughput intervals above parity. N256 FEC remains slower (shared
 1024-byte ratio 0.657), and isolated endpoint tail latency remains worse. These
 retained limitations keep the complete functionality/performance goal open.
+
+Lazy FEC initialization/padding additionally passes 124 Debug and 128
+ReleaseFast/interop tests, Windows GNU and native/scaling builds. Complete fixed
+native scaling (256 transfers) proves N64/N256 FEC gains while retaining all
+crossing/unfavorable rows; bulk (64) and refinement (32) intervals cross parity.
+Complete stock-Go scaling (384) has 28/32 throughput intervals above parity:
+N256 shared 1024-byte FEC remains slower, ratio 0.763; isolated reaches uncertain
+parity, ratio 1.024, with a higher tail. Verified current CPU profiles show clock
+21-23% and memset 0.87-1.44%. No original feature, service, resource, security
+or supported-platform gate is removed or considered achieved by these gains.

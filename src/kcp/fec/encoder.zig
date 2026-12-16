@@ -66,9 +66,9 @@ pub const Encoder = struct {
         if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
         const index = self.count;
         const shard = self.storage[index * self.stride() ..][0..self.stride()];
-        @memset(shard[payload.len + 2 ..], 0);
         std.mem.writeInt(u16, shard[0..2], @intCast(payload.len + 2), .little);
         @memcpy(shard[2..][0..payload.len], payload);
+        self.shards[index] = shard[0 .. payload.len + 2];
         if (self.first_at == null) self.first_at = now_ms;
         self.count += 1;
         self.max_length = @max(self.max_length, payload.len + 2);
@@ -85,8 +85,12 @@ pub const Encoder = struct {
     pub fn finish(self: *Encoder) !void {
         if (self.count == 0) return;
         if (!self.parity_ready) {
-            for (self.count..self.config.data_shards) |i| @memset(self.storage[i * self.stride() ..][0..self.stride()], 0);
-            for (self.shards, 0..) |*s, i| s.* = self.storage[i * self.stride() ..][0..self.max_length];
+            // encodePrefix never reads unused data columns.
+            for (self.shards, 0..) |*s, i| {
+                const buffer = self.storage[i * self.stride() ..][0..self.max_length];
+                if (i < self.count and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
+                s.* = buffer;
+            }
             try self.codec.encodePrefix(self.shards, self.count);
             self.parity_ready = true;
         }

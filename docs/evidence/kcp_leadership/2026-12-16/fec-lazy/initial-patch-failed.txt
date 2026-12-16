@@ -1,0 +1,1 @@
+Initial multi-file patch expected Group.stride() instead of the actual Group.stride field. apply_patch verification rejected the whole patch and git status remained clean. The corrected patch uses the actual field and the Debug gate passed.

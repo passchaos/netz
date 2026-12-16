@@ -1,0 +1,2 @@
+{"udp_batches":{"sent":31793,"received":4251,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":1141386055,"p50_ns":11193602,"p99_ns":13190400,"sent_bytes":114865386,"received_bytes":115117531}

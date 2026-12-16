@@ -33,7 +33,6 @@ pub const Group = struct {
         const n = codec.total();
         const storage = try allocator.alloc(u8, n * stride);
         errdefer allocator.free(storage);
-        @memset(storage, 0);
         const shards = try allocator.alloc([]u8, n);
         errdefer allocator.free(shards);
         const flags = try allocator.alloc(bool, 2 * n + h.data);
@@ -93,8 +92,8 @@ pub const Group = struct {
         }
         if (self.physical()[h.index]) return;
         const buffer = self.storage.?[@as(usize, h.index) * self.stride ..][0..self.stride];
-        @memset(buffer[shard.len..], 0);
         @memcpy(buffer[0..shard.len], shard);
+        self.shards.?[h.index] = buffer[0..shard.len];
         self.present()[h.index] = true;
         self.physical()[h.index] = true;
     }
@@ -105,7 +104,14 @@ pub const Group = struct {
             count += 1;
         };
         if (count < self.data) return;
-        for (self.shards.?, 0..) |*s, i| s.* = self.storage.?[i * self.stride ..][0..self.coding_length];
+        for (self.shards.?, 0..) |*s, i| {
+            const buffer = self.storage.?[i * self.stride ..][0..self.coding_length];
+            if (i < self.real and self.present()[i] and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
+            s.* = buffer;
+        }
+        // Virtual data buffers are read only by actual reconstruction. Fully
+        // delivered physical groups compact before recovery and need no zeros.
+        for (self.real..self.data) |i| @memset(self.shards.?[i], 0);
         try self.codec.?.reconstruct(self.shards.?, self.present());
         for (0..self.real) |i| _ = try packet.dataPayload(self.shards.?[i]);
     }

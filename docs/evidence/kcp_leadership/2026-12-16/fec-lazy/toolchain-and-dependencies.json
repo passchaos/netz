@@ -1,0 +1,46 @@
+{
+  "observed_after_qualification_utc": "2026-12-16T03:19:34.504267+00:00",
+  "zig_version": "0.16.0",
+  "zig_executable": "/nav_env/Temp/zig-aarch64-linux-0.16.0/zig",
+  "zig_executable_sha256": "6e2989a7efbd4e81acbacb6c6378e34340d8e88bb023b10c4a941021be55cdcb",
+  "architecture": "aarch64",
+  "kernel_release": "6.8.12-1021-rt-tegra",
+  "path_dependencies": {
+    "harnessz": {
+      "git_head": "80117591603f35b1b084b9a5eafd040810ab4b3d",
+      "working_tree_dirty": false,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kron": {
+      "git_head": "77b9572a0256da0ece836c6b49024b3282bd1d5b",
+      "working_tree_dirty": false,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "vail": {
+      "git_head": "d93847a7e091c835406ee10c0a86fd064f1475dd",
+      "working_tree_dirty": false,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "vort": {
+      "git_head": "ec8658e7d44030b1ec345431c3bbf335e9c3f24b",
+      "working_tree_dirty": false,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "webpkiz": {
+      "git_head": "35c9f4bfecb51a7794670d474c01b3c6fe541e9e",
+      "working_tree_dirty": false,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pbz": {
+      "git_head": "a6f96bba53dfc57206ae812ffaa54dd748573cf8",
+      "working_tree_dirty": false,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "regexz": {
+      "git_head": "7c5180ccada9ab03af82fecf55303aeb39bff734",
+      "working_tree_dirty": false,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "note": "Current dependency versions observed after fixed-binary qualification. Post-pull rebuild hashes are checked separately against the fixed candidate."
+}

@@ -1,0 +1,84 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 697  of event 'cycles:u'
+# Event count (approx.): 6937335795
+#
+# Overhead  Symbol                                                                                  IPC   [IPC Coverage]
+# ........  ......................................................................................  ....................
+#
+    21.01%  [.] __kernel_clock_gettime                                                              -      -            
+    17.06%  [.] crypto.modes.ctr__anon_33641                                                        -      -            
+     6.66%  [.] Io.concurrent__anon_7583.TypeErased.start                                           -      -            
+     4.49%  [.] native.read                                                                         -      -            
+     4.33%  [.] crypto.aead.ghash.hashBlocksPmull                                                   -      -            
+     3.95%  [.] runtime.Executor.processCleanup                                                     -      -            
+     3.04%  [.] compiler_rt.memcpy.memcpyFast                                                       -      -            
+     2.90%  [.] runtime.Executor.loopSetTimer                                                       -      -            
+     2.61%  [.] task.AnyTask.yield__anon_64375                                                      -      -            
+     2.46%  [.] sync.Futex.wake                                                                     -      -            
+     2.31%  [.] kcp.fec.encoder.Encoder.finish                                                      -      -            
+     2.17%  [.] ev.heap.Heap(ev.completion.Timer,void,&ev.loop.timerDeadlineLess).combine_siblings  -      -            
+     2.03%  [.] common.Waiter.timedWaitClock__anon_74520                                            -      -            
+     2.03%  [.] sync.Futex.waitTimeoutClock                                                         -      -            
+     1.87%  [.] kcp.runtime.peer.Peer.send                                                          -      -            
+     1.45%  [.] ev.loop.Loop.clearTimer                                                             -      -            
+     1.02%  [.] kcp.session.Session.inputAt                                                         -      -            
+     1.02%  [.] kcp.runtime.pump.dispatch                                                           -      -            
+     1.01%  [.] kcp.runtime.timer_queue.Queue.down                                                  -      -            
+     1.01%  [.] mem.eql__anon_2661                                                                  -      -            
+     0.87%  [.] runtime.Executor.scheduleTask                                                       -      -            
+     0.87%  [.] kcp.runtime.connection.Connection.queueWork                                         -      -            
+     0.87%  [.] compiler_rt.memset                                                                  -      -            
+     0.72%  [.] kcp.runtime.peer.Peer.next                                                          -      -            
+     0.72%  [.] kcp.runtime.owner.Impl.lockBefore                                                   -      -            
+     0.72%  [.] runtime.getCurrentExecutorOrNull                                                    -      -            
+     0.72%  [.] __aarch64_swp4_rel                                                                  -      -            
+     0.58%  [.] cfree@GLIBC_2.17                                                                    -      -            
+     0.58%  [.] unlink_chunk.isra.0                                                                 -      -            
+     0.58%  [.] kcp.crypto.context.Context.open                                                     -      -            
+     0.58%  [k] 0xffffb3d0cdf17b24                                                                  -      -            
+     0.58%  [.] kcp.runtime.peer.Peer.input                                                         -      -            
+     0.58%  [.] kcp.runtime.owner.Impl.pollAfter                                                    -      -            
+     0.57%  [.] malloc                                                                              -      -            
+     0.44%  [.] kcp.state.promote__anon_30207                                                       -      -            
+     0.43%  [.] kcp.runtime.owner.Impl.flushOutput                                                  -      -            
+     0.43%  [.] kcp.runtime.timer_queue.Queue.set                                                   -      -            
+     0.37%  [.] LvailX25519Arm64_scalarloop                                                         -      -            
+     0.32%  [.] _int_free_merge_chunk                                                               -      -            
+     0.29%  [.] kcp.crypto.keys.Cipher.decrypt                                                      -      -            
+     0.29%  [.] crypto.aead.ghash.create                                                            -      -            
+     0.29%  [.] kcp.runtime.pump.tick                                                               -      -            
+     0.29%  [.] _int_malloc                                                                         -      -            
+     0.29%  [.] compiler_rt.memmove.memmoveFast                                                     -      -            
+     0.29%  [.] ev.loop.LoopState.disarmTimer                                                       -      -            
+     0.28%  [.] utils.local_run_queue.LocalRunQueue(utils.wait_queue.WaitNode,true).push            -      -            
+     0.15%  [.] array_list.Aligned(kcp.state.Segment,null).ensureTotalCapacity                      -      -            
+     0.15%  [.] kcp.session.Session.flush                                                           -      -            
+     0.15%  [k] 0xffffb3d0cd1de918                                                                  -      -            
+     0.14%  [.] kcp.runtime.owner.Impl.changed                                                      -      -            
+     0.14%  [.] heap.c_allocator_impl.free                                                          -      -            
+     0.14%  [.] os.time.now                                                                         -      -            
+     0.14%  [.] ev.loop.LoopState.armTimer                                                          -      -            
+     0.14%  [.] kcp.runtime.socket.Socket.receiveWake                                               -      -            
+     0.14%  [.] heap.c_allocator_impl.alloc                                                         -      -            
+     0.14%  [k] 0xffffb3d0ccd80be8                                                                  -      -            
+     0.14%  [.] _int_free                                                                           -      -            
+     0.14%  [.] io.futexWaitImpl                                                                    -      -            
+     0.14%  [.] kcp.fec.group.Group.deinit                                                          -      -            
+     0.14%  [.] kcp.runtime.connection.Connection.closeWithTimeout                                  -      -            
+     0.00%  [.] dl_main                                                                             -      -            
+     0.00%  [.] __GI___tunables_init                                                                -      -            
+     0.00%  [k] 0xffffb3d0cceb5efc                                                                  -      -            
+     0.00%  [.] 0x00000000000035c0                                                                  -      -            
+     0.00%  [k] 0xffffb3d0cdefb34c                                                                  -      -            
+     0.00%  [k] 0xffffb3d0cdf174bc                                                                  -      -            
+     0.00%  [k] 0xffffb3d0cdf179b8                                                                  -      -            
+     0.00%  [.] 0x0000000000003584                                                                  -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

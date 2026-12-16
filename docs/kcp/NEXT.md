@@ -295,3 +295,44 @@ Native UDP batch continuation:
   scaling/bulk comparisons, then finish protection policy, rate/pacing,
   lifecycle/security/resource/platform and every original acceptance gate.
   Keep the full industry-leading goal active.
+
+FEC initialization continuation:
+
+- Source and evidence use the pushed UDP batch baseline 60451d062. Encoder
+  virtual data columns are never read by encodePrefix, so their eager zeros are
+  removed. Physical shards record actual lengths and zero only required coding
+  padding. Receiver storage is not eagerly cleared; virtual coding prefixes are
+  initialized only for actual reconstruction. Wire formats, all configured
+  parity, allocation bounds and the 5 ms partial-group deadline are unchanged.
+- Debug has 124 tests; ReleaseFast/interop has 128. Windows GNU, authenticated
+  echo and native/scaling builds pass. The deterministic poisoned-allocator test
+  covers four real-data sizes and all 56 bounded erasure patterns in 4+2.
+  Initial and refined source/binary manifests and all intermediate logs remain.
+- Full native 256 transfers / 16 rows verify bytes, no failures, eight proven
+  gains and no statistically significant regression. N64/N256 FEC gains
+  1.173-1.202; N256/1024/FEC is 18.448 to 21.012 MiB/s, ratio 1.138,
+  CI 1.127-1.148, 8/8 wins, CPU 2.688 to 2.337 s. Shared-host unrelated
+  compilation affected part of the run and is explicitly recorded.
+- Full 64 4 MiB transfers and 32 initial-versus-refined pairs pass. Their
+  intervals cross parity; do not claim a bulk or refinement-only gain.
+- Full stock-Go verifies 384 transfers / 32 rows, no failures and 28/32
+  throughput intervals above parity. N256/1024/FEC shared is 22.279 versus Go
+  29.043 MiB/s, ratio 0.763, CI 0.761-0.777; CPU 2.207 versus 1.537 s and
+  peak process RSS sums 32666 versus 87446 KiB. Isolated is 29.863 versus
+  29.043, ratio 1.024, CI 0.980-1.045; it reaches uncertain parity and its tail
+  remains 50.717 versus 13.855 ms. Keep all four unfavorable/crossing rows.
+- Verified 75 MiB/direction profiles have 701/697 cycles:u samples and no lost
+  samples. Memset is 1.44%/0.87%, clock 23.07%/21.01%; client clock ancestry
+  includes read/poll lockBefore and poll validateDeadline. Original captures
+  are losslessly committed as .perf.data.gz with checked SHA256; local raw
+  captures live under zig-out/kcp-fec-padding-profile/. These are diagnostic
+  observations, not instrumented timing qualification.
+- Fixed complete binaries are netz-kcp-fec-lazy-padding-production/scaling.
+  This verified checkpoint still requires commit/pull/reverify/push before
+  completion. Next reduce repeated admission/readiness work without weakening
+  deadlines: /tmp/netz-kcp-operation-candidate has an uncompiled guard-ownership
+  module draft. A larger targeted-wake change must prove receiver handoff and
+  stable wake storage across ID reuse, cancellation and abort. Stock kcp-go's
+  decoder uses ReconstructData; data-only recovery is another required candidate.
+  Protection-policy configuration/adaptation, pacing/rate control, full original
+  service/security/resource/platform and industry-leading acceptance stay open.
