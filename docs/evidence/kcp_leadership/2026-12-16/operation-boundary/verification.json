@@ -1,0 +1,60 @@
+{
+  "platform": "Linux/aarch64",
+  "debug_tests": 156,
+  "release_core_and_interop_tests": 160,
+  "authenticated_echo": "pass",
+  "profile_samples": 6217,
+  "profile_lost_samples": 0,
+  "matrices": {
+    "operation-native-scaling": {
+      "transfers": 256,
+      "rows": 16,
+      "result_sha256": "93339fff8e36b455c8b6771035a116464c0b0f5f67cda7f85272818e7a1daf8a"
+    },
+    "operation-native-bulk": {
+      "transfers": 64,
+      "rows": 4,
+      "result_sha256": "7afad2d687b1f5e290b1d90ae5d683d57cf2aeadf22ed8617d7d19b23a7aab7f"
+    },
+    "operation-inline-native-scaling": {
+      "transfers": 256,
+      "rows": 16,
+      "result_sha256": "5b363e6b1c24834cd871d9ef67f1f2c9a52227897a0948bb625ae27ced23eb31"
+    },
+    "operation-inline-native-bulk": {
+      "transfers": 64,
+      "rows": 4,
+      "result_sha256": "020392851ba29eebcee8d2d4c4c2b0996730d0001593465208bdb506a40daaa8"
+    },
+    "operation-direct-native-scaling": {
+      "transfers": 256,
+      "rows": 16,
+      "result_sha256": "66d18026dd8d5ddd0b9b9d3a5fac464c44130112a584feeea715dd165e0e94d0"
+    },
+    "operation-direct-native-bulk": {
+      "transfers": 64,
+      "rows": 4,
+      "result_sha256": "bc6854a7de2c4702f6dc495ad6c8f870fd9e4b52701a1c270b2a4e637d776baa"
+    },
+    "operation-direct-scaling": {
+      "transfers": 384,
+      "rows": 32,
+      "result_sha256": "60ce0b0bc634af8e2bc0295cdbdf11f96e0c658c03e5becdadfbaa215de8c478"
+    },
+    "operation-alias-native-scaling": {
+      "transfers": 256,
+      "rows": 16,
+      "result_sha256": "134c3457022bdb18269a78413722f6b034511afa2b5265118cafc4b095d0ee89"
+    },
+    "operation-alias-native-bulk": {
+      "transfers": 64,
+      "rows": 4,
+      "result_sha256": "794129c5dd69803f1b862da5a8a2b2da74d373955f5b9275b2541eb4b84edeaf"
+    },
+    "operation-alias-scaling": {
+      "transfers": 384,
+      "rows": 32,
+      "result_sha256": "ce266ee326bfd98788cbb9d7a1e4349d135b5fe1c5e59f9913f56d5a716b8c23"
+    }
+  }
+}

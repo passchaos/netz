@@ -352,6 +352,13 @@ follow the connection instance and are removed with it. Endpoints allocate the
 limit map only while at least one connection is limited; unrestricted endpoints
 use the optional-store fast path without adding per-peer state.
 
+Connection direction admission carries its already held endpoint state guard
+into the first read/write/close check. The loop borrows that same guard, and
+every re-entry after unlocked polling performs fresh absolute-deadline admission.
+Direction cleanup releases an unused guard before clearing ownership. This
+removes a redundant first unlock/relock/clock read while preserving concurrent
+read/write, cancellation, exact write prefixes and connection instance checks.
+
 ### Native UDP batches
 
 `Options.udp_batch_size` defaults to 32 and accepts 1–32. A value of one uses

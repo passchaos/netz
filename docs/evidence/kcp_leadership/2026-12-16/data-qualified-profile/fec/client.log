@@ -1,0 +1,4 @@
+{"udp_batches":{"sent":305453,"received":40258,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":1000,"payload_bytes":1024,"total_bytes":262144000,"checksum":33194542080,"elapsed_ns":11205749433,"p50_ns":11126846,"p99_ns":12887214,"sent_bytes":1146892311,"received_bytes":1147239146}
+[ perf record: Woken up 78 times to write data ]
+[ perf record: Captured and wrote 19.200 MB zig-out/kcp-data-qualified-profile-fec/client.data (2246 samples) ]

@@ -113,3 +113,16 @@ most intervals cross parity. Full stock-Go 384 transfers has 30/32 throughput
 intervals above parity, with N256 shared FEC still slower and isolated tails
 still higher. No original remaining goal requirement is removed or completed
 by these results.
+
+Connection-direction first-guard admission additionally passes 156 Debug and
+160 ReleaseFast/core/official ikcp tests, authenticated echo and native/scaling
+builds. The continuously held first state guard removes a redundant first
+unlock/relock/clock read while preserving deadlines, cancellation, instance
+checks and exact write prefixes; Peer/Owner field layouts are unchanged. Fixed
+native 256 scaling and 64 four-profile 4 MiB transfers have zero failures and
+no significant regression; FEC/congestion bulk proves a 1.0561 paired gain
+(interval 1.0294-1.0618, 7/8 wins). Complete stock-Go scaling verifies 384
+transfers and 29/32 throughput intervals above parity. N256 shared 1024-byte
+FEC still loses (21.790 versus 28.518 MiB/s, ratio 0.7567) and isolated p99
+remains 51.957 versus 13.935 ms. No original remaining goal requirement is
+removed or completed by these results.

@@ -49,9 +49,42 @@ failures, 24 proven ratios above parity. RTT20 congestion bulk still loses,
 commit/pull/reverify/push sequence. The
 operations/ draft reuses the continuously held first direction guard and has
 uncompiled clock-count, expired-ready-input and unused-guard regressions.
-operation draft and a separate bounded available-stream-prefix draft are not
-integrated or measured optimizations. Take a fresh current-platform CPU profile
-before choosing the next read/state/wake change.
+operation path is now integrated as an uncommitted candidate, following fresh
+Linux/aarch64 FEC/no-FEC CPU profiles with 6217 samples and zero loss. Clock
+reads use 21-26% of user cycles; state deadline admission is a major ancestor.
+The ready-input regression reproduces two clock reads on the pushed baseline.
+Continuous first-guard ownership passes Debug156/ReleaseFast160 and all original
+rate/close/instance/OOB/crypto/FEC checks. Initial fixed native scaling has 256
+transfers / 16 rows, nine proven throughput gains and no significant regression;
+all four 4 MiB intervals cross parity. Initial construction/destruction remain
+out-of-line in the fixed binary. Preserve every initial sample. The inline
+candidate passes Debug156/ReleaseFast160 and completes another 320 native
+transfers, but regresses N1/64 (ratio 0.9878, CI 0.8207-0.9985) and 4 MiB
+FEC/congestion (0.9934, CI 0.9887-0.9984); it is not adopted. A third candidate
+passes the already admitted Guard directly, without an extra operation object,
+and retains guard release before direction release on every exit. It passes
+Debug156/ReleaseFast160 and completes 320 native plus 384 stock-Go scaling
+transfers, but 4 MiB FEC/congestion again regresses (0.9919, CI 0.9778-0.9990),
+so it is not adopted. All native scaling intervals show no significant
+regression and 12 prove gains; the bulk regression still controls promotion.
+A fourth candidate passes a pointer view of the same Guard into the loop,
+removing the duplicate Guard copy while preserving original wait branches.
+Debug156/ReleaseFast160, authenticated echo and both builds pass. Its complete
+native 256 scaling / 64 bulk matrices have no significant regression and 10
+scaling gains; FEC/congestion bulk proves a 1.0561 gain (CI 1.0294-1.0618).
+Complete stock-Go scaling verifies 384 transfers / 32 rows, zero failures,
+29 throughput intervals above parity. N256 shared 1024/FEC still loses at
+21.790 versus 28.518 MiB/s (ratio 0.7567); isolated throughput crosses parity
+and p99 remains 51.957 versus 13.935 ms. Independent checkers pass. Save the
+complete evidence and follow commit/pull/reverify/push before completion.
+Preserve all prior candidates and raw negative results.
+The operation checkpoint is not complete or a general performance win.
+
+A bounded available-stream-prefix draft remains independent and uncompiled.
+A native multi-peer output-coalescing draft remains independent and uncompiled;
+its caller must still flush before returning and preserve singleton/large/portable
+behavior. Neither draft is integrated or a measured gain. Do not weaken the
+all-parity/5 ms service or declare the complete industry-leading goal achieved.
 
 Finish protection-policy/wire pacing/scheduling, full lifecycle/security/resource,
 native Linux/aarch64 integration and current official ikcp/QUIC comparative gates.

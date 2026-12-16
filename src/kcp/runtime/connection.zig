@@ -4,44 +4,11 @@ const std = @import("std");
 const Impl = @import("owner.zig").Impl;
 const Peer = @import("peer.zig").Peer;
 const types = @import("types.zig");
-const Direction = enum { read, write };
+const operations = @import("operations/mod.zig");
 pub const Connection = struct {
     owner: *Impl,
     id: u64,
     instance: u64,
-    fn acquire(self: *Connection, direction: Direction, deadline: std.Io.Clock.Timestamp) !void {
-        while (true) {
-            var guard = try self.owner.lockBefore(deadline);
-            const p = self.owner.peerInstance(self.id, self.instance) catch |err| {
-                guard.unlock();
-                return err;
-            };
-            const busy = switch (direction) {
-                .read => &p.read_busy,
-                .write => &p.write_busy,
-            };
-            if (!busy.*) {
-                busy.* = true;
-                guard.unlock();
-                return;
-            }
-            const generation = self.owner.generation;
-            guard.unlock();
-            _ = try self.owner.pollAfter(deadline, generation);
-        }
-    }
-    fn release(self: *Connection, direction: Direction) void {
-        var guard = self.owner.lock();
-        defer guard.unlock();
-        if (self.owner.peers.get(self.id)) |p| {
-            if (p.instance != self.instance) return;
-            switch (direction) {
-                .read => p.read_busy = false,
-                .write => p.write_busy = false,
-            }
-        }
-        self.owner.changed();
-    }
     fn flushQueued(self: *Connection, p: *Peer) !void {
         const s = &p.session;
         var window = @min(s.config.send_window, s.remote_window);
@@ -93,10 +60,11 @@ pub const Connection = struct {
     /// failures. Retry only bytes[committed..]. A message queues atomically.
     pub fn writeWithDeadline(self: *Connection, bytes: []const u8, committed: *usize, deadline: std.Io.Clock.Timestamp) !void {
         committed.* = 0;
-        try self.acquire(.write, deadline);
-        defer self.release(.write);
+        var first_guard = try operations.acquire(self, .write, deadline);
+        defer operations.release(self, .write);
+        defer first_guard.unlock();
         while (true) {
-            var guard = try self.owner.lockBefore(deadline);
+            const guard = try operations.next(&first_guard, self, deadline);
             const generation = self.owner.generation;
             const queued = queued: {
                 defer guard.unlock();
@@ -139,10 +107,11 @@ pub const Connection = struct {
     }
     pub fn readWithDeadline(self: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
         if (out.len == 0) return 0;
-        try self.acquire(.read, deadline);
-        defer self.release(.read);
+        var first_guard = try operations.acquire(self, .read, deadline);
+        defer operations.release(self, .read);
+        defer first_guard.unlock();
         while (true) {
-            var guard = try self.owner.lockBefore(deadline);
+            const guard = try operations.next(&first_guard, self, deadline);
             const generation = self.owner.generation;
             {
                 defer guard.unlock();
@@ -183,10 +152,11 @@ pub const Connection = struct {
         return self.readWithDeadline(out, types.deadline(self.owner.io, timeout));
     }
     pub fn closeWithDeadline(self: *Connection, deadline: std.Io.Clock.Timestamp) !void {
-        try self.acquire(.write, deadline);
-        defer self.release(.write);
+        var first_guard = try operations.acquire(self, .write, deadline);
+        defer operations.release(self, .write);
+        defer first_guard.unlock();
         while (true) {
-            var guard = try self.owner.lockBefore(deadline);
+            const guard = try operations.next(&first_guard, self, deadline);
             var generation: u64 = undefined;
             {
                 defer guard.unlock();

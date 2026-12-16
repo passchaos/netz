@@ -25,4 +25,5 @@ test {
     _ = @import("udp/reader_test.zig");
     _ = @import("datagrams_test.zig");
     _ = @import("rates/mod.zig");
+    _ = @import("operations/mod.zig");
 }
