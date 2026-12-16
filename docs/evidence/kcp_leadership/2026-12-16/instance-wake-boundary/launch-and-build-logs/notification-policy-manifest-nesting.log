@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/check_notifications.py", line 15, in <module>
+    raise ValueError('fixed-build notification policy mismatch')
+ValueError: fixed-build notification policy mismatch

@@ -23,7 +23,7 @@ fn loop(comptime transfer: bool, connection: *Connection, out: []u8, deadline: s
                 const count = @min(out.len, peer.end - peer.start);
                 @memcpy(out[0..count], peer.pending[peer.start..][0..count]);
                 peer.start += count;
-                connection.owner.changed();
+                connection.owner.changedPeer(peer);
                 return count;
             }
             if (peer.session.peekSize()) |size| {
@@ -31,14 +31,14 @@ fn loop(comptime transfer: bool, connection: *Connection, out: []u8, deadline: s
                 if (!peer.local.stream or out.len >= size) {
                     const count = try peer.session.recv(out);
                     peer.rx_bytes += count;
-                    connection.owner.changed();
+                    connection.owner.changedPeer(peer);
                     if (count > 0 or !peer.local.stream) return count;
                     continue;
                 }
                 peer.end = try peer.session.recv(peer.pending);
                 peer.start = 0;
                 peer.rx_bytes += peer.end;
-                connection.owner.changed();
+                connection.owner.changedPeer(peer);
                 const count = @min(out.len, peer.end);
                 @memcpy(out[0..count], peer.pending[0..count]);
                 peer.start = count;
@@ -50,7 +50,7 @@ fn loop(comptime transfer: bool, connection: *Connection, out: []u8, deadline: s
         }
         // No I/O or unlocked wait occurs between admission and this transfer.
         _ = if (transfer)
-            try connection.owner.pollAdmitted(first, deadline, generation, null)
+            try connection.owner.pollAdmitted(first, deadline, generation, null, .{ .id = connection.id, .instance = connection.instance })
         else
             try connection.owner.pollOperationAfter(deadline, generation, null);
     }

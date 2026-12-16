@@ -97,3 +97,14 @@ also matches raw receipts. The settings apply only to native FEC cases. A
 retention without an elapsed age. Go includes pure ACKs in FEC, while native
 fixtures keep their AEAD and exclude them from FEC. Preserve all of these
 differences, measured losses and latency/resource tradeoffs in comparisons.
+
+
+Benchmark peers default to `broadcast` notification. Build with
+`-Dkcp-per-connection-notify=true` to select the explicit `per_connection` policy;
+keep a separate fixed executable and manifest for each build. Every native
+ process reports its actual notification policy, and connections verify their
+ endpoint settings before READY. `instance-wake-boundary/check_notifications.py`
+ checks those raw process records against the fixed manifest, in addition to
+ the owning independent byte/completion checker. Notification mode is a local
+ scheduler setting and does not change Go or wire protection. Preserve its
+ throughput/tail/CPU/memory tradeoffs and all original service conditions.

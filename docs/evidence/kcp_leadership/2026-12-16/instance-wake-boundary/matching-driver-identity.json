@@ -1,0 +1,5 @@
+{
+  "build/kcp.zig": true,
+  "tools/interop/kcp/native/transport.zig": true,
+  "tools/interop/kcp/scaling/native.zig": true
+}

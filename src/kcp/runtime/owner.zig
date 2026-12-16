@@ -9,6 +9,7 @@ const pump = @import("pump.zig");
 const Guard = @import("../../internal/mutex_guard.zig").Guard;
 const timers = @import("timer_queue.zig");
 const udp = @import("udp/types.zig");
+const signals = @import("waiters/signals.zig");
 pub const Counts = struct { active: usize = 0, pending: usize = 0, draining: usize = 0 };
 pub const Impl = struct {
     allocator: std.mem.Allocator,
@@ -38,6 +39,10 @@ pub const Impl = struct {
     tx_queue: ?*@import("udp/transmit.zig").Queue = null,
     output_depth: usize = 0,
     write_rates: ?*@import("rates/mod.zig").Store = null,
+    pub inline fn waiters(self: *Impl) *@import("waiters/mod.zig").Registry {
+        std.debug.assert(signals.enabled(self));
+        return @import("protection/initial.zig").registry(self.plain, self.options.parameters.fec_data > 0);
+    }
 
     pub fn initialFecPolicy(self: *const Impl) @import("protection/parameters.zig").Policy {
         return @import("protection/initial.zig").get(self.plain, self.options.parameters.fec_data > 0);
@@ -70,12 +75,25 @@ pub const Impl = struct {
     /// select has been joined, while holding both locks, so no reset races wait.
     pub fn changed(self: *Impl) void {
         self.generation +%= 1;
-        self.notify();
+        if (self.options.notification_policy == .broadcast) self.notifyBroadcast() else signals.notify(self, .all);
     }
-    fn notify(self: *Impl) void {
+    pub inline fn changedPeer(self: *Impl, p: *Peer) void {
+        if (self.options.notification_policy == .broadcast) return self.changed();
+        self.generation +%= 1;
+        signals.notify(self, .{ .peer = p });
+    }
+    pub fn receiveReleased(self: *Impl) void {
+        if (self.options.notification_policy == .broadcast) return self.changed();
+        self.generation +%= 1;
+        signals.notify(self, .handoff);
+    }
+    fn notifyBroadcast(self: *Impl) void {
         _ = self.progress.fetchAdd(1, .release);
         self.io.futexWake(u32, &self.progress.raw, std.math.maxInt(u32));
         self.wake.set(self.io);
+    }
+    fn notify(self: *Impl) void {
+        if (self.options.notification_policy == .broadcast) self.notifyBroadcast() else signals.notify(self, .publish);
     }
     pub fn send(self: *Impl, to: std.Io.net.IpAddress, bytes: []const u8) !void {
         return self.sendFrom(to, bytes, self.operation_source);
@@ -142,6 +160,7 @@ pub const Impl = struct {
     }
     pub fn remove(self: *Impl, id: u64) void {
         if (self.peers.fetchRemove(id)) |entry| {
+            if (signals.enabled(self)) self.waiters().detach(.{ .id = id, .instance = entry.value.instance }, self.io);
             @import("rates/mod.zig").remove(self, entry.value.instance);
             self.timers.remove(&entry.value.timer);
             entry.value.deinit();
@@ -181,13 +200,24 @@ pub const Impl = struct {
         // local reconnects cannot grow draining storage without a limit.
         if (self.peers.count() >= self.timers.storage.len) return error.ConnectionLimit;
         self.operation_now_ms = types.nowNs(self.io) / std.time.ns_per_ms;
+        const initial = @import("protection/initial.zig");
+        const activated = if (self.options.notification_policy == .per_connection and self.next_instance == 2)
+            try initial.activate(self.allocator, self.plain, self.options.parameters.fec_data > 0, self.timers.storage.len)
+        else
+            null;
+        errdefer if (activated) |packet| initial.deinitActive(self.allocator, packet, self.options.parameters.fec_data > 0);
         const p = try self.allocator.create(Peer);
         errdefer self.allocator.destroy(p);
         try p.init(self, id, address, master, nonce, server_nonce, local, remote, server);
         errdefer p.deinit();
         try self.peers.put(id, p);
+        if (activated) |packet| {
+            initial.deinit(self.allocator, self.plain, self.options.parameters.fec_data > 0);
+            self.plain = packet;
+        }
         self.next_instance += 1;
         p.reschedule(self.operation_now_ms);
+        if (self.options.notification_policy == .per_connection and self.next_instance == 3) signals.enable(self);
         return p;
     }
     pub fn admitted(self: *Impl, id: u64) void {
@@ -209,9 +239,15 @@ pub const Impl = struct {
     pub fn pollOperationAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, datagram_id: ?u64) !?types.Event {
         return pump.pollForOperation(self, deadline, observed, datagram_id);
     }
+    pub inline fn pollConnectionAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, target: @import("waiters/mod.zig").Target, datagram_id: ?u64) !?types.Event {
+        if (self.options.notification_policy == .broadcast) return pump.pollForOperation(self, deadline, observed, datagram_id);
+        if (self.receive_mutex.state.load(.acquire) == .unlocked)
+            return pump.pollForOperation(self, deadline, observed, datagram_id);
+        return pump.pollForConnection(self, deadline, observed, datagram_id, target);
+    }
     /// Consumes a matching active admission guard after nonblocking state-only
     /// inspection. Never use after allocation, I/O or any unlocked wait.
-    pub inline fn pollAdmitted(self: *Impl, guard: *Guard, deadline: std.Io.Clock.Timestamp, observed: u64, datagram_id: ?u64) !?types.Event {
+    pub inline fn pollAdmitted(self: *Impl, guard: *Guard, deadline: std.Io.Clock.Timestamp, observed: u64, datagram_id: ?u64, target: @import("waiters/mod.zig").Target) !?types.Event {
         // Uncontended socket polling keeps its established local admission
         // path. Under contention, the still-held state guard avoids repeating
         // admission just to park behind an existing receive owner.
@@ -219,6 +255,9 @@ pub const Impl = struct {
             guard.unlock();
             return pump.pollForOperation(self, deadline, observed, datagram_id);
         }
-        return pump.pollAdmitted(self, guard, deadline, observed, datagram_id);
+        return if (self.options.notification_policy == .broadcast)
+            pump.pollAdmitted(self, guard, deadline, observed, datagram_id)
+        else
+            pump.pollAdmittedForConnection(self, guard, deadline, observed, datagram_id, target);
     }
 };

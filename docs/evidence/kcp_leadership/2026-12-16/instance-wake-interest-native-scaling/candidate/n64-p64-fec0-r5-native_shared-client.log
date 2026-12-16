@@ -1,0 +1,3 @@
+{"fec_policy":null}
+{"udp_batches":{"sent":7197,"received":592,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":64,"iterations":100,"payload_bytes":64,"total_bytes":409600,"checksum":46038400,"elapsed_ns":51632484,"p50_ns":472231,"p99_ns":1029010,"sent_bytes":1337014,"received_bytes":1344504}

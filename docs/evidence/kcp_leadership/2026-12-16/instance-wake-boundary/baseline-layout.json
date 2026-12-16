@@ -1,0 +1,8 @@
+{
+  "binary": "zig-out/bin/netz-kcp-admitted-specialized-production",
+  "binary_sha256": "491b9e6dc095b41b02df2b9468d08fcc49ce755603c195da85244788503d2ec8",
+  "sizes": {
+    "kcp.runtime.owner.Impl": 848,
+    "kcp.runtime.peer.Peer": 4960
+  }
+}

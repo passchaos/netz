@@ -125,7 +125,7 @@ pub const Peer = struct {
         self.status = .closing;
         self.reason = reason;
         self.last_close = self.owner.operation_now_ms;
-        self.owner.changed();
+        self.owner.changedPeer(self);
         // Advertise cumulative receive progress even if the last standalone
         // ACK was lost. Window control retains FEC protection when enabled.
         self.session.probe |= 2;

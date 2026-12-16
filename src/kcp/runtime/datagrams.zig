@@ -71,7 +71,7 @@ pub fn send(conn: *Connection, bytes: []const u8, deadline: std.Io.Clock.Timesta
     if (p.status != .active or p.remote_final != null) return error.ConnectionClosed;
     try p.send(.oob, bytes);
     conn.owner.stats.sent_oob += 1;
-    conn.owner.changed();
+    conn.owner.changedPeer(p);
 }
 pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
     var registered = false;
@@ -83,7 +83,7 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
                 const readers = p.datagrams.?.readerState();
                 std.debug.assert(readers.waiters > 0);
                 readers.waiters -= 1;
-                conn.owner.changed();
+                conn.owner.changedPeer(p);
             }
         }
     };
@@ -106,7 +106,7 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
                     readers.waiters -= 1;
                     registered = false;
                 }
-                conn.owner.changed();
+                conn.owner.changedPeer(p);
                 return len;
             }
             if (p.status == .draining) return error.ConnectionClosed;
@@ -116,6 +116,6 @@ pub fn receive(conn: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !
                 registered = true;
             }
         }
-        _ = try conn.owner.pollAdmitted(&guard, deadline, generation, conn.id);
+        _ = try conn.owner.pollAdmitted(&guard, deadline, generation, conn.id, .{ .id = conn.id, .instance = conn.instance });
     }
 }

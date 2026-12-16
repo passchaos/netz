@@ -20,7 +20,7 @@ pub fn set(connection: *Connection, policy: Policy) !void {
     // clock under state so earlier deadlines reach the shared timer queue.
     const now = @as(u64, @intCast(types.nowNs(owner.io))) / std.time.ns_per_ms;
     p.reschedule(now);
-    owner.changed();
+    owner.changedPeer(p);
 }
 pub fn get(connection: *Connection) !Policy {
     const owner = connection.owner;

@@ -5,6 +5,8 @@ const Backend = @import("../../../runtime.zig").Backend;
 const crypto = @import("../../crypto/mod.zig");
 const wire = @import("../../wire.zig");
 const Outgoing = @import("types.zig").Outgoing;
+const subscriptions = @import("../waiters/registry.zig");
+const signals = @import("../waiters/signals.zig");
 const a = std.testing.allocator;
 const psk = [_]u8{0x42} ** 32;
 const messages = [_][]const u8{ "one", "two", "three" };
@@ -21,9 +23,16 @@ fn exercise(datagrams: bool, invalid: bool, allocation_failure: bool) !void {
     var backend = try Backend.initWithExecutors(a, 1);
     defer backend.deinit();
     const io = backend.io();
-    var endpoint = try runtime.Endpoint.bind(a, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk, .parameters = .{ .stream = false, .datagrams = datagrams, .ack_threshold = 16, .ack_delay_ms = 1 }, .udp_batch_size = 32, .idle_timeout_ms = 0 });
+    var endpoint = try runtime.Endpoint.bind(a, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk, .parameters = .{ .stream = false, .datagrams = datagrams, .ack_threshold = 16, .ack_delay_ms = 1 }, .udp_batch_size = 32, .idle_timeout_ms = 0, .notification_policy = .per_connection });
     defer endpoint.deinit();
     const p = try endpoint.impl.create(42, endpoint.address(), psk, [_]u8{1} ** 32, [_]u8{2} ** 32, endpoint.impl.options.parameters, endpoint.impl.options.parameters, false);
+    const other = try endpoint.impl.create(43, endpoint.address(), psk, [_]u8{3} ** 32, [_]u8{4} ** 32, endpoint.impl.options.parameters, endpoint.impl.options.parameters, false);
+    const third = try endpoint.impl.create(44, endpoint.address(), psk, [_]u8{5} ** 32, [_]u8{6} ** 32, endpoint.impl.options.parameters, endpoint.impl.options.parameters, false);
+    var nodes: [3]subscriptions.Node = @splat(.{});
+    signals.subscribe(endpoint.impl, p, &nodes[0]);
+    signals.subscribe(endpoint.impl, other, &nodes[1]);
+    signals.subscribe(endpoint.impl, third, &nodes[2]);
+    defer for (&nodes) |*node| signals.unsubscribe(endpoint.impl, node);
     var sender = try crypto.Context.init(psk, [_]u8{1} ** 32, [_]u8{2} ** 32, 42, p.local.suite, .server, .{});
     defer sender.deinit();
     var frames: [4][1280]u8 = undefined;
@@ -52,6 +61,11 @@ fn exercise(datagrams: bool, invalid: bool, allocation_failure: bool) !void {
         p.datagrams.?.allocator = a;
     };
     const result = endpoint.poll(deadline);
+    // Three encrypted packets publish one instance wake after the output scope,
+    // followed by one receive handoff. The third connection remains asleep.
+    try std.testing.expectEqual(@as(u32, 1), nodes[0].progress.load(.acquire));
+    try std.testing.expectEqual(@as(u32, 1), nodes[1].progress.load(.acquire));
+    try std.testing.expectEqual(@as(u32, 0), nodes[2].progress.load(.acquire));
     if (allocation_failure) {
         try std.testing.expectError(error.OutOfMemory, result);
         try std.testing.expectEqual(@as(usize, 2), Probe.wakes);

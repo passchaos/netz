@@ -5,13 +5,22 @@ pub const Protocol = enum { native, native_fec, native_immediate, native_fec_imm
 pub const mtu = 1280;
 pub var write_rate: netz.kcp.runtime.WriteRateLimit = .{};
 pub var fec_policy: ?netz.kcp.runtime.FecPolicy = null;
+const per_connection = @import("kcp_notification_options").per_connection;
 pub fn nowNs(io: std.Io) u64 {
     return @intCast(std.Io.Clock.awake.now(io).nanoseconds);
 }
 pub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protocol: Protocol) !netz.kcp.runtime.Endpoint {
     const fec = protocol == .native_fec or protocol == .native_fec_immediate or protocol == .native_fec_cc;
     const immediate = protocol != .native and protocol != .native_fec;
-    return netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .fec_policy = if (fec) fec_policy orelse .{} else .{}, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc });
+    var options: netz.kcp.runtime.Options = .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .fec_policy = if (fec) fec_policy orelse .{} else .{}, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc };
+    if (comptime @hasField(netz.kcp.runtime.Options, "notification_policy")) options.notification_policy = if (per_connection) .per_connection else .broadcast else if (per_connection) return error.UnsupportedNotificationPolicy;
+    var endpoint = try netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, options);
+    errdefer endpoint.deinit();
+    if (comptime @hasField(netz.kcp.runtime.Options, "notification_policy")) {
+        if ((endpoint.impl.options.notification_policy == .per_connection) != per_connection) return error.NotificationPolicyMismatch;
+    }
+    std.debug.print("{{\"notification_policy\":\"{s}\"}}\n", .{if (per_connection) "per_connection" else "broadcast"});
+    return endpoint;
 }
 pub fn traffic(endpoint: *netz.kcp.runtime.Endpoint) netz.kcp.runtime.Stats {
     return endpoint.stats();

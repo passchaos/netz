@@ -39,6 +39,69 @@ test "initial FEC tail survives maximum packet writes and disabled buffers have 
     try std.testing.expectError(error.Overflow, initial.init(a, std.math.maxInt(usize), true, custom));
 }
 
+test "shared activation preserves packet and policy with bounded indexed storage" {
+    for ([_]usize{ 0, 1, 7, 8, 31, 1280, 1281 }) |capacity| {
+        for ([_]bool{ false, true }) |protected| {
+            const packet = try initial.init(a, capacity, protected, custom);
+            defer initial.deinit(a, packet, protected);
+            @memset(packet, 0x5a);
+            const activated = try initial.activate(a, packet, protected, 5);
+            defer initial.deinitActive(a, activated, protected);
+            try std.testing.expectEqualSlices(u8, packet, activated);
+            try std.testing.expectEqual(initial.get(packet, protected), initial.get(activated, protected));
+            const entries = initial.registry(activated, protected);
+            try std.testing.expectEqual(@as(usize, 16), entries.buckets.len);
+            @memset(activated, 0xa5);
+            try std.testing.expectEqual(@as(usize, 16), entries.buckets.len);
+            for (entries.buckets) |bucket| try std.testing.expect(bucket == null);
+            try std.testing.expectError(error.Overflow, initial.activate(a, packet, protected, std.math.maxInt(usize)));
+        }
+    }
+}
+fn activationFailure(allocator: std.mem.Allocator, io: std.Io) !void {
+    var endpoint = try runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk, .max_connections = 2, .max_pending = 1, .max_draining = 1, .notification_policy = .per_connection });
+    defer endpoint.deinit();
+    const owner = endpoint.impl;
+    const first = try owner.create(42, endpoint.address(), psk, [_]u8{1} ** 32, [_]u8{2} ** 32, owner.options.parameters, owner.options.parameters, false);
+    try first.session.send("held");
+    const old = owner.plain.ptr;
+    _ = owner.create(43, endpoint.address(), psk, [_]u8{3} ** 32, [_]u8{4} ** 32, owner.options.parameters, owner.options.parameters, false) catch |err| {
+        try std.testing.expect(owner.plain.ptr == old and owner.peers.get(42).? == first);
+        try std.testing.expectEqual(@as(u64, 2), owner.next_instance);
+        try std.testing.expectEqual(@as(usize, 1), owner.peers.count());
+        try std.testing.expectEqual(@as(usize, 1), first.session.pendingSend());
+        return err;
+    };
+    try std.testing.expect(owner.plain.ptr != old and owner.peers.get(42).? == first);
+    try std.testing.expectEqual(@as(usize, 1), first.session.pendingSend());
+    try std.testing.expectEqual(@as(usize, owner.options.parameters.mtu), first.out.len);
+    try std.testing.expectEqual(@as(usize, 8), owner.waiters().buckets.len);
+}
+test "every shared activation allocation failure preserves existing peer and mono storage" {
+    var backend = try support.Backend.initWithExecutors(a, 1);
+    defer backend.deinit();
+    try std.testing.checkAllAllocationFailures(a, activationFailure, .{backend.io()});
+}
+
+test "broadcast notification default retains original storage across multiple instances" {
+    var backend = try support.Backend.initWithExecutors(a, 1);
+    defer backend.deinit();
+    var endpoint = try runtime.Endpoint.bind(a, backend.io(), .{ .ip4 = .loopback(0) }, .{ .psk = psk });
+    defer endpoint.deinit();
+    try std.testing.expectEqual(runtime.NotificationPolicy.broadcast, endpoint.impl.options.notification_policy);
+    const old = endpoint.impl.plain.ptr;
+    const first = try endpoint.impl.create(42, endpoint.address(), psk, [_]u8{1} ** 32, [_]u8{2} ** 32, endpoint.impl.options.parameters, endpoint.impl.options.parameters, false);
+    _ = try endpoint.impl.create(43, endpoint.address(), psk, [_]u8{3} ** 32, [_]u8{4} ** 32, endpoint.impl.options.parameters, endpoint.impl.options.parameters, false);
+    try std.testing.expectEqual(@as(u64, 3), endpoint.impl.next_instance);
+    try std.testing.expect(!@import("../waiters/signals.zig").enabled(endpoint.impl));
+    try std.testing.expect(old == endpoint.impl.plain.ptr and endpoint.impl.peers.get(42).? == first);
+    var guard = endpoint.impl.lock();
+    defer guard.unlock();
+    endpoint.impl.progress.store(std.math.maxInt(u32), .release);
+    endpoint.impl.changedPeer(first);
+    try std.testing.expectEqual(@as(u32, 0), endpoint.impl.progress.load(.acquire));
+}
+
 test "runtime settings copy preserves every option except separately owned FEC policy" {
     var configuration = options(custom);
     configuration.max_connections = 8;

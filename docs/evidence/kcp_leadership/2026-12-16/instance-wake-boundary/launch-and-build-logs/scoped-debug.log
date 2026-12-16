@@ -1,0 +1,63 @@
+test-kcp
++- run test 189 pass, 4 fail (193 total)
+error: 'kcp.runtime.udp.reader_test.test.blocked stream receiver preserves a batch for a waiting single-slot datagram reader' failed:
+       message 0: Timeout; accepted=0 dropped=0 max_batch=1
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1843:25: 0x149e40f in waitTimeout (test)
+                   .waiting => return error.Timeout,
+                               ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:85:86: 0x16e3cab in exercise (test)
+               if (std.Io.Clock.awake.now(io).nanoseconds >= park_deadline.raw.nanoseconds) return error.ReaderNeverParked;
+                                                                                            ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:153:78: 0x16e9a13 in test.blocked stream receiver preserves a batch for a waiting single-slot datagram reader (test)
+               for ([_]u8{ 1, 32 }) |batch_size| for ([_]bool{ false, true }) |fec| try exercise(backend.io(), batch_size, fec, 3, false, false);
+                                                                                    ^
+error: 'kcp.runtime.udp.reader_test.test.held datagrams do not block another peer's handshake and reliable stream' failed:
+       message 0: Timeout; accepted=0 dropped=0 max_batch=1
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1843:25: 0x149e40f in waitTimeout (test)
+                   .waiting => return error.Timeout,
+                               ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:85:86: 0x16e3cab in exercise (test)
+               if (std.Io.Clock.awake.now(io).nanoseconds >= park_deadline.raw.nanoseconds) return error.ReaderNeverParked;
+                                                                                            ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:159:5: 0x16e976f in test.held datagrams do not block another peer's handshake and reliable stream (test)
+           try exercise(backend.io(), 32, false, 1, true, false);
+           ^
+error: 'kcp.runtime.udp.reader_test.test.portable single-packet reception preserves a waiting message consumer' failed:
+       message 0: Timeout; accepted=0 dropped=0 max_batch=1
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1843:25: 0x149e40f in waitTimeout (test)
+                   .waiting => return error.Timeout,
+                               ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:85:86: 0x16e3cab in exercise (test)
+               if (std.Io.Clock.awake.now(io).nanoseconds >= park_deadline.raw.nanoseconds) return error.ReaderNeverParked;
+                                                                                            ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:164:5: 0x16e95cb in test.portable single-packet reception preserves a waiting message consumer (test)
+           try exercise(threaded.io(), 1, false, 3, false, false);
+           ^
+error: 'kcp.runtime.udp.reader_test.test.cancelled message consumer releases interest ownership and stream reception' failed:
+       message 0: Timeout; accepted=0 dropped=0 max_batch=1
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1843:25: 0x149e40f in waitTimeout (test)
+                   .waiting => return error.Timeout,
+                               ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:85:86: 0x16e3cab in exercise (test)
+               if (std.Io.Clock.awake.now(io).nanoseconds >= park_deadline.raw.nanoseconds) return error.ReaderNeverParked;
+                                                                                            ^
+       /nav_env/project-z/netz/src/kcp/runtime/udp/reader_test.zig:169:5: 0x16e7d23 in test.cancelled message consumer releases interest ownership and stream reception (test)
+           try exercise(backend.io(), 32, false, 3, false, true);
+           ^
+failed command: ./.zig-cache/o/1d95daccb656534b1e6d0f02787816e8/test --cache-dir=./.zig-cache --seed=0xa0df619a --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 189/193 tests passed (4 failed)
+test-kcp transitive failure
++- run test 189 pass, 4 fail (193 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 5ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/c17e8d78f7a9755875e74c76fb518d64/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xa0df619a -Z85acc49dacb7e345 test-kcp -Doptimize=Debug --summary all

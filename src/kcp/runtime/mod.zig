@@ -2,11 +2,13 @@
 pub const Endpoint = @import("endpoint.zig").Endpoint;
 pub const Connection = @import("connection.zig").Connection;
 pub const Options = @import("types.zig").Options;
+pub const NotificationPolicy = @import("types.zig").NotificationPolicy;
 pub const Event = @import("types.zig").Event;
 pub const Stats = @import("types.zig").Stats;
 pub const WriteRateLimit = @import("rates/mod.zig").Config;
 pub const FecPolicy = @import("protection/mod.zig").Policy;
 test {
+    _ = @import("waiters/mod.zig");
     _ = @import("runtime_test.zig");
     _ = @import("concurrency_test.zig");
     _ = @import("lifecycle_test.zig");

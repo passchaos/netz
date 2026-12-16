@@ -19,7 +19,7 @@ pub inline fn acquire(connection: *Connection, direction: Direction, deadline: s
             return guard;
         }
         const generation = connection.owner.generation;
-        _ = try connection.owner.pollAdmitted(&guard, deadline, generation, null);
+        _ = try connection.owner.pollAdmitted(&guard, deadline, generation, null, .{ .id = connection.id, .instance = connection.instance });
     }
 }
 
@@ -31,12 +31,11 @@ pub inline fn next(first: *Guard, connection: *Connection, deadline: std.Io.Cloc
 pub fn release(connection: *Connection, direction: Direction) void {
     var guard = connection.owner.lock();
     defer guard.unlock();
-    if (connection.owner.peers.get(connection.id)) |p| {
-        if (p.instance != connection.instance) return;
-        switch (direction) {
-            .read => p.read_busy = false,
-            .write => p.write_busy = false,
-        }
+    const p = connection.owner.peers.get(connection.id) orelse return;
+    if (p.instance != connection.instance) return;
+    switch (direction) {
+        .read => p.read_busy = false,
+        .write => p.write_busy = false,
     }
-    connection.owner.changed();
+    connection.owner.changedPeer(p);
 }

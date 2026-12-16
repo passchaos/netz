@@ -629,3 +629,196 @@ Admitted polling checkpoint:
   security/lifecycle/resource/current official ikcp/QUIC gates. The full goal
   stays active. Evidence is under admitted-poll-boundary and referenced matrices;
   commit/pull/reverification/push remains the functional completion boundary.
+
+
+Per-instance wake continuation (2026-12-17):
+
+- The admitted checkpoint is fully committed/pulled/reverified/pushed as
+  aec4d9d91. Its original 188Debug/192ReleaseFast/official C gates and all1552
+  final transfers are independently reverified; source and both fixed binaries
+  match the recorded qualification. Do not restart terminal previous runs.
+- Per-peer subscriptions are stack-owned under endpoint state; normal/error/
+  cancellation cleanup and instance removal detach before destruction. Input
+  batches publish affected peers once, and receive handoff selects one oldest
+  unnotified waiter in constant time. Public/global polling retains its contract.
+- First scoped-wake and second scoped-uncontended each complete1552 primary
+  transfers with zero failures and every checker passing. First default shared
+  N256/1024/FEC beats Go1.06377, but full-policy isolatedN256p99 regresses1.8%.
+  Second restores free/single polling but loses full-policy isolatedN64/64
+  throughput0.90623(0.87583-0.95166). Neither is adopted. All patches, binaries,
+  raw negative samples, independent checks and paired resource intervals remain
+  in instance-wake-boundary and its referenced matrices.
+- Third scoped-storage moves32-byte endpoint and8-byte peer indices into
+  aligned buffer tails excluded from all packet slices. Logical capacities and
+  immutable FEC policy remain protected.196Debug/200ReleaseFast+official C,
+  public authenticated FEC echo and both optimized builds pass. Actual DWARF
+  Owner/Peer/Encoder848/4960/176 and all73 baseline offsets match. New unaligned/
+  prefix/overflow/allocation-failure tests and original cancellation/shutdown/
+  reuse, encrypted batch/error/OOB, rates, source and FEC tests pass.
+- Fixed third binaries are netz-kcp-scoped-storage-production/scaling. Full
+  default/full native, default/full Go and four-profile bulk matrices are in
+  progress under instance-wake-storage-*. Finish service, independent raw checks
+  and paired CPU/p50/p99/memory/wire analysis before adoption. Preserve all
+  unsuccessful/slow attempts; throughput alone cannot establish completion.
+- Current first-candidate shared profiles verify250MiB each direction, default
+  policy on256 connections and zero loss;4531baseline/3698candidate samples
+  show clock9.62/11.11% to4.11/3.08%, diagnostically. The corrected isolated
+  profile verifies250MiB per direction and still exposes high tails. Both
+  transports request4MiB UDP receive buffers; no buffer mismatch is established.
+- Continue toward actual isolated wait/retransmission tracing, matched ACK
+  protection, default FEC byte efficiency, adaptation/wire pacing and all
+  original lifecycle/security/resource/current official ikcp/QUIC gates. The
+  complete Linux/aarch64 objective stays active. Every adopted functional
+  checkpoint requires commit, pull/rebase, relevant verification and push.
+
+
+Interest fast-path continuation:
+
+- Third scoped-storage completes all1552 primary trials, every checker and
+ 196Debug/200ReleaseFast/echo. Original73offsets and848/4960/176 sizes match.
+ Default native has6gains/no throughput regression, both Go matrices32/32wins,
+ but full-policy N64/64,N64/1024,N256/64isolated andN1/1024shared regress.
+ It is not adopted. Keep all first/second/third binaries and raw losses.
+- Fourth scoped-interest keeps buffer-owned indices but uses the low bit of
+ the internal futex word for unnotified interest, and advances real progress
+ by two. Empty-interest paths skip metadata; subscriber work stays out of the
+ inlined ordinary notify. Register/unregister/publication refresh the flag under
+ state, including data committed on error.197Debug and public echo pass;
+ optimized production/scaling/interop builds are running. Full protocol counters
+ and original-generation deadline/instance reentry remain unchanged.
+- The full original Linux/aarch64 objective remains open. Finish all fourth
+ candidate native/Go/service/resource checks and commit/pull/reverify/push only
+ after actual qualification. No candidate is a general industry-leading claim.
+
+
+Latest fixed checkpoint:
+
+- Fourth scoped-interest passes197Debug/201ReleaseFast+official C, public
+ authenticated FEC echo and both builds. Actual original73offsets and
+848/4960/176 sizes match. Fixed binaries/source/dependency manifests and live
+ tool handles are in instance-wake-boundary/continuation-state.json. Poll actual
+ handles/processes before interpreting that record as live; do not restart solely
+ because an observation expires.
+- Full default/full native, default/full Go and64bulk trials are now running
+ under instance-wake-interest-*. After bulk completes, run208six-link service
+ trials on4/5/6, then all independent checkers and paired resource intervals.
+ Every earlier candidate remains preserved with its negative evidence.
+- Commit/pull/reverify/push remains required before declaring this feature
+ complete. The full original functionality/performance objective remains active.
+
+
+Latest run update:
+
+- Fourth scoped-interest64bulk is terminal and independently verified, zero
+ failures. All four intervals cross parity; no gain or significant regression
+ is proven. Do not restart it. Full208six-link service has already started,
+ alongside the four remaining scaling matrices. Exact current tool handles
+ and completed-session information are in continuation-state.json.
+- Finish actual matrix/quality/resource evidence before adopting or completing
+ this functional change. Original full functionality/performance goal is active.
+
+
+Fifth candidate current checkpoint:
+
+- Fourth scoped-interest completes1552trials/all checkers, but full-policy
+ isolatedN1/64andN256/1024throughput regress. It is not adopted. Preserve all
+ four previous source/binary identities and every negative/raw sample.
+- Fifth scoped-single retains a single-instance endpoint's own peer progress
+ word, enabling shared subscriptions after another retained instance. Conversion
+ rounds upward and wakes global inspection; removal/reuse cannot restore an old
+ observed word. A realfutex test covers the transition and full32-bit mono wrap.
+198Debug/202ReleaseFast/officialC, public encrypted FEC echo, both builds and
+ original73offsets/848/4960/176sizes pass.
+- Fifth64bulk is terminal and independently verified; all four intervals cross
+ parity. Full default/full native, default/full Go and208six-link service are
+ running under instance-wake-single-*. Actual handles and completed sessions
+ are in continuation-state.json; poll them before treating any record as live.
+ Finish raw checks and paired CPU/tail/memory/wire intervals before adoption.
+- Clean external reference f7d332c/86635137 has been restored, matching pinned
+ binary provenance. SECURITY-NEXT.md identifies a missing direct runtime check
+ for OOB key-update confirmation loss; primitive tests alone do not prove it.
+- Keep the original whole Linux/aarch64 goal active. Commit/pull/reverify/push
+ is required for every adopted feature; no candidate yet proves industry-best.
+
+
+Sixth candidate implementation checkpoint:
+
+- Fifth scoped-single completes1552transfers/all independent checks, but
+ full-policy isolatedN64/1024andN256/64throughput regress. It is not adopted.
+ Preserve every previous candidate identity and all positive/negative raw rows.
+- Sixth scoped-index leaves mono packet and Peer allocations at their original
+ sizes. At second-instance admission it transactionally prepares a shared
+ plaintext tail containing a bounded hash index; no Peer is moved. Failed
+ activation preserves existing pointer, buffer, queued data and instance count.
+- Target-value nodes have intrusive bucket/FIFO links, no Peer pointers and no
+ per-wait heap allocations. Exact ID/instance matching survives forced bucket
+ collisions, notification/removal unlinks before wake, and handoff is O(1).
+ Mono-to-shared progress still rounds upward, preventing lost registration wake.
+200Debug/shared-allocation-failure tests and public encrypted FEC echo pass;
+ optimized production/scaling/interop builds are running. Original member layout
+ still requires current binary verification, as do all performance/resource gates.
+- The full original Linux/aarch64 goal is active. This candidate is not adopted
+ until fixed native/Go/service/resource checks and commit/pull/reverify/push.
+
+
+Latest indexed candidate verified checkpoint:
+
+- Sixth scoped-index passes200Debug/204ReleaseFast+officialC, both optimized
+ builds and public authenticated FEC echo. Actual848/4960/176sizes and all73
+ original member offsets match. Clean pinned kcp-go source remains restored.
+- Its64bulk transfers are terminal, independently verified and have zero
+ failures. All four intervals cross parity; no strict gain/regression bound.
+ Default/full native, default/full Go and208six-link service are running
+ under instance-wake-index-*. Current real tool handles/completed sessions are
+ in continuation-state.json; poll them before declaring any process live.
+- The shared hash index is allocated only at the second retained instance.
+ Mono packet/output allocations remain original; peer pointers never move.
+ Transactional allocator-failure tests preserve old peer/buffer/queued state.
+ Hash collisions and reused IDs cannot cross instance targets; wait nodes do
+ not point into peer storage. Complete source/dependency/binary/layout
+ provenance is preserved. Finish actual resources and every negative row
+ before adoption, then commit/pull/reverify/push.
+- The original whole functionality/performance goal stays active. Isolated
+ tails, defaultFECwire efficiency, pacing/adaptation, full lifecycle/security/
+ resource and current officialikcp/QUIC gates still require work.
+
+
+Current public-policy checkpoint:
+
+- NotificationPolicy exposesbroadcast(default) andper_connection(explicit).
+ Defaultbroadcast retains original storage/32-bit progress for multiple peers;
+ per_connection uses the bounded shared index, cleanup and receive handoff.
+203Debug/two-policy encrypted FEC on1/4executors,207ReleaseFast+officialC,
+ public encrypted FEC echo and both policy builds pass.73original offsets
+ and848/4960/176sizes match.
+- First public-policy default matrix had4small throughput regressions; all raw
+ data and binaries remain. Directbroadcast now calls original polling/notify
+ templates without scoped target arguments. Fixed binaries are
+ netz-kcp-notification-direct-broadcast/targeted-production/scaling.
+- Direct default64bulk is terminal, independently verified, zero failures. All
+ four paired intervals cross parity near1. Actualbroadcast process records
+ are checked separately; wrong/missing/duplicate records fail a forgery check.
+ Four complete default scaling matrices and208six-link service are running
+ undernotification-direct-*. Exacthandles/terminal states are recorded in
+ continuation-state.json; poll them instead of trusting stored liveness.
+- Finish default quality/resource checks and same-source optionalstrategy
+ tradeoffs beforecommit/pull/reverify/push. Do not promote targeted or claim
+ industrybest from subset gains. Full originalgoal remainsactive; automatic
+ scheduling, isolatedtails, FECefficiency, pacing/adaptation, lifecycle/security/
+ resource and current officialikcp/QUIC remain open.
+
+
+Experimental save checkpoint:
+
+- Publicnotificationpolicy passes203Debug/207ReleaseFast+officialC,publicecho,
+ realencryptedFEC on1/4executors andoriginal73offsets/848/4960/176sizes.
+- All1584final same-driver primarytrials independentlypass (256+256native,
+384+384Go,64bulk,208service,32policy pairs). Actual fixedpolicy records and
+ CPU/tail/RSS/wireintervals are preserved. Olddifferent-driver datasets remain.
+- Two nativebroadcast losses remain (N8/1024/FEC andfullN64/64shared), so this
+ is an experimental save point, not a defaultperformance adoption. Same-source
+ targetedN256/1024shared has1.24188throughput andlowerCPU/p99; isolated remains
+ uncertain withhigherp99. Keepall losses andfull originalgoalactive.
+- Savecode/evidence onkcp-notification-policy, pullorigin/main, rerun relevant
+ verification andpush. Continue default-cost/automatic scheduling andexplicit
+ SECURITY-NEXT runtime key-confirmation-loss qualification afterward.

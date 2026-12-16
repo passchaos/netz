@@ -1,0 +1,88 @@
+test-kcp
++- run test 188 pass, 2 fail (190 total)
+error: 'kcp.runtime.operations.scoped_test.test.unrelated connection reads do not wake an instance subscription' failed:
+       expected error.ConnectionClosed, found error.Canceled
+       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:21:58: 0x16d0edb in wait (test)
+               if (ptr == &owner.progress.raw or expected != 0) return error.Canceled;
+                                                                ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1563:5: 0x13df07b in futexWaitTimeout__anon_12588 (test)
+           return io.vtable.futexWait(io.userdata, @ptrCast(ptr), expected_int, timeout);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:193:9: 0x166610b in pollImpl__anon_99636 (test)
+               try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:174:5: 0x16677cf in pollAdmitted (test)
+           return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/owner.zig:222:9: 0x16630df in pollAdmitted (test)
+               return pump.pollAdmitted(self, guard, deadline, observed, datagram_id);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:53:13: 0x166314b in loop__anon_99499 (test)
+                   try connection.owner.pollAdmitted(first, deadline, generation, null)
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:11:5: 0x1661207 in run (test)
+           return if (shared) loop(true, connection, out, deadline, &first) else loop(false, connection, out, deadline, &first);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:117:9: 0x1661257 in readWithDeadline (test)
+               return operations.read(self, out, deadline);
+               ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:72:13: 0x16ca987 in expectError__anon_104942 (test)
+                   return error.TestUnexpectedError;
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:61:5: 0x16d08db in exercise (test)
+           try std.testing.expectError(if (cancel) error.Canceled else error.ConnectionClosed, result);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:73:5: 0x16d124f in test.unrelated connection reads do not wake an instance subscription (test)
+           try exercise(false);
+           ^
+error: 'kcp.runtime.operations.scoped_test.test.canceled connection subscriptions detach before subsequent abort' failed:
+       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:21:58: 0x16d0edb in wait (test)
+               if (ptr == &owner.progress.raw or expected != 0) return error.Canceled;
+                                                                ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1563:5: 0x13df07b in futexWaitTimeout__anon_12588 (test)
+           return io.vtable.futexWait(io.userdata, @ptrCast(ptr), expected_int, timeout);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:193:9: 0x166610b in pollImpl__anon_99636 (test)
+               try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:174:5: 0x16677cf in pollAdmitted (test)
+           return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/owner.zig:222:9: 0x16630df in pollAdmitted (test)
+               return pump.pollAdmitted(self, guard, deadline, observed, datagram_id);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:53:13: 0x166314b in loop__anon_99499 (test)
+                   try connection.owner.pollAdmitted(first, deadline, generation, null)
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:11:5: 0x1661207 in run (test)
+           return if (shared) loop(true, connection, out, deadline, &first) else loop(false, connection, out, deadline, &first);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:117:9: 0x1661257 in readWithDeadline (test)
+               return operations.read(self, out, deadline);
+               ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:615:14: 0x14ef43f in expect (test)
+           if (!ok) return error.TestUnexpectedResult;
+                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:63:5: 0x16d0a9b in exercise (test)
+           try std.testing.expect(Probe.watched != null);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:76:5: 0x16d0d73 in test.canceled connection subscriptions detach before subsequent abort (test)
+           try exercise(true);
+           ^
+failed command: ./.zig-cache/o/3f057df2206a63d3bfc86f5c546fc3ac/test --cache-dir=./.zig-cache --seed=0xfd91f7fa --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 188/190 tests passed (2 failed)
+test-kcp transitive failure
++- run test 188 pass, 2 fail (190 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 9ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/c17e8d78f7a9755875e74c76fb518d64/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xfd91f7fa -Z7830a50052942e35 test-kcp -Doptimize=Debug --summary all

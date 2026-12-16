@@ -1,0 +1,3 @@
+{"notification_policy":"broadcast"}
+{"fec_policy":{"max_group_age_ms":500,"max_retained_age_ms":500,"min_parity_data_shards":10,"skip_parity_gap_ms":500,"verified_connections":1}}
+{"protocol":"native_fec_cc","role":"client","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":524288,"checksum":66839800,"elapsed_ns":480824036,"p50_ns":0,"p99_ns":0,"sent_bytes":728591,"sent_datagrams":579,"received_bytes":30627,"received_datagrams":447,"kcp_retransmits":0}

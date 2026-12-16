@@ -1,0 +1,10 @@
+{
+  "binary": "zig-out/bin/netz-kcp-scoped-wake-production",
+  "binary_sha256": "62ee10a709faf58df75c2c294d7e9e244bb03b8ae4c409d3b124204e766682d4",
+  "sizes": {
+    "kcp.runtime.owner.Impl": 880,
+    "kcp.runtime.waiters.registry.Registry": 32,
+    "kcp.runtime.waiters.registry.Node": 56,
+    "kcp.runtime.peer.Peer": 4976
+  }
+}

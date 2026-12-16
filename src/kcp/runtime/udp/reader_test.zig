@@ -60,18 +60,26 @@ fn exercise(io: std.Io, batch_size: u8, fec: bool, read_count: usize, other_peer
 
     const Probe = struct {
         var original: *const fn (?*anyopaque, *const u32, u32, std.Io.Timeout) std.Io.Cancelable!void = undefined;
-        var target: *const u32 = undefined;
+        var target: *runtime.Connection = undefined;
         var park_event: *std.Io.Event = undefined;
         var backend_io: std.Io = undefined;
         fn wait(userdata: ?*anyopaque, ptr: *const u32, expected: u32, timeout: std.Io.Timeout) std.Io.Cancelable!void {
-            if (ptr == target) park_event.set(backend_io);
+            const subscribed = subscribed: {
+                var guard = target.owner.lock();
+                defer guard.unlock();
+                const peer = target.owner.peerInstance(target.id, target.instance) catch return error.Canceled;
+                if (!@import("../waiters/signals.zig").enabled(target.owner) and ptr == &target.owner.progress.raw) break :subscribed true;
+                if (@import("../waiters/signals.zig").enabled(target.owner) and target.owner.waiters().contains(.{ .id = target.id, .instance = peer.instance }, ptr)) break :subscribed true;
+                break :subscribed false;
+            };
+            if (subscribed) park_event.set(backend_io);
             try original(userdata, ptr, expected, timeout);
         }
     };
     var parked: std.Io.Event = .unset;
     var table = io.vtable.*;
     Probe.original = table.futexWait;
-    Probe.target = &listener.impl.progress.raw;
+    Probe.target = &remote;
     Probe.park_event = &parked;
     Probe.backend_io = io;
     table.futexWait = Probe.wait;

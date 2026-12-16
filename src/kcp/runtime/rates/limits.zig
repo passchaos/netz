@@ -34,7 +34,7 @@ pub fn set(connection: *Connection, config: rate.Config) !void {
     const p = try owner.peerInstance(connection.id, connection.instance);
     if (config.bytes_per_second == 0) {
         remove(owner, p.instance);
-        owner.changed();
+        owner.changedPeer(p);
         return;
     }
     const bucket = try rate.Bucket.init(config, types.nowNs(owner.io));
@@ -48,7 +48,7 @@ pub fn set(connection: *Connection, config: rate.Config) !void {
         try store.entries.put(p.instance, bucket);
         owner.write_rates = store;
     }
-    owner.changed();
+    owner.changedPeer(p);
 }
 pub fn get(connection: *Connection) !rate.Config {
     const owner = connection.owner;

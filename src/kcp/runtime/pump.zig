@@ -5,6 +5,7 @@ const types = @import("types.zig");
 const crypto = @import("../crypto/mod.zig");
 const admission = @import("admission.zig");
 const Guard = @import("../../internal/mutex_guard.zig").Guard;
+const waiters = @import("waiters/mod.zig");
 
 fn tick(self: *Impl, now: u64) anyerror!?types.Event {
     // Timer work has no received packet's destination. Peers use their saved
@@ -24,13 +25,13 @@ fn tick(self: *Impl, now: u64) anyerror!?types.Event {
             p.reason = .idle;
             p.status = .draining;
             p.drain_until = now + self.options.drain_timeout_ms;
-            self.changed();
+            self.changedPeer(p);
             if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = .idle } };
             continue;
         }
         try p.tick(now);
         if (try p.finishRemote()) {
-            self.changed();
+            self.changedPeer(p);
             if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = p.reason } };
         }
     }
@@ -111,6 +112,7 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Eve
         self.stats.authentication_failures += 1;
         return null;
     };
+    defer @import("waiters/signals.zig").mark(self, p);
     defer p.reschedule(self.operation_now_ms);
     if (self.operation_source) |source| p.local_source = source;
     if (self.pending.get(p.timer.id)) |pending| {
@@ -160,20 +162,28 @@ fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerro
 }
 
 pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64) !?types.Event {
-    return pollImpl(self, deadline, observed, wanted_datagram, true, false, {});
+    return pollImpl(self, deadline, observed, wanted_datagram, true, false, {}, false, {});
 }
 /// A normal progress wake may already be expired. These callers immediately
 /// reenter lockBefore with their original deadline before inspecting peer state.
 pub fn pollForOperation(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64) !?types.Event {
-    return pollImpl(self, deadline, observed, wanted_datagram, false, false, {});
+    return pollImpl(self, deadline, observed, wanted_datagram, false, false, {}, false, {});
+}
+pub fn pollForConnection(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64, target: waiters.Target) !?types.Event {
+    return pollImpl(self, deadline, observed, wanted_datagram, false, false, {}, true, target);
 }
 /// State remained continuously held after original deadline admission.
 pub fn pollAdmitted(self: *Impl, guard: *Guard, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64) !?types.Event {
     std.debug.assert(std.meta.eql(deadline, self.operation_deadline));
     defer std.debug.assert(!guard.active);
-    return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard);
+    return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard, false, {});
 }
-fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64, comptime check_after_wait: bool, comptime admitted: bool, initial: if (admitted) *Guard else void) !?types.Event {
+pub fn pollAdmittedForConnection(self: *Impl, guard: *Guard, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64, target: waiters.Target) !?types.Event {
+    std.debug.assert(std.meta.eql(deadline, self.operation_deadline));
+    defer std.debug.assert(!guard.active);
+    return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard, true, target);
+}
+fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64, comptime check_after_wait: bool, comptime admitted: bool, initial: if (admitted) *Guard else void, comptime scoped: bool, target: if (scoped) waiters.Target else void) !?types.Event {
     var guard: Guard = if (admitted) initial.* else try self.lockBefore(deadline);
     std.debug.assert(guard.active and guard.mutex == &self.state_mutex);
     // Consume the caller's ownership once. The pump keeps its ordinary local
@@ -188,6 +198,10 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
     // may already have delivered this caller's data while continuing to wait
     // for a different connection; all state waiters must recheck immediately.
     if (!self.receive_mutex.tryLock()) {
+        if (scoped and @import("waiters/signals.zig").enabled(self)) {
+            try waiters.park(self, target, &guard, deadline);
+            return null;
+        }
         const progress = self.progress.load(.acquire);
         guard.unlock();
         try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });
@@ -198,7 +212,7 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
         self.receive_mutex.unlock(self.io);
         var release_guard = self.lock();
         defer release_guard.unlock();
-        self.changed();
+        self.receiveReleased();
     }
     self.wake.reset();
     self.operation_source = null;

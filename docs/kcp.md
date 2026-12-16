@@ -485,3 +485,30 @@ statistically significant regression; most intervals cross parity. The
 verifies 384 transfers and 30/32 throughput wins with intervals above parity,
 while retaining shared N256 FEC and isolated tail limitations. Full acceptance
 remains open.
+
+
+### Notification policy
+
+`Options.notification_policy` is immutable for an endpoint. `broadcast` is the
+ default and preserves the established progress notification for all endpoint
+ operations. `per_connection` uses target ID/instance subscriptions after a
+ second instance is retained. Its bounded hash index is allocated once; a
+ one-instance endpoint keeps its original packet and peer storage. Every wait
+ unregisters on success, timeout or cancellation, and instance removal unlinks
+ before wake. When reception is free, application progress can hand one waiter
+ the socket.
+
+Per-connection notification reduces unrelated wakes and has measured shared
+ throughput/CPU benefits, with isolated-endpoint throughput and tail tradeoffs
+ in preserved experiments. Select it only against the application's complete
+ latency/resource workload. It is an explicit tuning option; default and selected
+ paths require separate byte-complete qualification. Original FEC, authentication,
+ deadlines and close semantics apply to both. The complete industry-leading
+ functionality/performance goal remains open.
+
+```zig
+const options = netz.kcp.runtime.Options{
+    .psk = provisioned_key,
+    .notification_policy = .per_connection,
+};
+```

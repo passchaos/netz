@@ -1,0 +1,4 @@
+{"notification_policy":"broadcast"}
+{"fec_policy":null}
+{"udp_batches":{"sent":210,"received":108,"max_received":3}}
+{"protocol":"native_shared","role":"client","connections":1,"iterations":100,"payload_bytes":64,"total_bytes":6400,"checksum":713350,"elapsed_ns":2062592,"p50_ns":19650,"p99_ns":25233,"sent_bytes":20819,"received_bytes":20977}

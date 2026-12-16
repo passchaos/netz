@@ -1,0 +1,5 @@
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":256}}
+{"udp_batches":{"sent":0,"received":0,"max_received":0}}
+{"protocol":"native_isolated","role":"client","connections":256,"iterations":1000,"payload_bytes":1024,"total_bytes":262144000,"checksum":33194542080,"elapsed_ns":8309986191,"p50_ns":3313911,"p99_ns":56617421,"sent_bytes":789500735,"received_bytes":867260998}
+[ perf record: Woken up 56 times to write data ]
+[ perf record: Captured and wrote 13.730 MB docs/evidence/kcp_leadership/2026-12-16/instance-wake-isolated-profile-v2/client.data (1670 samples) ]

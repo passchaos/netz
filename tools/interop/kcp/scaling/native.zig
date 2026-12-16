@@ -73,6 +73,9 @@ fn client(state: *State, shared: ?*runtime.Endpoint, address: std.Io.net.IpAddre
     var conn = try endpoint.connectWithTimeout(address, .fromSeconds(30));
     defer conn.abort();
     try protection.verify(&conn, state.options.parameters.fec_data > 0, state.options.fec_policy);
+    if (comptime @hasField(runtime.Options, "notification_policy")) {
+        if (conn.owner.options.notification_policy != state.options.notification_policy) return error.NotificationPolicyMismatch;
+    }
     var ready: [16]u8 = undefined;
     std.mem.writeInt(u32, ready[0..4], @intCast(id), .little);
     std.mem.writeInt(u32, ready[4..8], @intCast(state.iterations), .little);
@@ -118,6 +121,9 @@ fn server(state: *State, value: runtime.Connection) anyerror!void {
     var conn = value;
     defer conn.abort();
     try protection.verify(&conn, state.options.parameters.fec_data > 0, state.options.fec_policy);
+    if (comptime @hasField(runtime.Options, "notification_policy")) {
+        if (conn.owner.options.notification_policy != state.options.notification_policy) return error.NotificationPolicyMismatch;
+    }
     var ready: [16]u8 = undefined;
     try read(&conn, &ready);
     const id = std.mem.readInt(u32, ready[0..4], .little);
@@ -166,7 +172,11 @@ pub fn main(init: std.process.Init) !void {
     defer backend.deinit();
     const io = backend.io();
     const configured_policy = try protection.read(init.environ_map);
-    var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = .{ .psk = psk, .parameters = .{ .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .fec_policy = if (fec == 1) configured_policy orelse .{} else .{}, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true }, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };
+    const per_connection = @import("kcp_notification_options").per_connection;
+    var options: runtime.Options = .{ .psk = psk, .parameters = .{ .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .fec_policy = if (fec == 1) configured_policy orelse .{} else .{}, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true };
+    if (comptime @hasField(runtime.Options, "notification_policy")) options.notification_policy = if (per_connection) .per_connection else .broadcast else if (per_connection) return error.UnsupportedNotificationPolicy;
+    std.debug.print("{{\"notification_policy\":\"{s}\"}}\n", .{if (per_connection) "per_connection" else "broadcast"});
+    var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = options, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };
     defer allocator.free(state.samples);
     defer allocator.free(state.sums);
     @memset(state.samples, 0);

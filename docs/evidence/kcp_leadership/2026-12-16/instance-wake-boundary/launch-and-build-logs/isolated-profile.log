@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/profile-isolated.py", line 102, in <module>
+    main()
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/profile-isolated.py", line 61, in main
+    raise RuntimeError(f'{role} profile failed')
+RuntimeError: client profile failed

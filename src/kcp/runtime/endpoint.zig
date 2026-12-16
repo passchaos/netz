@@ -84,7 +84,10 @@ pub const Endpoint = struct {
             queue.deinit(p.allocator);
             p.allocator.destroy(queue);
         }
-        initial.deinit(p.allocator, p.plain, p.options.parameters.fec_data > 0);
+        if (@import("waiters/signals.zig").enabled(p))
+            initial.deinitActive(p.allocator, p.plain, p.options.parameters.fec_data > 0)
+        else
+            initial.deinit(p.allocator, p.plain, p.options.parameters.fec_data > 0);
         p.timers.deinit(p.allocator);
         std.crypto.secureZero(u8, &p.options.psk);
         p.allocator.destroy(p);

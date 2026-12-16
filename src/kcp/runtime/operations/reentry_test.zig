@@ -24,7 +24,8 @@ const Probe = struct {
         return .{ .nanoseconds = ns };
     }
     fn wait(_: ?*anyopaque, ptr: *const u32, _: u32, until: std.Io.Timeout) std.Io.Cancelable!void {
-        if (ptr != &owner.progress.raw) {
+        const global = kind == .public_poll or !@import("../waiters/signals.zig").enabled(owner);
+        if (global != (ptr == &owner.progress.raw)) {
             failed = true;
             return error.Canceled;
         }

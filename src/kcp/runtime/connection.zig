@@ -38,7 +38,7 @@ pub const Connection = struct {
             };
             p.tx_bytes += bytes.len;
             committed.* = bytes.len;
-            self.owner.changed();
+            self.owner.changedPeer(p);
             try self.flushQueued(p);
             return true;
         }
@@ -52,7 +52,7 @@ pub const Connection = struct {
         try p.session.send(bytes[committed.*..][0..count]);
         p.tx_bytes += count;
         committed.* += count;
-        self.owner.changed();
+        self.owner.changedPeer(p);
         try self.flushQueued(p);
         return true;
     }
@@ -77,7 +77,7 @@ pub const Connection = struct {
             } else {
                 var wait_deadline = deadline;
                 if (queued.ready_ns) |ready| wait_deadline.raw.nanoseconds = @min(deadline.raw.nanoseconds, @as(@TypeOf(deadline.raw.nanoseconds), ready));
-                _ = self.owner.pollOperationAfter(wait_deadline, generation, null) catch |err| {
+                _ = self.owner.pollConnectionAfter(wait_deadline, generation, .{ .id = self.id, .instance = self.instance }, null) catch |err| {
                     if (err == error.Timeout and wait_deadline.raw.nanoseconds < deadline.raw.nanoseconds) continue;
                     return err;
                 };
@@ -142,10 +142,10 @@ pub const Connection = struct {
                     }
                 }
                 if (!p.local_closing and p.session.pendingSend() == 0) try p.closing(.graceful);
-                self.owner.changed();
+                self.owner.changedPeer(p);
                 generation = self.owner.generation;
             }
-            _ = try self.owner.pollOperationAfter(deadline, generation, null);
+            _ = try self.owner.pollConnectionAfter(deadline, generation, .{ .id = self.id, .instance = self.instance }, null);
         }
     }
     pub fn closeWithTimeout(self: *Connection, timeout: std.Io.Duration) !void {

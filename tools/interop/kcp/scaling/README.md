@@ -69,3 +69,14 @@ generates parity only on complete groups. Go uses a 500 ms final-packet gap,
 group-distance retention and FEC for all ARQ output including ACKs. Native pure
 ACKs have AEAD without FEC in these fixtures. Longer ages reduce partial recovery
 service and increase retention; throughput alone does not justify a new default.
+
+
+Benchmark peers default to `broadcast` notification. Build with
+`-Dkcp-per-connection-notify=true` to select the explicit `per_connection` policy;
+keep a separate fixed executable and manifest for each build. Every native
+ process reports its actual notification policy, and connections verify their
+ endpoint settings before READY. `instance-wake-boundary/check_notifications.py`
+ checks those raw process records against the fixed manifest, in addition to
+ the owning independent byte/completion checker. Notification mode is a local
+ scheduler setting and does not change Go or wire protection. Preserve its
+ throughput/tail/CPU/memory tradeoffs and all original service conditions.

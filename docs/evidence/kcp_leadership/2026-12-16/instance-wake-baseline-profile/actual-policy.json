@@ -1,0 +1,28 @@
+{
+  "client": {
+    "actual_policy": {
+      "max_group_age_ms": 5,
+      "max_retained_age_ms": 100,
+      "min_parity_data_shards": 1,
+      "skip_parity_gap_ms": 0,
+      "verified_connections": 256
+    },
+    "raw_sha256": "2dcb1e2993bdabb7dcfb08edcf36e7ce21403da1a14385b7121815ddcf6efa10",
+    "samples": 2271,
+    "lost_samples": 0,
+    "clock_user_cycles_percent": 9.62
+  },
+  "server": {
+    "actual_policy": {
+      "max_group_age_ms": 5,
+      "max_retained_age_ms": 100,
+      "min_parity_data_shards": 1,
+      "skip_parity_gap_ms": 0,
+      "verified_connections": 256
+    },
+    "raw_sha256": "c0fe8e540f8b5a43d31f8f3971aa610a13f915d08500d66d6ef8c6497128f70d",
+    "samples": 2260,
+    "lost_samples": 0,
+    "clock_user_cycles_percent": 11.11
+  }
+}

@@ -1,6 +1,7 @@
 //! Native UDP connection options and observable lifecycle state.
 const std = @import("std");
 const hs = @import("../handshake/mod.zig");
+pub const NotificationPolicy = enum { broadcast, per_connection };
 pub const Options = struct {
     psk: [32]u8,
     key_id: u32 = 0,
@@ -21,6 +22,9 @@ pub const Options = struct {
     max_queued_datagrams: usize = 32,
     max_queued_datagram_bytes: usize = 65536,
     network_interface: ?@import("../../runtime.zig").NetworkInterface = null,
+    /// Broadcast preserves the established scheduler. Per-connection mode
+    /// reduces unrelated wakes; qualify its CPU/latency tradeoffs for the load.
+    notification_policy: NotificationPolicy = .broadcast,
     pub fn validate(self: Options) !void {
         if (self.udp_batch_size == 0 or self.udp_batch_size > @import("udp/types.zig").max_batch) return error.InvalidOptions;
         try self.parameters.validate();

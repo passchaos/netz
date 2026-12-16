@@ -1,0 +1,4 @@
+1/3 netz-kcp-waiters.test.peer subscriptions publish once and leave other peers asleep...OK
+2/3 netz-kcp-waiters.test.receive handoff selects one oldest unnotified subscription...OK
+3/3 netz-kcp-waiters.test.peer destruction detaches subscribed stack nodes before address reuse...OK
+All 3 tests passed.

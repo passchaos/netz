@@ -1,0 +1,8 @@
+{
+  "valid_native_record": true,
+  "rejected": {
+    "wrong": "ValueError: missing, duplicate or incorrect actual notification policy: /tmp/netz-notification-check-wggj1qz3/candidate/n1-p64-fec0-r1-native_shared-client.log",
+    "missing": "ValueError: missing, duplicate or incorrect actual notification policy: /tmp/netz-notification-check-wggj1qz3/candidate/n1-p64-fec0-r1-native_shared-client.log",
+    "duplicate": "ValueError: missing, duplicate or incorrect actual notification policy: /tmp/netz-notification-check-wggj1qz3/candidate/n1-p64-fec0-r1-native_shared-client.log"
+  }
+}
