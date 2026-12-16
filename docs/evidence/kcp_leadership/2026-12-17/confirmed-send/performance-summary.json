@@ -1,0 +1,619 @@
+{
+  "transfers": 256,
+  "failures": 0,
+  "comparisons": {
+    "oob_vs_repair": [
+      {
+        "payload": 64,
+        "fec": false,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20301.0,
+          "candidate": 20198.5,
+          "baseline_over_candidate": 1.008091563545482,
+          "ci95": [
+            0.9890659014446863,
+            1.021912149909329
+          ]
+        },
+        "p99_ns": {
+          "baseline": 21144.0,
+          "candidate": 20930.5,
+          "baseline_over_candidate": 1.0169175364182188,
+          "ci95": [
+            0.9775186173949698,
+            1.2536692642348328
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 10227371.5,
+          "candidate": 10172764.5,
+          "baseline_over_candidate": 1.0020601929545616,
+          "ci95": [
+            0.9823976205577589,
+            1.017797547113904
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.019209,
+          "candidate": 0.0190205,
+          "baseline_over_candidate": 1.0120349903332275,
+          "ci95": [
+            1.0023100750774399,
+            1.022809882526471
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7422.0,
+          "candidate": 7430.0,
+          "baseline_over_candidate": 0.9994616419529166,
+          "ci95": [
+            0.9956966110812264,
+            1.0016198704103672
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 130837.0,
+          "candidate": 130837.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "payload": 64,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20249.5,
+          "candidate": 20274.5,
+          "baseline_over_candidate": 1.0034279711430985,
+          "ci95": [
+            0.9935372471632955,
+            1.0144170392324308
+          ]
+        },
+        "p99_ns": {
+          "baseline": 26806.0,
+          "candidate": 22755.0,
+          "baseline_over_candidate": 1.1558715312276258,
+          "ci95": [
+            0.9797325630154219,
+            1.3403196478131878
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 10673912.0,
+          "candidate": 10327820.5,
+          "baseline_over_candidate": 1.0021589765576278,
+          "ci95": [
+            0.7048770021188356,
+            1.0624544035074135
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.0193175,
+          "candidate": 0.0193945,
+          "baseline_over_candidate": 0.9945605026636075,
+          "ci95": [
+            0.986976887836516,
+            1.0019109596116105
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7448.0,
+          "candidate": 7450.0,
+          "baseline_over_candidate": 1.0002686727565826,
+          "ci95": [
+            0.9989264626945786,
+            1.001612036539495
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 130859.0,
+          "candidate": 130859.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "payload": 1024,
+        "fec": false,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 23782.5,
+          "candidate": 23755.0,
+          "baseline_over_candidate": 1.0040864534800347,
+          "ci95": [
+            0.9945257797581158,
+            1.0132425274309498
+          ]
+        },
+        "p99_ns": {
+          "baseline": 27014.0,
+          "candidate": 28963.0,
+          "baseline_over_candidate": 0.8512962775438064,
+          "ci95": [
+            0.8055788239236052,
+            1.8810533341503972
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 12071657.0,
+          "candidate": 12488292.0,
+          "baseline_over_candidate": 0.9616752106269164,
+          "ci95": [
+            0.9192969521341295,
+            1.0973880176974689
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.021556,
+          "candidate": 0.0216185,
+          "baseline_over_candidate": 1.000461746489406,
+          "ci95": [
+            0.9834638415476739,
+            1.008290786453698
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7430.0,
+          "candidate": 7422.0,
+          "baseline_over_candidate": 1.0005387932598588,
+          "ci95": [
+            0.9994612068965517,
+            1.0016172506738545
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 1282837.0,
+          "candidate": 1282837.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "payload": 1024,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 23690.0,
+          "candidate": 23634.0,
+          "baseline_over_candidate": 1.0012040747391548,
+          "ci95": [
+            0.9895471840113726,
+            1.0035179926249311
+          ]
+        },
+        "p99_ns": {
+          "baseline": 30000.0,
+          "candidate": 29954.0,
+          "baseline_over_candidate": 0.9217766373531087,
+          "ci95": [
+            0.7792896221334014,
+            1.2784591656874265
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 11949722.0,
+          "candidate": 12750394.5,
+          "baseline_over_candidate": 0.9477929693105301,
+          "ci95": [
+            0.9080448893129253,
+            1.0095063636814021
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.0215625,
+          "candidate": 0.021422499999999997,
+          "baseline_over_candidate": 1.0080657414451182,
+          "ci95": [
+            0.9982909141299829,
+            1.0152234177512567
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7454.0,
+          "candidate": 7456.0,
+          "baseline_over_candidate": 0.9997317596566524,
+          "ci95": [
+            0.9989270386266095,
+            1.0010729613733906
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 1282859.0,
+          "candidate": 1282859.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    ],
+    "oob_vs_original": [
+      {
+        "payload": 64,
+        "fec": false,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20315.0,
+          "candidate": 20269.0,
+          "baseline_over_candidate": 1.0041760174714098,
+          "ci95": [
+            0.9995557529986673,
+            1.0136723552845128
+          ]
+        },
+        "p99_ns": {
+          "baseline": 23546.0,
+          "candidate": 21412.0,
+          "baseline_over_candidate": 1.0281060183717567,
+          "ci95": [
+            0.7743715511955855,
+            1.1060243226745552
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 10248385.0,
+          "candidate": 10636258.0,
+          "baseline_over_candidate": 0.9639563722629668,
+          "ci95": [
+            0.8545031122293208,
+            1.0114709533477584
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.0189375,
+          "candidate": 0.0189975,
+          "baseline_over_candidate": 0.9917540511911094,
+          "ci95": [
+            0.9861836207351157,
+            1.002875365955667
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7404.0,
+          "candidate": 7418.0,
+          "baseline_over_candidate": 0.9975747048982246,
+          "ci95": [
+            0.9967689822294022,
+            0.9994597514856834
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 130837.0,
+          "candidate": 130837.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "payload": 64,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20426.0,
+          "candidate": 20337.5,
+          "baseline_over_candidate": 1.001839386307792,
+          "ci95": [
+            0.999951221891615,
+            1.0105570975416336
+          ]
+        },
+        "p99_ns": {
+          "baseline": 22889.0,
+          "candidate": 21449.0,
+          "baseline_over_candidate": 0.9967458563431206,
+          "ci95": [
+            0.7895028061022844,
+            1.0109369821504663
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 10287637.0,
+          "candidate": 10288163.0,
+          "baseline_over_candidate": 0.99926605258178,
+          "ci95": [
+            0.9294376298694138,
+            1.0053950247745551
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.019112,
+          "candidate": 0.01906,
+          "baseline_over_candidate": 1.0020010039872977,
+          "ci95": [
+            0.9912666039117247,
+            1.0090323262201566
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7432.0,
+          "candidate": 7448.0,
+          "baseline_over_candidate": 0.9981207331648652,
+          "ci95": [
+            0.9957081545064378,
+            1.0
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 130859.0,
+          "candidate": 130859.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "payload": 1024,
+        "fec": false,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 24074.5,
+          "candidate": 23902.5,
+          "baseline_over_candidate": 1.005445658959755,
+          "ci95": [
+            1.0008131028792175,
+            1.0164981598206353
+          ]
+        },
+        "p99_ns": {
+          "baseline": 27347.5,
+          "candidate": 28333.5,
+          "baseline_over_candidate": 0.9245733856326632,
+          "ci95": [
+            0.7493670122980468,
+            1.0387918796138558
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 12100659.5,
+          "candidate": 12092594.0,
+          "baseline_over_candidate": 0.9996676914002849,
+          "ci95": [
+            0.9368473531628922,
+            1.0170601430430222
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.021345499999999996,
+          "candidate": 0.021213,
+          "baseline_over_candidate": 1.004942001351571,
+          "ci95": [
+            0.987322444824874,
+            1.0192161700512432
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7414.0,
+          "candidate": 7432.0,
+          "baseline_over_candidate": 0.9973089335584675,
+          "ci95": [
+            0.9962365591397849,
+            0.9989229940764675
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 1282837.0,
+          "candidate": 1282837.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "payload": 1024,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 23861.5,
+          "candidate": 23999.5,
+          "baseline_over_candidate": 0.9930939296133154,
+          "ci95": [
+            0.9883779474700009,
+            1.0078138199020106
+          ]
+        },
+        "p99_ns": {
+          "baseline": 27310.0,
+          "candidate": 26250.5,
+          "baseline_over_candidate": 1.0207393674978855,
+          "ci95": [
+            0.8974118326535032,
+            1.266453233911493
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 12028025.0,
+          "candidate": 12053047.0,
+          "baseline_over_candidate": 0.995360214372111,
+          "ci95": [
+            0.9645864365900201,
+            1.0081290498990236
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.0213685,
+          "candidate": 0.0210365,
+          "baseline_over_candidate": 1.0155324455320907,
+          "ci95": [
+            0.9769770231613916,
+            1.0293892399004403
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7444.0,
+          "candidate": 7452.0,
+          "baseline_over_candidate": 0.9986579334567921,
+          "ci95": [
+            0.9973204715969989,
+            1.0
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 1282859.0,
+          "candidate": 1282859.0,
+          "baseline_over_candidate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    ],
+    "bulk": [
+      {
+        "protocol": "native_cc",
+        "pairs": 8,
+        "baseline_median": 234.22073517218132,
+        "candidate_median": 233.818559533426,
+        "paired_speedup": 1.0054453965514174,
+        "wins": 5,
+        "bootstrap_median_ci95": [
+          0.9786897751639051,
+          1.0108725991444152
+        ]
+      },
+      {
+        "protocol": "native_fec_cc",
+        "pairs": 8,
+        "baseline_median": 185.93202531570643,
+        "candidate_median": 184.498573792329,
+        "paired_speedup": 1.0012457495735085,
+        "wins": 4,
+        "bootstrap_median_ci95": [
+          0.9839142274345472,
+          1.0124380290452197
+        ]
+      },
+      {
+        "protocol": "native_fec_immediate",
+        "pairs": 8,
+        "baseline_median": 184.31085939022432,
+        "candidate_median": 183.92967226648716,
+        "paired_speedup": 0.992117777856155,
+        "wins": 3,
+        "bootstrap_median_ci95": [
+          0.9609191471499426,
+          1.0029678606905843
+        ]
+      },
+      {
+        "protocol": "native_immediate",
+        "pairs": 8,
+        "baseline_median": 234.0272383632736,
+        "candidate_median": 233.41668633863327,
+        "paired_speedup": 1.010815921436684,
+        "wins": 5,
+        "bootstrap_median_ci95": [
+          0.9818766908164362,
+          1.0241382462648778
+        ]
+      }
+    ],
+    "scaling": [
+      {
+        "count": 64,
+        "payload": 1024,
+        "fec": false,
+        "shape": "native_shared",
+        "pairs": 8,
+        "paired_speedup": 1.001162057692303,
+        "wins": 4,
+        "ci95": [
+          0.9864627171912883,
+          1.0119941966548403
+        ],
+        "baseline_mib_s": 79.43709327047114,
+        "baseline_p99_ms": 1.033798,
+        "baseline_cpu_s": 0.16023749999999998,
+        "baseline_rss_kib": 10776.0,
+        "candidate_mib_s": 79.66660752569186,
+        "candidate_p99_ms": 1.030905,
+        "candidate_cpu_s": 0.1603635,
+        "candidate_rss_kib": 10782.0
+      },
+      {
+        "count": 64,
+        "payload": 1024,
+        "fec": true,
+        "shape": "native_shared",
+        "pairs": 8,
+        "paired_speedup": 1.0072937070227186,
+        "wins": 5,
+        "ci95": [
+          0.9776094153935492,
+          1.0234201732072072
+        ],
+        "baseline_mib_s": 63.33375315903807,
+        "baseline_p99_ms": 1.5087595,
+        "baseline_cpu_s": 0.200506,
+        "baseline_rss_kib": 15234.0,
+        "candidate_mib_s": 63.925162649603024,
+        "candidate_p99_ms": 1.592511,
+        "candidate_cpu_s": 0.198538,
+        "candidate_rss_kib": 15224.0
+      },
+      {
+        "count": 256,
+        "payload": 1024,
+        "fec": false,
+        "shape": "native_shared",
+        "pairs": 8,
+        "paired_speedup": 0.9940070863524266,
+        "wins": 3,
+        "ci95": [
+          0.9720216984528657,
+          1.020197663653121
+        ],
+        "baseline_mib_s": 63.66847606114871,
+        "baseline_p99_ms": 4.4273115,
+        "baseline_cpu_s": 0.8024595,
+        "baseline_rss_kib": 20784.0,
+        "candidate_mib_s": 63.382461486243905,
+        "candidate_p99_ms": 4.378372000000001,
+        "candidate_cpu_s": 0.8032254999999999,
+        "candidate_rss_kib": 20796.0
+      },
+      {
+        "count": 256,
+        "payload": 1024,
+        "fec": true,
+        "shape": "native_shared",
+        "pairs": 8,
+        "paired_speedup": 0.9842494396502961,
+        "wins": 2,
+        "ci95": [
+          0.9708022696200616,
+          1.0103029055900676
+        ],
+        "baseline_mib_s": 24.623622256989236,
+        "baseline_p99_ms": 10.855447999999999,
+        "baseline_cpu_s": 1.982567,
+        "baseline_rss_kib": 32718.0,
+        "candidate_mib_s": 24.378774867941445,
+        "candidate_p99_ms": 11.027852,
+        "candidate_cpu_s": 2.009119,
+        "candidate_rss_kib": 33106.0
+      }
+    ]
+  },
+  "interpretation": "Two allocation regressions fixed. Scoped gains: original-relative OOB 1024/no-FEC p50, repair-relative OOB 64/no-FEC lifetime CPU, and repair-relative shared N256/no-FEC p99. All ordinary/scaling throughput intervals cross parity. Two original-relative OOB RSS costs remain. Whole industry-leading objective active."
+}

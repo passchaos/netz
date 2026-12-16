@@ -1,0 +1,16 @@
+{
+  "original": {
+    "binary": "/nav_env/project-z/netz-key-update-baseline/zig-out/bin/netz-kcp-key-update-baseline-oob-production",
+    "symbol_bytes": {
+      "kcp.runtime.peer.Peer.send": 3136
+    }
+  },
+  "repair": {
+    "binary": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-key-update-candidate-oob-production",
+    "symbol_bytes": {
+      "kcp.runtime.key_updates.mod.tick": 320,
+      "kcp.runtime.peer.Peer.send": 1152,
+      "kcp.crypto.context.Context.seal": 3212
+    }
+  }
+}

@@ -1,0 +1,44 @@
+test-kcp
++- run test 213 pass, 1 fail (214 total)
+error: 'kcp.runtime.key_updates.confirmed_test.test.confirmed OOB send survives optional cache allocation pressure after receive key update' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x138d44b in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x152c323 in create__anon_53943 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/mod.zig:12:23: 0x152396b in prepare (test)
+               const value = try q.allocator.create(State);
+                             ^
+       /nav_env/project-z/netz/src/kcp/runtime/peer.zig:118:9: 0x152754f in send (test)
+               try key_updates.prepare(self, bytes.len);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/datagrams.zig:82:48: 0x165efd7 in send (test)
+                   if (err != error.KeyUpdatePending) return err;
+                                                      ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:171:9: 0x165f53b in sendDatagramWithDeadline (test)
+               return @import("datagrams.zig").send(self, bytes, deadline);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:174:9: 0x165f613 in sendDatagramWithTimeout (test)
+               return self.sendDatagramWithDeadline(bytes, types.deadline(self.owner.io, timeout));
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/key_updates/confirmed_test.zig:35:5: 0x169fb33 in test.confirmed OOB send survives optional cache allocation pressure after receive key update (test)
+           try result;
+           ^
+failed command: ./.zig-cache/o/64feb00f225d29072e6b6a87a90e05d5/test --cache-dir=./.zig-cache --seed=0xaceb3372 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 213/214 tests passed (1 failed)
+test-kcp transitive failure
++- run test 213 pass, 1 fail (214 total)
+   +- compile test Debug native success 12s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 8ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 5ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xaceb3372 -Zd52878ca5865bcb3 test-kcp -Doptimize=Debug --summary all

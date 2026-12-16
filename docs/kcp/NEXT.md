@@ -1,5 +1,26 @@
 # KCP goal continuation
 
+## Confirmed-send checkpoint (2026-12-17)
+
+Confirmed OOB records within current packet/byte budgets now use the direct
+protected send path. Two regressions prove unnecessary confirmation allocation
+in the prior checkpoint, including a public receive-update allocation failure
+followed by an OOB send under continued allocation pressure. Both original tests
+fail; final 215 Debug, 219 ReleaseFast/official C and public FEC echo pass.
+All 256 fixed matching-driver transfers pass independent checks: 64 OOB versus
+ff651c11d, 64 OOB versus original dc53dfc35, 64 bulk and 64 shared scaling.
+Original-relative 1024/no-FEC p50 has a small gain, 1.00545 (1.00081–1.01650),
+and repair-relative 64/no-FEC lifetime CPU improves. Shared N256/no-FEC p99 also
+improves, 1.01669 (1.01103–1.03771). Other OOB latency and all
+bulk/scaling throughput intervals cross parity. Two original-relative OOB RSS
+costs remain explicit. See [confirmed-send evidence](../evidence/kcp_leadership/2026-12-17/confirmed-send/README.md).
+
+The whole goal remains active. Next examine confirmed ARQ/control sends with
+OOB negotiated, retaining fresh-pong caching and the full original security,
+lifecycle, default notification, service, FEC/adaptation/pacing and current
+official ikcp/QUIC/stock-Go performance/resource gates. Do not substitute this
+small measured gain or allocation repair for completion of those gates.
+
 ## Key-confirmation checkpoint (2026-12-17)
 
 The next runtime security gap is now reproduced and repaired. Lost encrypted

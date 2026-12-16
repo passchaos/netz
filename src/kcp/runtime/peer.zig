@@ -111,7 +111,9 @@ pub const Peer = struct {
         try self.session.inputAt(bytes, @truncate(self.owner.operation_now_ms));
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
-        if (self.datagrams == null) {
+        // A confirmed OOB epoch with room for this record has no probe work.
+        // seal still enforces nonce exhaustion and every packet/byte limit.
+        if (self.datagrams == null or (kind == .oob and self.keys.tx.epoch <= self.keys.confirmed_tx_epoch and !self.keys.needsUpdate(bytes.len))) {
             const packet = try self.keys.seal(self.out, kind, bytes);
             return self.owner.sendFrom(self.address, packet, self.local_source);
         }

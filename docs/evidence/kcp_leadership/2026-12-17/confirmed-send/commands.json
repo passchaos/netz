@@ -1,0 +1,116 @@
+{
+  "baseline_commit": "ff651c11d05c1d39537f062af6c85e689c5375ad",
+  "debug": [
+    "zig",
+    "build",
+    "test-kcp",
+    "run-kcp-echo",
+    "-Doptimize=Debug",
+    "--summary",
+    "all"
+  ],
+  "release": [
+    "zig",
+    "build",
+    "test-kcp",
+    "interop-kcp",
+    "build-kcp-native-peer",
+    "build-kcp-scaling-peer",
+    "-Doptimize=ReleaseFast",
+    "-j3",
+    "--summary",
+    "all"
+  ],
+  "oob_build": [
+    "zig",
+    "build",
+    "build-kcp-native-peer",
+    "-Doptimize=ReleaseFast",
+    "-Dkcp-oob-bench=true",
+    "-j1",
+    "--prefix",
+    "/tmp/netz-kcp-confirmed-send-v1-oob",
+    "--summary",
+    "all"
+  ],
+  "oob_vs_repair": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/key-confirmation/oob.py",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-key-update-candidate-oob-production",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-confirmed-send-final-oob-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-oob-vs-repair"
+  ],
+  "oob_vs_original": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/key-confirmation/oob.py",
+    "/nav_env/project-z/netz-key-update-baseline/zig-out/bin/netz-kcp-key-update-baseline-oob-production",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-confirmed-send-final-oob-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-oob-vs-original"
+  ],
+  "bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-key-update-candidate-production",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-confirmed-send-final-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-bulk"
+  ],
+  "scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-key-update-candidate-scaling",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-confirmed-send-final-scaling",
+    "--counts",
+    "64",
+    "256",
+    "--payloads",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-scaling"
+  ],
+  "oob_repair_check": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/key-confirmation/oob.py",
+    "--check",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-oob-vs-repair/results.json"
+  ],
+  "oob_original_check": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/key-confirmation/oob.py",
+    "--check",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-oob-vs-original/results.json"
+  ],
+  "bulk_check": [
+    "python3",
+    "tools/interop/kcp/production/check_native.py",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-bulk/results.json"
+  ],
+  "scaling_check": [
+    "python3",
+    "tools/interop/kcp/scaling/check_native.py",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-scaling/results.json",
+    "--qualification"
+  ],
+  "scaling_resources": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+    "docs/evidence/kcp_leadership/2026-12-17/confirmed-send/v1-scaling/results.json"
+  ]
+}

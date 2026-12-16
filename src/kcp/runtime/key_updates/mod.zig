@@ -86,6 +86,7 @@ pub fn replay(peer: *Peer, packet: []const u8) !bool {
 }
 
 test {
+    _ = @import("confirmed_test.zig");
     _ = @import("test.zig");
     _ = @import("lifecycle_test.zig");
     _ = @import("duplex_test.zig");

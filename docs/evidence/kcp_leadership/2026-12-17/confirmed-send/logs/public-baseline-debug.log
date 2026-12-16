@@ -1,0 +1,69 @@
+test-kcp
++- run test 213 pass, 2 fail (215 total)
+error: 'kcp.runtime.key_updates.confirmed_test.test.confirmed OOB send survives optional cache allocation pressure after receive key update' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x138d5cb in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x152c4a3 in create__anon_53943 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/key_updates/mod.zig:12:23: 0x1523aeb in prepare (test)
+               const value = try q.allocator.create(State);
+                             ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/peer.zig:118:9: 0x15276cf in send (test)
+               try key_updates.prepare(self, bytes.len);
+               ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/datagrams.zig:82:48: 0x165f157 in send (test)
+                   if (err != error.KeyUpdatePending) return err;
+                                                      ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/connection.zig:171:9: 0x165f6bb in sendDatagramWithDeadline (test)
+               return @import("datagrams.zig").send(self, bytes, deadline);
+               ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/connection.zig:174:9: 0x165f793 in sendDatagramWithTimeout (test)
+               return self.sendDatagramWithDeadline(bytes, types.deadline(self.owner.io, timeout));
+               ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/key_updates/confirmed_test.zig:35:5: 0x16a0db7 in test.confirmed OOB send survives optional cache allocation pressure after receive key update (test)
+           try result;
+           ^
+error: 'kcp.runtime.key_updates.confirmed_test.test.public OOB send recovers after receive update confirmation allocation fails' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x138d5cb in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x152c4a3 in create__anon_53943 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/key_updates/mod.zig:12:23: 0x1523aeb in prepare (test)
+               const value = try q.allocator.create(State);
+                             ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/peer.zig:118:9: 0x15276cf in send (test)
+               try key_updates.prepare(self, bytes.len);
+               ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/datagrams.zig:82:48: 0x165f157 in send (test)
+                   if (err != error.KeyUpdatePending) return err;
+                                                      ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/connection.zig:171:9: 0x165f6bb in sendDatagramWithDeadline (test)
+               return @import("datagrams.zig").send(self, bytes, deadline);
+               ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/connection.zig:174:9: 0x165f793 in sendDatagramWithTimeout (test)
+               return self.sendDatagramWithDeadline(bytes, types.deadline(self.owner.io, timeout));
+               ^
+       /nav_env/project-z/netz-confirmed-baseline/src/kcp/runtime/key_updates/confirmed_test.zig:73:5: 0x169fb83 in test.public OOB send recovers after receive update confirmation allocation fails (test)
+           try result;
+           ^
+failed command: ./.zig-cache/o/a702df6436496dee08fac94b575f85b1/test --cache-dir=./.zig-cache --seed=0x4da97394 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 213/215 tests passed (2 failed)
+test-kcp transitive failure
++- run test 213 pass, 2 fail (215 total)
+   +- compile test Debug native success 10s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native success 2s MaxRSS:303M
+      +- WriteFile success
+      +- compile obj vort-zstd-huffman-x2 Debug native success 2s MaxRSS:311M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options success
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/3d4281943a4f1f3d609c0170c378234d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz-confirmed-baseline .zig-cache /home/passchaos/.cache/zig --seed 0x4da97394 -Za2c88ea6a4858987 test-kcp -Doptimize=Debug --summary all
