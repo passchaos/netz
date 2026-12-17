@@ -1,5 +1,30 @@
 # KCP goal continuation
 
+## Direct official ikcp comparison checkpoint (2026-12-18)
+
+The current KCP core was requalified directly against pinned official ikcp
+(`b1a7a210`) on the identical UDP driver and fixed binary `8f00a9fd` from
+source `5ef4010a6`. All 224 core and 256 sixteen-pair followup transfers pass
+independent byte/source/log audits; loopback immediate bulk is a proven win at
+1.2905 (1.2106-1.3619, 8/8), up from the 2026-12-15 baseline's 1.161, while
+loopback batch 1.0090 and all six echo rows cross parity. The core RTT20 batch
+loss 0.9783 (0/8) and RTT20-loss1 immediate loss 0.9563 (1/8) did not
+reproduce: sixteen-pair followups give RTT20 batch 0.9979/1.0021 crossing,
+RTT20-loss1 immediate 1.0140 (12/16) and 1.0005 crossing, and RTT20-loss1 batch
+1.0002 crossing plus 1.0189 (12/16) win. All RTT20 bulk trials send identical
+wire counts with zero timeout retransmits. The remaining unfavorable row is a
+small RTT20 immediate median deficit (0.9891/0.9906/0.9936; followup two
+interval 0.9700-0.9985) under 15-18 host load on 12 CPUs, with clean pairs
+within ±1% and outliers shared-host scheduling stalls. See
+[direct ikcp comparison evidence](../evidence/kcp_leadership/2026-12-18/ikcp-comparison/README.md).
+
+The whole strongest-KCP objective stays active. Next investigate the residual
+RTT20 immediate median cost, reduce the remaining Go wire and RTT20 echo wire
+gaps, refine impaired-link p99 versus wire tradeoffs, reduce N256/FEC1024 RSS,
+and continue pacing/adaptation, official ikcp/QUIC production comparisons and
+every current-platform security/lifecycle/resource/service gate in
+ACCEPTANCE.md.
+
 ## Deferred partial-group FEC parity checkpoint (2026-12-18)
 
 Stable clean runtime partial FEC groups now defer their 5 ms seal to an ACK or

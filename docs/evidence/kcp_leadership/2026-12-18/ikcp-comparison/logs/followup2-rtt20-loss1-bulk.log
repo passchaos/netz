@@ -1,0 +1,160 @@
+RUN rtt20_loss1 bulk 32768 r1 netz_immediate
+PASS netz_immediate 6.0217
+RUN rtt20_loss1 bulk 32768 r1 ikcp_immediate
+PASS ikcp_immediate 5.8923
+RUN rtt20_loss1 bulk 32768 r1 netz_batch
+PASS netz_batch 6.0182
+RUN rtt20_loss1 bulk 32768 r1 ikcp_batch
+PASS ikcp_batch 6.0486
+RUN rtt20_loss1 bulk 32768 r2 ikcp_batch
+PASS ikcp_batch 5.9868
+RUN rtt20_loss1 bulk 32768 r2 netz_batch
+PASS netz_batch 5.9144
+RUN rtt20_loss1 bulk 32768 r2 ikcp_immediate
+PASS ikcp_immediate 7.5748
+RUN rtt20_loss1 bulk 32768 r2 netz_immediate
+PASS netz_immediate 7.9672
+RUN rtt20_loss1 bulk 32768 r3 netz_immediate
+PASS netz_immediate 7.8285
+RUN rtt20_loss1 bulk 32768 r3 ikcp_immediate
+PASS ikcp_immediate 8.0241
+RUN rtt20_loss1 bulk 32768 r3 netz_batch
+PASS netz_batch 8.0322
+RUN rtt20_loss1 bulk 32768 r3 ikcp_batch
+PASS ikcp_batch 7.4905
+RUN rtt20_loss1 bulk 32768 r4 ikcp_batch
+PASS ikcp_batch 7.3642
+RUN rtt20_loss1 bulk 32768 r4 netz_batch
+PASS netz_batch 7.5849
+RUN rtt20_loss1 bulk 32768 r4 ikcp_immediate
+PASS ikcp_immediate 7.7248
+RUN rtt20_loss1 bulk 32768 r4 netz_immediate
+PASS netz_immediate 7.7435
+RUN rtt20_loss1 bulk 32768 r5 netz_immediate
+PASS netz_immediate 4.8164
+RUN rtt20_loss1 bulk 32768 r5 ikcp_immediate
+PASS ikcp_immediate 4.8855
+RUN rtt20_loss1 bulk 32768 r5 netz_batch
+PASS netz_batch 5.0286
+RUN rtt20_loss1 bulk 32768 r5 ikcp_batch
+PASS ikcp_batch 5.0252
+RUN rtt20_loss1 bulk 32768 r6 ikcp_batch
+PASS ikcp_batch 7.9396
+RUN rtt20_loss1 bulk 32768 r6 netz_batch
+PASS netz_batch 7.9563
+RUN rtt20_loss1 bulk 32768 r6 ikcp_immediate
+PASS ikcp_immediate 7.5358
+RUN rtt20_loss1 bulk 32768 r6 netz_immediate
+PASS netz_immediate 7.9238
+RUN rtt20_loss1 bulk 32768 r7 netz_immediate
+PASS netz_immediate 5.0325
+RUN rtt20_loss1 bulk 32768 r7 ikcp_immediate
+PASS ikcp_immediate 6.0360
+RUN rtt20_loss1 bulk 32768 r7 netz_batch
+PASS netz_batch 5.0409
+RUN rtt20_loss1 bulk 32768 r7 ikcp_batch
+PASS ikcp_batch 4.9892
+RUN rtt20_loss1 bulk 32768 r8 ikcp_batch
+PASS ikcp_batch 5.9660
+RUN rtt20_loss1 bulk 32768 r8 netz_batch
+PASS netz_batch 5.9421
+RUN rtt20_loss1 bulk 32768 r8 ikcp_immediate
+PASS ikcp_immediate 5.9053
+RUN rtt20_loss1 bulk 32768 r8 netz_immediate
+PASS netz_immediate 5.3393
+RUN rtt20_loss1 bulk 32768 r9 netz_immediate
+PASS netz_immediate 6.1230
+RUN rtt20_loss1 bulk 32768 r9 ikcp_immediate
+PASS ikcp_immediate 6.1015
+RUN rtt20_loss1 bulk 32768 r9 netz_batch
+PASS netz_batch 6.0492
+RUN rtt20_loss1 bulk 32768 r9 ikcp_batch
+PASS ikcp_batch 5.8978
+RUN rtt20_loss1 bulk 32768 r10 ikcp_batch
+PASS ikcp_batch 5.5810
+RUN rtt20_loss1 bulk 32768 r10 netz_batch
+PASS netz_batch 6.0303
+RUN rtt20_loss1 bulk 32768 r10 ikcp_immediate
+PASS ikcp_immediate 6.0890
+RUN rtt20_loss1 bulk 32768 r10 netz_immediate
+PASS netz_immediate 6.0800
+RUN rtt20_loss1 bulk 32768 r11 netz_immediate
+PASS netz_immediate 5.8026
+RUN rtt20_loss1 bulk 32768 r11 ikcp_immediate
+PASS ikcp_immediate 5.8876
+RUN rtt20_loss1 bulk 32768 r11 netz_batch
+PASS netz_batch 6.0558
+RUN rtt20_loss1 bulk 32768 r11 ikcp_batch
+PASS ikcp_batch 5.8899
+RUN rtt20_loss1 bulk 32768 r12 ikcp_batch
+PASS ikcp_batch 7.8621
+RUN rtt20_loss1 bulk 32768 r12 netz_batch
+PASS netz_batch 8.0422
+RUN rtt20_loss1 bulk 32768 r12 ikcp_immediate
+PASS ikcp_immediate 7.9349
+RUN rtt20_loss1 bulk 32768 r12 netz_immediate
+PASS netz_immediate 7.6012
+RUN rtt20_loss1 bulk 32768 r13 netz_immediate
+PASS netz_immediate 5.8788
+RUN rtt20_loss1 bulk 32768 r13 ikcp_immediate
+PASS ikcp_immediate 4.7946
+RUN rtt20_loss1 bulk 32768 r13 netz_batch
+PASS netz_batch 6.0582
+RUN rtt20_loss1 bulk 32768 r13 ikcp_batch
+PASS ikcp_batch 5.8689
+RUN rtt20_loss1 bulk 32768 r14 ikcp_batch
+PASS ikcp_batch 5.8469
+RUN rtt20_loss1 bulk 32768 r14 netz_batch
+PASS netz_batch 5.7079
+RUN rtt20_loss1 bulk 32768 r14 ikcp_immediate
+PASS ikcp_immediate 4.8911
+RUN rtt20_loss1 bulk 32768 r14 netz_immediate
+PASS netz_immediate 4.7631
+RUN rtt20_loss1 bulk 32768 r15 netz_immediate
+PASS netz_immediate 8.1522
+RUN rtt20_loss1 bulk 32768 r15 ikcp_immediate
+PASS ikcp_immediate 7.8803
+RUN rtt20_loss1 bulk 32768 r15 netz_batch
+PASS netz_batch 7.8109
+RUN rtt20_loss1 bulk 32768 r15 ikcp_batch
+PASS ikcp_batch 7.6970
+RUN rtt20_loss1 bulk 32768 r16 ikcp_batch
+PASS ikcp_batch 5.7798
+RUN rtt20_loss1 bulk 32768 r16 netz_batch
+PASS netz_batch 5.9813
+RUN rtt20_loss1 bulk 32768 r16 ikcp_immediate
+PASS ikcp_immediate 5.7766
+RUN rtt20_loss1 bulk 32768 r16 netz_immediate
+PASS netz_immediate 5.8318
+[
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "immediate",
+    "pairs": 16,
+    "netz_median": 6.05085081788784,
+    "ikcp_median": 6.062487950316653,
+    "paired_speedup": 1.0004701859046579,
+    "wins": 8,
+    "bootstrap_median_ci95": [
+      0.9756227846237886,
+      1.0219634536022946
+    ]
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "batch",
+    "pairs": 16,
+    "netz_median": 6.0397690158979405,
+    "ikcp_median": 5.931924296096016,
+    "paired_speedup": 1.0188506241021975,
+    "wins": 12,
+    "bootstrap_median_ci95": [
+      1.000685814113429,
+      1.0302081160581151
+    ]
+  }
+]

@@ -404,3 +404,23 @@ crossing. See
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+Direct identical-driver qualification of the current core against pinned
+official ikcp (`b1a7a210`) additionally passes all 224 core and 256 sixteen-pair
+followup transfers with independent byte/source/log audits; the fixed binary is
+`8f00a9fd` from source `5ef4010a6`. Loopback immediate bulk proves 1.2905
+(1.2106-1.3619, 8/8) versus the 2026-12-15 baseline's 1.161; loopback batch
+1.0090 and all six echo rows cross parity. The core RTT20 batch loss 0.9783
+(0/8) and RTT20-loss1 immediate loss 0.9563 (1/8) did not reproduce in two
+independent sixteen-pair followups: RTT20 batch is 0.9979/1.0021 crossing,
+RTT20-loss1 immediate is 1.0140 (12/16) and 1.0005 crossing, and RTT20-loss1
+batch is 1.0002 crossing plus 1.0189 (12/16) win. All RTT20 bulk trials send
+identical wire counts (436 immediate datagrams or 435 batched client datagrams,
+534,754 bytes) with zero timeout retransmits. The only remaining unfavorable
+bulk row is a small RTT20 immediate median deficit (0.9891/0.9906/0.9936;
+followup two interval 0.9700-0.9985) under 15-18 host load on 12 CPUs; clean
+pairs stay within ±1% and outliers are shared-host scheduling stalls. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-18/ikcp-comparison/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.

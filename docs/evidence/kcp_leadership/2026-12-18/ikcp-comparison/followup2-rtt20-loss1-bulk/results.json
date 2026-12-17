@@ -1,0 +1,6165 @@
+{
+  "schema": 1,
+  "source_commit": "5ef4010a653d5b370943bf7b3ac650f80ba6317f",
+  "binary_sha256": "8f00a9fd4311c36961cbf5fa2df5c4cc23985dfb5a6b4cb1cb204106bf3ec919",
+  "sources": {
+    "tools/interop/kcp/bench_peer.zig": "5adeb64ecdd78ad40e5d084d24e986b02d9788bfe674b78deee8fd5a4ec01d59",
+    "tools/interop/kcp/benchmark.py": "e9cd707945acd5d69b40d825c49daf6e54eca88390c84753a02dd99ce49d1dbd",
+    "tools/interop/kcp/comparison/engine.zig": "29d94fbefe8cbfa146b7f6427142fa8fca0b4ae40d474febbda13cf37ba29531",
+    "tools/interop/kcp/comparison/peer.zig": "3109d94021cba123bc60e1bcfa4123428c18c1f132f76cbad47bda490b8aefaf",
+    "tools/interop/kcp/comparison/reference.zig": "5772fca889ce0dae026fcd20f2657fcd91159ea6043329a5e2a493989f38ce77",
+    "tools/interop/kcp/comparison/transport.zig": "14b6ac7cb9472dac38183a87edc0c77218c6d3b62066b59e12fffee2247bdd26",
+    "tools/interop/kcp/comparison/ikcp_bridge.c": "b0b803c4181684544dbec13ade5b5bd9c08b46d830e853db838d1dfde20b2183",
+    "tools/interop/kcp/comparison/run.py": "c0b6f6e144beeedfec7311bda89aeaa21b4ffab5341a4f4c5eb3fa9697072de6"
+  },
+  "ikcp_commit": "b1a7a2101dcbb96017681a500d6b82bbe5a88766",
+  "cpus": [
+    9,
+    12,
+    13
+  ],
+  "quick": false,
+  "load_before": [
+    17.7060546875,
+    15.76708984375,
+    17.033203125
+  ],
+  "config": {
+    "mtu": 1280,
+    "send_window": 256,
+    "receive_window": 256,
+    "stream": true,
+    "nodelay": 1,
+    "interval_ms": 10,
+    "fast_resend": 2,
+    "congestion_control": false,
+    "immediate": {
+      "threshold": 1,
+      "delay_ms": 0
+    },
+    "batch": {
+      "threshold": 16,
+      "delay_ms": 1
+    }
+  },
+  "retransmission_counter": "timeout-only for both engines",
+  "trials": [
+    {
+      "condition": "rtt20_loss1",
+      "pair": 1,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 539730,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 83032479,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 546266,
+          "sent_datagrams": 440,
+          "received_bytes": 10385,
+          "received_datagrams": 432,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.005405,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.00562,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 56416,
+        "server": 32797,
+        "relay": 34387
+      },
+      "relay": {
+        "seen": [
+          440,
+          434
+        ],
+        "dropped": [
+          6,
+          2
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 312152,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.021739998874416
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 1,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 539730,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 84856159,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 546266,
+          "sent_datagrams": 440,
+          "received_bytes": 10385,
+          "received_datagrams": 432,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005222999999999999,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005698,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 47828,
+        "server": 33121,
+        "relay": 55483
+      },
+      "relay": {
+        "seen": [
+          440,
+          434
+        ],
+        "dropped": [
+          6,
+          2
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 312152,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.892324209489614
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 1,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10337,
+          "sent_datagrams": 32,
+          "received_bytes": 534610,
+          "received_datagrams": 429,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 83081287,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 541146,
+          "sent_datagrams": 435,
+          "received_bytes": 10337,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004095,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004915,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 36959,
+        "server": 35251,
+        "relay": 54412
+      },
+      "relay": {
+        "seen": [
+          435,
+          32
+        ],
+        "dropped": [
+          6,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 312152,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.018202390148337
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 1,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10337,
+          "sent_datagrams": 32,
+          "received_bytes": 534610,
+          "received_datagrams": 429,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82663310,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 541146,
+          "sent_datagrams": 435,
+          "received_bytes": 10337,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0041259999999999995,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002513,
+          "system_s": 0.0025199999999999997,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 55645,
+        "server": 46814,
+        "relay": 51653
+      },
+      "relay": {
+        "seen": [
+          435,
+          32
+        ],
+        "dropped": [
+          6,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 312152,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.048632700529413
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 2,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 32,
+          "received_bytes": 537218,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 83517497,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539778,
+          "sent_datagrams": 435,
+          "received_bytes": 10433,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.003968,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005118,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 45226,
+        "server": 35601,
+        "relay": 45089
+      },
+      "relay": {
+        "seen": [
+          435,
+          32
+        ],
+        "dropped": [
+          2,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.986769455028088
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 2,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 31,
+          "received_bytes": 537218,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 84539745,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539778,
+          "sent_datagrams": 435,
+          "received_bytes": 10433,
+          "received_datagrams": 31,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004465,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005101,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 53225,
+        "server": 57191,
+        "relay": 35950
+      },
+      "relay": {
+        "seen": [
+          435,
+          31
+        ],
+        "dropped": [
+          2,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.914377905918689
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 2,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10529,
+          "sent_datagrams": 438,
+          "received_bytes": 542338,
+          "received_datagrams": 438,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 66008560,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 544898,
+          "sent_datagrams": 440,
+          "received_bytes": 10457,
+          "received_datagrams": 435,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.001903,
+          "system_s": 0.0038789999999999996,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005595,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 57635,
+        "server": 33444,
+        "relay": 45565
+      },
+      "relay": {
+        "seen": [
+          440,
+          438
+        ],
+        "dropped": [
+          2,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.574775150374436
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 2,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10481,
+          "sent_datagrams": 436,
+          "received_bytes": 539778,
+          "received_datagrams": 436,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 62757077,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 542338,
+          "sent_datagrams": 438,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005939,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.00277,
+          "system_s": 0.002766,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 56064,
+        "server": 43526,
+        "relay": 40822
+      },
+      "relay": {
+        "seen": [
+          438,
+          436
+        ],
+        "dropped": [
+          2,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.9672289389768745
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 3,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10577,
+          "sent_datagrams": 440,
+          "received_bytes": 538730,
+          "received_datagrams": 440,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 63869231,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 541426,
+          "sent_datagrams": 443,
+          "received_bytes": 10433,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.006089,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005849,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 39573,
+        "server": 55301,
+        "relay": 56980
+      },
+      "relay": {
+        "seen": [
+          443,
+          440
+        ],
+        "dropped": [
+          3,
+          6
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 315992,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.828495696151407
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 3,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10649,
+          "sent_datagrams": 443,
+          "received_bytes": 542570,
+          "received_datagrams": 443,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 62312277,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 545266,
+          "sent_datagrams": 446,
+          "received_bytes": 10505,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005663,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0057009999999999995,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 52769,
+        "server": 37279,
+        "relay": 44967
+      },
+      "relay": {
+        "seen": [
+          446,
+          443
+        ],
+        "dropped": [
+          3,
+          6
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 315992,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 8.0241009327905
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 3,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10529,
+          "sent_datagrams": 32,
+          "received_bytes": 536170,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 62249091,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 538866,
+          "sent_datagrams": 440,
+          "received_bytes": 10529,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004004,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005187,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 40711,
+        "server": 33859,
+        "relay": 54751
+      },
+      "relay": {
+        "seen": [
+          440,
+          32
+        ],
+        "dropped": [
+          3,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 315992,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 8.032245804199775
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 3,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10529,
+          "sent_datagrams": 32,
+          "received_bytes": 536170,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 66751234,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 538866,
+          "sent_datagrams": 440,
+          "received_bytes": 10529,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.00434,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002293,
+          "system_s": 0.002286,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 41655,
+        "server": 48310,
+        "relay": 35877
+      },
+      "relay": {
+        "seen": [
+          440,
+          32
+        ],
+        "dropped": [
+          3,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 315992,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.490498228092682
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 4,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10457,
+          "sent_datagrams": 32,
+          "received_bytes": 537242,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 67895891,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 544922,
+          "sent_datagrams": 440,
+          "received_bytes": 10457,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004397,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0052899999999999996,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 56023,
+        "server": 53622,
+        "relay": 58612
+      },
+      "relay": {
+        "seen": [
+          440,
+          32
+        ],
+        "dropped": [
+          6,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.364215899309724
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 4,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10457,
+          "sent_datagrams": 35,
+          "received_bytes": 537242,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 65920308,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 544922,
+          "sent_datagrams": 440,
+          "received_bytes": 10457,
+          "received_datagrams": 35,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004357,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005137999999999999,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 39540,
+        "server": 37035,
+        "relay": 39374
+      },
+      "relay": {
+        "seen": [
+          440,
+          35
+        ],
+        "dropped": [
+          6,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.584916017079289
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 4,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10529,
+          "sent_datagrams": 438,
+          "received_bytes": 539938,
+          "received_datagrams": 438,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 64727006,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 547618,
+          "sent_datagrams": 444,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.005853,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005744,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 55935,
+        "server": 35215,
+        "relay": 59215
+      },
+      "relay": {
+        "seen": [
+          444,
+          438
+        ],
+        "dropped": [
+          6,
+          5
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.724750933173087
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 4,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10577,
+          "sent_datagrams": 440,
+          "received_bytes": 542498,
+          "received_datagrams": 440,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 64570219,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 550178,
+          "sent_datagrams": 446,
+          "received_bytes": 10457,
+          "received_datagrams": 435,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005791,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005925,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 60693,
+        "server": 51147,
+        "relay": 45586
+      },
+      "relay": {
+        "seen": [
+          446,
+          440
+        ],
+        "dropped": [
+          6,
+          5
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.743507885578024
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 5,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 535962,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 103811659,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 542362,
+          "sent_datagrams": 439,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006046999999999999,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004033999999999999,
+          "system_s": 0.0020469999999999998,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 43617,
+        "server": 59979,
+        "relay": 48790
+      },
+      "relay": {
+        "seen": [
+          439,
+          434
+        ],
+        "dropped": [
+          5,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 4.81641469577131
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 5,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 535962,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 102343148,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 542362,
+          "sent_datagrams": 439,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0021019999999999997,
+          "system_s": 0.004149,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005952,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 60812,
+        "server": 53917,
+        "relay": 58162
+      },
+      "relay": {
+        "seen": [
+          439,
+          434
+        ],
+        "dropped": [
+          5,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 4.885524920534983
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 5,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10577,
+          "sent_datagrams": 35,
+          "received_bytes": 543642,
+          "received_datagrams": 439,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 99430733,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 550042,
+          "sent_datagrams": 444,
+          "received_bytes": 10193,
+          "received_datagrams": 34,
+          "kcp_retransmits": 3
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.00456,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0026999999999999997,
+          "system_s": 0.002693,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 54648,
+        "server": 55476,
+        "relay": 44046
+      },
+      "relay": {
+        "seen": [
+          444,
+          35
+        ],
+        "dropped": [
+          5,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.028626310136927
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 5,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10577,
+          "sent_datagrams": 35,
+          "received_bytes": 543642,
+          "received_datagrams": 439,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 99498924,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 550042,
+          "sent_datagrams": 444,
+          "received_bytes": 10193,
+          "received_datagrams": 34,
+          "kcp_retransmits": 2
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004458,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.00556,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 37000,
+        "server": 47249,
+        "relay": 56615
+      },
+      "relay": {
+        "seen": [
+          444,
+          35
+        ],
+        "dropped": [
+          5,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.025179970790438
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 6,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10361,
+          "sent_datagrams": 30,
+          "received_bytes": 534610,
+          "received_datagrams": 429,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 62975240,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 535890,
+          "sent_datagrams": 430,
+          "received_bytes": 10361,
+          "received_datagrams": 30,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004046,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0049819999999999994,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 34157,
+        "server": 48918,
+        "relay": 48445
+      },
+      "relay": {
+        "seen": [
+          430,
+          30
+        ],
+        "dropped": [
+          1,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.939628336470016
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 6,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10361,
+          "sent_datagrams": 33,
+          "received_bytes": 534610,
+          "received_datagrams": 429,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 62843181,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 535890,
+          "sent_datagrams": 430,
+          "received_bytes": 10361,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0041129999999999995,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005333999999999999,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 46871,
+        "server": 43992,
+        "relay": 37175
+      },
+      "relay": {
+        "seen": [
+          430,
+          33
+        ],
+        "dropped": [
+          1,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.9563127143420695
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 6,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 433,
+          "received_bytes": 538450,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 66349959,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539730,
+          "sent_datagrams": 434,
+          "received_bytes": 10313,
+          "received_datagrams": 428,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0059229999999999994,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005591,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 41544,
+        "server": 49198,
+        "relay": 36409
+      },
+      "relay": {
+        "seen": [
+          434,
+          433
+        ],
+        "dropped": [
+          1,
+          5
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.535799683011108
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 6,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 538450,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 63100945,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539730,
+          "sent_datagrams": 434,
+          "received_bytes": 10313,
+          "received_datagrams": 429,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005626,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.00279,
+          "system_s": 0.0028079999999999997,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 51686,
+        "server": 47674,
+        "relay": 33663
+      },
+      "relay": {
+        "seen": [
+          434,
+          434
+        ],
+        "dropped": [
+          1,
+          5
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 316128,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.923811600602812
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 7,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10505,
+          "sent_datagrams": 437,
+          "received_bytes": 538546,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 99354238,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 544946,
+          "sent_datagrams": 442,
+          "received_bytes": 10385,
+          "received_datagrams": 432,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005598,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005469,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 54704,
+        "server": 33999,
+        "relay": 52257
+      },
+      "relay": {
+        "seen": [
+          442,
+          437
+        ],
+        "dropped": [
+          5,
+          5
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.032497959473052
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 7,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10577,
+          "sent_datagrams": 440,
+          "received_bytes": 542386,
+          "received_datagrams": 440,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82836932,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 548786,
+          "sent_datagrams": 445,
+          "received_bytes": 10457,
+          "received_datagrams": 435,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.006036,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002816,
+          "system_s": 0.002784,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 40067,
+        "server": 49779,
+        "relay": 48302
+      },
+      "relay": {
+        "seen": [
+          445,
+          440
+        ],
+        "dropped": [
+          5,
+          5
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.035955073758647
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 7,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 33,
+          "received_bytes": 534706,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 99189517,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 541106,
+          "sent_datagrams": 438,
+          "received_bytes": 10433,
+          "received_datagrams": 33,
+          "kcp_retransmits": 2
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004365,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004915999999999999,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 52175,
+        "server": 39170,
+        "relay": 47997
+      },
+      "relay": {
+        "seen": [
+          438,
+          33
+        ],
+        "dropped": [
+          5,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.040855275058956
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 7,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10481,
+          "sent_datagrams": 34,
+          "received_bytes": 537266,
+          "received_datagrams": 436,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 100215805,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 543666,
+          "sent_datagrams": 441,
+          "received_bytes": 10481,
+          "received_datagrams": 34,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004338,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005118999999999999,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 38430,
+        "server": 45401,
+        "relay": 41262
+      },
+      "relay": {
+        "seen": [
+          441,
+          34
+        ],
+        "dropped": [
+          5,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 4.989232985755091
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 8,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10841,
+          "sent_datagrams": 33,
+          "received_bytes": 558954,
+          "received_datagrams": 450,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 83808155,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 565403,
+          "sent_datagrams": 456,
+          "received_bytes": 10457,
+          "received_datagrams": 32,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004706,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004896,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 59484,
+        "server": 37761,
+        "relay": 48965
+      },
+      "relay": {
+        "seen": [
+          456,
+          33
+        ],
+        "dropped": [
+          6,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.966006530032788
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 8,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10769,
+          "sent_datagrams": 33,
+          "received_bytes": 553994,
+          "received_datagrams": 447,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 84145122,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 560394,
+          "sent_datagrams": 452,
+          "received_bytes": 10385,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003973,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005025,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 33638,
+        "server": 44064,
+        "relay": 55013
+      },
+      "relay": {
+        "seen": [
+          452,
+          33
+        ],
+        "dropped": [
+          5,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.942115099672682
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 8,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 537218,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 84669185,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 543618,
+          "sent_datagrams": 439,
+          "received_bytes": 10361,
+          "received_datagrams": 431,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.002901,
+          "system_s": 0.0028829999999999997,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005271,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 36318,
+        "server": 55527,
+        "relay": 57568
+      },
+      "relay": {
+        "seen": [
+          439,
+          434
+        ],
+        "dropped": [
+          5,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.90533616214683
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 8,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10457,
+          "sent_datagrams": 435,
+          "received_bytes": 538498,
+          "received_datagrams": 435,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 93646069,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 544898,
+          "sent_datagrams": 440,
+          "received_bytes": 10385,
+          "received_datagrams": 432,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005634,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0053289999999999995,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 42311,
+        "server": 51567,
+        "relay": 41867
+      },
+      "relay": {
+        "seen": [
+          440,
+          435
+        ],
+        "dropped": [
+          5,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.3392524143218445
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 9,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10505,
+          "sent_datagrams": 437,
+          "received_bytes": 543570,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 81658881,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 547410,
+          "sent_datagrams": 440,
+          "received_bytes": 10361,
+          "received_datagrams": 431,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005778999999999999,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005358,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 33589,
+        "server": 60885,
+        "relay": 45952
+      },
+      "relay": {
+        "seen": [
+          440,
+          437
+        ],
+        "dropped": [
+          3,
+          6
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.123032717041518
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 9,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10505,
+          "sent_datagrams": 437,
+          "received_bytes": 543570,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 81946545,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 547410,
+          "sent_datagrams": 440,
+          "received_bytes": 10361,
+          "received_datagrams": 431,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005608999999999999,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0055119999999999995,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 55532,
+        "server": 52104,
+        "relay": 41448
+      },
+      "relay": {
+        "seen": [
+          440,
+          437
+        ],
+        "dropped": [
+          3,
+          6
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.101538509036592
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 9,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10337,
+          "sent_datagrams": 34,
+          "received_bytes": 534610,
+          "received_datagrams": 429,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82655457,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 538450,
+          "sent_datagrams": 432,
+          "received_bytes": 10193,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004377,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005062,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 35388,
+        "server": 42822,
+        "relay": 49038
+      },
+      "relay": {
+        "seen": [
+          432,
+          34
+        ],
+        "dropped": [
+          3,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.049207374172524
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 9,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10721,
+          "sent_datagrams": 33,
+          "received_bytes": 555090,
+          "received_datagrams": 445,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 84776770,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 558930,
+          "sent_datagrams": 448,
+          "received_bytes": 10337,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0047,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005018,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 52459,
+        "server": 38569,
+        "relay": 58545
+      },
+      "relay": {
+        "seen": [
+          448,
+          33
+        ],
+        "dropped": [
+          3,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.897842062159245
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 10,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10745,
+          "sent_datagrams": 34,
+          "received_bytes": 555114,
+          "received_datagrams": 446,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 89589616,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 562794,
+          "sent_datagrams": 452,
+          "received_bytes": 10361,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004406,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.00163,
+          "system_s": 0.00326,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 48197,
+        "server": 57864,
+        "relay": 46925
+      },
+      "relay": {
+        "seen": [
+          452,
+          34
+        ],
+        "dropped": [
+          6,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.581003941349631
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 10,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10745,
+          "sent_datagrams": 34,
+          "received_bytes": 555114,
+          "received_datagrams": 446,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82914193,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 562794,
+          "sent_datagrams": 452,
+          "received_bytes": 10361,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004543,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005305,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 53081,
+        "server": 38668,
+        "relay": 42321
+      },
+      "relay": {
+        "seen": [
+          452,
+          34
+        ],
+        "dropped": [
+          6,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.030330657623358
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 10,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10505,
+          "sent_datagrams": 437,
+          "received_bytes": 542314,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82115009,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 549994,
+          "sent_datagrams": 443,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.00598,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005331,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 41069,
+        "server": 45061,
+        "relay": 36800
+      },
+      "relay": {
+        "seen": [
+          443,
+          437
+        ],
+        "dropped": [
+          6,
+          4
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.089020826874658
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 10,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10505,
+          "sent_datagrams": 437,
+          "received_bytes": 542314,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82237361,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 549994,
+          "sent_datagrams": 443,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.006344,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.001821,
+          "system_s": 0.00363,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 32768,
+        "server": 49385,
+        "relay": 41836
+      },
+      "relay": {
+        "seen": [
+          443,
+          437
+        ],
+        "dropped": [
+          6,
+          4
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.079961636901262
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 11,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 538474,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 86167720,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 543619,
+          "sent_datagrams": 439,
+          "received_bytes": 10385,
+          "received_datagrams": 432,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.00582,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002727,
+          "system_s": 0.0027619999999999997,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 51270,
+        "server": 53147,
+        "relay": 41642
+      },
+      "relay": {
+        "seen": [
+          439,
+          434
+        ],
+        "dropped": [
+          5,
+          2
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.8026369967779114
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 11,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 538474,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 84924786,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 543619,
+          "sent_datagrams": 439,
+          "received_bytes": 10385,
+          "received_datagrams": 432,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003145,
+          "system_s": 0.003094,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005332,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 49363,
+        "server": 52321,
+        "relay": 39331
+      },
+      "relay": {
+        "seen": [
+          439,
+          434
+        ],
+        "dropped": [
+          5,
+          2
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.887562672221511
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 11,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10361,
+          "sent_datagrams": 32,
+          "received_bytes": 534634,
+          "received_datagrams": 430,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82565571,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539754,
+          "sent_datagrams": 434,
+          "received_bytes": 10361,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004509,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003116,
+          "system_s": 0.001553,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 54455,
+        "server": 56602,
+        "relay": 58589
+      },
+      "relay": {
+        "seen": [
+          434,
+          32
+        ],
+        "dropped": [
+          4,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.055792916396109
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 11,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10361,
+          "sent_datagrams": 32,
+          "received_bytes": 534634,
+          "received_datagrams": 430,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 84891046,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539754,
+          "sent_datagrams": 434,
+          "received_bytes": 10361,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.002059,
+          "system_s": 0.002062,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004502,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 49518,
+        "server": 33142,
+        "relay": 54799
+      },
+      "relay": {
+        "seen": [
+          434,
+          32
+        ],
+        "dropped": [
+          4,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 313568,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.8899026877345815
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 12,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10409,
+          "sent_datagrams": 33,
+          "received_bytes": 535938,
+          "received_datagrams": 432,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 63596033,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 538498,
+          "sent_datagrams": 434,
+          "received_bytes": 10409,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004129,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002619,
+          "system_s": 0.00263,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 51959,
+        "server": 35660,
+        "relay": 51844
+      },
+      "relay": {
+        "seen": [
+          434,
+          33
+        ],
+        "dropped": [
+          2,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.862125614030045
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 12,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10409,
+          "sent_datagrams": 32,
+          "received_bytes": 535938,
+          "received_datagrams": 432,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 62172295,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 538498,
+          "sent_datagrams": 434,
+          "received_bytes": 10409,
+          "received_datagrams": 32,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004136,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004672,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 45130,
+        "server": 58418,
+        "relay": 42755
+      },
+      "relay": {
+        "seen": [
+          434,
+          32
+        ],
+        "dropped": [
+          2,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 8.042167335145018
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 12,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10481,
+          "sent_datagrams": 436,
+          "received_bytes": 539778,
+          "received_datagrams": 436,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 63012506,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 542338,
+          "sent_datagrams": 438,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.005578,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005337,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 54603,
+        "server": 44997,
+        "relay": 46116
+      },
+      "relay": {
+        "seen": [
+          438,
+          436
+        ],
+        "dropped": [
+          2,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.934932789373589
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 12,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10481,
+          "sent_datagrams": 436,
+          "received_bytes": 539778,
+          "received_datagrams": 436,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 65779001,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 542338,
+          "sent_datagrams": 438,
+          "received_bytes": 10409,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.005196999999999999,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0052759999999999994,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 36778,
+        "server": 40427,
+        "relay": 42349
+      },
+      "relay": {
+        "seen": [
+          438,
+          436
+        ],
+        "dropped": [
+          2,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.601209997093146
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 13,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10601,
+          "sent_datagrams": 441,
+          "received_bytes": 544922,
+          "received_datagrams": 441,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 85051797,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 548762,
+          "sent_datagrams": 444,
+          "received_bytes": 10505,
+          "received_datagrams": 437,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005934,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005568,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 38583,
+        "server": 33586,
+        "relay": 42710
+      },
+      "relay": {
+        "seen": [
+          444,
+          441
+        ],
+        "dropped": [
+          3,
+          4
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.878770556723216
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 13,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 11153,
+          "sent_datagrams": 464,
+          "received_bytes": 573554,
+          "received_datagrams": 464,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 104284174,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 577394,
+          "sent_datagrams": 467,
+          "received_bytes": 11057,
+          "received_datagrams": 460,
+          "kcp_retransmits": 25
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003104,
+          "system_s": 0.003189,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006409,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 41558,
+        "server": 41852,
+        "relay": 38159
+      },
+      "relay": {
+        "seen": [
+          467,
+          464
+        ],
+        "dropped": [
+          3,
+          4
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 4.79459136340285
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 13,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10457,
+          "sent_datagrams": 33,
+          "received_bytes": 537242,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 82532372,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 541082,
+          "sent_datagrams": 437,
+          "received_bytes": 10457,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0044139999999999995,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002619,
+          "system_s": 0.00259,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 39651,
+        "server": 33572,
+        "relay": 56603
+      },
+      "relay": {
+        "seen": [
+          437,
+          33
+        ],
+        "dropped": [
+          3,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 6.058228885024654
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 13,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 33,
+          "received_bytes": 535962,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 85194127,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539802,
+          "sent_datagrams": 436,
+          "received_bytes": 10433,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0020169999999999997,
+          "system_s": 0.0019909999999999997,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0026,
+          "system_s": 0.002656,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 45978,
+        "server": 53702,
+        "relay": 49412
+      },
+      "relay": {
+        "seen": [
+          436,
+          33
+        ],
+        "dropped": [
+          3,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.868949158901528
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 14,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10457,
+          "sent_datagrams": 33,
+          "received_bytes": 537242,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 85516109,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 542362,
+          "sent_datagrams": 438,
+          "received_bytes": 10457,
+          "received_datagrams": 33,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004252,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004781,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 57445,
+        "server": 56202,
+        "relay": 45713
+      },
+      "relay": {
+        "seen": [
+          438,
+          33
+        ],
+        "dropped": [
+          4,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.846851614822653
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 14,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10457,
+          "sent_datagrams": 34,
+          "received_bytes": 537242,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 87597763,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 542362,
+          "sent_datagrams": 438,
+          "received_bytes": 10457,
+          "received_datagrams": 34,
+          "kcp_retransmits": 1
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004444,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.00518,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 34368,
+        "server": 57938,
+        "relay": 39107
+      },
+      "relay": {
+        "seen": [
+          438,
+          34
+        ],
+        "dropped": [
+          4,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.707908317247782
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 14,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10481,
+          "sent_datagrams": 436,
+          "received_bytes": 538522,
+          "received_datagrams": 436,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 102227530,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 543642,
+          "sent_datagrams": 440,
+          "received_bytes": 10457,
+          "received_datagrams": 435,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005856,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005469,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 47751,
+        "server": 36175,
+        "relay": 44739
+      },
+      "relay": {
+        "seen": [
+          440,
+          436
+        ],
+        "dropped": [
+          4,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 4.891050385351186
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 14,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10481,
+          "sent_datagrams": 436,
+          "received_bytes": 538522,
+          "received_datagrams": 436,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 104973049,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 543642,
+          "sent_datagrams": 440,
+          "received_bytes": 10457,
+          "received_datagrams": 435,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0057669999999999996,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005735,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 44394,
+        "server": 54476,
+        "relay": 39045
+      },
+      "relay": {
+        "seen": [
+          440,
+          436
+        ],
+        "dropped": [
+          4,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 314848,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 4.76312734328599
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 15,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10553,
+          "sent_datagrams": 439,
+          "received_bytes": 538594,
+          "received_datagrams": 439,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 61332814,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539874,
+          "sent_datagrams": 440,
+          "received_bytes": 10361,
+          "received_datagrams": 431,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.00549,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0017079999999999999,
+          "system_s": 0.003518,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 39387,
+        "server": 52487,
+        "relay": 52981
+      },
+      "relay": {
+        "seen": [
+          440,
+          439
+        ],
+        "dropped": [
+          1,
+          8
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 317408,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 8.152242941274471
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 15,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10553,
+          "sent_datagrams": 439,
+          "received_bytes": 538594,
+          "received_datagrams": 439,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 63449464,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 539874,
+          "sent_datagrams": 440,
+          "received_bytes": 10361,
+          "received_datagrams": 431,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.002828,
+          "system_s": 0.0028339999999999997,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005209,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 44614,
+        "server": 53538,
+        "relay": 60361
+      },
+      "relay": {
+        "seen": [
+          440,
+          439
+        ],
+        "dropped": [
+          1,
+          8
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 317408,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.880287215665053
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 15,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10865,
+          "sent_datagrams": 32,
+          "received_bytes": 554090,
+          "received_datagrams": 451,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 64012927,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 555370,
+          "sent_datagrams": 452,
+          "received_bytes": 10481,
+          "received_datagrams": 31,
+          "kcp_retransmits": 16
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.00482,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002441,
+          "system_s": 0.0024449999999999997,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 34409,
+        "server": 39239,
+        "relay": 48290
+      },
+      "relay": {
+        "seen": [
+          452,
+          32
+        ],
+        "dropped": [
+          1,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 317408,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.810922315737882
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 15,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10865,
+          "sent_datagrams": 33,
+          "received_bytes": 555234,
+          "received_datagrams": 451,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 64960406,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 556514,
+          "sent_datagrams": 452,
+          "received_bytes": 10481,
+          "received_datagrams": 32,
+          "kcp_retransmits": 16
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004125,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004768,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 59583,
+        "server": 60795,
+        "relay": 38131
+      },
+      "relay": {
+        "seen": [
+          452,
+          33
+        ],
+        "dropped": [
+          1,
+          1
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 317408,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 7.69699622874894
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 16,
+      "protocol": "ikcp_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10361,
+          "sent_datagrams": 33,
+          "received_bytes": 534634,
+          "received_datagrams": 430,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 86508668,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 544874,
+          "sent_datagrams": 438,
+          "received_bytes": 10361,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0044599999999999996,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004332,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 40345,
+        "server": 37456,
+        "relay": 54539
+      },
+      "relay": {
+        "seen": [
+          438,
+          33
+        ],
+        "dropped": [
+          8,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.7797676413189025
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 16,
+      "protocol": "netz_batch",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_batch",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10385,
+          "sent_datagrams": 33,
+          "received_bytes": 535914,
+          "received_datagrams": 431,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_batch",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 83593563,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 546154,
+          "sent_datagrams": 439,
+          "received_bytes": 10385,
+          "received_datagrams": 33,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.004266,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004899,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 40135,
+        "server": 41160,
+        "relay": 40630
+      },
+      "relay": {
+        "seen": [
+          439,
+          33
+        ],
+        "dropped": [
+          8,
+          0
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.981321791487701
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 16,
+      "protocol": "ikcp_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "ikcp_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10433,
+          "sent_datagrams": 434,
+          "received_bytes": 538474,
+          "received_datagrams": 434,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "ikcp_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 86556646,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 548714,
+          "sent_datagrams": 442,
+          "received_bytes": 10361,
+          "received_datagrams": 431,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.005693,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.006025,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 50940,
+        "server": 60380,
+        "relay": 38595
+      },
+      "relay": {
+        "seen": [
+          442,
+          434
+        ],
+        "dropped": [
+          8,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.776563939411423
+    },
+    {
+      "condition": "rtt20_loss1",
+      "pair": 16,
+      "protocol": "netz_immediate",
+      "mode": "bulk",
+      "payload": 32768,
+      "records": {
+        "server": {
+          "protocol": "netz_immediate",
+          "role": "server",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10409,
+          "sent_datagrams": 433,
+          "received_bytes": 537194,
+          "received_datagrams": 433,
+          "kcp_retransmits": 0
+        },
+        "client": {
+          "protocol": "netz_immediate",
+          "role": "client",
+          "mode": "bulk",
+          "iterations": 1,
+          "warmup": 0,
+          "payload_bytes": 32768,
+          "total_bytes": 524288,
+          "checksum": 66839800,
+          "elapsed_ns": 85736401,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 547434,
+          "sent_datagrams": 441,
+          "received_bytes": 10337,
+          "received_datagrams": 430,
+          "kcp_retransmits": 0
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.0057209999999999995,
+          "max_rss_kib": 24192
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005229,
+          "system_s": 0.0,
+          "max_rss_kib": 24192
+        }
+      },
+      "write_rate_configs": {
+        "server": null,
+        "client": null
+      },
+      "ports": {
+        "client": 57512,
+        "server": 46451,
+        "relay": 56931
+      },
+      "relay": {
+        "seen": [
+          441,
+          433
+        ],
+        "dropped": [
+          8,
+          3
+        ],
+        "queue_dropped": [
+          0,
+          0
+        ],
+        "burst_dropped": [
+          0,
+          0
+        ],
+        "peak_queued_bytes": 311008,
+        "bandwidth_bytes_s": 0,
+        "queue_limit_bytes": 0,
+        "burst_every": 0,
+        "burst_length": 0,
+        "burst_phase": 0,
+        "reorder_ms": 0.0,
+        "shared_bandwidth": false
+      },
+      "throughput_mib_s": 5.831828653502729
+    }
+  ],
+  "load_after": [
+    17.8466796875,
+    15.892578125,
+    17.05419921875
+  ],
+  "summary": [
+    {
+      "condition": "rtt20_loss1",
+      "mode": "bulk",
+      "payload": 32768,
+      "policy": "immediate",
+      "pairs": 16,
+      "netz_median": 6.05085081788784,
+      "ikcp_median": 6.062487950316653,
+      "paired_speedup": 1.0004701859046579,
+      "wins": 8,
+      "bootstrap_median_ci95": [
+        0.9756227846237886,
+        1.0219634536022946
+      ]
+    },
+    {
+      "condition": "rtt20_loss1",
+      "mode": "bulk",
+      "payload": 32768,
+      "policy": "batch",
+      "pairs": 16,
+      "netz_median": 6.0397690158979405,
+      "ikcp_median": 5.931924296096016,
+      "paired_speedup": 1.0188506241021975,
+      "wins": 12,
+      "bootstrap_median_ci95": [
+        1.000685814113429,
+        1.0302081160581151
+      ]
+    }
+  ]
+}

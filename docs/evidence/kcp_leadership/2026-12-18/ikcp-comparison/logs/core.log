@@ -1,0 +1,661 @@
+RUN loopback echo 64 r1 netz_immediate
+PASS netz_immediate 0.0217
+RUN loopback echo 64 r1 ikcp_immediate
+PASS ikcp_immediate 0.0218
+RUN loopback echo 64 r1 netz_batch
+PASS netz_batch 0.0177
+RUN loopback echo 64 r1 ikcp_batch
+PASS ikcp_batch 0.0174
+RUN loopback echo 64 r2 ikcp_batch
+PASS ikcp_batch 0.0160
+RUN loopback echo 64 r2 netz_batch
+PASS netz_batch 0.0160
+RUN loopback echo 64 r2 ikcp_immediate
+PASS ikcp_immediate 0.0216
+RUN loopback echo 64 r2 netz_immediate
+PASS netz_immediate 0.0220
+RUN loopback echo 64 r3 netz_immediate
+PASS netz_immediate 0.0223
+RUN loopback echo 64 r3 ikcp_immediate
+PASS ikcp_immediate 0.0226
+RUN loopback echo 64 r3 netz_batch
+PASS netz_batch 0.0165
+RUN loopback echo 64 r3 ikcp_batch
+PASS ikcp_batch 0.0197
+RUN loopback echo 64 r4 ikcp_batch
+PASS ikcp_batch 0.0159
+RUN loopback echo 64 r4 netz_batch
+PASS netz_batch 0.0159
+RUN loopback echo 64 r4 ikcp_immediate
+PASS ikcp_immediate 0.0230
+RUN loopback echo 64 r4 netz_immediate
+PASS netz_immediate 0.0225
+RUN loopback echo 64 r5 netz_immediate
+PASS netz_immediate 0.0219
+RUN loopback echo 64 r5 ikcp_immediate
+PASS ikcp_immediate 0.0219
+RUN loopback echo 64 r5 netz_batch
+PASS netz_batch 0.0158
+RUN loopback echo 64 r5 ikcp_batch
+PASS ikcp_batch 0.0152
+RUN loopback echo 64 r6 ikcp_batch
+PASS ikcp_batch 0.0165
+RUN loopback echo 64 r6 netz_batch
+PASS netz_batch 0.0156
+RUN loopback echo 64 r6 ikcp_immediate
+PASS ikcp_immediate 0.0219
+RUN loopback echo 64 r6 netz_immediate
+PASS netz_immediate 0.0216
+RUN loopback echo 64 r7 netz_immediate
+PASS netz_immediate 0.0218
+RUN loopback echo 64 r7 ikcp_immediate
+PASS ikcp_immediate 0.0218
+RUN loopback echo 64 r7 netz_batch
+PASS netz_batch 0.0157
+RUN loopback echo 64 r7 ikcp_batch
+PASS ikcp_batch 0.0158
+RUN loopback echo 64 r8 ikcp_batch
+PASS ikcp_batch 0.0158
+RUN loopback echo 64 r8 netz_batch
+PASS netz_batch 0.0158
+RUN loopback echo 64 r8 ikcp_immediate
+PASS ikcp_immediate 0.0217
+RUN loopback echo 64 r8 netz_immediate
+PASS netz_immediate 0.0218
+RUN loopback echo 1024 r1 netz_immediate
+PASS netz_immediate 0.0228
+RUN loopback echo 1024 r1 ikcp_immediate
+PASS ikcp_immediate 0.0231
+RUN loopback echo 1024 r1 netz_batch
+PASS netz_batch 0.0164
+RUN loopback echo 1024 r1 ikcp_batch
+PASS ikcp_batch 0.0168
+RUN loopback echo 1024 r2 ikcp_batch
+PASS ikcp_batch 0.0171
+RUN loopback echo 1024 r2 netz_batch
+PASS netz_batch 0.0184
+RUN loopback echo 1024 r2 ikcp_immediate
+PASS ikcp_immediate 0.0254
+RUN loopback echo 1024 r2 netz_immediate
+PASS netz_immediate 0.0220
+RUN loopback echo 1024 r3 netz_immediate
+PASS netz_immediate 0.0224
+RUN loopback echo 1024 r3 ikcp_immediate
+PASS ikcp_immediate 0.0225
+RUN loopback echo 1024 r3 netz_batch
+PASS netz_batch 0.0168
+RUN loopback echo 1024 r3 ikcp_batch
+PASS ikcp_batch 0.0171
+RUN loopback echo 1024 r4 ikcp_batch
+PASS ikcp_batch 0.0176
+RUN loopback echo 1024 r4 netz_batch
+PASS netz_batch 0.0170
+RUN loopback echo 1024 r4 ikcp_immediate
+PASS ikcp_immediate 0.0244
+RUN loopback echo 1024 r4 netz_immediate
+PASS netz_immediate 0.0229
+RUN loopback echo 1024 r5 netz_immediate
+PASS netz_immediate 0.0240
+RUN loopback echo 1024 r5 ikcp_immediate
+PASS ikcp_immediate 0.0225
+RUN loopback echo 1024 r5 netz_batch
+PASS netz_batch 0.0170
+RUN loopback echo 1024 r5 ikcp_batch
+PASS ikcp_batch 0.0172
+RUN loopback echo 1024 r6 ikcp_batch
+PASS ikcp_batch 0.0166
+RUN loopback echo 1024 r6 netz_batch
+PASS netz_batch 0.0165
+RUN loopback echo 1024 r6 ikcp_immediate
+PASS ikcp_immediate 0.0221
+RUN loopback echo 1024 r6 netz_immediate
+PASS netz_immediate 0.0221
+RUN loopback echo 1024 r7 netz_immediate
+PASS netz_immediate 0.0234
+RUN loopback echo 1024 r7 ikcp_immediate
+PASS ikcp_immediate 0.0227
+RUN loopback echo 1024 r7 netz_batch
+PASS netz_batch 0.0183
+RUN loopback echo 1024 r7 ikcp_batch
+PASS ikcp_batch 0.0175
+RUN loopback echo 1024 r8 ikcp_batch
+PASS ikcp_batch 0.0170
+RUN loopback echo 1024 r8 netz_batch
+PASS netz_batch 0.0171
+RUN loopback echo 1024 r8 ikcp_immediate
+PASS ikcp_immediate 0.0228
+RUN loopback echo 1024 r8 netz_immediate
+PASS netz_immediate 0.0228
+RUN loopback bulk 32768 r1 netz_immediate
+PASS netz_immediate 194.1540
+RUN loopback bulk 32768 r1 ikcp_immediate
+PASS ikcp_immediate 143.7633
+RUN loopback bulk 32768 r1 netz_batch
+PASS netz_batch 225.3123
+RUN loopback bulk 32768 r1 ikcp_batch
+PASS ikcp_batch 296.7189
+RUN loopback bulk 32768 r2 ikcp_batch
+PASS ikcp_batch 312.9751
+RUN loopback bulk 32768 r2 netz_batch
+PASS netz_batch 318.7772
+RUN loopback bulk 32768 r2 ikcp_immediate
+PASS ikcp_immediate 141.7102
+RUN loopback bulk 32768 r2 netz_immediate
+PASS netz_immediate 192.9943
+RUN loopback bulk 32768 r3 netz_immediate
+PASS netz_immediate 189.3853
+RUN loopback bulk 32768 r3 ikcp_immediate
+PASS ikcp_immediate 144.5043
+RUN loopback bulk 32768 r3 netz_batch
+PASS netz_batch 309.2012
+RUN loopback bulk 32768 r3 ikcp_batch
+PASS ikcp_batch 325.2804
+RUN loopback bulk 32768 r4 ikcp_batch
+PASS ikcp_batch 294.7967
+RUN loopback bulk 32768 r4 netz_batch
+PASS netz_batch 313.5941
+RUN loopback bulk 32768 r4 ikcp_immediate
+PASS ikcp_immediate 120.8259
+RUN loopback bulk 32768 r4 netz_immediate
+PASS netz_immediate 183.0328
+RUN loopback bulk 32768 r5 netz_immediate
+PASS netz_immediate 181.1699
+RUN loopback bulk 32768 r5 ikcp_immediate
+PASS ikcp_immediate 147.3173
+RUN loopback bulk 32768 r5 netz_batch
+PASS netz_batch 312.5702
+RUN loopback bulk 32768 r5 ikcp_batch
+PASS ikcp_batch 319.5722
+RUN loopback bulk 32768 r6 ikcp_batch
+PASS ikcp_batch 309.4687
+RUN loopback bulk 32768 r6 netz_batch
+PASS netz_batch 309.5778
+RUN loopback bulk 32768 r6 ikcp_immediate
+PASS ikcp_immediate 151.7672
+RUN loopback bulk 32768 r6 netz_immediate
+PASS netz_immediate 192.8033
+RUN loopback bulk 32768 r7 netz_immediate
+PASS netz_immediate 182.7046
+RUN loopback bulk 32768 r7 ikcp_immediate
+PASS ikcp_immediate 150.9184
+RUN loopback bulk 32768 r7 netz_batch
+PASS netz_batch 324.0003
+RUN loopback bulk 32768 r7 ikcp_batch
+PASS ikcp_batch 318.3685
+RUN loopback bulk 32768 r8 ikcp_batch
+PASS ikcp_batch 302.5375
+RUN loopback bulk 32768 r8 netz_batch
+PASS netz_batch 316.5525
+RUN loopback bulk 32768 r8 ikcp_immediate
+PASS ikcp_immediate 152.8267
+RUN loopback bulk 32768 r8 netz_immediate
+PASS netz_immediate 178.7004
+RUN rtt20 echo 64 r1 netz_immediate
+PASS netz_immediate 20.2304
+RUN rtt20 echo 64 r1 ikcp_immediate
+PASS ikcp_immediate 20.1898
+RUN rtt20 echo 64 r1 netz_batch
+PASS netz_batch 20.2495
+RUN rtt20 echo 64 r1 ikcp_batch
+PASS ikcp_batch 20.2157
+RUN rtt20 echo 64 r2 ikcp_batch
+PASS ikcp_batch 20.2397
+RUN rtt20 echo 64 r2 netz_batch
+PASS netz_batch 20.2400
+RUN rtt20 echo 64 r2 ikcp_immediate
+PASS ikcp_immediate 20.2641
+RUN rtt20 echo 64 r2 netz_immediate
+PASS netz_immediate 20.2896
+RUN rtt20 echo 64 r3 netz_immediate
+PASS netz_immediate 20.3635
+RUN rtt20 echo 64 r3 ikcp_immediate
+PASS ikcp_immediate 20.2687
+RUN rtt20 echo 64 r3 netz_batch
+PASS netz_batch 20.2042
+RUN rtt20 echo 64 r3 ikcp_batch
+PASS ikcp_batch 20.2547
+RUN rtt20 echo 64 r4 ikcp_batch
+PASS ikcp_batch 20.1962
+RUN rtt20 echo 64 r4 netz_batch
+PASS netz_batch 20.2438
+RUN rtt20 echo 64 r4 ikcp_immediate
+PASS ikcp_immediate 20.1969
+RUN rtt20 echo 64 r4 netz_immediate
+PASS netz_immediate 20.2472
+RUN rtt20 echo 64 r5 netz_immediate
+PASS netz_immediate 20.1942
+RUN rtt20 echo 64 r5 ikcp_immediate
+PASS ikcp_immediate 20.2296
+RUN rtt20 echo 64 r5 netz_batch
+PASS netz_batch 20.2333
+RUN rtt20 echo 64 r5 ikcp_batch
+PASS ikcp_batch 20.2604
+RUN rtt20 echo 64 r6 ikcp_batch
+PASS ikcp_batch 20.2216
+RUN rtt20 echo 64 r6 netz_batch
+PASS netz_batch 20.2527
+RUN rtt20 echo 64 r6 ikcp_immediate
+PASS ikcp_immediate 20.1912
+RUN rtt20 echo 64 r6 netz_immediate
+PASS netz_immediate 20.2839
+RUN rtt20 echo 64 r7 netz_immediate
+PASS netz_immediate 20.2074
+RUN rtt20 echo 64 r7 ikcp_immediate
+PASS ikcp_immediate 20.2620
+RUN rtt20 echo 64 r7 netz_batch
+PASS netz_batch 20.2221
+RUN rtt20 echo 64 r7 ikcp_batch
+PASS ikcp_batch 20.2251
+RUN rtt20 echo 64 r8 ikcp_batch
+PASS ikcp_batch 20.2116
+RUN rtt20 echo 64 r8 netz_batch
+PASS netz_batch 20.2648
+RUN rtt20 echo 64 r8 ikcp_immediate
+PASS ikcp_immediate 20.2457
+RUN rtt20 echo 64 r8 netz_immediate
+PASS netz_immediate 20.2025
+RUN rtt20 bulk 32768 r1 netz_immediate
+PASS netz_immediate 11.7736
+RUN rtt20 bulk 32768 r1 ikcp_immediate
+PASS ikcp_immediate 11.7540
+RUN rtt20 bulk 32768 r1 netz_batch
+PASS netz_batch 11.8309
+RUN rtt20 bulk 32768 r1 ikcp_batch
+PASS ikcp_batch 12.0633
+RUN rtt20 bulk 32768 r2 ikcp_batch
+PASS ikcp_batch 12.0481
+RUN rtt20 bulk 32768 r2 netz_batch
+PASS netz_batch 11.5345
+RUN rtt20 bulk 32768 r2 ikcp_immediate
+PASS ikcp_immediate 11.7397
+RUN rtt20 bulk 32768 r2 netz_immediate
+PASS netz_immediate 11.7258
+RUN rtt20 bulk 32768 r3 netz_immediate
+PASS netz_immediate 11.7072
+RUN rtt20 bulk 32768 r3 ikcp_immediate
+PASS ikcp_immediate 11.6864
+RUN rtt20 bulk 32768 r3 netz_batch
+PASS netz_batch 11.8109
+RUN rtt20 bulk 32768 r3 ikcp_batch
+PASS ikcp_batch 12.0846
+RUN rtt20 bulk 32768 r4 ikcp_batch
+PASS ikcp_batch 12.0839
+RUN rtt20 bulk 32768 r4 netz_batch
+PASS netz_batch 12.0796
+RUN rtt20 bulk 32768 r4 ikcp_immediate
+PASS ikcp_immediate 11.7664
+RUN rtt20 bulk 32768 r4 netz_immediate
+PASS netz_immediate 11.5461
+RUN rtt20 bulk 32768 r5 netz_immediate
+PASS netz_immediate 11.7485
+RUN rtt20 bulk 32768 r5 ikcp_immediate
+PASS ikcp_immediate 11.7844
+RUN rtt20 bulk 32768 r5 netz_batch
+PASS netz_batch 11.8008
+RUN rtt20 bulk 32768 r5 ikcp_batch
+PASS ikcp_batch 12.0518
+RUN rtt20 bulk 32768 r6 ikcp_batch
+PASS ikcp_batch 12.0062
+RUN rtt20 bulk 32768 r6 netz_batch
+PASS netz_batch 11.6314
+RUN rtt20 bulk 32768 r6 ikcp_immediate
+PASS ikcp_immediate 11.7056
+RUN rtt20 bulk 32768 r6 netz_immediate
+PASS netz_immediate 11.3785
+RUN rtt20 bulk 32768 r7 netz_immediate
+PASS netz_immediate 10.4310
+RUN rtt20 bulk 32768 r7 ikcp_immediate
+PASS ikcp_immediate 11.5057
+RUN rtt20 bulk 32768 r7 netz_batch
+PASS netz_batch 11.8976
+RUN rtt20 bulk 32768 r7 ikcp_batch
+PASS ikcp_batch 12.0376
+RUN rtt20 bulk 32768 r8 ikcp_batch
+PASS ikcp_batch 12.0543
+RUN rtt20 bulk 32768 r8 netz_batch
+PASS netz_batch 11.6497
+RUN rtt20 bulk 32768 r8 ikcp_immediate
+PASS ikcp_immediate 11.7819
+RUN rtt20 bulk 32768 r8 netz_immediate
+PASS netz_immediate 11.3549
+RUN rtt20_loss1 echo 64 r1 netz_immediate
+PASS netz_immediate 20.2668
+RUN rtt20_loss1 echo 64 r1 ikcp_immediate
+PASS ikcp_immediate 20.1842
+RUN rtt20_loss1 echo 64 r1 netz_batch
+PASS netz_batch 20.2604
+RUN rtt20_loss1 echo 64 r1 ikcp_batch
+PASS ikcp_batch 20.2348
+RUN rtt20_loss1 echo 64 r2 ikcp_batch
+PASS ikcp_batch 20.2294
+RUN rtt20_loss1 echo 64 r2 netz_batch
+PASS netz_batch 20.2320
+RUN rtt20_loss1 echo 64 r2 ikcp_immediate
+PASS ikcp_immediate 20.2620
+RUN rtt20_loss1 echo 64 r2 netz_immediate
+PASS netz_immediate 20.2716
+RUN rtt20_loss1 echo 64 r3 netz_immediate
+PASS netz_immediate 20.2592
+RUN rtt20_loss1 echo 64 r3 ikcp_immediate
+PASS ikcp_immediate 20.2339
+RUN rtt20_loss1 echo 64 r3 netz_batch
+PASS netz_batch 20.3396
+RUN rtt20_loss1 echo 64 r3 ikcp_batch
+PASS ikcp_batch 20.2457
+RUN rtt20_loss1 echo 64 r4 ikcp_batch
+PASS ikcp_batch 20.3052
+RUN rtt20_loss1 echo 64 r4 netz_batch
+PASS netz_batch 20.2478
+RUN rtt20_loss1 echo 64 r4 ikcp_immediate
+PASS ikcp_immediate 20.3820
+RUN rtt20_loss1 echo 64 r4 netz_immediate
+PASS netz_immediate 20.2630
+RUN rtt20_loss1 echo 64 r5 netz_immediate
+PASS netz_immediate 20.2270
+RUN rtt20_loss1 echo 64 r5 ikcp_immediate
+PASS ikcp_immediate 20.2249
+RUN rtt20_loss1 echo 64 r5 netz_batch
+PASS netz_batch 20.1860
+RUN rtt20_loss1 echo 64 r5 ikcp_batch
+PASS ikcp_batch 20.2505
+RUN rtt20_loss1 echo 64 r6 ikcp_batch
+PASS ikcp_batch 20.1965
+RUN rtt20_loss1 echo 64 r6 netz_batch
+PASS netz_batch 20.3487
+RUN rtt20_loss1 echo 64 r6 ikcp_immediate
+PASS ikcp_immediate 20.1724
+RUN rtt20_loss1 echo 64 r6 netz_immediate
+PASS netz_immediate 20.2391
+RUN rtt20_loss1 echo 64 r7 netz_immediate
+PASS netz_immediate 20.1768
+RUN rtt20_loss1 echo 64 r7 ikcp_immediate
+PASS ikcp_immediate 20.2186
+RUN rtt20_loss1 echo 64 r7 netz_batch
+PASS netz_batch 20.1723
+RUN rtt20_loss1 echo 64 r7 ikcp_batch
+PASS ikcp_batch 20.2092
+RUN rtt20_loss1 echo 64 r8 ikcp_batch
+PASS ikcp_batch 20.1904
+RUN rtt20_loss1 echo 64 r8 netz_batch
+PASS netz_batch 20.2213
+RUN rtt20_loss1 echo 64 r8 ikcp_immediate
+PASS ikcp_immediate 20.2195
+RUN rtt20_loss1 echo 64 r8 netz_immediate
+PASS netz_immediate 20.1856
+RUN rtt20_loss1 bulk 32768 r1 netz_immediate
+PASS netz_immediate 5.6172
+RUN rtt20_loss1 bulk 32768 r1 ikcp_immediate
+PASS ikcp_immediate 6.0816
+RUN rtt20_loss1 bulk 32768 r1 netz_batch
+PASS netz_batch 5.9948
+RUN rtt20_loss1 bulk 32768 r1 ikcp_batch
+PASS ikcp_batch 6.0642
+RUN rtt20_loss1 bulk 32768 r2 ikcp_batch
+PASS ikcp_batch 6.1170
+RUN rtt20_loss1 bulk 32768 r2 netz_batch
+PASS netz_batch 7.8907
+RUN rtt20_loss1 bulk 32768 r2 ikcp_immediate
+PASS ikcp_immediate 7.9686
+RUN rtt20_loss1 bulk 32768 r2 netz_immediate
+PASS netz_immediate 7.8049
+RUN rtt20_loss1 bulk 32768 r3 netz_immediate
+PASS netz_immediate 7.9116
+RUN rtt20_loss1 bulk 32768 r3 ikcp_immediate
+PASS ikcp_immediate 8.0079
+RUN rtt20_loss1 bulk 32768 r3 netz_batch
+PASS netz_batch 7.1911
+RUN rtt20_loss1 bulk 32768 r3 ikcp_batch
+PASS ikcp_batch 7.9323
+RUN rtt20_loss1 bulk 32768 r4 ikcp_batch
+PASS ikcp_batch 7.9207
+RUN rtt20_loss1 bulk 32768 r4 netz_batch
+PASS netz_batch 7.9179
+RUN rtt20_loss1 bulk 32768 r4 ikcp_immediate
+PASS ikcp_immediate 7.9122
+RUN rtt20_loss1 bulk 32768 r4 netz_immediate
+PASS netz_immediate 7.8221
+RUN rtt20_loss1 bulk 32768 r5 netz_immediate
+PASS netz_immediate 4.8664
+RUN rtt20_loss1 bulk 32768 r5 ikcp_immediate
+PASS ikcp_immediate 5.2151
+RUN rtt20_loss1 bulk 32768 r5 netz_batch
+PASS netz_batch 5.0123
+RUN rtt20_loss1 bulk 32768 r5 ikcp_batch
+PASS ikcp_batch 5.4013
+RUN rtt20_loss1 bulk 32768 r6 ikcp_batch
+PASS ikcp_batch 7.8827
+RUN rtt20_loss1 bulk 32768 r6 netz_batch
+PASS netz_batch 7.1689
+RUN rtt20_loss1 bulk 32768 r6 ikcp_immediate
+PASS ikcp_immediate 7.5994
+RUN rtt20_loss1 bulk 32768 r6 netz_immediate
+PASS netz_immediate 6.9549
+RUN rtt20_loss1 bulk 32768 r7 netz_immediate
+PASS netz_immediate 5.0417
+RUN rtt20_loss1 bulk 32768 r7 ikcp_immediate
+PASS ikcp_immediate 5.9271
+RUN rtt20_loss1 bulk 32768 r7 netz_batch
+PASS netz_batch 5.0070
+RUN rtt20_loss1 bulk 32768 r7 ikcp_batch
+PASS ikcp_batch 4.9870
+RUN rtt20_loss1 bulk 32768 r8 ikcp_batch
+PASS ikcp_batch 5.9950
+RUN rtt20_loss1 bulk 32768 r8 netz_batch
+PASS netz_batch 5.9965
+RUN rtt20_loss1 bulk 32768 r8 ikcp_immediate
+PASS ikcp_immediate 5.8221
+RUN rtt20_loss1 bulk 32768 r8 netz_immediate
+PASS netz_immediate 6.0226
+[
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "immediate",
+    "pairs": 8,
+    "netz_median": 186.20904124917246,
+    "ikcp_median": 145.91083531790798,
+    "paired_speedup": 1.2904869771962235,
+    "wins": 8,
+    "bootstrap_median_ci95": [
+      1.2106182907433614,
+      1.3618942607149012
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "batch",
+    "pairs": 8,
+    "netz_median": 313.08217789310163,
+    "ikcp_median": 311.2218960370641,
+    "paired_speedup": 1.0090211067457076,
+    "wins": 5,
+    "bootstrap_median_ci95": [
+      0.9505680875645323,
+      1.0463249318442596
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "immediate",
+    "pairs": 8,
+    "netz_median": 0.021866,
+    "ikcp_median": 0.021851500000000003,
+    "paired_speedup": 1.0044508864064439,
+    "wins": 5,
+    "bootstrap_median_ci95": [
+      0.9944921283334097,
+      1.0129119031607263
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "batch",
+    "pairs": 8,
+    "netz_median": 0.015837999999999998,
+    "ikcp_median": 0.015958,
+    "paired_speedup": 1.003227519430839,
+    "wins": 6,
+    "bootstrap_median_ci95": [
+      0.9843935538592028,
+      1.053872699386503
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "policy": "immediate",
+    "pairs": 8,
+    "netz_median": 0.022787500000000002,
+    "ikcp_median": 0.0227365,
+    "paired_speedup": 1.002835587783277,
+    "wins": 6,
+    "bootstrap_median_ci95": [
+      0.9690893544249679,
+      1.0662650602409638
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "policy": "batch",
+    "pairs": 8,
+    "netz_median": 0.0169955,
+    "ikcp_median": 0.017139500000000002,
+    "paired_speedup": 1.0101688847898591,
+    "wins": 5,
+    "bootstrap_median_ci95": [
+      0.9540718922162221,
+      1.027104572370429
+    ]
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "immediate",
+    "pairs": 8,
+    "netz_median": 11.626632831609744,
+    "ikcp_median": 11.746869219951368,
+    "paired_speedup": 0.9891169933019772,
+    "wins": 2,
+    "bootstrap_median_ci95": [
+      0.9637584988176802,
+      1.001671033983978
+    ]
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "batch",
+    "pairs": 8,
+    "netz_median": 11.805853519980726,
+    "ikcp_median": 12.053061471973123,
+    "paired_speedup": 0.9782636919360916,
+    "wins": 0,
+    "bootstrap_median_ci95": [
+      0.966435060597732,
+      0.9883716326124636
+    ]
+  },
+  {
+    "condition": "rtt20",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "immediate",
+    "pairs": 8,
+    "netz_median": 20.2388445,
+    "ikcp_median": 20.2376915,
+    "paired_speedup": 0.9983680836259783,
+    "wins": 3,
+    "bootstrap_median_ci95": [
+      0.9964282108965686,
+      1.002142263438757
+    ]
+  },
+  {
+    "condition": "rtt20",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "batch",
+    "pairs": 8,
+    "netz_median": 20.241885500000002,
+    "ikcp_median": 20.223343999999997,
+    "paired_speedup": 0.9992233839215483,
+    "wins": 3,
+    "bootstrap_median_ci95": [
+      0.9976472309604231,
+      1.001323519386828
+    ]
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "immediate",
+    "pairs": 8,
+    "netz_median": 6.4887919226600825,
+    "ikcp_median": 6.840520937117962,
+    "paired_speedup": 0.9562925997425906,
+    "wins": 1,
+    "bootstrap_median_ci95": [
+      0.9151909430355981,
+      0.9886147726171763
+    ]
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "batch",
+    "pairs": 8,
+    "netz_median": 6.582719331828063,
+    "ikcp_median": 6.090599682965635,
+    "paired_speedup": 0.9940971825766924,
+    "wins": 3,
+    "bootstrap_median_ci95": [
+      0.9172754278694513,
+      1.004009401414434
+    ]
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "immediate",
+    "pairs": 8,
+    "netz_median": 20.249145499999997,
+    "ikcp_median": 20.222195499999998,
+    "paired_speedup": 0.9997093787093512,
+    "wins": 3,
+    "bootstrap_median_ci95": [
+      0.9967064672673995,
+      1.0020737709752354
+    ]
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "batch",
+    "pairs": 8,
+    "netz_median": 20.2399375,
+    "ikcp_median": 20.232080000000003,
+    "paired_speedup": 0.9993019945978234,
+    "wins": 3,
+    "bootstrap_median_ci95": [
+      0.9954962948067609,
+      1.0028352165633898
+    ]
+  }
+]
+rc=0

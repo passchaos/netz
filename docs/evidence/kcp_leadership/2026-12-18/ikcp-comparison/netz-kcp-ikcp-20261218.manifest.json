@@ -1,0 +1,6 @@
+{
+  "source_commit": "5ef4010a653d5b370943bf7b3ac650f80ba6317f",
+  "binary_sha256": "8f00a9fd4311c36961cbf5fa2df5c4cc23985dfb5a6b4cb1cb204106bf3ec919",
+  "build_log": "docs/evidence/kcp_leadership/2026-12-18/ikcp-comparison/logs/release-build.log",
+  "optimize": "ReleaseFast"
+}

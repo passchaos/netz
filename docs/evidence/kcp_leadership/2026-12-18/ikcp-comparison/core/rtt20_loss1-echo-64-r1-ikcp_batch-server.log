@@ -1,0 +1,2 @@
+{"echo_interval_ms":0}
+{"protocol":"ikcp_batch","role":"server","mode":"echo","iterations":60,"warmup":5,"payload_bytes":64,"total_bytes":3840,"checksum":427110,"elapsed_ns":1350282216,"p50_ns":20240964,"p99_ns":57271257,"sent_bytes":7729,"sent_datagrams":77,"received_bytes":7466,"received_datagrams":72,"kcp_retransmits":4}
