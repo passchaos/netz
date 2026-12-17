@@ -258,3 +258,24 @@ pure RTT20 bulk loses 0.97624 and 25/32 scaling plus 11/13 service wire rows
 remain unfavorable. Both live upstream heads match the pins. Every remaining
 whole current-platform requirement above remains open; this experimental
 correctness checkpoint does not complete the strongest-KCP objective.
+
+
+Compact selected transmission metadata additionally passes 279 Debug and 283
+ReleaseFast/official-C tests, public authenticated FEC echo, optimized peers and
+all original 73 member offsets/848/4960/176 sizes. Fixed long profiles and actual
+assembly identify eager whole-segment reads; a direct eligibility check now
+precedes a compact metadata plan that still commits only after successful
+packing. Every ACK, retry, wrap, failed output and selected-prefix boundary is
+preserved. All 2128 final transfers and independent checks pass; all 2440
+intermediate/final/diagnostic trials and every adverse metric are preserved in
+[the complete evidence](../evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/README.md).
+Raw audit verifies 4832 peer logs and 48 lossless perf archives. Ordinary immediate
+4/64 MiB throughput gains 1.02669/1.02761 have favorable intervals; selected CPU
+rows improve, while original significant bulk losses do not repeat against the
+pre-repair reference. Native isolated N64/1024/no-FEC retains small paired
+throughput/CPU costs. No strict all-resource improvement follows. Current Go has
+30/32 proven throughput wins, but isolated N256/FEC1024 p99 remains 56.39032
+versus 18.61088 ms, 28/32 scaling wire intervals lose, and RTT20/capped RTT20
+bulk plus 11/13 service wire rows remain adverse. Live heads match both pins.
+Every remaining whole current-platform requirement above remains open; this
+experimental performance checkpoint does not complete the strongest-KCP goal.

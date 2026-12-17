@@ -1,0 +1,514 @@
+ Percent |	Source code & Disassembly of netz-kcp-transmission-fields-production for cycles:u (96 samples, percent: local period)
+-------------------------------------------------------------------------------------------------------------------------------------
+         :
+         :
+         :
+         : 3       Disassembly of section .text:
+         :
+         : 5       00000000010d6ecc <kcp.session.Session.flush>:
+    0.00 :   10d6ecc:        ldrb    w8, [x0, #353]
+    0.00 :   10d6ed0:        cmp     w8, #0x1
+    0.00 :   10d6ed4:        b.ne    10d6fb4 <kcp.session.Session.flush+0xe8>  // b.any
+    0.00 :   10d6ed8:        sub     sp, sp, #0x110
+    0.00 :   10d6edc:        str     d8, [sp, #160]
+    0.00 :   10d6ee0:        stp     x29, x30, [sp, #176]
+    0.00 :   10d6ee4:        stp     x28, x27, [sp, #192]
+    0.00 :   10d6ee8:        stp     x26, x25, [sp, #208]
+    0.00 :   10d6eec:        stp     x24, x23, [sp, #224]
+    0.00 :   10d6ef0:        stp     x22, x21, [sp, #240]
+    0.00 :   10d6ef4:        stp     x20, x19, [sp, #256]
+    0.00 :   10d6ef8:        add     x29, sp, #0xb0
+    0.00 :   10d6efc:        mov     x19, x0
+    0.00 :   10d6f00:        ldr     w24, [x0, #348]
+    0.00 :   10d6f04:        ldrh    w8, [x0, #106]
+    0.00 :   10d6f08:        ldr     x9, [x0, #208]
+    0.00 :   10d6f0c:        subs    x8, x8, x9
+    0.00 :   10d6f10:        csel    x25, xzr, x8, cc        // cc = lo, ul, last
+    0.00 :   10d6f14:        ldr     w27, [x0, #292]
+    0.00 :   10d6f18:        ldr     x21, [x0, #256]
+    0.00 :   10d6f1c:        cbz     x21, 10d6fbc <kcp.session.Session.flush+0xf0>
+    0.00 :   10d6f20:        mov     x20, xzr
+    0.00 :   10d6f24:        ldr     x22, [x19, #248]
+    0.00 :   10d6f28:        mov     w23, #0x52                      // #82
+    0.00 :   10d6f2c:        mov     w8, #0x1                        // #1
+    0.00 :   10d6f30:        dup     v0.2d, x8
+    0.00 :   10d6f34:        str     q0, [sp, #80]
+    0.00 :   10d6f38:        b       10d6f80 <kcp.session.Session.flush+0xb4>
+    0.00 :   10d6f3c:        ldr     q0, [x19, #16]
+    0.00 :   10d6f40:        ldr     q1, [sp, #80]
+    0.00 :   10d6f44:        mov     v1.d[1], x20
+    0.00 :   10d6f48:        add     v0.2d, v0.2d, v1.2d
+    0.00 :   10d6f4c:        str     q0, [x19, #16]
+    0.00 :   10d6f50:        mov     x20, xzr
+    0.00 :   10d6f54:        ldr     x8, [x19, #136]
+    0.00 :   10d6f58:        add     x8, x8, x20
+    0.00 :   10d6f5c:        str     w24, [x8]
+    0.00 :   10d6f60:        strh    w23, [x8, #4]
+    0.00 :   10d6f64:        rev64   v0.2s, v8.2s
+    0.00 :   10d6f68:        strh    w25, [x8, #6]
+    0.00 :   10d6f6c:        str     d0, [x8, #8]
+    0.00 :   10d6f70:        stp     w27, wzr, [x8, #16]
+    0.00 :   10d6f74:        add     x20, x20, #0x18
+    0.00 :   10d6f78:        subs    x21, x21, #0x1
+    0.00 :   10d6f7c:        b.eq    10d6fc0 <kcp.session.Session.flush+0xf4>  // b.none
+    0.00 :   10d6f80:        ldr     d8, [x22], #8
+    0.00 :   10d6f84:        cbz     x20, 10d6f54 <kcp.session.Session.flush+0x88>
+    0.00 :   10d6f88:        add     x8, x20, #0x18
+    0.00 :   10d6f8c:        ldr     w9, [x19, #72]
+    0.00 :   10d6f90:        cmp     x8, x9
+    0.00 :   10d6f94:        b.ls    10d6f54 <kcp.session.Session.flush+0x88>  // b.plast
+    0.00 :   10d6f98:        ldp     x0, x8, [x19, #120]
+    0.00 :   10d6f9c:        ldr     x1, [x19, #136]
+    0.00 :   10d6fa0:        mov     x2, x20
+    0.00 :   10d6fa4:        blr     x8
+    0.00 :   10d6fa8:        tst     w0, #0xffff
+    0.00 :   10d6fac:        b.eq    10d6f3c <kcp.session.Session.flush+0x70>  // b.none
+    0.00 :   10d6fb0:        b       10d7690 <kcp.session.Session.flush+0x7c4>
+    0.00 :   10d6fb4:        mov     w0, wzr
+    0.00 :   10d6fb8:        ret
+    0.00 :   10d6fbc:        mov     x20, xzr
+    0.00 :   10d6fc0:        ldr     w8, [x19, #280]
+    0.00 :   10d6fc4:        cbz     w8, 10d7118 <kcp.session.Session.flush+0x24c>
+    0.00 :   10d6fc8:        add     x8, x19, #0x154
+    0.00 :   10d6fcc:        str     xzr, [x8]
+    0.00 :   10d6fd0:        ldrb    w8, [x19, #355]
+    0.00 :   10d6fd4:        tbz     w8, #0, 10d7048 <kcp.session.Session.flush+0x17c>
+    0.00 :   10d6fd8:        cbz     x20, 10d7020 <kcp.session.Session.flush+0x154>
+    0.00 :   10d6fdc:        add     x8, x20, #0x18
+    0.00 :   10d6fe0:        ldr     w9, [x19, #72]
+    0.00 :   10d6fe4:        cmp     x8, x9
+    0.00 :   10d6fe8:        b.ls    10d7020 <kcp.session.Session.flush+0x154>  // b.plast
+    0.00 :   10d6fec:        ldp     x0, x8, [x19, #120]
+    0.00 :   10d6ff0:        ldr     x1, [x19, #136]
+    0.00 :   10d6ff4:        mov     x2, x20
+    0.00 :   10d6ff8:        blr     x8
+    0.00 :   10d6ffc:        tst     w0, #0xffff
+    0.00 :   10d7000:        b.ne    10d7690 <kcp.session.Session.flush+0x7c4>  // b.any
+    0.00 :   10d7004:        ldr     q0, [x19, #16]
+    0.00 :   10d7008:        mov     w8, #0x1                        // #1
+    0.00 :   10d700c:        dup     v1.2d, x8
+    0.00 :   10d7010:        mov     v1.d[1], x20
+    0.00 :   10d7014:        add     v0.2d, v0.2d, v1.2d
+    0.00 :   10d7018:        str     q0, [x19, #16]
+    0.00 :   10d701c:        mov     x20, xzr
+    0.00 :   10d7020:        ldr     x8, [x19, #136]
+    0.00 :   10d7024:        add     x8, x8, x20
+    0.00 :   10d7028:        str     w24, [x8]
+    0.00 :   10d702c:        mov     w9, #0x53                       // #83
+    0.00 :   10d7030:        strh    w9, [x8, #4]
+    0.00 :   10d7034:        strh    w25, [x8, #6]
+    0.00 :   10d7038:        str     xzr, [x8, #8]
+    0.00 :   10d703c:        stp     w27, wzr, [x8, #16]
+    0.00 :   10d7040:        add     x20, x20, #0x18
+    0.00 :   10d7044:        ldrb    w8, [x19, #355]
+    0.00 :   10d7048:        tbz     w8, #1, 10d70b8 <kcp.session.Session.flush+0x1ec>
+    0.00 :   10d704c:        cbz     x20, 10d7094 <kcp.session.Session.flush+0x1c8>
+    0.00 :   10d7050:        add     x8, x20, #0x18
+    0.00 :   10d7054:        ldr     w9, [x19, #72]
+    0.00 :   10d7058:        cmp     x8, x9
+    0.00 :   10d705c:        b.ls    10d7094 <kcp.session.Session.flush+0x1c8>  // b.plast
+    0.00 :   10d7060:        ldp     x0, x8, [x19, #120]
+    0.00 :   10d7064:        ldr     x1, [x19, #136]
+    0.00 :   10d7068:        mov     x2, x20
+    0.00 :   10d706c:        blr     x8
+    0.00 :   10d7070:        tst     w0, #0xffff
+    0.00 :   10d7074:        b.ne    10d7690 <kcp.session.Session.flush+0x7c4>  // b.any
+    0.00 :   10d7078:        ldr     q0, [x19, #16]
+    0.00 :   10d707c:        mov     w8, #0x1                        // #1
+    0.00 :   10d7080:        dup     v1.2d, x8
+    0.00 :   10d7084:        mov     v1.d[1], x20
+    0.00 :   10d7088:        add     v0.2d, v0.2d, v1.2d
+    0.00 :   10d708c:        str     q0, [x19, #16]
+    0.00 :   10d7090:        mov     x20, xzr
+    0.00 :   10d7094:        ldr     x8, [x19, #136]
+    0.00 :   10d7098:        add     x8, x8, x20
+    0.00 :   10d709c:        str     w24, [x8]
+    0.00 :   10d70a0:        mov     w9, #0x54                       // #84
+    0.00 :   10d70a4:        strh    w9, [x8, #4]
+    0.00 :   10d70a8:        strh    w25, [x8, #6]
+    0.00 :   10d70ac:        str     xzr, [x8, #8]
+    0.00 :   10d70b0:        stp     w27, wzr, [x8, #16]
+    0.00 :   10d70b4:        add     x20, x20, #0x18
+    0.00 :   10d70b8:        ldr     w12, [x19, #304]
+    0.00 :   10d70bc:        ldr     x8, [x19, #160]
+    0.00 :   10d70c0:        cbz     x8, 10d7170 <kcp.session.Session.flush+0x2a4>
+    0.00 :   10d70c4:        mov     x21, xzr
+    0.00 :   10d70c8:        ldrb    w9, [x19, #111]
+    0.00 :   10d70cc:        ldrh    w10, [x19, #104]
+    0.00 :   10d70d0:        ldr     w11, [x19, #280]
+    0.00 :   10d70d4:        cmp     w10, w11
+    0.00 :   10d70d8:        csel    w10, w10, w11, cc       // cc = lo, ul, last
+    0.00 :   10d70dc:        cmp     w10, w12
+    0.00 :   10d70e0:        csel    w11, w10, w12, cc       // cc = lo, ul, last
+    0.00 :   10d70e4:        cmp     w9, #0x0
+    0.00 :   10d70e8:        csel    w9, w11, w10, ne        // ne = any
+    0.00 :   10d70ec:        ldr     w10, [x19, #288]
+    0.00 :   10d70f0:        ldr     w11, [x19, #284]
+    0.00 :   10d70f4:        sub     w10, w10, w11
+    0.00 :   10d70f8:        sub     w9, w10, w9
+    0.00 :   10d70fc:        cmn     w9, w21
+    0.00 :   10d7100:        b.pl    10d7174 <kcp.session.Session.flush+0x2a8>  // b.nfrst
+    0.00 :   10d7104:        add     x21, x21, #0x1
+    0.00 :   10d7108:        cmp     x8, x21
+    0.00 :   10d710c:        b.ne    10d70fc <kcp.session.Session.flush+0x230>  // b.any
+    0.00 :   10d7110:        mov     x21, x8
+    0.00 :   10d7114:        b       10d7174 <kcp.session.Session.flush+0x2a8>
+    0.00 :   10d7118:        ldr     w8, [x19, #340]
+    0.00 :   10d711c:        cbz     w8, 10d7240 <kcp.session.Session.flush+0x374>
+    0.00 :   10d7120:        ldr     w9, [x19, #320]
+    0.00 :   10d7124:        ldr     w10, [x19, #344]
+    0.00 :   10d7128:        cmp     w9, w10
+    0.00 :   10d712c:        b.mi    10d6fd0 <kcp.session.Session.flush+0x104>  // b.first
+    0.00 :   10d7130:        mov     w10, #0x1388                    // #5000
+    0.00 :   10d7134:        cmp     w8, w10
+    0.00 :   10d7138:        mov     w11, #0xd4c0                    // #54464
+    0.00 :   10d713c:        movk    w11, #0x1, lsl #16
+    0.00 :   10d7140:        csel    w10, w8, w10, hi        // hi = pmore
+    0.00 :   10d7144:        add     w8, w10, w8, lsr #1
+    0.00 :   10d7148:        cmp     w8, w11
+    0.00 :   10d714c:        csel    w8, w8, w11, cc // cc = lo, ul, last
+    0.00 :   10d7150:        str     w8, [x19, #340]
+    0.00 :   10d7154:        add     w8, w9, w8
+    0.00 :   10d7158:        str     w8, [x19, #344]
+    0.00 :   10d715c:        ldrb    w8, [x19, #355]
+    0.00 :   10d7160:        orr     w8, w8, #0x1
+    0.00 :   10d7164:        and     w8, w8, #0x3
+    0.00 :   10d7168:        strb    w8, [x19, #355]
+    0.00 :   10d716c:        b       10d6fd0 <kcp.session.Session.flush+0x104>
+    0.00 :   10d7170:        mov     x21, xzr
+    2.07 :   10d7174:        ldr     q0, [x19]
+    0.00 :   10d7178:        ldr     x8, [x19, #184]
+    0.00 :   10d717c:        stur    q0, [x29, #-80]
+    0.00 :   10d7180:        adds    x2, x8, x21
+    0.00 :   10d7184:        cset    w8, cs  // cs = hs, nlast
+    0.00 :   10d7188:        sturb   w8, [x29, #-48]
+    0.00 :   10d718c:        sturb   w8, [x29, #-64]
+    0.00 :   10d7190:        b.cc    10d719c <kcp.session.Session.flush+0x2d0>  // b.lo, b.ul, b.last
+    0.00 :   10d7194:        mov     w0, #0x1a                       // #26
+    0.00 :   10d7198:        b       10d7690 <kcp.session.Session.flush+0x7c4>
+    0.00 :   10d719c:        str     w12, [sp, #4]
+    0.00 :   10d71a0:        add     x0, x19, #0xb0
+    0.00 :   10d71a4:        sub     x1, x29, #0x50
+    0.00 :   10d71a8:        bl      10e0514 <array_list.Aligned(kcp.state.Segment,null).ensureTotalCapacity>
+    0.00 :   10d71ac:        ands    w0, w0, #0xffff
+    0.00 :   10d71b0:        b.ne    10d7690 <kcp.session.Session.flush+0x7c4>  // b.any
+    0.00 :   10d71b4:        ldr     x8, [x19, #152]
+    0.00 :   10d71b8:        cbz     x21, 10d721c <kcp.session.Session.flush+0x350>
+    0.00 :   10d71bc:        add     x8, x8, #0x20
+    0.00 :   10d71c0:        mov     w9, #0x30                       // #48
+    0.00 :   10d71c4:        mov     x10, x21
+    0.00 :   10d71c8:        ldur    q0, [x8, #-32]
+    0.00 :   10d71cc:        ldur    w11, [x8, #-12]
+    0.00 :   10d71d0:        ldr     q1, [x8], #48
+    0.00 :   10d71d4:        stp     q1, q0, [x29, #-64]
+    0.00 :   10d71d8:        ldr     w12, [x19, #288]
+    0.00 :   10d71dc:        add     w13, w12, #0x1
+    0.00 :   10d71e0:        str     w13, [x19, #288]
+    1.04 :   10d71e4:        ldr     w13, [x19, #320]
+    0.00 :   10d71e8:        ldp     x15, x14, [x19, #176]
+    0.00 :   10d71ec:        add     x16, x14, #0x1
+    0.00 :   10d71f0:        str     x16, [x19, #184]
+    0.00 :   10d71f4:        ldr     w16, [x19, #328]
+    0.00 :   10d71f8:        madd    x14, x14, x9, x15
+    0.00 :   10d71fc:        str     q0, [x14]
+    0.00 :   10d7200:        stp     w12, w11, [x14, #16]
+    0.00 :   10d7204:        stp     w13, w16, [x14, #24]
+    0.00 :   10d7208:        ldur    q0, [x29, #-64]
+    0.00 :   10d720c:        str     q0, [x14, #32]
+    0.00 :   10d7210:        subs    x10, x10, #0x1
+    0.00 :   10d7214:        b.ne    10d71c8 <kcp.session.Session.flush+0x2fc>  // b.any
+    0.00 :   10d7218:        ldr     x8, [x19, #152]
+    0.00 :   10d721c:        ldr     x10, [x19, #160]
+    0.00 :   10d7220:        subs    x9, x10, x21
+    0.00 :   10d7224:        mov     x11, x21
+    0.00 :   10d7228:        b.eq    10d72d0 <kcp.session.Session.flush+0x404>  // b.none
+    0.00 :   10d722c:        add     x11, x21, #0x1
+    0.00 :   10d7230:        cmp     x10, x11
+    0.00 :   10d7234:        b.ne    10d7258 <kcp.session.Session.flush+0x38c>  // b.any
+    0.00 :   10d7238:        mov     x10, xzr
+    0.00 :   10d723c:        b       10d72a0 <kcp.session.Session.flush+0x3d4>
+    0.00 :   10d7240:        mov     w8, #0x1388                     // #5000
+    0.00 :   10d7244:        str     w8, [x19, #340]
+    0.00 :   10d7248:        ldr     w9, [x19, #320]
+    0.00 :   10d724c:        add     w8, w9, w8
+    0.00 :   10d7250:        str     w8, [x19, #344]
+    0.00 :   10d7254:        b       10d6fd0 <kcp.session.Session.flush+0x104>
+    0.00 :   10d7258:        mov     x10, xzr
+    0.00 :   10d725c:        and     x11, x9, #0xfffffffffffffffe
+    0.00 :   10d7260:        add     x12, x21, x21, lsl #1
+    0.00 :   10d7264:        lsl     x12, x12, #4
+    0.00 :   10d7268:        mov     x13, x8
+    0.00 :   10d726c:        add     x14, x13, x12
+    0.00 :   10d7270:        ldp     q0, q1, [x14]
+    2.12 :   10d7274:        ldr     q2, [x14, #32]
+    3.11 :   10d7278:        stp     q1, q2, [x13, #16]
+    3.08 :   10d727c:        str     q0, [x13]
+    9.88 :   10d7280:        ldp     q0, q1, [x14, #48]
+    2.06 :   10d7284:        ldr     q2, [x14, #80]
+    1.04 :   10d7288:        stp     q1, q2, [x13, #64]
+   10.30 :   10d728c:        str     q0, [x13, #48]
+    6.21 :   10d7290:        add     x10, x10, #0x2
+    0.00 :   10d7294:        add     x13, x13, #0x60
+    2.05 :   10d7298:        cmp     x11, x10
+    2.08 :   10d729c:        b.ne    10d726c <kcp.session.Session.flush+0x3a0>  // b.any
+    0.00 :   10d72a0:        tbz     w9, #0, 10d72cc <kcp.session.Session.flush+0x400>
+    0.00 :   10d72a4:        mov     w9, #0x30                       // #48
+    0.00 :   10d72a8:        madd    x9, x21, x9, x8
+    0.00 :   10d72ac:        add     x10, x10, x10, lsl #1
+    0.00 :   10d72b0:        lsl     x10, x10, #4
+    0.00 :   10d72b4:        add     x8, x8, x10
+    0.00 :   10d72b8:        add     x9, x9, x10
+    0.00 :   10d72bc:        ldp     q0, q1, [x9]
+    0.00 :   10d72c0:        ldr     q2, [x9, #32]
+    0.00 :   10d72c4:        stp     q1, q2, [x8, #16]
+    0.00 :   10d72c8:        str     q0, [x8]
+    0.00 :   10d72cc:        ldr     x11, [x19, #160]
+    0.00 :   10d72d0:        sub     x8, x11, x21
+    0.00 :   10d72d4:        str     x8, [x19, #160]
+    0.00 :   10d72d8:        ldr     x23, [x19, #184]
+    0.00 :   10d72dc:        cbz     x23, 10d75ac <kcp.session.Session.flush+0x6e0>
+    0.00 :   10d72e0:        str     w27, [sp, #36]
+    0.00 :   10d72e4:        str     x25, [sp, #40]
+    0.00 :   10d72e8:        stp     wzr, wzr, [sp, #12]
+    0.00 :   10d72ec:        adrp    x8, 1042000 <__anon_32227+0x180>
+    0.00 :   10d72f0:        adrp    x9, 1042000 <__anon_32227+0x180>
+    0.00 :   10d72f4:        ldr     x10, [x19, #176]
+    0.00 :   10d72f8:        adrp    x11, 1042000 <__anon_32227+0x180>
+    0.00 :   10d72fc:        ldrh    w8, [x8, #452]
+    0.00 :   10d7300:        ldrh    w9, [x9, #448]
+    0.00 :   10d7304:        ldrh    w11, [x11, #456]
+    0.00 :   10d7308:        str     w11, [sp, #8]
+    0.00 :   10d730c:        and     w11, w8, #0x3
+    0.00 :   10d7310:        str     w11, [sp, #60]
+    0.00 :   10d7314:        lsr     w8, w8, #8
+    0.00 :   10d7318:        stp     w24, w8, [sp, #52]
+    0.00 :   10d731c:        and     w11, w9, #0x3
+    1.20 :   10d7320:        lsr     w8, w9, #8
+    0.00 :   10d7324:        stp     w8, w11, [sp, #72]
+    0.00 :   10d7328:        add     x8, x19, #0x148
+    0.00 :   10d732c:        str     x8, [sp, #64]
+    0.00 :   10d7330:        add     x27, x10, #0x28
+    0.00 :   10d7334:        b       10d7344 <kcp.session.Session.flush+0x478>
+    2.06 :   10d7338:        subs    x23, x23, #0x1
+    0.00 :   10d733c:        add     x27, x27, #0x30
+    2.06 :   10d7340:        b.eq    10d75b0 <kcp.session.Session.flush+0x6e4>  // b.none
+    2.06 :   10d7344:        ldur    w8, [x27, #-4]
+    3.09 :   10d7348:        ldp     w9, w28, [sp, #72]
+    1.04 :   10d734c:        cbz     w8, 10d7364 <kcp.session.Session.flush+0x498>
+    5.18 :   10d7350:        ldr     w9, [x19, #320]
+    2.07 :   10d7354:        ldur    w10, [x27, #-16]
+    0.00 :   10d7358:        cmp     w9, w10
+    1.04 :   10d735c:        ldp     w9, w28, [sp, #56]
+   13.50 :   10d7360:        b.mi    10d73b4 <kcp.session.Session.flush+0x4e8>  // b.first
+    0.00 :   10d7364:        cbz     w9, 10d7338 <kcp.session.Session.flush+0x46c>
+    0.00 :   10d7368:        sub     x9, x27, #0xc
+    0.00 :   10d736c:        cmp     w28, #0x0
+    0.00 :   10d7370:        ldr     x10, [sp, #64]
+    0.00 :   10d7374:        csel    x9, x10, x9, eq // eq = none
+    0.00 :   10d7378:        ldr     w9, [x9]
+    0.00 :   10d737c:        str     w9, [sp, #80]
+    0.00 :   10d7380:        cbz     w28, 10d73ec <kcp.session.Session.flush+0x520>
+    0.00 :   10d7384:        cmp     w28, #0x1
+    0.00 :   10d7388:        b.ne    10d7444 <kcp.session.Session.flush+0x578>  // b.any
+    0.00 :   10d738c:        ldrb    w9, [x19, #110]
+    0.00 :   10d7390:        ands    w9, w9, #0x3
+    0.00 :   10d7394:        b.eq    10d7414 <kcp.session.Session.flush+0x548>  // b.none
+    0.00 :   10d7398:        cmp     w9, #0x1
+    0.00 :   10d739c:        ldr     w9, [sp, #80]
+    0.00 :   10d73a0:        b.eq    10d73ac <kcp.session.Session.flush+0x4e0>  // b.none
+    0.00 :   10d73a4:        ldr     x9, [sp, #64]
+    0.00 :   10d73a8:        ldr     w9, [x9]
+    0.00 :   10d73ac:        lsr     w9, w9, #1
+    0.00 :   10d73b0:        b       10d7428 <kcp.session.Session.flush+0x55c>
+   13.39 :   10d73b4:        ldr     w9, [x19, #88]
+    2.05 :   10d73b8:        cbz     w9, 10d7338 <kcp.session.Session.flush+0x46c>
+    1.04 :   10d73bc:        ldur    w10, [x27, #-8]
+    2.06 :   10d73c0:        cmp     w10, w9
+    0.00 :   10d73c4:        b.cc    10d7338 <kcp.session.Session.flush+0x46c>  // b.lo, b.ul, b.last
+    0.00 :   10d73c8:        ldr     w9, [x19, #92]
+    0.00 :   10d73cc:        cmp     w8, w9
+    0.00 :   10d73d0:        ccmp    w9, #0x0, #0x4, hi      // hi = pmore
+    0.00 :   10d73d4:        ldr     w9, [sp, #8]
+    0.00 :   10d73d8:        csel    w9, wzr, w9, ne // ne = any
+    0.00 :   10d73dc:        and     w28, w9, #0x3
+    0.00 :   10d73e0:        lsr     w9, w9, #8
+    0.00 :   10d73e4:        cbnz    w9, 10d7368 <kcp.session.Session.flush+0x49c>
+    0.00 :   10d73e8:        b       10d7338 <kcp.session.Session.flush+0x46c>
+    0.00 :   10d73ec:        ldrb    w8, [x19, #110]
+    0.00 :   10d73f0:        tst     w8, #0x3
+    0.00 :   10d73f4:        b.eq    10d7400 <kcp.session.Session.flush+0x534>  // b.none
+    0.00 :   10d73f8:        mov     w25, wzr
+    0.00 :   10d73fc:        b       10d740c <kcp.session.Session.flush+0x540>
+    0.00 :   10d7400:        ldr     x8, [sp, #64]
+    0.00 :   10d7404:        ldr     w8, [x8]
+    0.00 :   10d7408:        lsr     w25, w8, #3
+    0.00 :   10d740c:        mov     w13, #0x1                       // #1
+    0.00 :   10d7410:        b       10d7450 <kcp.session.Session.flush+0x584>
+    0.00 :   10d7414:        ldr     x9, [sp, #64]
+    0.00 :   10d7418:        ldr     w9, [x9]
+    0.00 :   10d741c:        ldr     w10, [sp, #80]
+    0.00 :   10d7420:        cmp     w10, w9
+    0.00 :   10d7424:        csel    w9, w10, w9, hi // hi = pmore
+    0.00 :   10d7428:        ldr     w10, [sp, #80]
+    0.00 :   10d742c:        adds    w9, w10, w9
+    0.00 :   10d7430:        csinv   w9, w9, wzr, cc // cc = lo, ul, last
+    0.00 :   10d7434:        mov     w10, #0x7fffffff                // #2147483647
+    0.00 :   10d7438:        cmp     w9, w10
+    0.00 :   10d743c:        csel    w9, w9, w10, cc // cc = lo, ul, last
+    0.00 :   10d7440:        str     w9, [sp, #80]
+    0.00 :   10d7444:        mov     w25, wzr
+    0.00 :   10d7448:        adds    w8, w8, #0x1
+    0.00 :   10d744c:        csinv   w13, w8, wzr, cc        // cc = lo, ul, last
+    0.00 :   10d7450:        ldr     w24, [x19, #320]
+    0.00 :   10d7454:        sturb   w28, [x29, #-4]
+    0.00 :   10d7458:        ldrb    w12, [x27]
+    0.00 :   10d745c:        ldur    w11, [x27, #-24]
+    0.00 :   10d7460:        ldp     x1, x21, [x27, #-40]
+    0.00 :   10d7464:        stur    w13, [x29, #-8]
+    0.00 :   10d7468:        cbz     x20, 10d74e4 <kcp.session.Session.flush+0x618>
+    0.00 :   10d746c:        add     x8, x20, x21
+    0.00 :   10d7470:        add     x8, x8, #0x18
+    0.00 :   10d7474:        ldr     w9, [x19, #72]
+    0.00 :   10d7478:        cmp     x8, x9
+    0.00 :   10d747c:        b.ls    10d74e4 <kcp.session.Session.flush+0x618>  // b.plast
+    0.00 :   10d7480:        str     w24, [sp, #20]
+    0.00 :   10d7484:        str     x21, [sp, #24]
+    0.00 :   10d7488:        mov     x21, x23
+    0.00 :   10d748c:        mov     w23, w12
+    0.00 :   10d7490:        mov     w22, w11
+    0.00 :   10d7494:        mov     x26, x1
+    0.00 :   10d7498:        ldp     x0, x8, [x19, #120]
+    1.04 :   10d749c:        ldr     x1, [x19, #136]
+    0.00 :   10d74a0:        mov     x2, x20
+    0.00 :   10d74a4:        blr     x8
+    0.00 :   10d74a8:        tst     w0, #0xffff
+    0.00 :   10d74ac:        b.ne    10d7690 <kcp.session.Session.flush+0x7c4>  // b.any
+    0.00 :   10d74b0:        ldr     q0, [x19, #16]
+    0.00 :   10d74b4:        mov     w8, #0x1                        // #1
+    0.00 :   10d74b8:        dup     v1.2d, x8
+    0.00 :   10d74bc:        mov     v1.d[1], x20
+    0.00 :   10d74c0:        add     v0.2d, v0.2d, v1.2d
+    0.00 :   10d74c4:        str     q0, [x19, #16]
+    0.00 :   10d74c8:        mov     x20, xzr
+    0.00 :   10d74cc:        mov     x1, x26
+    0.00 :   10d74d0:        mov     w11, w22
+    0.00 :   10d74d4:        mov     w12, w23
+    0.00 :   10d74d8:        mov     x23, x21
+    0.00 :   10d74dc:        ldr     x21, [sp, #24]
+    0.00 :   10d74e0:        ldr     w24, [sp, #20]
+    0.00 :   10d74e4:        add     w8, w25, w24
+    0.00 :   10d74e8:        ldr     w22, [sp, #80]
+    0.00 :   10d74ec:        add     w25, w22, w8
+    0.00 :   10d74f0:        ldr     x8, [x19, #136]
+    0.00 :   10d74f4:        add     x8, x8, x20
+    0.00 :   10d74f8:        ldr     w9, [sp, #52]
+    0.00 :   10d74fc:        str     w9, [x8]
+    0.00 :   10d7500:        mov     w9, #0x51                       // #81
+    0.00 :   10d7504:        strb    w9, [x8, #4]
+    0.00 :   10d7508:        strb    w12, [x8, #5]
+    0.00 :   10d750c:        ldr     x9, [sp, #40]
+    0.00 :   10d7510:        strh    w9, [x8, #6]
+    0.00 :   10d7514:        stp     w24, w11, [x8, #8]
+    0.00 :   10d7518:        ldr     w9, [sp, #36]
+    0.00 :   10d751c:        stp     w9, w21, [x8, #16]
+    0.00 :   10d7520:        add     x20, x20, #0x18
+    0.00 :   10d7524:        ldr     x8, [x19, #136]
+    0.00 :   10d7528:        add     x0, x8, x20
+    0.00 :   10d752c:        mov     x2, x21
+    0.00 :   10d7530:        bl      1151500 <compiler_rt.memcpy.memcpyFast>
+    0.00 :   10d7534:        ldur    w8, [x29, #-8]
+    0.00 :   10d7538:        stur    w8, [x27, #-4]
+    0.00 :   10d753c:        stp     w25, w22, [x27, #-16]
+    0.00 :   10d7540:        stur    w24, [x27, #-20]
+    0.00 :   10d7544:        cbz     w28, 10d7580 <kcp.session.Session.flush+0x6b4>
+    0.00 :   10d7548:        cmp     w28, #0x1
+    0.00 :   10d754c:        b.ne    10d7568 <kcp.session.Session.flush+0x69c>  // b.any
+    0.00 :   10d7550:        ldr     x8, [x19, #40]
+    0.00 :   10d7554:        add     x8, x8, #0x1
+    0.00 :   10d7558:        str     x8, [x19, #40]
+    0.00 :   10d755c:        mov     w8, #0x1                        // #1
+    0.00 :   10d7560:        str     w8, [sp, #16]
+    0.00 :   10d7564:        b       10d7580 <kcp.session.Session.flush+0x6b4>
+    0.00 :   10d7568:        stur    wzr, [x27, #-8]
+    0.00 :   10d756c:        ldr     x8, [x19, #48]
+    0.00 :   10d7570:        add     x8, x8, #0x1
+    0.00 :   10d7574:        str     x8, [x19, #48]
+    0.00 :   10d7578:        mov     w8, #0x1                        // #1
+    0.00 :   10d757c:        str     w8, [sp, #12]
+    0.00 :   10d7580:        add     x20, x20, x21
+    0.00 :   10d7584:        ldr     x8, [x19, #32]
+    0.00 :   10d7588:        add     x8, x8, #0x1
+    0.00 :   10d758c:        str     x8, [x19, #32]
+    0.00 :   10d7590:        ldur    w8, [x27, #-4]
+    0.00 :   10d7594:        ldr     w9, [x19, #96]
+    0.00 :   10d7598:        cmp     w8, w9
+    0.00 :   10d759c:        b.cc    10d7338 <kcp.session.Session.flush+0x46c>  // b.lo, b.ul, b.last
+    0.00 :   10d75a0:        mov     w8, #0x1                        // #1
+    0.00 :   10d75a4:        strb    w8, [x19, #356]
+    0.00 :   10d75a8:        b       10d7338 <kcp.session.Session.flush+0x46c>
+    0.00 :   10d75ac:        stp     wzr, wzr, [sp, #12]
+    0.00 :   10d75b0:        cbz     x20, 10d75e4 <kcp.session.Session.flush+0x718>
+    0.00 :   10d75b4:        ldp     x0, x8, [x19, #120]
+    0.00 :   10d75b8:        ldr     x1, [x19, #136]
+    0.00 :   10d75bc:        mov     x2, x20
+    0.00 :   10d75c0:        blr     x8
+    0.00 :   10d75c4:        tst     w0, #0xffff
+    0.00 :   10d75c8:        b.ne    10d7690 <kcp.session.Session.flush+0x7c4>  // b.any
+    0.00 :   10d75cc:        ldr     q0, [x19, #16]
+    0.00 :   10d75d0:        mov     w8, #0x1                        // #1
+    1.04 :   10d75d4:        dup     v1.2d, x8
+    0.00 :   10d75d8:        mov     v1.d[1], x20
+    0.00 :   10d75dc:        add     v0.2d, v0.2d, v1.2d
+    0.00 :   10d75e0:        str     q0, [x19, #16]
+    1.04 :   10d75e4:        str     xzr, [x19, #256]
+    0.00 :   10d75e8:        str     xzr, [x19, #312]
+    0.00 :   10d75ec:        str     xzr, [x19, #296]
+    0.00 :   10d75f0:        strb    wzr, [x19, #352]
+    0.00 :   10d75f4:        strb    wzr, [x19, #355]
+    0.00 :   10d75f8:        ldr     w8, [sp, #12]
+    0.00 :   10d75fc:        tbz     w8, #0, 10d7640 <kcp.session.Session.flush+0x774>
+    0.00 :   10d7600:        ldr     w8, [x19, #288]
+    0.00 :   10d7604:        ldr     w9, [x19, #284]
+    0.00 :   10d7608:        sub     w8, w8, w9
+    0.00 :   10d760c:        lsr     w8, w8, #1
+    0.00 :   10d7610:        cmp     w8, #0x2
+    0.00 :   10d7614:        mov     w9, #0x2                        // #2
+    0.00 :   10d7618:        csel    w8, w8, w9, hi  // hi = pmore
+    0.00 :   10d761c:        str     w8, [x19, #308]
+    0.00 :   10d7620:        ldr     w9, [x19, #88]
+    0.00 :   10d7624:        adds    w8, w8, w9
+    0.00 :   10d7628:        csinv   w8, w8, wzr, cc // cc = lo, ul, last
+    0.00 :   10d762c:        str     w8, [x19, #304]
+    0.00 :   10d7630:        ldr     w9, [x19, #72]
+    0.00 :   10d7634:        sub     w9, w9, #0x18
+    0.00 :   10d7638:        umull   x8, w9, w8
+    0.00 :   10d763c:        str     x8, [x19, #272]
+    0.00 :   10d7640:        ldr     w8, [sp, #16]
+    0.00 :   10d7644:        tbz     w8, #0, 10d7668 <kcp.session.Session.flush+0x79c>
+    0.00 :   10d7648:        mov     w0, wzr
+    0.00 :   10d764c:        ldr     w8, [sp, #4]
+    0.00 :   10d7650:        lsr     w8, w8, #1
+    0.00 :   10d7654:        cmp     w8, #0x2
+    0.00 :   10d7658:        mov     w9, #0x2                        // #2
+    0.00 :   10d765c:        csel    w8, w8, w9, hi  // hi = pmore
+    0.00 :   10d7660:        str     w8, [x19, #308]
+    0.00 :   10d7664:        b       10d767c <kcp.session.Session.flush+0x7b0>
+    0.00 :   10d7668:        ldr     w8, [x19, #304]
+    0.00 :   10d766c:        cbz     w8, 10d7678 <kcp.session.Session.flush+0x7ac>
+    0.00 :   10d7670:        mov     w0, wzr
+    0.00 :   10d7674:        b       10d7690 <kcp.session.Session.flush+0x7c4>
+    0.00 :   10d7678:        mov     w0, wzr
+    0.00 :   10d767c:        mov     w8, #0x1                        // #1
+    0.00 :   10d7680:        str     w8, [x19, #304]
+    0.00 :   10d7684:        ldr     w8, [x19, #72]
+    0.00 :   10d7688:        sub     w8, w8, #0x18
+    0.00 :   10d768c:        str     x8, [x19, #272]
+    0.00 :   10d7690:        ldp     x20, x19, [sp, #256]
+    0.00 :   10d7694:        ldp     x22, x21, [sp, #240]
+    0.00 :   10d7698:        ldp     x24, x23, [sp, #224]
+    0.00 :   10d769c:        ldp     x26, x25, [sp, #208]
+    0.00 :   10d76a0:        ldp     x28, x27, [sp, #192]
+    0.00 :   10d76a4:        ldp     x29, x30, [sp, #176]
+    0.00 :   10d76a8:        ldr     d8, [sp, #160]
+    0.00 :   10d76ac:        add     sp, sp, #0x110
+    0.00 :   10d76b0:        ret

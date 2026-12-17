@@ -1,0 +1,98 @@
+//! MTU packet packing, window probes and timeout/fast retransmission.
+const std = @import("std");
+const wire = @import("wire.zig");
+const state = @import("state.zig");
+const Writer = @import("output.zig").Writer;
+const transmission = @import("flush/transmission.zig");
+
+pub fn flush(k: anytype) !void {
+    if (!k.updated) return;
+    var writer: Writer = .{};
+    var h: wire.Header = .{ .conv = k.conv, .command = .ack, .window = k.unusedWindow(), .unacknowledged = k.receive_next };
+    for (k.acks.items) |ack| {
+        h.sequence = ack.sequence;
+        h.timestamp = ack.timestamp;
+        try writer.append(k, h, &.{});
+    }
+    // Retain ACKs until the whole flush succeeds; retry may duplicate ACKs.
+    h.sequence = 0;
+    h.timestamp = 0;
+    if (k.remote_window == 0) {
+        if (k.probe_wait == 0) {
+            k.probe_wait = 5000;
+            k.probe_at = k.current +% k.probe_wait;
+        } else if (wire.diff(k.current, k.probe_at) >= 0) {
+            k.probe_wait = @min(120000, @max(5000, k.probe_wait) + k.probe_wait / 2);
+            k.probe_at = k.current +% k.probe_wait;
+            k.probe |= 1;
+        }
+    } else {
+        k.probe_wait = 0;
+        k.probe_at = 0;
+    }
+    if (k.probe & 1 != 0) {
+        h.command = .window_ask;
+        try writer.append(k, h, &.{});
+    }
+    if (k.probe & 2 != 0) {
+        h.command = .window_tell;
+        try writer.append(k, h, &.{});
+    }
+    const prior_cwnd = k.cwnd;
+    var window: u32 = @min(k.config.send_window, k.remote_window);
+    if (k.config.congestion_control) window = @min(window, k.cwnd);
+    var move: usize = 0;
+    while (move < k.send_queue.items.len and wire.diff(k.send_next +% @as(u32, @intCast(move)), k.send_una +% window) < 0) : (move += 1) {}
+    try k.send_buffer.ensureUnusedCapacity(k.allocator, move);
+    for (k.send_queue.items[0..move]) |s| {
+        var segment = s;
+        segment.sequence = k.send_next;
+        segment.resend_at = k.current;
+        segment.rto = k.rx_rto;
+        k.send_next +%= 1;
+        k.send_buffer.appendAssumeCapacity(segment);
+    }
+    state.removePrefix(&k.send_queue, move);
+    var changed = false;
+    var lost = false;
+    for (k.send_buffer.items) |*s| {
+        const attempt = transmission.prepare(k, s.*) orelse continue;
+        h.command = .push;
+        h.fragment = attempt.segment.fragment;
+        h.sequence = attempt.segment.sequence;
+        h.timestamp = attempt.segment.timestamp;
+        h.length = @intCast(attempt.segment.data.len);
+        try writer.append(k, h, attempt.segment.data);
+        s.* = attempt.segment;
+        switch (attempt.reason) {
+            .initial => {},
+            .timeout => {
+                k.stats.timeout_retransmits += 1;
+                lost = true;
+            },
+            .fast => {
+                k.stats.fast_retransmits += 1;
+                changed = true;
+            },
+        }
+        k.stats.segments_sent += 1;
+        if (s.transmissions >= k.config.dead_link) k.dead = true;
+    }
+    try writer.emit(k);
+    @import("ack.zig").reset(k);
+    k.probe = 0;
+    if (changed) {
+        k.ssthresh = @max(2, (k.send_next -% k.send_una) / 2);
+        k.cwnd = k.ssthresh +| k.config.fast_resend;
+        k.increment = @as(u64, k.cwnd) * k.mss();
+    }
+    if (lost) {
+        k.ssthresh = @max(2, prior_cwnd / 2);
+        k.cwnd = 1;
+        k.increment = k.mss();
+    }
+    if (k.cwnd < 1) {
+        k.cwnd = 1;
+        k.increment = k.mss();
+    }
+}

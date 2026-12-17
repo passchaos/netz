@@ -1,0 +1,249 @@
+{
+  "source": "\"\"\"Verify every completed raw peer record and lossless perf archive.\"\"\"\nimport gzip\nimport hashlib\nimport importlib.util\nimport json\nfrom pathlib import Path\n\nROOT = Path(__file__).parent\nspec = importlib.util.spec_from_file_location(\"udp\", Path(\"tools/interop/kcp/benchmark.py\"))\nudp = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(udp)\ntransfers, logs = 0, 0\nfor path in sorted(ROOT.glob(\"*/results.json\")):\n    value = json.loads(path.read_text())\n    assert not value[\"failures\"]\n    for trial in value[\"trials\"]:\n        if \"count\" in trial:\n            name = f\"n{trial['count']}-p{trial['payload']}-fec{int(trial['fec'])}-r{trial['pair']}-{trial['version']}\"\n            directory = path.parent / trial[\"build\"] if \"build\" in trial else path.parent\n        else:\n            name = f\"{trial['condition']}-{trial['mode']}-{trial['payload']}-r{trial['pair']}-{trial['protocol']}\"\n            label = trial.get(\"build\", trial.get(\"version\"))\n            directory = path.parent / label if label is not None else path.parent\n        for role in [\"client\", \"server\"]:\n            raw = directory / f\"{name}-{role}.log\"\n            assert udp.record(raw) == trial[\"records\"][role], raw\n            assert trial[\"resources\"][role][\"exit_code\"] == 0\n            logs += 1\n        transfers += 1\nassert transfers == 2416 and logs == 4832\narchives = []\nfor prefix in [\"\", \"fields-\", \"due-\"]:\n    value = json.loads((ROOT / (prefix + \"profile-receipts.json\")).read_text())\n    assert not value[\"failures\"] and len(value[\"trials\"]) == 8\n    for trial in value[\"trials\"]:\n        directory = ROOT / f\"{prefix}profile-{trial['protocol']}-{trial['variant']}-{trial['pair']}\"\n        for role in [\"client\", \"server\"]:\n            assert udp.record(directory / (role + \".log\")) == trial[\"records\"][role]\n            raw = gzip.decompress((directory / (role + \".perf.data.gz\")).read_bytes())\n            expected = trial[\"raw_perf_sha256\"][role]\n            assert hashlib.sha256(raw).hexdigest() == expected\n            working = directory / (role + \".data\")\n            if working.exists():\n                assert hashlib.sha256(working.read_bytes()).hexdigest() == expected\n            archives.append({\"path\": str(directory / (role + \".perf.data.gz\")),\n                             \"raw_sha256\": expected, \"raw_bytes\": len(raw)})\nassert len(archives) == 48\nresult = {\"source\": Path(__file__).read_text(), \"completed_uninstrumented_transfers\": transfers,\n          \"raw_completed_peer_logs\": logs, \"profile_transfers\": 24,\n          \"lossless_raw_perf_archives\": archives, \"all_records_and_archives_match\": True}\nwith (ROOT / \"raw-audit.json\").open(\"x\") as output:\n    output.write(json.dumps(result, indent=2) + \"\\n\")\nprint(\"PASS\", transfers, \"transfers,\", logs, \"raw logs and\", len(archives), \"lossless perf archives\")\n",
+  "completed_uninstrumented_transfers": 2416,
+  "raw_completed_peer_logs": 4832,
+  "profile_transfers": 24,
+  "lossless_raw_perf_archives": [
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-before_repair-1/client.perf.data.gz",
+      "raw_sha256": "927aaa03de3d343a176490c565a04402db4d2f4c109b94b12d33279d9b5a83f5",
+      "raw_bytes": 3795696
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-before_repair-1/server.perf.data.gz",
+      "raw_sha256": "fceb6a1c759d7428a0a6b7772d07310475fee94d4a223f6ae105b357d9ad13c1",
+      "raw_bytes": 3633016
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-receipt-1/client.perf.data.gz",
+      "raw_sha256": "120b5f89d7f83ebd843eef5c1bd4bcf7949c77453704c7c2645c7495bee4a740",
+      "raw_bytes": 3915580
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-receipt-1/server.perf.data.gz",
+      "raw_sha256": "4fc1338e79ac8ea8aecb0e0515912e0fee8f045f03ceb08dd07b2f8e22149be3",
+      "raw_bytes": 3616400
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-receipt-2/client.perf.data.gz",
+      "raw_sha256": "636f397fc3a68ecc62b570402a40da6af1f6f6eff1cefe48304a288f1bd2373a",
+      "raw_bytes": 3889656
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-receipt-2/server.perf.data.gz",
+      "raw_sha256": "8a716a98f77b23cffaa4566c5d49c1c45c36abc8950d49822560858b2a1fc7a2",
+      "raw_bytes": 3590240
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-before_repair-2/client.perf.data.gz",
+      "raw_sha256": "9c939e0311d42a8a3fceb01f8a209e136445fa12becd0ede14c8d8eb42da9e3b",
+      "raw_bytes": 3941032
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_cc-before_repair-2/server.perf.data.gz",
+      "raw_sha256": "2bdeb6d9c5767cbe6028a0107edcc6a6458d033234426670c21824bc1dde35cd",
+      "raw_bytes": 3548084
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-before_repair-1/client.perf.data.gz",
+      "raw_sha256": "f028b5531f09077ec925e33cbf9972629b73b346709b684d8b3d2f12ca6ca859",
+      "raw_bytes": 4856408
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-before_repair-1/server.perf.data.gz",
+      "raw_sha256": "0692ab5d82bd2935517fa00155dd54de3802304cfd2daa451a8a95d69c82e388",
+      "raw_bytes": 4318264
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-receipt-1/client.perf.data.gz",
+      "raw_sha256": "24fabf4c3203ba16b93f48c5605f30bd0d5bf1db32b01b7caefb1b2cfa536b07",
+      "raw_bytes": 5027480
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-receipt-1/server.perf.data.gz",
+      "raw_sha256": "38e9d7dc1ba01ec95224781189593ebdf984851c7f7340220c3d1ee496bebfe8",
+      "raw_bytes": 4402832
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-receipt-2/client.perf.data.gz",
+      "raw_sha256": "9592a1ddf1d1cf44464f10c9416fdfc85da1592f70ed512615227be08afcb01b",
+      "raw_bytes": 4899248
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-receipt-2/server.perf.data.gz",
+      "raw_sha256": "366afa96a9d5e95aaa8da89987f4a7a06394cfebe3dae029b10a20df1ad1eaeb",
+      "raw_bytes": 4454432
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-before_repair-2/client.perf.data.gz",
+      "raw_sha256": "d1b30e8f27c484a6eeb9372519e3b3a3aaf870dd59f695543764cea3ee5afd1a",
+      "raw_bytes": 5010360
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-before_repair-2/server.perf.data.gz",
+      "raw_sha256": "a8ecfc2405e2210f58ee64b41932b2429ff5ce384d6649e0d041a001f1ecbe4f",
+      "raw_bytes": 4523112
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-receipt-1/client.perf.data.gz",
+      "raw_sha256": "152408d29d1d52733047c156aae5532a9dddf3a34b5fb220f01594fc83ca0528",
+      "raw_bytes": 3924192
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-receipt-1/server.perf.data.gz",
+      "raw_sha256": "f893a02ab1cade48b8d8f3b8bf448f0880d3e852361cf4023a48e4555a02351f",
+      "raw_bytes": 3650760
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-fields-1/client.perf.data.gz",
+      "raw_sha256": "26af0455d65bd63c91bef705e2067b120f0aef97fefbc03f01f358da89ff4297",
+      "raw_bytes": 3872784
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-fields-1/server.perf.data.gz",
+      "raw_sha256": "764f7695cf05b5e4754ce4416ec447d0165df706ebc588afba0192fd6f3c0f2b",
+      "raw_bytes": 3684168
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-fields-2/client.perf.data.gz",
+      "raw_sha256": "7a7c694cc9e639ef721f5a25a0b6ea661eb893cb9ac3b631cdce9580e4002398",
+      "raw_bytes": 3898416
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-fields-2/server.perf.data.gz",
+      "raw_sha256": "88fbed203c3eca4096794d43e84d6627576ec9f8d181b89c096df806537b35eb",
+      "raw_bytes": 3693008
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-receipt-2/client.perf.data.gz",
+      "raw_sha256": "55f207089bdfd0eb16438678f2c5f2a95a165f4869f2165b755db57ef2068e3f",
+      "raw_bytes": 3881344
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-receipt-2/server.perf.data.gz",
+      "raw_sha256": "68ecc3d0d3ab62231c45a9160806a207abf92056f55562e1bc931bfeb6eabc6d",
+      "raw_bytes": 3675808
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-receipt-1/client.perf.data.gz",
+      "raw_sha256": "b39bbc4091b42e25bfe1f95bbb045c61cfa3b908ef271941e1938386560b2d6b",
+      "raw_bytes": 4847848
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-receipt-1/server.perf.data.gz",
+      "raw_sha256": "29d63bf0bfd6393641abbe21cf588fb8fde74cb9027a57e3f660b4369bb323d8",
+      "raw_bytes": 4420344
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-fields-1/client.perf.data.gz",
+      "raw_sha256": "bf0d21c0dff2e1ccdf98d24de5f45dbde2962c2f0aa30b57b1c526195ebfb92c",
+      "raw_bytes": 4899136
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-fields-1/server.perf.data.gz",
+      "raw_sha256": "d86a0f771b18e6980ea85020d4bba89693e8265329c550b162a1e8f08edc52d8",
+      "raw_bytes": 4368984
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-fields-2/client.perf.data.gz",
+      "raw_sha256": "71cec17c78d32fe95141c55564c5d01bb88e7a175d8a62f2dfcc886a142340d8",
+      "raw_bytes": 4762392
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-fields-2/server.perf.data.gz",
+      "raw_sha256": "4d31e99e4388586c771e18eca740ee83b27989e46ea55076c8e4935eea39c077",
+      "raw_bytes": 4437008
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-receipt-2/client.perf.data.gz",
+      "raw_sha256": "e2c5ed124bae8ee6ce11f1ebc34bf724bddd03f5337c003e1d33e23e9f9e4d87",
+      "raw_bytes": 4899048
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_fec_immediate-receipt-2/server.perf.data.gz",
+      "raw_sha256": "f33a236c303d5a48aa111ae96e5b361f1afbde949d4a7fcbd5fb28bfdf49703f",
+      "raw_bytes": 4412000
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-fields-1/client.perf.data.gz",
+      "raw_sha256": "558a4ec577c408027ac9a74924f69095451f62c801366b727486f7c6a8672491",
+      "raw_bytes": 4069392
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-fields-1/server.perf.data.gz",
+      "raw_sha256": "9e1c638c24f1c5d40b68cbb73d8984154a0692bf3e26f6606a4f1b2cbaaaafff",
+      "raw_bytes": 3932352
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-due-1/client.perf.data.gz",
+      "raw_sha256": "47afbc869eafa0fb00e53376f5ff8b62bd95ced019396ab2e0060622086ad90e",
+      "raw_bytes": 3855632
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-due-1/server.perf.data.gz",
+      "raw_sha256": "dce2dcc7515fbb0531d76e1dd78adbe6d499bc3c57d90dd58b37f9d6e7cd68e6",
+      "raw_bytes": 3633608
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-due-2/client.perf.data.gz",
+      "raw_sha256": "b8105bc7f2c35c7dcd0c6f361c8ffae8e1276c5b1d968ee9feaecc3e1e095322",
+      "raw_bytes": 4086672
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-due-2/server.perf.data.gz",
+      "raw_sha256": "c5fa13594300ca3faae0b16060661d1c6581d82351ca5854fb43a47555e0934b",
+      "raw_bytes": 3932376
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-fields-2/client.perf.data.gz",
+      "raw_sha256": "cc9ec0263dd40bc0221734ffeecf8e8d0959fbedcdf2ecc01fcf59d5833f709c",
+      "raw_bytes": 3949904
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_cc-fields-2/server.perf.data.gz",
+      "raw_sha256": "96d581ccc43cf2ba0e22fac1a48c5209755f8711c17e13c85cb3d1897f5c909e",
+      "raw_bytes": 3786968
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-fields-1/client.perf.data.gz",
+      "raw_sha256": "4eed45d8e9449b8864d2b60e0364d0fdcc67f75002f4163d4e6a716e84c121f0",
+      "raw_bytes": 5035840
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-fields-1/server.perf.data.gz",
+      "raw_sha256": "51466f7432fab8bb37bf6231c8db799421fabd039a12dccf2bba9a36c4bf64e0",
+      "raw_bytes": 4591336
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-due-1/client.perf.data.gz",
+      "raw_sha256": "f89b6a881025f9eff54281c5ed2f043c8324a73cc6b3617c83f64e4ced7c6175",
+      "raw_bytes": 5172968
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-due-1/server.perf.data.gz",
+      "raw_sha256": "99b2dde68d5e609f2e7726adb3ac218707525b2306a70ff80d1b26183f334612",
+      "raw_bytes": 4642920
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-due-2/client.perf.data.gz",
+      "raw_sha256": "9a49d5d87a7583b939841d6c446388fae2a075552c76e091131145ccfebbf62b",
+      "raw_bytes": 4847960
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-due-2/server.perf.data.gz",
+      "raw_sha256": "0bfdd079831819994350b9d4f24285c1cb7509243bdc23f4c00e97ca421e194e",
+      "raw_bytes": 4540272
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-fields-2/client.perf.data.gz",
+      "raw_sha256": "7287eddd0d99a04af39676552bb54fcec442578b53c0f2eb3e7252262bdb5fd7",
+      "raw_bytes": 4933624
+    },
+    {
+      "path": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-profile-native_fec_immediate-fields-2/server.perf.data.gz",
+      "raw_sha256": "456c521a20dbe7f54ee7cb936ba0e5ac1e04302f5a354eba8e8d815fad588e19",
+      "raw_bytes": 4522672
+    }
+  ],
+  "all_records_and_archives_match": true
+}

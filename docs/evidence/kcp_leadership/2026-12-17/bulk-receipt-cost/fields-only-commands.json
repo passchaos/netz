@@ -1,0 +1,227 @@
+{
+  "source_commit": "ebb01cacb644b6cdc58589668734afb8b4dc2597",
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "checks": {
+    "final_critical_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/final-critical-scaling/results.json",
+      "--qualification"
+    ],
+    "final_critical_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/final-critical-scaling/results.json"
+    ],
+    "full_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/full-scaling/results.json",
+      "--qualification"
+    ],
+    "full_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/full-scaling/results.json"
+    ],
+    "go_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/go-scaling/results.json",
+      "--qualification"
+    ],
+    "go_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/go-scaling/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/stock-go/results.json",
+      "--qualification"
+    ],
+    "stock_go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/stock-go/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/bulk/results.json"
+    ],
+    "long_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/long-bulk/results.json"
+    ],
+    "long_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/long-bulk/results.json"
+    ],
+    "before_repair_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/before-repair-bulk/results.json"
+    ],
+    "before_repair_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/before-repair-bulk/results.json"
+    ]
+  },
+  "final_critical_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "zig-out/bin/netz-kcp-transmission-fields-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/final-critical-scaling"
+  ],
+  "full_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "zig-out/bin/netz-kcp-transmission-fields-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/full-scaling"
+  ],
+  "go_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/run.py",
+    "zig-out/bin/netz-kcp-transmission-fields-scaling",
+    "zig-out/bin/kcp-go-scaling-verified",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/go-scaling"
+  ],
+  "echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "zig-out/bin/netz-kcp-transmission-fields-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/echo"
+  ],
+  "stock_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-transmission-fields-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/stock-go"
+  ],
+  "bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "zig-out/bin/netz-kcp-transmission-fields-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/bulk"
+  ],
+  "long_bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "zig-out/bin/netz-kcp-transmission-fields-production",
+    "--pairs",
+    "8",
+    "--bytes",
+    "67108864",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/long-bulk"
+  ],
+  "before_repair_bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-production",
+    "zig-out/bin/netz-kcp-transmission-fields-production",
+    "--pairs",
+    "16",
+    "--bytes",
+    "4194304",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/before-repair-bulk"
+  ]
+}

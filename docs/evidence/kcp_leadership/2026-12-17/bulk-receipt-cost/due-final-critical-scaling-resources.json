@@ -1,0 +1,144 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/due-final-critical-scaling/results.json",
+  "pairs": 8,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 256,
+      "payload": 64,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.109032874463729,
+          "wins": 6,
+          "ci95": [
+            0.9892638415716741,
+            1.1760552367524992
+          ],
+          "reference_median": 2.6549920089298977,
+          "candidate_median": 2.8552636645196308
+        },
+        "p50_ms": {
+          "ratio": 1.0495647216032604,
+          "wins": 6,
+          "ci95": [
+            0.9996995926029144,
+            1.338969598560174
+          ],
+          "reference_median": 5.0444735000000005,
+          "candidate_median": 4.999195
+        },
+        "p99_ms": {
+          "ratio": 1.0348395709355978,
+          "wins": 6,
+          "ci95": [
+            0.9187435406202947,
+            1.3980125591594976
+          ],
+          "reference_median": 10.4388925,
+          "candidate_median": 7.991754
+        },
+        "cpu_s": {
+          "ratio": 1.0961128490738612,
+          "wins": 6,
+          "ci95": [
+            0.9921311383301495,
+            1.2064877608220619
+          ],
+          "reference_median": 1.156191,
+          "candidate_median": 1.0806545
+        },
+        "rss_kib": {
+          "ratio": 1.00352977239928,
+          "wins": 5,
+          "ci95": [
+            0.9766272932897713,
+            1.015390584583549
+          ],
+          "reference_median": 31268.0,
+          "candidate_median": 31238.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9927652281315966,
+          "wins": 3,
+          "ci95": [
+            0.9718480691316179,
+            1.0333426624538178
+          ],
+          "reference_median": 14.86421356201172,
+          "candidate_median": 14.920410766601563
+        }
+      }
+    },
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 0.9938267227144018,
+          "wins": 4,
+          "ci95": [
+            0.9610393250658626,
+            1.0451447297251104
+          ],
+          "reference_median": 26.37145268679578,
+          "candidate_median": 25.748715261249828
+        },
+        "p50_ms": {
+          "ratio": 0.9880722337809202,
+          "wins": 3,
+          "ci95": [
+            0.9284516274516373,
+            1.0638043414034641
+          ],
+          "reference_median": 8.452889500000001,
+          "candidate_median": 8.7837775
+        },
+        "p99_ms": {
+          "ratio": 1.0221825614125746,
+          "wins": 5,
+          "ci95": [
+            0.8296174395949879,
+            1.0834600277433015
+          ],
+          "reference_median": 14.285637999999999,
+          "candidate_median": 13.655899
+        },
+        "cpu_s": {
+          "ratio": 0.9934181465439456,
+          "wins": 4,
+          "ci95": [
+            0.9616474796997977,
+            1.0468057784539995
+          ],
+          "reference_median": 1.8844735,
+          "candidate_median": 1.930374
+        },
+        "rss_kib": {
+          "ratio": 1.0001390192259987,
+          "wins": 4,
+          "ci95": [
+            0.9527577654423054,
+            1.0239364566505116
+          ],
+          "reference_median": 32478.0,
+          "candidate_median": 32334.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.0022934480781398,
+          "wins": 5,
+          "ci95": [
+            0.9773205690508242,
+            1.0266568134183058
+          ],
+          "reference_median": 6.11274040222168,
+          "candidate_median": 6.0793466377258305
+        }
+      }
+    }
+  ]
+}

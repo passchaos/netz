@@ -1,0 +1,208 @@
+{
+  "diagnostic_only": true,
+  "all_profiles_byte_verified": true,
+  "rows": [
+    {
+      "protocol": "native_cc",
+      "variant": "receipt",
+      "pair": 1,
+      "roles": {
+        "client": {
+          "cycles:u": 3209620893,
+          "instructions:u": 10248346114,
+          "flush_sample_percent": 17.74
+        },
+        "server": {
+          "cycles:u": 2562671431,
+          "instructions:u": 6649794493,
+          "flush_sample_percent": 0
+        }
+      }
+    },
+    {
+      "protocol": "native_cc",
+      "variant": "fields",
+      "pair": 1,
+      "roles": {
+        "client": {
+          "cycles:u": 3165936710,
+          "instructions:u": 9822913665,
+          "flush_sample_percent": 22.21
+        },
+        "server": {
+          "cycles:u": 2551391925,
+          "instructions:u": 6647304983,
+          "flush_sample_percent": 0
+        }
+      }
+    },
+    {
+      "protocol": "native_cc",
+      "variant": "fields",
+      "pair": 2,
+      "roles": {
+        "client": {
+          "cycles:u": 3167155518,
+          "instructions:u": 9820084657,
+          "flush_sample_percent": 16.14
+        },
+        "server": {
+          "cycles:u": 2559180587,
+          "instructions:u": 6647037629,
+          "flush_sample_percent": 0
+        }
+      }
+    },
+    {
+      "protocol": "native_cc",
+      "variant": "receipt",
+      "pair": 2,
+      "roles": {
+        "client": {
+          "cycles:u": 3206723635,
+          "instructions:u": 10248498857,
+          "flush_sample_percent": 21.11
+        },
+        "server": {
+          "cycles:u": 2550823315,
+          "instructions:u": 6646829415,
+          "flush_sample_percent": 0
+        }
+      }
+    },
+    {
+      "protocol": "native_fec_immediate",
+      "variant": "receipt",
+      "pair": 1,
+      "roles": {
+        "client": {
+          "cycles:u": 4108694541,
+          "instructions:u": 13466079800,
+          "flush_sample_percent": 14.8
+        },
+        "server": {
+          "cycles:u": 3088765465,
+          "instructions:u": 8285321883,
+          "flush_sample_percent": 0
+        }
+      }
+    },
+    {
+      "protocol": "native_fec_immediate",
+      "variant": "fields",
+      "pair": 1,
+      "roles": {
+        "client": {
+          "cycles:u": 4154901141,
+          "instructions:u": 13028453152,
+          "flush_sample_percent": 15.65
+        },
+        "server": {
+          "cycles:u": 3102372962,
+          "instructions:u": 8285161434,
+          "flush_sample_percent": 0
+        }
+      }
+    },
+    {
+      "protocol": "native_fec_immediate",
+      "variant": "fields",
+      "pair": 2,
+      "roles": {
+        "client": {
+          "cycles:u": 4100797855,
+          "instructions:u": 13027054952,
+          "flush_sample_percent": 12.56
+        },
+        "server": {
+          "cycles:u": 3084438439,
+          "instructions:u": 8284688560,
+          "flush_sample_percent": 0
+        }
+      }
+    },
+    {
+      "protocol": "native_fec_immediate",
+      "variant": "receipt",
+      "pair": 2,
+      "roles": {
+        "client": {
+          "cycles:u": 4121680678,
+          "instructions:u": 13465755169,
+          "flush_sample_percent": 15.01
+        },
+        "server": {
+          "cycles:u": 3080784318,
+          "instructions:u": 8278688036,
+          "flush_sample_percent": 0
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "protocol": "native_cc",
+      "role": "client",
+      "field_over_receipt_instruction_ratios": [
+        0.9584876970130012,
+        0.9581973705634576
+      ],
+      "flush_sample_before": [
+        17.74,
+        21.11
+      ],
+      "flush_sample_after": [
+        22.21,
+        16.14
+      ]
+    },
+    {
+      "protocol": "native_cc",
+      "role": "server",
+      "field_over_receipt_instruction_ratios": [
+        0.9996256260245906,
+        1.0000313253112123
+      ],
+      "flush_sample_before": [
+        0,
+        0
+      ],
+      "flush_sample_after": [
+        0,
+        0
+      ]
+    },
+    {
+      "protocol": "native_fec_immediate",
+      "role": "client",
+      "field_over_receipt_instruction_ratios": [
+        0.9675015554266951,
+        0.9674210460910542
+      ],
+      "flush_sample_before": [
+        14.8,
+        15.01
+      ],
+      "flush_sample_after": [
+        15.65,
+        12.56
+      ]
+    },
+    {
+      "protocol": "native_fec_immediate",
+      "role": "server",
+      "field_over_receipt_instruction_ratios": [
+        0.9999806345483898,
+        1.0007248158130742
+      ],
+      "flush_sample_before": [
+        0,
+        0
+      ],
+      "flush_sample_after": [
+        0,
+        0
+      ]
+    }
+  ]
+}

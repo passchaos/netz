@@ -1,0 +1,2699 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 568  of event 'cycles:u'
+# Event count (approx.): 4155857763
+#
+# Overhead  Command          Shared Object                            Symbol                                  IPC   [IPC Coverage]
+# ........  ...............  .......................................  ......................................  ....................
+#
+    29.32%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] crypto.modes.ctr__anon_34151        -      -            
+            |          
+            |--21.17%--crypto.aes.armcrypto.Block.encrypt (inlined)
+            |          |          
+            |          |--18.85%--crypto.aes.armcrypto.Block.parallel.encryptWide__anon_34349 (inlined)
+            |          |          crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_34222 (inlined)
+            |          |          crypto.modes.ctrSlice__anon_34174 (inlined)
+            |          |          crypto.modes.ctr__anon_34151
+            |          |          crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |          |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          |          
+            |          |          |--14.52%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          |          
+            |          |          |          |--13.09%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          |          kcp.session.Session.flush
+            |          |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          |          transport.Transport.write
+            |          |          |          |          bench_peer.run__anon_2840
+            |          |          |          |          
+            |          |          |           --1.43%--kcp.flush.flush__anon_32034 (inlined)
+            |          |          |                     kcp.session.Session.flush
+            |          |          |                     kcp.runtime.peer.Peer.input
+            |          |          |                     kcp.runtime.pump.dispatch
+            |          |          |                     kcp.runtime.pump.dispatchStage
+            |          |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |                     kcp.runtime.pump.pollForOperation
+            |          |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |                     transport.Transport.write
+            |          |          |                     bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --4.33%--kcp.fec.parity.mod.finish
+            |          |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     |          
+            |          |                     |--3.97%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     |          kcp.flush.flush__anon_32034 (inlined)
+            |          |                     |          kcp.session.Session.flush
+            |          |                     |          kcp.runtime.peer.Peer.input
+            |          |                     |          kcp.runtime.pump.dispatch
+            |          |                     |          kcp.runtime.pump.dispatchStage
+            |          |                     |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     |          kcp.runtime.pump.pollForOperation
+            |          |                     |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     |          transport.Transport.write
+            |          |                     |          bench_peer.run__anon_2840
+            |          |                     |          
+            |          |                      --0.36%--kcp.flush.flush__anon_32034 (inlined)
+            |          |                                kcp.session.Session.flush
+            |          |                                kcp.runtime.peer.Peer.input
+            |          |                                kcp.runtime.pump.dispatch
+            |          |                                kcp.runtime.pump.dispatchStage
+            |          |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                                kcp.runtime.pump.pollForOperation
+            |          |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                                transport.Transport.write
+            |          |                                bench_peer.run__anon_2840
+            |          |          
+            |           --2.32%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xor (inlined)
+            |                     crypto.modes.ctrSlice__anon_34174 (inlined)
+            |                     crypto.modes.ctr__anon_34151
+            |                     |          
+            |                     |--2.15%--crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |                     |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |                     |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     |          kcp.crypto.context.Context.seal
+            |                     |          kcp.runtime.peer.Peer.send
+            |                     |          kcp.fec.parity.mod.emit (inlined)
+            |                     |          |          
+            |                     |          |--1.07%--kcp.fec.encoder.Encoder.emit (inlined)
+            |                     |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |                     |          |          kcp.runtime.peer.Peer.arqOutput
+            |                     |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |                     |          |          kcp.flush.flush__anon_32034 (inlined)
+            |                     |          |          kcp.session.Session.flush
+            |                     |          |          kcp.runtime.peer.Peer.input
+            |                     |          |          kcp.runtime.pump.dispatch
+            |                     |          |          kcp.runtime.pump.dispatchStage
+            |                     |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |          |          kcp.runtime.pump.pollForOperation
+            |                     |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |          |          transport.Transport.write
+            |                     |          |          bench_peer.run__anon_2840
+            |                     |          |          
+            |                     |           --1.07%--kcp.fec.parity.mod.finish
+            |                     |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |                     |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     |                     kcp.session.Session.flush
+            |                     |                     kcp.runtime.peer.Peer.input
+            |                     |                     kcp.runtime.pump.dispatch
+            |                     |                     kcp.runtime.pump.dispatchStage
+            |                     |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |                     kcp.runtime.pump.pollForOperation
+            |                     |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |                     transport.Transport.write
+            |                     |                     bench_peer.run__anon_2840
+            |                     |          
+            |                      --0.18%--crypto.block.aes_ctr.xor__anon_57003 (inlined)
+            |                                crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |                                kcp.crypto.keys.Cipher.decrypt
+            |                                kcp.crypto.context.Context.open
+            |                                kcp.runtime.pump.dispatch
+            |                                kcp.runtime.pump.dispatchStage
+            |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                                kcp.runtime.pump.pollForOperation
+            |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                                transport.Transport.write
+            |                                bench_peer.run__anon_2840
+            |          
+            |--5.10%--crypto.aes.armcrypto.Block.xorBytes (inlined)
+            |          |          
+            |          |--3.48%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_34222 (inlined)
+            |          |          crypto.modes.ctrSlice__anon_34174 (inlined)
+            |          |          crypto.modes.ctr__anon_34151
+            |          |          crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |          |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          |          
+            |          |          |--1.97%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          |          
+            |          |          |          |--1.61%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          |          kcp.session.Session.flush
+            |          |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          |          transport.Transport.write
+            |          |          |          |          bench_peer.run__anon_2840
+            |          |          |          |          
+            |          |          |           --0.36%--kcp.flush.flush__anon_32034 (inlined)
+            |          |          |                     kcp.session.Session.flush
+            |          |          |                     kcp.runtime.peer.Peer.input
+            |          |          |                     kcp.runtime.pump.dispatch
+            |          |          |                     kcp.runtime.pump.dispatchStage
+            |          |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |                     kcp.runtime.pump.pollForOperation
+            |          |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |                     transport.Transport.write
+            |          |          |                     bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --1.52%--kcp.fec.parity.mod.finish
+            |          |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     kcp.flush.flush__anon_32034 (inlined)
+            |          |                     kcp.session.Session.flush
+            |          |                     kcp.runtime.peer.Peer.input
+            |          |                     kcp.runtime.pump.dispatch
+            |          |                     kcp.runtime.pump.dispatchStage
+            |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     kcp.runtime.pump.pollForOperation
+            |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     transport.Transport.write
+            |          |                     bench_peer.run__anon_2840
+            |          |          
+            |           --1.61%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xor (inlined)
+            |                     crypto.modes.ctrSlice__anon_34174 (inlined)
+            |                     crypto.modes.ctr__anon_34151
+            |                     |          
+            |                     |--1.25%--crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |                     |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |                     |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     |          kcp.crypto.context.Context.seal
+            |                     |          kcp.runtime.peer.Peer.send
+            |                     |          kcp.fec.parity.mod.emit (inlined)
+            |                     |          |          
+            |                     |          |--1.07%--kcp.fec.encoder.Encoder.emit (inlined)
+            |                     |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |                     |          |          kcp.runtime.peer.Peer.arqOutput
+            |                     |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |                     |          |          kcp.flush.flush__anon_32034 (inlined)
+            |                     |          |          kcp.session.Session.flush
+            |                     |          |          kcp.runtime.peer.Peer.input
+            |                     |          |          kcp.runtime.pump.dispatch
+            |                     |          |          kcp.runtime.pump.dispatchStage
+            |                     |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |          |          kcp.runtime.pump.pollForOperation
+            |                     |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |          |          transport.Transport.write
+            |                     |          |          bench_peer.run__anon_2840
+            |                     |          |          
+            |                     |           --0.18%--kcp.fec.parity.mod.finish
+            |                     |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |                     |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     |                     kcp.session.Session.flush
+            |                     |                     kcp.runtime.peer.Peer.input
+            |                     |                     kcp.runtime.pump.dispatch
+            |                     |                     kcp.runtime.pump.dispatchStage
+            |                     |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |                     kcp.runtime.pump.pollForOperation
+            |                     |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |                     transport.Transport.write
+            |                     |                     bench_peer.run__anon_2840
+            |                     |          
+            |                      --0.36%--crypto.block.aes_ctr.xor__anon_57003 (inlined)
+            |                                crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |                                kcp.crypto.keys.Cipher.decrypt
+            |                                kcp.crypto.context.Context.open
+            |                                kcp.runtime.pump.dispatch
+            |                                kcp.runtime.pump.dispatchStage
+            |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                                kcp.runtime.pump.pollForOperation
+            |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                                transport.Transport.write
+            |                                bench_peer.run__anon_2840
+            |          
+            |--0.72%--crypto.aes.armcrypto.Block.encryptLast (inlined)
+            |          |          
+            |          |--0.36%--crypto.aes.armcrypto.Block.parallel.encryptLastWide__anon_34352 (inlined)
+            |          |          crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_34222 (inlined)
+            |          |          crypto.modes.ctrSlice__anon_34174 (inlined)
+            |          |          crypto.modes.ctr__anon_34151
+            |          |          crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |          |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          |          
+            |          |          |--0.18%--kcp.fec.parity.mod.finish
+            |          |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          kcp.session.Session.flush
+            |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          transport.Transport.write
+            |          |          |          bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --0.18%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |                     kcp.fec.encoder.Encoder.push (inlined)
+            |          |                     kcp.runtime.peer.Peer.arqOutput
+            |          |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     kcp.flush.flush__anon_32034 (inlined)
+            |          |                     kcp.session.Session.flush
+            |          |                     kcp.runtime.peer.Peer.input
+            |          |                     kcp.runtime.pump.dispatch
+            |          |                     kcp.runtime.pump.dispatchStage
+            |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     kcp.runtime.pump.pollForOperation
+            |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     transport.Transport.write
+            |          |                     bench_peer.run__anon_2840
+            |          |          
+            |           --0.36%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xor (inlined)
+            |                     crypto.modes.ctrSlice__anon_34174 (inlined)
+            |                     crypto.modes.ctr__anon_34151
+            |                     crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |                     crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |                     kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     kcp.crypto.context.Context.seal
+            |                     kcp.runtime.peer.Peer.send
+            |                     kcp.fec.parity.mod.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.push (inlined)
+            |                     kcp.runtime.peer.Peer.arqOutput
+            |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+            |--0.72%--mem.writeInt (inlined)
+            |          crypto.modes.ctrSlice__anon_34174 (inlined)
+            |          crypto.modes.ctr__anon_34151
+            |          crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.54%--crypto.modes.ctrSlice__anon_34174 (inlined)
+            |          crypto.modes.ctr__anon_34151
+            |          crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.53%--crypto.aes.armcrypto.Block.xorBlocks (inlined)
+            |          crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xor (inlined)
+            |          crypto.modes.ctrSlice__anon_34174 (inlined)
+            |          crypto.modes.ctr__anon_34151
+            |          crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.36%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_34222 (inlined)
+            |          crypto.modes.ctrSlice__anon_34174 (inlined)
+            |          crypto.modes.ctr__anon_34151
+            |          crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          |          
+            |          |--0.18%--kcp.fec.parity.mod.finish
+            |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.18%--kcp.fec.encoder.Encoder.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.push (inlined)
+            |                     kcp.runtime.peer.Peer.arqOutput
+            |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+             --0.18%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xor (inlined)
+                       crypto.modes.ctrSlice__anon_34174 (inlined)
+                       crypto.modes.ctr__anon_34151
+                       crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+                       crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+                       kcp.crypto.keys.Cipher.encrypt (inlined)
+                       kcp.crypto.context.Context.seal
+                       kcp.runtime.peer.Peer.send
+                       kcp.fec.parity.mod.emit (inlined)
+                       kcp.fec.encoder.Encoder.emit (inlined)
+                       kcp.fec.encoder.Encoder.push (inlined)
+                       kcp.runtime.peer.Peer.arqOutput
+                       kcp.output.Writer.emit__anon_32084 (inlined)
+                       kcp.output.Writer.append__anon_32070 (inlined)
+                       kcp.flush.flush__anon_32034 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+    15.65%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.session.Session.flush           -      -            
+            |          
+            |--8.49%--kcp.flush.transmission.select__anon_32124 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--5.37%--mem.copyForwards__anon_35331 (inlined)
+            |          kcp.state.removePrefix (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--1.08%--kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.54%--kcp.wire.diff (inlined)
+            |          kcp.flush.transmission.select__anon_32124 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+             --0.18%--array_list.Aligned(kcp.state.Segment,null).addOneAssumeCapacity (inlined)
+                       array_list.Aligned(kcp.state.Segment,null).appendAssumeCapacity (inlined)
+                       kcp.flush.flush__anon_32034 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+    10.46%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] crypto.aead.ghash.hashBlocksPmull   -      -            
+            |          
+            |--5.44%--crypto.aead.ghash.loadBlockPmull (inlined)
+            |          crypto.aead.ghash.hashBlocksPmull
+            |          |          
+            |          |--2.76%--crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          |          crypto.aead.ghash.create
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          |          
+            |          |          |--1.97%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          |          
+            |          |          |          |--1.80%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          |          kcp.session.Session.flush
+            |          |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          |          transport.Transport.write
+            |          |          |          |          bench_peer.run__anon_2840
+            |          |          |          |          
+            |          |          |           --0.18%--kcp.flush.flush__anon_32034 (inlined)
+            |          |          |                     kcp.session.Session.flush
+            |          |          |                     kcp.runtime.peer.Peer.input
+            |          |          |                     kcp.runtime.pump.dispatch
+            |          |          |                     kcp.runtime.pump.dispatchStage
+            |          |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |                     kcp.runtime.pump.pollForOperation
+            |          |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |                     transport.Transport.write
+            |          |          |                     bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --0.78%--kcp.fec.parity.mod.finish
+            |          |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     |          
+            |          |                     |--0.60%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     |          kcp.flush.flush__anon_32034 (inlined)
+            |          |                     |          kcp.session.Session.flush
+            |          |                     |          kcp.runtime.peer.Peer.input
+            |          |                     |          kcp.runtime.pump.dispatch
+            |          |                     |          kcp.runtime.pump.dispatchStage
+            |          |                     |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     |          kcp.runtime.pump.pollForOperation
+            |          |                     |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     |          transport.Transport.write
+            |          |                     |          bench_peer.run__anon_2840
+            |          |                     |          
+            |          |                      --0.18%--kcp.flush.flush__anon_32034 (inlined)
+            |          |                                kcp.session.Session.flush
+            |          |                                kcp.runtime.peer.Peer.input
+            |          |                                kcp.runtime.pump.dispatch
+            |          |                                kcp.runtime.pump.dispatchStage
+            |          |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                                kcp.runtime.pump.pollForOperation
+            |          |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                                transport.Transport.write
+            |          |                                bench_peer.run__anon_2840
+            |          |          
+            |          |--1.78%--crypto.aead.ghash.hashBlocks__anon_34183 (inlined)
+            |          |          crypto.aead.ghash.hashTail (inlined)
+            |          |          crypto.aead.ghash.absorb (inlined)
+            |          |          crypto.aead.ghash.create
+            |          |          |          
+            |          |          |--1.06%--crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |          |          |          kcp.crypto.keys.Cipher.decrypt
+            |          |          |          kcp.crypto.context.Context.open
+            |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          transport.Transport.write
+            |          |          |          bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --0.72%--kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |                     kcp.crypto.context.Context.seal
+            |          |                     kcp.runtime.peer.Peer.send
+            |          |                     kcp.fec.parity.mod.emit (inlined)
+            |          |                     |          
+            |          |                     |--0.36%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |                     |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |                     |          kcp.runtime.peer.Peer.arqOutput
+            |          |                     |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     |          kcp.flush.flush__anon_32034 (inlined)
+            |          |                     |          kcp.session.Session.flush
+            |          |                     |          kcp.runtime.peer.Peer.input
+            |          |                     |          kcp.runtime.pump.dispatch
+            |          |                     |          kcp.runtime.pump.dispatchStage
+            |          |                     |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     |          kcp.runtime.pump.pollForOperation
+            |          |                     |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     |          transport.Transport.write
+            |          |                     |          bench_peer.run__anon_2840
+            |          |                     |          
+            |          |                      --0.36%--kcp.fec.parity.mod.finish
+            |          |                                kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                                kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                                kcp.flush.flush__anon_32034 (inlined)
+            |          |                                kcp.session.Session.flush
+            |          |                                kcp.runtime.peer.Peer.input
+            |          |                                kcp.runtime.pump.dispatch
+            |          |                                kcp.runtime.pump.dispatchStage
+            |          |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                                kcp.runtime.pump.pollForOperation
+            |          |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                                transport.Transport.write
+            |          |                                bench_peer.run__anon_2840
+            |          |          
+            |           --0.90%--crypto.aead.ghash.hashTail (inlined)
+            |                     crypto.aead.ghash.absorbWithSuffix (inlined)
+            |                     crypto.aead.ghash.create
+            |                     kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     kcp.crypto.context.Context.seal
+            |                     kcp.runtime.peer.Peer.send
+            |                     kcp.fec.parity.mod.emit (inlined)
+            |                     |          
+            |                     |--0.54%--kcp.fec.encoder.Encoder.emit (inlined)
+            |                     |          kcp.fec.encoder.Encoder.push (inlined)
+            |                     |          kcp.runtime.peer.Peer.arqOutput
+            |                     |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |          kcp.output.Writer.append__anon_32070 (inlined)
+            |                     |          kcp.flush.flush__anon_32034 (inlined)
+            |                     |          kcp.session.Session.flush
+            |                     |          kcp.runtime.peer.Peer.input
+            |                     |          kcp.runtime.pump.dispatch
+            |                     |          kcp.runtime.pump.dispatchStage
+            |                     |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |          kcp.runtime.pump.pollForOperation
+            |                     |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |          transport.Transport.write
+            |                     |          bench_peer.run__anon_2840
+            |                     |          
+            |                      --0.36%--kcp.fec.parity.mod.finish
+            |                                kcp.output.Writer.emit__anon_32084 (inlined)
+            |                                kcp.output.Writer.append__anon_32070 (inlined)
+            |                                kcp.flush.flush__anon_32034 (inlined)
+            |                                kcp.session.Session.flush
+            |                                kcp.runtime.peer.Peer.input
+            |                                kcp.runtime.pump.dispatch
+            |                                kcp.runtime.pump.dispatchStage
+            |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                                kcp.runtime.pump.pollForOperation
+            |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                                transport.Transport.write
+            |                                bench_peer.run__anon_2840
+            |          
+            |--2.32%--crypto.aead.ghash.hashBlocksPmull
+            |          |          
+            |          |--1.61%--crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          |          crypto.aead.ghash.create
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          |          
+            |          |          |--1.26%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          |          
+            |          |          |          |--1.08%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          |          kcp.session.Session.flush
+            |          |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          |          transport.Transport.write
+            |          |          |          |          bench_peer.run__anon_2840
+            |          |          |          |          
+            |          |          |           --0.18%--kcp.flush.flush__anon_32034 (inlined)
+            |          |          |                     kcp.session.Session.flush
+            |          |          |                     kcp.runtime.peer.Peer.input
+            |          |          |                     kcp.runtime.pump.dispatch
+            |          |          |                     kcp.runtime.pump.dispatchStage
+            |          |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |                     kcp.runtime.pump.pollForOperation
+            |          |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |                     transport.Transport.write
+            |          |          |                     bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --0.35%--kcp.fec.parity.mod.finish
+            |          |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     kcp.flush.flush__anon_32034 (inlined)
+            |          |                     kcp.session.Session.flush
+            |          |                     kcp.runtime.peer.Peer.input
+            |          |                     kcp.runtime.pump.dispatch
+            |          |                     kcp.runtime.pump.dispatchStage
+            |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     kcp.runtime.pump.pollForOperation
+            |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     transport.Transport.write
+            |          |                     bench_peer.run__anon_2840
+            |          |          
+            |          |--0.36%--crypto.aead.ghash.hashTail (inlined)
+            |          |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          |          crypto.aead.ghash.create
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          kcp.fec.parity.mod.finish
+            |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          
+            |          |          |--0.18%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          kcp.session.Session.flush
+            |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          transport.Transport.write
+            |          |          |          bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --0.18%--kcp.flush.flush__anon_32034 (inlined)
+            |          |                     kcp.session.Session.flush
+            |          |                     kcp.runtime.peer.Peer.input
+            |          |                     kcp.runtime.pump.dispatch
+            |          |                     kcp.runtime.pump.dispatchStage
+            |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     kcp.runtime.pump.pollForOperation
+            |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     transport.Transport.write
+            |          |                     bench_peer.run__anon_2840
+            |          |          
+            |           --0.35%--crypto.aead.ghash.hashBlocks__anon_34183 (inlined)
+            |                     crypto.aead.ghash.hashTail (inlined)
+            |                     crypto.aead.ghash.absorb (inlined)
+            |                     crypto.aead.ghash.create
+            |                     |          
+            |                     |--0.18%--kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     |          kcp.crypto.context.Context.seal
+            |                     |          kcp.runtime.peer.Peer.send
+            |                     |          kcp.fec.parity.mod.emit (inlined)
+            |                     |          kcp.fec.encoder.Encoder.emit (inlined)
+            |                     |          kcp.fec.encoder.Encoder.push (inlined)
+            |                     |          kcp.runtime.peer.Peer.arqOutput
+            |                     |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |          kcp.output.Writer.append__anon_32070 (inlined)
+            |                     |          kcp.flush.flush__anon_32034 (inlined)
+            |                     |          kcp.session.Session.flush
+            |                     |          kcp.runtime.peer.Peer.input
+            |                     |          kcp.runtime.pump.dispatch
+            |                     |          kcp.runtime.pump.dispatchStage
+            |                     |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |          kcp.runtime.pump.pollForOperation
+            |                     |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |          transport.Transport.write
+            |                     |          bench_peer.run__anon_2840
+            |                     |          
+            |                      --0.18%--crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |                                kcp.crypto.keys.Cipher.decrypt
+            |                                kcp.crypto.context.Context.open
+            |                                kcp.runtime.pump.dispatch
+            |                                kcp.runtime.pump.dispatchStage
+            |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                                kcp.runtime.pump.pollForOperation
+            |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                                transport.Transport.write
+            |                                bench_peer.run__anon_2840
+            |          
+            |--0.91%--crypto.aead.ghash.clmulPmullRepr__anon_34276 (inlined)
+            |          crypto.aead.ghash.multiplyPmull (inlined)
+            |          crypto.aead.ghash.hashBlocksPmull
+            |          crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          |          
+            |          |--0.55%--kcp.fec.parity.mod.finish
+            |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.36%--kcp.fec.encoder.Encoder.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.push (inlined)
+            |                     kcp.runtime.peer.Peer.arqOutput
+            |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |          
+            |                     |--0.18%--kcp.flush.flush__anon_32034 (inlined)
+            |                     |          kcp.session.Session.flush
+            |                     |          kcp.runtime.peer.Peer.input
+            |                     |          kcp.runtime.pump.dispatch
+            |                     |          kcp.runtime.pump.dispatchStage
+            |                     |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |          kcp.runtime.pump.pollForOperation
+            |                     |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |          transport.Transport.write
+            |                     |          bench_peer.run__anon_2840
+            |                     |          
+            |                      --0.18%--kcp.output.Writer.append__anon_32070 (inlined)
+            |                                kcp.flush.flush__anon_32034 (inlined)
+            |                                kcp.session.Session.flush
+            |                                kcp.runtime.peer.Peer.input
+            |                                kcp.runtime.pump.dispatch
+            |                                kcp.runtime.pump.dispatchStage
+            |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                                kcp.runtime.pump.pollForOperation
+            |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                                transport.Transport.write
+            |                                bench_peer.run__anon_2840
+            |          
+            |--0.90%--crypto.aead.ghash.clmulPmullRepr__anon_34274 (inlined)
+            |          crypto.aead.ghash.multiplyPmull (inlined)
+            |          crypto.aead.ghash.hashBlocksPmull
+            |          |          
+            |          |--0.72%--crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          |          crypto.aead.ghash.create
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          |          
+            |          |          |--0.36%--kcp.fec.parity.mod.finish
+            |          |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          kcp.session.Session.flush
+            |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          transport.Transport.write
+            |          |          |          bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --0.36%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |                     kcp.fec.encoder.Encoder.push (inlined)
+            |          |                     kcp.runtime.peer.Peer.arqOutput
+            |          |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     kcp.flush.flush__anon_32034 (inlined)
+            |          |                     kcp.session.Session.flush
+            |          |                     kcp.runtime.peer.Peer.input
+            |          |                     kcp.runtime.pump.dispatch
+            |          |                     kcp.runtime.pump.dispatchStage
+            |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     kcp.runtime.pump.pollForOperation
+            |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     transport.Transport.write
+            |          |                     bench_peer.run__anon_2840
+            |          |          
+            |           --0.18%--crypto.aead.ghash.hashTail (inlined)
+            |                     crypto.aead.ghash.absorbWithSuffix (inlined)
+            |                     crypto.aead.ghash.create
+            |                     kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     kcp.crypto.context.Context.seal
+            |                     kcp.runtime.peer.Peer.send
+            |                     kcp.fec.parity.mod.emit (inlined)
+            |                     kcp.fec.parity.mod.finish
+            |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+            |--0.18%--crypto.aead.ghash.multiplyPmull (inlined)
+            |          crypto.aead.ghash.hashBlocksPmull
+            |          crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--crypto.aead.ghash.reduce (inlined)
+            |          crypto.aead.ghash.reducePmull (inlined)
+            |          crypto.aead.ghash.hashBlocksPmull
+            |          crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--crypto.aead.ghash.clmulPmullRepr__anon_34275 (inlined)
+            |          crypto.aead.ghash.clmulPmull__anon_34317 (inlined)
+            |          crypto.aead.ghash.clmul (inlined)
+            |          crypto.aead.ghash.reduce (inlined)
+            |          crypto.aead.ghash.reducePmull (inlined)
+            |          crypto.aead.ghash.hashBlocksPmull
+            |          crypto.aead.ghash.hashTail (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |          kcp.crypto.keys.Cipher.decrypt
+            |          kcp.crypto.context.Context.open
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--crypto.aead.ghash.loadPowerPmull (inlined)
+            |          crypto.aead.ghash.hashBlocksPmull
+            |          crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+             --0.18%--crypto.aead.ghash.xorPmullProduct (inlined)
+                       crypto.aead.ghash.hashBlocksPmull
+                       crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+                       crypto.aead.ghash.absorbWithSuffix (inlined)
+                       crypto.aead.ghash.create
+                       kcp.crypto.keys.Cipher.encrypt (inlined)
+                       kcp.crypto.context.Context.seal
+                       kcp.runtime.peer.Peer.send
+                       kcp.fec.parity.mod.emit (inlined)
+                       kcp.fec.encoder.Encoder.emit (inlined)
+                       kcp.fec.encoder.Encoder.push (inlined)
+                       kcp.runtime.peer.Peer.arqOutput
+                       kcp.output.Writer.emit__anon_32084 (inlined)
+                       kcp.output.Writer.append__anon_32070 (inlined)
+                       kcp.flush.flush__anon_32034 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     9.48%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.fec.parity.mod.prepare          -      -            
+            |          
+            |--6.63%--kcp.fec.vector.addMul (inlined)
+            |          kcp.fec.gf256.addMul (inlined)
+            |          kcp.fec.codec.Codec.codeRow (inlined)
+            |          kcp.fec.codec.Codec.encodePrefix (inlined)
+            |          kcp.fec.parity.mod.prepare
+            |          kcp.fec.parity.mod.finish
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          
+            |          |--5.92%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.71%--kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+            |--2.14%--kcp.fec.vector.lookup (inlined)
+            |          kcp.fec.vector.addMul (inlined)
+            |          kcp.fec.gf256.addMul (inlined)
+            |          kcp.fec.codec.Codec.codeRow (inlined)
+            |          kcp.fec.codec.Codec.encodePrefix (inlined)
+            |          kcp.fec.parity.mod.prepare
+            |          kcp.fec.parity.mod.finish
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          
+            |          |--1.96%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.18%--kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+             --0.71%--kcp.fec.gf256.mul (inlined)
+                       kcp.fec.vector.addMul (inlined)
+                       kcp.fec.gf256.addMul (inlined)
+                       kcp.fec.codec.Codec.codeRow (inlined)
+                       kcp.fec.codec.Codec.encodePrefix (inlined)
+                       kcp.fec.parity.mod.prepare
+                       kcp.fec.parity.mod.finish
+                       kcp.output.Writer.emit__anon_32084 (inlined)
+                       kcp.output.Writer.append__anon_32070 (inlined)
+                       kcp.flush.flush__anon_32034 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     6.09%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.peer.Peer.next          -      -            
+            |          
+            |--4.30%--kcp.session.Session.check (inlined)
+            |          kcp.runtime.peer.Peer.next
+            |          kcp.runtime.peer.Peer.reschedule (inlined)
+            |          |          
+            |          |--3.94%--kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.36%--kcp.runtime.connection.Connection.queueWork
+            |                     kcp.runtime.owner.Impl.withOutput__anon_35562 (inlined)
+            |                     kcp.runtime.connection.Connection.queue
+            |                     kcp.runtime.rates.limits.submit__anon_9094 (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+            |--1.08%--kcp.wire.diff (inlined)
+            |          |          
+            |          |--0.90%--kcp.session.Session.check (inlined)
+            |          |          kcp.runtime.peer.Peer.next
+            |          |          kcp.runtime.peer.Peer.reschedule
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.18%--kcp.runtime.peer.Peer.next
+            |                     kcp.runtime.peer.Peer.reschedule
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+             --0.72%--kcp.runtime.peer.Peer.next
+                       kcp.runtime.peer.Peer.reschedule
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     5.65%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.peer.Peer.inputArq      -      -            
+            |          
+            |--4.76%--mem.copyForwards__anon_35331 (inlined)
+            |          kcp.state.removePrefix (inlined)
+            |          kcp.state.discard (inlined)
+            |          kcp.receive.input__anon_37950 (inlined)
+            |          kcp.session.Session.input (inlined)
+            |          kcp.session.Session.inputAt (inlined)
+            |          kcp.runtime.protection.input.input__anon_37926 (inlined)
+            |          kcp.runtime.peer.Peer.inputArq
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--kcp.state.removePrefix (inlined)
+            |          kcp.state.discard (inlined)
+            |          kcp.receive.input__anon_37950 (inlined)
+            |          kcp.session.Session.input (inlined)
+            |          kcp.session.Session.inputAt (inlined)
+            |          kcp.runtime.protection.input.input__anon_37926 (inlined)
+            |          kcp.runtime.peer.Peer.inputArq
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--kcp.fec.parity.mod.retireAcknowledged (inlined)
+            |          kcp.fec.encoder.Encoder.acknowledge (inlined)
+            |          kcp.fec.encoder.Encoder.acknowledgeLink (inlined)
+            |          kcp.runtime.protection.input.input__anon_37926 (inlined)
+            |          kcp.runtime.peer.Peer.inputArq
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--kcp.runtime.peer.Peer.inputArq
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--mem.readInt (inlined)
+            |          kcp.wire.Header.decode (inlined)
+            |          kcp.receive.input__anon_37950 (inlined)
+            |          kcp.session.Session.input (inlined)
+            |          kcp.session.Session.inputAt (inlined)
+            |          kcp.runtime.protection.input.input__anon_37926 (inlined)
+            |          kcp.runtime.peer.Peer.inputArq
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+             --0.18%--kcp.state.discard (inlined)
+                       kcp.receive.input__anon_37950 (inlined)
+                       kcp.session.Session.input (inlined)
+                       kcp.session.Session.inputAt (inlined)
+                       kcp.runtime.protection.input.input__anon_37926 (inlined)
+                       kcp.runtime.peer.Peer.inputArq
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     4.66%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] bench_peer.run__anon_2840           -      -            
+            |
+            ---bench_peer.run__anon_2840
+
+     4.48%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] compiler_rt.memcpy.memcpyFast       -      -            
+            |          
+            |--2.87%--compiler_rt.memcpy.copyBlocks (inlined)
+            |          compiler_rt.memcpy.copyBlocksAlignedSource (inlined)
+            |          compiler_rt.memcpy.copyForwards (inlined)
+            |          compiler_rt.memcpy.memcpyFast
+            |          |          
+            |          |--1.61%--kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |          |--0.54%--kcp.fec.parity.mod.emit (inlined)
+            |          |          |          
+            |          |          |--0.36%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          |          kcp.session.Session.flush
+            |          |          |          kcp.runtime.peer.Peer.input
+            |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          |          transport.Transport.write
+            |          |          |          bench_peer.run__anon_2840
+            |          |          |          
+            |          |           --0.18%--kcp.fec.parity.mod.finish
+            |          |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |          |                     kcp.flush.flush__anon_32034 (inlined)
+            |          |                     kcp.session.Session.flush
+            |          |                     kcp.runtime.peer.Peer.input
+            |          |                     kcp.runtime.pump.dispatch
+            |          |                     kcp.runtime.pump.dispatchStage
+            |          |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |                     kcp.runtime.pump.pollForOperation
+            |          |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |                     transport.Transport.write
+            |          |                     bench_peer.run__anon_2840
+            |          |          
+            |          |--0.36%--kcp.fec.encoder.Encoder.push (inlined)
+            |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |          |--0.18%--crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          |          crypto.aead.ghash.create
+            |          |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.18%--kcp.runtime.udp.transmit.Queue.push (inlined)
+            |                     kcp.runtime.owner.Impl.sendFrom
+            |                     kcp.runtime.peer.Peer.send
+            |                     kcp.fec.parity.mod.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.push (inlined)
+            |                     kcp.runtime.peer.Peer.arqOutput
+            |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+            |--1.43%--compiler_rt.memcpy.copyFixedLength (inlined)
+            |          |          
+            |          |--0.72%--compiler_rt.memcpy.copyForwards (inlined)
+            |          |          compiler_rt.memcpy.memcpyFast
+            |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.71%--compiler_rt.memcpy.copyRange4 (inlined)
+            |                     compiler_rt.memcpy.copyLessThan16 (inlined)
+            |                     compiler_rt.memcpy.copySmallLength (inlined)
+            |                     compiler_rt.memcpy.memcpyFast
+            |                     crypto.modes.ctrSlice__anon_34174 (inlined)
+            |                     crypto.modes.ctr__anon_34151
+            |                     crypto.block.aes_ctr.xorWithTagMask__anon_33838 (inlined)
+            |                     crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |                     kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     kcp.crypto.context.Context.seal
+            |                     kcp.runtime.peer.Peer.send
+            |                     kcp.fec.parity.mod.emit (inlined)
+            |                     |          
+            |                     |--0.54%--kcp.fec.encoder.Encoder.emit (inlined)
+            |                     |          kcp.fec.encoder.Encoder.push (inlined)
+            |                     |          kcp.runtime.peer.Peer.arqOutput
+            |                     |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     |          kcp.output.Writer.append__anon_32070 (inlined)
+            |                     |          kcp.flush.flush__anon_32034 (inlined)
+            |                     |          kcp.session.Session.flush
+            |                     |          kcp.runtime.peer.Peer.input
+            |                     |          kcp.runtime.pump.dispatch
+            |                     |          kcp.runtime.pump.dispatchStage
+            |                     |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     |          kcp.runtime.pump.pollForOperation
+            |                     |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     |          transport.Transport.write
+            |                     |          bench_peer.run__anon_2840
+            |                     |          
+            |                      --0.17%--kcp.fec.parity.mod.finish
+            |                                kcp.output.Writer.emit__anon_32084 (inlined)
+            |                                kcp.output.Writer.append__anon_32070 (inlined)
+            |                                kcp.flush.flush__anon_32034 (inlined)
+            |                                kcp.session.Session.flush
+            |                                kcp.runtime.peer.Peer.input
+            |                                kcp.runtime.pump.dispatch
+            |                                kcp.runtime.pump.dispatchStage
+            |                                kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                                kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                                kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                                kcp.runtime.pump.pollForOperation
+            |                                kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                                kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                                kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                                transport.Transport.write
+            |                                bench_peer.run__anon_2840
+            |          
+             --0.18%--compiler_rt.memcpy.copyForwards (inlined)
+                       compiler_rt.memcpy.memcpyFast
+                       kcp.fec.parity.mod.emit (inlined)
+                       kcp.fec.encoder.Encoder.emit (inlined)
+                       kcp.fec.encoder.Encoder.push (inlined)
+                       kcp.runtime.peer.Peer.arqOutput
+                       kcp.output.Writer.emit__anon_32084 (inlined)
+                       kcp.output.Writer.append__anon_32070 (inlined)
+                       kcp.flush.flush__anon_32034 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     1.97%  netz-kcp-transm  [vdso]                                   [.] __kernel_clock_gettime              -      -            
+            |
+            ---__kernel_clock_gettime
+               __GI___clock_gettime (inlined)
+               os.time.now
+               |          
+               |--1.79%--time.Timestamp.now (inlined)
+               |          |          
+               |          |--1.61%--io.nowImpl
+               |          |          Io.Clock.now (inlined)
+               |          |          |          
+               |          |          |--1.43%--kcp.runtime.types.nowNs (inlined)
+               |          |          |          kcp.runtime.owner.Impl.lockBefore
+               |          |          |          |          
+               |          |          |          |--0.54%--kcp.runtime.operations.guard.acquire (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |          |          |          transport.Transport.write
+               |          |          |          |          bench_peer.run__anon_2840
+               |          |          |          |          
+               |          |          |          |--0.53%--kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               |          |          |          |          kcp.runtime.pump.pollForOperation
+               |          |          |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |          |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |          |          |          transport.Transport.write
+               |          |          |          |          bench_peer.run__anon_2840
+               |          |          |          |          
+               |          |          |           --0.36%--kcp.runtime.operations.guard.next (inlined)
+               |          |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          |          |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          |          |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          |          |                     transport.Transport.write
+               |          |          |                     bench_peer.run__anon_2840
+               |          |          |          
+               |          |           --0.18%--kcp.runtime.socket.Socket.sendMany (inlined)
+               |          |                     kcp.runtime.owner.Impl.flushOutput
+               |          |          
+               |           --0.18%--runtime.Executor.run
+               |                     task.AnyTask.yieldFrom__anon_78262 (inlined)
+               |                     runtime.yield
+               |                     Io.sleep (inlined)
+               |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               |                     kcp.runtime.pump.pollForOperation
+               |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |                     transport.Transport.write
+               |                     bench_peer.run__anon_2840
+               |          
+                --0.18%--ev.loop.LoopState.updateNow (inlined)
+                          ev.loop.Loop.poll
+                          runtime.Executor.run
+                          task.AnyTask.yieldFrom__anon_78262 (inlined)
+                          runtime.yield
+                          Io.sleep (inlined)
+                          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                          kcp.runtime.pump.pollForOperation
+                          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          transport.Transport.write
+                          bench_peer.run__anon_2840
+
+     1.81%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] crypto.aead.ghash.create            -      -            
+            |          
+            |--0.55%--crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          |          
+            |          |--0.37%--kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |          kcp.crypto.context.Context.seal
+            |          |          kcp.runtime.peer.Peer.send
+            |          |          kcp.fec.parity.mod.emit (inlined)
+            |          |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.18%--crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |                     kcp.crypto.keys.Cipher.decrypt
+            |                     kcp.crypto.context.Context.open
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+            |--0.36%--crypto.aead.ghash.hashBlocks__anon_34158 (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.35%--crypto.aead.ghash.create
+            |          |          
+            |          |--0.18%--crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |          |          kcp.crypto.keys.Cipher.decrypt
+            |          |          kcp.crypto.context.Context.open
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.18%--kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                     kcp.crypto.context.Context.seal
+            |                     kcp.runtime.peer.Peer.send
+            |                     kcp.fec.parity.mod.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.emit (inlined)
+            |                     kcp.fec.encoder.Encoder.push (inlined)
+            |                     kcp.runtime.peer.Peer.arqOutput
+            |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+            |--0.18%--mem.readInt (inlined)
+            |          crypto.aead.ghash.hashOne (inlined)
+            |          crypto.aead.ghash.hashTail (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          kcp.fec.encoder.Encoder.emit (inlined)
+            |          kcp.fec.encoder.Encoder.push (inlined)
+            |          kcp.runtime.peer.Peer.arqOutput
+            |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          kcp.flush.flush__anon_32034 (inlined)
+            |          kcp.session.Session.flush
+            |          kcp.runtime.peer.Peer.input
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+            |--0.18%--crypto.aead.ghash.hashOne (inlined)
+            |          crypto.aead.ghash.hashTail (inlined)
+            |          crypto.aead.ghash.absorbWithSuffix (inlined)
+            |          crypto.aead.ghash.create
+            |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |          kcp.crypto.keys.Cipher.decrypt
+            |          kcp.crypto.context.Context.open
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+             --0.18%--crypto.aead.ghash.clmulPmull__anon_34317 (inlined)
+                       crypto.aead.ghash.clmul (inlined)
+                       crypto.aead.ghash.hashOne (inlined)
+                       crypto.aead.ghash.hashTail (inlined)
+                       crypto.aead.ghash.absorbWithSuffix (inlined)
+                       crypto.aead.ghash.create
+                       kcp.crypto.keys.Cipher.encrypt (inlined)
+                       kcp.crypto.context.Context.seal
+                       kcp.runtime.peer.Peer.send
+                       kcp.fec.parity.mod.emit (inlined)
+                       kcp.fec.encoder.Encoder.emit (inlined)
+                       kcp.fec.encoder.Encoder.push (inlined)
+                       kcp.runtime.peer.Peer.arqOutput
+                       kcp.output.Writer.emit__anon_32084 (inlined)
+                       kcp.output.Writer.append__anon_32070 (inlined)
+                       kcp.flush.flush__anon_32034 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     1.44%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.crypto.keys.Cipher.decrypt      -      -            
+            |          
+            |--1.26%--crypto.aes.armcrypto.Block.encryptLast (inlined)
+            |          crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |          kcp.crypto.keys.Cipher.decrypt
+            |          kcp.crypto.context.Context.open
+            |          kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+             --0.18%--crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+                       kcp.crypto.keys.Cipher.decrypt
+                       kcp.crypto.context.Context.open
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     1.44%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.crypto.context.Context.seal     -      -            
+            |          
+            |--1.08%--kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          kcp.crypto.context.Context.seal
+            |          kcp.runtime.peer.Peer.send
+            |          kcp.fec.parity.mod.emit (inlined)
+            |          |          
+            |          |--0.54%--kcp.fec.encoder.Encoder.emit (inlined)
+            |          |          kcp.fec.encoder.Encoder.push (inlined)
+            |          |          kcp.runtime.peer.Peer.arqOutput
+            |          |          kcp.output.Writer.emit__anon_32084 (inlined)
+            |          |          kcp.output.Writer.append__anon_32070 (inlined)
+            |          |          kcp.flush.flush__anon_32034 (inlined)
+            |          |          kcp.session.Session.flush
+            |          |          kcp.runtime.peer.Peer.input
+            |          |          kcp.runtime.pump.dispatch
+            |          |          kcp.runtime.pump.dispatchStage
+            |          |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          |          kcp.runtime.pump.pollForOperation
+            |          |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          |          transport.Transport.write
+            |          |          bench_peer.run__anon_2840
+            |          |          
+            |           --0.54%--kcp.fec.parity.mod.finish
+            |                     kcp.output.Writer.emit__anon_32084 (inlined)
+            |                     kcp.output.Writer.append__anon_32070 (inlined)
+            |                     kcp.flush.flush__anon_32034 (inlined)
+            |                     kcp.session.Session.flush
+            |                     kcp.runtime.peer.Peer.input
+            |                     kcp.runtime.pump.dispatch
+            |                     kcp.runtime.pump.dispatchStage
+            |                     kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |                     kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |                     kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |                     kcp.runtime.pump.pollForOperation
+            |                     kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |                     kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |                     transport.Transport.write
+            |                     bench_peer.run__anon_2840
+            |          
+             --0.36%--crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+                       kcp.crypto.keys.Cipher.encrypt (inlined)
+                       kcp.crypto.context.Context.seal
+                       kcp.runtime.peer.Peer.send
+                       kcp.fec.parity.mod.emit (inlined)
+                       kcp.fec.encoder.Encoder.emit (inlined)
+                       kcp.fec.encoder.Encoder.push (inlined)
+                       kcp.runtime.peer.Peer.arqOutput
+                       kcp.output.Writer.emit__anon_32084 (inlined)
+                       kcp.output.Writer.append__anon_32070 (inlined)
+                       kcp.flush.flush__anon_32034 (inlined)
+                       kcp.session.Session.flush
+                       kcp.runtime.peer.Peer.input
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     1.07%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] compiler_rt.memset                  -      -            
+            |
+            ---compiler_rt.memset
+               kcp.fec.codec.Codec.codeRow (inlined)
+               kcp.fec.codec.Codec.encodePrefix (inlined)
+               kcp.fec.parity.mod.prepare
+               kcp.fec.parity.mod.finish
+               kcp.output.Writer.emit__anon_32084 (inlined)
+               kcp.output.Writer.append__anon_32070 (inlined)
+               kcp.flush.flush__anon_32034 (inlined)
+               kcp.session.Session.flush
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.72%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.pump.dispatch           -      -            
+            |          
+            |--0.54%--kcp.runtime.pump.dispatch
+            |          kcp.runtime.pump.dispatchStage
+            |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+            |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+            |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+            |          kcp.runtime.pump.pollForOperation
+            |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+            |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+            |          transport.Transport.write
+            |          bench_peer.run__anon_2840
+            |          
+             --0.18%--hash_map.getAutoHashFn__struct_36181.hash (inlined)
+                       hash_map.HashMapUnmanaged(u64,*kcp.runtime.peer.Peer,hash_map.AutoContext(u64),80).getIndex__anon_37050 (inlined)
+                       hash_map.HashMapUnmanaged(u64,*kcp.runtime.peer.Peer,hash_map.AutoContext(u64),80).getAdapted__anon_58097 (inlined)
+                       hash_map.HashMapUnmanaged(u64,*kcp.runtime.peer.Peer,hash_map.AutoContext(u64),80).getContext (inlined)
+                       hash_map.HashMap(u64,*kcp.runtime.peer.Peer,hash_map.AutoContext(u64),80).get (inlined)
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                       kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                       kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                       transport.Transport.write
+                       bench_peer.run__anon_2840
+
+     0.72%  netz-kcp-transm  libc.so.6                                [.] __aarch64_swp4_rel                  -      -            
+            |
+            ---__aarch64_swp4_rel
+               |          
+               |--0.54%--__GI___libc_malloc (inlined)
+               |          mem.Allocator.rawAlloc (inlined)
+               |          mem.Allocator.allocBytesWithAlignment__anon_56864 (inlined)
+               |          mem.Allocator.allocWithSizeAndAlignment__anon_56856 (inlined)
+               |          mem.Allocator.allocAdvancedWithRetAddr (inlined)
+               |          mem.Allocator.alloc__anon_6729 (inlined)
+               |          mem.Allocator.dupe__anon_15031 (inlined)
+               |          kcp.session.Session.send
+               |          kcp.runtime.connection.Connection.queueWork
+               |          kcp.runtime.owner.Impl.withOutput__anon_35562 (inlined)
+               |          kcp.runtime.connection.Connection.queue
+               |          kcp.runtime.rates.limits.submit__anon_9094 (inlined)
+               |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          transport.Transport.write
+               |          bench_peer.run__anon_2840
+               |          
+                --0.18%--_int_free
+                          __GI___libc_free (inlined)
+                          mem.Allocator.rawFree (inlined)
+                          mem.Allocator.free__anon_6733 (inlined)
+                          kcp.state.discard (inlined)
+                          kcp.receive.input__anon_37950 (inlined)
+                          kcp.session.Session.input (inlined)
+                          kcp.session.Session.inputAt (inlined)
+                          kcp.runtime.protection.input.input__anon_37926 (inlined)
+                          kcp.runtime.peer.Peer.inputArq
+                          kcp.runtime.peer.Peer.input
+                          kcp.runtime.pump.dispatch
+                          kcp.runtime.pump.dispatchStage
+                          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+                          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+                          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                          kcp.runtime.pump.pollForOperation
+                          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          transport.Transport.write
+                          bench_peer.run__anon_2840
+
+     0.71%  netz-kcp-transm  libc.so.6                                [.] malloc                              -      -            
+            |
+            ---__GI___libc_malloc (inlined)
+               mem.Allocator.rawAlloc (inlined)
+               mem.Allocator.allocBytesWithAlignment__anon_56864 (inlined)
+               mem.Allocator.allocWithSizeAndAlignment__anon_56856 (inlined)
+               mem.Allocator.allocAdvancedWithRetAddr (inlined)
+               mem.Allocator.alloc__anon_6729 (inlined)
+               mem.Allocator.dupe__anon_15031 (inlined)
+               kcp.session.Session.send
+               kcp.runtime.connection.Connection.queueWork
+               kcp.runtime.owner.Impl.withOutput__anon_35562 (inlined)
+               kcp.runtime.connection.Connection.queue
+               kcp.runtime.rates.limits.submit__anon_9094 (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.54%  netz-kcp-transm  libc.so.6                                [.] _int_malloc                         -      -            
+            |
+            ---_int_malloc
+               __GI___libc_malloc (inlined)
+               mem.Allocator.rawAlloc (inlined)
+               mem.Allocator.allocBytesWithAlignment__anon_14590 (inlined)
+               mem.Allocator.allocWithSizeAndAlignment__anon_35478 (inlined)
+               mem.Allocator.allocAdvancedWithRetAddr (inlined)
+               mem.Allocator.alignedAlloc__anon_35461 (inlined)
+               array_list.Aligned(kcp.state.Segment,null).ensureTotalCapacityPrecise (inlined)
+               array_list.Aligned(kcp.state.Segment,null).ensureTotalCapacity (inlined)
+               kcp.session.Session.send
+               kcp.runtime.connection.Connection.queueWork
+               kcp.runtime.owner.Impl.withOutput__anon_35562 (inlined)
+               kcp.runtime.connection.Connection.queue
+               kcp.runtime.rates.limits.submit__anon_9094 (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.36%  netz-kcp-transm  libc.so.6                                [.] _int_free_merge_chunk               -      -            
+            |
+            ---_int_free_merge_chunk
+               _int_free
+               __GI___libc_free (inlined)
+               mem.Allocator.rawFree (inlined)
+               mem.Allocator.free__anon_6733 (inlined)
+               kcp.state.discard (inlined)
+               kcp.receive.input__anon_37950 (inlined)
+               kcp.session.Session.input (inlined)
+               kcp.session.Session.inputAt (inlined)
+               kcp.runtime.protection.input.input__anon_37926 (inlined)
+               kcp.runtime.peer.Peer.inputArq
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.36%  netz-kcp-transm  libc.so.6                                [.] _int_free                           -      -            
+            |
+            ---_int_free
+               __GI___libc_free (inlined)
+               mem.Allocator.rawFree (inlined)
+               mem.Allocator.free__anon_6733 (inlined)
+               |          
+               |--0.18%--kcp.state.discard (inlined)
+               |          kcp.receive.input__anon_37950 (inlined)
+               |          kcp.session.Session.input (inlined)
+               |          kcp.session.Session.inputAt (inlined)
+               |          kcp.runtime.protection.input.input__anon_37926 (inlined)
+               |          kcp.runtime.peer.Peer.inputArq
+               |          kcp.runtime.peer.Peer.input
+               |          kcp.runtime.pump.dispatch
+               |          kcp.runtime.pump.dispatchStage
+               |          kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               |          kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               |          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               |          kcp.runtime.pump.pollForOperation
+               |          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               |          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               |          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               |          transport.Transport.write
+               |          bench_peer.run__anon_2840
+               |          
+                --0.18%--kcp.session.Session.send
+                          kcp.runtime.connection.Connection.queueWork
+                          kcp.runtime.owner.Impl.withOutput__anon_35562 (inlined)
+                          kcp.runtime.connection.Connection.queue
+                          kcp.runtime.rates.limits.submit__anon_9094 (inlined)
+                          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          transport.Transport.write
+                          bench_peer.run__anon_2840
+
+     0.36%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.pump.dispatchStage      -      -            
+            |
+            ---kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.35%  netz-kcp-transm  [unknown]                                [k] 0xffffc0e6e3f97b24                  -      -            
+            |
+            ---0xffffc0e6e3f97b24
+               0xffffc0e6e3f97f84
+               0xffffc0e6e2cc1574
+               os.linux.errno (inlined)
+               |          
+               |--0.18%--kcp.runtime.udp.linux_batch.send (inlined)
+               |          kcp.runtime.udp.native.send (inlined)
+               |          kcp.runtime.socket.Socket.sendMany (inlined)
+               |          kcp.runtime.owner.Impl.flushOutput
+               |          
+                --0.18%--kcp.runtime.udp.linux_batch.receive (inlined)
+                          kcp.runtime.udp.native.receive
+                          kcp.runtime.socket.Socket.receiveManyWake
+                          kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+                          kcp.runtime.pump.pollForOperation
+                          kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+                          kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+                          kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+                          transport.Transport.write
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.owner.Impl.flushOutput  -      -            
+            |
+            ---kcp.runtime.udp.transmit.Queue.view (inlined)
+               kcp.runtime.owner.Impl.flushOutput
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.crypto.context.Context.open     -      -            
+            |
+            ---kcp.crypto.context.Context.open
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.peer.Peer.send          -      -            
+            |
+            ---kcp.runtime.peer.Peer.send
+               kcp.fec.parity.mod.emit (inlined)
+               kcp.fec.encoder.Encoder.emit (inlined)
+               kcp.fec.encoder.Encoder.push (inlined)
+               kcp.runtime.peer.Peer.arqOutput
+               kcp.output.Writer.emit__anon_32084 (inlined)
+               kcp.output.Writer.append__anon_32070 (inlined)
+               kcp.flush.flush__anon_32034 (inlined)
+               kcp.session.Session.flush
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  [unknown]                                [k] 0xffffc0e6e2fe1740                  -      -            
+            |
+            ---0xffffc0e6e2fe1740
+               0xffffc0e6e2fe1890
+               0xffffc0e6e3d68188
+               0xffffc0e6e3d6c594
+               0xffffc0e6e3d6c854
+               0xffffc0e6e2cd6f88
+               0xffffc0e6e2cd7114
+               0xffffc0e6e2cd7150
+               0xffffc0e6e3f97b2c
+               0xffffc0e6e3f97f84
+               0xffffc0e6e2cc1574
+               os.linux.errno (inlined)
+               kcp.runtime.udp.linux_batch.send (inlined)
+               kcp.runtime.udp.native.send (inlined)
+               kcp.runtime.socket.Socket.sendMany (inlined)
+               kcp.runtime.owner.Impl.flushOutput
+
+     0.18%  netz-kcp-transm  libc.so.6                                [.] _int_free_create_chunk              -      -            
+            |
+            ---_int_free_create_chunk
+               _int_free_merge_chunk
+               _int_free
+               __GI___libc_free (inlined)
+               mem.Allocator.rawFree (inlined)
+               mem.Allocator.free__anon_6733 (inlined)
+               kcp.state.discard (inlined)
+               kcp.receive.input__anon_37950 (inlined)
+               kcp.session.Session.input (inlined)
+               kcp.session.Session.inputAt (inlined)
+               kcp.runtime.protection.input.input__anon_37926 (inlined)
+               kcp.runtime.peer.Peer.inputArq
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] transport.Transport.write           -      -            
+            |
+            ---transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.owner.Impl.pollAfter    -      -            
+            |
+            ---Io.Clock.now (inlined)
+               kcp.runtime.types.nowNs (inlined)
+               kcp.runtime.pump.pollImpl__anon_8220 (inlined)
+               kcp.runtime.pump.poll (inlined)
+               kcp.runtime.owner.Impl.pollAfter
+               kcp.runtime.owner.Impl.poll (inlined)
+               kcp.runtime.endpoint.Endpoint.poll (inlined)
+               transport.Transport.drain
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] free@plt                            -      -            
+            |
+            ---free@plt
+               mem.Allocator.rawFree (inlined)
+               mem.Allocator.free__anon_6733 (inlined)
+               kcp.state.discard (inlined)
+               kcp.receive.input__anon_37950 (inlined)
+               kcp.session.Session.input (inlined)
+               kcp.session.Session.inputAt (inlined)
+               kcp.runtime.protection.input.input__anon_37926 (inlined)
+               kcp.runtime.peer.Peer.inputArq
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.peer.Peer.arqOutput     -      -            
+            |
+            ---kcp.wire.Header.decode (inlined)
+               kcp.runtime.peer.Peer.ackOnly (inlined)
+               kcp.runtime.peer.Peer.arqOutput
+               kcp.output.Writer.emit__anon_32084 (inlined)
+               kcp.output.Writer.append__anon_32070 (inlined)
+               kcp.flush.flush__anon_32034 (inlined)
+               kcp.session.Session.flush
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.owner.Impl.lockBefore   -      -            
+            |
+            ---atomic.Value(Io.Mutex.State).cmpxchgStrong (inlined)
+               Io.Mutex.tryLock (inlined)
+               kcp.runtime.owner.Impl.lockBefore
+               kcp.runtime.operations.guard.next (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  libc.so.6                                [.] cfree@GLIBC_2.17                    -      -            
+            |
+            ---__GI___libc_free (inlined)
+               mem.Allocator.rawFree (inlined)
+               mem.Allocator.free__anon_6733 (inlined)
+               kcp.state.discard (inlined)
+               kcp.receive.input__anon_37950 (inlined)
+               kcp.session.Session.input (inlined)
+               kcp.session.Session.inputAt (inlined)
+               kcp.runtime.protection.input.input__anon_37926 (inlined)
+               kcp.runtime.peer.Peer.inputArq
+               kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] kcp.runtime.peer.Peer.input         -      -            
+            |
+            ---kcp.runtime.peer.Peer.input
+               kcp.runtime.pump.dispatch
+               kcp.runtime.pump.dispatchStage
+               kcp.runtime.owner.Impl.withOutput__anon_37275 (inlined)
+               kcp.runtime.owner.Impl.withInputProgress__anon_8438
+               kcp.runtime.pump.pollImpl__anon_9003 (inlined)
+               kcp.runtime.pump.pollForOperation
+               kcp.runtime.owner.Impl.pollConnectionAfter (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+     0.18%  netz-kcp-transm  netz-kcp-transmission-fields-production  [.] heap.c_allocator_impl.alloc         -      -            
+            |
+            ---heap.c_allocator_impl.alloc
+               mem.Allocator.rawAlloc (inlined)
+               mem.Allocator.allocBytesWithAlignment__anon_56864 (inlined)
+               mem.Allocator.allocWithSizeAndAlignment__anon_56856 (inlined)
+               mem.Allocator.allocAdvancedWithRetAddr (inlined)
+               mem.Allocator.alloc__anon_6729 (inlined)
+               mem.Allocator.dupe__anon_15031 (inlined)
+               kcp.session.Session.send
+               kcp.runtime.connection.Connection.queueWork
+               kcp.runtime.owner.Impl.withOutput__anon_35562 (inlined)
+               kcp.runtime.connection.Connection.queue
+               kcp.runtime.rates.limits.submit__anon_9094 (inlined)
+               kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithDeadline (inlined)
+               kcp.runtime.connection.Connection.sendWithTimeout (inlined)
+               transport.Transport.write
+               bench_peer.run__anon_2840
+
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

@@ -1,0 +1,8 @@
+{"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":1}}
+{"protocol":"native_fec_immediate","role":"client","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":536870912,"checksum":68446240768,"elapsed_ns":2850535767,"p50_ns":0,"p99_ns":0,"sent_bytes":743845548,"sent_datagrams":581196,"received_bytes":30401965,"received_datagrams":447092,"kcp_retransmits":0}
+[ perf record: Woken up 2197 times to write data ]
+[ perf record: Captured and wrote 4.762 MB /nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/profile-native_fec_immediate-before_repair-2/client.data (581 samples) ]

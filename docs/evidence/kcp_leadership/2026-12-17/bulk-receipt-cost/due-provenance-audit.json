@@ -1,0 +1,18 @@
+{
+  "production": {
+    "workload_sources": true,
+    "dependency_revisions": true,
+    "optimize": true,
+    "zig_version": true,
+    "notification_policy": true,
+    "build_zig_zon_sha256": true
+  },
+  "scaling": {
+    "workload_sources": true,
+    "dependency_revisions": true,
+    "optimize": true,
+    "zig_version": true,
+    "notification_policy": true,
+    "build_zig_zon_sha256": true
+  }
+}

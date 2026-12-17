@@ -1,0 +1,31 @@
+{
+  "checked_at_utc": "2026-12-17T08:45:04.686499+00:00",
+  "references": {
+    "official_kcp": {
+      "command": [
+        "git",
+        "ls-remote",
+        "https://github.com/skywind3000/kcp.git",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "b1a7a2101dcbb96017681a500d6b82bbe5a88766\tHEAD\n",
+      "stderr": "",
+      "pinned": "b1a7a2101dcbb96017681a500d6b82bbe5a88766",
+      "matches_pin": true
+    },
+    "kcp_go": {
+      "command": [
+        "git",
+        "ls-remote",
+        "https://github.com/xtaci/kcp-go.git",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "f7d332cad5a5abc5ded9bc02f89f81803ffff866\tHEAD\n",
+      "stderr": "",
+      "pinned": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+      "matches_pin": true
+    }
+  }
+}

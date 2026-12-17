@@ -1,0 +1,2 @@
+# The gzip archives retain exact raw perf bytes; keep working copies locally.
+*.data

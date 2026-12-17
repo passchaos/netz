@@ -56,14 +56,15 @@ pub fn flush(k: anytype) !void {
     var changed = false;
     var lost = false;
     for (k.send_buffer.items) |*s| {
-        const attempt = transmission.prepare(k, s.*) orelse continue;
+        if (!transmission.needed(k, s)) continue;
+        const attempt = transmission.prepare(k, s);
         h.command = .push;
-        h.fragment = attempt.segment.fragment;
-        h.sequence = attempt.segment.sequence;
-        h.timestamp = attempt.segment.timestamp;
-        h.length = @intCast(attempt.segment.data.len);
-        try writer.append(k, h, attempt.segment.data);
-        s.* = attempt.segment;
+        h.fragment = s.fragment;
+        h.sequence = s.sequence;
+        h.timestamp = attempt.timestamp;
+        h.length = @intCast(s.data.len);
+        try writer.append(k, h, s.data);
+        attempt.commit(s);
         switch (attempt.reason) {
             .initial => {},
             .timeout => {

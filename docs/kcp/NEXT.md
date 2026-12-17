@@ -1055,3 +1055,39 @@ Selected ACK receipt and packet-packing checkpoint (2026-12-17):
   complete original current-platform goal remains active, including isolated tails, core/bulk
   costs, wire, pacing/adaptation, official ikcp/QUIC performance and all remaining
   security/lifecycle/resource/service requirements in ACCEPTANCE.md.
+
+
+Selected transmission metadata cost checkpoint (2026-12-17):
+
+- Starting checkpoint is ebb01cacb644. Eight fixed 512 MiB profiles verify
+  sender instruction increases of 7.16%/5.50% after the ACK repair; receiver
+  changes remain small. Actual flush assembly loads whole segment metadata
+  before deciding to send. First fields-only candidate retains 288 complete
+  trials and eight additional profiles, including its adverse FEC/CC bulk row.
+- Final direct eligibility checks precede a compact timestamp/count/RTO/deadline
+  plan; the reason is computed only on a selected send. Commit remains after
+  successful packing. All original ACK/failed-output/retry/wrap contracts pass
+  279 Debug/283 ReleaseFast+official-C tests, public echo, optimized peers and
+  original 73 offsets/848/4960/176 sizes. Final eight diagnostic profiles reduce
+  sender instructions another 2.28%/1.75% relative to the first candidate.
+- All 2128 final primary/follow-up transfers pass; all 2440 intermediate/final/
+  diagnostic transfers, original failures and adverse metrics are retained in
+  2026-12-17/bulk-receipt-cost. Independent raw audit verifies 4832 peer logs
+  and 48 exact compressed perf archives. Sources, binaries and clean dependency
+  commits are fixed and workload-matched; no active matrix competes with builds.
+- Ordinary-immediate 4/64 MiB throughput improves 1.02669/1.02761 with favorable
+  intervals. Selected bulk CPU also improves. Against pre-repair, the original
+  significant bulk losses do not repeat; a small 16-pair immediate loss crosses
+  parity at 32 pairs, while FEC/CC gains 1.00499. Retain all unfavorable medians.
+- Native primary has three throughput and three CPU losses; shared original
+  costs do not repeat in sixteen-pair checks, but N64/1024/no-FEC isolated
+  throughput/CPU still lose 0.97910/0.97518 with upper bounds close to parity.
+  Echo original adverse intervals do not repeat. No strict all-resource claim.
+- Go scaling has 30/32 throughput wins, but isolated N256/FEC1024 p99 remains
+  56.39032 versus 18.61088 ms; 28/32 scaling and 11/13 service wire rows lose.
+  RTT20 and capped RTT20 bulk lose 0.97088/0.96005. Both live heads match pins.
+- Commit/pull/reverify/push the experimental performance checkpoint, then
+  prioritize isolated receive scheduling through the existing public executor
+  budget and safe packet/lock/cancellation ownership. Keep the full original
+  current-platform objective active, including the retained N64 cost, wire,
+  FEC adaptation/pacing, official ikcp/QUIC and all remaining acceptance gates.

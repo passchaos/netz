@@ -1,0 +1,8 @@
+{"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"datagram_capability":false}
+{"fec_policy":null}
+{"protocol":"native_cc","role":"server","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":536870912,"checksum":68446240768,"elapsed_ns":0,"p50_ns":0,"p99_ns":0,"sent_bytes":30122310,"sent_datagrams":442972,"received_bytes":566993062,"received_datagrams":442971,"kcp_retransmits":0}
+[ perf record: Woken up 1197 times to write data ]
+[ perf record: Captured and wrote 3.506 MB /nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/bulk-receipt-cost/fields-profile-native_cc-fields-2/server.data (427 samples) ]
