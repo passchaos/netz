@@ -159,3 +159,10 @@ objective: default RTT20 echo wire remains about 17.8 versus Go 8.9-9.4,
 shared FEC CPU/wire, pure RTT20 service bulk, pacing/adaptation and all
 remaining functionality/security/lifecycle/resource/reference gates in
 `docs/kcp/ACCEPTANCE.md` remain open.
+
+Post-pull verification: `git pull --rebase origin kcp-notification-policy` was
+up to date; Debug 292/292, ReleaseFast 296/296 including official C interop,
+public authenticated echo and both optimized peer builds passed again, and the
+rebuilt production/scaling peers matched the frozen SHA256 values
+`f21ab94d...`/`f270bb60...`. See `postpull-build-receipts.json`,
+`postpull-binary-audit.json`, `postpull-layout.json` and `logs/postpull-*.log`.
