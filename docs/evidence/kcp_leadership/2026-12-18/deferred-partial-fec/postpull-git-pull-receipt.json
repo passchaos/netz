@@ -1,0 +1,12 @@
+{
+  "command": [
+    "git",
+    "pull",
+    "--rebase",
+    "origin",
+    "kcp-notification-policy"
+  ],
+  "exit_code": 0,
+  "functional_commit": "bbb69a8d50202e8aa5426ae5cf0184b91aa6f5b6",
+  "head": "bbb69a8d50202e8aa5426ae5cf0184b91aa6f5b6"
+}

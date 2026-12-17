@@ -182,3 +182,10 @@ followup wire is `0.989`, tiny FEC-off RSS costs remain, RTT20 echo wire is
 10.76 versus Go 8.91, Go wire retains 24/32 losses, and pacing/adaptation,
 official ikcp/QUIC comparisons and all remaining security/lifecycle/resource/
 service gates in `docs/kcp/ACCEPTANCE.md` remain open.
+
+Post-pull verification: `git pull --rebase origin kcp-notification-policy` was
+up to date; Debug 303/303, ReleaseFast 307/307 including official C interop,
+public authenticated echo and both optimized peer builds passed again, and the
+rebuilt production/scaling peers matched the frozen SHA256 values
+`3ff068de...`/`4d473afb...`. See `postpull-build-receipts.json`,
+`postpull-binary-audit.json`, `postpull-layout.json` and `logs/postpull-*.log`.
