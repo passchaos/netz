@@ -188,3 +188,10 @@ N8/shared/FEC followup p50 retains `0.9774`, N64/FEC1024 isolated CPU retains
 `0.9790` and throughput median `0.9528`, and pacing/adaptation, official
 ikcp/QUIC comparisons and all remaining security/lifecycle/resource/service
 gates in `docs/kcp/ACCEPTANCE.md` remain open.
+
+Post-pull verification: `git pull --rebase origin kcp-notification-policy` was
+up to date; Debug 296/296, ReleaseFast 300/300 including official C interop,
+public authenticated echo and both optimized peer builds passed again, and the
+rebuilt production/scaling peers matched the frozen SHA256 values
+`adf1dd8b...`/`c5717b24...`. See `postpull-build-receipts.json`,
+`postpull-binary-audit.json`, `postpull-layout.json` and `logs/postpull-*.log`.

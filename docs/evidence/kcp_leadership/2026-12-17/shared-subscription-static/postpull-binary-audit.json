@@ -1,0 +1,12 @@
+{
+  "production": {
+    "sha256": "adf1dd8bb02fc1f58b37b6ea37c341fffd48df553cf7496c2b0dc45ca5b8c4ee",
+    "rebuilt_sha256": "adf1dd8bb02fc1f58b37b6ea37c341fffd48df553cf7496c2b0dc45ca5b8c4ee",
+    "matches_qualified": true
+  },
+  "scaling": {
+    "sha256": "c5717b24bfc7f3dafd8e749bbee531482c3edced4077ed28104c87c72fd0afba",
+    "rebuilt_sha256": "c5717b24bfc7f3dafd8e749bbee531482c3edced4077ed28104c87c72fd0afba",
+    "matches_qualified": true
+  }
+}
