@@ -93,12 +93,68 @@
     "preintegration_transfers": 32,
     "all_test_and_transfer_receipts_pass": true,
     "original_hot_layouts_preserved": true,
-    "change_status": "verified; commit/pull/reverification/push pending",
+    "change_status": "functional checkpoint committed, pulled, reverified and pushed at 337fad3329dec57a75442ce6957943e32cc178f8",
     "strict_all_resource_no_regression": false,
     "bulk_followup_losses": {
       "native_cc_throughput": 0.9852577518048256,
       "native_fec_immediate_throughput": 0.9800972840718429
     },
     "industry_leadership_proven": false
+  },
+  "functional_sequence": {
+    "functional_commit": "337fad3329dec57a75442ce6957943e32cc178f8",
+    "pull_exit_code": 0,
+    "postpull_build_receipts": [
+      {
+        "name": "debug",
+        "command": [
+          "zig",
+          "build",
+          "test-kcp",
+          "run-kcp-echo",
+          "-Doptimize=Debug",
+          "-j3",
+          "--summary",
+          "all"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "release",
+        "command": [
+          "zig",
+          "build",
+          "test-kcp",
+          "interop-kcp",
+          "build-kcp-native-peer",
+          "build-kcp-scaling-peer",
+          "-Doptimize=ReleaseFast",
+          "-j3",
+          "--summary",
+          "all"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "build_summaries": {
+      "debug": [
+        "Build Summary: 12/12 steps succeeded; 279/279 tests passed"
+      ],
+      "release": [
+        "Build Summary: 19/19 steps succeeded; 283/283 tests passed"
+      ]
+    },
+    "binary_identities": {
+      "production": {
+        "sha256": "f3457cdc50161a7aefd9fab1c224e819c0c2ee52361011db7388815bcc4dd52c",
+        "matches_qualified_binary": true
+      },
+      "scaling": {
+        "sha256": "420e2cb60dfca62c28f555922ecad50cb96d3219962ee6d6b5a0945f0fe0d3a2",
+        "matches_qualified_binary": true
+      }
+    },
+    "push_exit_code": 0,
+    "original_goal": "active"
   }
 }

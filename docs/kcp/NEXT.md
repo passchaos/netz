@@ -1051,7 +1051,7 @@ Selected ACK receipt and packet-packing checkpoint (2026-12-17):
   throughput is uncertain and CPU loses; isolated p99 is 50.96284 versus
   14.10408 ms. Pure RTT20 bulk loses 0.97624; 25/32 scaling and 11/13 service
   wire intervals remain unfavorable. Both live upstream heads match the pins.
-- Commit/pull/reverify/push this experimental repair. The complete original
-  current-platform goal remains active, including isolated tails, core/bulk
+- Functional checkpoint 337fad3329de completed commit/pull/reverify/push. The
+  complete original current-platform goal remains active, including isolated tails, core/bulk
   costs, wire, pacing/adaptation, official ikcp/QUIC performance and all remaining
   security/lifecycle/resource/service requirements in ACCEPTANCE.md.

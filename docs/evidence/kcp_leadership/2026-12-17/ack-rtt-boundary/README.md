@@ -103,8 +103,11 @@ bulk cost before attributing it to ACK membership scans or transmission planning
 then qualify bounded isolated receive scheduling. Current official ikcp/QUIC
 performance, adaptation/pacing and every remaining functionality, service,
 security, lifecycle and resource requirement in ACCEPTANCE.md remain required.
-Save this experimental correctness checkpoint with commit/pull/reverification/
-push; no main promotion or industry-leadership completion follows.
+Functional commit `337fad3329dec57a75442ce6957943e32cc178f8` completed
+commit/pull/reverification/push on `kcp-notification-policy`. The pull was up to
+date; both post-pull builds pass and actual binary hashes still match the
+qualified peers. `postpull-validation.json` and exact logs preserve that
+sequence. No main promotion or industry-leadership completion follows.
 
 ## Independent isolated-tail investigation
 
