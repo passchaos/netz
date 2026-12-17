@@ -1,0 +1,113 @@
+diff --git a/src/kcp/runtime/mod.zig b/src/kcp/runtime/mod.zig
+index 49cbb8e17..8a1f87630 100644
+--- a/src/kcp/runtime/mod.zig
++++ b/src/kcp/runtime/mod.zig
+@@ -7,6 +7,7 @@ pub const Event = @import("types.zig").Event;
+ pub const Stats = @import("types.zig").Stats;
+ pub const WriteRateLimit = @import("rates/mod.zig").Config;
+ pub const FecPolicy = @import("protection/mod.zig").Policy;
++pub const diagnostics = @import("socket.zig").Socket;
+ test {
+     _ = @import("ack_boundary_test.zig");
+     _ = @import("key_update_test.zig");
+diff --git a/src/kcp/runtime/socket.zig b/src/kcp/runtime/socket.zig
+index ee6379856..c517ea994 100644
+--- a/src/kcp/runtime/socket.zig
++++ b/src/kcp/runtime/socket.zig
+@@ -159,6 +159,96 @@ pub const Socket = struct {
+             }
+         }
+         self.fast_received = 0;
++        if (self.nativeIo()) return self.receiveNativeWait(buffer, deadline, event);
++        return self.receiveSelectWake(buffer, deadline, event);
++    }
++    const Outcome = struct {
++        packet: ?std.Io.net.IncomingMessage = null,
++        failure: ?anyerror = null,
++        started_at: u64 = 0,
++        received_at: u64 = 0,
++    };
++    pub var diag_spawn_to_start_ns: u64 = 0;
++    pub var diag_spawn_to_start_max: u64 = 0;
++    pub var diag_start_to_recv_ns: u64 = 0;
++    pub var diag_recv_to_wake_ns: u64 = 0;
++    pub var diag_recv_to_wake_max: u64 = 0;
++    pub var diag_wake_to_done_ns: u64 = 0;
++    pub var diag_total_ns: u64 = 0;
++    pub var diag_total_max: u64 = 0;
++    pub var diag_calls: u64 = 0;
++    pub var diag_activity: u64 = 0;
++    pub var diag_timeout: u64 = 0;
++    pub var diag_packet: u64 = 0;
++    pub fn diagPrint() void {
++        std.debug.print("{{\"socket_diag\":{{\"calls\":{d},\"packet\":{d},\"timeout\":{d},\"activity\":{d},\"spawn_to_start_ns\":{d},\"spawn_to_start_max\":{d},\"start_to_recv_ns\":{d},\"recv_to_wake_ns\":{d},\"recv_to_wake_max\":{d},\"wake_to_done_ns\":{d},\"total_ns\":{d},\"total_max\":{d}}}}}\n", .{ diag_calls, diag_packet, diag_timeout, diag_activity, diag_spawn_to_start_ns, diag_spawn_to_start_max, diag_start_to_recv_ns, diag_recv_to_wake_ns, diag_recv_to_wake_max, diag_wake_to_done_ns, diag_total_ns, diag_total_max });
++    }
++    fn receiveTimed(self: *Socket, buffer: []u8, timeout: std.Io.Timeout) Outcome {
++        if (!self.source_enabled) {
++            const message = self.raw.receiveTimeout(self.io, buffer, timeout) catch |err| return .{ .failure = err };
++            return .{ .packet = message };
++        }
++        var message: std.Io.net.IncomingMessage = .init;
++        message.control = &self.control.bytes;
++        const result = self.io.operateTimeout(.{ .net_receive = .{ .socket_handle = self.raw.handle, .message_buffer = (&message)[0..1], .data_buffer = buffer, .flags = .{} } }, timeout) catch |err| return .{ .failure = err };
++        const err, const count = result.net_receive;
++        if (count != 1) return .{ .failure = err orelse error.Unexpected };
++        return .{ .packet = message };
++    }
++    fn receiveWaitTask(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp, completed: *std.atomic.Value(bool), event: *std.Io.Event) Outcome {
++        var outcome = self.receiveTimed(buffer, .{ .deadline = deadline });
++        outcome.received_at = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
++        completed.store(true, .release);
++        event.set(self.io);
++        return outcome;
++    }
++    /// One timed receive task plus a direct event wait replaces the three-arm
++    /// select: the common packet/timeout path spawns no cancelable wait arms.
++    fn receiveNativeWait(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) Received {
++        const spawn_at: u64 = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
++        var completed = std.atomic.Value(bool).init(false);
++        var future = std.Io.concurrent(self.io, receiveWaitTask, .{ self, buffer, deadline, &completed, event }) catch {
++            return self.receiveSelectWake(buffer, deadline, event);
++        };
++        var caller_error: ?anyerror = null;
++        event.wait(self.io) catch |err| {
++            caller_error = err;
++        };
++        const wake_at: u64 = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
++        const finished = completed.load(.acquire);
++        const outcome = if (finished) future.await(self.io) else future.cancel(self.io);
++        const done_at: u64 = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
++        diag_calls += 1;
++        if (finished and outcome.received_at >= spawn_at) {
++            diag_spawn_to_start_ns += 0;
++            diag_start_to_recv_ns += outcome.received_at - spawn_at;
++            diag_recv_to_wake_ns += wake_at -| outcome.received_at;
++            if (wake_at -| outcome.received_at > diag_recv_to_wake_max) diag_recv_to_wake_max = wake_at -| outcome.received_at;
++            diag_wake_to_done_ns += done_at - wake_at;
++            diag_total_ns += done_at - spawn_at;
++            if (done_at - spawn_at > diag_total_max) diag_total_max = done_at - spawn_at;
++            if (outcome.packet != null) diag_packet += 1 else if (outcome.failure) |e| { if (e == error.Timeout) diag_timeout += 1; }
++        } else {
++            diag_activity += 1;
++        }
++        var out: Received = .{ .packet = outcome.packet };
++        if (outcome.failure) |err| {
++            if (!(err == error.Canceled and caller_error == null)) out.failure = err;
++        }
++        if (out.packet != null) {
++            if (out.failure) |err| if (err == error.Timeout) {
++                out.failure = null;
++            };
++        }
++        if (caller_error) |err| out.failure = err;
++        // The receive task or an endpoint notification may have latched this
++        // wake word. The receive owner is its only waiter; clear it after the
++        // joined task so callers reusing one event do not observe a stale wake.
++        event.reset();
++        self.annotate(&out);
++        return out;
++    }
++    fn receiveSelectWake(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) Received {
+         var storage: [3]Wake = undefined;
+         var select = std.Io.Select(Wake).init(self.io, &storage);
+         var out: Received = .{};

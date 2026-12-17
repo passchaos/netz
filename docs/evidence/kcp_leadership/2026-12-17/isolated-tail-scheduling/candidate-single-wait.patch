@@ -1,0 +1,67 @@
+diff --git a/src/kcp/runtime/socket.zig b/src/kcp/runtime/socket.zig
+index ee6379856..581babe9c 100644
+--- a/src/kcp/runtime/socket.zig
++++ b/src/kcp/runtime/socket.zig
+@@ -159,6 +159,62 @@ pub const Socket = struct {
+             }
+         }
+         self.fast_received = 0;
++        if (self.nativeIo()) return self.receiveNativeWait(buffer, deadline, event);
++        return self.receiveSelectWake(buffer, deadline, event);
++    }
++    const Outcome = struct {
++        packet: ?std.Io.net.IncomingMessage = null,
++        failure: ?anyerror = null,
++    };
++    fn receiveTimed(self: *Socket, buffer: []u8, timeout: std.Io.Timeout) Outcome {
++        if (!self.source_enabled) {
++            const message = self.raw.receiveTimeout(self.io, buffer, timeout) catch |err| return .{ .failure = err };
++            return .{ .packet = message };
++        }
++        var message: std.Io.net.IncomingMessage = .init;
++        message.control = &self.control.bytes;
++        const result = self.io.operateTimeout(.{ .net_receive = .{ .socket_handle = self.raw.handle, .message_buffer = (&message)[0..1], .data_buffer = buffer, .flags = .{} } }, timeout) catch |err| return .{ .failure = err };
++        const err, const count = result.net_receive;
++        if (count != 1) return .{ .failure = err orelse error.Unexpected };
++        return .{ .packet = message };
++    }
++    fn receiveWaitTask(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp, completed: *std.atomic.Value(bool), event: *std.Io.Event) Outcome {
++        const outcome = self.receiveTimed(buffer, .{ .deadline = deadline });
++        completed.store(true, .release);
++        event.set(self.io);
++        return outcome;
++    }
++    /// One timed receive task plus a direct event wait replaces the three-arm
++    /// select: the common packet/timeout path spawns no cancelable wait arms.
++    fn receiveNativeWait(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) Received {
++        var completed = std.atomic.Value(bool).init(false);
++        var future = std.Io.concurrent(self.io, receiveWaitTask, .{ self, buffer, deadline, &completed, event }) catch {
++            return self.receiveSelectWake(buffer, deadline, event);
++        };
++        var caller_error: ?anyerror = null;
++        event.wait(self.io) catch |err| {
++            caller_error = err;
++        };
++        const finished = completed.load(.acquire);
++        const outcome = if (finished) future.await(self.io) else future.cancel(self.io);
++        var out: Received = .{ .packet = outcome.packet };
++        if (outcome.failure) |err| {
++            if (!(err == error.Canceled and caller_error == null)) out.failure = err;
++        }
++        if (out.packet != null) {
++            if (out.failure) |err| if (err == error.Timeout) {
++                out.failure = null;
++            };
++        }
++        if (caller_error) |err| out.failure = err;
++        // The receive task or an endpoint notification may have latched this
++        // wake word. The receive owner is its only waiter; clear it after the
++        // joined task so callers reusing one event do not observe a stale wake.
++        event.reset();
++        self.annotate(&out);
++        return out;
++    }
++    fn receiveSelectWake(self: *Socket, buffer: []u8, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) Received {
+         var storage: [3]Wake = undefined;
+         var select = std.Io.Select(Wake).init(self.io, &storage);
+         var out: Received = .{};

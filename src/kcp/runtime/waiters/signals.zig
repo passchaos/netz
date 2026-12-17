@@ -19,6 +19,7 @@ pub fn enable(owner: *Impl) void {
     if (owner.progress.load(.monotonic) & interest != 0) _ = owner.progress.fetchAdd(1, .release);
     owner.io.futexWake(u32, &owner.progress.raw, std.math.maxInt(u32));
     owner.wake.set(owner.io);
+    owner.signalDirectWake();
 }
 pub inline fn has(owner: *Impl) bool {
     return enabled(owner) and owner.progress.load(.monotonic) & interest != 0;
@@ -69,6 +70,7 @@ pub inline fn notify(owner: *Impl, change: Change) void {
         _ = owner.progress.fetchAdd(1, .release);
         owner.io.futexWake(u32, &owner.progress.raw, std.math.maxInt(u32));
         owner.wake.set(owner.io);
+        owner.signalDirectWake();
         return;
     }
     if (has(owner)) @call(.never_inline, notifyInterested, .{ owner, change });
@@ -77,6 +79,7 @@ pub inline fn notify(owner: *Impl, change: Change) void {
     _ = owner.progress.fetchAdd(2, .release);
     owner.io.futexWake(u32, &owner.progress.raw, std.math.maxInt(u32));
     owner.wake.set(owner.io);
+    owner.signalDirectWake();
 }
 
 test "progress wrap preserves interest until publication and does not create phantom subscribers" {

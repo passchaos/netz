@@ -1091,3 +1091,41 @@ Selected transmission metadata cost checkpoint (2026-12-17):
   budget and safe packet/lock/cancellation ownership. Keep the full original
   current-platform objective active, including the retained N64 cost, wire,
   FEC adaptation/pacing, official ikcp/QUIC and all remaining acceptance gates.
+
+Direct single-task receive wait checkpoint (2026-12-17):
+
+- Starting checkpoint is 10929b050967. Instrumented isolated N256/FEC profiles
+  reject receive dispatch as the tail cause: select-arm start averaged 1.73 ms
+  (max 77.6 ms), return-to-main-wake 0.93 ms (max 84.4 ms), and cancel/join of
+  two losing arms 3.39 ms (max 118.4 ms), while dispatch averaged 4.4 us. A
+  minimal zio UDP ping-pong reproduced direct p99 4.2-4.6 ms versus one helper
+  task plus event wait 20.4-20.9 ms.
+- Single-participant endpoints now use one public timed net_receive on the
+  receive-owner task, with activity wake delivered as a filtered local empty
+  datagram; shared, datagram, source-routed and non-Linux paths keep the
+  original select path. Stage owns the optional WaitState pointer so actual
+  Owner/Peer/Encoder/Node/Registry sizes and all member offsets remain 848/
+  4960/176/64/48 and byte-identical to baseline.
+- 281 Debug, 285 ReleaseFast including 4 official C interop tests, public
+  authenticated FEC echo, both optimized peers and two nearby wait regressions
+  pass. All 1552 primary transfers, 128 intermediate and 320 follow-up
+  transfers pass independent checks; raw-audit verifies 2000 trials, 4000 raw
+  logs and all fixed binary hashes.
+- Isolated N256/FEC1024 p99 drops 51.7 to 14.0 ms (16-pair repeat 52.21 to
+  15.00 ms); FEC64 42.5 to 12.2 ms; FEC0 p99 44.8 to 6.46 ms with throughput
+  1.088. Isolated N64 FEC throughput wins 1.17-1.37 and RSS improves broadly.
+  Retained cost: isolated N256/FEC throughput/CPU/wire lose about 15% and
+  1.33x wire because fair scheduling crosses the default 5 ms FEC group age
+  and increases partial-group parity (16-pair repeats confirm 0.853).
+- Original shared N256/FEC0 loss 0.912 did not repeat in a 16-pair repeat
+  (1.037 crossing); all six shared follow-up throughput intervals cross parity.
+  Current Go scaling has 29/32 throughput, 30/32 p50, 28/32 p99, 29/32 CPU and
+  32/32 RSS wins; isolated N256/FEC1024 p99 is now 16.45 vs Go 17.02 ms, while
+  shared CPU 0.921 and FEC wire 1.7-1.75x remain adverse. Pure RTT20 service
+  bulk still loses 0.979; echo retains two tiny tail/median losses; bulk rows
+  retain small pre-repair/long-bulk losses near parity.
+- Save the verified functional change on kcp-notification-policy with the
+  required commit/pull/reverification/push sequence. Keep the full current-
+  platform strongest-KCP objective active; prioritize default FEC partial-group
+  wire/CPU amplification, shared FEC CPU/wire, pure RTT20 service bulk, pacing/
+  adaptation, official ikcp/QUIC and all remaining acceptance gates.

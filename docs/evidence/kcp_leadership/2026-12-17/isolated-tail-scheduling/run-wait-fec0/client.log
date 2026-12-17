@@ -1,0 +1,6 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"fec_policy":null}
+{"udp_batches":{"sent":0,"received":0,"max_received":0}}
+{"protocol":"native_isolated","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":426491384,"p50_ns":2135974,"p99_ns":39845977,"sent_bytes":29988115,"received_bytes":30564532}
+{"socket_diag":{"calls":27330,"packet":27284,"timeout":46,"activity":0,"spawn_to_start_ns":0,"spawn_to_start_max":0,"start_to_recv_ns":75657224106,"recv_to_wake_ns":25985848301,"recv_to_wake_max":76735207,"wake_to_done_ns":3786556,"total_ns":101646858963,"total_max":101358956}}

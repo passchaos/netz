@@ -1,0 +1,7 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":256}}
+{"udp_batches":{"sent":0,"received":0,"max_received":0}}
+{"protocol":"native_isolated","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":748785879,"p50_ns":2917065,"p99_ns":52270829,"sent_bytes":48268751,"received_bytes":77229371}
+{"socket_diag":{"fast_hit":0,"wake_packet":18466,"wake_activity":0,"wake_timeout":8759,"select_calls":27225,"select_ns":188378363320,"select_max":135183365,"arm_start_ns":31916963272,"arm_start_max":77611028,"arm_return_to_await_ns":17219971100,"arm_return_to_await_max":84352000,"await_to_cancel_ns":62618734919,"await_to_cancel_max":118425364,"packet_total_ns":187928322004,"packet_total_max":121985608,"packet_wait_over_5ms":3484}}
+{"pump_diag":{"polls":44048,"contended":0,"contended_ns":0,"lock_ns":7369968,"tick_ns":10416077,"wait_ns":188486427216,"wait_max":135184420,"wait_over_5ms":3489,"dispatch_ns":195518253,"dispatch_max":236225,"total_ns":188788669435,"total_max":135201281,"total_over_5ms":3500}}

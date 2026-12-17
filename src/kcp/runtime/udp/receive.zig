@@ -13,6 +13,7 @@ pub const Stage = struct {
     failure: ?anyerror = null,
     should_yield: bool = false,
     pool: readers.Pool = .{},
+    wait: ?*@import("../socket_wait.zig").WaitState = null,
     extra: struct {
         buffer: []u8 = undefined,
         message: std.Io.net.IncomingMessage = undefined,

@@ -1,0 +1,2 @@
+# Fixed binaries live under zig-out/bin; manifests and hashes are committed.
+bin/

@@ -240,11 +240,14 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
         next_ns = @min(next_ns, (p.*.last_sent + 100) *| std.time.ns_per_ms);
     }
     if (next_ns <= ns) next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns + std.time.ns_per_ms);
+    const wait_state: ?*@import("socket_wait.zig").WaitState = if (self.rx_stage) |stage| stage.wait else null;
+    const direct_wait = wait_state != null and !wait_state.?.disabled and self.peers.count() + self.pending.count() <= 1;
+    if (direct_wait) wait_state.?.beginWait();
     guard.unlock();
     const receive_deadline: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .{ .nanoseconds = next_ns } };
     var received: @import("socket.zig").Socket.Received = .{};
     const stage_ready = if (self.rx_stage) |stage|
-        self.socket.receiveManyWake(stage, receive_deadline, &self.wake)
+        self.socket.receiveManyWakeState(stage, receive_deadline, &self.wake, if (direct_wait) wait_state else null)
     else ready: {
         received = self.socket.receiveWake(self.rx, receive_deadline, &self.wake);
         break :ready false;
@@ -252,6 +255,7 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
     // Preserve a packet that completed alongside cancellation. Its state is
     // committed under an uncancelable lock before returning the caller error.
     guard = self.lock();
+    if (direct_wait) wait_state.?.endWait();
     defer guard.unlock();
     if (self.closed) return error.EndpointClosed;
     self.operation_deadline = deadline;

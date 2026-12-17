@@ -1,0 +1,40 @@
+{
+  "source_commit": "10929b0509674c519800b224f6bb7f069c57935d",
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "stages": [
+    "native",
+    "go",
+    "echo",
+    "stock_go",
+    "bulk",
+    "before_repair_bulk",
+    "long_bulk"
+  ],
+  "commands": {
+    "native": ["python3", "tools/interop/kcp/scaling/compare_native.py", "zig-out/bin/netz-kcp-transmission-due-scaling", "zig-out/bin/netz-kcp-direct-wait-scaling", "--counts", "1", "8", "64", "256", "--payloads", "64", "1024", "--fec", "off", "on", "--shapes", "native_shared", "native_isolated", "--pairs", "8", "--iterations", "100", "--output", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/native"],
+    "go": ["python3", "tools/interop/kcp/scaling/run.py", "zig-out/bin/netz-kcp-direct-wait-scaling", "zig-out/bin/kcp-go-scaling-verified", "--counts", "1", "8", "64", "256", "--payloads", "64", "1024", "--fec", "off", "on", "--pairs", "8", "--iterations", "100", "--output", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/go"],
+    "echo": ["python3", "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py", "zig-out/bin/netz-kcp-transmission-due-production", "zig-out/bin/netz-kcp-direct-wait-production", "--pairs", "8", "--output", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/echo"],
+    "stock_go": ["python3", "tools/interop/kcp/production/run.py", "zig-out/bin/netz-kcp-direct-wait-production", "zig-out/bin/kcp-go-production-baseline", "--pairs", "8", "--conditions", "loopback", "rtt20", "rtt20_loss1", "rtt20_rate10", "rtt20_burst3", "rtt20_reorder5", "--cases", "echo", "bulk", "--fec", "on", "--congestion", "on", "--output", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/stock-go"],
+    "bulk": ["python3", "tools/interop/kcp/production/compare_native.py", "zig-out/bin/netz-kcp-transmission-due-production", "zig-out/bin/netz-kcp-direct-wait-production", "--pairs", "8", "--output", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/bulk"],
+    "before_repair_bulk": ["python3", "tools/interop/kcp/production/compare_native.py", "zig-out/bin/netz-kcp-ack-rtt-baseline-production", "zig-out/bin/netz-kcp-direct-wait-production", "--pairs", "16", "--bytes", "4194304", "--output", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/before-repair-bulk"],
+    "long_bulk": ["python3", "tools/interop/kcp/production/compare_native.py", "zig-out/bin/netz-kcp-transmission-due-production", "zig-out/bin/netz-kcp-direct-wait-production", "--pairs", "8", "--bytes", "67108864", "--output", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/long-bulk"]
+  },
+  "checks": {
+    "native": ["python3", "tools/interop/kcp/scaling/check_native.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/native/results.json", "--qualification"],
+    "native_resources": ["python3", "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/native/results.json"],
+    "go": ["python3", "tools/interop/kcp/scaling/check.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/go/results.json", "--qualification"],
+    "go_resources": ["python3", "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/go/results.json"],
+    "echo": ["python3", "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py", "--check", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/echo/results.json"],
+    "stock_go": ["python3", "tools/interop/kcp/production/check.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/stock-go/results.json", "--qualification"],
+    "stock_go_resources": ["python3", "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/stock-go/results.json"],
+    "bulk": ["python3", "tools/interop/kcp/production/check_native.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/bulk/results.json"],
+    "bulk_resources": ["python3", "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/bulk/results.json"],
+    "before_repair_bulk": ["python3", "tools/interop/kcp/production/check_native.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/before-repair-bulk/results.json"],
+    "before_repair_bulk_resources": ["python3", "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/before-repair-bulk/results.json"],
+    "long_bulk": ["python3", "tools/interop/kcp/production/check_native.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/long-bulk/results.json"],
+    "long_bulk_resources": ["python3", "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py", "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/long-bulk/results.json"]
+  }
+}

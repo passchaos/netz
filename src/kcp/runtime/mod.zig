@@ -11,6 +11,7 @@ test {
     _ = @import("ack_boundary_test.zig");
     _ = @import("key_update_test.zig");
     _ = @import("waiters/mod.zig");
+    _ = @import("socket_wait_test.zig");
     _ = @import("runtime_test.zig");
     _ = @import("concurrency_test.zig");
     _ = @import("lifecycle_test.zig");

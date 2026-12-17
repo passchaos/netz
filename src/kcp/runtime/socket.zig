@@ -204,6 +204,9 @@ pub const Socket = struct {
         }
     }
     pub fn receiveManyWake(self: *Socket, stage: *Stage, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event) bool {
+        return self.receiveManyWakeState(stage, deadline, event, null);
+    }
+    pub fn receiveManyWakeState(self: *Socket, stage: *Stage, deadline: std.Io.Clock.Timestamp, event: *std.Io.Event, wait_state: ?*@import("socket_wait.zig").WaitState) bool {
         if (stage.pool.enabled) return @import("udp/reader_socket.zig").receive(self, stage, deadline, event);
         if (deadline.clock != .awake) {
             stage.failure = error.InvalidDeadline;
@@ -221,16 +224,51 @@ pub const Socket = struct {
         if (stage.pending()) return true;
         stage.clear();
         if (self.nativeIo()) {
-            const count = batch.receive(self.raw.handle, stage.buffers[0..stage.capacity], &stage.messages, if (self.source_enabled) stage.controls[0..stage.capacity] else null) catch |err| {
+            var count = batch.receive(self.raw.handle, stage.buffers[0..stage.capacity], &stage.messages, if (self.source_enabled) stage.controls[0..stage.capacity] else null) catch |err| {
                 stage.failure = err;
                 return false;
             };
+            if (count > 0 and wait_state != null and !self.source_enabled) {
+                count = wait_state.?.filterWake(stage.messages[0..count]);
+                if (count == 0) return false;
+            }
             if (count > 0) {
                 stage.count = count;
                 self.fast_received += count;
                 stage.should_yield = self.fast_received >= 64;
                 if (stage.should_yield) self.fast_received = 0;
                 self.annotateMany(stage, 0, count);
+                return true;
+            }
+        }
+        if (self.nativeIo() and !self.source_enabled and wait_state != null) {
+            if (wait_state.?.receive(deadline, event)) |outcome| {
+                if (outcome.packet) |packet| {
+                    const destination = stage.buffer(0);
+                    const copied = @min(packet.data.len, destination.len);
+                    @memcpy(destination[0..copied], packet.data[0..copied]);
+                    var stored = packet;
+                    stored.data = destination[0..copied];
+                    stored.flags.trunc = stored.flags.trunc or copied < packet.data.len;
+                    stored.control = &.{};
+                    stage.save(0, stored, null);
+                    stage.count = 1;
+                    stage.cursor = 0;
+                }
+                if (outcome.failure) |err| stage.failure = err;
+                if (stage.count == 0) return false;
+                if (stage.failure == null and std.Io.Clock.awake.now(self.io).nanoseconds < deadline.raw.nanoseconds) {
+                    var count = batch.receive(self.raw.handle, stage.buffers[1..stage.capacity], stage.messages[1..], null) catch |err| {
+                        stage.failure = err;
+                        return true;
+                    };
+                    count = wait_state.?.filterWake(stage.messages[1..][0..count]);
+                    self.annotateMany(stage, 1, count);
+                    stage.count += count;
+                }
+                self.fast_received += stage.count;
+                stage.should_yield = self.fast_received >= 64;
+                if (stage.should_yield) self.fast_received = 0;
                 return true;
             }
         }

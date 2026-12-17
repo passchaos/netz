@@ -91,6 +91,10 @@ pub const Impl = struct {
         _ = self.progress.fetchAdd(1, .release);
         self.io.futexWake(u32, &self.progress.raw, std.math.maxInt(u32));
         self.wake.set(self.io);
+        self.signalDirectWake();
+    }
+    pub fn signalDirectWake(self: *Impl) void {
+        if (self.rx_stage) |stage| if (stage.wait) |state| state.wake();
     }
     fn notify(self: *Impl) void {
         if (self.options.notification_policy == .broadcast) self.notifyBroadcast() else signals.notify(self, .publish);

@@ -1,0 +1,23 @@
+{
+  "source": "\"\"\"Verify every completed raw peer log matches its recorded trial.\"\"\"\nimport hashlib\nimport importlib.util\nimport json\nfrom pathlib import Path\n\nROOT = Path(__file__).parent\nREPO = next(p for p in Path(__file__).resolve().parents if (p / \"build.zig\").exists())\nspec = importlib.util.spec_from_file_location(\"udp\", REPO / \"tools/interop/kcp/benchmark.py\")\nudp = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(udp)\ntransfers, logs = 0, 0\nby_stage = {}\nfor path in sorted(ROOT.glob(\"*/results.json\")):\n    value = json.loads(path.read_text())\n    assert not value[\"failures\"], path\n    stage = path.parent.name\n    for trial in value[\"trials\"]:\n        if \"count\" in trial:\n            name = f\"n{trial['count']}-p{trial['payload']}-fec{int(trial['fec'])}-r{trial['pair']}-{trial['version']}\"\n            directory = path.parent / trial[\"build\"] if \"build\" in trial else path.parent\n        else:\n            name = f\"{trial['condition']}-{trial['mode']}-{trial['payload']}-r{trial['pair']}-{trial['protocol']}\"\n            if \"build\" in trial:\n                directory = path.parent / trial[\"build\"]\n            elif \"version\" in trial and (path.parent / trial[\"version\"]).is_dir():\n                directory = path.parent / trial[\"version\"]\n            else:\n                directory = path.parent\n        for role in [\"client\", \"server\"]:\n            raw = directory / f\"{name}-{role}.log\"\n            assert udp.record(raw) == trial[\"records\"][role], raw\n            assert trial[\"resources\"][role][\"exit_code\"] == 0, raw\n            logs += 1\n        transfers += 1\n        by_stage[stage] = by_stage.get(stage, 0) + 1\n# Fixed binary manifests must match the frozen files.\nbinaries = {}\nfor name in [\"netz-kcp-direct-wait-production\", \"netz-kcp-direct-wait-scaling\",\n             \"netz-kcp-transmission-due-production\", \"netz-kcp-transmission-due-scaling\"]:\n    path = REPO / \"zig-out/bin\" / name\n    manifest = json.loads(path.with_suffix(\".manifest.json\").read_text())\n    digest = hashlib.sha256(path.read_bytes()).hexdigest()\n    assert manifest[\"binary_sha256\"] == digest, name\n    binaries[name] = digest\nresult = {\"source\": Path(__file__).read_text(),\n          \"completed_transfers\": transfers, \"raw_completed_peer_logs\": logs,\n          \"transfers_by_stage\": by_stage, \"fixed_binary_sha256\": binaries,\n          \"all_records_match\": True}\nwith (ROOT / \"raw-audit.json\").open(\"x\") as output:\n    output.write(json.dumps(result, indent=2) + \"\\n\")\nprint(\"PASS\", transfers, \"transfers,\", logs, \"raw logs;\", by_stage)\n",
+  "completed_transfers": 1680,
+  "raw_completed_peer_logs": 3360,
+  "transfers_by_stage": {
+    "before-repair-bulk": 128,
+    "bulk": 64,
+    "echo": 192,
+    "go": 384,
+    "long-bulk": 64,
+    "native": 512,
+    "quick-native": 64,
+    "quick-native-v2": 64,
+    "stock-go": 208
+  },
+  "fixed_binary_sha256": {
+    "netz-kcp-direct-wait-production": "69860407a72f68eb369bbb8a9f7841345e7bf7e6da42d874d74c8c69faa37915",
+    "netz-kcp-direct-wait-scaling": "56dafafe73d3ad3128b77082bc3adef2972cb40374065595687f29ca5984228c",
+    "netz-kcp-transmission-due-production": "653bfac594995aade1a4b146996f06660df39265883d24f2b8b5321e4e60827e",
+    "netz-kcp-transmission-due-scaling": "93d5989c9330ac4208d000104ec27d190fdff6abb8bc054e9641f687835a4272"
+  },
+  "all_records_match": true
+}

@@ -1,6 +1,8 @@
 //! Concurrent authenticated UDP endpoint. Deinit follows shutdown and joining
 //! all operations; borrowed connection handles cannot outlive the endpoint.
 const std = @import("std");
+const builtin = @import("builtin");
+const WaitState = @import("socket_wait.zig").WaitState;
 const Socket = @import("socket.zig").Socket;
 const Peer = @import("peer.zig").Peer;
 const types = @import("types.zig");
@@ -33,6 +35,14 @@ pub const Endpoint = struct {
             .initPool(rx, capacity, receive_slots, batch_size)
         else
             .init(rx, capacity, batch_size);
+        var wait_state: ?*WaitState = null;
+        if (comptime builtin.os.tag == .linux) {
+            if (rx_stage != null and socket.nativeIo() and !socket.source_enabled and !options.parameters.datagrams and options.udp_batch_size > 1) {
+                wait_state = try WaitState.init(allocator, io, socket.raw.handle, socket.raw.address, capacity);
+                rx_stage.?.wait = wait_state;
+            }
+        }
+        errdefer if (wait_state) |state| state.deinit();
         const tx_queue = if (batch_size > 1) try allocator.create(@import("udp/transmit.zig").Queue) else null;
         errdefer if (tx_queue) |queue| allocator.destroy(queue);
         if (tx_queue) |queue| queue.* = try .init(allocator, batch_size, @max(capacity, hs.wire.cookie_size));
@@ -79,7 +89,13 @@ pub const Endpoint = struct {
         p.socket.deinit();
         p.handshake.deinit();
         p.allocator.free(p.rx);
-        if (p.rx_stage) |stage| p.allocator.destroy(stage);
+        if (p.rx_stage) |stage| {
+            if (stage.wait) |wait_state| {
+                wait_state.deinit();
+                stage.wait = null;
+            }
+            p.allocator.destroy(stage);
+        }
         if (p.tx_queue) |queue| {
             queue.deinit(p.allocator);
             p.allocator.destroy(queue);

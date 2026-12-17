@@ -279,3 +279,25 @@ versus 18.61088 ms, 28/32 scaling wire intervals lose, and RTT20/capped RTT20
 bulk plus 11/13 service wire rows remain adverse. Live heads match both pins.
 Every remaining whole current-platform requirement above remains open; this
 experimental performance checkpoint does not complete the strongest-KCP goal.
+
+Direct single-task receive wait additionally passes 281 Debug and 285
+ReleaseFast/official-C tests, public authenticated FEC echo, both optimized
+peers and two nearby regressions. Single-participant endpoints now wait on one
+public timed receive in the receive-owner task, with filtered local activity
+wake; shared, datagram, source-routed and non-Linux paths retain the original
+select path. Actual Owner/Peer/Encoder/Node/Registry sizes remain
+848/4960/176/64/48 with all member offsets identical to baseline. All 1552
+primary transfers, 128 intermediate and 320 follow-up transfers pass; raw audit
+verifies 2000 trials, 4000 raw logs and every fixed binary hash in
+[the complete evidence](../evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/README.md).
+Isolated N256/FEC1024 p99 falls from 51.7 to 14.0 ms (repeat 52.21 to 15.00 ms),
+FEC64 from 42.5 to 12.2 ms, and FEC0 from 44.8 to 6.46 ms with throughput 1.088;
+isolated N64 FEC throughput improves 1.17-1.37 and RSS broadly improves.
+Retained costs: isolated N256/FEC throughput/CPU lose about 15% and wire rises
+about 1.33x because fair scheduling crosses the default 5 ms FEC group age;
+shared primary losses did not repeat in 16-pair repeats. Current pinned Go has
+29/32 throughput, 30/32 p50, 28/32 p99, 29/32 CPU and 32/32 RSS wins; isolated
+N256/FEC1024 p99 is 16.45 versus Go 17.02 ms, while shared CPU 0.921, FEC wire
+1.7-1.75x, pure RTT20 bulk 0.979 and service/echo tiny losses remain explicit.
+Every remaining whole current-platform requirement above remains open; this
+experimental scheduling checkpoint does not complete the strongest-KCP goal.

@@ -1,0 +1,233 @@
+diff --git a/src/kcp/runtime/mod.zig b/src/kcp/runtime/mod.zig
+index 49cbb8e17..dc1bbb59d 100644
+--- a/src/kcp/runtime/mod.zig
++++ b/src/kcp/runtime/mod.zig
+@@ -7,6 +7,7 @@ pub const Event = @import("types.zig").Event;
+ pub const Stats = @import("types.zig").Stats;
+ pub const WriteRateLimit = @import("rates/mod.zig").Config;
+ pub const FecPolicy = @import("protection/mod.zig").Policy;
++pub const diagnostics = @import("pump.zig");
+ test {
+     _ = @import("ack_boundary_test.zig");
+     _ = @import("key_update_test.zig");
+diff --git a/src/kcp/runtime/pump.zig b/src/kcp/runtime/pump.zig
+index cb19a8f94..26fcfaf38 100644
+--- a/src/kcp/runtime/pump.zig
++++ b/src/kcp/runtime/pump.zig
+@@ -7,6 +7,24 @@ const admission = @import("admission.zig");
+ const Guard = @import("../../internal/mutex_guard.zig").Guard;
+ const waiters = @import("waiters/mod.zig");
+ 
++pub var diag_polls: u64 = 0;
++pub var diag_contended: u64 = 0;
++pub var diag_contended_ns: u64 = 0;
++pub var diag_lock_ns: u64 = 0;
++pub var diag_tick_ns: u64 = 0;
++pub var diag_wait_ns: u64 = 0;
++pub var diag_wait_max: u64 = 0;
++pub var diag_wait_over_5ms: u64 = 0;
++pub var diag_dispatch_ns: u64 = 0;
++pub var diag_dispatch_max: u64 = 0;
++pub var diag_total_ns: u64 = 0;
++pub var diag_total_max: u64 = 0;
++pub var diag_total_over_5ms: u64 = 0;
++pub fn diagPrint() void {
++    @import("socket.zig").Socket.diagPrint();
++    std.debug.print("{{\"pump_diag\":{{\"polls\":{d},\"contended\":{d},\"contended_ns\":{d},\"lock_ns\":{d},\"tick_ns\":{d},\"wait_ns\":{d},\"wait_max\":{d},\"wait_over_5ms\":{d},\"dispatch_ns\":{d},\"dispatch_max\":{d},\"total_ns\":{d},\"total_max\":{d},\"total_over_5ms\":{d}}}}}\n", .{ diag_polls, diag_contended, diag_contended_ns, diag_lock_ns, diag_tick_ns, diag_wait_ns, diag_wait_max, diag_wait_over_5ms, diag_dispatch_ns, diag_dispatch_max, diag_total_ns, diag_total_max, diag_total_over_5ms });
++}
++
+ fn tick(self: *Impl, now: u64) anyerror!?types.Event {
+     // Timer work has no received packet's destination. Peers use their saved
+     // source, while unbound client handshakes use ordinary route selection.
+@@ -189,7 +207,9 @@ pub fn pollAdmittedForConnection(self: *Impl, guard: *Guard, deadline: std.Io.Cl
+     return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard, true, target);
+ }
+ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64, comptime check_after_wait: bool, comptime admitted: bool, initial: if (admitted) *Guard else void, comptime scoped: bool, target: if (scoped) waiters.Target else void) !?types.Event {
++    const d_start = types.nowNs(self.io);
+     var guard: Guard = if (admitted) initial.* else try self.lockBefore(deadline);
++    const d_locked = types.nowNs(self.io);
+     std.debug.assert(guard.active and guard.mutex == &self.state_mutex);
+     // Consume the caller's ownership once. The pump keeps its ordinary local
+     // guard across I/O; the caller cannot accidentally unlock it on return.
+@@ -205,12 +225,16 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
+     if (!self.receive_mutex.tryLock()) {
+         if (scoped and @import("waiters/signals.zig").enabled(self)) {
+             try waiters.park(self, target, &guard, deadline);
++            diag_contended += 1;
++            diag_contended_ns += types.nowNs(self.io) - d_start;
+             return null;
+         }
+         const progress = self.progress.load(.acquire);
+         guard.unlock();
+         try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });
+         if (check_after_wait) try self.validateDeadline(deadline);
++        diag_contended += 1;
++        diag_contended_ns += types.nowNs(self.io) - d_start;
+         return null;
+     }
+     defer {
+@@ -225,6 +249,7 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
+         guard.unlock();
+         return err;
+     };
++    const d_tick = types.nowNs(self.io);
+     if (event != null or generation != self.generation) {
+         guard.unlock();
+         return event;
+@@ -241,6 +266,7 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
+     }
+     if (next_ns <= ns) next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns + std.time.ns_per_ms);
+     guard.unlock();
++    const d_wait_start = types.nowNs(self.io);
+     const receive_deadline: std.Io.Clock.Timestamp = .{ .clock = .awake, .raw = .{ .nanoseconds = next_ns } };
+     var received: @import("socket.zig").Socket.Received = .{};
+     const stage_ready = if (self.rx_stage) |stage|
+@@ -249,6 +275,7 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
+         received = self.socket.receiveWake(self.rx, receive_deadline, &self.wake);
+         break :ready false;
+     };
++    const d_wait_end = types.nowNs(self.io);
+     // Preserve a packet that completed alongside cancellation. Its state is
+     // committed under an uncancelable lock before returning the caller error.
+     guard = self.lock();
+@@ -281,6 +308,7 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
+         self.operation_source = received.local_source;
+         break :result if (received.packet) |packet| try self.withInputProgress(dispatch, .{ self, packet }) else null;
+     };
++    const d_dispatch = types.nowNs(self.io);
+     if (failure) |err| {
+         if (err != error.Timeout or types.nowNs(self.io) >= deadline.raw.nanoseconds) return err;
+     }
+@@ -295,5 +323,20 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
+         try std.Io.sleep(self.io, .zero, .awake);
+         if (self.rx_stage) |stage| stage.should_yield = false;
+     }
++    const d_end = types.nowNs(self.io);
++    diag_polls += 1;
++    diag_lock_ns += d_locked - d_start;
++    diag_tick_ns += d_tick - d_locked;
++    const d_wait = d_wait_end - d_wait_start;
++    diag_wait_ns += d_wait;
++    if (d_wait > diag_wait_max) diag_wait_max = d_wait;
++    if (d_wait > 5_000_000) diag_wait_over_5ms += 1;
++    const d_dispatch_ns = d_dispatch - d_wait_end;
++    diag_dispatch_ns += d_dispatch_ns;
++    if (d_dispatch_ns > diag_dispatch_max) diag_dispatch_max = d_dispatch_ns;
++    const d_total = d_end - d_start;
++    diag_total_ns += d_total;
++    if (d_total > diag_total_max) diag_total_max = d_total;
++    if (d_total > 5_000_000) diag_total_over_5ms += 1;
+     return completed;
+ }
+diff --git a/src/kcp/runtime/socket.zig b/src/kcp/runtime/socket.zig
+index ee6379856..0fe0a9dd7 100644
+--- a/src/kcp/runtime/socket.zig
++++ b/src/kcp/runtime/socket.zig
+@@ -15,6 +15,8 @@ pub const Socket = struct {
+     fast_received: usize = 0,
+     source_enabled: bool = false,
+     control: source_info.Control = .{},
++    diag_arm_start_at: u64 = 0,
++    diag_arm_return_at: u64 = 0,
+     pub fn bind(io: std.Io, address: std.Io.net.IpAddress, interface: ?binding.NetworkInterface) !Socket {
+         const raw = try binding.bindDatagram(io, address, interface);
+         errdefer raw.close(io);
+@@ -104,6 +106,8 @@ pub const Socket = struct {
+         timeout: anyerror!void,
+     };
+     fn receiveTask(self: *Socket, buffer: []u8) anyerror!std.Io.net.IncomingMessage {
++        self.diag_arm_start_at = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
++        defer self.diag_arm_return_at = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
+         if (!self.source_enabled) return self.raw.receive(self.io, buffer);
+         var message: std.Io.net.IncomingMessage = .init;
+         message.control = &self.control.bytes;
+@@ -150,6 +154,7 @@ pub const Socket = struct {
+         if (self.nativeIo()) {
+             const packet = (if (self.source_enabled) source_socket.receive(self.raw.handle, buffer, &self.control.bytes) else fast.receive(self.raw.handle, buffer)) catch |err| return .{ .failure = err };
+             if (packet) |ready| {
++                diag_fast_hit += 1;
+                 self.fast_received += 1;
+                 const should_yield = self.fast_received >= 64;
+                 if (should_yield) self.fast_received = 0;
+@@ -159,10 +164,12 @@ pub const Socket = struct {
+             }
+         }
+         self.fast_received = 0;
++        const diag_select_start: u64 = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
+         var storage: [3]Wake = undefined;
+         var select = std.Io.Select(Wake).init(self.io, &storage);
+         var out: Received = .{};
+         var caller_error: ?anyerror = null;
++        var diag_await_at: u64 = 0;
+         setup: {
+             select.concurrent(.timeout, waitTask, .{ self.io, deadline }) catch |err| {
+                 caller_error = err;
+@@ -180,9 +187,44 @@ pub const Socket = struct {
+                 caller_error = err;
+                 break :setup;
+             };
++            diag_await_at = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
++            switch (result) {
++                .packet => {
++                    diag_wake_packet += 1;
++                    const arm_start: u64 = self.diag_arm_start_at;
++                    const arm_return: u64 = self.diag_arm_return_at;
++                    if (arm_start >= diag_select_start) {
++                        const start_delay = arm_start - diag_select_start;
++                        diag_arm_start_ns += start_delay;
++                        if (start_delay > diag_arm_start_max) diag_arm_start_max = start_delay;
++                    }
++                    if (arm_return > 0 and diag_await_at >= arm_return) {
++                        const wake_delay = diag_await_at - arm_return;
++                        diag_arm_return_to_await_ns += wake_delay;
++                        if (wake_delay > diag_arm_return_to_await_max) diag_arm_return_to_await_max = wake_delay;
++                    }
++                },
++                .activity => diag_wake_activity += 1,
++                .timeout => diag_wake_timeout += 1,
++            }
+             collect(&out, result);
+         }
+         while (select.cancel()) |late| collect(&out, late);
++        const diag_cancel_at: u64 = @intCast(std.Io.Clock.awake.now(self.io).nanoseconds);
++        const diag_select_elapsed = diag_cancel_at - diag_select_start;
++        diag_select_calls += 1;
++        diag_select_ns += diag_select_elapsed;
++        if (diag_select_elapsed > diag_select_max) diag_select_max = diag_select_elapsed;
++        if (out.packet != null) {
++            diag_packet_total_ns += diag_select_elapsed;
++            if (diag_select_elapsed > diag_packet_total_max) diag_packet_total_max = diag_select_elapsed;
++            if (diag_select_elapsed > 5_000_000) diag_packet_wait_over_5ms += 1;
++            if (diag_await_at > 0 and diag_cancel_at >= diag_await_at) {
++                const cancel_delay = diag_cancel_at - diag_await_at;
++                diag_await_to_cancel_ns += cancel_delay;
++                if (cancel_delay > diag_await_to_cancel_max) diag_await_to_cancel_max = cancel_delay;
++            }
++        }
+         if (out.packet != null) {
+             if (out.failure) |err| if (err == error.Timeout) {
+                 out.failure = null;
+@@ -265,4 +307,23 @@ pub const Socket = struct {
+         }
+         return received.packet != null;
+     }
++    pub var diag_fast_hit: u64 = 0;
++    pub var diag_wake_packet: u64 = 0;
++    pub var diag_wake_activity: u64 = 0;
++    pub var diag_wake_timeout: u64 = 0;
++    pub var diag_select_calls: u64 = 0;
++    pub var diag_select_ns: u64 = 0;
++    pub var diag_select_max: u64 = 0;
++    pub var diag_arm_start_ns: u64 = 0;
++    pub var diag_arm_start_max: u64 = 0;
++    pub var diag_arm_return_to_await_ns: u64 = 0;
++    pub var diag_arm_return_to_await_max: u64 = 0;
++    pub var diag_await_to_cancel_ns: u64 = 0;
++    pub var diag_await_to_cancel_max: u64 = 0;
++    pub var diag_packet_total_ns: u64 = 0;
++    pub var diag_packet_total_max: u64 = 0;
++    pub var diag_packet_wait_over_5ms: u64 = 0;
++    pub fn diagPrint() void {
++        std.debug.print("{{\"socket_diag\":{{\"fast_hit\":{d},\"wake_packet\":{d},\"wake_activity\":{d},\"wake_timeout\":{d},\"select_calls\":{d},\"select_ns\":{d},\"select_max\":{d},\"arm_start_ns\":{d},\"arm_start_max\":{d},\"arm_return_to_await_ns\":{d},\"arm_return_to_await_max\":{d},\"await_to_cancel_ns\":{d},\"await_to_cancel_max\":{d},\"packet_total_ns\":{d},\"packet_total_max\":{d},\"packet_wait_over_5ms\":{d}}}}}\n", .{ diag_fast_hit, diag_wake_packet, diag_wake_activity, diag_wake_timeout, diag_select_calls, diag_select_ns, diag_select_max, diag_arm_start_ns, diag_arm_start_max, diag_arm_return_to_await_ns, diag_arm_return_to_await_max, diag_await_to_cancel_ns, diag_await_to_cancel_max, diag_packet_total_ns, diag_packet_total_max, diag_packet_wait_over_5ms });
++    }
+ };

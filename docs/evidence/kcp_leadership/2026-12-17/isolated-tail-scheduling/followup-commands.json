@@ -1,0 +1,70 @@
+{
+  "follow_shared_fec0_16p": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-transmission-due-scaling",
+    "zig-out/bin/netz-kcp-direct-wait-scaling",
+    "--counts",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/follow-shared-fec0-16p"
+  ],
+  "follow_shared_fec0_16p_check": [
+    "python3",
+    "tools/interop/kcp/scaling/check_native.py",
+    "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/follow-shared-fec0-16p/results.json",
+    "--qualification"
+  ],
+  "follow_shared_fec0_16p_resources": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+    "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/follow-shared-fec0-16p/results.json"
+  ],
+  "follow_isolated_fec_16p": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-transmission-due-scaling",
+    "zig-out/bin/netz-kcp-direct-wait-scaling",
+    "--counts",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_isolated",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/follow-isolated-fec-16p"
+  ],
+  "follow_isolated_fec_16p_check": [
+    "python3",
+    "tools/interop/kcp/scaling/check_native.py",
+    "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/follow-isolated-fec-16p/results.json",
+    "--qualification"
+  ],
+  "follow_isolated_fec_16p_resources": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+    "docs/evidence/kcp_leadership/2026-12-17/isolated-tail-scheduling/follow-isolated-fec-16p/results.json"
+  ],
+  "note": "These 16-pair repeats stay separate from the primary eight-pair matrix. Two accidental concurrent runs were aborted and retained under invalid-concurrent-followups; they are not used."
+}
