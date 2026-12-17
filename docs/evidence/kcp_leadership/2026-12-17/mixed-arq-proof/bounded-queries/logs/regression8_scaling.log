@@ -1,0 +1,88 @@
+RUN baseline native_shared n=8 p=1024 fec=on r=1
+PASS 61.134 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=1
+PASS 59.989 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=2
+PASS 61.049 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=2
+PASS 55.458 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=3
+PASS 58.257 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=3
+PASS 61.351 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=4
+PASS 62.027 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=4
+PASS 60.085 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=5
+PASS 59.877 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=5
+PASS 61.121 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=6
+PASS 61.546 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=6
+PASS 61.411 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=7
+PASS 61.080 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=7
+PASS 61.184 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=8
+PASS 61.632 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=8
+PASS 61.700 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=9
+PASS 58.127 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=9
+PASS 58.458 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=10
+PASS 60.245 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=10
+PASS 56.982 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=11
+PASS 60.662 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=11
+PASS 59.584 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=12
+PASS 61.684 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=12
+PASS 59.858 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=13
+PASS 60.420 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=13
+PASS 61.222 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=14
+PASS 61.508 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=14
+PASS 60.132 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=15
+PASS 61.629 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=15
+PASS 60.693 MiB/s
+RUN candidate native_shared n=8 p=1024 fec=on r=16
+PASS 61.632 MiB/s
+RUN baseline native_shared n=8 p=1024 fec=on r=16
+PASS 61.016 MiB/s
+[
+  {
+    "count": 8,
+    "payload": 1024,
+    "fec": true,
+    "shape": "native_shared",
+    "pairs": 16,
+    "paired_speedup": 1.0116826660792158,
+    "wins": 12,
+    "ci95": [
+      1.0017003843250754,
+      1.030506624329407
+    ],
+    "baseline_mib_s": 60.275782089856136,
+    "baseline_p99_ms": 0.231877,
+    "baseline_cpu_s": 0.030438,
+    "baseline_rss_kib": 8420.0,
+    "candidate_mib_s": 61.202879514202245,
+    "candidate_p99_ms": 0.223373,
+    "candidate_cpu_s": 0.030296499999999997,
+    "candidate_rss_kib": 8412.0
+  }
+]
+PASS 32 completed native scaling transfers, 1 paired rows

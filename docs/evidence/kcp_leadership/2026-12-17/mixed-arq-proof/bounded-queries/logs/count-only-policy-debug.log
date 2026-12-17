@@ -1,0 +1,32 @@
+test-kcp
++- run test 266 pass, 1 fail (267 total)
+error: 'kcp.runtime.protection.feedback.timing_test.test.ineligible or policy-disabled parity groups do not spend query traffic' failed:
+       unexpected feedback query for minimum_policy
+       unexpected feedback query for gap_policy
+       expected 0, found 2
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14d5fc7 in expectEqualInner__anon_44458 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16c761b in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/feedback/timing_test.zig:88:5: 0x16c76bf in test.ineligible or policy-disabled parity groups do not spend query traffic (test)
+           try std.testing.expectEqual(@as(usize, 0), unexpected_queries);
+           ^
+failed command: ./.zig-cache/o/7d90db4f6d1cf22832b42238b7177e50/test --cache-dir=./.zig-cache --seed=0xe1cf8014 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 266/267 tests passed (1 failed)
+test-kcp transitive failure
++- run test 266 pass, 1 fail (267 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 8ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 8ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xe1cf8014 -Z31f272d79e5f75d4 test-kcp -Doptimize=Debug -j3 --summary all

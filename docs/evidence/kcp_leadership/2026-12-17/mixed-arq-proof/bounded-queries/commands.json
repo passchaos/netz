@@ -1,0 +1,389 @@
+{
+  "source_commit": "85a3e9e06dc592ff66268f1d109db7aa02a0b19a",
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "checks": {
+    "critical_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/critical-scaling/results.json",
+      "--qualification"
+    ],
+    "critical_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/critical-scaling/results.json"
+    ],
+    "full_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/full-scaling/results.json",
+      "--qualification"
+    ],
+    "full_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/full-scaling/results.json"
+    ],
+    "go_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/go-scaling/results.json",
+      "--qualification"
+    ],
+    "go_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/go-scaling/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/stock-go/results.json",
+      "--qualification"
+    ],
+    "stock_go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/stock-go/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/bulk/results.json"
+    ],
+    "regression8_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/regression8-scaling/results.json",
+      "--qualification"
+    ],
+    "regression8_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/regression8-scaling/results.json"
+    ],
+    "regression64_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/regression64-scaling/results.json",
+      "--qualification"
+    ],
+    "regression64_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/regression64-scaling/results.json"
+    ],
+    "follow_n1_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n1-scaling/results.json",
+      "--qualification"
+    ],
+    "follow_n1_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n1-scaling/results.json"
+    ],
+    "follow_n64_large_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-large-scaling/results.json",
+      "--qualification"
+    ],
+    "follow_n64_large_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-large-scaling/results.json"
+    ],
+    "follow_n64_small_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-small-scaling/results.json",
+      "--qualification"
+    ],
+    "follow_n64_small_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-small-scaling/results.json"
+    ],
+    "follow_n8_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n8-scaling/results.json",
+      "--qualification"
+    ],
+    "follow_n8_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n8-scaling/results.json"
+    ],
+    "follow_burst_echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-burst-echo/results.json"
+    ]
+  },
+  "critical_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/critical-scaling"
+  ],
+  "full_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/full-scaling"
+  ],
+  "go_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/run.py",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "zig-out/bin/kcp-go-scaling-verified",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/go-scaling"
+  ],
+  "echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-production",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/echo"
+  ],
+  "stock_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/stock-go"
+  ],
+  "bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-production",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/bulk"
+  ],
+  "regression8_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-short-rtt-qualified-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "8",
+    "--payloads",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/regression8-scaling"
+  ],
+  "regression64_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-short-rtt-qualified-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "64",
+    "--payloads",
+    "64",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/regression64-scaling"
+  ],
+  "follow_n1_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "1",
+    "--payloads",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_isolated",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n1-scaling"
+  ],
+  "follow_n64_large_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "64",
+    "--payloads",
+    "1024",
+    "--fec",
+    "off",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-large-scaling"
+  ],
+  "follow_n64_small_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "64",
+    "--payloads",
+    "64",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-small-scaling"
+  ],
+  "follow_n8_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+    "--counts",
+    "8",
+    "--payloads",
+    "64",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n8-scaling"
+  ],
+  "follow_burst_echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-mixed-ack-baseline-production",
+    "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+    "--conditions",
+    "rtt20_burst3",
+    "--payloads",
+    "1024",
+    "--pairs",
+    "16",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-burst-echo"
+  ]
+}

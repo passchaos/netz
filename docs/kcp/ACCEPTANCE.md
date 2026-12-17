@@ -220,3 +220,19 @@ p50/elapsed/RSS costs remain recorded in
 The experimental internal-work reduction does not close any remaining whole
 current-platform performance, functionality, security, lifecycle or reference
 gate above. The original strongest-KCP objective remains active.
+
+
+Policy-aware short-RTT directional FEC additionally passes 267 Debug and 271
+ReleaseFast/official-C tests, public authenticated echo, real 20/2ms double
+packet erasures without ARQ retransmission, optimized peers and all 73 original
+member offsets/848/4960/176 sizes. Authenticated clean short RTT now qualifies
+feedback; the shared redundancy predicate honors minimum/gap policy, selected
+coded limits and every original recovery/budget/deadline boundary. All 1616
+fixed transfers and independent checks pass; rejected V1, 790 prior completed
+trials including partial Go, every original loss and 160 final followups remain
+in [the complete evidence](../evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/README.md).
+Complete pinned Go scaling has 32/32 throughput and p50 wins, but isolated p99,
+25/32 wire rows, shared1024 CPU, pure RTT20 service bulk and 11/13 service wire
+rows still have explicit gaps. Both current upstream heads match the pins.
+The experimental checkpoint does not complete the full current-platform
+functionality/performance/security/lifecycle/resource/reference objective.

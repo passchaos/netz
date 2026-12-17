@@ -6,6 +6,7 @@ pub const inputArq = @import("input.zig").input;
 pub const feedback = @import("feedback/mod.zig");
 test {
     _ = @import("spacing_test.zig");
+    _ = @import("timing_test.zig");
     _ = @import("acknowledged_test.zig");
     _ = @import("policy_test.zig");
     _ = @import("initial_test.zig");

@@ -1,0 +1,685 @@
+{
+  "goal_status": "active",
+  "source_commit": "85a3e9e06dc592ff66268f1d109db7aa02a0b19a",
+  "v1_disposition": "rejected; 544 complete native and246 partial Go retained",
+  "count_only_variant": "short-rtt-count-guard",
+  "count_only_build_exit_code": 0,
+  "count_only_policy_regression_exit_code": 1,
+  "count_only_policy_unexpected_queries": 2,
+  "candidate_variant": "short-rtt-bounded-queries",
+  "candidate_status": "all fixed-source qualification and sixteen-pair followups complete; experimental functional checkpoint",
+  "candidate_build_session": 7704,
+  "planned_transfers": 1456,
+  "targeted_comparison": "64 sixteen-pair V1/V2 trials; all remaining compare original fixed baseline85 or pinned stock Go",
+  "candidate_scope": "short RTT qualification plus shared actual-redundancy predicate honoring minimum/gap policy and selected coded limits",
+  "candidate_build_session_exit_code": 0,
+  "candidate_debug_tests": 267,
+  "candidate_release_c_tests": 271,
+  "candidate_layout_matches": true,
+  "critical_session": 30384,
+  "critical_session_exit_code": 0,
+  "critical_transfers": 96,
+  "critical_resources": {
+    "critical_scaling": [
+      {
+        "count": 256,
+        "payload": 64,
+        "fec": true,
+        "shape": "native_shared",
+        "metrics": {
+          "throughput_mib_s": {
+            "ratio": 1.1184845352747215,
+            "wins": 8,
+            "ci95": [
+              1.0678162364184067,
+              1.2431289799870533
+            ],
+            "reference_median": 2.3522190994686873,
+            "candidate_median": 2.7018200165808217
+          },
+          "p50_ms": {
+            "ratio": 1.282803921599684,
+            "wins": 8,
+            "ci95": [
+              1.2381420892965926,
+              1.3142936921338526
+            ],
+            "reference_median": 6.5112645,
+            "candidate_median": 5.0475335
+          },
+          "p99_ms": {
+            "ratio": 0.840151112046265,
+            "wins": 2,
+            "ci95": [
+              0.7303429337312983,
+              1.104767218466481
+            ],
+            "reference_median": 8.458414000000001,
+            "candidate_median": 10.087155
+          },
+          "cpu_s": {
+            "ratio": 1.123741370535377,
+            "wins": 8,
+            "ci95": [
+              1.0505779756903222,
+              1.233751807625043
+            ],
+            "reference_median": 1.2942595,
+            "candidate_median": 1.143147
+          },
+          "rss_kib": {
+            "ratio": 0.9854191803033183,
+            "wins": 1,
+            "ci95": [
+              0.9790304674972247,
+              0.9945440374123149
+            ],
+            "reference_median": 31060.0,
+            "candidate_median": 31474.0
+          },
+          "wire_bytes_per_application_byte": {
+            "ratio": 1.3135673952310016,
+            "wins": 8,
+            "ci95": [
+              1.2647127044079913,
+              1.3526168743645304
+            ],
+            "reference_median": 20.152051086425782,
+            "candidate_median": 15.350438842773437
+          }
+        }
+      },
+      {
+        "count": 256,
+        "payload": 1024,
+        "fec": true,
+        "shape": "native_shared",
+        "metrics": {
+          "throughput_mib_s": {
+            "ratio": 1.073637260078442,
+            "wins": 5,
+            "ci95": [
+              0.8551318212765958,
+              1.2630283485191864
+            ],
+            "reference_median": 26.268944167635464,
+            "candidate_median": 28.39242139656774
+          },
+          "p50_ms": {
+            "ratio": 1.0856802542329882,
+            "wins": 5,
+            "ci95": [
+              0.810693292621816,
+              1.3715204579660811
+            ],
+            "reference_median": 8.6745315,
+            "candidate_median": 7.9985835
+          },
+          "p99_ms": {
+            "ratio": 1.0580938497529537,
+            "wins": 5,
+            "ci95": [
+              0.9540786212372673,
+              1.0966325813275934
+            ],
+            "reference_median": 14.424448,
+            "candidate_median": 12.887425499999999
+          },
+          "cpu_s": {
+            "ratio": 1.0710165321548102,
+            "wins": 5,
+            "ci95": [
+              0.8525002478061052,
+              1.2444144107344663
+            ],
+            "reference_median": 1.8782249999999998,
+            "candidate_median": 1.7428245
+          },
+          "rss_kib": {
+            "ratio": 1.00492469374028,
+            "wins": 5,
+            "ci95": [
+              0.9523865784499055,
+              1.022189165736953
+            ],
+            "reference_median": 32662.0,
+            "candidate_median": 32644.0
+          },
+          "wire_bytes_per_application_byte": {
+            "ratio": 1.0802289557697586,
+            "wins": 7,
+            "ci95": [
+              1.0248818750401392,
+              1.382887347456486
+            ],
+            "reference_median": 6.553650150299072,
+            "candidate_median": 6.067427864074707
+          }
+        }
+      }
+    ],
+    "regression8_scaling": [
+      {
+        "count": 8,
+        "payload": 1024,
+        "fec": true,
+        "shape": "native_shared",
+        "metrics": {
+          "throughput_mib_s": {
+            "ratio": 1.0116826660792158,
+            "wins": 12,
+            "ci95": [
+              1.0017003843250754,
+              1.030506624329407
+            ],
+            "reference_median": 60.275782089856136,
+            "candidate_median": 61.202879514202245
+          },
+          "p50_ms": {
+            "ratio": 1.0089921382983444,
+            "wins": 9,
+            "ci95": [
+              0.9901264298615292,
+              1.0271537301908298
+            ],
+            "reference_median": 0.112683,
+            "candidate_median": 0.112131
+          },
+          "p99_ms": {
+            "ratio": 1.0499267273761443,
+            "wins": 11,
+            "ci95": [
+              0.9843176076400709,
+              1.1788887795187515
+            ],
+            "reference_median": 0.231877,
+            "candidate_median": 0.223373
+          },
+          "cpu_s": {
+            "ratio": 1.006500685785933,
+            "wins": 10,
+            "ci95": [
+              0.988176563321072,
+              1.0141395410444056
+            ],
+            "reference_median": 0.030438,
+            "candidate_median": 0.030296499999999997
+          },
+          "rss_kib": {
+            "ratio": 1.0009512485674716,
+            "wins": 12,
+            "ci95": [
+              1.0004755111745125,
+              1.0014278914802475
+            ],
+            "reference_median": 8420.0,
+            "candidate_median": 8412.0
+          },
+          "wire_bytes_per_application_byte": {
+            "ratio": 1.0002377409418477,
+            "wins": 14,
+            "ci95": [
+              1.0000760742070813,
+              1.0003138210252644
+            ],
+            "reference_median": 2.952840576171875,
+            "candidate_median": 2.9522052001953125
+          }
+        }
+      }
+    ],
+    "regression64_scaling": [
+      {
+        "count": 64,
+        "payload": 64,
+        "fec": true,
+        "shape": "native_shared",
+        "metrics": {
+          "throughput_mib_s": {
+            "ratio": 1.0026102500919056,
+            "wins": 8,
+            "ci95": [
+              0.9777837813294051,
+              1.0451589279845228
+            ],
+            "reference_median": 5.982402131322942,
+            "candidate_median": 6.128441449776476
+          },
+          "p50_ms": {
+            "ratio": 1.0095127898106744,
+            "wins": 9,
+            "ci95": [
+              0.9773960442597621,
+              1.0731173657683826
+            ],
+            "reference_median": 0.598383,
+            "candidate_median": 0.5768314999999999
+          },
+          "p99_ms": {
+            "ratio": 0.9786819318641257,
+            "wins": 8,
+            "ci95": [
+              0.901887917881596,
+              1.1120935252953261
+            ],
+            "reference_median": 1.0419615,
+            "candidate_median": 1.052189
+          },
+          "cpu_s": {
+            "ratio": 1.0046057285438499,
+            "wins": 10,
+            "ci95": [
+              0.991028387787895,
+              1.0339126838674293
+            ],
+            "reference_median": 0.135151,
+            "candidate_median": 0.132787
+          },
+          "rss_kib": {
+            "ratio": 1.0004013917203163,
+            "wins": 9,
+            "ci95": [
+              0.9975974372664175,
+              1.0010706638115632
+            ],
+            "reference_median": 14948.0,
+            "candidate_median": 14958.0
+          },
+          "wire_bytes_per_application_byte": {
+            "ratio": 1.013344727980797,
+            "wins": 14,
+            "ci95": [
+              1.004948955200397,
+              1.02919987248964
+            ],
+            "reference_median": 8.3607470703125,
+            "candidate_median": 8.179730224609376
+          }
+        }
+      }
+    ]
+  },
+  "critical_status": "all three stages and independent resource checks passed",
+  "full_qualification": {
+    "session_id": 35821,
+    "status": "complete; all five benchmark checker and resource receipts passed",
+    "runner": {
+      "pid": 3842813,
+      "argv": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/qualify.py",
+        "--name",
+        "bounded-full",
+        "--stages",
+        "full_scaling",
+        "go_scaling",
+        "echo",
+        "stock_go",
+        "bulk"
+      ]
+    },
+    "expected_transfers": 1360,
+    "session_exit_code": 0,
+    "receipts": [
+      {
+        "stage": "full_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+          "--counts",
+          "1",
+          "8",
+          "64",
+          "256",
+          "--payloads",
+          "64",
+          "1024",
+          "--fec",
+          "off",
+          "on",
+          "--shapes",
+          "native_shared",
+          "native_isolated",
+          "--pairs",
+          "8",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/full-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/full-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/full-scaling/results.json"
+        ],
+        "resource_exit_code": 0
+      },
+      {
+        "stage": "go_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/run.py",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+          "zig-out/bin/kcp-go-scaling-verified",
+          "--counts",
+          "1",
+          "8",
+          "64",
+          "256",
+          "--payloads",
+          "64",
+          "1024",
+          "--fec",
+          "off",
+          "on",
+          "--pairs",
+          "8",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/go-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/go-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/go-scaling/results.json"
+        ],
+        "resource_exit_code": 0
+      },
+      {
+        "stage": "echo",
+        "command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-production",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+          "--pairs",
+          "8",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/echo"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+          "--check",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/echo/results.json"
+        ],
+        "check_exit_code": 0
+      },
+      {
+        "stage": "stock_go",
+        "command": [
+          "python3",
+          "tools/interop/kcp/production/run.py",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+          "zig-out/bin/kcp-go-production-baseline",
+          "--pairs",
+          "8",
+          "--conditions",
+          "loopback",
+          "rtt20",
+          "rtt20_loss1",
+          "rtt20_rate10",
+          "rtt20_burst3",
+          "rtt20_reorder5",
+          "--cases",
+          "echo",
+          "bulk",
+          "--fec",
+          "on",
+          "--congestion",
+          "on",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/stock-go"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/production/check.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/stock-go/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/stock-go/results.json"
+        ],
+        "resource_exit_code": 0
+      },
+      {
+        "stage": "bulk",
+        "command": [
+          "python3",
+          "tools/interop/kcp/production/compare_native.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-production",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+          "--pairs",
+          "8",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/bulk"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/production/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/bulk/results.json"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/bulk/results.json"
+        ],
+        "resource_exit_code": 0
+      }
+    ]
+  },
+  "main_qualification_transfers": 1456,
+  "main_qualification_failures": 0,
+  "go_scaling_throughput_wins": 32,
+  "followups": {
+    "session_id": 38969,
+    "status": "complete; all five checker and resource receipts passed",
+    "expected_transfers": 160,
+    "completed_native_transfers": 128,
+    "session_exit_code": 0,
+    "receipts": [
+      {
+        "stage": "follow_n1_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+          "--counts",
+          "1",
+          "--payloads",
+          "1024",
+          "--fec",
+          "on",
+          "--shapes",
+          "native_isolated",
+          "--pairs",
+          "16",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n1-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n1-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n1-scaling/results.json"
+        ],
+        "resource_exit_code": 0
+      },
+      {
+        "stage": "follow_n64_large_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+          "--counts",
+          "64",
+          "--payloads",
+          "1024",
+          "--fec",
+          "off",
+          "--shapes",
+          "native_shared",
+          "--pairs",
+          "16",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-large-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-large-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-large-scaling/results.json"
+        ],
+        "resource_exit_code": 0
+      },
+      {
+        "stage": "follow_n64_small_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+          "--counts",
+          "64",
+          "--payloads",
+          "64",
+          "--fec",
+          "on",
+          "--shapes",
+          "native_shared",
+          "--pairs",
+          "16",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-small-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-small-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n64-small-scaling/results.json"
+        ],
+        "resource_exit_code": 0
+      },
+      {
+        "stage": "follow_n8_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling",
+          "--counts",
+          "8",
+          "--payloads",
+          "64",
+          "--fec",
+          "on",
+          "--shapes",
+          "native_shared",
+          "--pairs",
+          "16",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n8-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n8-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "resource_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-n8-scaling/results.json"
+        ],
+        "resource_exit_code": 0
+      },
+      {
+        "stage": "follow_burst_echo",
+        "command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+          "zig-out/bin/netz-kcp-mixed-ack-baseline-production",
+          "zig-out/bin/netz-kcp-short-rtt-bounded-queries-production",
+          "--conditions",
+          "rtt20_burst3",
+          "--payloads",
+          "1024",
+          "--pairs",
+          "16",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-burst-echo"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+          "--check",
+          "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/bounded-queries/follow-burst-echo/results.json"
+        ],
+        "check_exit_code": 0
+      }
+    ]
+  },
+  "candidate_total_transfers": 1616,
+  "candidate_failures": 0,
+  "upstream_heads_match": true
+}

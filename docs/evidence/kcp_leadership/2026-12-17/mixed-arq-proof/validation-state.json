@@ -1,0 +1,272 @@
+{
+  "source_commit": "85a3e9e06dc592ff66268f1d109db7aa02a0b19a",
+  "goal_status": "active",
+  "previous_goal_turn": "progress; committed/pulled/reverified/pushed 85a3e9e06dc5",
+  "diagnostic_peer_transfers": 8,
+  "mixed_ack_hypothesis": "disproved",
+  "baseline_debug_tests": {
+    "passed": 262,
+    "total": 264,
+    "exit_code": 1
+  },
+  "candidate_debug_tests": 267,
+  "candidate_debug_exit_code": 0,
+  "public_echo_exit_code": 0,
+  "optimized_build_session": 27959,
+  "optimized_status": "complete; final source build exit0",
+  "planned_qualification_transfers": 1392,
+  "fixed_baseline_variant": "mixed-ack-baseline",
+  "candidate_variant": "short-rtt-qualified",
+  "preliminary_optimized_session": 96277,
+  "preliminary_optimized_exit_code": 0,
+  "preliminary_optimized_receipt": {
+    "command": [
+      "zig",
+      "build",
+      "test-kcp",
+      "interop-kcp",
+      "build-kcp-native-peer",
+      "build-kcp-scaling-peer",
+      "-Doptimize=ReleaseFast",
+      "-j3",
+      "--summary",
+      "all"
+    ],
+    "exit_code": 0
+  },
+  "short_rtt_erasure_debug_exit_code": 0,
+  "short_rtt_erasure_debug_tests": 267,
+  "short_rtt_erasure_cases": [
+    {
+      "rtt_ms": 20,
+      "data_and_first_parity_erased": true,
+      "arq_retransmissions": 0,
+      "receiver_retained_bytes": 0
+    },
+    {
+      "rtt_ms": 2,
+      "data_and_first_parity_erased": true,
+      "arq_retransmissions": 0,
+      "receiver_retained_bytes": 0
+    }
+  ],
+  "optimized_exit_code": 0,
+  "candidate_optimized_tests": 271,
+  "candidate_layout_matches": true,
+  "candidate_fixed": true,
+  "critical_qualification_session": 99703,
+  "critical_status": "complete",
+  "layout_audit_note": "compare actual sizes/member layouts; file paths and binary hashes identify distinct artifacts",
+  "critical_session_exit_code": 0,
+  "critical_transfers": 32,
+  "critical_failures": 0,
+  "critical_receipts": [
+    {
+      "stage": "critical_scaling",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-mixed-ack-baseline-scaling",
+        "zig-out/bin/netz-kcp-short-rtt-qualified-scaling",
+        "--counts",
+        "256",
+        "--payloads",
+        "64",
+        "1024",
+        "--fec",
+        "on",
+        "--shapes",
+        "native_shared",
+        "--pairs",
+        "8",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/critical-scaling"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/critical-scaling/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/critical-scaling/results.json"
+      ],
+      "resource_exit_code": 0
+    }
+  ],
+  "critical_resources": [
+    {
+      "count": 256,
+      "payload": 64,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.29689031201166,
+          "wins": 8,
+          "ci95": [
+            1.2360458314855307,
+            1.3088396283841737
+          ],
+          "reference_median": 2.096639514317465,
+          "candidate_median": 2.696332666348992
+        },
+        "p50_ms": {
+          "ratio": 1.448066061751363,
+          "wins": 8,
+          "ci95": [
+            1.3979655388364283,
+            1.470601183117215
+          ],
+          "reference_median": 7.4054935,
+          "candidate_median": 5.1451530000000005
+        },
+        "p99_ms": {
+          "ratio": 1.0175284049483935,
+          "wins": 5,
+          "ci95": [
+            0.9225170923017194,
+            1.1205597119635586
+          ],
+          "reference_median": 8.313265999999999,
+          "candidate_median": 8.175422999999999
+        },
+        "cpu_s": {
+          "ratio": 1.2682031076635751,
+          "wins": 8,
+          "ci95": [
+            1.2113321956670509,
+            1.280877614144829
+          ],
+          "reference_median": 1.4482205,
+          "candidate_median": 1.148844
+        },
+        "rss_kib": {
+          "ratio": 1.0166698955388873,
+          "wins": 5,
+          "ci95": [
+            0.9951188182402055,
+            1.031949295045919
+          ],
+          "reference_median": 31532.0,
+          "candidate_median": 31000.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.3872090924792897,
+          "wins": 8,
+          "ci95": [
+            1.361169254908718,
+            1.4006491778334509
+          ],
+          "reference_median": 20.362215881347655,
+          "candidate_median": 14.667645263671876
+        }
+      }
+    },
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.1755488858799246,
+          "wins": 8,
+          "ci95": [
+            1.068433192176567,
+            1.1997461621950636
+          ],
+          "reference_median": 23.591802728076196,
+          "candidate_median": 27.812385419880552
+        },
+        "p50_ms": {
+          "ratio": 1.297040917305417,
+          "wins": 7,
+          "ci95": [
+            1.0698808051320383,
+            1.3485515474500431
+          ],
+          "reference_median": 10.3128585,
+          "candidate_median": 7.9079239999999995
+        },
+        "p99_ms": {
+          "ratio": 1.0080807762450188,
+          "wins": 4,
+          "ci95": [
+            0.9148902901520721,
+            1.0873585012279008
+          ],
+          "reference_median": 12.9258235,
+          "candidate_median": 13.1688405
+        },
+        "cpu_s": {
+          "ratio": 1.167024984904632,
+          "wins": 8,
+          "ci95": [
+            1.0634292075850234,
+            1.19734067129381
+          ],
+          "reference_median": 2.07789,
+          "candidate_median": 1.7785884999999997
+        },
+        "rss_kib": {
+          "ratio": 0.9854343448870991,
+          "wins": 2,
+          "ci95": [
+            0.9643123551419964,
+            1.0017358958462492
+          ],
+          "reference_median": 32316.0,
+          "candidate_median": 32760.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.3304221707849848,
+          "wins": 7,
+          "ci95": [
+            1.0481702908017008,
+            1.4010208208108605
+          ],
+          "reference_median": 7.983374309539794,
+          "candidate_median": 6.020219573974609
+        }
+      }
+    }
+  ],
+  "full_qualification": {
+    "session_id": 46873,
+    "status": "intentionally stopped after V1 rejection; all owned processes verified terminal",
+    "runner": {
+      "pid": 3595850,
+      "argv": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/qualify.py",
+        "--name",
+        "short-rtt-full",
+        "--stages",
+        "full_scaling",
+        "go_scaling",
+        "echo",
+        "stock_go",
+        "bulk"
+      ]
+    },
+    "stages": [
+      "full_scaling",
+      "go_scaling",
+      "echo",
+      "stock_go",
+      "bulk"
+    ],
+    "expected_transfers": 1360,
+    "session_exit_code": 143,
+    "completed_native_transfers": 512,
+    "completed_go_transfers": 246
+  },
+  "v1_disposition": "rejected; retain 544 independently verified native trials and 246 completed partial Go trials"
+}

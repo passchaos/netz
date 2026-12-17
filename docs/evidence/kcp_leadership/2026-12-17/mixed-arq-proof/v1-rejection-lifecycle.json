@@ -1,0 +1,79 @@
+{
+  "decision": "reject V1 after complete independently checked native matrix; retain all positive negative and partial attempts",
+  "runner_pid": 3595850,
+  "runner_argv": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/qualify.py",
+    "--name",
+    "short-rtt-full",
+    "--stages",
+    "full_scaling",
+    "go_scaling",
+    "echo",
+    "stock_go",
+    "bulk"
+  ],
+  "source_variant": "short-rtt-qualified",
+  "native_completed_transfers": 512,
+  "critical_completed_transfers": 32,
+  "termination_retry_reason": "parse proc stat after the final parenthesis because process names can contain spaces",
+  "owned_processes": [
+    {
+      "pid": 3595850,
+      "argv": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/qualify.py",
+        "--name",
+        "short-rtt-full",
+        "--stages",
+        "full_scaling",
+        "go_scaling",
+        "echo",
+        "stock_go",
+        "bulk"
+      ]
+    },
+    {
+      "pid": 3642071,
+      "argv": [
+        "python3",
+        "tools/interop/kcp/scaling/run.py",
+        "zig-out/bin/netz-kcp-short-rtt-qualified-scaling",
+        "zig-out/bin/kcp-go-scaling-verified",
+        "--counts",
+        "1",
+        "8",
+        "64",
+        "256",
+        "--payloads",
+        "64",
+        "1024",
+        "--fec",
+        "off",
+        "on",
+        "--pairs",
+        "8",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/go-scaling"
+      ]
+    },
+    {
+      "pid": 3658447,
+      "argv": []
+    },
+    {
+      "pid": 3658452,
+      "argv": []
+    }
+  ],
+  "go_completed_transfers": 246,
+  "go_recorded_failures": [],
+  "go_result_path": "docs/evidence/kcp_leadership/2026-12-17/mixed-arq-proof/go-scaling/results.partial.json",
+  "go_log_tail": "RUN n=64 p=64 fec=on r=1 native_isolated\nPASS 3.741 MiB/s\nRUN n=64 p=64 fec=on r=1 go\nPASS 2.497 MiB/s\nRUN n=64 p=64 fec=on r=2 go\nPASS 2.271 MiB/s\nRUN n=64 p=64 fec=on r=2 native_isolated\nPASS 3.174 MiB/s\nRUN n=64 p=64 fec=on r=2 native_shared\nPASS 6.393 MiB/s\nRUN n=64 p=64 fec=on r=3 native_shared\nPASS 6.466 MiB/s\nRUN n=64 p=64 fec=on r=3 native_isolated\nPASS 3.421 MiB/s\nRUN n=64 p=64 fec=on r=3 go\nPASS 2.498 MiB/s\nRUN n=64 p=64 fec=on r=4 go\nPASS 2.660 MiB/s\nRUN n=64 p=64 fec=on r=4 native_isolated\nPASS 3.980 MiB/s\nRUN n=64 p=64 fec=on r=4 native_shared\nPASS 6.625 MiB/s\nRUN n=64 p=64 fec=on r=5 native_shared\nPASS 5.806 MiB/s\nRUN n=64 p=64 fec=on r=5 native_isolated\nPASS 2.596 MiB/s\nRUN n=64 p=64 fec=on r=5 go\nPASS 2.017 MiB/s\nRUN n=64 p=64 fec=on r=6 go\nPASS 2.466 MiB/s\nRUN n=64 p=64 fec=on r=6 native_isolated\nPASS 3.961 MiB/s\nRUN n=64 p=64 fec=on r=6 native_shared\nPASS 5.666 MiB/s\nRUN n=64 p=64 fec=on r=7 native_shared\nPASS 6.191 MiB/s\nRUN n=64 p=64 fec=on r=7 native_isolated\nPASS 3.622 MiB/s\nRUN n=64 p=64 fec=on r=7 go\nPASS 2.754 MiB/s\nRUN n=64 p=64 fec=on r=8 go\nPASS 2.557 MiB/s\nRUN n=64 p=64 fec=on r=8 native_isolated\nPASS 3.920 MiB/s\nRUN n=64 p=64 fec=on r=8 native_shared\nPASS 5.923 MiB/s\nRUN n=64 p=1024 fec=off r=1 native_shared\nPASS 71.601 MiB/s\nRUN n=64 p=1024 fec=off r=1 native_isolated\nPASS 40.366 MiB/s\nRUN n=64 p=1024 fec=off r=1 go\nPASS 43.667 MiB/s\nRUN n=64 p=1024 fec=off r=2 go\nPASS 43.036 MiB/s\nRUN n=64 p=1024 fec=off r=2 native_isolated\nPASS 52.919 MiB/s\nRUN n=64 p=1024 fec=off r=2 native_shared\nPASS 64.544 MiB/s\nRUN n=64 p=1024 fec=off r=3 native_shared\n",
+  "terminal_verified": true,
+  "qualification_session_exit_code": 143,
+  "partial_go_is_qualified": false,
+  "completed_trials_preserved": 790
+}

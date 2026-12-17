@@ -15,6 +15,12 @@ fn enabled(self: *const Encoder, state: *align(1) const policy.State) bool {
     const skip_gap = state.policy.skip_parity_gap_ms != 0 and state.last_gap_ms >= state.policy.skip_parity_gap_ms;
     return self.count >= state.policy.min_parity_data_shards and !skip_gap;
 }
+pub fn hasRedundantParity(self: *const Encoder) bool {
+    if (self.count == 0) return false;
+    const state = policy.state(self.frame);
+    if (self.parity_ready) return self.count < state.parity_limit and self.parity_cursor < state.parity_limit;
+    return self.count < self.config.parity_shards and enabled(self, state);
+}
 fn prepare(self: *Encoder, state: *align(1) policy.State) !void {
     if (self.parity_ready) return;
     // Even an acknowledged group announces its real size with one parity.
@@ -71,7 +77,7 @@ pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
     }
     if (self.parity_ready or self.count == self.config.data_shards) return finish(self);
     if (packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) < 0) return;
-    if (delay_ms == 0 or self.count >= self.config.parity_shards or !enabled(self, state) or
+    if (delay_ms == 0 or !hasRedundantParity(self) or
         !state.acknowledged.known or state.acknowledged.prefix == null or
         state.acknowledged.end == null or state.acknowledged.delivered()) return finish(self);
     try prepare(self, state);

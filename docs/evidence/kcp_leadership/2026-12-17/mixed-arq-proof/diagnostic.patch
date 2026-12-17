@@ -1,0 +1,46 @@
+diff --git a/src/kcp/runtime/mod.zig b/src/kcp/runtime/mod.zig
+index 0c1073f39..741d88e6e 100644
+--- a/src/kcp/runtime/mod.zig
++++ b/src/kcp/runtime/mod.zig
+@@ -33,3 +33,4 @@ test {
+     _ = @import("operations/mod.zig");
+     _ = @import("protection/mod.zig");
+ }
++pub const diagnostic = @import("protection/diagnostic.zig");
+diff --git a/src/kcp/runtime/peer.zig b/src/kcp/runtime/peer.zig
+index 8ae3295b5..a41a55d4d 100644
+--- a/src/kcp/runtime/peer.zig
++++ b/src/kcp/runtime/peer.zig
+@@ -86,8 +86,11 @@ pub const Peer = struct {
+     fn arqOutput(context: ?*anyopaque, bytes: []const u8) !void {
+         const self: *Peer = @ptrCast(@alignCast(context.?));
+         if (self.encoder) |*e| {
+-            if (self.owner.options.fec_protect_acks or !ackOnly(bytes)) {
++            const protected = self.owner.options.fec_protect_acks or !ackOnly(bytes);
++            @import("protection/diagnostic.zig").arq(self, bytes, protected);
++            if (protected) {
+                 try e.push(bytes, @truncate(self.owner.operation_now_ms));
++                @import("protection/diagnostic.zig").after(self);
+                 return;
+             }
+         }
+@@ -105,6 +108,7 @@ pub const Peer = struct {
+     }
+     fn fecOutput(context: ?*anyopaque, bytes: []const u8) !void {
+         const self: *Peer = @ptrCast(@alignCast(context.?));
++        @import("protection/diagnostic.zig").emitted(bytes);
+         try self.send(.data_fec, bytes);
+     }
+     fn recovered(context: ?*anyopaque, bytes: []const u8, _: bool) !void {
+diff --git a/tools/interop/kcp/scaling/native.zig b/tools/interop/kcp/scaling/native.zig
+index 7ee5312c7..4c8245867 100644
+--- a/tools/interop/kcp/scaling/native.zig
++++ b/tools/interop/kcp/scaling/native.zig
+@@ -157,6 +157,7 @@ fn server(state: *State, value: runtime.Connection) anyerror!void {
+     try std.Io.sleep(state.io, .fromMilliseconds(500), .awake);
+ }
+ pub fn main(init: std.process.Init) !void {
++    defer runtime.diagnostic.report();
+     const args = try init.minimal.args.toSlice(init.arena.allocator());
+     if (args.len != 9) return error.InvalidArgument;
+     const is_server = std.mem.eql(u8, args[1], "server");

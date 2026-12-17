@@ -1,0 +1,20 @@
+{
+  "checked_at_utc": "2026-12-17T05:21:31.557058+00:00",
+  "commands": [
+    [
+      "git",
+      "ls-remote",
+      "https://github.com/xtaci/kcp-go.git",
+      "HEAD"
+    ],
+    [
+      "git",
+      "ls-remote",
+      "https://github.com/skywind3000/kcp.git",
+      "HEAD"
+    ]
+  ],
+  "kcp_go_head": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+  "official_kcp_head": "b1a7a2101dcbb96017681a500d6b82bbe5a88766",
+  "both_match_pinned_references": true
+}

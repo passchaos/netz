@@ -99,38 +99,40 @@ fn untilAcknowledged(endpoint: *support.runtime.Endpoint, connection: support.ru
         _ = try endpoint.poll(deadline);
     }
 }
-test "live UDP deferred parity recovers loss of both data and prompt parity without ARQ retry" {
+test "live UDP deferred parity recovers erased data and prompt parity at long and short RTT without ARQ retry" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
     defer backend.deinit();
     const io = backend.io();
-    var options = support.options(true, false, false);
-    options.parameters.ack_threshold = 1;
-    options.parameters.ack_delay_ms = 0;
-    var pair = try support.Pair.init(io, options);
-    defer pair.deinit();
-    const p = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
-    p.session.rtt_sampled = true;
-    p.session.smoothed_rtt = 20;
-    p.session.rtt_variance = 0;
-    p.session.rx_rto = 30;
-    @import("../../fec/policy.zig").state(p.encoder.?.frame).link = .{ .clean = 32, .last_ack_at = @truncate(pair.client.impl.operation_now_ms) };
-    @import("../../fec/policy.zig").state(p.encoder.?.frame).feedback = .{ .reported = true, .probe_at = @truncate(pair.client.impl.operation_now_ms) };
-    Drop.base = io.vtable;
-    Drop.fec_packets = 0;
-    var table = io.vtable.*;
-    table.netSend = Drop.send;
-    pair.client.impl.socket.io = .{ .userdata = io.userdata, .vtable = &table };
-    _ = try pair.outgoing.sendWithTimeout("recovered", .fromSeconds(1));
-    var pumping = try std.Io.concurrent(io, untilAcknowledged, .{ &pair.client, pair.outgoing });
-    errdefer pumping.cancel(io) catch {};
-    var bytes: [9]u8 = undefined;
-    try support.read(&pair.incoming, &bytes);
-    try pumping.await(io);
-    try std.testing.expectEqualStrings("recovered", &bytes);
-    try std.testing.expectEqual(@as(usize, 3), Drop.fec_packets);
-    try std.testing.expectEqual(@as(u64, 0), p.session.stats.timeout_retransmits);
-    try std.testing.expectEqual(@as(u64, 0), p.session.stats.fast_retransmits);
-    const receiver = try pair.server.impl.peerInstance(pair.incoming.id, pair.incoming.instance);
-    try std.testing.expectEqual(@as(u64, 1), receiver.decoder.?.stats.recovered);
-    try std.testing.expectEqual(@as(usize, 0), receiver.decoder.?.retained_bytes);
+    for ([_]u32{ 20, 2 }) |rtt| {
+        var options = support.options(true, false, false);
+        options.parameters.ack_threshold = 1;
+        options.parameters.ack_delay_ms = 0;
+        var pair = try support.Pair.init(io, options);
+        defer pair.deinit();
+        const p = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+        p.session.rtt_sampled = true;
+        p.session.smoothed_rtt = rtt;
+        p.session.rtt_variance = 0;
+        p.session.rx_rto = 30;
+        @import("../../fec/policy.zig").state(p.encoder.?.frame).link = .{ .clean = 32, .last_ack_at = @truncate(pair.client.impl.operation_now_ms) };
+        @import("../../fec/policy.zig").state(p.encoder.?.frame).feedback = .{ .reported = true, .probe_at = @truncate(pair.client.impl.operation_now_ms) };
+        Drop.base = io.vtable;
+        Drop.fec_packets = 0;
+        var table = io.vtable.*;
+        table.netSend = Drop.send;
+        pair.client.impl.socket.io = .{ .userdata = io.userdata, .vtable = &table };
+        _ = try pair.outgoing.sendWithTimeout("recovered", .fromSeconds(1));
+        var pumping = try std.Io.concurrent(io, untilAcknowledged, .{ &pair.client, pair.outgoing });
+        errdefer pumping.cancel(io) catch {};
+        var bytes: [9]u8 = undefined;
+        try support.read(&pair.incoming, &bytes);
+        try pumping.await(io);
+        try std.testing.expectEqualStrings("recovered", &bytes);
+        try std.testing.expectEqual(@as(usize, 3), Drop.fec_packets);
+        try std.testing.expectEqual(@as(u64, 0), p.session.stats.timeout_retransmits);
+        try std.testing.expectEqual(@as(u64, 0), p.session.stats.fast_retransmits);
+        const receiver = try pair.server.impl.peerInstance(pair.incoming.id, pair.incoming.instance);
+        try std.testing.expectEqual(@as(u64, 1), receiver.decoder.?.stats.recovered);
+        try std.testing.expectEqual(@as(usize, 0), receiver.decoder.?.retained_bytes);
+    }
 }

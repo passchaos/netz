@@ -1,0 +1,42 @@
+diff --git a/src/kcp/runtime/protection/feedback/test.zig b/src/kcp/runtime/protection/feedback/test.zig
+index a793ffe47..0b45497f0 100644
+--- a/src/kcp/runtime/protection/feedback/test.zig
++++ b/src/kcp/runtime/protection/feedback/test.zig
+@@ -44,6 +44,25 @@ const Fixture = struct {
+         policy.state(self.peer.encoder.?.frame).link = .{ .clean = 32, .last_ack_at = @truncate(self.endpoint.impl.operation_now_ms) };
+     }
+ };
++test "short sampled RTT can query the actual receiver for a pending partial group" {
++    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
++    defer backend.deinit();
++    var fixture = try Fixture.init(backend.io(), true);
++    defer fixture.deinit();
++    var connection: support.runtime.Connection = .{ .owner = fixture.endpoint.impl, .id = 42, .instance = fixture.peer.instance };
++    _ = try connection.sendWithTimeout("x", .fromSeconds(1));
++    const first: u64 = fixture.peer.encoder.?.first_at.?;
++    try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
++    fixture.mature();
++    fixture.peer.session.smoothed_rtt = 2;
++    fixture.peer.session.rtt_variance = 1;
++    feedback.tick(fixture.peer, @truncate(first + 5));
++    const state = policy.state(fixture.peer.encoder.?.frame);
++    try std.testing.expect(state.feedback.pending);
++    const request = try fixture.response();
++    try std.testing.expectEqual(crypto.wire.Kind.ping, request.header.kind);
++    try std.testing.expectEqual(state.feedback.sent_query, wire.decode(request.bytes).?.query);
++}
+ test "authenticated receiver reports missing records and caches the worst duplicate query" {
+     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+     defer backend.deinit();
+diff --git a/src/kcp/runtime/protection/mod.zig b/src/kcp/runtime/protection/mod.zig
+index 6f080d71b..5c3955150 100644
+--- a/src/kcp/runtime/protection/mod.zig
++++ b/src/kcp/runtime/protection/mod.zig
+@@ -6,6 +6,7 @@ pub const inputArq = @import("input.zig").input;
+ pub const feedback = @import("feedback/mod.zig");
+ test {
+     _ = @import("spacing_test.zig");
++    _ = @import("timing_test.zig");
+     _ = @import("acknowledged_test.zig");
+     _ = @import("policy_test.zig");
+     _ = @import("initial_test.zig");

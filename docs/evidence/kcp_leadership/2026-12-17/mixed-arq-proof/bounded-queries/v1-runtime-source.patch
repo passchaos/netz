@@ -1,0 +1,188 @@
+diff --git a/src/kcp/runtime/protection/feedback/mod.zig b/src/kcp/runtime/protection/feedback/mod.zig
+index 7777b3786..9297266c2 100644
+--- a/src/kcp/runtime/protection/feedback/mod.zig
++++ b/src/kcp/runtime/protection/feedback/mod.zig
+@@ -51,7 +51,9 @@ pub fn tick(peer: anytype, now_ms: u32) void {
+         return;
+     }
+     if (!state.feedback.pending and encoder.count > 0 and peer.session.rtt_sampled and
+-        peer.session.smoothed_rtt > encoder.config.max_group_age_ms and
++        (peer.session.smoothed_rtt > 0 or peer.session.rtt_variance > 0) and
++        state.acknowledged.known and state.acknowledged.end != null and
++        state.acknowledged.prefix != null and !state.acknowledged.delivered() and
+         peer.session.rtt_variance <= encoder.config.max_group_age_ms and state.link.ready(now_ms) and
+         !state.feedback.ready(peer.session.send_una, now_ms) and state.feedback.allowed(now_ms) and canSend(peer, 13))
+         state.feedback.start(peer.session.send_una, now_ms);
+diff --git a/src/kcp/runtime/protection/feedback/test.zig b/src/kcp/runtime/protection/feedback/test.zig
+index a793ffe47..c94a60853 100644
+--- a/src/kcp/runtime/protection/feedback/test.zig
++++ b/src/kcp/runtime/protection/feedback/test.zig
+@@ -1,49 +1,14 @@
+ const std = @import("std");
+ const support = @import("../../rates/test_support.zig");
+-const types = @import("../../types.zig");
+ const crypto = @import("../../../crypto/mod.zig");
+ const arq = @import("../../../wire.zig");
+ const policy = @import("../../../fec/policy.zig");
+ const feedback = @import("mod.zig");
+ const wire = @import("wire.zig");
+-const Fixture = struct {
+-    endpoint: support.runtime.Endpoint,
+-    peer: *@import("../../peer.zig").Peer,
+-    remote: crypto.Context,
+-    fn init(io: std.Io, enabled: bool) !Fixture {
+-        return initWithDatagrams(io, enabled, false);
+-    }
+-    fn initWithDatagrams(io: std.Io, enabled: bool, datagrams: bool) !Fixture {
+-        const options = support.options(enabled, false, datagrams);
+-        var endpoint = try support.runtime.Endpoint.bind(support.allocator, io, .{ .ip4 = .loopback(0) }, options);
+-        errdefer endpoint.deinit();
+-        const peer = try endpoint.impl.create(42, endpoint.address(), options.psk, [_]u8{1} ** 32, [_]u8{2} ** 32, options.parameters, options.parameters, false);
+-        const remote = try crypto.Context.init(options.psk, [_]u8{1} ** 32, [_]u8{2} ** 32, 42, options.parameters.suite, .server, .{});
+-        return .{ .endpoint = endpoint, .peer = peer, .remote = remote };
+-    }
+-    fn deinit(self: *Fixture) void {
+-        self.remote.deinit();
+-        self.endpoint.deinit();
+-    }
+-    fn deliver(self: *Fixture, kind: crypto.wire.Kind, bytes: []const u8, now_ms: u64) !void {
+-        var packet: [1280]u8 = undefined;
+-        const sealed = try self.remote.seal(&packet, kind, bytes);
+-        self.endpoint.impl.operation_now_ms = now_ms;
+-        _ = try self.peer.input(try self.peer.keys.open(self.endpoint.impl.plain, sealed));
+-    }
+-    fn response(self: *Fixture) !crypto.Opened {
+-        var wake: std.Io.Event = .unset;
+-        const result = self.endpoint.impl.socket.receiveWake(self.endpoint.impl.rx, types.deadline(self.endpoint.impl.io, .fromSeconds(1)), &wake);
+-        return self.remote.open(self.endpoint.impl.plain, result.packet.?.data);
+-    }
+-    fn mature(self: *Fixture) void {
+-        self.peer.session.rtt_sampled = true;
+-        self.peer.session.smoothed_rtt = 20;
+-        self.peer.session.rtt_variance = 0;
+-        self.peer.session.rx_rto = 30;
+-        policy.state(self.peer.encoder.?.frame).link = .{ .clean = 32, .last_ack_at = @truncate(self.endpoint.impl.operation_now_ms) };
+-    }
+-};
++const Fixture = @import("support.zig").Fixture;
++test {
++    _ = @import("timing_test.zig");
++}
+ test "authenticated receiver reports missing records and caches the worst duplicate query" {
+     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+     defer backend.deinit();
+diff --git a/src/kcp/runtime/protection/input.zig b/src/kcp/runtime/protection/input.zig
+index 6414158b3..a1db52755 100644
+--- a/src/kcp/runtime/protection/input.zig
++++ b/src/kcp/runtime/protection/input.zig
+@@ -4,8 +4,7 @@ pub fn input(peer: anytype, bytes: []const u8) !void {
+     try peer.session.inputAt(bytes, now_ms);
+     if (peer.encoder) |*encoder| {
+         const steady = peer.session.rtt_sampled and
+-            peer.session.rtt_variance <= encoder.config.max_group_age_ms and
+-            peer.session.smoothed_rtt > encoder.config.max_group_age_ms;
++            peer.session.rtt_variance <= encoder.config.max_group_age_ms;
+         encoder.acknowledgeLink(peer.session.send_una, steady, now_ms);
+     }
+ }
+diff --git a/src/kcp/runtime/protection/mod.zig b/src/kcp/runtime/protection/mod.zig
+index 6f080d71b..5c3955150 100644
+--- a/src/kcp/runtime/protection/mod.zig
++++ b/src/kcp/runtime/protection/mod.zig
+@@ -6,6 +6,7 @@ pub const inputArq = @import("input.zig").input;
+ pub const feedback = @import("feedback/mod.zig");
+ test {
+     _ = @import("spacing_test.zig");
++    _ = @import("timing_test.zig");
+     _ = @import("acknowledged_test.zig");
+     _ = @import("policy_test.zig");
+     _ = @import("initial_test.zig");
+diff --git a/src/kcp/runtime/protection/parity.zig b/src/kcp/runtime/protection/parity.zig
+index 4fdc64786..62c36f96c 100644
+--- a/src/kcp/runtime/protection/parity.zig
++++ b/src/kcp/runtime/protection/parity.zig
+@@ -9,7 +9,7 @@ fn delay(rtt: u32, variance: u32, retained_ms: u32, age_ms: u32) u32 {
+ }
+ pub fn update(encoder: *fec.Encoder, session: *const Session, decoder: *const fec.Decoder, now_ms: u32) !void {
+     if (encoder.count == 0) return;
+-    if (!session.rtt_sampled or session.smoothed_rtt <= encoder.config.max_group_age_ms) return encoder.update(now_ms);
++    if (!session.rtt_sampled) return encoder.update(now_ms);
+     const state = policy.state(encoder.frame);
+     if (state.link.transmissions(session.stats.timeout_retransmits +| session.stats.fast_retransmits)) state.tail_at = null;
+     if (session.rtt_variance > encoder.config.max_group_age_ms) {
+diff --git a/src/kcp/runtime/protection/spacing_test.zig b/src/kcp/runtime/protection/spacing_test.zig
+index b0ddcabf8..4e6e9ff2a 100644
+--- a/src/kcp/runtime/protection/spacing_test.zig
++++ b/src/kcp/runtime/protection/spacing_test.zig
+@@ -99,38 +99,40 @@ fn untilAcknowledged(endpoint: *support.runtime.Endpoint, connection: support.ru
+         _ = try endpoint.poll(deadline);
+     }
+ }
+-test "live UDP deferred parity recovers loss of both data and prompt parity without ARQ retry" {
++test "live UDP deferred parity recovers erased data and prompt parity at long and short RTT without ARQ retry" {
+     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+     defer backend.deinit();
+     const io = backend.io();
+-    var options = support.options(true, false, false);
+-    options.parameters.ack_threshold = 1;
+-    options.parameters.ack_delay_ms = 0;
+-    var pair = try support.Pair.init(io, options);
+-    defer pair.deinit();
+-    const p = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+-    p.session.rtt_sampled = true;
+-    p.session.smoothed_rtt = 20;
+-    p.session.rtt_variance = 0;
+-    p.session.rx_rto = 30;
+-    @import("../../fec/policy.zig").state(p.encoder.?.frame).link = .{ .clean = 32, .last_ack_at = @truncate(pair.client.impl.operation_now_ms) };
+-    @import("../../fec/policy.zig").state(p.encoder.?.frame).feedback = .{ .reported = true, .probe_at = @truncate(pair.client.impl.operation_now_ms) };
+-    Drop.base = io.vtable;
+-    Drop.fec_packets = 0;
+-    var table = io.vtable.*;
+-    table.netSend = Drop.send;
+-    pair.client.impl.socket.io = .{ .userdata = io.userdata, .vtable = &table };
+-    _ = try pair.outgoing.sendWithTimeout("recovered", .fromSeconds(1));
+-    var pumping = try std.Io.concurrent(io, untilAcknowledged, .{ &pair.client, pair.outgoing });
+-    errdefer pumping.cancel(io) catch {};
+-    var bytes: [9]u8 = undefined;
+-    try support.read(&pair.incoming, &bytes);
+-    try pumping.await(io);
+-    try std.testing.expectEqualStrings("recovered", &bytes);
+-    try std.testing.expectEqual(@as(usize, 3), Drop.fec_packets);
+-    try std.testing.expectEqual(@as(u64, 0), p.session.stats.timeout_retransmits);
+-    try std.testing.expectEqual(@as(u64, 0), p.session.stats.fast_retransmits);
+-    const receiver = try pair.server.impl.peerInstance(pair.incoming.id, pair.incoming.instance);
+-    try std.testing.expectEqual(@as(u64, 1), receiver.decoder.?.stats.recovered);
+-    try std.testing.expectEqual(@as(usize, 0), receiver.decoder.?.retained_bytes);
++    for ([_]u32{ 20, 2 }) |rtt| {
++        var options = support.options(true, false, false);
++        options.parameters.ack_threshold = 1;
++        options.parameters.ack_delay_ms = 0;
++        var pair = try support.Pair.init(io, options);
++        defer pair.deinit();
++        const p = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
++        p.session.rtt_sampled = true;
++        p.session.smoothed_rtt = rtt;
++        p.session.rtt_variance = 0;
++        p.session.rx_rto = 30;
++        @import("../../fec/policy.zig").state(p.encoder.?.frame).link = .{ .clean = 32, .last_ack_at = @truncate(pair.client.impl.operation_now_ms) };
++        @import("../../fec/policy.zig").state(p.encoder.?.frame).feedback = .{ .reported = true, .probe_at = @truncate(pair.client.impl.operation_now_ms) };
++        Drop.base = io.vtable;
++        Drop.fec_packets = 0;
++        var table = io.vtable.*;
++        table.netSend = Drop.send;
++        pair.client.impl.socket.io = .{ .userdata = io.userdata, .vtable = &table };
++        _ = try pair.outgoing.sendWithTimeout("recovered", .fromSeconds(1));
++        var pumping = try std.Io.concurrent(io, untilAcknowledged, .{ &pair.client, pair.outgoing });
++        errdefer pumping.cancel(io) catch {};
++        var bytes: [9]u8 = undefined;
++        try support.read(&pair.incoming, &bytes);
++        try pumping.await(io);
++        try std.testing.expectEqualStrings("recovered", &bytes);
++        try std.testing.expectEqual(@as(usize, 3), Drop.fec_packets);
++        try std.testing.expectEqual(@as(u64, 0), p.session.stats.timeout_retransmits);
++        try std.testing.expectEqual(@as(u64, 0), p.session.stats.fast_retransmits);
++        const receiver = try pair.server.impl.peerInstance(pair.incoming.id, pair.incoming.instance);
++        try std.testing.expectEqual(@as(u64, 1), receiver.decoder.?.stats.recovered);
++        try std.testing.expectEqual(@as(usize, 0), receiver.decoder.?.retained_bytes);
++    }
+ }

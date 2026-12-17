@@ -1,0 +1,493 @@
+RUN n=1 p=64 fec=off r=1 native_shared
+PASS 2.865 MiB/s
+RUN n=1 p=64 fec=off r=1 native_isolated
+PASS 2.559 MiB/s
+RUN n=1 p=64 fec=off r=1 go
+PASS 1.618 MiB/s
+RUN n=1 p=64 fec=off r=2 go
+PASS 0.834 MiB/s
+RUN n=1 p=64 fec=off r=2 native_isolated
+PASS 2.631 MiB/s
+RUN n=1 p=64 fec=off r=2 native_shared
+PASS 2.820 MiB/s
+RUN n=1 p=64 fec=off r=3 native_shared
+PASS 2.749 MiB/s
+RUN n=1 p=64 fec=off r=3 native_isolated
+PASS 2.782 MiB/s
+RUN n=1 p=64 fec=off r=3 go
+PASS 1.646 MiB/s
+RUN n=1 p=64 fec=off r=4 go
+PASS 0.599 MiB/s
+RUN n=1 p=64 fec=off r=4 native_isolated
+PASS 2.804 MiB/s
+RUN n=1 p=64 fec=off r=4 native_shared
+PASS 2.926 MiB/s
+RUN n=1 p=64 fec=off r=5 native_shared
+PASS 2.895 MiB/s
+RUN n=1 p=64 fec=off r=5 native_isolated
+PASS 2.819 MiB/s
+RUN n=1 p=64 fec=off r=5 go
+PASS 0.972 MiB/s
+RUN n=1 p=64 fec=off r=6 go
+PASS 1.681 MiB/s
+RUN n=1 p=64 fec=off r=6 native_isolated
+PASS 2.788 MiB/s
+RUN n=1 p=64 fec=off r=6 native_shared
+PASS 2.935 MiB/s
+RUN n=1 p=64 fec=off r=7 native_shared
+PASS 2.658 MiB/s
+RUN n=1 p=64 fec=off r=7 native_isolated
+PASS 1.786 MiB/s
+RUN n=1 p=64 fec=off r=7 go
+PASS 0.855 MiB/s
+RUN n=1 p=64 fec=off r=8 go
+PASS 1.598 MiB/s
+RUN n=1 p=64 fec=off r=8 native_isolated
+PASS 2.832 MiB/s
+RUN n=1 p=64 fec=off r=8 native_shared
+PASS 0.318 MiB/s
+RUN n=1 p=64 fec=on r=1 native_shared
+PASS 2.856 MiB/s
+RUN n=1 p=64 fec=on r=1 native_isolated
+PASS 3.092 MiB/s
+RUN n=1 p=64 fec=on r=1 go
+PASS 1.032 MiB/s
+RUN n=1 p=64 fec=on r=2 go
+PASS 1.281 MiB/s
+RUN n=1 p=64 fec=on r=2 native_isolated
+PASS 1.329 MiB/s
+RUN n=1 p=64 fec=on r=2 native_shared
+PASS 2.882 MiB/s
+RUN n=1 p=64 fec=on r=3 native_shared
+PASS 2.912 MiB/s
+RUN n=1 p=64 fec=on r=3 native_isolated
+PASS 1.171 MiB/s
+RUN n=1 p=64 fec=on r=3 go
+PASS 0.719 MiB/s
+RUN n=1 p=64 fec=on r=4 go
+PASS 1.328 MiB/s
+RUN n=1 p=64 fec=on r=4 native_isolated
+PASS 0.960 MiB/s
+RUN n=1 p=64 fec=on r=4 native_shared
+PASS 2.918 MiB/s
+RUN n=1 p=64 fec=on r=5 native_shared
+PASS 1.019 MiB/s
+RUN n=1 p=64 fec=on r=5 native_isolated
+PASS 1.570 MiB/s
+RUN n=1 p=64 fec=on r=5 go
+PASS 0.575 MiB/s
+RUN n=1 p=64 fec=on r=6 go
+PASS 1.293 MiB/s
+RUN n=1 p=64 fec=on r=6 native_isolated
+PASS 2.969 MiB/s
+RUN n=1 p=64 fec=on r=6 native_shared
+PASS 2.424 MiB/s
+RUN n=1 p=64 fec=on r=7 native_shared
+PASS 3.052 MiB/s
+RUN n=1 p=64 fec=on r=7 native_isolated
+PASS 1.860 MiB/s
+RUN n=1 p=64 fec=on r=7 go
+PASS 1.358 MiB/s
+RUN n=1 p=64 fec=on r=8 go
+PASS 1.372 MiB/s
+RUN n=1 p=64 fec=on r=8 native_isolated
+PASS 1.244 MiB/s
+RUN n=1 p=64 fec=on r=8 native_shared
+PASS 2.441 MiB/s
+RUN n=1 p=1024 fec=off r=1 native_shared
+PASS 35.943 MiB/s
+RUN n=1 p=1024 fec=off r=1 native_isolated
+PASS 11.101 MiB/s
+RUN n=1 p=1024 fec=off r=1 go
+PASS 21.098 MiB/s
+RUN n=1 p=1024 fec=off r=2 go
+PASS 21.107 MiB/s
+RUN n=1 p=1024 fec=off r=2 native_isolated
+PASS 36.303 MiB/s
+RUN n=1 p=1024 fec=off r=2 native_shared
+PASS 34.632 MiB/s
+RUN n=1 p=1024 fec=off r=3 native_shared
+PASS 33.532 MiB/s
+RUN n=1 p=1024 fec=off r=3 native_isolated
+PASS 35.278 MiB/s
+RUN n=1 p=1024 fec=off r=3 go
+PASS 21.403 MiB/s
+RUN n=1 p=1024 fec=off r=4 go
+PASS 21.081 MiB/s
+RUN n=1 p=1024 fec=off r=4 native_isolated
+PASS 34.510 MiB/s
+RUN n=1 p=1024 fec=off r=4 native_shared
+PASS 35.898 MiB/s
+RUN n=1 p=1024 fec=off r=5 native_shared
+PASS 16.989 MiB/s
+RUN n=1 p=1024 fec=off r=5 native_isolated
+PASS 10.470 MiB/s
+RUN n=1 p=1024 fec=off r=5 go
+PASS 21.332 MiB/s
+RUN n=1 p=1024 fec=off r=6 go
+PASS 19.918 MiB/s
+RUN n=1 p=1024 fec=off r=6 native_isolated
+PASS 25.578 MiB/s
+RUN n=1 p=1024 fec=off r=6 native_shared
+PASS 26.296 MiB/s
+RUN n=1 p=1024 fec=off r=7 native_shared
+PASS 34.850 MiB/s
+RUN n=1 p=1024 fec=off r=7 native_isolated
+PASS 35.126 MiB/s
+RUN n=1 p=1024 fec=off r=7 go
+PASS 20.998 MiB/s
+RUN n=1 p=1024 fec=off r=8 go
+PASS 11.567 MiB/s
+RUN n=1 p=1024 fec=off r=8 native_isolated
+PASS 35.320 MiB/s
+RUN n=1 p=1024 fec=off r=8 native_shared
+PASS 35.006 MiB/s
+RUN n=1 p=1024 fec=on r=1 native_shared
+PASS 14.474 MiB/s
+RUN n=1 p=1024 fec=on r=1 native_isolated
+PASS 34.423 MiB/s
+RUN n=1 p=1024 fec=on r=1 go
+PASS 16.618 MiB/s
+RUN n=1 p=1024 fec=on r=2 go
+PASS 12.260 MiB/s
+RUN n=1 p=1024 fec=on r=2 native_isolated
+PASS 35.219 MiB/s
+RUN n=1 p=1024 fec=on r=2 native_shared
+PASS 32.469 MiB/s
+RUN n=1 p=1024 fec=on r=3 native_shared
+PASS 19.107 MiB/s
+RUN n=1 p=1024 fec=on r=3 native_isolated
+PASS 11.430 MiB/s
+RUN n=1 p=1024 fec=on r=3 go
+PASS 5.197 MiB/s
+RUN n=1 p=1024 fec=on r=4 go
+PASS 9.424 MiB/s
+RUN n=1 p=1024 fec=on r=4 native_isolated
+PASS 34.474 MiB/s
+RUN n=1 p=1024 fec=on r=4 native_shared
+PASS 28.525 MiB/s
+RUN n=1 p=1024 fec=on r=5 native_shared
+PASS 33.590 MiB/s
+RUN n=1 p=1024 fec=on r=5 native_isolated
+PASS 16.217 MiB/s
+RUN n=1 p=1024 fec=on r=5 go
+PASS 15.659 MiB/s
+RUN n=1 p=1024 fec=on r=6 go
+PASS 17.458 MiB/s
+RUN n=1 p=1024 fec=on r=6 native_isolated
+PASS 35.229 MiB/s
+RUN n=1 p=1024 fec=on r=6 native_shared
+PASS 35.493 MiB/s
+RUN n=1 p=1024 fec=on r=7 native_shared
+PASS 21.759 MiB/s
+RUN n=1 p=1024 fec=on r=7 native_isolated
+PASS 16.032 MiB/s
+RUN n=1 p=1024 fec=on r=7 go
+PASS 5.141 MiB/s
+RUN n=1 p=1024 fec=on r=8 go
+PASS 9.218 MiB/s
+RUN n=1 p=1024 fec=on r=8 native_isolated
+PASS 17.954 MiB/s
+RUN n=1 p=1024 fec=on r=8 native_shared
+PASS 13.805 MiB/s
+RUN n=8 p=64 fec=off r=1 native_shared
+PASS 6.307 MiB/s
+RUN n=8 p=64 fec=off r=1 native_isolated
+PASS 4.966 MiB/s
+RUN n=8 p=64 fec=off r=1 go
+PASS 2.240 MiB/s
+RUN n=8 p=64 fec=off r=2 go
+PASS 2.610 MiB/s
+RUN n=8 p=64 fec=off r=2 native_isolated
+PASS 3.262 MiB/s
+RUN n=8 p=64 fec=off r=2 native_shared
+PASS 6.199 MiB/s
+RUN n=8 p=64 fec=off r=3 native_shared
+PASS 3.894 MiB/s
+RUN n=8 p=64 fec=off r=3 native_isolated
+PASS 4.695 MiB/s
+RUN n=8 p=64 fec=off r=3 go
+PASS 1.954 MiB/s
+RUN n=8 p=64 fec=off r=4 go
+PASS 1.336 MiB/s
+RUN n=8 p=64 fec=off r=4 native_isolated
+PASS 3.511 MiB/s
+RUN n=8 p=64 fec=off r=4 native_shared
+PASS 6.419 MiB/s
+RUN n=8 p=64 fec=off r=5 native_shared
+PASS 6.259 MiB/s
+RUN n=8 p=64 fec=off r=5 native_isolated
+PASS 3.182 MiB/s
+RUN n=8 p=64 fec=off r=5 go
+PASS 2.622 MiB/s
+RUN n=8 p=64 fec=off r=6 go
+PASS 2.764 MiB/s
+RUN n=8 p=64 fec=off r=6 native_isolated
+PASS 5.021 MiB/s
+RUN n=8 p=64 fec=off r=6 native_shared
+PASS 6.388 MiB/s
+RUN n=8 p=64 fec=off r=7 native_shared
+PASS 6.414 MiB/s
+RUN n=8 p=64 fec=off r=7 native_isolated
+PASS 4.969 MiB/s
+RUN n=8 p=64 fec=off r=7 go
+PASS 3.399 MiB/s
+RUN n=8 p=64 fec=off r=8 go
+PASS 2.742 MiB/s
+RUN n=8 p=64 fec=off r=8 native_isolated
+PASS 4.649 MiB/s
+RUN n=8 p=64 fec=off r=8 native_shared
+PASS 6.425 MiB/s
+RUN n=8 p=64 fec=on r=1 native_shared
+PASS 5.209 MiB/s
+RUN n=8 p=64 fec=on r=1 native_isolated
+PASS 4.274 MiB/s
+RUN n=8 p=64 fec=on r=1 go
+PASS 2.443 MiB/s
+RUN n=8 p=64 fec=on r=2 go
+PASS 1.547 MiB/s
+RUN n=8 p=64 fec=on r=2 native_isolated
+PASS 3.693 MiB/s
+RUN n=8 p=64 fec=on r=2 native_shared
+PASS 5.293 MiB/s
+RUN n=8 p=64 fec=on r=3 native_shared
+PASS 5.482 MiB/s
+RUN n=8 p=64 fec=on r=3 native_isolated
+PASS 4.460 MiB/s
+RUN n=8 p=64 fec=on r=3 go
+PASS 2.989 MiB/s
+RUN n=8 p=64 fec=on r=4 go
+PASS 2.260 MiB/s
+RUN n=8 p=64 fec=on r=4 native_isolated
+PASS 4.366 MiB/s
+RUN n=8 p=64 fec=on r=4 native_shared
+PASS 5.424 MiB/s
+RUN n=8 p=64 fec=on r=5 native_shared
+PASS 2.428 MiB/s
+RUN n=8 p=64 fec=on r=5 native_isolated
+PASS 4.068 MiB/s
+RUN n=8 p=64 fec=on r=5 go
+PASS 2.710 MiB/s
+RUN n=8 p=64 fec=on r=6 go
+PASS 1.648 MiB/s
+RUN n=8 p=64 fec=on r=6 native_isolated
+PASS 4.343 MiB/s
+RUN n=8 p=64 fec=on r=6 native_shared
+PASS 5.260 MiB/s
+RUN n=8 p=64 fec=on r=7 native_shared
+PASS 2.873 MiB/s
+RUN n=8 p=64 fec=on r=7 native_isolated
+PASS 2.498 MiB/s
+RUN n=8 p=64 fec=on r=7 go
+PASS 2.266 MiB/s
+RUN n=8 p=64 fec=on r=8 go
+PASS 2.994 MiB/s
+RUN n=8 p=64 fec=on r=8 native_isolated
+PASS 3.020 MiB/s
+RUN n=8 p=64 fec=on r=8 native_shared
+PASS 5.271 MiB/s
+RUN n=8 p=1024 fec=off r=1 native_shared
+PASS 49.691 MiB/s
+RUN n=8 p=1024 fec=off r=1 native_isolated
+PASS 43.559 MiB/s
+RUN n=8 p=1024 fec=off r=1 go
+PASS 42.387 MiB/s
+RUN n=8 p=1024 fec=off r=2 go
+PASS 37.026 MiB/s
+RUN n=8 p=1024 fec=off r=2 native_isolated
+PASS 52.770 MiB/s
+RUN n=8 p=1024 fec=off r=2 native_shared
+PASS 48.012 MiB/s
+RUN n=8 p=1024 fec=off r=3 native_shared
+PASS 66.843 MiB/s
+RUN n=8 p=1024 fec=off r=3 native_isolated
+PASS 58.351 MiB/s
+RUN n=8 p=1024 fec=off r=3 go
+PASS 47.640 MiB/s
+RUN n=8 p=1024 fec=off r=4 go
+PASS 42.161 MiB/s
+RUN n=8 p=1024 fec=off r=4 native_isolated
+PASS 49.869 MiB/s
+RUN n=8 p=1024 fec=off r=4 native_shared
+PASS 64.577 MiB/s
+RUN n=8 p=1024 fec=off r=5 native_shared
+PASS 45.637 MiB/s
+RUN n=8 p=1024 fec=off r=5 native_isolated
+PASS 50.633 MiB/s
+RUN n=8 p=1024 fec=off r=5 go
+PASS 47.313 MiB/s
+RUN n=8 p=1024 fec=off r=6 go
+PASS 48.587 MiB/s
+RUN n=8 p=1024 fec=off r=6 native_isolated
+PASS 39.009 MiB/s
+RUN n=8 p=1024 fec=off r=6 native_shared
+PASS 39.969 MiB/s
+RUN n=8 p=1024 fec=off r=7 native_shared
+PASS 68.964 MiB/s
+RUN n=8 p=1024 fec=off r=7 native_isolated
+PASS 56.902 MiB/s
+RUN n=8 p=1024 fec=off r=7 go
+PASS 47.368 MiB/s
+RUN n=8 p=1024 fec=off r=8 go
+PASS 32.992 MiB/s
+RUN n=8 p=1024 fec=off r=8 native_isolated
+PASS 32.872 MiB/s
+RUN n=8 p=1024 fec=off r=8 native_shared
+PASS 69.618 MiB/s
+RUN n=8 p=1024 fec=on r=1 native_shared
+PASS 60.432 MiB/s
+RUN n=8 p=1024 fec=on r=1 native_isolated
+PASS 50.575 MiB/s
+RUN n=8 p=1024 fec=on r=1 go
+PASS 34.862 MiB/s
+RUN n=8 p=1024 fec=on r=2 go
+PASS 37.522 MiB/s
+RUN n=8 p=1024 fec=on r=2 native_isolated
+PASS 51.438 MiB/s
+RUN n=8 p=1024 fec=on r=2 native_shared
+PASS 60.877 MiB/s
+RUN n=8 p=1024 fec=on r=3 native_shared
+PASS 53.363 MiB/s
+RUN n=8 p=1024 fec=on r=3 native_isolated
+PASS 28.065 MiB/s
+RUN n=8 p=1024 fec=on r=3 go
+PASS 37.462 MiB/s
+RUN n=8 p=1024 fec=on r=4 go
+PASS 37.298 MiB/s
+RUN n=8 p=1024 fec=on r=4 native_isolated
+PASS 50.197 MiB/s
+RUN n=8 p=1024 fec=on r=4 native_shared
+PASS 45.820 MiB/s
+RUN n=8 p=1024 fec=on r=5 native_shared
+PASS 33.198 MiB/s
+RUN n=8 p=1024 fec=on r=5 native_isolated
+PASS 39.065 MiB/s
+RUN n=8 p=1024 fec=on r=5 go
+PASS 33.545 MiB/s
+RUN n=8 p=1024 fec=on r=6 go
+PASS 27.261 MiB/s
+RUN n=8 p=1024 fec=on r=6 native_isolated
+PASS 49.392 MiB/s
+RUN n=8 p=1024 fec=on r=6 native_shared
+PASS 43.708 MiB/s
+RUN n=8 p=1024 fec=on r=7 native_shared
+PASS 43.005 MiB/s
+RUN n=8 p=1024 fec=on r=7 native_isolated
+PASS 51.476 MiB/s
+RUN n=8 p=1024 fec=on r=7 go
+PASS 23.083 MiB/s
+RUN n=8 p=1024 fec=on r=8 go
+PASS 37.518 MiB/s
+RUN n=8 p=1024 fec=on r=8 native_isolated
+PASS 50.285 MiB/s
+RUN n=8 p=1024 fec=on r=8 native_shared
+PASS 60.141 MiB/s
+RUN n=64 p=64 fec=off r=1 native_shared
+PASS 6.857 MiB/s
+RUN n=64 p=64 fec=off r=1 native_isolated
+PASS 4.291 MiB/s
+RUN n=64 p=64 fec=off r=1 go
+PASS 2.828 MiB/s
+RUN n=64 p=64 fec=off r=2 go
+PASS 2.812 MiB/s
+RUN n=64 p=64 fec=off r=2 native_isolated
+PASS 4.203 MiB/s
+RUN n=64 p=64 fec=off r=2 native_shared
+PASS 5.268 MiB/s
+RUN n=64 p=64 fec=off r=3 native_shared
+PASS 6.120 MiB/s
+RUN n=64 p=64 fec=off r=3 native_isolated
+PASS 3.277 MiB/s
+RUN n=64 p=64 fec=off r=3 go
+PASS 2.791 MiB/s
+RUN n=64 p=64 fec=off r=4 go
+PASS 2.913 MiB/s
+RUN n=64 p=64 fec=off r=4 native_isolated
+PASS 3.523 MiB/s
+RUN n=64 p=64 fec=off r=4 native_shared
+PASS 7.437 MiB/s
+RUN n=64 p=64 fec=off r=5 native_shared
+PASS 7.128 MiB/s
+RUN n=64 p=64 fec=off r=5 native_isolated
+PASS 2.869 MiB/s
+RUN n=64 p=64 fec=off r=5 go
+PASS 3.208 MiB/s
+RUN n=64 p=64 fec=off r=6 go
+PASS 2.916 MiB/s
+RUN n=64 p=64 fec=off r=6 native_isolated
+PASS 4.249 MiB/s
+RUN n=64 p=64 fec=off r=6 native_shared
+PASS 7.879 MiB/s
+RUN n=64 p=64 fec=off r=7 native_shared
+PASS 7.190 MiB/s
+RUN n=64 p=64 fec=off r=7 native_isolated
+PASS 3.557 MiB/s
+RUN n=64 p=64 fec=off r=7 go
+PASS 2.802 MiB/s
+RUN n=64 p=64 fec=off r=8 go
+PASS 2.718 MiB/s
+RUN n=64 p=64 fec=off r=8 native_isolated
+PASS 3.667 MiB/s
+RUN n=64 p=64 fec=off r=8 native_shared
+PASS 7.159 MiB/s
+RUN n=64 p=64 fec=on r=1 native_shared
+PASS 5.837 MiB/s
+RUN n=64 p=64 fec=on r=1 native_isolated
+PASS 3.741 MiB/s
+RUN n=64 p=64 fec=on r=1 go
+PASS 2.497 MiB/s
+RUN n=64 p=64 fec=on r=2 go
+PASS 2.271 MiB/s
+RUN n=64 p=64 fec=on r=2 native_isolated
+PASS 3.174 MiB/s
+RUN n=64 p=64 fec=on r=2 native_shared
+PASS 6.393 MiB/s
+RUN n=64 p=64 fec=on r=3 native_shared
+PASS 6.466 MiB/s
+RUN n=64 p=64 fec=on r=3 native_isolated
+PASS 3.421 MiB/s
+RUN n=64 p=64 fec=on r=3 go
+PASS 2.498 MiB/s
+RUN n=64 p=64 fec=on r=4 go
+PASS 2.660 MiB/s
+RUN n=64 p=64 fec=on r=4 native_isolated
+PASS 3.980 MiB/s
+RUN n=64 p=64 fec=on r=4 native_shared
+PASS 6.625 MiB/s
+RUN n=64 p=64 fec=on r=5 native_shared
+PASS 5.806 MiB/s
+RUN n=64 p=64 fec=on r=5 native_isolated
+PASS 2.596 MiB/s
+RUN n=64 p=64 fec=on r=5 go
+PASS 2.017 MiB/s
+RUN n=64 p=64 fec=on r=6 go
+PASS 2.466 MiB/s
+RUN n=64 p=64 fec=on r=6 native_isolated
+PASS 3.961 MiB/s
+RUN n=64 p=64 fec=on r=6 native_shared
+PASS 5.666 MiB/s
+RUN n=64 p=64 fec=on r=7 native_shared
+PASS 6.191 MiB/s
+RUN n=64 p=64 fec=on r=7 native_isolated
+PASS 3.622 MiB/s
+RUN n=64 p=64 fec=on r=7 go
+PASS 2.754 MiB/s
+RUN n=64 p=64 fec=on r=8 go
+PASS 2.557 MiB/s
+RUN n=64 p=64 fec=on r=8 native_isolated
+PASS 3.920 MiB/s
+RUN n=64 p=64 fec=on r=8 native_shared
+PASS 5.923 MiB/s
+RUN n=64 p=1024 fec=off r=1 native_shared
+PASS 71.601 MiB/s
+RUN n=64 p=1024 fec=off r=1 native_isolated
+PASS 40.366 MiB/s
+RUN n=64 p=1024 fec=off r=1 go
+PASS 43.667 MiB/s
+RUN n=64 p=1024 fec=off r=2 go
+PASS 43.036 MiB/s
+RUN n=64 p=1024 fec=off r=2 native_isolated
+PASS 52.919 MiB/s
+RUN n=64 p=1024 fec=off r=2 native_shared
+PASS 64.544 MiB/s
+RUN n=64 p=1024 fec=off r=3 native_shared

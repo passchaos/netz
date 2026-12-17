@@ -9,7 +9,7 @@ fn delay(rtt: u32, variance: u32, retained_ms: u32, age_ms: u32) u32 {
 }
 pub fn update(encoder: *fec.Encoder, session: *const Session, decoder: *const fec.Decoder, now_ms: u32) !void {
     if (encoder.count == 0) return;
-    if (!session.rtt_sampled or session.smoothed_rtt <= encoder.config.max_group_age_ms) return encoder.update(now_ms);
+    if (!session.rtt_sampled) return encoder.update(now_ms);
     const state = policy.state(encoder.frame);
     if (state.link.transmissions(session.stats.timeout_retransmits +| session.stats.fast_retransmits)) state.tail_at = null;
     if (session.rtt_variance > encoder.config.max_group_age_ms) {

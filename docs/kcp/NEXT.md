@@ -990,3 +990,33 @@ Atomic successful-read publication checkpoint (2026-12-17):
   commit/pull/reverification/push sequence. Keep the complete current-platform
   strongest-KCP objective active; prioritize shared FEC wire/CPU cost, isolated
   tails, pacing and every remaining ACCEPTANCE.md requirement.
+
+
+Policy-aware short-RTT FEC checkpoint (2026-12-17):
+
+- Starting checkpoint is 85a3e9e06dc5. Eight diagnostic peer transfers reject
+  mixed ACK/PUSH and identify RTT <= group age as the shared feedback gate.
+  The old baseline fails two UDP cases (262/264 pass). V1 is rejected after two
+  native losses; preserve 544 checked native and 246 partial Go trials, all
+  identities and the verified terminal lifecycle. Count-only policy regression
+  then finds two unnecessary queries; all prior sources remain separate.
+- Final shared FEC predicate honors actual redundancy, minimum/gap policy and
+  selected coded limits. Retain jitter, clean authenticated delivery, actual
+  receiver reports, legacy retries, key budgets and bounded recovery deadlines.
+  267 Debug/271 ReleaseFast+official-C, public echo, real 20/2ms data+parity
+  erasures without ARQ retry and original 73 offsets/848/4960/176 sizes pass.
+  No runtime field or allocation is added.
+- All 1616 final transfers independently pass. Native shared N256/FEC64/1024
+  improves throughput 24.1%/21.7%, CPU cost 18.3%/17.0% and UDP cost 25.6%/27.3%.
+  Current pinned Go has 32/32 throughput and p50 wins, including both original
+  shared FEC gaps. Keep every original loss, unfavorable median and small RSS
+  followup cost. Both live upstream heads match the pinned references.
+- The full current-platform objective remains active. Isolated p99 remains
+  50.28950 versus Go 13.46580ms; pure RTT20 bulk loses 0.96366. Go CPU31/32 and
+  RSS32/32 favor netz, while shared1024 CPU, 25/32 scaling wire and 11/13 service
+  wire rows remain unfavorable. Save this experimental checkpoint through
+  commit/pull/reverification/push, then prioritize isolated receive scheduling,
+  direct future/stale ACK RTT coverage and all original ACCEPTANCE requirements.
+  Current source evidence and complete records are under
+  2026-12-17/mixed-arq-proof/bounded-queries; SOURCE-AUDIT-NEXT.md requires direct
+  evidence before additional repairs and records per-datagram ACK accounting.

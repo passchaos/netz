@@ -2,6 +2,7 @@
 const packet_wire = @import("../../../wire.zig");
 const fec = @import("../../../fec/mod.zig");
 const policy = @import("../../../fec/policy.zig");
+const parity = @import("../../../fec/parity/mod.zig");
 pub const wire = @import("wire.zig");
 
 pub fn received(peer: anytype, number: u64) void {
@@ -50,8 +51,12 @@ pub fn tick(peer: anytype, now_ms: u32) void {
         state.feedback.pending = false;
         return;
     }
-    if (!state.feedback.pending and encoder.count > 0 and peer.session.rtt_sampled and
-        peer.session.smoothed_rtt > encoder.config.max_group_age_ms and
+    // Query only groups whose first recovery wave leaves redundant parity.
+    if (!state.feedback.pending and parity.hasRedundantParity(encoder) and
+        peer.session.rtt_sampled and
+        (peer.session.smoothed_rtt > 0 or peer.session.rtt_variance > 0) and
+        state.acknowledged.known and state.acknowledged.end != null and
+        state.acknowledged.prefix != null and !state.acknowledged.delivered() and
         peer.session.rtt_variance <= encoder.config.max_group_age_ms and state.link.ready(now_ms) and
         !state.feedback.ready(peer.session.send_una, now_ms) and state.feedback.allowed(now_ms) and canSend(peer, 13))
         state.feedback.start(peer.session.send_una, now_ms);

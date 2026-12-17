@@ -1,0 +1,6 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":256}}
+{"udp_batches":{"sent":31541,"received":3975,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":998596543,"p50_ns":9786977,"p99_ns":11155512,"sent_bytes":114579983,"received_bytes":106413370}
+{"fec_diagnostic":{"arq_records":52884,"fec_records":26772,"pure_push":26624,"mixed_push_ack":0,"control_only":148,"other_records":0,"fec_payload_bytes":26861792,"stable_records":101,"link_ready_records":70,"feedback_ready_records":64,"active_known":26624,"active_unknown":148,"systematic_packets":26772,"systematic_bytes":27156284,"parity_packets":77860,"parity_bytes":80925120}}

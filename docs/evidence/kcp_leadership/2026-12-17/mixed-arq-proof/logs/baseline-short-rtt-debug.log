@@ -1,0 +1,37 @@
+test-kcp
++- run test 262 pass, 2 fail (264 total)
+error: 'kcp.runtime.protection.timing_test.test.authenticated clean short RTT spaces partial parity within the original retention budget' failed:
+       expected 2, found 3
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14d5ac7 in expectEqualInner__anon_44458 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16f3e2b in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/timing_test.zig:41:5: 0x16f3eab in test.authenticated clean short RTT spaces partial parity within the original retention budget (test)
+           try std.testing.expectEqual(@as(usize, 2), Count.fec_packets);
+           ^
+error: 'kcp.runtime.protection.feedback.test.test.short sampled RTT can query the actual receiver for a pending partial group' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:615:14: 0x14f893f in expect (test)
+           if (!ok) return error.TestUnexpectedResult;
+                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/feedback/test.zig:61:5: 0x16c5edb in test.short sampled RTT can query the actual receiver for a pending partial group (test)
+           try std.testing.expect(state.feedback.pending);
+           ^
+failed command: ./.zig-cache/o/27128b44c3c220023ebfd306a878146e/test --cache-dir=./.zig-cache --seed=0x41bb5bdc --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 262/264 tests passed (2 failed)
+test-kcp transitive failure
++- run test 262 pass, 2 fail (264 total)
+   +- compile test Debug native success 10s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x41bb5bdc -Z08d5a2f73090bd40 test-kcp -Doptimize=Debug -j3 --summary all

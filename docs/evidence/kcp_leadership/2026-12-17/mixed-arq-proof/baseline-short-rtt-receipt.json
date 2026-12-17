@@ -1,0 +1,12 @@
+{
+  "command": [
+    "zig",
+    "build",
+    "test-kcp",
+    "-Doptimize=Debug",
+    "-j3",
+    "--summary",
+    "all"
+  ],
+  "exit_code": 1
+}
