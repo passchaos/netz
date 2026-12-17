@@ -1,0 +1,10 @@
+{
+  "production": {
+    "sha256": "653bfac594995aade1a4b146996f06660df39265883d24f2b8b5321e4e60827e",
+    "matches_qualified": true
+  },
+  "scaling": {
+    "sha256": "93d5989c9330ac4208d000104ec27d190fdff6abb8bc054e9641f687835a4272",
+    "matches_qualified": true
+  }
+}

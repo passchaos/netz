@@ -1086,7 +1086,7 @@ Selected transmission metadata cost checkpoint (2026-12-17):
 - Go scaling has 30/32 throughput wins, but isolated N256/FEC1024 p99 remains
   56.39032 versus 18.61088 ms; 28/32 scaling and 11/13 service wire rows lose.
   RTT20 and capped RTT20 bulk lose 0.97088/0.96005. Both live heads match pins.
-- Commit/pull/reverify/push the experimental performance checkpoint, then
+- Functional checkpoint 4781cab51bdc completed commit/pull/reverify/push. Next
   prioritize isolated receive scheduling through the existing public executor
   budget and safe packet/lock/cancellation ownership. Keep the full original
   current-platform objective active, including the retained N64 cost, wire,

@@ -141,5 +141,7 @@ I/O poll when its adaptive time slice expires. This is source evidence for the
 next bounded experiment, not an implemented or qualified fairness improvement.
 Default wire, adaptive FEC/pacing, current official ikcp/QUIC performance and all
 remaining service/security/lifecycle/resource requirements in ACCEPTANCE.md remain
-required. Save the verified checkpoint through commit/pull/reverify/push while
-retaining these full-goal gaps.
+required. Functional commit `4781cab51bdc8517d47008383809ffb60138aa9b` completed
+commit/pull/reverification/push on kcp-notification-policy. Both post-pull builds
+pass and actual binary hashes still match the qualified peers. Exact logs and
+postpull-validation.json preserve that sequence; the full-goal gaps remain open.

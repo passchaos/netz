@@ -45,7 +45,7 @@
   "final_and_followup_transfers": 2128,
   "all_intermediate_final_and_diagnostic_transfers": 2440,
   "verified_checkpoint": {
-    "change_status": "verified; commit/pull/reverify/push pending",
+    "change_status": "functional checkpoint committed, pulled, reverified and pushed at 4781cab51bdc8517d47008383809ffb60138aa9b",
     "debug_tests": 279,
     "release_and_official_tests": 283,
     "final_primary_transfers": 1584,
@@ -57,5 +57,61 @@
     "source_matches_qualified": true,
     "industry_leadership_proven": false,
     "strict_all_resource_improvement": false
+  },
+  "functional_sequence": {
+    "functional_commit": "4781cab51bdc8517d47008383809ffb60138aa9b",
+    "pull_exit_code": 0,
+    "postpull_builds": [
+      {
+        "name": "debug",
+        "command": [
+          "zig",
+          "build",
+          "test-kcp",
+          "run-kcp-echo",
+          "-Doptimize=Debug",
+          "-j3",
+          "--summary",
+          "all"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "release",
+        "command": [
+          "zig",
+          "build",
+          "test-kcp",
+          "interop-kcp",
+          "build-kcp-native-peer",
+          "build-kcp-scaling-peer",
+          "-Doptimize=ReleaseFast",
+          "-j3",
+          "--summary",
+          "all"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "build_summaries": {
+      "debug": [
+        "Build Summary: 12/12 steps succeeded; 279/279 tests passed"
+      ],
+      "release": [
+        "Build Summary: 19/19 steps succeeded; 283/283 tests passed"
+      ]
+    },
+    "binary_identities": {
+      "production": {
+        "sha256": "653bfac594995aade1a4b146996f06660df39265883d24f2b8b5321e4e60827e",
+        "matches_qualified": true
+      },
+      "scaling": {
+        "sha256": "93d5989c9330ac4208d000104ec27d190fdff6abb8bc054e9641f687835a4272",
+        "matches_qualified": true
+      }
+    },
+    "push_exit_code": 0,
+    "original_goal": "active"
   }
 }
