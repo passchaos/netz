@@ -40,6 +40,19 @@ test "feedback requires a sent matching query and cannot downgrade a burst repor
     try std.testing.expect(state.report(next, 0, 210));
     try std.testing.expect(state.ready(64, 210));
 }
+test "partial report freshness retains bounded age and zero gap beyond spacing window" {
+    var state: State = .{};
+    state.start(0, 0);
+    const id = state.sent_query;
+    try std.testing.expectEqual(id, state.attempt(0, 30).?);
+    try std.testing.expect(state.report(id, 0, 0));
+    try std.testing.expect(!state.ready(64, 20));
+    try std.testing.expect(state.partialReady(64, 20));
+    try std.testing.expect(state.partialReady(1000, 1000));
+    try std.testing.expect(!state.partialReady(64, 1001));
+    state.remote_gap = 1;
+    try std.testing.expect(!state.partialReady(64, 20));
+}
 test "three feedback attempts suspend retries and clock/query wrap preserve bounds" {
     var state: State = .{};
     state.sent_query = std.math.maxInt(u32);

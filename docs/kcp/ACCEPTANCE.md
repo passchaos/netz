@@ -324,3 +324,28 @@ query costs and microsecond N1 p50/p99 followup costs. See
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+FEC report-refresh and limited parity coding additionally pass 294 Debug and
+298 ReleaseFast/official-C tests, public authenticated FEC echo, both optimized
+peers and all 73 original offsets (Owner 848, Peer 4960, Encoder 176).
+Retransmission invalidates the prior receiver report while retaining clean
+progress, forcing full parity until a fresh matched zero-gap report resumes
+adaptive parity; partial report freshness uses a bounded 1000 ms zero-gap
+window while spacing retains its original 32-progress window; the codec encodes
+only the selected leading parity rows. All 1,360 primary, 544 sixteen-pair
+followup, 64 targeted v1, 64 targeted v2 and 32 burst3-repeat transfers pass
+independent checks and resources. Pinned Go scaling has 30/32 throughput, 32/32
+p50, 25/32 p99, 29/32 CPU and 32/32 RSS wins; isolated N256/FEC1024 throughput
+is now a proven win at 1.0947 (1.0821-1.1602) with p50 1.3185 and RSS 1.55.
+Native N64/FEC1024 shared proves throughput 1.0497 (1.0186-1.0792, 8/8) and
+CPU/wire gains, while N256/FEC 16-pair followups show favorable CPU medians on
+all four rows with throughput intervals crossing. Retained costs remain
+explicit: shared N256/FEC1024 Go throughput 0.9039, CPU 0.8202, wire 0.5910,
+pure RTT20 service bulk 0.9643 (followup 0.9719), RTT20 echo wire 17.76 versus
+Go 8.91, burst3 echo p99 followup 0.9833 (repeat crossing 1.0004), N1/FEC-off
+isolated throughput 0.8248 (followup crossing) and N64/FEC1024 shared RSS
+0.9947. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.

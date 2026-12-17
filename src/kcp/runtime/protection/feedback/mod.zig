@@ -60,11 +60,13 @@ pub fn tick(peer: anytype, now_ms: u32) void {
     const spacing = rtt and parity.hasRedundantParity(encoder) and
         peer.session.rtt_variance <= encoder.config.max_group_age_ms and state.link.ready(now_ms);
     const partial = peer.session.rtt_sampled and parity.partialReduction(encoder) and state.partial.qualified(now_ms);
-    if (!state.feedback.pending and (spacing or partial) and
+    const needs_report = (spacing and !state.feedback.ready(peer.session.send_una, now_ms)) or
+        (partial and !state.feedback.partialReady(peer.session.send_una, now_ms));
+    if (!state.feedback.pending and (spacing or partial) and needs_report and
         peer.session.rtt_sampled and
         state.acknowledged.known and state.acknowledged.end != null and
         state.acknowledged.prefix != null and !state.acknowledged.delivered() and
-        !state.feedback.ready(peer.session.send_una, now_ms) and state.feedback.allowed(now_ms) and canSend(peer, 13))
+        state.feedback.allowed(now_ms) and canSend(peer, 13))
         state.feedback.start(peer.session.send_una, now_ms);
     const id = state.feedback.attempt(now_ms, peer.session.rx_rto) orelse return;
     const request = wire.query(id);

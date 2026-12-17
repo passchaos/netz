@@ -1,5 +1,33 @@
 # KCP goal continuation
 
+## FEC report-refresh checkpoint (2026-12-17)
+
+Retransmission now invalidates the prior receiver report while retaining clean
+progress, forcing full parity until a fresh zero-gap report resumes adaptive
+parity; partial report freshness uses a bounded 1000 ms zero-gap window while
+spacing keeps its original 32-progress window. The FEC codec encodes only the
+selected leading parity rows. No wire format, field, allocation or hot-state
+layout change is added.
+
+294 Debug and 298 ReleaseFast/official-C tests, authenticated echo, both
+optimized peers and exact Owner/Peer/Encoder layouts pass. All 1,360 primary,
+544 followup, 64 targeted v1, 64 targeted v2 and 32 burst3-repeat transfers
+pass independent checks. Pinned Go scaling has 30/32 throughput, 32/32 p50,
+25/32 p99, 29/32 CPU and 32/32 RSS wins; isolated N256/FEC1024 throughput is a
+proven 1.0947 (1.0821-1.1602) with p50 1.3185 and RSS 1.55. Native
+N64/FEC1024 shared proves 1.0497 throughput; N256/FEC followups show favorable
+CPU medians on all four rows. Retained gaps remain explicit: shared
+N256/FEC1024 Go throughput 0.9039/CPU 0.8202/wire 0.5910, pure RTT20 service
+bulk 0.9643 (followup 0.9719), RTT20 echo wire 17.76 versus Go 8.91, burst3
+echo p99 followup 0.9833 (repeat crossing 1.0004), N1/FEC-off isolated
+throughput 0.8248 (followup crossing) and N64/FEC1024 shared RSS 0.9947. See
+[adaptive report-refresh evidence](../evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/README.md).
+
+The whole strongest-KCP objective stays active. Next address default FEC wire
+efficiency and shared N256/FEC CPU, pure RTT20 service bulk, pacing/adaptation,
+official ikcp/QUIC comparisons and every current-platform security/lifecycle/
+resource/service gate in ACCEPTANCE.md.
+
 ## Adaptive partial-parity checkpoint (2026-12-17)
 
 Runtime FEC encoders now scale partial-group parity on clean authenticated

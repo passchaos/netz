@@ -1,0 +1,332 @@
+{
+  "source_commit": "bd3d6cc359666866684246dc53603e958c677ae9",
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "stages": [
+    "native",
+    "go",
+    "echo",
+    "stock_go",
+    "bulk"
+  ],
+  "commands": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-scaling",
+      "zig-out/bin/netz-kcp-report-refresh-scaling",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/native"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/run.py",
+      "zig-out/bin/netz-kcp-report-refresh-scaling",
+      "zig-out/bin/kcp-go-scaling-verified",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/go"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-production",
+      "zig-out/bin/netz-kcp-report-refresh-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/echo"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-report-refresh-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "8",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_rate10",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--cases",
+      "echo",
+      "bulk",
+      "--fec",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/stock-go"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-production",
+      "zig-out/bin/netz-kcp-report-refresh-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/bulk"
+    ],
+    "follow_n256_fec": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-scaling",
+      "zig-out/bin/netz-kcp-report-refresh-scaling",
+      "--iterations",
+      "100",
+      "--pairs",
+      "16",
+      "--counts",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n256_fec"
+    ],
+    "follow_n1_fec0": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-scaling",
+      "zig-out/bin/netz-kcp-report-refresh-scaling",
+      "--iterations",
+      "100",
+      "--pairs",
+      "16",
+      "--counts",
+      "1",
+      "--payloads",
+      "64",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_isolated",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n1_fec0"
+    ],
+    "follow_n64_fec": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-scaling",
+      "zig-out/bin/netz-kcp-report-refresh-scaling",
+      "--iterations",
+      "100",
+      "--pairs",
+      "16",
+      "--counts",
+      "64",
+      "--payloads",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n64_fec"
+    ],
+    "follow_echo_losses": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-production",
+      "zig-out/bin/netz-kcp-report-refresh-production",
+      "--pairs",
+      "16",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "rtt20_burst3",
+      "--payloads",
+      "64",
+      "1024",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_echo_losses"
+    ],
+    "follow_bulk": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-adaptive-parity-production",
+      "zig-out/bin/netz-kcp-report-refresh-production",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_bulk"
+    ],
+    "follow_go_rtt20_bulk": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-report-refresh-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "16",
+      "--conditions",
+      "rtt20",
+      "--cases",
+      "bulk",
+      "--fec",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_go_rtt20_bulk"
+    ]
+  },
+  "checks": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/native/results.json",
+      "--qualification"
+    ],
+    "native_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/native/results.json"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/go/results.json",
+      "--qualification"
+    ],
+    "go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/go/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/stock-go/results.json",
+      "--qualification"
+    ],
+    "stock_go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/stock-go/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/bulk/results.json"
+    ],
+    "follow_n256_fec": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n256_fec/results.json"
+    ],
+    "follow_n256_fec_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n256_fec/results.json"
+    ],
+    "follow_n1_fec0": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n1_fec0/results.json"
+    ],
+    "follow_n1_fec0_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n1_fec0/results.json"
+    ],
+    "follow_n64_fec": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n64_fec/results.json"
+    ],
+    "follow_n64_fec_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_n64_fec/results.json"
+    ],
+    "follow_echo_losses": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_echo_losses/results.json"
+    ],
+    "follow_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_bulk/results.json"
+    ],
+    "follow_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_bulk/results.json"
+    ],
+    "follow_go_rtt20_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_go_rtt20_bulk/results.json",
+      "--qualification"
+    ],
+    "follow_go_rtt20_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/adaptive-report-refresh/follow_go_rtt20_bulk/results.json"
+    ]
+  },
+  "followup_stages": [
+    "follow_n256_fec",
+    "follow_n1_fec0",
+    "follow_n64_fec",
+    "follow_echo_losses",
+    "follow_bulk",
+    "follow_go_rtt20_bulk"
+  ]
+}

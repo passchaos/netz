@@ -49,9 +49,13 @@ pub const Codec = struct {
     }
     /// Encode a systematic prefix; remaining data positions are known zeros.
     pub fn encodePrefix(self: *const Codec, shards: []const []u8, active_data: usize) !void {
+        return self.encodePrefixLimited(shards, active_data, self.parity_shards);
+    }
+    /// Encode only the leading parity rows needed by the selected policy.
+    pub fn encodePrefixLimited(self: *const Codec, shards: []const []u8, active_data: usize, parity_limit: usize) !void {
         try self.validate(shards);
-        if (active_data == 0 or active_data > self.data_shards) return error.InvalidShardCount;
-        for (self.data_shards..self.total()) |row| self.codeRow(shards, row, active_data);
+        if (active_data == 0 or active_data > self.data_shards or parity_limit == 0 or parity_limit > self.parity_shards) return error.InvalidShardCount;
+        for (self.data_shards..self.data_shards + parity_limit) |row| self.codeRow(shards, row, active_data);
     }
     fn codeRow(self: *const Codec, shards: []const []u8, row: usize, columns: usize) void {
         @memset(shards[row], 0);

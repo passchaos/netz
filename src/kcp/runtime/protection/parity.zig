@@ -12,7 +12,7 @@ pub fn update(encoder: *fec.Encoder, session: *const Session, decoder: *const fe
     const state = policy.state(encoder.frame);
     if (state.link.transmissions(session.stats.timeout_retransmits +| session.stats.fast_retransmits)) {
         state.tail_at = null;
-        state.partial.reset();
+        state.feedback.invalidate();
     }
     if (encoder.count == 0) return;
     if (!session.rtt_sampled) return encoder.update(now_ms);

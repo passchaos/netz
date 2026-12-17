@@ -44,6 +44,14 @@ pub const State = struct {
         return self.reported and !self.pending and self.remote_gap < 2 and
             progress >= 0 and progress < 32 and age >= 0 and age <= 1000;
     }
+    /// Adaptive partial parity retains a zero-gap report for its bounded age;
+    /// retransmission invalidation still requires a fresh report after loss.
+    pub fn partialReady(self: *align(1) const State, prefix: u32, now_ms: u32) bool {
+        const progress = wire.diff(prefix, self.report_prefix);
+        const age = wire.diff(now_ms, self.probe_at);
+        return self.reported and !self.pending and self.remote_gap == 0 and
+            progress >= 0 and age >= 0 and age <= 1000;
+    }
     pub fn allowed(self: *align(1) State, now_ms: u32) bool {
         if (self.pending) return false;
         if (self.cooling) {
@@ -83,6 +91,13 @@ pub const State = struct {
         self.pending = false;
         self.cooling = false;
         return true;
+    }
+    /// Retransmission invalidates a prior clean report; a fresh matched report
+    /// is required before adaptive partial parity can resume.
+    pub fn invalidate(self: *align(1) State) void {
+        self.reported = false;
+        self.pending = false;
+        self.attempts = 0;
     }
 };
 test {

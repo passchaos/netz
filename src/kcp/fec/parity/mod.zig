@@ -34,7 +34,7 @@ pub fn partialEligible(self: *const Encoder, state: *align(1) const policy.State
     if (!state.partial.qualified(now_ms)) return false;
     const prefix = state.acknowledged.prefix orelse return false;
     if (!state.acknowledged.known or state.acknowledged.end == null) return false;
-    return state.feedback.ready(prefix, now_ms) and state.feedback.remote_gap == 0;
+    return state.feedback.partialReady(prefix, now_ms);
 }
 fn proportionalLimit(self: *const Encoder) u8 {
     const data: usize = self.config.data_shards;
@@ -57,7 +57,7 @@ fn prepare(self: *Encoder, state: *align(1) policy.State, limit: u8) !void {
         if (i < self.count and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
         s.* = buffer;
     }
-    try self.codec.encodePrefix(self.shards, self.count);
+    try self.codec.encodePrefixLimited(self.shards, self.count, limit);
     self.parity_ready = true;
 }
 fn complete(self: *Encoder, state: *align(1) policy.State) void {

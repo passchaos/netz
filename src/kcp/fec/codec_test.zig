@@ -136,3 +136,23 @@ test "one missing data shard recovers without allocating decode matrices" {
     try std.testing.expectEqualDeep(original, bytes);
     try std.testing.expectEqualDeep([_]bool{ true, true, true, true, true }, present);
 }
+test "limited prefix encoding matches full parity rows and rejects bounds" {
+    var codec = try Codec.init(std.testing.allocator, 3, 3);
+    defer codec.deinit();
+    var full = [_][17]u8{undefined} ** 6;
+    var limited = [_][17]u8{@splat(0xaa)} ** 6;
+    for (0..3) |row| for (0..17) |column| {
+        full[row][column] = @truncate(row * 31 + column * 7);
+        limited[row][column] = full[row][column];
+    };
+    const full_shards = [_][]u8{ &full[0], &full[1], &full[2], &full[3], &full[4], &full[5] };
+    const limited_shards = [_][]u8{ &limited[0], &limited[1], &limited[2], &limited[3], &limited[4], &limited[5] };
+    try codec.encodePrefix(&full_shards, 2);
+    try codec.encodePrefixLimited(&limited_shards, 2, 1);
+    try std.testing.expectEqualSlices(u8, &full[3], &limited[3]);
+    try std.testing.expectEqualSlices(u8, &@as([17]u8, @splat(0xaa)), &limited[4]);
+    try std.testing.expectEqualSlices(u8, &@as([17]u8, @splat(0xaa)), &limited[5]);
+    try std.testing.expectError(error.InvalidShardCount, codec.encodePrefixLimited(&limited_shards, 2, 0));
+    try std.testing.expectError(error.InvalidShardCount, codec.encodePrefixLimited(&limited_shards, 2, 4));
+    try std.testing.expectError(error.InvalidShardCount, codec.encodePrefixLimited(&limited_shards, 0, 1));
+}

@@ -81,7 +81,7 @@ test "zero-gap receiver report enables proportional partial runtime parity and a
     try std.testing.expectEqual(@as(usize, 3), Count.fec_packets);
     try std.testing.expectEqual(@as(usize, 0), peer.encoder.?.count);
 }
-test "retransmission clears partial qualification before a later clean group" {
+test "retransmission invalidates clean report until a fresh zero-gap report" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
     defer backend.deinit();
     const io = backend.io();
@@ -95,9 +95,31 @@ test "retransmission clears partial qualification before a later clean group" {
     const base: u32 = @truncate(fixture.endpoint.impl.operation_now_ms);
     for (1..33) |i| peer.encoder.?.acknowledgeLink(@intCast(i), true, base + @as(u32, @intCast(i)));
     try std.testing.expect(state.partial.qualified(base + 32));
+    state.feedback.reported = true;
+    state.feedback.probe_at = base + 32;
+    state.feedback.report_prefix = 32;
+    try std.testing.expect(state.feedback.ready(32, base + 32));
     peer.session.stats.timeout_retransmits += 1;
     try @import("parity.zig").update(&peer.encoder.?, &peer.session, &peer.decoder.?, base + 33);
-    try std.testing.expectEqual(@as(u8, 0), state.partial.clean);
+    try std.testing.expectEqual(@as(u8, 32), state.partial.clean);
+    try std.testing.expect(!state.feedback.reported);
+    try std.testing.expect(!state.feedback.ready(32, base + 33));
+    try std.testing.expect(!@import("../../fec/parity/mod.zig").partialEligible(&peer.encoder.?, state, base + 33));
+    peer.session.rtt_sampled = true;
+    peer.session.smoothed_rtt = 20;
+    peer.session.rtt_variance = 0;
+    peer.session.send_una = 32;
+    var record: [arq.overhead]u8 = undefined;
+    (arq.Header{ .conv = 42, .command = .push, .window = 256, .sequence = 40 }).encode(&record);
+    try peer.encoder.?.push(&record, base + 34);
+    try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
+    feedback.tick(peer, base + 34);
+    try std.testing.expect(state.feedback.pending);
+    const request = try fixture.response();
+    const id = wire.decode(request.bytes).?.query;
+    try fixture.deliver(.pong, &wire.report(id, 0), base + 35);
+    try std.testing.expect(state.feedback.ready(32, base + 35));
+    try std.testing.expect(@import("../../fec/parity/mod.zig").partialEligible(&peer.encoder.?, state, base + 35));
 }
 test "short-RTT progress qualifies partial link history without spacing RTT requirement" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
