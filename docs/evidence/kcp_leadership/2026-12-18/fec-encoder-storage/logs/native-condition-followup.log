@@ -1,0 +1,156 @@
+RUN rtt20 pair=1 baseline
+PASS baseline 1.047 MiB/s
+RUN rtt20 pair=1 candidate
+PASS candidate 1.066 MiB/s
+RUN rtt20 pair=2 candidate
+PASS candidate 1.073 MiB/s
+RUN rtt20 pair=2 baseline
+PASS baseline 1.058 MiB/s
+RUN rtt20 pair=3 baseline
+PASS baseline 1.061 MiB/s
+RUN rtt20 pair=3 candidate
+PASS candidate 1.057 MiB/s
+RUN rtt20 pair=4 candidate
+PASS candidate 1.066 MiB/s
+RUN rtt20 pair=4 baseline
+PASS baseline 1.071 MiB/s
+RUN rtt20 pair=5 baseline
+PASS baseline 1.031 MiB/s
+RUN rtt20 pair=5 candidate
+PASS candidate 1.059 MiB/s
+RUN rtt20 pair=6 candidate
+PASS candidate 0.825 MiB/s
+RUN rtt20 pair=6 baseline
+PASS baseline 1.042 MiB/s
+RUN rtt20 pair=7 baseline
+PASS baseline 1.064 MiB/s
+RUN rtt20 pair=7 candidate
+PASS candidate 1.062 MiB/s
+RUN rtt20 pair=8 candidate
+PASS candidate 0.916 MiB/s
+RUN rtt20 pair=8 baseline
+PASS baseline 1.067 MiB/s
+RUN rtt20 pair=9 baseline
+PASS baseline 1.048 MiB/s
+RUN rtt20 pair=9 candidate
+PASS candidate 1.036 MiB/s
+RUN rtt20 pair=10 candidate
+PASS candidate 1.043 MiB/s
+RUN rtt20 pair=10 baseline
+PASS baseline 1.050 MiB/s
+RUN rtt20 pair=11 baseline
+PASS baseline 0.934 MiB/s
+RUN rtt20 pair=11 candidate
+PASS candidate 0.909 MiB/s
+RUN rtt20 pair=12 candidate
+PASS candidate 1.057 MiB/s
+RUN rtt20 pair=12 baseline
+PASS baseline 1.063 MiB/s
+RUN rtt20 pair=13 baseline
+PASS baseline 1.054 MiB/s
+RUN rtt20 pair=13 candidate
+PASS candidate 1.052 MiB/s
+RUN rtt20 pair=14 candidate
+PASS candidate 1.066 MiB/s
+RUN rtt20 pair=14 baseline
+PASS baseline 1.070 MiB/s
+RUN rtt20 pair=15 baseline
+PASS baseline 1.059 MiB/s
+RUN rtt20 pair=15 candidate
+PASS candidate 1.062 MiB/s
+RUN rtt20 pair=16 candidate
+PASS candidate 1.063 MiB/s
+RUN rtt20 pair=16 baseline
+PASS baseline 1.054 MiB/s
+RUN rtt20_burst3 pair=1 baseline
+PASS baseline 0.594 MiB/s
+RUN rtt20_burst3 pair=1 candidate
+PASS candidate 0.974 MiB/s
+RUN rtt20_burst3 pair=2 candidate
+PASS candidate 0.661 MiB/s
+RUN rtt20_burst3 pair=2 baseline
+PASS baseline 0.792 MiB/s
+RUN rtt20_burst3 pair=3 baseline
+PASS baseline 0.949 MiB/s
+RUN rtt20_burst3 pair=3 candidate
+PASS candidate 0.948 MiB/s
+RUN rtt20_burst3 pair=4 candidate
+PASS candidate 0.950 MiB/s
+RUN rtt20_burst3 pair=4 baseline
+PASS baseline 0.933 MiB/s
+RUN rtt20_burst3 pair=5 baseline
+PASS baseline 1.013 MiB/s
+RUN rtt20_burst3 pair=5 candidate
+PASS candidate 0.707 MiB/s
+RUN rtt20_burst3 pair=6 candidate
+PASS candidate 0.644 MiB/s
+RUN rtt20_burst3 pair=6 baseline
+PASS baseline 0.769 MiB/s
+RUN rtt20_burst3 pair=7 baseline
+PASS baseline 0.737 MiB/s
+RUN rtt20_burst3 pair=7 candidate
+PASS candidate 0.738 MiB/s
+RUN rtt20_burst3 pair=8 candidate
+PASS candidate 0.669 MiB/s
+RUN rtt20_burst3 pair=8 baseline
+PASS baseline 0.712 MiB/s
+RUN rtt20_burst3 pair=9 baseline
+PASS baseline 0.704 MiB/s
+RUN rtt20_burst3 pair=9 candidate
+PASS candidate 0.810 MiB/s
+RUN rtt20_burst3 pair=10 candidate
+PASS candidate 0.744 MiB/s
+RUN rtt20_burst3 pair=10 baseline
+PASS baseline 0.781 MiB/s
+RUN rtt20_burst3 pair=11 baseline
+PASS baseline 0.770 MiB/s
+RUN rtt20_burst3 pair=11 candidate
+PASS candidate 0.770 MiB/s
+RUN rtt20_burst3 pair=12 candidate
+PASS candidate 0.778 MiB/s
+RUN rtt20_burst3 pair=12 baseline
+PASS baseline 0.719 MiB/s
+RUN rtt20_burst3 pair=13 baseline
+PASS baseline 0.758 MiB/s
+RUN rtt20_burst3 pair=13 candidate
+PASS candidate 0.830 MiB/s
+RUN rtt20_burst3 pair=14 candidate
+PASS candidate 0.805 MiB/s
+RUN rtt20_burst3 pair=14 baseline
+PASS baseline 0.788 MiB/s
+RUN rtt20_burst3 pair=15 baseline
+PASS baseline 0.845 MiB/s
+RUN rtt20_burst3 pair=15 candidate
+PASS candidate 0.896 MiB/s
+RUN rtt20_burst3 pair=16 candidate
+PASS candidate 1.045 MiB/s
+RUN rtt20_burst3 pair=16 baseline
+PASS baseline 1.010 MiB/s
+[
+  {
+    "condition": "rtt20",
+    "protocol": "native_fec_cc",
+    "pairs": 16,
+    "baseline_median": 1.0560153794126443,
+    "candidate_median": 1.0580732624178522,
+    "paired_speedup": 0.9965702895769086,
+    "wins": 5,
+    "bootstrap_median_ci95": [
+      0.9928867512505797,
+      1.0026471441763376
+    ]
+  },
+  {
+    "condition": "rtt20_burst3",
+    "protocol": "native_fec_cc",
+    "pairs": 16,
+    "baseline_median": 0.7753680888748846,
+    "candidate_median": 0.7912175860587924,
+    "paired_speedup": 1.0098420344753696,
+    "wins": 9,
+    "bootstrap_median_ci95": [
+      0.9527704281111297,
+      1.0605302721018615
+    ]
+  }
+]

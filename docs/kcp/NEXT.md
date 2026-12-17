@@ -1,5 +1,34 @@
 # KCP goal continuation
 
+## Lazy FEC encoder shard storage checkpoint (2026-12-18)
+
+FEC encoder storage now grows to the largest observed shard instead of
+allocating the full configured payload stride per connection; wire/FEC framing,
+authentication, receiver behavior and all 73 original offsets (Owner 848, Peer
+4960, Encoder 176) are unchanged. 304 Debug and 308 ReleaseFast/official-C
+tests, public authenticated FEC echo and both optimized peers pass. All 2,224
+primary and followup transfers pass independent checks; rejected receiver
+capacity/per-shard attempts are preserved. Native scaling has RSS 11 wins/1
+loss/20 crossing (N256/FEC64 shared 30.9 to 23.5 MiB, ratio 1.3086; N256/FEC1024
+shared 1.0233), throughput 0/1/31 and wire all crossing; N256 targeted 16-pair
+RSS wins all four rows (`1.3091`, `1.1554`, `1.0244`, `1.0140`) with
+throughput/p99/CPU/wire crossing. Go scaling has 31/32 throughput wins (1
+crossing, 0 losses), 32/32 p50/CPU/RSS, 25/32 p99 and unchanged 8/24 wire rows;
+N256/FEC64 shared RSS is 23.6 vs Go 86.3 MiB and N256/FEC1024 shared 35.9 vs
+87.0 MiB. Echo primary RSS is 4 wins/0 losses/8 crossing and followups do not
+repeat primary p50/p99/CPU/elapsed losses; stock-Go burst3/rtt20 bulk vs Go
+remain unfavorable (0.9022/0.9790) while direct native baseline/candidate
+comparisons cross parity. Retained costs: N256/FEC1024 RSS still above the older
+shared-subscription baseline, isolated N64/FEC1024 FEC-off CPU/throughput/p99
+followup costs, Go wire 24/32 losses and RTT20 echo wire 10.76 vs Go 8.91. See
+[encoder storage evidence](../evidence/kcp_leadership/2026-12-18/fec-encoder-storage/README.md).
+
+The whole strongest-KCP objective stays active. Next reduce the remaining
+N256/FEC1024 RSS and FEC-off layout cost, close the retained Go wire and RTT20
+echo wire gaps, refine impaired-link p99 versus wire tradeoffs, and continue
+pacing/adaptation, official ikcp/QUIC production comparisons and every
+current-platform security/lifecycle/resource/service gate in ACCEPTANCE.md.
+
 ## Direct official ikcp comparison checkpoint (2026-12-18)
 
 The current KCP core was requalified directly against pinned official ikcp

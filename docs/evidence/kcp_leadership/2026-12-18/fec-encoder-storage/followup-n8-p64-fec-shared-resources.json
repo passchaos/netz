@@ -1,0 +1,76 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-18/fec-encoder-storage/followup-n8-p64-fec-shared/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 8,
+      "payload": 64,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.0073474866045933,
+          "wins": 10,
+          "ci95": [
+            0.9653833814950437,
+            1.0448371234155212
+          ],
+          "reference_median": 5.626281193934884,
+          "candidate_median": 5.714006098518716
+        },
+        "p50_ms": {
+          "ratio": 1.020255466896428,
+          "wins": 12,
+          "ci95": [
+            1.0005972377752894,
+            1.0311428901526336
+          ],
+          "reference_median": 0.079186,
+          "candidate_median": 0.07817650000000001
+        },
+        "p99_ms": {
+          "ratio": 0.9222119837975178,
+          "wins": 6,
+          "ci95": [
+            0.8666561534094493,
+            1.1687072209494715
+          ],
+          "reference_median": 0.153534,
+          "candidate_median": 0.15942800000000001
+        },
+        "cpu_s": {
+          "ratio": 1.0124577023566124,
+          "wins": 12,
+          "ci95": [
+            1.0053801169590644,
+            1.0274889616863696
+          ],
+          "reference_median": 0.021491999999999997,
+          "candidate_median": 0.021346499999999997
+        },
+        "rss_kib": {
+          "ratio": 1.02944150299582,
+          "wins": 16,
+          "ci95": [
+            1.0281826913140475,
+            1.0307459677419355
+          ],
+          "reference_median": 8176.0,
+          "candidate_median": 7944.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.0000071128814283,
+          "wins": 8,
+          "ci95": [
+            0.9995635590808174,
+            1.000709526159921
+          ],
+          "reference_median": 8.23421875,
+          "candidate_median": 8.235341796875
+        }
+      }
+    }
+  ]
+}

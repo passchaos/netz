@@ -1,0 +1,52 @@
+test-kcp
++- run test 303 pass, 1 fail (304 total)
+error: 'kcp.runtime.udp.reader_test.test.blocked stream receiver preserves a batch for a waiting single-slot datagram reader' failed without output
+failed command: ./.zig-cache/o/98c0c8bbb50f42ab836311d8157c1df0/test --cache-dir=./.zig-cache --seed=0x145aa4a7 --listen=-
+
+Build Summary: 17/19 steps succeeded (1 failed); 307/308 tests passed (1 failed)
+test-kcp transitive failure
++- run test 303 pass, 1 fail (304 total)
+   +- compile test ReleaseFast native success 4m MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 6ms MaxRSS:36M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 6ms MaxRSS:36M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 19ms MaxRSS:17M
+   +- compile test ReleaseFast native success 16s MaxRSS:754M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-native-peer success
++- install netz-kcp-native-peer success
+   +- compile exe netz-kcp-native-peer ReleaseFast native success 3m MaxRSS:1G
+      +- options cached
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-scaling-peer success
++- install netz-kcp-scaling-peer success
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native success 4m MaxRSS:1G
+      +- options (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x145aa4a7 -Z05152afc3caa95f3 test-kcp interop-kcp build-kcp-native-peer build-kcp-scaling-peer -Doptimize=ReleaseFast -j3 --summary all

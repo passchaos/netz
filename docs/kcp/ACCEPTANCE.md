@@ -424,3 +424,30 @@ pairs stay within ±1% and outliers are shared-host scheduling stalls. See
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+Lazy FEC encoder shard storage additionally passes 304 Debug and 308
+ReleaseFast/official-C tests, public authenticated FEC echo, both optimized
+peers and all 73 original offsets (Owner 848, Peer 4960, Encoder 176). Encoder
+storage now grows to the largest observed shard instead of allocating the full
+configured payload stride per connection; wire, FEC framing, profiles,
+authentication and receiver behavior are unchanged. All 2,224 primary and
+followup transfers pass independent checks; rejected receiver capacity and
+per-shard attempts are preserved with exact patches and binaries. Native
+scaling has throughput 0 wins/1 loss/31 crossing (loss did not repeat), RSS 11
+wins/1 loss/20 crossing, and N256/FEC64 shared RSS improves 30.9 to 23.5 MiB
+(`1.3086`), N256/FEC1024 shared `1.0233`; N256 targeted 16-pair RSS wins all
+four rows (`1.3091`, `1.1554`, `1.0244`, `1.0140`) with throughput/p99/CPU/wire
+crossing. Go scaling has 31/32 throughput wins (1 crossing, 0 losses), 32/32
+p50/CPU/RSS and 25/32 p99 wins with unchanged 8/24 wire rows; N256/FEC64 shared
+RSS is 23.6 versus Go 86.3 MiB and N256/FEC1024 shared 35.9 versus 87.0 MiB.
+Echo primary RSS is 4 wins/0 losses/8 crossing; followups do not repeat primary
+p50/p99/CPU/elapsed losses, and stock-Go direct native comparisons on rtt20 and
+burst3 bulk cross parity. Retained costs: N256/FEC1024 RSS still exceeds the
+older shared-subscription baseline, isolated N64/FEC1024 FEC-off CPU/throughput/
+p99 followups retain a small cost, stock-Go burst3/rtt20 bulk medians remain
+below Go with wire 10/13 losses, and N256/FEC1024 vs Go throughput is 1.9289
+(1.876-1.961) while Go wire retains 24/32 losses. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-18/fec-encoder-storage/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.

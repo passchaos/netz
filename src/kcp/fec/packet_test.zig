@@ -184,3 +184,21 @@ test "conflicting group metadata and duplicate payload cannot poison cache" {
     try std.testing.expectEqual(before, decoder.retained_bytes);
     try std.testing.expectEqual(@as(u64, 1), decoder.stats.deliveries);
 }
+test "encoder storage grows with observed shards and preserves earlier payloads" {
+    var frames: Frames = .{};
+    defer frames.deinit();
+    var encoder = try fec.Encoder.init(a, .{ .data_shards = 3, .parity_shards = 2, .max_payload = 64 }, .{ .context = &frames, .send = Frames.emit });
+    defer encoder.deinit();
+    try encoder.push(messages[0], 0);
+    try std.testing.expectEqual(@as(usize, 5 * 5), encoder.storage.len);
+    try encoder.push(messages[1], 0);
+    try std.testing.expectEqual(@as(usize, 5 * 6), encoder.storage.len);
+    try encoder.finish();
+    try std.testing.expect(encoder.storage.len <= 5 * 66);
+    var decoder = try fec.Decoder.init(a, .{ .max_payload = 64 });
+    defer decoder.deinit();
+    var received: Received = .{ .expected = messages[0..2] };
+    for (frames.packets.items[1..]) |p| _ = try decoder.push(p, 0, received.callback());
+    try std.testing.expectEqual(@as(usize, 2), received.count);
+    try std.testing.expectEqual(@as(usize, 1), received.recovered);
+}

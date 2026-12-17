@@ -55,28 +55,37 @@ pub const Encoder = struct {
         var codec = shared orelse try Codec.init(allocator, config.data_shards, config.parity_shards);
         errdefer if (shared == null) codec.deinit();
         const shard_size = @as(usize, config.max_payload) + 2;
-        const storage = try allocator.alloc(u8, codec.total() * shard_size);
-        errdefer allocator.free(storage);
         const shards = try allocator.alloc([]u8, codec.total());
         errdefer allocator.free(shards);
+        for (shards) |*s| s.* = &.{};
         const frame = try allocator.alloc(u8, packet.header_size + shard_size + @sizeOf(policy.State));
         errdefer allocator.free(frame);
         std.mem.bytesAsValue(policy.State, frame[frame.len - @sizeOf(policy.State) ..]).* = .{
             .policy = .{ .min_parity_data_shards = config.min_parity_data_shards, .skip_parity_gap_ms = config.skip_parity_gap_ms },
             .partial = .{ .enabled = config.adaptive_partial },
         };
-        for (shards, 0..) |*s, i| s.* = storage[i * shard_size ..][0..shard_size];
-        return .{ .allocator = allocator, .config = .{ .data_shards = config.data_shards, .parity_shards = config.parity_shards, .max_payload = config.max_payload, .max_group_age_ms = config.max_group_age_ms }, .codec = codec, .owns_codec = shared == null, .storage = storage, .shards = shards, .frame = frame, .output = output };
+        return .{ .allocator = allocator, .config = .{ .data_shards = config.data_shards, .parity_shards = config.parity_shards, .max_payload = config.max_payload, .max_group_age_ms = config.max_group_age_ms }, .codec = codec, .owns_codec = shared == null, .storage = &.{}, .shards = shards, .frame = frame, .output = output };
     }
     pub fn deinit(self: *Encoder) void {
         if (self.owns_codec) self.codec.deinit();
-        self.allocator.free(self.storage);
+        if (self.storage.len > 0) self.allocator.free(self.storage);
         self.allocator.free(self.shards);
         self.allocator.free(self.frame);
         self.* = undefined;
     }
-    fn stride(self: *const Encoder) usize {
-        return @as(usize, self.config.max_payload) + 2;
+    fn ensureStorage(self: *Encoder, shard_len: usize) !void {
+        const total = self.codec.total();
+        const current = if (self.storage.len > 0) self.storage.len / total else 0;
+        if (current >= shard_len) return;
+        const fresh = try self.allocator.alloc(u8, total * shard_len);
+        errdefer self.allocator.free(fresh);
+        for (0..total) |i| {
+            const len = if (i < self.count) self.shards[i].len else shard_len;
+            if (i < self.count) @memcpy(fresh[i * shard_len ..][0..len], self.shards[i]);
+            self.shards[i] = fresh[i * shard_len ..][0..len];
+        }
+        if (self.storage.len > 0) self.allocator.free(self.storage);
+        self.storage = fresh;
     }
     inline fn policyState(self: *const Encoder) *align(1) policy.State {
         return policy.state(self.frame);
@@ -136,10 +145,13 @@ pub const Encoder = struct {
         }
         state.last_push_at = now_ms;
         const index = self.count;
-        const shard = self.storage[index * self.stride() ..][0..self.stride()];
-        std.mem.writeInt(u16, shard[0..2], @intCast(payload.len + 2), .little);
+        const shard_len = payload.len + 2;
+        try self.ensureStorage(shard_len);
+        const stride = self.storage.len / self.codec.total();
+        const shard = self.storage[index * stride ..][0..shard_len];
+        std.mem.writeInt(u16, shard[0..2], @intCast(shard_len), .little);
         @memcpy(shard[2..][0..payload.len], payload);
-        self.shards[index] = shard[0 .. payload.len + 2];
+        self.shards[index] = shard;
         if (self.first_at == null) self.first_at = now_ms;
         self.count += 1;
         self.max_length = @max(self.max_length, payload.len + 2);

@@ -51,7 +51,7 @@ fn prepare(self: *Encoder, state: *align(1) policy.State, limit: u8) !void {
     if (self.parity_ready) return;
     // Even an acknowledged group announces its real size with one parity.
     state.parity_limit = limit;
-    const stride = @as(usize, self.config.max_payload) + 2;
+    const stride = self.storage.len / self.codec.total();
     for (self.shards, 0..) |*s, i| {
         const buffer = self.storage[i * stride ..][0..self.max_length];
         if (i < self.count and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
