@@ -1,0 +1,4 @@
+['python3', 'tools/interop/kcp/scaling/profile.py', 'zig-out/bin/netz-kcp-fec-coding-baseline-scaling', '--count', '256', '--iterations', '1000', '--payload', '1024', '--fec', 'on', '--cpus', '12', '13', '--output', 'docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/profile-on']
+PASS native shared profile verifies 262144000 bytes per direction
+['python3', 'tools/interop/kcp/scaling/profile.py', 'zig-out/bin/netz-kcp-fec-coding-baseline-scaling', '--count', '256', '--iterations', '1000', '--payload', '1024', '--fec', 'off', '--cpus', '12', '13', '--output', 'docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/profile-off']
+PASS native shared profile verifies 262144000 bytes per direction

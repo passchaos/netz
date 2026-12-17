@@ -955,3 +955,38 @@ Authenticated directional FEC feedback checkpoint (2026-12-17):
   Keep full current-platform goal active; prioritize shared default-FEC wire,
   isolated tails, pacing and every remaining security/lifecycle/resource/reference
   requirement in ACCEPTANCE.md.
+
+
+Atomic successful-read publication checkpoint (2026-12-17):
+
+- Fixed baseline is 023b85e. N256/shared/1024 profiles verify 250 MiB per
+  direction; AES/clock/scheduling dominate, while parity preparation is only
+  1.7–2.3%. These instrumented results are diagnostics, not throughput wins.
+- Real UDP baseline read consumes and publishes, then separately locks/releases
+  its direction and publishes again (expected one, actual two advances).
+  Successful queued/message/partial-stream/EOF reads now release direction in
+  the same held state guard and publish once. Errors/cancellation retain their
+  ordinary cleanup; empty stream chunks keep ownership and continue.
+- 262 Debug, 266 ReleaseFast/official-C, public authenticated FEC echo, both
+  optimized peers and all 73 original offsets/848/4960/176 sizes pass. Four
+  nearby real UDP tests cover publication count, partial stream, undersized
+  non-consuming messages and a second same-direction reader. No field or
+  allocation is introduced.
+- All 1552 primary transfers independently pass: 32 critical, 512 native,
+  384 Go, 192 echo, 208 Go service, 64 bulk and 160 justified followups.
+  Complete native has two small throughput wins and 30 crossing intervals;
+  both shared N256/FEC rows remain uncertain. All original negative p99/CPU
+  rows are preserved; five sixteen-pair followups do not repeat an unfavorable
+  interval for those same metrics. New small N8 p50/rate10 elapsed/RSS costs
+  remain explicit. This is an experimental internal-work reduction, not a
+  strict all-resource improvement.
+- Go scaling retains 30/32 proven throughput wins; shared N256/FEC64 loses
+  0.96469 and FEC1024 has unfavorable median 0.84856 with crossing interval.
+  Isolated p99 remains 52.66291 versus 14.42218 ms. Go service has six primary
+  wins, six crossing and pure RTT20 bulk loss 0.96304. Scaling 25/32 and service
+  11/13 wire intervals favor Go. All source/binary/dependency/raw/resource
+  evidence is under 2026-12-17/fec-coding-cost.
+- Save the verified internal change on kcp-notification-policy with the required
+  commit/pull/reverification/push sequence. Keep the complete current-platform
+  strongest-KCP objective active; prioritize shared FEC wire/CPU cost, isolated
+  tails, pacing and every remaining ACCEPTANCE.md requirement.

@@ -1,0 +1,28 @@
+{
+  "netz-kcp-fec-coding-baseline-production.manifest.json": {
+    "binary_matches": true,
+    "source_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c",
+    "build_log": "/tmp/netz-kcp-fec-feedback-postpull-release.log"
+  },
+  "netz-kcp-fec-coding-baseline-scaling.manifest.json": {
+    "binary_matches": true,
+    "source_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c",
+    "build_log": "/tmp/netz-kcp-fec-feedback-postpull-release.log"
+  },
+  "netz-kcp-read-release-candidate-production.manifest.json": {
+    "binary_matches": true,
+    "source_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c",
+    "build_log": "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/logs/read-release-release.log",
+    "current_runtime_matches": true,
+    "current_workload_matches": true,
+    "new_sources_match": true
+  },
+  "netz-kcp-read-release-candidate-scaling.manifest.json": {
+    "binary_matches": true,
+    "source_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c",
+    "build_log": "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/logs/read-release-release.log",
+    "current_runtime_matches": true,
+    "current_workload_matches": true,
+    "new_sources_match": true
+  }
+}

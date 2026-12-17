@@ -1,0 +1,372 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 897  of event 'cycles:u'
+# Event count (approx.): 8616607475
+#
+# Overhead  Command          Shared Object                         Symbol                                                                                  IPC   [IPC Coverage]
+# ........  ...............  ....................................  ......................................................................................  ....................
+#
+    17.91%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] Io.concurrent__anon_8397.TypeErased.start                                           -      -            
+            |          
+            |--16.56%--native.server (inlined)
+            |          Io.concurrent__anon_8397.TypeErased.start
+            |          task.AnyTask.startFn
+            |          coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+            |          
+             --1.34%--native.fill (inlined)
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+    11.97%  netz-kcp-fec-co  [vdso]                                [.] __kernel_clock_gettime                                                              -      -            
+            |
+            ---__kernel_clock_gettime
+               __GI___clock_gettime (inlined)
+               os.time.now
+               |          
+                --11.41%--time.Timestamp.now (inlined)
+                          io.nowImpl
+                          Io.Clock.now (inlined)
+                          |          
+                          |--8.24%--kcp.runtime.types.nowNs (inlined)
+                          |          |          
+                          |           --8.13%--kcp.runtime.owner.Impl.lockBefore
+                          |                     |          
+                          |                     |--6.65%--kcp.runtime.operations.guard.next (inlined)
+                          |                     |          kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                          |                     |          kcp.runtime.operations.read.run (inlined)
+                          |                     |          kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                          |                     |          kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                          |                     |          native.read
+                          |                     |          native.server (inlined)
+                          |                     |          Io.concurrent__anon_8397.TypeErased.start
+                          |                     |          task.AnyTask.startFn
+                          |                     |          coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+                          |                     |          
+                          |                      --1.47%--kcp.runtime.operations.guard.acquire (inlined)
+                          |                                |          
+                          |                                 --1.03%--kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+                          |                                           native.write
+                          |                                           native.server (inlined)
+                          |                                           Io.concurrent__anon_8397.TypeErased.start
+                          |                                           task.AnyTask.startFn
+                          |                                           coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+                          |          
+                           --2.19%--Io.Clock.Timestamp.fromNow (inlined)
+                                     |          
+                                      --1.31%--native.write
+                                                native.server (inlined)
+                                                Io.concurrent__anon_8397.TypeErased.start
+                                                task.AnyTask.startFn
+                                                coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+    10.62%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] crypto.modes.ctr__anon_35403                                                        -      -            
+            |          
+            |--7.88%--crypto.aes.armcrypto.Block.encrypt (inlined)
+            |          |          
+            |          |--6.52%--crypto.aes.armcrypto.Block.parallel.encryptWide__anon_35598 (inlined)
+            |          |          crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_35473 (inlined)
+            |          |          crypto.modes.ctrSlice__anon_35426 (inlined)
+            |          |          crypto.modes.ctr__anon_35403
+            |          |          |          
+            |          |          |--3.36%--crypto.block.aes_ctr.xor__anon_56594 (inlined)
+            |          |          |          crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).decrypt (inlined)
+            |          |          |          kcp.crypto.keys.Cipher.decrypt
+            |          |          |          kcp.crypto.context.Context.open
+            |          |          |          kcp.runtime.pump.dispatch
+            |          |          |          kcp.runtime.pump.dispatchStage
+            |          |          |          kcp.runtime.owner.Impl.withOutput__anon_36889 (inlined)
+            |          |          |          kcp.runtime.owner.Impl.withInputProgress__anon_8304
+            |          |          |          kcp.runtime.pump.pollImpl__anon_31331 (inlined)
+            |          |          |          kcp.runtime.pump.pollForOperation
+            |          |          |          kcp.runtime.owner.Impl.pollAdmitted (inlined)
+            |          |          |          kcp.runtime.operations.read.loop__anon_31428 (inlined)
+            |          |          |          kcp.runtime.operations.read.run (inlined)
+            |          |          |          kcp.runtime.connection.Connection.readWithDeadline (inlined)
+            |          |          |          kcp.runtime.connection.Connection.readWithTimeout (inlined)
+            |          |          |          native.read
+            |          |          |          native.server (inlined)
+            |          |          |          Io.concurrent__anon_8397.TypeErased.start
+            |          |          |          task.AnyTask.startFn
+            |          |          |          coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+            |          |          |          
+            |          |           --3.16%--crypto.block.aes_ctr.xorWithTagMask__anon_35094 (inlined)
+            |          |                     crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |          |                     kcp.crypto.keys.Cipher.encrypt (inlined)
+            |          |                     kcp.crypto.context.Context.seal
+            |          |                     kcp.runtime.peer.Peer.send
+            |          |                     kcp.output.Writer.emit__anon_33389 (inlined)
+            |          |                     kcp.flush.flush__anon_33342 (inlined)
+            |          |                     kcp.session.Session.flush
+            |          |                     kcp.runtime.connection.Connection.flushQueued (inlined)
+            |          |                     kcp.runtime.connection.Connection.queueWork
+            |          |                     kcp.runtime.owner.Impl.withOutput__anon_36271 (inlined)
+            |          |                     kcp.runtime.connection.Connection.queue
+            |          |                     kcp.runtime.rates.limits.submit__anon_31369 (inlined)
+            |          |                     kcp.runtime.connection.Connection.writeWithDeadline (inlined)
+            |          |                     native.write
+            |          |                     native.server (inlined)
+            |          |                     Io.concurrent__anon_8397.TypeErased.start
+            |          |                     task.AnyTask.startFn
+            |          |                     coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+            |          |          
+            |           --1.35%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xor (inlined)
+            |                     crypto.modes.ctrSlice__anon_35426 (inlined)
+            |                     crypto.modes.ctr__anon_35403
+            |                     |          
+            |                      --1.13%--crypto.block.aes_ctr.xorWithTagMask__anon_35094 (inlined)
+            |                                crypto.aead.aes_gcm.AesGcm(crypto.aes.armcrypto.Aes256).encrypt (inlined)
+            |                                kcp.crypto.keys.Cipher.encrypt (inlined)
+            |                                kcp.crypto.context.Context.seal
+            |                                kcp.runtime.peer.Peer.send
+            |                                kcp.output.Writer.emit__anon_33389 (inlined)
+            |          
+             --1.54%--crypto.aes.armcrypto.Block.xorBytes (inlined)
+                       |          
+                        --1.20%--crypto.aes.armcrypto.AesEncryptCtx(crypto.aes.armcrypto.Aes256).xorWide__anon_35473 (inlined)
+                                  crypto.modes.ctrSlice__anon_35426 (inlined)
+                                  crypto.modes.ctr__anon_35403
+
+     6.28%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] task.AnyTask.yield__anon_66843                                                      -      -            
+            |          
+            |--3.18%--coro.coroutines.switchContext (inlined)
+            |          coro.coroutines.Coroutine.yieldTo (inlined)
+            |          runtime.Executor.switchOut (inlined)
+            |          task.AnyTask.yieldFrom__anon_66846 (inlined)
+            |          task.AnyTask.yield__anon_66843
+            |          
+             --1.40%--task.AnyTask.yield__anon_66843
+                       common.Waiter.timedWaitClock__anon_77119
+                       sync.Futex.waitTimeoutClock
+                       io.futexWaitImpl
+                       Io.futexWaitTimeout__anon_8116 (inlined)
+                       kcp.runtime.pump.pollImpl__anon_36391 (inlined)
+                       kcp.runtime.pump.pollAdmitted
+                       kcp.runtime.owner.Impl.pollAdmitted (inlined)
+                       kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                       kcp.runtime.operations.read.run (inlined)
+                       kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                       native.read
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     5.91%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] native.read                                                                         -      -            
+            |          
+            |--2.30%--kcp.runtime.operations.read.loop__anon_31428 (inlined)
+            |          kcp.runtime.operations.read.run (inlined)
+            |          kcp.runtime.connection.Connection.readWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.readWithTimeout (inlined)
+            |          native.read
+            |          native.server (inlined)
+            |          Io.concurrent__anon_8397.TypeErased.start
+            |          task.AnyTask.startFn
+            |          coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+            |          
+            |--1.71%--kcp.session.Session.peekSize (inlined)
+            |          kcp.runtime.operations.read.loop__anon_31428 (inlined)
+            |          kcp.runtime.operations.read.run (inlined)
+            |          kcp.runtime.connection.Connection.readWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.readWithTimeout (inlined)
+            |          native.read
+            |          native.server (inlined)
+            |          Io.concurrent__anon_8397.TypeErased.start
+            |          task.AnyTask.startFn
+            |          coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+            |          
+             --1.68%--kcp.runtime.owner.Impl.peerInstance (inlined)
+                       kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                       kcp.runtime.operations.read.run (inlined)
+                       kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                       native.read
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     4.59%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] runtime.Executor.processCleanup                                                     -      -            
+            |          
+             --3.79%--atomic.Value(task.AnyTask.State).cmpxchgWeak (inlined)
+                       runtime.Executor.processCleanup
+                       |          
+                        --3.67%--task.AnyTask.yieldFrom__anon_66846 (inlined)
+                                  task.AnyTask.yield__anon_66843
+                                  common.Waiter.timedWaitClock__anon_77119
+                                  sync.Futex.waitTimeoutClock
+                                  io.futexWaitImpl
+                                  Io.futexWaitTimeout__anon_8116 (inlined)
+                                  kcp.runtime.pump.pollImpl__anon_36391 (inlined)
+                                  kcp.runtime.pump.pollAdmitted
+                                  kcp.runtime.owner.Impl.pollAdmitted (inlined)
+                                  kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                                  kcp.runtime.operations.read.run (inlined)
+                                  kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                                  kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                                  native.read
+                                  native.server (inlined)
+                                  Io.concurrent__anon_8397.TypeErased.start
+                                  task.AnyTask.startFn
+                                  coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     4.12%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] sync.Futex.waitTimeoutClock                                                         -      -            
+            |          
+            |--1.84%--atomic.Value(u32).cmpxchgWeak (inlined)
+            |          os.thread.MutexFutex.lock (inlined)
+            |          sync.Futex.waitTimeoutClock
+            |          io.futexWaitImpl
+            |          Io.futexWaitTimeout__anon_8116 (inlined)
+            |          kcp.runtime.pump.pollImpl__anon_36391 (inlined)
+            |          kcp.runtime.pump.pollAdmitted
+            |          kcp.runtime.owner.Impl.pollAdmitted (inlined)
+            |          kcp.runtime.operations.read.loop__anon_31428 (inlined)
+            |          kcp.runtime.operations.read.run (inlined)
+            |          kcp.runtime.connection.Connection.readWithDeadline (inlined)
+            |          kcp.runtime.connection.Connection.readWithTimeout (inlined)
+            |          native.read
+            |          native.server (inlined)
+            |          Io.concurrent__anon_8397.TypeErased.start
+            |          task.AnyTask.startFn
+            |          coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+            |          
+             --1.39%--os.thread.MutexFutex.unlock (inlined)
+                       sync.Futex.waitTimeoutClock
+                       io.futexWaitImpl
+                       Io.futexWaitTimeout__anon_8116 (inlined)
+                       kcp.runtime.pump.pollImpl__anon_36391 (inlined)
+                       kcp.runtime.pump.pollAdmitted
+                       kcp.runtime.owner.Impl.pollAdmitted (inlined)
+                       kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                       kcp.runtime.operations.read.run (inlined)
+                       kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                       native.read
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     3.79%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] ev.loop.Loop.clearTimer                                                             -      -            
+            |          
+             --1.36%--os.thread.MutexFutex.unlock (inlined)
+                       ev.loop.LoopState.unlockTimers (inlined)
+                       ev.loop.Loop.clearTimer
+                       runtime.loopClearTimer (inlined)
+                       common.Waiter.timedWaitClock__anon_77119
+                       sync.Futex.waitTimeoutClock
+                       io.futexWaitImpl
+                       Io.futexWaitTimeout__anon_8116 (inlined)
+                       kcp.runtime.pump.pollImpl__anon_36391 (inlined)
+                       kcp.runtime.pump.pollAdmitted
+                       kcp.runtime.owner.Impl.pollAdmitted (inlined)
+                       kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                       kcp.runtime.operations.read.run (inlined)
+                       kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                       native.read
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     2.79%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] runtime.Executor.loopSetTimer                                                       -      -            
+            |          
+             --1.23%--atomic.Value(u32).cmpxchgWeak (inlined)
+                       os.thread.MutexFutex.lock (inlined)
+                       ev.loop.LoopState.lockTimers (inlined)
+                       ev.loop.Loop.setTimer (inlined)
+                       runtime.Executor.loopSetTimer
+                       common.Waiter.timedWaitClock__anon_77119
+                       sync.Futex.waitTimeoutClock
+                       io.futexWaitImpl
+                       Io.futexWaitTimeout__anon_8116 (inlined)
+                       kcp.runtime.pump.pollImpl__anon_36391 (inlined)
+                       kcp.runtime.pump.pollAdmitted
+                       kcp.runtime.owner.Impl.pollAdmitted (inlined)
+                       kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                       kcp.runtime.operations.read.run (inlined)
+                       kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                       native.read
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     2.36%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] mem.eql__anon_2661                                                                  -      -            
+            |          
+             --2.25%--mem.eqlBytes (inlined)
+                       mem.eql__anon_2661
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     2.32%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] compiler_rt.memcpy.memcpyFast                                                       -      -            
+            |          
+             --1.17%--compiler_rt.memcpy.copyBlocks (inlined)
+                       compiler_rt.memcpy.copyBlocksAlignedSource (inlined)
+                       compiler_rt.memcpy.copyForwards (inlined)
+                       compiler_rt.memcpy.memcpyFast
+
+     2.01%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] crypto.aead.ghash.hashBlocksPmull                                                   -      -            
+     1.82%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] kcp.runtime.owner.Impl.changed                                                      -      -            
+            |
+            ---kcp.runtime.owner.Impl.changed
+
+     1.60%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] kcp.crypto.context.Context.seal                                                     -      -            
+     1.59%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] kcp.crypto.context.Context.open                                                     -      -            
+            |          
+             --1.12%--kcp.crypto.context.Context.open
+                       kcp.runtime.pump.dispatch
+                       kcp.runtime.pump.dispatchStage
+                       kcp.runtime.owner.Impl.withOutput__anon_36889 (inlined)
+                       kcp.runtime.owner.Impl.withInputProgress__anon_8304
+                       kcp.runtime.pump.pollImpl__anon_31331 (inlined)
+                       kcp.runtime.pump.pollForOperation
+                       kcp.runtime.owner.Impl.pollAdmitted (inlined)
+                       kcp.runtime.operations.read.loop__anon_31428 (inlined)
+                       kcp.runtime.operations.read.run (inlined)
+                       kcp.runtime.connection.Connection.readWithDeadline (inlined)
+                       kcp.runtime.connection.Connection.readWithTimeout (inlined)
+                       native.read
+                       native.server (inlined)
+                       Io.concurrent__anon_8397.TypeErased.start
+                       task.AnyTask.startFn
+                       coro.coroutines.Coroutine.setup.CoroutineData.entrypointFn
+
+     1.49%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] ev.heap.Heap(ev.completion.Timer,void,&ev.loop.timerDeadlineLess).combine_siblings  -      -            
+            |          
+             --1.14%--ev.heap.Heap(ev.completion.Timer,void,&ev.loop.timerDeadlineLess).meld (inlined)
+                       ev.heap.Heap(ev.completion.Timer,void,&ev.loop.timerDeadlineLess).combine_siblings
+
+     1.35%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] sync.Futex.wake                                                                     -      -            
+     1.23%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] runtime.Executor.scheduleTask                                                       -      -            
+     1.23%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] kcp.runtime.pump.dispatch                                                           -      -            
+     1.15%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] kcp.runtime.pump.pollAdmitted                                                       -      -            
+     1.13%  netz-kcp-fec-co  netz-kcp-fec-coding-baseline-scaling  [.] common.Waiter.timedWaitClock__anon_77119                                            -      -            
+     1.04%  netz-kcp-fec-co  libc.so.6                             [.] cfree@GLIBC_2.17                                                                    -      -            
+            |
+            ---__GI___libc_free (inlined)
+               mem.Allocator.rawFree (inlined)
+               mem.Allocator.free__anon_6649 (inlined)
+               kcp.state.discard (inlined)
+
+     1.02%  netz-kcp-fec-co  [unknown]                             [k] 0xffffc0e6e3f97b24                                                                  -      -            
+            |
+            ---0xffffc0e6e3f97b24
+               0xffffc0e6e3f97f84
+               0xffffc0e6e2cc1574
+               os.linux.errno (inlined)
+
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

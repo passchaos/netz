@@ -1,0 +1,440 @@
+{
+  "stage": "qualified experimental internal read checkpoint",
+  "starting_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c",
+  "baseline_regression_exit_code": 1,
+  "baseline_regression_passes": 258,
+  "baseline_regression_total": 259,
+  "candidate_debug_exit_code": 0,
+  "candidate_debug_tests": 262,
+  "public_echo_exit_code": 0,
+  "original_goal": "active",
+  "candidate_optimized_exit_code": 0,
+  "candidate_optimized_tests": 266,
+  "candidate_layout_matches": true,
+  "critical_exit_code": 0,
+  "critical_transfers": 16,
+  "critical_failures": 0,
+  "full_qualification": {
+    "original_shell_session": 53065,
+    "session_handle_status": "not retained after compaction; runner verified by exact process command",
+    "live_processes": [
+      {
+        "pid": 3235939,
+        "ppid": 3235936,
+        "state": "S",
+        "argv": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/qualify.py",
+          "--name",
+          "read-release-full",
+          "--stages",
+          "critical_small_scaling",
+          "full_scaling",
+          "go_scaling",
+          "echo",
+          "stock_go",
+          "bulk"
+        ]
+      },
+      {
+        "pid": 3237670,
+        "ppid": 3235939,
+        "state": "S",
+        "argv": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+          "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+          "--counts",
+          "1",
+          "8",
+          "64",
+          "256",
+          "--payloads",
+          "64",
+          "1024",
+          "--fec",
+          "off",
+          "on",
+          "--shapes",
+          "native_shared",
+          "native_isolated",
+          "--pairs",
+          "8",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/full-scaling"
+        ]
+      },
+      {
+        "pid": 3244075,
+        "ppid": 3237670,
+        "state": "S",
+        "argv": [
+          "/nav_env/project-z/netz/zig-out/bin/netz-kcp-read-release-candidate-scaling",
+          "server",
+          "57559",
+          "1",
+          "100",
+          "1024",
+          "1",
+          "0",
+          "1"
+        ]
+      }
+    ],
+    "status": "complete; all six stage and independent checker receipts passed",
+    "monitor_session": 80865,
+    "completed_stages": [
+      {
+        "stage": "critical_small_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+          "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+          "--counts",
+          "256",
+          "--payloads",
+          "64",
+          "--fec",
+          "on",
+          "--shapes",
+          "native_shared",
+          "--pairs",
+          "8",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-small-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-small-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0
+      },
+      {
+        "stage": "full_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/compare_native.py",
+          "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+          "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+          "--counts",
+          "1",
+          "8",
+          "64",
+          "256",
+          "--payloads",
+          "64",
+          "1024",
+          "--fec",
+          "off",
+          "on",
+          "--shapes",
+          "native_shared",
+          "native_isolated",
+          "--pairs",
+          "8",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/full-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/full-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "full_scaling_resources_exit_code": 0
+      },
+      {
+        "stage": "go_scaling",
+        "command": [
+          "python3",
+          "tools/interop/kcp/scaling/run.py",
+          "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+          "zig-out/bin/kcp-go-scaling-verified",
+          "--counts",
+          "1",
+          "8",
+          "64",
+          "256",
+          "--payloads",
+          "64",
+          "1024",
+          "--fec",
+          "off",
+          "on",
+          "--pairs",
+          "8",
+          "--iterations",
+          "100",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/go-scaling"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/scaling/check.py",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/go-scaling/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0,
+        "go_scaling_resources_exit_code": 0
+      },
+      {
+        "stage": "echo",
+        "command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+          "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+          "zig-out/bin/netz-kcp-read-release-candidate-production",
+          "--pairs",
+          "8",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+          "--check",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo/results.json"
+        ],
+        "check_exit_code": 0
+      },
+      {
+        "stage": "stock_go",
+        "command": [
+          "python3",
+          "tools/interop/kcp/production/run.py",
+          "zig-out/bin/netz-kcp-read-release-candidate-production",
+          "zig-out/bin/kcp-go-production-baseline",
+          "--pairs",
+          "8",
+          "--conditions",
+          "loopback",
+          "rtt20",
+          "rtt20_loss1",
+          "rtt20_rate10",
+          "rtt20_burst3",
+          "rtt20_reorder5",
+          "--cases",
+          "echo",
+          "bulk",
+          "--fec",
+          "on",
+          "--congestion",
+          "on",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/production/check.py",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go/results.json",
+          "--qualification"
+        ],
+        "check_exit_code": 0
+      },
+      {
+        "stage": "bulk",
+        "command": [
+          "python3",
+          "tools/interop/kcp/production/compare_native.py",
+          "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+          "zig-out/bin/netz-kcp-read-release-candidate-production",
+          "--pairs",
+          "8",
+          "--output",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/bulk"
+        ],
+        "exit_code": 0,
+        "check_command": [
+          "python3",
+          "tools/interop/kcp/production/check_native.py",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/bulk/results.json"
+        ],
+        "check_exit_code": 0
+      }
+    ],
+    "current_stage": "stock_go",
+    "monitor_exit_code": 0,
+    "transfers": 1376
+  },
+  "critical_small_exit_code": 0,
+  "critical_small_transfers": 16,
+  "critical_small_failures": 0,
+  "supplemental_qualification": {
+    "session_id": 92683,
+    "wait_for_pid": 3235939,
+    "status": "complete; native followups and resource receipts all passed",
+    "commands_file": "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/commands.json",
+    "followup_transfers": 96,
+    "reason": "two p99 rows and one CPU row have unfavorable intervals in complete native matrix",
+    "session_exit_code": 0,
+    "receipts": [
+      {
+        "stage": "targeted_followups",
+        "command": [
+          "python3",
+          "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/qualify.py",
+          "--name",
+          "read-release-followups",
+          "--stages",
+          "tail_shared_scaling",
+          "tail_isolated_scaling"
+        ],
+        "exit_code": 0
+      },
+      {
+        "stage": "critical_resources",
+        "command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-scaling/results.json"
+        ],
+        "exit_code": 0
+      },
+      {
+        "stage": "critical_small_resources",
+        "command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+          "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-small-scaling/results.json"
+        ],
+        "exit_code": 0
+      },
+      {
+        "stage": "stock_go_resources",
+        "command": [
+          "python3",
+          "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+          "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go/results.json"
+        ],
+        "exit_code": 0
+      },
+      {
+        "stage": "bulk_resources",
+        "command": [
+          "python3",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+          "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/bulk/results.json"
+        ],
+        "exit_code": 0
+      }
+    ]
+  },
+  "full_scaling_assessment": {
+    "transfers": 512,
+    "failures": 0,
+    "throughput": {
+      "wins": 2,
+      "crossing": 30,
+      "losses": 0
+    },
+    "p99": {
+      "wins": 0,
+      "crossing": 30,
+      "losses": 2
+    },
+    "cpu": {
+      "wins": 4,
+      "crossing": 27,
+      "losses": 1
+    },
+    "rss": {
+      "wins": 0,
+      "crossing": 32,
+      "losses": 0
+    },
+    "shared_N256_fec_gains": "unproven"
+  },
+  "go_scaling_assessment": {
+    "transfers": 384,
+    "failures": 0,
+    "throughput_wins": 30,
+    "throughput_losses": 1,
+    "throughput_crossing": 1,
+    "shared_N256_64_ratio": 0.9646857853915299,
+    "shared_N256_1024_ratio": 0.8485571651854527,
+    "isolated_N256_1024_p99_ms": 52.662909,
+    "go_N256_1024_p99_ms": 14.422183
+  },
+  "additional_followup": {
+    "stage": "echo_cpu_followup",
+    "transfers": 64,
+    "status": "complete; both sixteen-pair link checks passed",
+    "reason": "rtt20_rate10/64 CPU ratio0.95528 (0.87239-0.98045)",
+    "stages": [
+      "echo_cpu_followup",
+      "echo_tail_followup"
+    ],
+    "second_reason": "rtt20_burst3/1024 p99 ratio0.98774 (0.97751-0.99814)",
+    "session_id": 93150,
+    "wait_for_pid": 3290994,
+    "session_exit_code": 0
+  },
+  "echo_assessment": {
+    "transfers": 192,
+    "failures": 0,
+    "p50_wins": 0,
+    "p50_losses": 0,
+    "p99_losses": 1,
+    "cpu_losses": 1,
+    "rss_losses": 0,
+    "wire_wins": 1
+  },
+  "stock_go_assessment": {
+    "transfers": 208,
+    "failures": 0,
+    "primary_wins": 6,
+    "primary_losses": 1,
+    "primary_crossing": 6,
+    "rtt20_bulk_ratio": 0.9630351323063475
+  },
+  "bulk_assessment": {
+    "transfers": 64,
+    "failures": 0,
+    "throughput_wins": 0,
+    "throughput_losses": 0,
+    "throughput_crossing": 4
+  },
+  "native_followup_assessment": {
+    "transfers": 96,
+    "failures": 0,
+    "original_p99_losses_repeated_as_unfavorable_intervals": 0,
+    "original_cpu_loss_repeated_as_unfavorable_interval": false,
+    "new_N8_shared_fec_p50_ratio": 0.9906885654515512,
+    "new_N8_shared_fec_p50_ci95": [
+      0.9819743454455815,
+      0.9954780955888498
+    ]
+  },
+  "primary_transfers": {
+    "critical-scaling": 16,
+    "critical-small-scaling": 16,
+    "full-scaling": 512,
+    "go-scaling": 384,
+    "echo": 192,
+    "stock-go": 208,
+    "bulk": 64,
+    "tail-shared-scaling": 32,
+    "tail-isolated-scaling": 64,
+    "echo-cpu-followup": 32,
+    "echo-tail-followup": 32
+  },
+  "total_primary_transfers": 1552,
+  "primary_failures": 0,
+  "disposition": "retain verified internal publication change on experimental kcp-notification-policy branch; no main promotion or industry-leadership claim"
+}

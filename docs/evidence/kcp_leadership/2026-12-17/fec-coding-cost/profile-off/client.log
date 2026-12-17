@@ -1,0 +1,7 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"fec_policy":null}
+{"udp_batches":{"sent":277060,"received":21156,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":1000,"payload_bytes":1024,"total_bytes":262144000,"checksum":33194542080,"elapsed_ns":4434893958,"p50_ns":4025808,"p99_ns":6051981,"sent_bytes":297182611,"received_bytes":297215624}
+[ perf record: Woken up 31 times to write data ]
+[ perf record: Captured and wrote 7.408 MB docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/profile-off/client.data (904 samples) ]

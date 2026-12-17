@@ -1,0 +1,313 @@
+{
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "starting_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c",
+  "build": [
+    "zig",
+    "build",
+    "test-kcp",
+    "interop-kcp",
+    "build-kcp-native-peer",
+    "build-kcp-scaling-peer",
+    "-Doptimize=ReleaseFast",
+    "-j3",
+    "--summary",
+    "all"
+  ],
+  "critical_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+    "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-scaling"
+  ],
+  "full_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+    "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/full-scaling"
+  ],
+  "go_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/run.py",
+    "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+    "zig-out/bin/kcp-go-scaling-verified",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/go-scaling"
+  ],
+  "echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+    "zig-out/bin/netz-kcp-read-release-candidate-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo"
+  ],
+  "stock_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-read-release-candidate-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go"
+  ],
+  "bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+    "zig-out/bin/netz-kcp-read-release-candidate-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/bulk"
+  ],
+  "checks": {
+    "critical_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-scaling/results.json",
+      "--qualification"
+    ],
+    "full_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/full-scaling/results.json",
+      "--qualification"
+    ],
+    "full_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/full-scaling/results.json"
+    ],
+    "go_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/go-scaling/results.json",
+      "--qualification"
+    ],
+    "go_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/go-scaling/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go/results.json",
+      "--qualification"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/bulk/results.json"
+    ],
+    "critical_small_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-small-scaling/results.json",
+      "--qualification"
+    ],
+    "tail_shared_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/tail-shared-scaling/results.json",
+      "--qualification"
+    ],
+    "tail_shared_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/tail-shared-scaling/results.json"
+    ],
+    "tail_isolated_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/tail-isolated-scaling/results.json",
+      "--qualification"
+    ],
+    "tail_isolated_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/tail-isolated-scaling/results.json"
+    ],
+    "echo_cpu_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-cpu-followup/results.json"
+    ],
+    "echo_tail_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-tail-followup/results.json"
+    ]
+  },
+  "critical_small_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+    "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "64",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-small-scaling"
+  ],
+  "tail_shared_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+    "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+    "--counts",
+    "8",
+    "--payloads",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/tail-shared-scaling"
+  ],
+  "tail_isolated_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-scaling",
+    "zig-out/bin/netz-kcp-read-release-candidate-scaling",
+    "--counts",
+    "64",
+    "--payloads",
+    "64",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_isolated",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/tail-isolated-scaling"
+  ],
+  "echo_cpu_followup": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+    "zig-out/bin/netz-kcp-read-release-candidate-production",
+    "--conditions",
+    "rtt20_rate10",
+    "--payloads",
+    "64",
+    "--pairs",
+    "16",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-cpu-followup"
+  ],
+  "echo_tail_followup": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+    "zig-out/bin/netz-kcp-read-release-candidate-production",
+    "--conditions",
+    "rtt20_burst3",
+    "--payloads",
+    "1024",
+    "--pairs",
+    "16",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-tail-followup"
+  ]
+}

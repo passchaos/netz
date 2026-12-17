@@ -1,0 +1,10 @@
+WAIT existing qualification 3235939
+START targeted sixteen-pair followups
+START critical_resources
+END critical_resources 0
+START critical_small_resources
+END critical_small_resources 0
+START stock_go_resources
+END stock_go_resources 0
+START bulk_resources
+END bulk_resources 0

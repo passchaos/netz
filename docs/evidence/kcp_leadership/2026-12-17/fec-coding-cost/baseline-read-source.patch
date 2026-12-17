@@ -1,0 +1,14 @@
+diff --git a/src/kcp/runtime/operations/read.zig b/src/kcp/runtime/operations/read.zig
+index 580b252a8..fa46d5c6c 100644
+--- a/src/kcp/runtime/operations/read.zig
++++ b/src/kcp/runtime/operations/read.zig
+@@ -2,6 +2,9 @@
+ const std = @import("std");
+ const Connection = @import("../connection.zig").Connection;
+ const guards = @import("guard.zig");
++test {
++    _ = @import("read_release_test.zig");
++}
+ pub inline fn run(connection: *Connection, out: []u8, deadline: std.Io.Clock.Timestamp) !usize {
+     if (out.len == 0) return 0;
+     var first = try guards.acquire(connection, .read, deadline);

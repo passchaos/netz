@@ -1,0 +1,57 @@
+['python3', 'tools/interop/kcp/scaling/compare_native.py', 'zig-out/bin/netz-kcp-fec-coding-baseline-scaling', 'zig-out/bin/netz-kcp-read-release-candidate-scaling', '--counts', '256', '--payloads', '1024', '--fec', 'on', '--shapes', 'native_shared', '--pairs', '8', '--iterations', '100', '--output', 'docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-scaling']
+RUN baseline native_shared n=256 p=1024 fec=on r=1
+PASS 24.823 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=1
+PASS 24.943 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=2
+PASS 25.126 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=2
+PASS 26.628 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=3
+PASS 24.904 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=3
+PASS 24.167 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=4
+PASS 24.074 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=4
+PASS 25.033 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=5
+PASS 22.065 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=5
+PASS 21.307 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=6
+PASS 25.593 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=6
+PASS 23.772 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=7
+PASS 21.793 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=7
+PASS 26.806 MiB/s
+RUN candidate native_shared n=256 p=1024 fec=on r=8
+PASS 23.963 MiB/s
+RUN baseline native_shared n=256 p=1024 fec=on r=8
+PASS 23.927 MiB/s
+[
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": true,
+    "shape": "native_shared",
+    "pairs": 8,
+    "paired_speedup": 0.9859689489567138,
+    "wins": 4,
+    "ci95": [
+      0.9617076518301052,
+      1.0766323305707022
+    ],
+    "baseline_mib_s": 24.375048143829012,
+    "baseline_p99_ms": 13.5067825,
+    "baseline_cpu_s": 2.0228395,
+    "baseline_rss_kib": 32820.0,
+    "candidate_mib_s": 24.55496910574845,
+    "candidate_p99_ms": 13.4367345,
+    "candidate_cpu_s": 2.0101584999999997,
+    "candidate_rss_kib": 32514.0
+  }
+]
+PASS 16 completed native scaling transfers, 1 paired rows

@@ -1,0 +1,9 @@
+{
+  "starting_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c",
+  "verified_profile_bytes_per_direction": 262144000,
+  "profile_fec_on_cpu_s": 17.954832,
+  "profile_fec_off_cpu_s": 8.546647,
+  "profile_scope": "instrumented Linux/aarch64 N256 shared endpoint; not an uninstrumented performance win",
+  "finding": "AES16-18%, clock8-10%, parity prepare1.7-2.3%; successful read publishes before separately locking/releasing direction and publishing again",
+  "goal": "active"
+}

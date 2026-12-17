@@ -204,3 +204,19 @@ loss0.9734 and uncertain rows. Current250MiB/dir lossless profiles show clock
 11.07/8.10%, diagnostic only. Matched FEC protection, default bandwidth, tails,
 adaptation/pacing and all original security/lifecycle/resource/ikcp/QUIC gates
 remain open; no complete industry-leading claim follows.
+
+Successful-read direction release additionally passes 262 Debug and 266
+ReleaseFast/official-C tests, public authenticated FEC echo and optimized native
+peers. A real UDP baseline regression proves duplicate publication; success now
+releases ownership under the same state guard as consumption. Partial streams,
+undersized non-consuming messages and competing readers have nearby regressions;
+existing empty-stream/deadline/cancel/shutdown/instance tests remain green.
+All 1552 fixed transfers and independent checks pass, preserving all unfavorable
+original rows and five sixteen-pair followups. Native shared N256 FEC gains
+remain unproven; stock-Go FEC64 still loses, FEC1024 has an unfavorable median
+with crossing interval, and isolated tails/wire gaps persist. Small followup
+p50/elapsed/RSS costs remain recorded in
+[the complete evidence](../evidence/kcp_leadership/2026-12-17/fec-coding-cost/README.md).
+The experimental internal-work reduction does not close any remaining whole
+current-platform performance, functionality, security, lifecycle or reference
+gate above. The original strongest-KCP objective remains active.

@@ -1,0 +1,55 @@
+{
+  "driver_source": "\"\"\"Wait for the existing qualification, then run its justified followups serially.\"\"\"\nimport argparse\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\n\n\nroot = Path(__file__).parent\nparser = argparse.ArgumentParser(description=__doc__)\nparser.add_argument(\"--runner-pid\", type=int, required=True)\nargs = parser.parse_args()\nreceipt_path = root / \"read-release-supplemental-receipts.json\"\nif receipt_path.exists():\n    raise ValueError(\"preserve prior supplemental receipts\")\ncommands = json.loads((root / \"commands.json\").read_text())\nenvironment = {**os.environ, **commands[\"environment\"]}\nresult = dict(driver_source=Path(__file__).read_text(), waiting_for_runner_pid=args.runner_pid, stages=[])\nprint(\"WAIT existing qualification\", args.runner_pid, flush=True)\nwait = subprocess.run([\"tail\", \"--pid=\" + str(args.runner_pid), \"-n\", \"0\", \"-f\", \"/tmp/netz-kcp-read-release-full.log\"],\n                      stdout=subprocess.DEVNULL)\noriginal = json.loads((root / \"read-release-full-receipts.json\").read_text())\nexpected = [\"critical_small_scaling\", \"full_scaling\", \"go_scaling\", \"echo\", \"stock_go\", \"bulk\"]\nif wait.returncode or [r[\"stage\"] for r in original[\"stages\"]] != expected:\n    raise ValueError(\"existing qualification did not finish all six stages\")\nif any(v for r in original[\"stages\"] for k, v in r.items() if k.endswith(\"exit_code\")):\n    raise ValueError(\"existing qualification has failed receipts\")\nprint(\"START targeted sixteen-pair followups\", flush=True)\nwith (root / \"logs/followups.log\").open(\"x\") as log:\n    command = [\"python3\", str(root / \"qualify.py\"), \"--name\", \"read-release-followups\",\n               \"--stages\", \"tail_shared_scaling\", \"tail_isolated_scaling\"]\n    trial = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, env=environment)\n    result[\"stages\"].append(dict(stage=\"targeted_followups\", command=command, exit_code=trial.returncode))\nreceipt_path.write_text(json.dumps(result, indent=2) + \"\\n\")\nallowed = sorted(os.sched_getaffinity(0))\nos.sched_setaffinity(0, {allowed[0]})\nchecks = [\n    (\"critical_resources\", [\"python3\", \"docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py\",\n                            str(root / \"critical-scaling/results.json\")]),\n    (\"critical_small_resources\", [\"python3\", \"docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py\",\n                                  str(root / \"critical-small-scaling/results.json\")]),\n    (\"stock_go_resources\", [\"python3\", str(root / \"stock-go-resources.py\"), str(root / \"stock-go/results.json\")]),\n    (\"bulk_resources\", commands[\"checks\"][\"bulk_resources\"]),\n]\nfor name, command in checks:\n    print(\"START\", name, flush=True)\n    with (root / (name.replace(\"_\", \"-\") + \".json\")).open(\"x\") as output:\n        with (root / \"logs\" / (name + \".log\")).open(\"x\") as log:\n            check = subprocess.run(command, stdout=output, stderr=log, env=environment)\n    result[\"stages\"].append(dict(stage=name, command=command, exit_code=check.returncode))\n    receipt_path.write_text(json.dumps(result, indent=2) + \"\\n\")\n    print(\"END\", name, check.returncode, flush=True)\nif any(r[\"exit_code\"] for r in result[\"stages\"]):\n    raise SystemExit(1)\n",
+  "waiting_for_runner_pid": 3235939,
+  "stages": [
+    {
+      "stage": "targeted_followups",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/qualify.py",
+        "--name",
+        "read-release-followups",
+        "--stages",
+        "tail_shared_scaling",
+        "tail_isolated_scaling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "stage": "critical_resources",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-scaling/results.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "stage": "critical_small_resources",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/critical-small-scaling/results.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "stage": "stock_go_resources",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go/results.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "stage": "bulk_resources",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/bulk/results.json"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

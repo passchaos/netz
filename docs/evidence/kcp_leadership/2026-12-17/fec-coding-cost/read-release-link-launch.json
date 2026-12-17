@@ -1,0 +1,14 @@
+{
+  "driver_source": "\"\"\"Wait for serial scaling followups, then qualify the two unfavorable link rows.\"\"\"\nimport argparse\nimport json\nfrom pathlib import Path\nimport subprocess\n\n\nroot = Path(__file__).parent\nparser = argparse.ArgumentParser(description=__doc__)\nparser.add_argument(\"--finish-pid\", type=int, required=True)\nargs = parser.parse_args()\noutput = root / \"read-release-link-launch.json\"\nif output.exists():\n    raise ValueError(\"preserve prior link launch receipt\")\nresult = dict(driver_source=Path(__file__).read_text(), waiting_for_pid=args.finish_pid)\nprint(\"WAIT existing supplemental runner\", args.finish_pid, flush=True)\nwait = subprocess.run([\"tail\", \"--pid=\" + str(args.finish_pid), \"-n\", \"0\", \"-f\",\n                       \"/tmp/netz-kcp-read-release-followups.log\"], stdout=subprocess.DEVNULL)\nprevious = json.loads((root / \"read-release-supplemental-receipts.json\").read_text())\nexpected = [\"targeted_followups\", \"critical_resources\", \"critical_small_resources\", \"stock_go_resources\", \"bulk_resources\"]\nif wait.returncode or [r[\"stage\"] for r in previous[\"stages\"]] != expected or any(r[\"exit_code\"] for r in previous[\"stages\"]):\n    raise ValueError(\"previous serial supplemental qualification did not pass\")\ncommand = [\"python3\", str(root / \"qualify.py\"), \"--name\", \"read-release-link-followups\",\n           \"--stages\", \"echo_cpu_followup\", \"echo_tail_followup\"]\nprint(\"START sixteen-pair link followups\", flush=True)\nwith (root / \"logs/link-followups.log\").open(\"x\") as log:\n    trial = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)\nresult.update(command=command, exit_code=trial.returncode)\noutput.write_text(json.dumps(result, indent=2) + \"\\n\")\nprint(\"END link followups\", trial.returncode, flush=True)\nraise SystemExit(trial.returncode)\n",
+  "waiting_for_pid": 3290994,
+  "command": [
+    "python3",
+    "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/qualify.py",
+    "--name",
+    "read-release-link-followups",
+    "--stages",
+    "echo_cpu_followup",
+    "echo_tail_followup"
+  ],
+  "exit_code": 0
+}

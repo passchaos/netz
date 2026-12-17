@@ -1,0 +1,55 @@
+{
+  "driver_source": "\"\"\"Run fixed-binary qualification stages serially and preserve every receipt.\"\"\"\nimport argparse\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\n\nROOT = Path(__file__).parent\nparser = argparse.ArgumentParser(description=__doc__)\nparser.add_argument(\"--name\", required=True)\nparser.add_argument(\"--stages\", nargs=\"+\", required=True)\nargs = parser.parse_args()\ncommands = json.loads((ROOT / \"commands.json\").read_text())\noutput = ROOT / (args.name + \"-receipts.json\")\nif output.exists():\n    raise ValueError(\"preserve previous qualification receipts\")\nresult = dict(driver_source=Path(__file__).read_text(), stages=[])\nenvironment = {**os.environ, **commands[\"environment\"]}\nfor stage in args.stages:\n    print(\"START\", stage, flush=True)\n    with (ROOT / \"logs\" / (stage + \".log\")).open(\"x\") as log:\n        trial = subprocess.run(commands[stage], stdout=log, stderr=subprocess.STDOUT, env=environment)\n        record = dict(stage=stage, command=commands[stage], exit_code=trial.returncode)\n        if stage in commands[\"checks\"]:\n            check = subprocess.run(commands[\"checks\"][stage], stdout=log, stderr=subprocess.STDOUT, env=environment)\n            record.update(check_command=commands[\"checks\"][stage], check_exit_code=check.returncode)\n        for suffix in [\"scaling_resources\", \"bulk_resources\"]:\n            key = stage.rsplit(\"_\", 1)[0] + \"_\" + suffix\n            if stage.endswith(\"_\" + suffix.split(\"_\")[0]) and key in commands[\"checks\"]:\n                path = ROOT / (stage.replace(\"_\", \"-\") + \"-resources.json\")\n                with path.open(\"x\") as resource:\n                    check = subprocess.run(commands[\"checks\"][key], stdout=resource, stderr=log, env=environment)\n                record[key + \"_exit_code\"] = check.returncode\n    result[\"stages\"].append(record)\n    output.write_text(json.dumps(result, indent=2) + \"\\n\")\n    print(\"END\", stage, record, flush=True)\nif any(value for record in result[\"stages\"] for key, value in record.items() if key.endswith(\"exit_code\")):\n    raise SystemExit(1)\n",
+  "stages": [
+    {
+      "stage": "echo_cpu_followup",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+        "zig-out/bin/netz-kcp-read-release-candidate-production",
+        "--conditions",
+        "rtt20_rate10",
+        "--payloads",
+        "64",
+        "--pairs",
+        "16",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-cpu-followup"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "--check",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-cpu-followup/results.json"
+      ],
+      "check_exit_code": 0
+    },
+    {
+      "stage": "echo_tail_followup",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "zig-out/bin/netz-kcp-fec-coding-baseline-production",
+        "zig-out/bin/netz-kcp-read-release-candidate-production",
+        "--conditions",
+        "rtt20_burst3",
+        "--payloads",
+        "1024",
+        "--pairs",
+        "16",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-tail-followup"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "--check",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/echo-tail-followup/results.json"
+      ],
+      "check_exit_code": 0
+    }
+  ]
+}

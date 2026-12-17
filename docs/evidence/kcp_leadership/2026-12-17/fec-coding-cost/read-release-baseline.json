@@ -1,0 +1,8 @@
+{
+  "exit_code": 1,
+  "passes": 258,
+  "total": 259,
+  "expected_generation_advances": 1,
+  "actual_generation_advances": 2,
+  "source_commit": "023b85e94e3e81ead65e0656f371ba8bfd37ca8c"
+}
