@@ -112,8 +112,7 @@ pub const Peer = struct {
         try self.inputArq(bytes);
     }
     fn inputArq(self: *Peer, bytes: []const u8) !void {
-        try self.session.inputAt(bytes, @truncate(self.owner.operation_now_ms));
-        if (self.encoder) |*encoder| encoder.acknowledge(self.session.send_una);
+        return @import("protection/mod.zig").inputArq(self, bytes);
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         if (self.datagrams == null) {
@@ -160,6 +159,7 @@ pub const Peer = struct {
     pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
         const now = self.owner.operation_now_ms;
         self.last_rx = now;
+        @import("protection/mod.zig").feedback.received(self, opened.header.packet_number);
         if (opened.key_updated) try self.send(.pong, &.{});
         switch (opened.header.kind) {
             .data => {
@@ -179,8 +179,8 @@ pub const Peer = struct {
                     if (admitted) return .{ .accepted = self.timer.id };
                 }
             },
-            .ping => try self.send(.pong, &.{}),
-            .pong => {},
+            .ping => if (!@import("protection/mod.zig").feedback.query(self, opened.bytes)) try self.send(.pong, &.{}),
+            .pong => @import("protection/mod.zig").feedback.report(self, opened.bytes, @truncate(now)),
             .close => {
                 if (opened.bytes.len != 9) return error.InvalidPacket;
                 const final = std.mem.readInt(u64, opened.bytes[0..8], .little);
@@ -229,7 +229,8 @@ pub const Peer = struct {
         try key_updates.tick(self, now);
         const active = self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0;
         if (active) try self.session.update(@truncate(now));
-        if (self.encoder) |*e| try e.update(@truncate(now));
+        @import("protection/mod.zig").feedback.tick(self, @truncate(now));
+        if (self.encoder) |*e| try @import("protection/mod.zig").updateParity(e, &self.session, &self.decoder.?, @truncate(now));
         if (self.decoder) |*d| d.expire(@truncate(now));
         if (self.local_closing and now - self.last_close >= 100) try self.closing(self.reason);
     }
@@ -238,6 +239,7 @@ pub const Peer = struct {
         var next_ms: u64 = std.math.maxInt(u64);
         if (self.status == .pending) next_ms = self.started + self.owner.options.handshake_timeout_ms;
         if (self.owner.options.idle_timeout_ms > 0) next_ms = @min(next_ms, self.last_rx + self.owner.options.idle_timeout_ms);
+        if (@import("protection/mod.zig").feedback.next(self, now)) |at| next_ms = @min(next_ms, at);
         if (self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0) {
             const n = self.session.check(@truncate(now));
             next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));

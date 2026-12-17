@@ -1,0 +1,134 @@
+{
+  "source_commit": "b479106e308b7ef5671a56b35d193a319570a21b",
+  "variant": "fec-spacing-candidate",
+  "transfers": 32,
+  "failures": 0,
+  "optimized_and_official_c_tests": 241,
+  "reason": "unconditional spacing doubles burst-loss p99 and triggers additional ARQ retries; not adopted",
+  "rows": {
+    "probe": [
+      {
+        "condition": "rtt20_loss1",
+        "payload": 64,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20230156.0,
+          "candidate": 20233568.5,
+          "baseline_over_candidate": 0.9994582697210558,
+          "ci95": [
+            0.9982350223321953,
+            1.000911985142933
+          ]
+        },
+        "p99_ns": {
+          "baseline": 25234040.0,
+          "candidate": 24950805.0,
+          "baseline_over_candidate": 1.0114690685363612,
+          "ci95": [
+            0.8977190516645929,
+            1.0631654959333414
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 1236210361.5,
+          "candidate": 1230082808.5,
+          "baseline_over_candidate": 1.001837660399393,
+          "ci95": [
+            0.9929886674689044,
+            1.009842126426591
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.0215705,
+          "candidate": 0.0207395,
+          "baseline_over_candidate": 1.0963886497978035,
+          "ci95": [
+            1.0381740775780512,
+            1.1323010360924513
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7540.0,
+          "candidate": 7560.0,
+          "baseline_over_candidate": 0.9976151212322735,
+          "ci95": [
+            0.9957739038563127,
+            0.9978847170809095
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 85541.0,
+          "candidate": 48671.0,
+          "baseline_over_candidate": 1.759474034905294,
+          "ci95": [
+            1.7472680107032703,
+            1.7642048384102955
+          ]
+        }
+      }
+    ],
+    "burst-probe": [
+      {
+        "condition": "rtt20_burst3",
+        "payload": 64,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20184358.0,
+          "candidate": 20197275.0,
+          "baseline_over_candidate": 0.9995338193337624,
+          "ci95": [
+            0.9973456468529361,
+            1.0006189425046959
+          ]
+        },
+        "p99_ns": {
+          "baseline": 28852496.0,
+          "candidate": 57232630.5,
+          "baseline_over_candidate": 0.4997571226750285,
+          "ci95": [
+            0.40441397919734134,
+            0.6129892728582969
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 1237830388.0,
+          "candidate": 1291074198.0,
+          "baseline_over_candidate": 0.9649238550812553,
+          "ci95": [
+            0.9489529356928275,
+            0.9776916795323151
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.0179765,
+          "candidate": 0.017169499999999997,
+          "baseline_over_candidate": 1.0079182064977301,
+          "ci95": [
+            0.8225862822193096,
+            1.1527069677106097
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7542.0,
+          "candidate": 7570.0,
+          "baseline_over_candidate": 0.9963014678536368,
+          "ci95": [
+            0.993142068289859,
+            0.9984126984126984
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 85541.0,
+          "candidate": 50727.0,
+          "baseline_over_candidate": 1.6883803056372975,
+          "ci95": [
+            1.677965436748465,
+            1.699298754444864
+          ]
+        }
+      }
+    ]
+  }
+}

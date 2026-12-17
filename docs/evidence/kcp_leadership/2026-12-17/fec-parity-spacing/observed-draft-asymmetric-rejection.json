@@ -1,0 +1,131 @@
+{
+  "transfers": 32,
+  "failures": 0,
+  "status": "rejected: server-to-client-only burst p99 significantly regresses; reverse-direction reception is insufficient evidence of transmit loss",
+  "rows": {
+    "0": [
+      {
+        "condition": "rtt20_burst3",
+        "payload": 64,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20190320.5,
+          "candidate": 20191937.5,
+          "baseline_over_candidate": 0.9997838207716538,
+          "ci95": [
+            0.9991912115917724,
+            1.000863892697623
+          ]
+        },
+        "p99_ns": {
+          "baseline": 24897790.0,
+          "candidate": 44504925.5,
+          "baseline_over_candidate": 0.5619938010004772,
+          "ci95": [
+            0.5545226035230905,
+            1.0018923439426681
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 1229263294.5,
+          "candidate": 1246633908.0,
+          "baseline_over_candidate": 0.9923971457874119,
+          "ci95": [
+            0.978748464628148,
+            1.0041290934108684
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.017307,
+          "candidate": 0.017763,
+          "baseline_over_candidate": 0.9882042497435765,
+          "ci95": [
+            0.9431107065650244,
+            1.0464145234493194
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7532.0,
+          "candidate": 7564.0,
+          "baseline_over_candidate": 0.9957683149645075,
+          "ci95": [
+            0.994711792702274,
+            0.997355896351137
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 85541.0,
+          "candidate": 84098.0,
+          "baseline_over_candidate": 1.0178974426081324,
+          "ci95": [
+            1.0119243372410776,
+            1.1176808041825839
+          ]
+        }
+      }
+    ],
+    "1": [
+      {
+        "condition": "rtt20_burst3",
+        "payload": 64,
+        "fec": true,
+        "pairs": 8,
+        "p50_ns": {
+          "baseline": 20185144.5,
+          "candidate": 20187056.5,
+          "baseline_over_candidate": 0.9997644545321882,
+          "ci95": [
+            0.9996606260110527,
+            1.000345619099798
+          ]
+        },
+        "p99_ns": {
+          "baseline": 25029808.0,
+          "candidate": 44360375.0,
+          "baseline_over_candidate": 0.5800472232949954,
+          "ci95": [
+            0.4605275546079572,
+            0.8075433524254406
+          ]
+        },
+        "elapsed_ns": {
+          "baseline": 1226883252.0,
+          "candidate": 1248767293.0,
+          "baseline_over_candidate": 0.985886165050903,
+          "ci95": [
+            0.9691572322134842,
+            0.9983308248772793
+          ]
+        },
+        "cpu_s": {
+          "baseline": 0.017787999999999998,
+          "candidate": 0.018453499999999998,
+          "baseline_over_candidate": 0.9545773965232769,
+          "ci95": [
+            0.9096020038964655,
+            1.0206376995381743
+          ]
+        },
+        "rss_kib": {
+          "baseline": 7536.0,
+          "candidate": 7550.0,
+          "baseline_over_candidate": 0.9981468863821805,
+          "ci95": [
+            0.9957627118644068,
+            1.0
+          ]
+        },
+        "sent_bytes": {
+          "baseline": 85541.0,
+          "candidate": 84591.0,
+          "baseline_over_candidate": 1.0123108665525526,
+          "ci95": [
+            1.008512243718978,
+            1.0669982676574128
+          ]
+        }
+      }
+    ]
+  }
+}

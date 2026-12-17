@@ -1,0 +1,9 @@
+{
+  "source_commit": "b479106e308b7ef5671a56b35d193a319570a21b",
+  "exit_code": 1,
+  "passes": 225,
+  "total": 226,
+  "expected_fec_records_at_5ms": 2,
+  "actual_fec_records_at_5ms": 3,
+  "reference_commit": "f7d332cad5a5abc5ded9bc02f89f81803ffff866"
+}

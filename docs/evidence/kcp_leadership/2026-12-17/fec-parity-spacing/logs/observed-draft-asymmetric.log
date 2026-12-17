@@ -1,0 +1,72 @@
+['python3', 'docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py', 'zig-out/bin/netz-kcp-fec-spacing-baseline-production', 'zig-out/bin/netz-kcp-fec-spacing-observed-draft-production', '--direction', '0', '--pairs', '8', '--output', 'docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-draft-asymmetric-0']
+RUN baseline rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=8
+PASS
+RUN baseline rtt20_burst3 p=64 r=8
+PASS
+PASS 16 reliable transfers, 1 paired link/payload rows
+PASS 16 reliable transfers, 1 paired link/payload rows
+PASS original relay timing, seeded bursts and all directed-loss counters
+['python3', 'docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py', 'zig-out/bin/netz-kcp-fec-spacing-baseline-production', 'zig-out/bin/netz-kcp-fec-spacing-observed-draft-production', '--direction', '1', '--pairs', '8', '--output', 'docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-draft-asymmetric-1']
+RUN baseline rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=8
+PASS
+RUN baseline rtt20_burst3 p=64 r=8
+PASS
+PASS 16 reliable transfers, 1 paired link/payload rows
+PASS 16 reliable transfers, 1 paired link/payload rows
+PASS original relay timing, seeded bursts and all directed-loss counters

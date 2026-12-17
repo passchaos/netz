@@ -1,0 +1,849 @@
+{
+  "environment": {
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0",
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0"
+  },
+  "starting_commit": "b479106e308b7ef5671a56b35d193a319570a21b",
+  "policy": [
+    5,
+    100,
+    1,
+    0
+  ],
+  "build": [
+    "zig",
+    "build",
+    "test-kcp",
+    "interop-kcp",
+    "build-kcp-native-peer",
+    "build-kcp-scaling-peer",
+    "-Doptimize=ReleaseFast",
+    "-j3",
+    "--summary",
+    "all"
+  ],
+  "probe": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-candidate-production",
+    "--conditions",
+    "rtt20_loss1",
+    "--payloads",
+    "64",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/probe"
+  ],
+  "echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-candidate-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo"
+  ],
+  "periodic": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-candidate-production",
+    "--pairs",
+    "8",
+    "--interval-ms",
+    "10",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/periodic"
+  ],
+  "scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-scaling",
+    "zig-out/bin/netz-kcp-fec-spacing-candidate-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/scaling"
+  ],
+  "bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-candidate-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/bulk"
+  ],
+  "go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-fec-spacing-candidate-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/stock-go"
+  ],
+  "checks": {
+    "probe": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/probe/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo/results.json"
+    ],
+    "periodic": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/periodic/results.json"
+    ],
+    "scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/scaling/results.json",
+      "--qualification"
+    ],
+    "scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/scaling/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/bulk/results.json"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/stock-go/results.json",
+      "--qualification"
+    ],
+    "adaptive_echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-echo/results.json"
+    ],
+    "adaptive_periodic": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-periodic/results.json"
+    ],
+    "adaptive_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-scaling/results.json",
+      "--qualification"
+    ],
+    "adaptive_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-bulk/results.json"
+    ],
+    "adaptive_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-stock-go/results.json",
+      "--qualification"
+    ],
+    "adaptive_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-scaling/results.json"
+    ],
+    "adaptive_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-bulk/results.json"
+    ],
+    "adaptive_probe": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-probe/results.json"
+    ],
+    "observed_echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-echo/results.json"
+    ],
+    "observed_periodic": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-periodic/results.json"
+    ],
+    "observed_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-scaling/results.json",
+      "--qualification"
+    ],
+    "observed_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-bulk/results.json"
+    ],
+    "observed_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-stock-go/results.json",
+      "--qualification"
+    ],
+    "observed_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-scaling/results.json"
+    ],
+    "observed_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-bulk/results.json"
+    ],
+    "observed_probe": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-probe/results.json"
+    ],
+    "feedback_echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-echo/results.json"
+    ],
+    "feedback_periodic": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-periodic/results.json"
+    ],
+    "feedback_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-scaling/results.json",
+      "--qualification"
+    ],
+    "feedback_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-bulk/results.json"
+    ],
+    "feedback_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-stock-go/results.json",
+      "--qualification"
+    ],
+    "feedback_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-scaling/results.json"
+    ],
+    "feedback_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-bulk/results.json"
+    ],
+    "feedback_probe": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-probe/results.json"
+    ],
+    "feedback_asymmetric_0": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-0/results.json"
+    ],
+    "feedback_asymmetric_1": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-1/results.json"
+    ],
+    "feedback_asymmetric_0_extended": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-0-extended/results.json"
+    ],
+    "feedback_asymmetric_1_extended": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-1-extended/results.json"
+    ],
+    "feedback_mixed": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-mixed/results.json"
+    ],
+    "feedback_n1_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-n1-scaling/results.json",
+      "--qualification"
+    ],
+    "feedback_n1_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-n1-scaling/results.json"
+    ],
+    "feedback_go_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-go-scaling/results.json",
+      "--qualification"
+    ],
+    "feedback_go_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-go-scaling/results.json"
+    ]
+  },
+  "burst_probe": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-candidate-production",
+    "--conditions",
+    "rtt20_burst3",
+    "--payloads",
+    "64",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/burst-probe"
+  ],
+  "adaptive_echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-adaptive-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-echo"
+  ],
+  "adaptive_periodic": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-adaptive-production",
+    "--pairs",
+    "8",
+    "--interval-ms",
+    "10",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-periodic"
+  ],
+  "adaptive_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-scaling",
+    "zig-out/bin/netz-kcp-fec-spacing-adaptive-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-scaling"
+  ],
+  "adaptive_bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-adaptive-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-bulk"
+  ],
+  "adaptive_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-fec-spacing-adaptive-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-stock-go"
+  ],
+  "adaptive_probe": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-adaptive-production",
+    "--conditions",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_burst3",
+    "--payloads",
+    "64",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/adaptive-probe"
+  ],
+  "observed_echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-echo"
+  ],
+  "observed_periodic": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-production",
+    "--pairs",
+    "8",
+    "--interval-ms",
+    "10",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-periodic"
+  ],
+  "observed_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-scaling",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-scaling"
+  ],
+  "observed_bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-bulk"
+  ],
+  "observed_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-stock-go"
+  ],
+  "observed_probe": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-production",
+    "--conditions",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_burst3",
+    "--payloads",
+    "64",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-probe"
+  ],
+  "observed_draft_probe": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-draft-production",
+    "--conditions",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_burst3",
+    "--payloads",
+    "64",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-draft-probe"
+  ],
+  "observed_draft_asymmetric_0": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-draft-production",
+    "--direction",
+    "0",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-draft-asymmetric-0"
+  ],
+  "observed_draft_asymmetric_1": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-observed-draft-production",
+    "--direction",
+    "1",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-draft-asymmetric-1"
+  ],
+  "feedback_echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-echo"
+  ],
+  "feedback_periodic": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/periodic.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--pairs",
+    "8",
+    "--interval-ms",
+    "10",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-periodic"
+  ],
+  "feedback_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-scaling",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-scaling"
+  ],
+  "feedback_bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-bulk"
+  ],
+  "feedback_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-stock-go"
+  ],
+  "feedback_probe": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--conditions",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_burst3",
+    "--payloads",
+    "64",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-probe"
+  ],
+  "feedback_asymmetric_0": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--direction",
+    "0",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-0"
+  ],
+  "feedback_asymmetric_1": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--direction",
+    "1",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-1"
+  ],
+  "feedback_critical_sequence": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/qualify.py",
+    "--name",
+    "feedback-critical",
+    "--stages",
+    "feedback_probe",
+    "feedback_asymmetric_0",
+    "feedback_asymmetric_1"
+  ],
+  "feedback_full_sequence": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/qualify.py",
+    "--name",
+    "feedback-full",
+    "--stages",
+    "feedback_echo",
+    "feedback_scaling",
+    "feedback_bulk",
+    "feedback_go",
+    "feedback_periodic"
+  ],
+  "feedback_asymmetric_0_extended": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--direction",
+    "0",
+    "--pairs",
+    "16",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-0-extended"
+  ],
+  "feedback_asymmetric_1_extended": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/asymmetric.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--direction",
+    "1",
+    "--pairs",
+    "16",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-asymmetric-1-extended"
+  ],
+  "feedback_extended_sequence": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/qualify.py",
+    "--name",
+    "feedback-extended",
+    "--stages",
+    "feedback_asymmetric_0_extended",
+    "feedback_asymmetric_1_extended"
+  ],
+  "feedback_mixed": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-production",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-mixed"
+  ],
+  "feedback_n1_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-fec-spacing-baseline-scaling",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-scaling",
+    "--counts",
+    "1",
+    "--payloads",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "16",
+    "--iterations",
+    "1000",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-n1-scaling"
+  ],
+  "feedback_followup_sequence": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/qualify.py",
+    "--name",
+    "feedback-followup",
+    "--stages",
+    "feedback_n1_scaling",
+    "feedback_asymmetric_0_extended",
+    "feedback_asymmetric_1_extended",
+    "feedback_mixed",
+    "feedback_go_scaling"
+  ],
+  "feedback_go_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/run.py",
+    "zig-out/bin/netz-kcp-fec-spacing-feedback-scaling",
+    "zig-out/bin/kcp-go-scaling-verified",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/feedback-go-scaling"
+  ]
+}

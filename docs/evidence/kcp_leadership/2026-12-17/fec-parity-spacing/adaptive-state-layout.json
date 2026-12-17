@@ -1,0 +1,8 @@
+{
+  "binary": "zig-out/bin/netz-kcp-fec-spacing-adaptive-production",
+  "binary_sha256": "c50835bcadaacf8e539b5ca82e5b81cbc8f1f2ecf8d126f941e7eea663cc9883",
+  "sizes": {
+    "kcp.fec.policy.State": 64,
+    "kcp.fec.acknowledged.State": 20
+  }
+}

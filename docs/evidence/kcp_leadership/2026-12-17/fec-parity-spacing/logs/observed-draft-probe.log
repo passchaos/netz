@@ -1,0 +1,98 @@
+['python3', 'docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py', 'zig-out/bin/netz-kcp-fec-spacing-baseline-production', 'zig-out/bin/netz-kcp-fec-spacing-observed-draft-production', '--conditions', 'rtt20', 'rtt20_loss1', 'rtt20_burst3', '--payloads', '64', '--pairs', '8', '--output', 'docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/observed-draft-probe']
+RUN baseline rtt20 p=64 r=1
+PASS
+RUN candidate rtt20 p=64 r=1
+PASS
+RUN candidate rtt20 p=64 r=2
+PASS
+RUN baseline rtt20 p=64 r=2
+PASS
+RUN baseline rtt20 p=64 r=3
+PASS
+RUN candidate rtt20 p=64 r=3
+PASS
+RUN candidate rtt20 p=64 r=4
+PASS
+RUN baseline rtt20 p=64 r=4
+PASS
+RUN baseline rtt20 p=64 r=5
+PASS
+RUN candidate rtt20 p=64 r=5
+PASS
+RUN candidate rtt20 p=64 r=6
+PASS
+RUN baseline rtt20 p=64 r=6
+PASS
+RUN baseline rtt20 p=64 r=7
+PASS
+RUN candidate rtt20 p=64 r=7
+PASS
+RUN candidate rtt20 p=64 r=8
+PASS
+RUN baseline rtt20 p=64 r=8
+PASS
+RUN baseline rtt20_loss1 p=64 r=1
+PASS
+RUN candidate rtt20_loss1 p=64 r=1
+PASS
+RUN candidate rtt20_loss1 p=64 r=2
+PASS
+RUN baseline rtt20_loss1 p=64 r=2
+PASS
+RUN baseline rtt20_loss1 p=64 r=3
+PASS
+RUN candidate rtt20_loss1 p=64 r=3
+PASS
+RUN candidate rtt20_loss1 p=64 r=4
+PASS
+RUN baseline rtt20_loss1 p=64 r=4
+PASS
+RUN baseline rtt20_loss1 p=64 r=5
+PASS
+RUN candidate rtt20_loss1 p=64 r=5
+PASS
+RUN candidate rtt20_loss1 p=64 r=6
+PASS
+RUN baseline rtt20_loss1 p=64 r=6
+PASS
+RUN baseline rtt20_loss1 p=64 r=7
+PASS
+RUN candidate rtt20_loss1 p=64 r=7
+PASS
+RUN candidate rtt20_loss1 p=64 r=8
+PASS
+RUN baseline rtt20_loss1 p=64 r=8
+PASS
+RUN baseline rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=8
+PASS
+RUN baseline rtt20_burst3 p=64 r=8
+PASS
+PASS 48 reliable transfers, 3 paired link/payload rows

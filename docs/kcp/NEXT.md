@@ -921,3 +921,37 @@ ACK-aware FEC checkpoint (2026-12-17):
   default notification costs and adaptive FEC/pacing remain open. Keep the
   complete strongest-KCP objective active; this checkpoint is not proof of
   industry leadership or a strict all-resource no-regression result.
+
+
+Authenticated directional FEC feedback checkpoint (2026-12-17):
+
+- All three rejected spacing/inference candidates retain160 complete transfers,
+  exact sources and negative tail/resource rows. Unconditional spacing doubles
+  burst p99; reverse-direction inference fails asymmetric loss. Neither is adopted.
+- New candidate uses existing AEAD ping/pong bodies to obtain record-gap reports
+  from the actual receiver. Matched/fresh query IDs, worst-gap cached replies,
+  three fresh-nonce retries/cooldown, legacy full-parity fallback and key budgets
+  preserve protection. First parity wave recovers every actual partial data shard;
+  ACKs retire successful waiting tails, and failures resume selected coded outputs.
+- 257Debug/261ReleaseFast+official C, public authenticated echo, both optimized
+  builds and all73original offsets/848/4960/176sizes pass. Frame policy tail is
+ 112bytes (+72this baseline), with no per-group allocation or new Peer member.
+- All1728final transfers independently pass:80critical,192full echo,512native
+  scaling,64bulk,208six-link Go,32periodic,128long N1,64long directed,64actual
+  old/new compatibility and384complete Go scaling. All1888prior/final primary
+  transfers and every negative/source/binary/dependency identity are preserved.
+- Stable/loss/cap RTT20 wire drops20-23%; selected CPU intervals improve. Native
+  N256/1024/shared/FEC improves throughput17.6%, CPU cost14.4%, wire25.5%.
+  Original N1/no-FEC loss does not repeat, but N1/FEC isolated retains1.4%
+  throughput cost. Directed tails cross parity in sixteen-pair follow-ups; earlier
+  eight-pair loss remains. Small RSS and feedback wire costs are explicit.
+- Current pinned Go has30/32 scaling throughput wins, with sharedN256/FEC64
+  and1024still losing (1024ratio0.86134). Isolated p9952.366vs14.582ms remains
+  high. Pure RTT20 bulk loses0.96397; other impaired intervals and small-message
+  wire gaps remain. Live upstream heads match both pinned KCP/Go references.
+- Save this verified functional/evidence checkpoint on experimental
+  kcp-notification-policy with commit/pull/reverify/push. No main promotion,
+  industry-leading completion or strict all-resource no-regression claim follows.
+  Keep full current-platform goal active; prioritize shared default-FEC wire,
+  isolated tails, pacing and every remaining security/lifecycle/resource/reference
+  requirement in ACCEPTANCE.md.

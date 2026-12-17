@@ -1,0 +1,30 @@
+test-kcp
++- run test 225 pass, 1 fail (226 total)
+error: 'kcp.runtime.protection.spacing_test.test.authenticated runtime retains prompt parity and spaces the remaining recovery record' failed:
+       expected 2, found 3
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14d1dc7 in expectEqualInner__anon_44458 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16d6c23 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/spacing_test.zig:39:5: 0x16d6ca3 in test.authenticated runtime retains prompt parity and spaces the remaining recovery record (test)
+           try std.testing.expectEqual(@as(usize, 2), Count.fec_packets);
+           ^
+failed command: ./.zig-cache/o/3885417505fdf89764a0677f9bab1c74/test --cache-dir=./.zig-cache --seed=0x9e169ab --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 225/226 tests passed (1 failed)
+test-kcp transitive failure
++- run test 225 pass, 1 fail (226 total)
+   +- compile test Debug native success 10s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 5ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x9e169ab -Z7a2da1d784a7ce2d test-kcp -Doptimize=Debug -j1 --summary all

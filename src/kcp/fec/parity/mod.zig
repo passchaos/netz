@@ -1,0 +1,91 @@
+//! Coding, retirement and bounded scheduling of a sealed group's parity.
+const Encoder = @import("../encoder.zig").Encoder;
+const packet = @import("../packet.zig");
+const policy = @import("../policy.zig");
+
+pub fn emit(self: *Encoder, index: u8, real: u8, shard: []const u8) !void {
+    (packet.Header{ .group = self.group, .index = index, .data = self.config.data_shards, .parity = self.config.parity_shards, .real_data = real }).encode(self.frame[0..packet.header_size]);
+    @memcpy(self.frame[packet.header_size..][0..shard.len], shard);
+    self.output.send(self.output.context, self.frame[0 .. packet.header_size + shard.len]) catch |err| {
+        policy.state(self.frame).link.clear();
+        return err;
+    };
+}
+fn enabled(self: *const Encoder, state: *align(1) const policy.State) bool {
+    const skip_gap = state.policy.skip_parity_gap_ms != 0 and state.last_gap_ms >= state.policy.skip_parity_gap_ms;
+    return self.count >= state.policy.min_parity_data_shards and !skip_gap;
+}
+fn prepare(self: *Encoder, state: *align(1) policy.State) !void {
+    if (self.parity_ready) return;
+    // Even an acknowledged group announces its real size with one parity.
+    state.parity_limit = if (state.acknowledged.delivered()) 1 else self.config.parity_shards;
+    const stride = @as(usize, self.config.max_payload) + 2;
+    for (self.shards, 0..) |*s, i| {
+        const buffer = self.storage[i * stride ..][0..self.max_length];
+        if (i < self.count and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
+        s.* = buffer;
+    }
+    try self.codec.encodePrefix(self.shards, self.count);
+    self.parity_ready = true;
+}
+fn complete(self: *Encoder, state: *align(1) policy.State) void {
+    self.group +%= 1;
+    self.count = 0;
+    self.max_length = 0;
+    self.parity_ready = false;
+    self.parity_cursor = 0;
+    self.first_at = null;
+    state.last_gap_ms = 0;
+    state.acknowledged.reset();
+    state.parity_limit = 0;
+    state.tail_at = null;
+}
+pub fn retireAcknowledged(self: *Encoder) void {
+    const state = policy.state(self.frame);
+    // Only a successfully emitted first parity permits deferred-tail retirement.
+    // Failed-output retries have no tail deadline and keep their selected limit.
+    if (state.tail_at != null and state.acknowledged.delivered()) complete(self, state);
+}
+pub fn finish(self: *Encoder) !void {
+    if (self.count == 0) return;
+    const state = policy.state(self.frame);
+    // Once output resumes, a failure must retain ordinary retry semantics.
+    state.tail_at = null;
+    const emit_parity = self.parity_ready or enabled(self, state);
+    if (emit_parity) {
+        try prepare(self, state);
+        while (self.parity_cursor < state.parity_limit) {
+            const index = self.config.data_shards + self.parity_cursor;
+            self.parity_cursor += 1;
+            try emit(self, @intCast(index), @intCast(self.count), self.shards[index]);
+        }
+    }
+    complete(self, state);
+}
+pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
+    if (self.count == 0) return;
+    const state = policy.state(self.frame);
+    if (state.tail_at) |at| {
+        if (packet.diff(now_ms, at) >= 0) try finish(self);
+        return;
+    }
+    if (self.parity_ready or self.count == self.config.data_shards) return finish(self);
+    if (packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) < 0) return;
+    if (delay_ms == 0 or self.count >= self.config.parity_shards or !enabled(self, state) or
+        !state.acknowledged.known or state.acknowledged.prefix == null or
+        state.acknowledged.end == null or state.acknowledged.delivered()) return finish(self);
+    try prepare(self, state);
+    // The first wave can recover all actual data shards. Only redundancy
+    // beyond that requirement waits for a later ACK or the tail deadline.
+    while (self.parity_cursor < self.count) {
+        const index = self.config.data_shards + self.parity_cursor;
+        self.parity_cursor += 1;
+        try emit(self, @intCast(index), @intCast(self.count), self.shards[index]);
+    }
+    // Reuse the current group's coding storage; a new PUSH finishes this tail
+    // before reusing its columns, so systematic output never waits for a timer.
+    state.tail_at = now_ms +% @min(delay_ms, 60000);
+}
+test {
+    _ = @import("spacing_test.zig");
+}

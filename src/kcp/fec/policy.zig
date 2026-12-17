@@ -1,4 +1,5 @@
 //! Parity controls and timestamp history live after the borrowed output frame.
+const std = @import("std");
 pub const ParityPolicy = struct {
     min_parity_data_shards: u8 = 1,
     skip_parity_gap_ms: u32 = 0,
@@ -22,4 +23,11 @@ pub const State = struct {
     last_gap_ms: u32 = 0,
     acknowledged: @import("acknowledged.zig").State = .{},
     parity_limit: u8 = 0,
+    tail_at: ?u32 align(1) = null,
+    link: @import("parity/link.zig").State align(1) = .{},
+    feedback: @import("parity/feedback.zig").State align(1) = .{},
 };
+
+pub fn state(frame: []u8) *align(1) State {
+    return std.mem.bytesAsValue(State, frame[frame.len - @sizeOf(State) ..]);
+}

@@ -1,0 +1,10 @@
+1/1 kcp_idle_contract_20261217.test.idle progress requires fresh clean qualification...FAIL (TestUnexpectedResult)
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:615:14: 0x119f02b in expect (test)
+    if (!ok) return error.TestUnexpectedResult;
+             ^
+/nav_env/project-z/netz/src/kcp_idle_contract_20261217.zig:7:5: 0x119f24f in test.idle progress requires fresh clean qualification (test)
+    try std.testing.expect(!link.ready(1101));
+    ^
+0 passed; 0 skipped; 1 failed.
+error: the following test command failed with exit code 1:
+.zig-cache/o/054d78fff1845e4566b76a2f419b42e7/test --seed=0xb03369ee

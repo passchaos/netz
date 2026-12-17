@@ -1,0 +1,37 @@
+RUN baseline rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=8
+PASS
+RUN baseline rtt20_burst3 p=64 r=8
+PASS
+PASS 16 reliable transfers, 1 paired link/payload rows
+PASS 16 reliable transfers, 1 paired link/payload rows
+PASS original relay timing, seeded bursts and all directed-loss counters
+PASS 16 reliable transfers, 1 paired link/payload rows
+PASS original relay timing, seeded bursts and all directed-loss counters

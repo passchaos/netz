@@ -4,6 +4,7 @@ const Codec = @import("codec.zig").Codec;
 const packet = @import("packet.zig");
 const Output = @import("../session.zig").Output;
 const policy = @import("policy.zig");
+const parity = @import("parity/mod.zig");
 pub const Config = struct {
     data_shards: u8 = 10,
     parity_shards: u8 = 3,
@@ -74,13 +75,15 @@ pub const Encoder = struct {
         return @as(usize, self.config.max_payload) + 2;
     }
     inline fn policyState(self: *const Encoder) *align(1) policy.State {
-        return std.mem.bytesAsValue(policy.State, self.frame[self.frame.len - @sizeOf(policy.State) ..]);
+        return policy.state(self.frame);
     }
     /// Change the decision used at sealing; already coded parity still resumes.
     /// Invalid settings leave both policy and timestamp history unchanged.
     pub fn setParityPolicy(self: *Encoder, parameters: policy.ParityPolicy) !void {
         try parameters.validate(self.config.data_shards);
         self.policyState().policy = parameters;
+        self.policyState().tail_at = null;
+        self.policyState().link.clear();
     }
     pub fn parityPolicy(self: *const Encoder) policy.ParityPolicy {
         return self.policyState().policy;
@@ -89,6 +92,23 @@ pub const Encoder = struct {
     /// Raw FEC users omit this call and retain their original parity behavior.
     pub fn acknowledge(self: *Encoder, prefix: u32) void {
         self.policyState().acknowledged.acknowledge(prefix);
+        parity.retireAcknowledged(self);
+    }
+    /// Runtime calls this only after successful authenticated ARQ validation.
+    /// Duplicate/backward progress cannot qualify a stable link history.
+    pub fn acknowledgeLink(self: *Encoder, prefix: u32, steady: bool, now_ms: u32) void {
+        const previous = self.policyState().acknowledged.prefix;
+        self.acknowledge(prefix);
+        const state = self.policyState();
+        if (!steady) {
+            state.link.clear();
+            state.tail_at = null;
+        } else if (previous != null and packet.diff(prefix, previous.?) > 0) state.link.progress(true, now_ms);
+    }
+    pub fn noteRecovery(self: *Encoder) void {
+        const state = self.policyState();
+        state.link.clear();
+        state.tail_at = null;
     }
     /// A failed output is treated as a lost datagram; its group/index is never
     /// reused for different data. Continue update/push after a transient failure.
@@ -116,54 +136,26 @@ pub const Encoder = struct {
         if (self.count == self.config.data_shards) try self.finish();
     }
     fn emit(self: *Encoder, index: u8, real: u8, shard: []const u8) !void {
-        (packet.Header{ .group = self.group, .index = index, .data = self.config.data_shards, .parity = self.config.parity_shards, .real_data = real }).encode(self.frame[0..packet.header_size]);
-        @memcpy(self.frame[packet.header_size..][0..shard.len], shard);
-        try self.output.send(self.output.context, self.frame[0 .. packet.header_size + shard.len]);
+        return parity.emit(self, index, real, shard);
     }
     /// Unused data positions are known zero shards, announced in parity headers.
     /// Partial groups therefore recover loss without transmitting dummy packets.
     /// Configured policy can skip parity for groups below the data threshold or
     /// sealed after a non-contiguous data gap; group identity still advances.
     pub fn finish(self: *Encoder) !void {
-        if (self.count == 0) return;
-        const state = self.policyState();
-        const skip_gap = state.policy.skip_parity_gap_ms != 0 and state.last_gap_ms >= state.policy.skip_parity_gap_ms;
-        const emit_parity = self.parity_ready or (self.count >= state.policy.min_parity_data_shards and !skip_gap);
-        if (emit_parity and !self.parity_ready) {
-            // A standard parity record announces the real partial-group count
-            // so the receiver can compact its already-delivered data storage.
-            state.parity_limit = if (state.acknowledged.delivered()) 1 else self.config.parity_shards;
-            // encodePrefix never reads unused data columns.
-            for (self.shards, 0..) |*s, i| {
-                const buffer = self.storage[i * self.stride() ..][0..self.max_length];
-                if (i < self.count and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
-                s.* = buffer;
-            }
-            try self.codec.encodePrefix(self.shards, self.count);
-            self.parity_ready = true;
-        }
-        if (emit_parity) {
-            while (self.parity_cursor < state.parity_limit) {
-                const index = self.config.data_shards + self.parity_cursor;
-                self.parity_cursor += 1;
-                try self.emit(@intCast(index), @intCast(self.count), self.shards[index]);
-            }
-        }
-        self.group +%= 1;
-        self.count = 0;
-        self.max_length = 0;
-        self.parity_ready = false;
-        self.parity_cursor = 0;
-        self.first_at = null;
-        state.last_gap_ms = 0;
-        state.acknowledged.reset();
-        state.parity_limit = 0;
+        return parity.finish(self);
     }
     pub fn update(self: *Encoder, now_ms: u32) !void {
         if (self.count == self.config.data_shards or self.parity_ready or (self.first_at != null and packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) >= 0)) try self.finish();
     }
+    /// Runtime RTT policy can space a partial group's remaining parity after
+    /// its prompt first parity. Plain update/finish preserve raw FEC behavior.
+    pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
+        return parity.updateSpaced(self, now_ms, delay_ms);
+    }
     pub fn check(self: *const Encoder, now_ms: u32) ?u32 {
         if (self.count == 0) return null;
+        if (self.policyState().tail_at) |at| return if (packet.diff(now_ms, at) >= 0) now_ms else at;
         if (self.parity_ready or self.count == self.config.data_shards) return now_ms;
         const deadline = self.first_at.? +% self.config.max_group_age_ms;
         return if (packet.diff(now_ms, deadline) >= 0) now_ms else deadline;

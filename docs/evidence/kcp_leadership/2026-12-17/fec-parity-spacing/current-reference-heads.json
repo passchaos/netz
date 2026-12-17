@@ -1,0 +1,15 @@
+{
+  "checked_at_utc": "2026-12-16T23:12:28.847278+00:00",
+  "go": {
+    "url": "https://github.com/xtaci/kcp-go.git",
+    "current_upstream_head": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+    "pinned_commit": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+    "local_reference_clean": true
+  },
+  "official_kcp": {
+    "url": "https://github.com/skywind3000/kcp.git",
+    "current_upstream_head": "b1a7a2101dcbb96017681a500d6b82bbe5a88766",
+    "pinned_commit": "b1a7a2101dcbb96017681a500d6b82bbe5a88766"
+  },
+  "scope": "live read-only remote HEAD checks; comparative completion remains unproven"
+}
