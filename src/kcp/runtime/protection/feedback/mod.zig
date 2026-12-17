@@ -42,7 +42,10 @@ pub fn report(peer: anytype, bytes: []const u8, now_ms: u32) void {
     };
     const encoder = if (peer.encoder) |*e| e else return;
     const state = policy.state(encoder.frame);
-    if (state.feedback.report(value.id, value.gap, now_ms) and state.feedback.remote_gap >= 2) encoder.noteRecovery();
+    if (state.feedback.report(value.id, value.gap, now_ms)) {
+        if (value.gap > 0) state.partial.reset();
+        if (state.feedback.remote_gap >= 2) encoder.noteRecovery();
+    }
 }
 pub fn tick(peer: anytype, now_ms: u32) void {
     const encoder = if (peer.encoder) |*e| e else return;
@@ -51,13 +54,16 @@ pub fn tick(peer: anytype, now_ms: u32) void {
         state.feedback.pending = false;
         return;
     }
-    // Query only groups whose first recovery wave leaves redundant parity.
-    if (!state.feedback.pending and parity.hasRedundantParity(encoder) and
+    // Query only groups whose first recovery wave leaves redundant parity, or
+    // partial groups whose clean-link ratio reduction needs a fresh report.
+    const rtt = peer.session.smoothed_rtt > 0 or peer.session.rtt_variance > 0;
+    const spacing = rtt and parity.hasRedundantParity(encoder) and
+        peer.session.rtt_variance <= encoder.config.max_group_age_ms and state.link.ready(now_ms);
+    const partial = peer.session.rtt_sampled and parity.partialReduction(encoder) and state.partial.qualified(now_ms);
+    if (!state.feedback.pending and (spacing or partial) and
         peer.session.rtt_sampled and
-        (peer.session.smoothed_rtt > 0 or peer.session.rtt_variance > 0) and
         state.acknowledged.known and state.acknowledged.end != null and
         state.acknowledged.prefix != null and !state.acknowledged.delivered() and
-        peer.session.rtt_variance <= encoder.config.max_group_age_ms and state.link.ready(now_ms) and
         !state.feedback.ready(peer.session.send_una, now_ms) and state.feedback.allowed(now_ms) and canSend(peer, 13))
         state.feedback.start(peer.session.send_una, now_ms);
     const id = state.feedback.attempt(now_ms, peer.session.rx_rto) orelse return;

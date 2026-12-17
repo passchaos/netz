@@ -15,6 +15,9 @@ pub const Config = struct {
     /// Skip parity if the final two data shards are separated by this gap.
     /// Zero disables the check; a one-data-shard group has no gap.
     skip_parity_gap_ms: u32 = 0,
+    /// Runtime opt-in: after clean authenticated progress and a fresh zero-gap
+    /// receiver report, scale partial-group parity with the configured ratio.
+    adaptive_partial: bool = false,
     fn validate(self: Config) !void {
         if (self.data_shards == 0 or self.parity_shards == 0 or
             @as(u16, self.data_shards) + self.parity_shards > 256 or
@@ -60,6 +63,7 @@ pub const Encoder = struct {
         errdefer allocator.free(frame);
         std.mem.bytesAsValue(policy.State, frame[frame.len - @sizeOf(policy.State) ..]).* = .{
             .policy = .{ .min_parity_data_shards = config.min_parity_data_shards, .skip_parity_gap_ms = config.skip_parity_gap_ms },
+            .partial = .{ .enabled = config.adaptive_partial },
         };
         for (shards, 0..) |*s, i| s.* = storage[i * shard_size ..][0..shard_size];
         return .{ .allocator = allocator, .config = .{ .data_shards = config.data_shards, .parity_shards = config.parity_shards, .max_payload = config.max_payload, .max_group_age_ms = config.max_group_age_ms }, .codec = codec, .owns_codec = shared == null, .storage = storage, .shards = shards, .frame = frame, .output = output };
@@ -84,6 +88,7 @@ pub const Encoder = struct {
         self.policyState().policy = parameters;
         self.policyState().tail_at = null;
         self.policyState().link.clear();
+        self.policyState().partial.reset();
     }
     pub fn parityPolicy(self: *const Encoder) policy.ParityPolicy {
         return self.policyState().policy;
@@ -100,15 +105,18 @@ pub const Encoder = struct {
         const previous = self.policyState().acknowledged.prefix;
         self.acknowledge(prefix);
         const state = self.policyState();
+        const advanced = previous != null and packet.diff(prefix, previous.?) > 0;
+        if (advanced) state.partial.progress(now_ms);
         if (!steady) {
             state.link.clear();
             state.tail_at = null;
-        } else if (previous != null and packet.diff(prefix, previous.?) > 0) state.link.progress(true, now_ms);
+        } else if (advanced) state.link.progress(true, now_ms);
     }
     pub fn noteRecovery(self: *Encoder) void {
         const state = self.policyState();
         state.link.clear();
         state.tail_at = null;
+        state.partial.reset();
     }
     /// A failed output is treated as a lost datagram; its group/index is never
     /// reused for different data. Continue update/push after a transient failure.
@@ -146,7 +154,7 @@ pub const Encoder = struct {
         return parity.finish(self);
     }
     pub fn update(self: *Encoder, now_ms: u32) !void {
-        if (self.count == self.config.data_shards or self.parity_ready or (self.first_at != null and packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) >= 0)) try self.finish();
+        if (self.count == self.config.data_shards or self.parity_ready or (self.first_at != null and packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) >= 0)) return parity.finishAdaptive(self, now_ms);
     }
     /// Runtime RTT policy can space a partial group's remaining parity after
     /// its prompt first parity. Plain update/finish preserve raw FEC behavior.

@@ -26,6 +26,7 @@ pub const State = struct {
     tail_at: ?u32 align(1) = null,
     link: @import("parity/link.zig").State align(1) = .{},
     feedback: @import("parity/feedback.zig").State align(1) = .{},
+    partial: @import("parity/partial.zig").State align(1) = .{},
 };
 
 pub fn state(frame: []u8) *align(1) State {

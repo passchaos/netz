@@ -1,0 +1,6 @@
+{"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"datagram_capability":false}
+{"fec_policy":null}
+{"protocol":"native_cc","role":"client","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":4194304,"checksum":534721984,"elapsed_ns":18534486,"p50_ns":0,"p99_ns":0,"sent_bytes":4430318,"sent_datagrams":3469,"received_bytes":236174,"received_datagrams":3470,"kcp_retransmits":0}

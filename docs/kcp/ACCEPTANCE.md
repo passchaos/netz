@@ -301,3 +301,26 @@ N256/FEC1024 p99 is 16.45 versus Go 17.02 ms, while shared CPU 0.921, FEC wire
 1.7-1.75x, pure RTT20 bulk 0.979 and service/echo tiny losses remain explicit.
 Every remaining whole current-platform requirement above remains open; this
 experimental scheduling checkpoint does not complete the strongest-KCP goal.
+
+Adaptive proportional partial-group FEC parity additionally passes 292 Debug
+and 296 ReleaseFast/official-C tests, public authenticated FEC echo, both
+optimized peers and 73 unchanged hot-state offsets (Owner 848, Peer 4960,
+Encoder 176). Clean authenticated directions with 32 cumulative ARQ advances
+and a fresh zero-gap receiver report scale partial-group parity to
+`ceil(count*parity/data)` (minimum one shard); retransmissions, gaps, recovery,
+output failures and policy changes restore full configured parity, while raw
+FEC callers retain original behavior. All 1,360 primary and 800 sixteen-pair
+followup transfers pass independent checks and resource calculations. Native
+N256/FEC64 throughput improves 1.1090 (1.0449-1.1563, 8/8) shared and 1.0798
+(1.0152-1.1022) isolated, with 16-pair shared 1.1491 (1.0347-1.1948); wire
+improves on all four N256/FEC followup rows (1.0171-1.1216), and N64/FEC1024
+wire improves 1.0495-1.0759. Pinned Go scaling has 30/32 throughput, 30/32 p50,
+23/32 p99, 30/32 CPU and 32/32 RSS wins. Retained gaps remain explicit: shared
+N256/FEC1024 Go throughput 0.9253, shared/isolated CPU 0.8203/0.8837, wire
+5.94 versus Go 3.51 bytes/application byte, pure RTT20 service bulk 0.9566
+(followup 0.9704), RTT20 echo wire 17.8 versus Go 8.9, tiny burst/reorder echo
+query costs and microsecond N1 p50/p99 followup costs. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-17/adaptive-partial-parity/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.

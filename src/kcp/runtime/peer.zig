@@ -62,7 +62,7 @@ pub const Peer = struct {
         if (local.fec_data > 0) {
             const prepared = owner.fec_codec orelse return error.InvalidFecConfig;
             const protection = owner.initialFecPolicy();
-            self.encoder = try fec.Encoder.initShared(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu, .max_group_age_ms = protection.max_group_age_ms, .min_parity_data_shards = protection.min_parity_data_shards, .skip_parity_gap_ms = protection.skip_parity_gap_ms }, .{ .context = self, .send = fecOutput }, prepared);
+            self.encoder = try fec.Encoder.initShared(allocator, .{ .data_shards = local.fec_data, .parity_shards = local.fec_parity, .max_payload = arq_mtu, .max_group_age_ms = protection.max_group_age_ms, .min_parity_data_shards = protection.min_parity_data_shards, .skip_parity_gap_ms = protection.skip_parity_gap_ms, .adaptive_partial = true }, .{ .context = self, .send = fecOutput }, prepared);
             errdefer self.encoder.?.deinit();
             self.encoder.?.acknowledge(self.session.send_una);
             self.decoder = try fec.Decoder.initShared(allocator, .{ .max_payload = arq_mtu, .max_shards = @intCast(prepared.total()), .max_age_ms = protection.max_retained_age_ms }, prepared);

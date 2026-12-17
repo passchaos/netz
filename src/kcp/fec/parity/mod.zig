@@ -7,7 +7,9 @@ pub fn emit(self: *Encoder, index: u8, real: u8, shard: []const u8) !void {
     (packet.Header{ .group = self.group, .index = index, .data = self.config.data_shards, .parity = self.config.parity_shards, .real_data = real }).encode(self.frame[0..packet.header_size]);
     @memcpy(self.frame[packet.header_size..][0..shard.len], shard);
     self.output.send(self.output.context, self.frame[0 .. packet.header_size + shard.len]) catch |err| {
-        policy.state(self.frame).link.clear();
+        const state = policy.state(self.frame);
+        state.link.clear();
+        state.partial.reset();
         return err;
     };
 }
@@ -21,10 +23,34 @@ pub fn hasRedundantParity(self: *const Encoder) bool {
     if (self.parity_ready) return self.count < state.parity_limit and self.parity_cursor < state.parity_limit;
     return self.count < self.config.parity_shards and enabled(self, state);
 }
-fn prepare(self: *Encoder, state: *align(1) policy.State) !void {
+/// A partial group can shrink below the configured full-group ratio.
+pub fn partialReduction(self: *const Encoder) bool {
+    if (self.count == 0 or self.count >= self.config.data_shards) return false;
+    const state = policy.state(self.frame);
+    return enabled(self, state) and plannedLimit(self, state, true) < plannedLimit(self, state, false);
+}
+pub fn partialEligible(self: *const Encoder, state: *align(1) const policy.State, now_ms: u32) bool {
+    _ = self;
+    if (!state.partial.qualified(now_ms)) return false;
+    const prefix = state.acknowledged.prefix orelse return false;
+    if (!state.acknowledged.known or state.acknowledged.end == null) return false;
+    return state.feedback.ready(prefix, now_ms) and state.feedback.remote_gap == 0;
+}
+fn proportionalLimit(self: *const Encoder) u8 {
+    const data: usize = self.config.data_shards;
+    const parity: usize = self.config.parity_shards;
+    const scaled = (@as(usize, self.count) * parity + data - 1) / data;
+    return @intCast(@min(parity, @max(1, scaled)));
+}
+fn plannedLimit(self: *const Encoder, state: *align(1) const policy.State, adaptive: bool) u8 {
+    if (state.acknowledged.delivered()) return 1;
+    if (adaptive and state.partial.enabled) return proportionalLimit(self);
+    return self.config.parity_shards;
+}
+fn prepare(self: *Encoder, state: *align(1) policy.State, limit: u8) !void {
     if (self.parity_ready) return;
     // Even an acknowledged group announces its real size with one parity.
-    state.parity_limit = if (state.acknowledged.delivered()) 1 else self.config.parity_shards;
+    state.parity_limit = limit;
     const stride = @as(usize, self.config.max_payload) + 2;
     for (self.shards, 0..) |*s, i| {
         const buffer = self.storage[i * stride ..][0..self.max_length];
@@ -52,14 +78,13 @@ pub fn retireAcknowledged(self: *Encoder) void {
     // Failed-output retries have no tail deadline and keep their selected limit.
     if (state.tail_at != null and state.acknowledged.delivered()) complete(self, state);
 }
-pub fn finish(self: *Encoder) !void {
+fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !void {
     if (self.count == 0) return;
-    const state = policy.state(self.frame);
     // Once output resumes, a failure must retain ordinary retry semantics.
     state.tail_at = null;
     const emit_parity = self.parity_ready or enabled(self, state);
     if (emit_parity) {
-        try prepare(self, state);
+        if (!self.parity_ready) try prepare(self, state, plannedLimit(self, state, adaptive));
         while (self.parity_cursor < state.parity_limit) {
             const index = self.config.data_shards + self.parity_cursor;
             self.parity_cursor += 1;
@@ -67,6 +92,13 @@ pub fn finish(self: *Encoder) !void {
         }
     }
     complete(self, state);
+}
+pub fn finish(self: *Encoder) !void {
+    return finishLimit(self, policy.state(self.frame), false);
+}
+pub fn finishAdaptive(self: *Encoder, now_ms: u32) !void {
+    const state = policy.state(self.frame);
+    return finishLimit(self, state, partialEligible(self, state, now_ms));
 }
 pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
     if (self.count == 0) return;
@@ -77,10 +109,12 @@ pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
     }
     if (self.parity_ready or self.count == self.config.data_shards) return finish(self);
     if (packet.diff(now_ms, self.first_at.? +% self.config.max_group_age_ms) < 0) return;
-    if (delay_ms == 0 or !hasRedundantParity(self) or
+    const adaptive = partialEligible(self, state, now_ms);
+    const limit = plannedLimit(self, state, adaptive);
+    if (delay_ms == 0 or !enabled(self, state) or limit <= self.count or
         !state.acknowledged.known or state.acknowledged.prefix == null or
-        state.acknowledged.end == null or state.acknowledged.delivered()) return finish(self);
-    try prepare(self, state);
+        state.acknowledged.end == null or state.acknowledged.delivered()) return finishLimit(self, state, adaptive);
+    try prepare(self, state, limit);
     // The first wave can recover all actual data shards. Only redundancy
     // beyond that requirement waits for a later ACK or the tail deadline.
     while (self.parity_cursor < self.count) {
@@ -88,10 +122,16 @@ pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
         self.parity_cursor += 1;
         try emit(self, @intCast(index), @intCast(self.count), self.shards[index]);
     }
+    if (self.parity_cursor >= state.parity_limit) {
+        complete(self, state);
+        return;
+    }
     // Reuse the current group's coding storage; a new PUSH finishes this tail
     // before reusing its columns, so systematic output never waits for a timer.
     state.tail_at = now_ms +% @min(delay_ms, 60000);
 }
 test {
     _ = @import("spacing_test.zig");
+    _ = @import("adaptive_test.zig");
+    _ = @import("partial.zig");
 }

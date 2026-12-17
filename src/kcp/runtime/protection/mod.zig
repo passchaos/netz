@@ -10,4 +10,5 @@ test {
     _ = @import("acknowledged_test.zig");
     _ = @import("policy_test.zig");
     _ = @import("initial_test.zig");
+    _ = @import("partial_test.zig");
 }

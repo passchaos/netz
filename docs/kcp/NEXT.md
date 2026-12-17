@@ -1,5 +1,33 @@
 # KCP goal continuation
 
+## Adaptive partial-parity checkpoint (2026-12-17)
+
+Runtime FEC encoders now scale partial-group parity on clean authenticated
+directions: 32 cumulative ARQ advances plus a fresh matched zero-gap receiver
+report enable `ceil(real_data*parity/data_shards)` parity (minimum one) while
+retaining standard real-data announcement and receiver compaction. Raw/control
+groups, full groups, configured thresholds/gaps, lossy/reordered paths,
+retransmissions, recovery, output failures and policy changes preserve full
+configured parity; no wire format, field, allocation or hot-state layout
+changes. The policy tail grows by eight bytes in the existing frame allocation.
+
+292 Debug and 296 ReleaseFast/official-C tests, authenticated echo, both
+optimized peers and exact Owner/Peer/Encoder layouts pass. All 1,360 primary
+and 800 followup transfers pass independent checks. Native N256/FEC64 gains
+1.1090 shared and 1.0798 isolated (followup shared 1.1491); N256/FEC wire gains
+1.017-1.122 across followup rows; N64/FEC1024 wire gains 1.05-1.08. Go scaling
+has 30/32 throughput and p50 wins, 23/32 p99, 30/32 CPU and 32/32 RSS; retained
+shared N256/FEC1024 CPU/wire, RTT20 service bulk 0.9566 (followup 0.9704),
+RTT20 echo wire 17.8 versus Go 8.9, tiny echo query costs and microsecond N1
+costs remain explicit. See
+[adaptive partial-parity evidence](../evidence/kcp_leadership/2026-12-17/adaptive-partial-parity/README.md).
+
+The whole strongest-KCP objective stays active. Next address remaining default
+FEC wire efficiency and shared N256/FEC CPU, RTT20 service bulk, pacing and
+adaptation, and every current-platform security/lifecycle/resource/service/
+reference gate in ACCEPTANCE.md rather than reducing the objective to this
+internal policy checkpoint.
+
 ## Confirmed-record checkpoint (2026-12-17)
 
 Confirmed ARQ/FEC/control records now avoid unnecessary confirmation allocation
