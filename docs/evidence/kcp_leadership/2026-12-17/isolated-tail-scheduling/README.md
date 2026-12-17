@@ -128,3 +128,10 @@ should address default FEC partial-group wire/CPU amplification, shared FEC CPU
 and wire gaps, pure RTT20 service bulk, pacing/adaptation, official ikcp/QUIC
 performance and every remaining security/lifecycle/resource/service gate in
 `docs/kcp/ACCEPTANCE.md`.
+
+Post-pull verification: `git pull --rebase origin kcp-notification-policy` was
+up to date; Debug 281/281, ReleaseFast 285/285 including official C interop,
+public echo and both optimized peer builds passed again, and the rebuilt
+production/scaling peers matched the frozen SHA256 values
+`69860407...`/`56dafafe...`. See `postpull-build-receipts.json`,
+`postpull-binary-audit.json` and `logs/postpull-*.log`.

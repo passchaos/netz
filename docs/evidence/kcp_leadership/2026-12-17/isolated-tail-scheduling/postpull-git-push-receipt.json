@@ -1,0 +1,10 @@
+{
+  "command": [
+    "git",
+    "push",
+    "origin",
+    "kcp-notification-policy"
+  ],
+  "exit_code": 0,
+  "head": "c3c277554a1acb4f337518f7673e39fecae4d65a"
+}
