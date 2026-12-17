@@ -1,0 +1,137 @@
+RUN baseline native_shared n=1 p=64 fec=off r=1
+PASS 3.024 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=1
+PASS 1.151 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=2
+PASS 3.225 MiB/s
+RUN baseline native_shared n=1 p=64 fec=off r=2
+PASS 2.067 MiB/s
+RUN baseline native_shared n=1 p=64 fec=off r=3
+PASS 2.930 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=3
+PASS 2.589 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=4
+PASS 0.813 MiB/s
+RUN baseline native_shared n=1 p=64 fec=off r=4
+PASS 3.160 MiB/s
+RUN baseline native_shared n=1 p=64 fec=off r=5
+PASS 2.998 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=5
+PASS 3.212 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=6
+PASS 3.220 MiB/s
+RUN baseline native_shared n=1 p=64 fec=off r=6
+PASS 2.901 MiB/s
+RUN baseline native_shared n=1 p=64 fec=off r=7
+PASS 2.946 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=7
+PASS 2.840 MiB/s
+RUN candidate native_shared n=1 p=64 fec=off r=8
+PASS 3.174 MiB/s
+RUN baseline native_shared n=1 p=64 fec=off r=8
+PASS 3.249 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=1
+PASS 3.216 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=1
+PASS 1.266 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=2
+PASS 1.034 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=2
+PASS 2.989 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=3
+PASS 3.181 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=3
+PASS 3.080 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=4
+PASS 3.030 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=4
+PASS 3.225 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=5
+PASS 3.167 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=5
+PASS 3.176 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=6
+PASS 3.098 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=6
+PASS 2.944 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=7
+PASS 3.236 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=7
+PASS 3.165 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=off r=8
+PASS 3.054 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=off r=8
+PASS 3.164 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=1
+PASS 3.167 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=1
+PASS 3.082 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=2
+PASS 2.902 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=2
+PASS 3.329 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=3
+PASS 3.316 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=3
+PASS 3.279 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=4
+PASS 3.320 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=4
+PASS 1.959 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=5
+PASS 3.296 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=5
+PASS 3.274 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=6
+PASS 3.320 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=6
+PASS 3.288 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=7
+PASS 3.369 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=7
+PASS 3.359 MiB/s
+RUN candidate native_shared n=1 p=64 fec=on r=8
+PASS 3.254 MiB/s
+RUN baseline native_shared n=1 p=64 fec=on r=8
+PASS 3.293 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=1
+PASS 3.286 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=1
+PASS 3.214 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=2
+PASS 1.289 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=2
+PASS 3.314 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=3
+PASS 3.325 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=3
+PASS 3.323 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=4
+PASS 3.371 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=4
+PASS 2.586 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=5
+PASS 3.195 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=5
+PASS 3.195 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=6
+PASS 3.084 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=6
+PASS 2.556 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=7
+PASS 2.956 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=7
+PASS 2.659 MiB/s
+RUN candidate native_isolated n=1 p=64 fec=on r=8
+PASS 3.330 MiB/s
+RUN baseline native_isolated n=1 p=64 fec=on r=8
+PASS 3.251 MiB/s
+RUN baseline native_shared n=1 p=1024 fec=off r=1
+PASS 29.119 MiB/s
+RUN candidate native_shared n=1 p=1024 fec=off r=1
+PASS 30.185 MiB/s
+RUN candidate native_shared n=1 p=1024 fec=off r=2
+PASS 29.842 MiB/s
+RUN baseline native_shared n=1 p=1024 fec=off r=2
+PASS 29.082 MiB/s
+RUN baseline native_shared n=1 p=1024 fec=off r=3

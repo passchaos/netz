@@ -376,3 +376,31 @@ original native_cc bulk 0.8312 (followup crossing 0.9797). See
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+Deferred partial-group FEC parity and compact receiver storage additionally pass
+303 Debug and 307 ReleaseFast/official-C tests, public authenticated FEC echo,
+both optimized peers and all 73 original offsets (Owner 848, Peer 4960,
+Encoder 176); `policy.State` grows from 120 to 128 bytes in the existing frame
+tail. Stable clean runtime partial groups defer sealing to ACK or retention-safe
+batch deadlines, clean deferred groups with at most one unacknowledged record
+use proportional parity, and receiver groups use compact rounded on-demand
+storage with delivered-parity skipping. All 1,360 primary and 576 followup
+transfers pass independent checks; the preserved full-storage attempt retains
+its RSS regression. Pinned Go scaling has 28/32 throughput (4 crossing, 0
+losses), 32/32 p50, 17/32 p99 (15 crossing, 0 losses), 32/32 CPU and 32/32 RSS
+wins, with wire 8 wins/24 losses; N256/FEC1024 shared throughput is 1.9580
+(1.812-1.983) with p99 2.014, CPU 1.667, RSS 2.362 and wire win 1.162, while
+isolated is 1.6233 (1.582-1.708). Native N256/FEC64 shared proves 1.3093 (wire
+1.3152) and isolated 1.1745; N256/FEC1024 shared proves 1.5528 (followup 1.5521,
+wire 1.9541) and isolated 1.2508 (followup 1.2705, wire 1.7526); N64/FEC1024
+shared primary p99 loss did not repeat (followup 1.287). Retained costs remain
+explicit: N256/FEC1024 RSS 0.894 shared/0.944 isolated, burst/loss echo p99
+15-25 ms worse (followup burst3 0.5577/0.5126, loss1 0.6368/0.7505, still better
+than Go's 195/50 ms), N64/FEC64 shared followup wire 0.989, tiny N1/N8 FEC-off
+RSS costs about 0.2%, RTT20 echo wire 10.761 versus Go 8.905, RTT20 bulk
+followup crossing 1.0084 and Go wire 24/32 losses; ordinary native bulk is all
+crossing. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-18/deferred-partial-fec/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.

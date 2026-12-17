@@ -1,5 +1,41 @@
 # KCP goal continuation
 
+## Deferred partial-group FEC parity checkpoint (2026-12-18)
+
+Stable clean runtime partial FEC groups now defer their 5 ms seal to an ACK or
+retention-safe batch deadline, while cold/unstable/lossy paths keep prompt
+parity; clean deferred partial groups with at most one unacknowledged record use
+proportional parity and acknowledged groups emit one retention-releasing parity.
+Receiver groups use compact rounded on-demand storage and skip parity bytes when
+all actual data was delivered. Wire framing, profiles, authentication and all
+73 original offsets (Owner 848, Peer 4960, Encoder 176) are unchanged;
+`policy.State` grows 120 to 128 bytes in the existing frame tail.
+
+303 Debug and 307 ReleaseFast/official-C tests, public authenticated FEC echo,
+both optimized peers and layout checks pass. All 1,360 primary and 576 followup
+transfers pass independent checks; the preserved full-storage v1 attempt retains
+its RSS regression. Pinned Go scaling has 28/32 throughput (4 crossing, 0
+losses), 32/32 p50, 17/32 p99 (15 crossing, 0 losses), 32/32 CPU and 32/32 RSS
+wins, wire 8 wins/24 losses; N256/FEC1024 shared is 1.9580 (1.812-1.983) with
+p99 2.014, CPU 1.667, RSS 2.362 and wire win 1.162, isolated 1.6233
+(1.582-1.708). Native N256/FEC64 shared proves 1.3093 (wire 1.3152), isolated
+1.1745; N256/FEC1024 shared proves 1.5528 (followup 1.5521, wire 1.9541),
+isolated 1.2508 (followup 1.2705, wire 1.7526); N64/FEC1024 shared primary p99
+loss did not repeat (followup 1.287). RTT20 echo UDP bytes drop from 68,109 to
+41,072; stock-Go RTT20 bulk followup crosses 1.0084 with CPU/RSS wins and
+burst3 echo p99 wins 3.5958. Retained costs: N256/FEC1024 RSS 0.894/0.944,
+burst/loss echo p99 15-25 ms worse (followup burst3 0.5577/0.5126, loss1
+0.6368/0.7505; still better than Go 195/50 ms), N64/FEC64 shared followup wire
+0.989, tiny N1/N8 FEC-off RSS ~0.2%, RTT20 echo wire 10.761 versus Go 8.905,
+Go wire 24/32 losses, and all ordinary native bulk intervals crossing. See
+[deferred partial FEC evidence](../evidence/kcp_leadership/2026-12-18/deferred-partial-fec/README.md).
+
+The whole strongest-KCP objective stays active. Next refine the impaired-link
+p99 versus wire tradeoff, reduce N256/FEC1024 RSS, close the retained Go wire
+and RTT20 echo wire gaps, and continue pacing/adaptation, official ikcp/QUIC
+comparisons and every current-platform security/lifecycle/resource/service gate
+in ACCEPTANCE.md.
+
 ## Shared targeted wait subscription checkpoint (2026-12-17)
 
 Broadcast endpoints configured with `max_connections > 128` now allocate the

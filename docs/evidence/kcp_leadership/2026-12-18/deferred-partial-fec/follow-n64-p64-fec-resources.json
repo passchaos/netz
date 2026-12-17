@@ -1,0 +1,144 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/follow_n64_p64_fec/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 64,
+      "payload": 64,
+      "fec": true,
+      "shape": "native_isolated",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.028676523303104,
+          "wins": 13,
+          "ci95": [
+            1.0066390972802166,
+            1.0612090476576328
+          ],
+          "reference_median": 4.3856487213953725,
+          "candidate_median": 4.521991545849074
+        },
+        "p50_ms": {
+          "ratio": 1.0059255158484155,
+          "wins": 8,
+          "ci95": [
+            0.9897739954386104,
+            1.0265901819025944
+          ],
+          "reference_median": 0.85181,
+          "candidate_median": 0.8348979999999999
+        },
+        "p99_ms": {
+          "ratio": 1.2118830650798236,
+          "wins": 14,
+          "ci95": [
+            1.0769678475567428,
+            2.505746084584996
+          ],
+          "reference_median": 1.5656565,
+          "candidate_median": 1.2748475
+        },
+        "cpu_s": {
+          "ratio": 1.0235865398165873,
+          "wins": 13,
+          "ci95": [
+            1.0098990542269297,
+            1.034014364098675
+          ],
+          "reference_median": 0.1844065,
+          "candidate_median": 0.180081
+        },
+        "rss_kib": {
+          "ratio": 1.0609596086740885,
+          "wins": 16,
+          "ci95": [
+            1.056864337936637,
+            1.068498769483183
+          ],
+          "reference_median": 20772.0,
+          "candidate_median": 19498.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.008358688514334,
+          "wins": 13,
+          "ci95": [
+            1.0021217083425538,
+            1.0122736782948336
+          ],
+          "reference_median": 8.3427001953125,
+          "candidate_median": 8.273861083984375
+        }
+      }
+    },
+    {
+      "count": 64,
+      "payload": 64,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 0.9989834699560753,
+          "wins": 8,
+          "ci95": [
+            0.9761428692906295,
+            1.0197877132708537
+          ],
+          "reference_median": 6.3794627166636575,
+          "candidate_median": 6.421000244854291
+        },
+        "p50_ms": {
+          "ratio": 0.9960815334582035,
+          "wins": 7,
+          "ci95": [
+            0.9673590778812537,
+            1.015369739017559
+          ],
+          "reference_median": 0.5395265,
+          "candidate_median": 0.540611
+        },
+        "p99_ms": {
+          "ratio": 1.1001977001609635,
+          "wins": 13,
+          "ci95": [
+            1.0339664445119445,
+            1.1809274197490738
+          ],
+          "reference_median": 0.9797024999999999,
+          "candidate_median": 0.9141889999999999
+        },
+        "cpu_s": {
+          "ratio": 0.9974029432684626,
+          "wins": 5,
+          "ci95": [
+            0.989469859211554,
+            1.0133985736455144
+          ],
+          "reference_median": 0.126512,
+          "candidate_median": 0.12558350000000001
+        },
+        "rss_kib": {
+          "ratio": 1.1182022037356636,
+          "wins": 16,
+          "ci95": [
+            1.1167664670658684,
+            1.1194253217599521
+          ],
+          "reference_median": 14930.0,
+          "candidate_median": 13360.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9890940307187527,
+          "wins": 2,
+          "ci95": [
+            0.9861172205509419,
+            0.9986136242124509
+          ],
+          "reference_median": 8.173826904296876,
+          "candidate_median": 8.269873046875
+        }
+      }
+    }
+  ]
+}

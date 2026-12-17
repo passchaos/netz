@@ -54,7 +54,7 @@ test "every partial FEC size recovers bounded erasures from poisoned allocation 
             try group.recover();
             for (messages[0..real], 0..) |message, i| {
                 try std.testing.expect(group.present()[i]);
-                try std.testing.expectEqualSlices(u8, message, try packet.dataPayload(group.shards.?[i]));
+                try std.testing.expectEqualSlices(u8, message, try packet.dataPayload(group.shardBytes(i)));
             }
         }
     }

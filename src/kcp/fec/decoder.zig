@@ -73,7 +73,7 @@ pub const Decoder = struct {
         const real = if (g.real == 0) g.data else g.real;
         for (0..real) |i| {
             if (!g.present()[i] or g.delivered()[i]) continue;
-            const bytes = try packet.dataPayload(g.storage.?[i * g.stride ..][0..g.stride]);
+            const bytes = try packet.dataPayload(g.shardBytes(i));
             const recovered = !g.physical()[i];
             try delivery.receive(delivery.context, bytes, recovered);
             g.delivered()[i] = true;

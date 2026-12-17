@@ -49,12 +49,14 @@ test "packet recovery leaves absent parity untouched across callback failure and
     _ = try decoder.push(capture.frame(1), 1, delivery);
     _ = try decoder.push(capture.frame(2), 1, delivery);
     const group = &decoder.groups.items[0];
-    const parity = group.storage.?[5 * group.stride ..][0..group.stride];
-    @memset(parity, 0xa5);
+    try std.testing.expect(group.data_bytes != null);
+    try std.testing.expectEqual(@as(usize, 0), group.shardBytes(5).len);
+    try std.testing.expect(!group.present()[5]);
     try std.testing.expectError(error.InjectedDeliveryFailure, decoder.push(capture.frame(3), 2, delivery));
     try std.testing.expect(group.present()[0]);
     try std.testing.expect(!group.present()[5]);
-    for (parity) |byte| try std.testing.expectEqual(@as(u8, 0xa5), byte);
+    try std.testing.expectEqual(@as(usize, 0), group.shardBytes(5).len);
+    try std.testing.expect(group.shardBytes(0).len > 0);
     try std.testing.expect(!group.completed);
     try std.testing.expectEqual(@as(usize, 2), received.physical);
     try std.testing.expectEqual(@as(usize, 0), received.recovered);

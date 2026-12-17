@@ -1,0 +1,160 @@
+{
+  "source_commit": "266660402c2ee88ba93dc59d22b1bbfab9793383",
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "stages": [
+    "native",
+    "go",
+    "echo",
+    "stock_go",
+    "bulk"
+  ],
+  "commands": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-shared-subscription-scaling",
+      "zig-out/bin/netz-kcp-deferred-fec-scaling",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/native"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/run.py",
+      "zig-out/bin/netz-kcp-deferred-fec-scaling",
+      "zig-out/bin/kcp-go-scaling-verified",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/go"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-shared-subscription-production",
+      "zig-out/bin/netz-kcp-deferred-fec-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/echo"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-deferred-fec-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "8",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_rate10",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--cases",
+      "echo",
+      "bulk",
+      "--fec",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/stock-go"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-shared-subscription-production",
+      "zig-out/bin/netz-kcp-deferred-fec-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/bulk"
+    ]
+  },
+  "checks": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/native/results.json",
+      "--qualification"
+    ],
+    "native_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/native/results.json"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/go/results.json",
+      "--qualification"
+    ],
+    "go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/go/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/stock-go/results.json",
+      "--qualification"
+    ],
+    "stock_go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/stock-go/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/deferred-partial-fec/bulk/results.json"
+    ]
+  }
+}

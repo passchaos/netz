@@ -87,6 +87,7 @@ pub const Encoder = struct {
         try parameters.validate(self.config.data_shards);
         self.policyState().policy = parameters;
         self.policyState().tail_at = null;
+        self.policyState().defer_at = null;
         self.policyState().link.clear();
         self.policyState().partial.reset();
     }
@@ -116,6 +117,7 @@ pub const Encoder = struct {
         const state = self.policyState();
         state.link.clear();
         state.tail_at = null;
+        state.defer_at = null;
         state.partial.reset();
     }
     /// A failed output is treated as a lost datagram; its group/index is never
@@ -124,6 +126,7 @@ pub const Encoder = struct {
         if (payload.len == 0 or payload.len > self.config.max_payload) return error.InvalidFecPayload;
         if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
         const state = self.policyState();
+        state.defer_at = null;
         state.acknowledged.observe(payload);
         if (self.count == 0) {
             state.last_gap_ms = 0;
@@ -163,7 +166,9 @@ pub const Encoder = struct {
     }
     pub fn check(self: *const Encoder, now_ms: u32) ?u32 {
         if (self.count == 0) return null;
-        if (self.policyState().tail_at) |at| return if (packet.diff(now_ms, at) >= 0) now_ms else at;
+        const state = self.policyState();
+        if (state.defer_at) |at| return if (packet.diff(now_ms, at) >= 0) now_ms else at;
+        if (state.tail_at) |at| return if (packet.diff(now_ms, at) >= 0) now_ms else at;
         if (self.parity_ready or self.count == self.config.data_shards) return now_ms;
         const deadline = self.first_at.? +% self.config.max_group_age_ms;
         return if (packet.diff(now_ms, deadline) >= 0) now_ms else deadline;

@@ -24,6 +24,7 @@ pub const State = struct {
     acknowledged: @import("acknowledged.zig").State = .{},
     parity_limit: u8 = 0,
     tail_at: ?u32 align(1) = null,
+    defer_at: ?u32 align(1) = null,
     link: @import("parity/link.zig").State align(1) = .{},
     feedback: @import("parity/feedback.zig").State align(1) = .{},
     partial: @import("parity/partial.zig").State align(1) = .{},

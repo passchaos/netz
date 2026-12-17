@@ -1,0 +1,202 @@
+diff --git a/src/kcp/fec/encoder.zig b/src/kcp/fec/encoder.zig
+index 58a86f97f..5082f3465 100644
+--- a/src/kcp/fec/encoder.zig
++++ b/src/kcp/fec/encoder.zig
+@@ -87,6 +87,7 @@ pub const Encoder = struct {
+         try parameters.validate(self.config.data_shards);
+         self.policyState().policy = parameters;
+         self.policyState().tail_at = null;
++        self.policyState().defer_at = null;
+         self.policyState().link.clear();
+         self.policyState().partial.reset();
+     }
+@@ -116,6 +117,7 @@ pub const Encoder = struct {
+         const state = self.policyState();
+         state.link.clear();
+         state.tail_at = null;
++        state.defer_at = null;
+         state.partial.reset();
+     }
+     /// A failed output is treated as a lost datagram; its group/index is never
+@@ -124,6 +126,7 @@ pub const Encoder = struct {
+         if (payload.len == 0 or payload.len > self.config.max_payload) return error.InvalidFecPayload;
+         if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
+         const state = self.policyState();
++        state.defer_at = null;
+         state.acknowledged.observe(payload);
+         if (self.count == 0) {
+             state.last_gap_ms = 0;
+@@ -163,7 +166,9 @@ pub const Encoder = struct {
+     }
+     pub fn check(self: *const Encoder, now_ms: u32) ?u32 {
+         if (self.count == 0) return null;
+-        if (self.policyState().tail_at) |at| return if (packet.diff(now_ms, at) >= 0) now_ms else at;
++        const state = self.policyState();
++        if (state.defer_at) |at| return if (packet.diff(now_ms, at) >= 0) now_ms else at;
++        if (state.tail_at) |at| return if (packet.diff(now_ms, at) >= 0) now_ms else at;
+         if (self.parity_ready or self.count == self.config.data_shards) return now_ms;
+         const deadline = self.first_at.? +% self.config.max_group_age_ms;
+         return if (packet.diff(now_ms, deadline) >= 0) now_ms else deadline;
+diff --git a/src/kcp/fec/parity/mod.zig b/src/kcp/fec/parity/mod.zig
+index baf1f4211..2e2bc5079 100644
+--- a/src/kcp/fec/parity/mod.zig
++++ b/src/kcp/fec/parity/mod.zig
+@@ -71,6 +71,7 @@ fn complete(self: *Encoder, state: *align(1) policy.State) void {
+     state.acknowledged.reset();
+     state.parity_limit = 0;
+     state.tail_at = null;
++    state.defer_at = null;
+ }
+ pub fn retireAcknowledged(self: *Encoder) void {
+     const state = policy.state(self.frame);
+@@ -82,6 +83,7 @@ fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !v
+     if (self.count == 0) return;
+     // Once output resumes, a failure must retain ordinary retry semantics.
+     state.tail_at = null;
++    state.defer_at = null;
+     const emit_parity = self.parity_ready or enabled(self, state);
+     if (emit_parity) {
+         if (!self.parity_ready) try prepare(self, state, plannedLimit(self, state, adaptive));
+@@ -93,12 +95,21 @@ fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !v
+     }
+     complete(self, state);
+ }
++fn cleanDeferredPartial(self: *const Encoder, state: *align(1) const policy.State, now_ms: u32) bool {
++    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap != 0) return false;
++    if (self.count == 0 or self.count >= self.config.data_shards) return false;
++    const age = packet.diff(now_ms, state.partial.last_at);
++    if (age < 0 or age > 1000) return false;
++    if (!state.acknowledged.known or state.acknowledged.end == null or state.acknowledged.prefix == null) return false;
++    const missing = packet.diff(state.acknowledged.end.?, state.acknowledged.prefix.?);
++    return missing >= 0 and missing <= 1;
++}
+ pub fn finish(self: *Encoder) !void {
+     return finishLimit(self, policy.state(self.frame), false);
+ }
+ pub fn finishAdaptive(self: *Encoder, now_ms: u32) !void {
+     const state = policy.state(self.frame);
+-    return finishLimit(self, state, partialEligible(self, state, now_ms));
++    return finishLimit(self, state, partialEligible(self, state, now_ms) or cleanDeferredPartial(self, state, now_ms));
+ }
+ pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
+     if (self.count == 0) return;
+diff --git a/src/kcp/fec/policy.zig b/src/kcp/fec/policy.zig
+index 46c61e08c..ef4db964a 100644
+--- a/src/kcp/fec/policy.zig
++++ b/src/kcp/fec/policy.zig
+@@ -24,6 +24,7 @@ pub const State = struct {
+     acknowledged: @import("acknowledged.zig").State = .{},
+     parity_limit: u8 = 0,
+     tail_at: ?u32 align(1) = null,
++    defer_at: ?u32 align(1) = null,
+     link: @import("parity/link.zig").State align(1) = .{},
+     feedback: @import("parity/feedback.zig").State align(1) = .{},
+     partial: @import("parity/partial.zig").State align(1) = .{},
+diff --git a/src/kcp/runtime/protection/feedback/mod.zig b/src/kcp/runtime/protection/feedback/mod.zig
+index 4cf12fc28..b92a71cd4 100644
+--- a/src/kcp/runtime/protection/feedback/mod.zig
++++ b/src/kcp/runtime/protection/feedback/mod.zig
+@@ -43,7 +43,10 @@ pub fn report(peer: anytype, bytes: []const u8, now_ms: u32) void {
+     const encoder = if (peer.encoder) |*e| e else return;
+     const state = policy.state(encoder.frame);
+     if (state.feedback.report(value.id, value.gap, now_ms)) {
+-        if (value.gap > 0) state.partial.reset();
++        if (value.gap > 0) {
++            state.partial.reset();
++            state.defer_at = null;
++        }
+         if (state.feedback.remote_gap >= 2) encoder.noteRecovery();
+     }
+ }
+diff --git a/src/kcp/runtime/protection/mod.zig b/src/kcp/runtime/protection/mod.zig
+index 0ac4b9331..8b8159930 100644
+--- a/src/kcp/runtime/protection/mod.zig
++++ b/src/kcp/runtime/protection/mod.zig
+@@ -11,4 +11,5 @@ test {
+     _ = @import("policy_test.zig");
+     _ = @import("initial_test.zig");
+     _ = @import("partial_test.zig");
++    _ = @import("deferred_test.zig");
+ }
+diff --git a/src/kcp/runtime/protection/parity.zig b/src/kcp/runtime/protection/parity.zig
+index 726017a7a..5970b4c9e 100644
+--- a/src/kcp/runtime/protection/parity.zig
++++ b/src/kcp/runtime/protection/parity.zig
+@@ -8,10 +8,66 @@ const parity = @import("../../fec/parity/mod.zig");
+ fn delay(rtt: u32, variance: u32, retained_ms: u32, age_ms: u32) u32 {
+     return @min(rtt +| variance *| 2, (retained_ms -| age_ms) / 2);
+ }
++fn deferPartial(encoder: *fec.Encoder, session: *const Session, decoder: *const fec.Decoder, state: *align(1) policy.State, now_ms: u32) !bool {
++    if (encoder.count == 0 or encoder.parity_ready or encoder.count >= encoder.config.data_shards) {
++        state.defer_at = null;
++        return false;
++    }
++    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap != 0 or session.rtt_variance > encoder.config.max_group_age_ms) {
++        state.defer_at = null;
++        return false;
++    }
++    const first = encoder.first_at orelse return false;
++    const age = wire.diff(now_ms, first);
++    if (age < 0) return false;
++    if (age < encoder.config.max_group_age_ms) return true;
++    const retention = decoder.config.max_age_ms;
++    const margin = session.smoothed_rtt +| session.rtt_variance *| 2;
++    const safety = margin +| encoder.config.max_group_age_ms;
++    const batch_age = if (retention > safety) retention - safety else encoder.config.max_group_age_ms;
++    const batch_deadline = first +% batch_age;
++    const ack_age = margin +| encoder.config.max_group_age_ms;
++    const ack_deadline = state.last_push_at +% ack_age;
++    if (state.defer_at == null) {
++        if (wire.diff(now_ms, batch_deadline) >= 0) {
++            try encoder.update(now_ms);
++            return true;
++        }
++        if (state.acknowledged.delivered()) {
++            state.defer_at = batch_deadline;
++            return true;
++        }
++        const deadline = @min(ack_deadline, batch_deadline);
++        if (wire.diff(now_ms, deadline) >= 0) {
++            try encoder.update(now_ms);
++            return true;
++        }
++        state.defer_at = deadline;
++        return true;
++    }
++    const at = state.defer_at.?;
++    if (wire.diff(now_ms, at) < 0) return true;
++    state.defer_at = null;
++    if (wire.diff(now_ms, batch_deadline) >= 0) {
++        try encoder.update(now_ms);
++        return true;
++    }
++    if (state.acknowledged.delivered()) {
++        state.defer_at = batch_deadline;
++        return true;
++    }
++    if (wire.diff(now_ms, ack_deadline) >= 0) {
++        try encoder.update(now_ms);
++        return true;
++    }
++    state.defer_at = @min(ack_deadline, batch_deadline);
++    return true;
++}
+ pub fn update(encoder: *fec.Encoder, session: *const Session, decoder: *const fec.Decoder, now_ms: u32) !void {
+     const state = policy.state(encoder.frame);
+     if (state.link.transmissions(session.stats.timeout_retransmits +| session.stats.fast_retransmits)) {
+         state.tail_at = null;
++        state.defer_at = null;
+         state.feedback.invalidate();
+     }
+     if (encoder.count == 0) return;
+@@ -19,8 +75,10 @@ pub fn update(encoder: *fec.Encoder, session: *const Session, decoder: *const fe
+     if (session.rtt_variance > encoder.config.max_group_age_ms) {
+         state.link.clear();
+         state.tail_at = null;
++        state.defer_at = null;
+         return encoder.update(now_ms);
+     }
++    if (try deferPartial(encoder, session, decoder, state, now_ms)) return;
+     if (state.feedback.remote_gap == 0 and parity.partialEligible(encoder, state, now_ms)) return encoder.update(now_ms);
+     if (!state.link.ready(now_ms) or !state.feedback.ready(session.send_una, now_ms)) return encoder.update(now_ms);
+     const age = wire.diff(now_ms, encoder.first_at.?);

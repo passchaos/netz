@@ -43,7 +43,10 @@ pub fn report(peer: anytype, bytes: []const u8, now_ms: u32) void {
     const encoder = if (peer.encoder) |*e| e else return;
     const state = policy.state(encoder.frame);
     if (state.feedback.report(value.id, value.gap, now_ms)) {
-        if (value.gap > 0) state.partial.reset();
+        if (value.gap > 0) {
+            state.partial.reset();
+            state.defer_at = null;
+        }
         if (state.feedback.remote_gap >= 2) encoder.noteRecovery();
     }
 }

@@ -71,6 +71,7 @@ fn complete(self: *Encoder, state: *align(1) policy.State) void {
     state.acknowledged.reset();
     state.parity_limit = 0;
     state.tail_at = null;
+    state.defer_at = null;
 }
 pub fn retireAcknowledged(self: *Encoder) void {
     const state = policy.state(self.frame);
@@ -82,6 +83,7 @@ fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !v
     if (self.count == 0) return;
     // Once output resumes, a failure must retain ordinary retry semantics.
     state.tail_at = null;
+    state.defer_at = null;
     const emit_parity = self.parity_ready or enabled(self, state);
     if (emit_parity) {
         if (!self.parity_ready) try prepare(self, state, plannedLimit(self, state, adaptive));
@@ -93,12 +95,21 @@ fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !v
     }
     complete(self, state);
 }
+fn cleanDeferredPartial(self: *const Encoder, state: *align(1) const policy.State, now_ms: u32) bool {
+    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap != 0) return false;
+    if (self.count == 0 or self.count >= self.config.data_shards) return false;
+    const age = packet.diff(now_ms, state.partial.last_at);
+    if (age < 0 or age > 1000) return false;
+    if (!state.acknowledged.known or state.acknowledged.end == null or state.acknowledged.prefix == null) return false;
+    const missing = packet.diff(state.acknowledged.end.?, state.acknowledged.prefix.?);
+    return missing >= 0 and missing <= 1;
+}
 pub fn finish(self: *Encoder) !void {
     return finishLimit(self, policy.state(self.frame), false);
 }
 pub fn finishAdaptive(self: *Encoder, now_ms: u32) !void {
     const state = policy.state(self.frame);
-    return finishLimit(self, state, partialEligible(self, state, now_ms));
+    return finishLimit(self, state, partialEligible(self, state, now_ms) or cleanDeferredPartial(self, state, now_ms));
 }
 pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
     if (self.count == 0) return;

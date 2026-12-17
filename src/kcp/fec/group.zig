@@ -11,8 +11,12 @@ pub const Group = struct {
     stride: usize,
     codec: ?Codec,
     owns_codec: bool = true,
-    storage: ?[]u8,
-    shards: ?[][]u8,
+    /// Compact storage for received shards; parity/recovery builds equal-size
+    /// views without allocating an unused full shard matrix.
+    data_bytes: ?[]u8 = null,
+    data_used: usize = 0,
+    offsets: ?[]usize,
+    lengths: ?[]u32,
     flags: ?[]bool,
     real: u8 = 0,
     maximum_data_length: usize = 0,
@@ -31,15 +35,16 @@ pub const Group = struct {
         var codec = shared orelse try Codec.init(allocator, h.data, h.parity);
         errdefer if (shared == null) codec.deinit();
         const n = codec.total();
-        const storage = try allocator.alloc(u8, n * stride);
-        errdefer allocator.free(storage);
-        const shards = try allocator.alloc([]u8, n);
-        errdefer allocator.free(shards);
+        const offsets = try allocator.alloc(usize, n);
+        errdefer allocator.free(offsets);
+        @memset(offsets, 0);
+        const lengths = try allocator.alloc(u32, n);
+        errdefer allocator.free(lengths);
+        @memset(lengths, 0);
         const flags = try allocator.alloc(bool, 2 * n + h.data);
         errdefer allocator.free(flags);
         @memset(flags, false);
-        for (shards, 0..) |*s, i| s.* = storage[i * stride ..][0..stride];
-        return .{ .allocator = allocator, .id = h.group, .data = h.data, .parity = h.parity, .created_at = now, .stride = stride, .codec = codec, .owns_codec = shared == null, .storage = storage, .shards = shards, .flags = flags, .retained = cost(h.data, h.parity, stride) - (if (shared != null) n * h.data else 0) };
+        return .{ .allocator = allocator, .id = h.group, .data = h.data, .parity = h.parity, .created_at = now, .stride = stride, .codec = codec, .owns_codec = shared == null, .offsets = offsets, .lengths = lengths, .flags = flags, .retained = cost(h.data, h.parity, stride) - (if (shared != null) n * h.data else 0) };
     }
     pub fn present(self: *Group) []bool {
         return self.flags.?[0 .. @as(usize, self.data) + self.parity];
@@ -52,16 +57,47 @@ pub const Group = struct {
         const n = @as(usize, self.data) + self.parity;
         return self.flags.?[2 * n ..];
     }
+    fn shardMut(self: *Group, index: usize) []u8 {
+        const length = self.lengths.?[index];
+        if (length == 0) return &.{};
+        const offset = self.offsets.?[index];
+        return self.data_bytes.?[offset..][0..length];
+    }
+    pub fn shardBytes(self: *const Group, index: usize) []const u8 {
+        const length = self.lengths.?[index];
+        if (length == 0) return &.{};
+        const offset = self.offsets.?[index];
+        return self.data_bytes.?[offset..][0..length];
+    }
+    fn roundedCapacity(value: usize, maximum: usize) usize {
+        const rounded = (value + 1023) & ~@as(usize, 1023);
+        return @min(maximum, @max(rounded, value));
+    }
+    fn ensureCapacity(self: *Group, needed: usize, hint: usize) !void {
+        const current = if (self.data_bytes) |bytes| bytes.len else 0;
+        if (current >= needed) return;
+        const maximum = @as(usize, self.stride) * (@as(usize, self.data) + self.parity);
+        const capacity = roundedCapacity(@max(needed, hint), maximum);
+        const fresh = try self.allocator.alloc(u8, capacity);
+        errdefer self.allocator.free(fresh);
+        if (self.data_bytes) |old| {
+            @memcpy(fresh[0..self.data_used], old[0..self.data_used]);
+            self.allocator.free(old);
+        }
+        self.data_bytes = fresh;
+    }
     pub fn deinit(self: *Group) void {
         if (self.owns_codec) {
             if (self.codec) |*c| c.deinit();
         }
-        if (self.storage) |s| self.allocator.free(s);
-        if (self.shards) |s| self.allocator.free(s);
+        if (self.data_bytes) |bytes| self.allocator.free(bytes);
+        if (self.offsets) |offsets| self.allocator.free(offsets);
+        if (self.lengths) |lengths| self.allocator.free(lengths);
         if (self.flags) |s| self.allocator.free(s);
         self.codec = null;
-        self.storage = null;
-        self.shards = null;
+        self.data_bytes = null;
+        self.offsets = null;
+        self.lengths = null;
         self.flags = null;
         self.retained = 0;
     }
@@ -73,9 +109,8 @@ pub const Group = struct {
         }
         if (shard.len > self.stride) return error.InvalidFecPacket;
         if (self.physical()[h.index]) {
-            const previous = self.storage.?[@as(usize, h.index) * self.stride ..];
-            const length = if (h.index < self.data) std.mem.readInt(u16, previous[0..2], .little) else self.coding_length;
-            if (length != shard.len or !std.mem.eql(u8, previous[0..shard.len], shard)) return error.InvalidFecGroup;
+            const previous = self.shardBytes(h.index);
+            if (previous.len != shard.len or !std.mem.eql(u8, previous, shard)) return error.InvalidFecGroup;
             return;
         }
         if (h.index < self.data) {
@@ -86,34 +121,102 @@ pub const Group = struct {
         } else {
             if ((self.real > 0 and self.real != h.real_data) or (self.coding_length > 0 and self.coding_length != shard.len) or shard.len < self.maximum_data_length) return error.InvalidFecGroup;
             for (h.real_data..self.data) |i| if (self.physical()[i]) return error.InvalidFecGroup;
+            var all_delivered = true;
+            for (0..h.real_data) |i| {
+                if (!self.present()[i] or !self.delivered()[i]) {
+                    all_delivered = false;
+                    break;
+                }
+            }
             self.real = h.real_data;
             self.coding_length = shard.len;
+            if (all_delivered) return;
             for (self.real..self.data) |i| self.present()[i] = true;
         }
         if (self.physical()[h.index]) return;
-        const buffer = self.storage.?[@as(usize, h.index) * self.stride ..][0..self.stride];
-        @memcpy(buffer[0..shard.len], shard);
-        self.shards.?[h.index] = buffer[0..shard.len];
+        const total = @as(usize, self.data) + self.parity;
+        const maximum = @as(usize, self.stride) * total;
+        const slots: usize = if (h.index < self.data) self.data else total;
+        const hint = @min(maximum, (shard.len + 32) * slots);
+        try self.ensureCapacity(self.data_used + shard.len, hint);
+        const offset = self.data_used;
+        @memcpy(self.data_bytes.?[offset..][0..shard.len], shard);
+        self.offsets.?[h.index] = offset;
+        self.lengths.?[h.index] = @intCast(shard.len);
+        self.data_used += shard.len;
         self.present()[h.index] = true;
         self.physical()[h.index] = true;
     }
     pub fn recover(self: *Group) !void {
         if (self.completed or self.real == 0 or self.coding_length == 0) return;
+        const n = @as(usize, self.data) + self.parity;
         var count: usize = 0;
         for (self.present()) |yes| if (yes) {
             count += 1;
         };
         if (count < self.data) return;
-        for (self.shards.?, 0..) |*s, i| {
-            const buffer = self.storage.?[i * self.stride ..][0..self.coding_length];
-            if (i < self.real and self.present()[i] and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
-            s.* = buffer;
+        const length = self.coding_length;
+        const allocator = self.allocator;
+        var views: [256][]u8 = undefined;
+        var temps: [256][]u8 = undefined;
+        var temp_count: usize = 0;
+        defer for (temps[0..temp_count]) |bytes| allocator.free(bytes);
+        var reserved: [256]usize = undefined;
+        var reserved_count: usize = 0;
+        var committed = false;
+        defer if (!committed) {
+            for (reserved[0..reserved_count]) |index| {
+                self.offsets.?[index] = 0;
+                self.lengths.?[index] = 0;
+            }
+            self.data_used -= reserved_count * length;
+        };
+        var missing: usize = 0;
+        for (self.present()[0..self.real]) |yes| if (!yes) {
+            missing += 1;
+        };
+        if (missing > 0) {
+            try self.ensureCapacity(self.data_used + missing * length, missing * length);
+            for (self.present()[0..self.real], 0..) |yes, i| if (!yes) {
+                const offset = self.data_used;
+                self.data_used += length;
+                self.offsets.?[i] = offset;
+                self.lengths.?[i] = @intCast(length);
+                reserved[reserved_count] = i;
+                reserved_count += 1;
+            };
         }
-        // Virtual data buffers are read only by actual reconstruction. Fully
-        // delivered physical groups compact before recovery and need no zeros.
-        for (self.real..self.data) |i| @memset(self.shards.?[i], 0);
-        try self.codec.?.reconstructData(self.shards.?, self.present());
-        for (0..self.real) |i| _ = try packet.dataPayload(self.shards.?[i]);
+        const zero = try allocator.alloc(u8, length);
+        defer allocator.free(zero);
+        @memset(zero, 0);
+        for (0..n) |i| {
+            if (i < self.data) {
+                if (i >= self.real) {
+                    views[i] = zero;
+                } else if (!self.present()[i]) {
+                    views[i] = self.shardMut(i);
+                } else {
+                    const bytes = self.shardMut(i);
+                    if (bytes.len == length) {
+                        views[i] = bytes;
+                    } else if (bytes.len < length) {
+                        const padded = try allocator.alloc(u8, length);
+                        temps[temp_count] = padded;
+                        temp_count += 1;
+                        @memcpy(padded[0..bytes.len], bytes);
+                        @memset(padded[bytes.len..], 0);
+                        views[i] = padded;
+                    } else return error.InvalidFecGroup;
+                }
+            } else if (self.present()[i]) {
+                const bytes = self.shardMut(i);
+                if (bytes.len != length) return error.InvalidFecGroup;
+                views[i] = bytes;
+            } else views[i] = zero;
+        }
+        try self.codec.?.reconstructData(views[0..n], self.present());
+        committed = true;
+        for (0..self.real) |i| _ = try packet.dataPayload(self.shardBytes(i));
     }
     pub fn allDelivered(self: *Group) bool {
         if (self.completed) return true;
