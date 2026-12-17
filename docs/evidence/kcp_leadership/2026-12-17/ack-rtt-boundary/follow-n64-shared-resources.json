@@ -1,0 +1,144 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n64-shared/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 64,
+      "payload": 1024,
+      "fec": false,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 0.9910553762617991,
+          "wins": 7,
+          "ci95": [
+            0.9764487973179802,
+            1.0574604652628956
+          ],
+          "reference_median": 71.83693702648216,
+          "candidate_median": 72.24536397902204
+        },
+        "p50_ms": {
+          "ratio": 1.0057894257821105,
+          "wins": 9,
+          "ci95": [
+            0.9826122166114457,
+            1.0238798177950064
+          ],
+          "reference_median": 0.7790645,
+          "candidate_median": 0.7938885
+        },
+        "p99_ms": {
+          "ratio": 0.9388330240860832,
+          "wins": 6,
+          "ci95": [
+            0.7470119969981944,
+            1.2929363421186721
+          ],
+          "reference_median": 1.6645695,
+          "candidate_median": 1.5446135
+        },
+        "cpu_s": {
+          "ratio": 0.9887411751526797,
+          "wins": 6,
+          "ci95": [
+            0.9722915846557894,
+            1.0169087863560224
+          ],
+          "reference_median": 0.165374,
+          "candidate_median": 0.16892549999999998
+        },
+        "rss_kib": {
+          "ratio": 1.0003704390845551,
+          "wins": 9,
+          "ci95": [
+            0.9992589848091886,
+            1.0011127596439169
+          ],
+          "reference_median": 10800.0,
+          "candidate_median": 10796.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.000057793843204,
+          "wins": 11,
+          "ci95": [
+            0.9999919153844087,
+            1.0001271617412486
+          ],
+          "reference_median": 2.2837712097167966,
+          "candidate_median": 2.283626022338867
+        }
+      }
+    },
+    {
+      "count": 64,
+      "payload": 1024,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 0.992938716856093,
+          "wins": 6,
+          "ci95": [
+            0.9595452916152496,
+            1.0257049698980434
+          ],
+          "reference_median": 52.31743661369843,
+          "candidate_median": 52.08564938649963
+        },
+        "p50_ms": {
+          "ratio": 1.0110624824221577,
+          "wins": 10,
+          "ci95": [
+            0.9800748420096592,
+            1.0559790706748866
+          ],
+          "reference_median": 1.1367275000000001,
+          "candidate_median": 1.131348
+        },
+        "p99_ms": {
+          "ratio": 0.89261619750986,
+          "wins": 6,
+          "ci95": [
+            0.3259682425474187,
+            1.0731584904177751
+          ],
+          "reference_median": 1.9205969999999999,
+          "candidate_median": 2.1420865
+        },
+        "cpu_s": {
+          "ratio": 1.0021020801915674,
+          "wins": 8,
+          "ci95": [
+            0.9630955266334926,
+            1.0358293152939906
+          ],
+          "reference_median": 0.23917149999999998,
+          "candidate_median": 0.24161549999999998
+        },
+        "rss_kib": {
+          "ratio": 0.997110064280639,
+          "wins": 6,
+          "ci95": [
+            0.9947465195692146,
+            1.0027855062688724
+          ],
+          "reference_median": 15020.0,
+          "candidate_median": 15102.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.0009959548029892,
+          "wins": 9,
+          "ci95": [
+            0.987790099947661,
+            1.0098033832551194
+          ],
+          "reference_median": 3.5317952728271482,
+          "candidate_median": 3.5480487823486326
+        }
+      }
+    }
+  ]
+}

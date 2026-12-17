@@ -1,0 +1,14 @@
+diff --git a/src/kcp/receive.zig b/src/kcp/receive.zig
+index 29f5e2e24..ec5f32ddb 100644
+--- a/src/kcp/receive.zig
++++ b/src/kcp/receive.zig
+@@ -2,6 +2,9 @@
+ const std = @import("std");
+ const wire = @import("wire.zig");
+ const state = @import("state.zig");
++test {
++    _ = @import("receive_ack_test.zig");
++}
+ 
+ pub fn input(k: anytype, packet: []const u8) !void {
+     // Validate the complete datagram before changing state; malformed suffixes

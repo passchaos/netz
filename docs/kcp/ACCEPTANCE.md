@@ -236,3 +236,25 @@ Complete pinned Go scaling has 32/32 throughput and p50 wins, but isolated p99,
 rows still have explicit gaps. Both current upstream heads match the pins.
 The experimental checkpoint does not complete the full current-platform
 functionality/performance/security/lifecycle/resource/reference objective.
+
+
+Selected ACK receipt and successful packet-packing additionally pass 279 Debug
+and 283 ReleaseFast/official-C tests, public authenticated FEC echo and both
+optimized peers. Ten baseline failures prove unmatched/repeated RTT sampling,
+UNA-before-match and premature transmission metadata after output failure.
+The repair preserves valid cumulative samples, sequence/clock wrap, retry
+deadlines and the official conservative fast-ACK rule. Real connected UDP/AEAD
+with FEC off/on verifies unknown/genuine/duplicate/impossible ACKs and continued
+delivery. Final source/workload/dependency identities and all 73 original
+member offsets/848/4960/176 sizes are verified, with no added runtime field.
+All 1872 final transfers and independent checks pass; all 1904 earlier/final
+transfers, failed fixtures and unfavorable metrics remain in
+[the complete evidence](../evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/README.md).
+Native/echo original adverse intervals do not repeat in justified sixteen-pair
+checks, but bulk retains about 1.5-2% throughput and CPU costs. No strict
+all-resource improvement follows. Go scaling has 29/32 proven throughput wins;
+isolated p99 remains 50.96284 versus 14.10408 ms, shared FEC1024 CPU loses,
+pure RTT20 bulk loses 0.97624 and 25/32 scaling plus 11/13 service wire rows
+remain unfavorable. Both live upstream heads match the pins. Every remaining
+whole current-platform requirement above remains open; this experimental
+correctness checkpoint does not complete the strongest-KCP objective.

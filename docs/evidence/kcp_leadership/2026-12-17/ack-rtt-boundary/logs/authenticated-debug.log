@@ -1,0 +1,45 @@
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+test-kcp
++- run test 278 pass, 1 fail (279 total)
+error: 'kcp.runtime.ack_boundary_test.test.authenticated UDP unmatched duplicate and impossible ACKs preserve estimates and data' failed:
+       /nav_env/project-z/netz/src/kcp/runtime/types.zig:33:85: 0x152490f in validate (test)
+                   if (!std.meta.eql(self.fec_policy, @as(@TypeOf(self.fec_policy), .{}))) return error.FecDisabled;
+                                                                                           ^
+       /nav_env/project-z/netz/src/kcp/runtime/endpoint.zig:15:9: 0x152619f in bind (test)
+               try options.validate();
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/rates/test_support.zig:14:22: 0x167048b in init (test)
+               var server = try runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(0) }, connection_options);
+                            ^
+       /nav_env/project-z/netz/src/kcp/runtime/ack_boundary_test.zig:63:20: 0x17ebcdb in test.authenticated UDP unmatched duplicate and impossible ACKs preserve estimates and data (test)
+               var pair = try support.Pair.init(io, options);
+                          ^
+failed command: ./.zig-cache/o/84f68bc7ba47f1083ef3a0ff1b83d381/test --cache-dir=./.zig-cache --seed=0xdf3de79d --listen=-
+
+Build Summary: 10/12 steps succeeded (1 failed); 278/279 tests passed (1 failed)
+test-kcp transitive failure
++- run test 278 pass, 1 fail (279 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 10ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 34ms
+   +- compile exe netz-kcp-echo Debug native success 8s MaxRSS:903M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xdf3de79d -Z2a70d36a8f2ec490 test-kcp run-kcp-echo -Doptimize=Debug -j3 --summary all

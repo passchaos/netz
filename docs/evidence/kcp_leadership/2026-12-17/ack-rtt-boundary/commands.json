@@ -1,0 +1,444 @@
+{
+  "source_commit": "5cb7c8ad001aae0a7d45e5cd80f675ed0ad87e37",
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "checks": {
+    "full_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/full-scaling/results.json",
+      "--qualification"
+    ],
+    "full_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/full-scaling/results.json"
+    ],
+    "go_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/go-scaling/results.json",
+      "--qualification"
+    ],
+    "go_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/go-scaling/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/stock-go/results.json",
+      "--qualification"
+    ],
+    "stock_go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/stock-go/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/bulk/results.json"
+    ],
+    "final_critical_scaling": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/final-critical-scaling/results.json",
+      "--qualification"
+    ],
+    "final_critical_scaling_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/final-critical-scaling/results.json"
+    ],
+    "follow_n1_fec_shared": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n1-fec-shared/results.json",
+      "--qualification"
+    ],
+    "follow_n1_fec_shared_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n1-fec-shared/results.json"
+    ],
+    "follow_n8_fec_isolated": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n8-fec-isolated/results.json",
+      "--qualification"
+    ],
+    "follow_n8_fec_isolated_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n8-fec-isolated/results.json"
+    ],
+    "follow_n64_shared": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n64-shared/results.json",
+      "--qualification"
+    ],
+    "follow_n64_shared_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n64-shared/results.json"
+    ],
+    "follow_n256_no_fec_isolated": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-no-fec-isolated/results.json",
+      "--qualification"
+    ],
+    "follow_n256_no_fec_isolated_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-no-fec-isolated/results.json"
+    ],
+    "follow_n256_fec64_shared": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-fec64-shared/results.json",
+      "--qualification"
+    ],
+    "follow_n256_fec64_shared_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-fec64-shared/results.json"
+    ],
+    "follow_n256_1024_shared": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-1024-shared/results.json",
+      "--qualification"
+    ],
+    "follow_n256_1024_shared_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-1024-shared/results.json"
+    ],
+    "follow_echo_loopback": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-echo-loopback/results.json"
+    ],
+    "follow_echo_rate10": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-echo-rate10/results.json"
+    ],
+    "follow_bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-bulk/results.json"
+    ],
+    "follow_bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-bulk/results.json"
+    ]
+  },
+  "full_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/full-scaling"
+  ],
+  "go_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/run.py",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "zig-out/bin/kcp-go-scaling-verified",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/go-scaling"
+  ],
+  "echo": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-production",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/echo"
+  ],
+  "stock_go": [
+    "python3",
+    "tools/interop/kcp/production/run.py",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "zig-out/bin/kcp-go-production-baseline",
+    "--pairs",
+    "8",
+    "--conditions",
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5",
+    "--cases",
+    "echo",
+    "bulk",
+    "--fec",
+    "on",
+    "--congestion",
+    "on",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/stock-go"
+  ],
+  "bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-production",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "--pairs",
+    "8",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/bulk"
+  ],
+  "qualification_variant": "ack-rtt-authenticated; completed build exit0, matching source/dependencies/layout verified",
+  "final_critical_scaling": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/final-critical-scaling"
+  ],
+  "follow_n1_fec_shared": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "1",
+    "--payloads",
+    "64",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n1-fec-shared"
+  ],
+  "follow_n8_fec_isolated": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "8",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_isolated",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n8-fec-isolated"
+  ],
+  "follow_n64_shared": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "64",
+    "--payloads",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n64-shared"
+  ],
+  "follow_n256_no_fec_isolated": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "64",
+    "--fec",
+    "off",
+    "--shapes",
+    "native_isolated",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-no-fec-isolated"
+  ],
+  "follow_n256_fec64_shared": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "64",
+    "--fec",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-fec64-shared"
+  ],
+  "follow_n256_1024_shared": [
+    "python3",
+    "tools/interop/kcp/scaling/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-scaling",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling",
+    "--counts",
+    "256",
+    "--payloads",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "--pairs",
+    "16",
+    "--iterations",
+    "100",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-n256-1024-shared"
+  ],
+  "follow_echo_loopback": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-production",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "--pairs",
+    "16",
+    "--conditions",
+    "loopback",
+    "--payloads",
+    "1024",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-echo-loopback"
+  ],
+  "follow_echo_rate10": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-production",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "--pairs",
+    "16",
+    "--conditions",
+    "rtt20_rate10",
+    "--payloads",
+    "64",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-echo-rate10"
+  ],
+  "follow_bulk": [
+    "python3",
+    "tools/interop/kcp/production/compare_native.py",
+    "zig-out/bin/netz-kcp-ack-rtt-baseline-production",
+    "zig-out/bin/netz-kcp-ack-rtt-authenticated-production",
+    "--pairs",
+    "16",
+    "--output",
+    "docs/evidence/kcp_leadership/2026-12-17/ack-rtt-boundary/follow-bulk"
+  ],
+  "followup_stages": [
+    "follow_n1_fec_shared",
+    "follow_n8_fec_isolated",
+    "follow_n64_shared",
+    "follow_n256_no_fec_isolated",
+    "follow_n256_fec64_shared",
+    "follow_n256_1024_shared",
+    "follow_echo_loopback",
+    "follow_echo_rate10",
+    "follow_bulk"
+  ]
+}

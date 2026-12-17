@@ -1,0 +1,24 @@
+{
+  "production": {
+    "workload_sources": true,
+    "dependency_revisions": true,
+    "zig_version": true,
+    "build_zig_zon_sha256": true,
+    "notification_policy": true,
+    "optimize": true,
+    "candidate_binary_matches": true,
+    "baseline_binary_matches": true,
+    "final_source_matches_disk": true
+  },
+  "scaling": {
+    "workload_sources": true,
+    "dependency_revisions": true,
+    "zig_version": true,
+    "build_zig_zon_sha256": true,
+    "notification_policy": true,
+    "optimize": true,
+    "candidate_binary_matches": true,
+    "baseline_binary_matches": true,
+    "final_source_matches_disk": true
+  }
+}

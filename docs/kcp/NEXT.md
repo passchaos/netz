@@ -1020,3 +1020,38 @@ Policy-aware short-RTT FEC checkpoint (2026-12-17):
   Current source evidence and complete records are under
   2026-12-17/mixed-arq-proof/bounded-queries; SOURCE-AUDIT-NEXT.md requires direct
   evidence before additional repairs and records per-datagram ACK accounting.
+
+
+Selected ACK receipt and packet-packing checkpoint (2026-12-17):
+
+- Starting checkpoint is 5cb7c8ad001a. All ten direct baseline regressions fail
+  (268/278 pass): unmatched/retired/duplicate ACKs alter RTT, cumulative UNA
+  obscures the match, and failed preceding output marks an unpacked PUSH/retry
+  selected. Preserve both baseline runs and every corrected fixture source.
+- Match selected ACKs before UNA retirement; bound UNA by the transmitted
+  prefix and filter future fast-ACK signals while preserving the official
+  conservative timestamp rule. Plan transmission metadata and commit only
+  after successful packing. Nearby modules own ACK and transmission logic.
+- 279 Debug, 283 ReleaseFast/official-C, public authenticated FEC echo, both
+  optimized peers and all original 73 offsets/848/4960/176 sizes pass. Real UDP/
+  AEAD with FEC off/on verifies unknown, genuine, duplicate and impossible ACKs
+  plus continued data delivery. Final fixed binaries match preliminary bytes;
+  source/workload/dependency identity is independently audited.
+- All 1872 final primary/follow-up transfers pass; all 1904 earlier/final
+  transfers and every negative row remain under 2026-12-17/ack-rtt-boundary.
+  Native primary throughput has one win/four losses/27 crossing intervals.
+  Nine native and two echo rows receive sixteen-pair repeats; their original
+  unfavorable metrics do not repeat, but all costs/medians stay recorded.
+- Bulk follow-up retains FEC-immediate CPU loss and about 2% throughput loss;
+  ordinary congestion-controlled bulk additionally loses about 1.5% throughput
+  and 0.9% CPU. This is a correctness checkpoint with measured performance
+  costs, not a strict all-resource improvement. Profile actual bulk work before
+  assigning a mechanism, then qualify the existing public scheduling budget.
+- Current Go scaling has 29/32 throughput and 31/32 p50 wins. Shared FEC1024
+  throughput is uncertain and CPU loses; isolated p99 is 50.96284 versus
+  14.10408 ms. Pure RTT20 bulk loses 0.97624; 25/32 scaling and 11/13 service
+  wire intervals remain unfavorable. Both live upstream heads match the pins.
+- Commit/pull/reverify/push this experimental repair. The complete original
+  current-platform goal remains active, including isolated tails, core/bulk
+  costs, wire, pacing/adaptation, official ikcp/QUIC performance and all remaining
+  security/lifecycle/resource/service requirements in ACCEPTANCE.md.

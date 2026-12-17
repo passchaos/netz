@@ -1,0 +1,185 @@
+test-kcp
++- run test 268 pass, 10 fail (278 total)
+error: 'kcp.receive_ack_test.test.future ACK without any sent data cannot create an RTT sample' failed:
+       expected false, found true
+       Field sampled incorrect. expected false, found true
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14e3d33 in expectEqualDeepInner__anon_45260 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e2403 in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e2487 in expectEqualDeepInner__anon_45211 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14ecbc7 in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:39:5: 0x14ecc57 in test.future ACK without any sent data cannot create an RTT sample (test)
+           try std.testing.expectEqualDeep(before, Estimate.get(&s));
+           ^
+error: 'kcp.receive_ack_test.test.retired ACK does not change the established RTT estimate' failed:
+       expected 20, found 26
+       Field rtt incorrect. expected 20, found 26
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14d1c4f in expectEqualDeepInner__anon_42979 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e24df in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e254b in expectEqualDeepInner__anon_45211 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14ec86f in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:51:5: 0x14ec8ff in test.retired ACK does not change the established RTT estimate (test)
+           try std.testing.expectEqualDeep(before, Estimate.get(&s));
+           ^
+error: 'kcp.receive_ack_test.test.duplicate selective ACK above a pending hole cannot resample RTT' failed:
+       expected 20, found 26
+       Field rtt incorrect. expected 20, found 26
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14d1c4f in expectEqualDeepInner__anon_42979 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e24df in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e254b in expectEqualDeepInner__anon_45211 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14ec297 in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:63:5: 0x14ec31b in test.duplicate selective ACK above a pending hole cannot resample RTT (test)
+           try std.testing.expectEqualDeep(before, Estimate.get(&s));
+           ^
+error: 'kcp.receive_ack_test.test.valid ACK samples before cumulative UNA retires its matching segment' failed:
+       expected 20, found 26
+       Field rtt incorrect. expected 20, found 26
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14d1c4f in expectEqualDeepInner__anon_42979 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e24df in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e254b in expectEqualDeepInner__anon_45211 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14ebd3f in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:79:5: 0x14ebdcf in test.valid ACK samples before cumulative UNA retires its matching segment (test)
+           try std.testing.expectEqualDeep(before, Estimate.get(&s));
+           ^
+error: 'kcp.receive_ack_test.test.ACK membership and RTT remain valid across sequence and clock wrap' failed:
+       expected false, found true
+       Field sampled incorrect. expected false, found true
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14e3d33 in expectEqualDeepInner__anon_45260 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e2403 in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e2487 in expectEqualDeepInner__anon_45211 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14eb15b in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:92:5: 0x14eb20f in test.ACK membership and RTT remain valid across sequence and clock wrap (test)
+           try std.testing.expectEqualDeep(cold, Estimate.get(&s));
+           ^
+error: 'kcp.receive_ack_test.test.failure flushing ACKs does not mark a following unpacked PUSH transmitted' failed:
+       expected 0, found 1
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14e16ff in expectEqualInner__anon_45212 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x14eaa27 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:110:5: 0x14eaaf3 in test.failure flushing ACKs does not mark a following unpacked PUSH transmitted (test)
+           try std.testing.expectEqual(@as(u32, 0), s.send_buffer.items[0].transmissions);
+           ^
+error: 'kcp.receive_ack_test.test.failed packed prefix preserves untransmitted suffix and ignores its ACK' failed:
+       expected 0, found 1
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14e16ff in expectEqualInner__anon_45212 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x14e9f4f in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:124:5: 0x14ea017 in test.failed packed prefix preserves untransmitted suffix and ignores its ACK (test)
+           try std.testing.expectEqual(@as(u32, 0), s.send_buffer.items[1].transmissions);
+           ^
+error: 'kcp.receive_ack_test.test.failure before packing a resend preserves timeout and fast retry state' failed:
+       expected 10, found 300
+       Field timestamp incorrect. expected 10, found 300
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14d1c4f in expectEqualDeepInner__anon_42979 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e612b in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e619b in expectEqualDeepInner__anon_45470 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e588b in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:148:9: 0x14e5917 in test.failure before packing a resend preserves timeout and fast retry state (test)
+               try std.testing.expectEqualDeep(before, s.send_buffer.items[0]);
+               ^
+error: 'kcp.receive_ack_test.test.duplicate ACK in one datagram does not bias its valid RTT observations' failed:
+       expected 7, found 5
+       Field variance incorrect. expected 7, found 5
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14d1c4f in expectEqualDeepInner__anon_42979 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e25a3 in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e260f in expectEqualDeepInner__anon_45211 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e4f6f in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:175:5: 0x14e501f in test.duplicate ACK in one datagram does not bias its valid RTT observations (test)
+           try std.testing.expectEqualDeep(Estimate.get(&left), Estimate.get(&right));
+           ^
+error: 'kcp.receive_ack_test.test.invalid future ACK cannot mask a valid fast ACK in the same datagram' failed:
+       expected 20, found 19
+       Field rtt incorrect. expected 20, found 19
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:776:17: 0x14d1c4f in expectEqualDeepInner__anon_42979 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e24df in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:854:21: 0x14e254b in expectEqualDeepInner__anon_45211 (test)
+                           return e;
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:741:5: 0x14e1e7b in expectEqualDeep (test)
+           return expectEqualDeepInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/receive_ack_test.zig:196:5: 0x14e1f2b in test.invalid future ACK cannot mask a valid fast ACK in the same datagram (test)
+           try std.testing.expectEqualDeep(Estimate.get(&left), Estimate.get(&right));
+           ^
+failed command: ./.zig-cache/o/9f7675ac43021bb9cfd917d68f1e7aac/test --cache-dir=./.zig-cache --seed=0x815566e0 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 268/278 tests passed (10 failed)
+test-kcp transitive failure
++- run test 268 pass, 10 fail (278 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 8ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 7ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x815566e0 -Zd75866a59616294d test-kcp -Doptimize=Debug -j3 --summary all

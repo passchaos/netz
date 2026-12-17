@@ -1,0 +1,56 @@
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+test-kcp
++- run test 276 pass, 2 fail (278 total)
+error: 'kcp.configure_test.test.zero millisecond RTT remains a valid adaptive timeout sample' failed:
+       expected 10, found 200
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14e1aab in expectEqualInner__anon_45258 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x14ee3cf in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/configure_test.zig:84:5: 0x14ee44b in test.zero millisecond RTT remains a valid adaptive timeout sample (test)
+           try std.testing.expectEqual(@as(u32, 10), s.rx_rto);
+           ^
+error: 'kcp.receive.ack_test.test.failed packed prefix preserves untransmitted suffix and ignores its ACK' failed:
+       /nav_env/project-z/netz/src/kcp/receive.zig:17:56: 0x14d558f in input__anon_44270 (test)
+               if (wire.diff(h.unacknowledged, sent_end) > 0) return error.InvalidAcknowledgment;
+                                                              ^
+       /nav_env/project-z/netz/src/kcp/session.zig:140:13: 0x14d6ec7 in input (test)
+                   return err;
+                   ^
+       /nav_env/project-z/netz/src/kcp/session.zig:147:9: 0x14d6f93 in inputAt (test)
+               try self.input(packet);
+               ^
+       /nav_env/project-z/netz/src/kcp/receive/ack_test.zig:132:5: 0x14eabfb in test.failed packed prefix preserves untransmitted suffix and ignores its ACK (test)
+           try s.inputAt(&ack(2, 3, 50), 70);
+           ^
+failed command: ./.zig-cache/o/066230c9547e54aa35e8a722410e7ba8/test --cache-dir=./.zig-cache --seed=0xc04a4f19 --listen=-
+
+Build Summary: 10/12 steps succeeded (1 failed); 276/278 tests passed (2 failed)
+test-kcp transitive failure
++- run test 276 pass, 2 fail (278 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 7ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 31ms
+   +- compile exe netz-kcp-echo Debug native success 8s MaxRSS:908M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xc04a4f19 -Z540d9700ed8a061e test-kcp run-kcp-echo -Doptimize=Debug -j3 --summary all

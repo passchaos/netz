@@ -1,0 +1,104 @@
+{
+  "original_goal": "active",
+  "starting_commit": "5cb7c8ad001aae0a7d45e5cd80f675ed0ad87e37",
+  "previous_turn": "progress; completed commit pull reverify push at5cb7c8ad001a",
+  "baseline_first_tests": {
+    "passed": 268,
+    "total": 276,
+    "failed": 8
+  },
+  "baseline_complete_tests": {
+    "passed": 268,
+    "total": 278,
+    "failed": 10
+  },
+  "candidate_initial_debug": {
+    "passed": 276,
+    "total": 278,
+    "failed": 2,
+    "reason": "zero-RTT and retry fixtures corrected without weakening receipt guard"
+  },
+  "candidate_debug_tests": 278,
+  "candidate_debug_exit_code": 0,
+  "public_echo_exit_code": 0,
+  "candidate_build_session": 23487,
+  "candidate_build_status": "terminal; subprocess exit0 receipt and successful complete build log verified",
+  "planned_main_transfers": 1392,
+  "candidate_build_exit_code": 0,
+  "candidate_release_tests": 282,
+  "candidate_fixed": true,
+  "candidate_layout_matches": true,
+  "authenticated_initial": {
+    "session": 10422,
+    "status": "terminal",
+    "debug_exit_code": 1,
+    "passed": 278,
+    "total": 279,
+    "failure": "FEC-disabled fixture configured a FEC-specific policy; source and log preserved"
+  },
+  "authenticated_corrected": {
+    "session": 3013,
+    "status": "terminal",
+    "debug_exit_code": 0,
+    "debug_tests": 279,
+    "release_exit_code": 0,
+    "release_tests": 283,
+    "public_echo_exit_code": 0,
+    "optimized_builds_exit_code": 0
+  },
+  "final_qualification": {
+    "variant": "ack-rtt-authenticated",
+    "status": "terminal; all six stage/check/resource receipts exit0",
+    "planned_transfers": 1392,
+    "stages": {
+      "full_scaling": 512,
+      "go_scaling": 384,
+      "echo": 192,
+      "stock_go": 208,
+      "bulk": 64,
+      "final_critical_scaling": 32
+    },
+    "binary_matches_pre_integration": true,
+    "original_layout_matches": true,
+    "session": 53252,
+    "exit_code": 0,
+    "completed_transfers": 1392
+  },
+  "followup_qualification": {
+    "status": "terminal; all nine stage/check/resource receipts exit0",
+    "planned_transfers": 480,
+    "pairs": 16,
+    "reason": "all initial internal rows with unfavorable metric intervals; all four bulk protocols retain unchanged harness",
+    "stages": [
+      "follow_n1_fec_shared",
+      "follow_n8_fec_isolated",
+      "follow_n64_shared",
+      "follow_n256_no_fec_isolated",
+      "follow_n256_fec64_shared",
+      "follow_n256_1024_shared",
+      "follow_echo_loopback",
+      "follow_echo_rate10",
+      "follow_bulk"
+    ],
+    "initial_and_followup_samples_are_not_pooled": true,
+    "session": 28831,
+    "exit_code": 0,
+    "completed_transfers": 480
+  },
+  "verified_change": {
+    "debug_tests": 279,
+    "release_and_official_tests": 283,
+    "main_transfers": 1392,
+    "followup_transfers": 480,
+    "preintegration_transfers": 32,
+    "all_test_and_transfer_receipts_pass": true,
+    "original_hot_layouts_preserved": true,
+    "change_status": "verified; commit/pull/reverification/push pending",
+    "strict_all_resource_no_regression": false,
+    "bulk_followup_losses": {
+      "native_cc_throughput": 0.9852577518048256,
+      "native_fec_immediate_throughput": 0.9800972840718429
+    },
+    "industry_leadership_proven": false
+  }
+}

@@ -78,6 +78,9 @@ test "zero millisecond RTT remains a valid adaptive timeout sample" {
     try s.setTiming(1, 10, 2, false);
     try s.setMinimumRto(1);
     try std.testing.expectEqual(@as(u32, 200), s.rx_rto);
+    try s.send("rtt");
+    try s.update(10);
+    try std.testing.expectEqual(@as(usize, 1), s.send_buffer.items.len);
     var packet: [24]u8 = undefined;
     (kcp.wire.Header{ .conv = 42, .command = .ack, .window = 128, .timestamp = 10 }).encode(&packet);
     try s.inputAt(&packet, 10);

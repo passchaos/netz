@@ -2,6 +2,7 @@
 const std = @import("std");
 const wire = @import("wire.zig");
 const state = @import("state.zig");
+const acknowledgments = @import("receive/ack.zig");
 
 pub fn input(k: anytype, packet: []const u8) !void {
     // Validate the complete datagram before changing state; malformed suffixes
@@ -9,10 +10,11 @@ pub fn input(k: anytype, packet: []const u8) !void {
     if (packet.len < wire.overhead) return error.TruncatedPacket;
     var offset: usize = 0;
     var ack_count: usize = 0;
+    const sent_end = acknowledgments.transmittedEnd(k);
     while (offset < packet.len) {
         const h = try wire.Header.decode(packet[offset..]);
         if (h.conv != k.conv) return error.ConversationMismatch;
-        if (wire.diff(h.unacknowledged, k.send_next) > 0) return error.InvalidAcknowledgment;
+        if (wire.diff(h.unacknowledged, sent_end) > 0) return error.InvalidAcknowledgment;
         if (h.length > packet.len - offset - wire.overhead or
             (h.command != .push and (h.length != 0 or h.fragment != 0)) or
             (h.command == .push and h.fragment >= 128)) return error.InvalidLength;
@@ -29,27 +31,15 @@ pub fn input(k: anytype, packet: []const u8) !void {
         const h = try wire.Header.decode(packet[offset..]);
         const data = packet[offset + wire.overhead ..][0..h.length];
         k.remote_window = h.window;
-        var count: usize = 0;
-        for (k.send_buffer.items) |s| {
-            if (wire.diff(h.unacknowledged, s.sequence) <= 0) break;
-            count += 1;
-        }
-        state.discard(&k.send_buffer, k.allocator, count);
+        const receipt = acknowledgments.observe(k, h, sent_end);
+        state.discard(&k.send_buffer, k.allocator, receipt.prefix);
         state.shrink(k);
         switch (h.command) {
             .ack => {
-                const rtt = wire.diff(k.current, h.timestamp);
-                if (rtt >= 0) state.updateRtt(k, @intCast(rtt));
-                for (k.send_buffer.items, 0..) |s, i| {
-                    if (s.sequence == h.sequence) {
-                        k.allocator.free(s.data);
-                        _ = k.send_buffer.orderedRemove(i);
-                        break;
-                    }
-                    if (wire.diff(h.sequence, s.sequence) < 0) break;
-                }
-                state.shrink(k);
-                if (max_ack == null or (wire.diff(h.sequence, max_ack.?) > 0 and wire.diff(h.timestamp, latest_timestamp) > 0)) {
+                acknowledgments.consume(k, h, receipt);
+                if (receipt.signal and (max_ack == null or
+                    (wire.diff(h.sequence, max_ack.?) > 0 and wire.diff(h.timestamp, latest_timestamp) > 0)))
+                {
                     max_ack = h.sequence;
                     latest_timestamp = h.timestamp;
                 }

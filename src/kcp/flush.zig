@@ -3,6 +3,7 @@ const std = @import("std");
 const wire = @import("wire.zig");
 const state = @import("state.zig");
 const Writer = @import("output.zig").Writer;
+const transmission = @import("flush/transmission.zig");
 
 pub fn flush(k: anytype) !void {
     if (!k.updated) return;
@@ -55,39 +56,25 @@ pub fn flush(k: anytype) !void {
     var changed = false;
     var lost = false;
     for (k.send_buffer.items) |*s| {
-        var send = false;
-        if (s.transmissions == 0) {
-            send = true;
-            s.transmissions = 1;
-            s.rto = k.rx_rto;
-            s.resend_at = k.current +% s.rto +% (if (k.config.nodelay == 0) k.rx_rto / 8 else @as(u32, 0));
-        } else if (wire.diff(k.current, s.resend_at) >= 0) {
-            send = true;
-            s.transmissions +|= 1;
-            k.stats.timeout_retransmits += 1;
-            s.rto +|= if (k.config.nodelay == 0) @max(s.rto, k.rx_rto) else (if (k.config.nodelay == 1) s.rto else k.rx_rto) / 2;
-            // Keep serial-number deadlines in the unambiguous half range.
-            s.rto = @min(s.rto, 0x7fffffff);
-            s.resend_at = k.current +% s.rto;
-            lost = true;
-        } else if (k.config.fast_resend > 0 and s.fast_acks >= k.config.fast_resend and
-            (k.config.fast_limit == 0 or s.transmissions <= k.config.fast_limit))
-        {
-            send = true;
-            s.transmissions +|= 1;
-            s.fast_acks = 0;
-            s.resend_at = k.current +% s.rto;
-            k.stats.fast_retransmits += 1;
-            changed = true;
-        }
-        if (!send) continue;
-        s.timestamp = k.current;
+        const attempt = transmission.prepare(k, s.*) orelse continue;
         h.command = .push;
-        h.fragment = s.fragment;
-        h.sequence = s.sequence;
-        h.timestamp = s.timestamp;
-        h.length = @intCast(s.data.len);
-        try writer.append(k, h, s.data);
+        h.fragment = attempt.segment.fragment;
+        h.sequence = attempt.segment.sequence;
+        h.timestamp = attempt.segment.timestamp;
+        h.length = @intCast(attempt.segment.data.len);
+        try writer.append(k, h, attempt.segment.data);
+        s.* = attempt.segment;
+        switch (attempt.reason) {
+            .initial => {},
+            .timeout => {
+                k.stats.timeout_retransmits += 1;
+                lost = true;
+            },
+            .fast => {
+                k.stats.fast_retransmits += 1;
+                changed = true;
+            },
+        }
         k.stats.segments_sent += 1;
         if (s.transmissions >= k.config.dead_link) k.dead = true;
     }
