@@ -1,0 +1,6558 @@
+{
+  "trials": [
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 167816,
+          "received_bytes": 166552
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7179703,
+          "p50_ns": 69992,
+          "p99_ns": 91186,
+          "sent_bytes": 166552,
+          "received_bytes": 167816
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004593,
+          "system_s": 0.005214,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4196,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.009649,
+          "max_rss_kib": 17536,
+          "process_peak_rss_kib": 3888,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 6.800855829273161,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 168128,
+          "received_bytes": 167226
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7397789,
+          "p50_ns": 71872,
+          "p99_ns": 98168,
+          "sent_bytes": 167278,
+          "received_bytes": 168076
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.009644999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3936,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003036,
+          "system_s": 0.006887,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3904,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 6.600367353002364,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 168024,
+          "received_bytes": 167036
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7283406,
+          "p50_ns": 69612,
+          "p99_ns": 118103,
+          "sent_bytes": 167036,
+          "received_bytes": 167868
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.009396,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3908,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.009682999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3880,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 6.704023502191145,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 167868,
+          "received_bytes": 166673
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7451770,
+          "p50_ns": 72057,
+          "p99_ns": 113345,
+          "sent_bytes": 166673,
+          "received_bytes": 167868
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0050349999999999995,
+          "system_s": 0.004314999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3924,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.009497,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3892,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 6.552553956979349,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 167816,
+          "received_bytes": 166552
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7282564,
+          "p50_ns": 71047,
+          "p99_ns": 93130,
+          "sent_bytes": 166552,
+          "received_bytes": 167816
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0060409999999999995,
+          "system_s": 0.003426,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3928,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.009623999999999999,
+          "system_s": 0.0,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3892,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 6.704798612137154,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 168128,
+          "received_bytes": 167226
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7752616,
+          "p50_ns": 71389,
+          "p99_ns": 206317,
+          "sent_bytes": 167278,
+          "received_bytes": 168076
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.009498999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3916,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003253,
+          "system_s": 0.006503,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3916,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 6.298277252478389,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 168024,
+          "received_bytes": 166984
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7448288,
+          "p50_ns": 70982,
+          "p99_ns": 111742,
+          "sent_bytes": 167036,
+          "received_bytes": 167972
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006533,
+          "system_s": 0.00296,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3924,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0046949999999999995,
+          "system_s": 0.004914,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3892,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 6.555617210290472,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 167816,
+          "received_bytes": 166552
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 7355194,
+          "p50_ns": 71704,
+          "p99_ns": 95862,
+          "sent_bytes": 166552,
+          "received_bytes": 167816
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.009498999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3928,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0026379999999999997,
+          "system_s": 0.007821,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3888,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 6.638591041922211,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211482,
+          "received_bytes": 210386
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 8598912,
+          "p50_ns": 80066,
+          "p99_ns": 139632,
+          "sent_bytes": 210386,
+          "received_bytes": 211366
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0034649999999999998,
+          "system_s": 0.007318,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4216,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.007414,
+          "system_s": 0.0034779999999999998,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4188,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 5.678407338044627,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211356,
+          "received_bytes": 210368
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 8697247,
+          "p50_ns": 80112,
+          "p99_ns": 163474,
+          "sent_bytes": 210420,
+          "received_bytes": 211304
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0071519999999999995,
+          "system_s": 0.0035459999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4472,
+          "rss_samples": 48
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.010561,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4160,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 5.614204701786669,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211470,
+          "received_bytes": 210536
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 8508144,
+          "p50_ns": 75436,
+          "p99_ns": 137992,
+          "sent_bytes": 210536,
+          "received_bytes": 211470
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.010912999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4476,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002447,
+          "system_s": 0.008475,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4196,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 5.738986669713159,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211252,
+          "received_bytes": 210156
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 8804304,
+          "p50_ns": 78760,
+          "p99_ns": 136558,
+          "sent_bytes": 210156,
+          "received_bytes": 211252
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003756,
+          "system_s": 0.006454,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4204,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003627,
+          "system_s": 0.0076549999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4156,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 5.545938100274593,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211420,
+          "received_bytes": 210402
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 8789073,
+          "p50_ns": 77371,
+          "p99_ns": 145280,
+          "sent_bytes": 210402,
+          "received_bytes": 211420
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0052049999999999996,
+          "system_s": 0.005829,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4216,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.008907,
+          "system_s": 0.002698,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4176,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 5.555548918526448,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211252,
+          "received_bytes": 210156
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 9159206,
+          "p50_ns": 80658,
+          "p99_ns": 154696,
+          "sent_bytes": 210156,
+          "received_bytes": 211252
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.003476,
+          "system_s": 0.0073,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4216,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0054529999999999995,
+          "system_s": 0.005513,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4188,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 5.331043433240829,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211304,
+          "received_bytes": 210288
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 8577959,
+          "p50_ns": 78677,
+          "p99_ns": 148445,
+          "sent_bytes": 210288,
+          "received_bytes": 211252
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.010707,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4196,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005117,
+          "system_s": 0.0054529999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4184,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 5.69227773180077,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 211362,
+          "received_bytes": 210345
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 51200,
+          "checksum": 5722800,
+          "elapsed_ns": 8579810,
+          "p50_ns": 79075,
+          "p99_ns": 150567,
+          "sent_bytes": 210345,
+          "received_bytes": 211252
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.0034509999999999996,
+          "system_s": 0.007319999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4196,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.002714,
+          "system_s": 0.008844,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4164,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 5.69104968524944,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935920,
+          "received_bytes": 934794
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 15087867,
+          "p50_ns": 101029,
+          "p99_ns": 251207,
+          "sent_bytes": 934794,
+          "received_bytes": 935868
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010301,
+          "system_s": 0.0036249999999999998,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3948,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006678,
+          "system_s": 0.0072499999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3924,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 51.78001635353758,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935868,
+          "received_bytes": 934673
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 11549223,
+          "p50_ns": 95381,
+          "p99_ns": 165455,
+          "sent_bytes": 934673,
+          "received_bytes": 935868
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.007077,
+          "system_s": 0.007285,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3956,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.004686,
+          "system_s": 0.009112,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3920,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 67.64524332069786,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935920,
+          "received_bytes": 934794
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 15011615,
+          "p50_ns": 96668,
+          "p99_ns": 1389757,
+          "sent_bytes": 934794,
+          "received_bytes": 935920
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013456,
+          "system_s": 0.0,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3940,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0,
+          "system_s": 0.013568,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3908,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 52.04303467681525,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935920,
+          "received_bytes": 934742
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 15414379,
+          "p50_ns": 97427,
+          "p99_ns": 303060,
+          "sent_bytes": 934794,
+          "received_bytes": 935868
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.013753,
+          "system_s": 0.0,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3952,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006624,
+          "system_s": 0.007169999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3912,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 50.68319651411192,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935972,
+          "received_bytes": 934915
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 11642892,
+          "p50_ns": 102270,
+          "p99_ns": 221151,
+          "sent_bytes": 934915,
+          "received_bytes": 935972
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010242,
+          "system_s": 0.0032519999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3960,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.003292,
+          "system_s": 0.010386,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3920,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 67.10102610244947,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935972,
+          "received_bytes": 934863
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 20659623,
+          "p50_ns": 101371,
+          "p99_ns": 2905774,
+          "sent_bytes": 934915,
+          "received_bytes": 935920
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006828,
+          "system_s": 0.007071999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3956,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.008172,
+          "system_s": 0.005748,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3924,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 37.81530766558519,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935920,
+          "received_bytes": 934932
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 11597475,
+          "p50_ns": 98696,
+          "p99_ns": 257762,
+          "sent_bytes": 935036,
+          "received_bytes": 935868
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010365,
+          "system_s": 0.003338,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3948,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0044009999999999995,
+          "system_s": 0.008957,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3928,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 67.36380117223793,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 935972,
+          "received_bytes": 934863
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 17546570,
+          "p50_ns": 100427,
+          "p99_ns": 2471056,
+          "sent_bytes": 934915,
+          "received_bytes": 935920
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.010842,
+          "system_s": 0.002845,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3948,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.009391,
+          "system_s": 0.004402,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 3920,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 44.5243714298578,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1209820,
+          "received_bytes": 1208802
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 12923202,
+          "p50_ns": 112446,
+          "p99_ns": 234466,
+          "sent_bytes": 1208802,
+          "received_bytes": 1209820
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.004979,
+          "system_s": 0.010288,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4240,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.006167,
+          "system_s": 0.009212999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4204,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 60.453283946192286,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1209993,
+          "received_bytes": 1208922
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 12742959,
+          "p50_ns": 114066,
+          "p99_ns": 211770,
+          "sent_bytes": 1208974,
+          "received_bytes": 1209941
+        }
+      },
+      "resources": {
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.011342999999999999,
+          "system_s": 0.0036769999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4212,
+          "rss_samples": 50
+        },
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.007267,
+          "system_s": 0.007555999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4232,
+          "rss_samples": 49
+        }
+      },
+      "aggregate_mib_s": 61.30836644769869,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1209704,
+          "received_bytes": 1208688
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 12554699,
+          "p50_ns": 115196,
+          "p99_ns": 209928,
+          "sent_bytes": 1208688,
+          "received_bytes": 1209704
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.011229,
+          "system_s": 0.003655,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4232,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.01141,
+          "system_s": 0.003724,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4204,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 62.22769657799044,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1209767,
+          "received_bytes": 1208671
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 12991055,
+          "p50_ns": 113613,
+          "p99_ns": 238141,
+          "sent_bytes": 1208671,
+          "received_bytes": 1209767
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.005804,
+          "system_s": 0.009353,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4220,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0061389999999999995,
+          "system_s": 0.009236,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4200,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 60.13753309488721,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1209710,
+          "received_bytes": 1208613
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 14349589,
+          "p50_ns": 111399,
+          "p99_ns": 706989,
+          "sent_bytes": 1208613,
+          "received_bytes": 1209710
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.015234,
+          "system_s": 0.0,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4500,
+          "rss_samples": 49
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.015144,
+          "system_s": 0.0,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4196,
+          "rss_samples": 50
+        }
+      },
+      "aggregate_mib_s": 54.44406804961452,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1210103,
+          "received_bytes": 1209174
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 15690104,
+          "p50_ns": 120150,
+          "p99_ns": 454264,
+          "sent_bytes": 1209226,
+          "received_bytes": 1210051
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.006111,
+          "system_s": 0.009425,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4236,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.007708,
+          "system_s": 0.007659999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4204,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 49.79253164924847,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1210153,
+          "received_bytes": 1209245
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 13063436,
+          "p50_ns": 118964,
+          "p99_ns": 241698,
+          "sent_bytes": 1209297,
+          "received_bytes": 1210101
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.012119999999999999,
+          "system_s": 0.003191,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4228,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.005814,
+          "system_s": 0.009370999999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4224,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 59.80432713108557,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 8,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1209767,
+          "received_bytes": 1208671
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 8,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 819200,
+          "checksum": 103796400,
+          "elapsed_ns": 15958774,
+          "p50_ns": 112845,
+          "p99_ns": 1033383,
+          "sent_bytes": 1208671,
+          "received_bytes": 1209767
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.009295,
+          "system_s": 0.006102,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4228,
+          "rss_samples": 50
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.012359,
+          "system_s": 0.003271,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 4212,
+          "rss_samples": 51
+        }
+      },
+      "aggregate_mib_s": 48.954261774745355,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 8
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1343828,
+          "received_bytes": 1335441
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 57054897,
+          "p50_ns": 496775,
+          "p99_ns": 1780113,
+          "sent_bytes": 1335441,
+          "received_bytes": 1343828
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.031435,
+          "system_s": 0.024184,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5252,
+          "rss_samples": 54
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.026462,
+          "system_s": 0.030258,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5212,
+          "rss_samples": 55
+        }
+      },
+      "aggregate_mib_s": 6.846476298081828,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1344400,
+          "received_bytes": 1336772
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 56264010,
+          "p50_ns": 504006,
+          "p99_ns": 2521510,
+          "sent_bytes": 1336772,
+          "received_bytes": 1344348
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.018571999999999998,
+          "system_s": 0.035955999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5316,
+          "rss_samples": 54
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.022387999999999998,
+          "system_s": 0.032396999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5248,
+          "rss_samples": 55
+        }
+      },
+      "aggregate_mib_s": 6.942715245500632,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1344400,
+          "received_bytes": 1336668
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 56685923,
+          "p50_ns": 509460,
+          "p99_ns": 2407731,
+          "sent_bytes": 1336772,
+          "received_bytes": 1344348
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.023736,
+          "system_s": 0.030619999999999998,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5224,
+          "rss_samples": 55
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.024662999999999997,
+          "system_s": 0.031306,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5196,
+          "rss_samples": 56
+        }
+      },
+      "aggregate_mib_s": 6.891040655719763,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1343880,
+          "received_bytes": 1335562
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 54792224,
+          "p50_ns": 489987,
+          "p99_ns": 2413194,
+          "sent_bytes": 1335562,
+          "received_bytes": 1343828
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.028745999999999997,
+          "system_s": 0.025086999999999998,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5256,
+          "rss_samples": 55
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.013193999999999999,
+          "system_s": 0.040921,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5208,
+          "rss_samples": 56
+        }
+      },
+      "aggregate_mib_s": 7.129205049242024,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1344452,
+          "received_bytes": 1336893
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 52132414,
+          "p50_ns": 501552,
+          "p99_ns": 646729,
+          "sent_bytes": 1336893,
+          "received_bytes": 1344452
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.024118,
+          "system_s": 0.030431999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5236,
+          "rss_samples": 54
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.027569999999999997,
+          "system_s": 0.027104999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5200,
+          "rss_samples": 55
+        }
+      },
+      "aggregate_mib_s": 7.492939037889172,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1344504,
+          "received_bytes": 1337014
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 51051783,
+          "p50_ns": 491912,
+          "p99_ns": 745989,
+          "sent_bytes": 1337014,
+          "received_bytes": 1344452
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.016909,
+          "system_s": 0.037628,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5248,
+          "rss_samples": 54
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.019636999999999998,
+          "system_s": 0.034027999999999996,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5224,
+          "rss_samples": 55
+        }
+      },
+      "aggregate_mib_s": 7.651544707067332,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1343880,
+          "received_bytes": 1335562
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 66961966,
+          "p50_ns": 526895,
+          "p99_ns": 4682544,
+          "sent_bytes": 1335562,
+          "received_bytes": 1343880
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.033599,
+          "system_s": 0.021679,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5328,
+          "rss_samples": 55
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.020933,
+          "system_s": 0.035396,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5216,
+          "rss_samples": 56
+        }
+      },
+      "aggregate_mib_s": 5.833535413222485,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1344296,
+          "received_bytes": 1337256
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 51203915,
+          "p50_ns": 492145,
+          "p99_ns": 726564,
+          "sent_bytes": 1337256,
+          "received_bytes": 1344036
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.017186,
+          "system_s": 0.037134,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5244,
+          "rss_samples": 54
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.023711,
+          "system_s": 0.030642,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5224,
+          "rss_samples": 55
+        }
+      },
+      "aggregate_mib_s": 7.628811195393946,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1708168,
+          "received_bytes": 1706135
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 85709299,
+          "p50_ns": 566321,
+          "p99_ns": 5124021,
+          "sent_bytes": 1706135,
+          "received_bytes": 1708168
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.039789,
+          "system_s": 0.030834,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7500,
+          "rss_samples": 58
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.023236999999999997,
+          "system_s": 0.045605,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7468,
+          "rss_samples": 59
+        }
+      },
+      "aggregate_mib_s": 4.557556817726394,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1686513,
+          "received_bytes": 1673371
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 64684280,
+          "p50_ns": 583803,
+          "p99_ns": 2479667,
+          "sent_bytes": 1673423,
+          "received_bytes": 1686461
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.023999,
+          "system_s": 0.040063999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7552,
+          "rss_samples": 56
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.017749,
+          "system_s": 0.045454999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7480,
+          "rss_samples": 56
+        }
+      },
+      "aggregate_mib_s": 6.038947948404156,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1736133,
+          "received_bytes": 1713213
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 85642609,
+          "p50_ns": 586220,
+          "p99_ns": 4790859,
+          "sent_bytes": 1713213,
+          "received_bytes": 1736133
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.025259999999999998,
+          "system_s": 0.043116999999999996,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7520,
+          "rss_samples": 57
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.033859,
+          "system_s": 0.033403999999999996,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7480,
+          "rss_samples": 58
+        }
+      },
+      "aggregate_mib_s": 4.5611057925617375,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1704689,
+          "received_bytes": 1698469
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 67462359,
+          "p50_ns": 582237,
+          "p99_ns": 2546881,
+          "sent_bytes": 1698469,
+          "received_bytes": 1704689
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.031952,
+          "system_s": 0.034795,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7532,
+          "rss_samples": 56
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.046258,
+          "system_s": 0.020751,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7484,
+          "rss_samples": 57
+        }
+      },
+      "aggregate_mib_s": 5.790265946674055,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1688696,
+          "received_bytes": 1679715
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 65142482,
+          "p50_ns": 555655,
+          "p99_ns": 2362110,
+          "sent_bytes": 1679715,
+          "received_bytes": 1688696
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.029032,
+          "system_s": 0.035946,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7488,
+          "rss_samples": 56
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.020014999999999998,
+          "system_s": 0.044274999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7464,
+          "rss_samples": 57
+        }
+      },
+      "aggregate_mib_s": 5.996470935817275,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1675700,
+          "received_bytes": 1680712
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 66251057,
+          "p50_ns": 587757,
+          "p99_ns": 2679762,
+          "sent_bytes": 1680764,
+          "received_bytes": 1675648
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.039640999999999996,
+          "system_s": 0.025765999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7512,
+          "rss_samples": 55
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.030591,
+          "system_s": 0.032386,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7468,
+          "rss_samples": 56
+        }
+      },
+      "aggregate_mib_s": 5.896132343971508,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1676846,
+          "received_bytes": 1679788
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 66362899,
+          "p50_ns": 580266,
+          "p99_ns": 1993838,
+          "sent_bytes": 1679788,
+          "received_bytes": 1676846
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.037718999999999996,
+          "system_s": 0.026531,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7564,
+          "rss_samples": 55
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.031896,
+          "system_s": 0.031935,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7476,
+          "rss_samples": 56
+        }
+      },
+      "aggregate_mib_s": 5.886195538263029,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 1688720,
+          "received_bytes": 1681523
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 409600,
+          "checksum": 46038400,
+          "elapsed_ns": 68674187,
+          "p50_ns": 581108,
+          "p99_ns": 2396333,
+          "sent_bytes": 1681523,
+          "received_bytes": 1688720
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.038359,
+          "system_s": 0.031407,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7500,
+          "rss_samples": 56
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.03847,
+          "system_s": 0.027953,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7472,
+          "rss_samples": 57
+        }
+      },
+      "aggregate_mib_s": 5.688090635860021,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7487672,
+          "received_bytes": 7479078
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 105915520,
+          "p50_ns": 856242,
+          "p99_ns": 4960825,
+          "sent_bytes": 7479078,
+          "received_bytes": 7487672
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.058643,
+          "system_s": 0.036871999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5428,
+          "rss_samples": 60
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.065673,
+          "system_s": 0.02539,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5380,
+          "rss_samples": 61
+        }
+      },
+      "aggregate_mib_s": 59.00929344443572,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7488608,
+          "received_bytes": 7481100
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 85223031,
+          "p50_ns": 821565,
+          "p99_ns": 1088975,
+          "sent_bytes": 7481256,
+          "received_bytes": 7488608
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.053231,
+          "system_s": 0.034394,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5420,
+          "rss_samples": 58
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.06480999999999999,
+          "system_s": 0.022935,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5388,
+          "rss_samples": 59
+        }
+      },
+      "aggregate_mib_s": 73.33698328565667,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7488816,
+          "received_bytes": 7481740
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 83490641,
+          "p50_ns": 801685,
+          "p99_ns": 1062595,
+          "sent_bytes": 7481740,
+          "received_bytes": 7488816
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.048476,
+          "system_s": 0.037487,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5444,
+          "rss_samples": 57
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.06257499999999999,
+          "system_s": 0.023336,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5396,
+          "rss_samples": 58
+        }
+      },
+      "aggregate_mib_s": 74.8586898500396,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7488088,
+          "received_bytes": 7480046
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 96628544,
+          "p50_ns": 850418,
+          "p99_ns": 4571793,
+          "sent_bytes": 7480046,
+          "received_bytes": 7488088
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.058426,
+          "system_s": 0.032681999999999996,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5420,
+          "rss_samples": 58
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.056562999999999995,
+          "system_s": 0.032329,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5372,
+          "rss_samples": 59
+        }
+      },
+      "aggregate_mib_s": 64.68068068996259,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7487204,
+          "received_bytes": 7477989
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 113085763,
+          "p50_ns": 843047,
+          "p99_ns": 5124652,
+          "sent_bytes": 7477989,
+          "received_bytes": 7487100
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.059026999999999996,
+          "system_s": 0.033318,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5420,
+          "rss_samples": 59
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.049558,
+          "system_s": 0.042121,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5404,
+          "rss_samples": 60
+        }
+      },
+      "aggregate_mib_s": 55.26778821839846,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7489284,
+          "received_bytes": 7482777
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 89966371,
+          "p50_ns": 858168,
+          "p99_ns": 1157513,
+          "sent_bytes": 7482829,
+          "received_bytes": 7489232
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.058073,
+          "system_s": 0.034949,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5492,
+          "rss_samples": 58
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.062396,
+          "system_s": 0.025800999999999998,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5392,
+          "rss_samples": 59
+        }
+      },
+      "aggregate_mib_s": 69.47040244626517,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7488036,
+          "received_bytes": 7479925
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 83482849,
+          "p50_ns": 822871,
+          "p99_ns": 1025910,
+          "sent_bytes": 7479925,
+          "received_bytes": 7487932
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.048785999999999996,
+          "system_s": 0.037697,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5456,
+          "rss_samples": 57
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.06312999999999999,
+          "system_s": 0.022128,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5388,
+          "rss_samples": 58
+        }
+      },
+      "aggregate_mib_s": 74.86567690089254,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 7487308,
+          "received_bytes": 7478179
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 85422638,
+          "p50_ns": 826713,
+          "p99_ns": 1180589,
+          "sent_bytes": 7478231,
+          "received_bytes": 7487256
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.053363999999999995,
+          "system_s": 0.034318999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5452,
+          "rss_samples": 57
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.053689,
+          "system_s": 0.03218,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 5392,
+          "rss_samples": 58
+        }
+      },
+      "aggregate_mib_s": 73.16561682396181,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10493459,
+          "received_bytes": 10449141
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 116969362,
+          "p50_ns": 1105411,
+          "p99_ns": 1900151,
+          "sent_bytes": 10449141,
+          "received_bytes": 10493459
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.084419,
+          "system_s": 0.034661,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7572,
+          "rss_samples": 60
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.08200099999999999,
+          "system_s": 0.033578,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7564,
+          "rss_samples": 61
+        }
+      },
+      "aggregate_mib_s": 53.43279550417655,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10774976,
+          "received_bytes": 10547892
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 116574427,
+          "p50_ns": 1020928,
+          "p99_ns": 4657118,
+          "sent_bytes": 10547892,
+          "received_bytes": 10774976
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.086769,
+          "system_s": 0.022343,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7528,
+          "rss_samples": 60
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.080214,
+          "system_s": 0.02984,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7500,
+          "rss_samples": 61
+        }
+      },
+      "aggregate_mib_s": 53.61381703381652,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10572553,
+          "received_bytes": 10563714
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 108454132,
+          "p50_ns": 1033539,
+          "p99_ns": 1716510,
+          "sent_bytes": 10563766,
+          "received_bytes": 10572501
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.068096,
+          "system_s": 0.042004,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7644,
+          "rss_samples": 58
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.055983,
+          "system_s": 0.052271,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7488,
+          "rss_samples": 59
+        }
+      },
+      "aggregate_mib_s": 57.62804869435496,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10630020,
+          "received_bytes": 10695224
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 110990545,
+          "p50_ns": 1052216,
+          "p99_ns": 1688241,
+          "sent_bytes": 10695224,
+          "received_bytes": 10630020
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.076969,
+          "system_s": 0.036958,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7592,
+          "rss_samples": 58
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.07177499999999999,
+          "system_s": 0.039626999999999996,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7484,
+          "rss_samples": 59
+        }
+      },
+      "aggregate_mib_s": 56.31110289619715,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10498045,
+          "received_bytes": 10584801
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 107713011,
+          "p50_ns": 1024242,
+          "p99_ns": 1606481,
+          "sent_bytes": 10584905,
+          "received_bytes": 10497993
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.062669,
+          "system_s": 0.048125999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7620,
+          "rss_samples": 60
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.077692,
+          "system_s": 0.029692999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7552,
+          "rss_samples": 60
+        }
+      },
+      "aggregate_mib_s": 58.02455935430122,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10488838,
+          "received_bytes": 10626090
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 104224242,
+          "p50_ns": 1009734,
+          "p99_ns": 1480230,
+          "sent_bytes": 10626246,
+          "received_bytes": 10488838
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.083482,
+          "system_s": 0.023073999999999997,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7600,
+          "rss_samples": 60
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.0479,
+          "system_s": 0.055806999999999995,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7492,
+          "rss_samples": 61
+        }
+      },
+      "aggregate_mib_s": 59.96685492805023,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10653665,
+          "received_bytes": 10609692
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 107020407,
+          "p50_ns": 1018975,
+          "p99_ns": 1577462,
+          "sent_bytes": 10609796,
+          "received_bytes": 10653093
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.080036,
+          "system_s": 0.029148,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7592,
+          "rss_samples": 59
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.073355,
+          "system_s": 0.033259,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7512,
+          "rss_samples": 60
+        }
+      },
+      "aggregate_mib_s": 58.400076912434095,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 64,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10500018,
+          "received_bytes": 10611113
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 64,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 6553600,
+          "checksum": 829552000,
+          "elapsed_ns": 107854357,
+          "p50_ns": 1028169,
+          "p99_ns": 1598871,
+          "sent_bytes": 10611165,
+          "received_bytes": 10499966
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.052327,
+          "system_s": 0.057927,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7624,
+          "rss_samples": 60
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.07077,
+          "system_s": 0.036819,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 7584,
+          "rss_samples": 61
+        }
+      },
+      "aggregate_mib_s": 57.94851662784472,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 64
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5378016,
+          "received_bytes": 5348056
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 320398578,
+          "p50_ns": 3114137,
+          "p99_ns": 3677607,
+          "sent_bytes": 5348056,
+          "received_bytes": 5378016
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.22117099999999998,
+          "system_s": 0.112928,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9652,
+          "rss_samples": 83
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.21745899999999999,
+          "system_s": 0.112388,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9696,
+          "rss_samples": 84
+        }
+      },
+      "aggregate_mib_s": 4.8767382481953465,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5380668,
+          "received_bytes": 5354227
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 238477480,
+          "p50_ns": 2231219,
+          "p99_ns": 6520935,
+          "sent_bytes": 5354227,
+          "received_bytes": 5373128
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.105339,
+          "system_s": 0.129877,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9696,
+          "rss_samples": 75
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.142012,
+          "system_s": 0.088069,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9656,
+          "rss_samples": 76
+        }
+      },
+      "aggregate_mib_s": 6.55198134431813,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5381864,
+          "received_bytes": 5357010
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 227114877,
+          "p50_ns": 2225405,
+          "p99_ns": 2434306,
+          "sent_bytes": 5357010,
+          "received_bytes": 5371412
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.122988,
+          "system_s": 0.11404099999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9744,
+          "rss_samples": 73
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.129579,
+          "system_s": 0.09996,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9660,
+          "rss_samples": 74
+        }
+      },
+      "aggregate_mib_s": 6.879778289468901,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5378328,
+          "received_bytes": 5348782
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 307927325,
+          "p50_ns": 3029164,
+          "p99_ns": 3842099,
+          "sent_bytes": 5348782,
+          "received_bytes": 5378276
+        }
+      },
+      "resources": {
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.225486,
+          "system_s": 0.089651,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9668,
+          "rss_samples": 82
+        },
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.212688,
+          "system_s": 0.104458,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9724,
+          "rss_samples": 82
+        }
+      },
+      "aggregate_mib_s": 5.074249256703672,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5379004,
+          "received_bytes": 5350355
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 271265706,
+          "p50_ns": 2552001,
+          "p99_ns": 3853942,
+          "sent_bytes": 5350355,
+          "received_bytes": 5375104
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.18606,
+          "system_s": 0.09696199999999999,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9724,
+          "rss_samples": 78
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.190736,
+          "system_s": 0.091842,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9680,
+          "rss_samples": 79
+        }
+      },
+      "aggregate_mib_s": 5.760035144287645,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5380096,
+          "received_bytes": 5352896
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 208184879,
+          "p50_ns": 1946800,
+          "p99_ns": 2607558,
+          "sent_bytes": 5352896,
+          "received_bytes": 5371776
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.14979,
+          "system_s": 0.068617,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9688,
+          "rss_samples": 72
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.113685,
+          "system_s": 0.095466,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9656,
+          "rss_samples": 73
+        }
+      },
+      "aggregate_mib_s": 7.50534816700112,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5379316,
+          "received_bytes": 5351029
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 195302082,
+          "p50_ns": 1890734,
+          "p99_ns": 2436092,
+          "sent_bytes": 5351081,
+          "received_bytes": 5373440
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.10105499999999999,
+          "system_s": 0.106782,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9680,
+          "rss_samples": 71
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.09343399999999999,
+          "system_s": 0.101226,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9660,
+          "rss_samples": 71
+        }
+      },
+      "aggregate_mib_s": 8.000426744042596,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 5378536,
+          "received_bytes": 5349266
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 355470867,
+          "p50_ns": 3420428,
+          "p99_ns": 4019730,
+          "sent_bytes": 5349266,
+          "received_bytes": 5378536
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.234175,
+          "system_s": 0.129722,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 9724,
+          "rss_samples": 86
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.22569799999999998,
+          "system_s": 0.140597,
+          "max_rss_kib": 17664,
+          "process_peak_rss_kib": 9700,
+          "rss_samples": 87
+        }
+      },
+      "aggregate_mib_s": 4.395578217665865,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10789045,
+          "received_bytes": 10668612
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 511492465,
+          "p50_ns": 3874693,
+          "p99_ns": 9275032,
+          "sent_bytes": 10668664,
+          "received_bytes": 10789045
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.370019,
+          "system_s": 0.143097,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15896,
+          "rss_samples": 101
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.39494999999999997,
+          "system_s": 0.10359199999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15872,
+          "rss_samples": 102
+        }
+      },
+      "aggregate_mib_s": 3.054785958577122,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 8986541,
+          "received_bytes": 8928324
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 354056090,
+          "p50_ns": 3328917,
+          "p99_ns": 5445737,
+          "sent_bytes": 8928376,
+          "received_bytes": 8979616
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.230258,
+          "system_s": 0.126523,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15884,
+          "rss_samples": 86
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.179981,
+          "system_s": 0.166655,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15600,
+          "rss_samples": 87
+        }
+      },
+      "aggregate_mib_s": 4.413142561677162,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 8975876,
+          "received_bytes": 8888995
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 317341020,
+          "p50_ns": 2716485,
+          "p99_ns": 5083836,
+          "sent_bytes": 8888995,
+          "received_bytes": 8970141
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.168511,
+          "system_s": 0.15026399999999998,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15756,
+          "rss_samples": 81
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.17713199999999998,
+          "system_s": 0.128686,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15764,
+          "rss_samples": 82
+        }
+      },
+      "aggregate_mib_s": 4.923725271948769,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10259083,
+          "received_bytes": 10162734
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 448429335,
+          "p50_ns": 3766719,
+          "p99_ns": 7070432,
+          "sent_bytes": 10162734,
+          "received_bytes": 10258979
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.33076,
+          "system_s": 0.120195,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15892,
+          "rss_samples": 94
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.28638399999999997,
+          "system_s": 0.164542,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15552,
+          "rss_samples": 95
+        }
+      },
+      "aggregate_mib_s": 3.4843839999896526,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10831434,
+          "received_bytes": 10678722
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 527153933,
+          "p50_ns": 3962684,
+          "p99_ns": 9432718,
+          "sent_bytes": 10678722,
+          "received_bytes": 10831174
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.409122,
+          "system_s": 0.114198,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15548,
+          "rss_samples": 101
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.39548,
+          "system_s": 0.121071,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15764,
+          "rss_samples": 102
+        }
+      },
+      "aggregate_mib_s": 2.9640298633606137,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 9002651,
+          "received_bytes": 8919782
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 362064624,
+          "p50_ns": 3482420,
+          "p99_ns": 5032242,
+          "sent_bytes": 8919782,
+          "received_bytes": 8996282
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.17424599999999998,
+          "system_s": 0.181167,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15608,
+          "rss_samples": 86
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.165622,
+          "system_s": 0.175591,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15504,
+          "rss_samples": 87
+        }
+      },
+      "aggregate_mib_s": 4.315527937355183,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 9020318,
+          "received_bytes": 8911509
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 323237936,
+          "p50_ns": 2837903,
+          "p99_ns": 5293533,
+          "sent_bytes": 8911509,
+          "received_bytes": 9017102
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.183945,
+          "system_s": 0.137818,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16320,
+          "rss_samples": 82
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.16536299999999998,
+          "system_s": 0.151217,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16376,
+          "rss_samples": 83
+        }
+      },
+      "aggregate_mib_s": 4.833900436735866,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 64,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 10386554,
+          "received_bytes": 10311276
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 64,
+          "total_bytes": 1638400,
+          "checksum": 184051200,
+          "elapsed_ns": 464955716,
+          "p50_ns": 3872424,
+          "p99_ns": 7725263,
+          "sent_bytes": 10311276,
+          "received_bytes": 10386450
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.304606,
+          "system_s": 0.160106,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15536,
+          "rss_samples": 96
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.328717,
+          "system_s": 0.137592,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 15524,
+          "rss_samples": 97
+        }
+      },
+      "aggregate_mib_s": 3.3605350923355464,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29954432,
+          "received_bytes": 29925024
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 449672894,
+          "p50_ns": 4257465,
+          "p99_ns": 5609981,
+          "sent_bytes": 29925024,
+          "received_bytes": 29954224
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.38537,
+          "system_s": 0.075408,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10384,
+          "rss_samples": 95
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.353913,
+          "system_s": 0.105872,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10408,
+          "rss_samples": 96
+        }
+      },
+      "aggregate_mib_s": 55.59596838852377,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29956304,
+          "received_bytes": 29929380
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 320127144,
+          "p50_ns": 3112109,
+          "p99_ns": 3476753,
+          "sent_bytes": 29929380,
+          "received_bytes": 29949076
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.228262,
+          "system_s": 0.09955699999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10404,
+          "rss_samples": 82
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.213771,
+          "system_s": 0.11222499999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10364,
+          "rss_samples": 83
+        }
+      },
+      "aggregate_mib_s": 78.09397131284813,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29956044,
+          "received_bytes": 29928671
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 322352884,
+          "p50_ns": 3159332,
+          "p99_ns": 3541910,
+          "sent_bytes": 29928775,
+          "received_bytes": 29949440
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.238807,
+          "system_s": 0.09000899999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10488,
+          "rss_samples": 82
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.21899,
+          "system_s": 0.10903499999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10392,
+          "rss_samples": 83
+        }
+      },
+      "aggregate_mib_s": 77.5547582816104,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29954640,
+          "received_bytes": 29925508
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 412818522,
+          "p50_ns": 4022175,
+          "p99_ns": 5013557,
+          "sent_bytes": 29925508,
+          "received_bytes": 29954484
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.30755,
+          "system_s": 0.11377,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10404,
+          "rss_samples": 92
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.32250599999999996,
+          "system_s": 0.09978899999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10412,
+          "rss_samples": 93
+        }
+      },
+      "aggregate_mib_s": 60.55929825745561,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29953496,
+          "received_bytes": 29922846
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 410860919,
+          "p50_ns": 4031130,
+          "p99_ns": 4508495,
+          "sent_bytes": 29922846,
+          "received_bytes": 29953392
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.31026699999999996,
+          "system_s": 0.10615799999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10420,
+          "rss_samples": 92
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.30488,
+          "system_s": 0.11430799999999999,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10416,
+          "rss_samples": 93
+        }
+      },
+      "aggregate_mib_s": 60.84784131050439,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29955004,
+          "received_bytes": 29926303
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 361945141,
+          "p50_ns": 3502511,
+          "p99_ns": 5598259,
+          "sent_bytes": 29926355,
+          "received_bytes": 29951676
+        }
+      },
+      "resources": {
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.235459,
+          "system_s": 0.119929,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10372,
+          "rss_samples": 86
+        },
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.25993099999999997,
+          "system_s": 0.103951,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10420,
+          "rss_samples": 85
+        }
+      },
+      "aggregate_mib_s": 69.07124082652072,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29954848,
+          "received_bytes": 29925992
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 341967257,
+          "p50_ns": 3391743,
+          "p99_ns": 3855618,
+          "sent_bytes": 29925992,
+          "received_bytes": 29947776
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.18486,
+          "system_s": 0.166785,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10396,
+          "rss_samples": 85
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.242552,
+          "system_s": 0.103226,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10372,
+          "rss_samples": 86
+        }
+      },
+      "aggregate_mib_s": 73.10641439569169,
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": false,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29951208,
+          "received_bytes": 29917885
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 496526638,
+          "p50_ns": 4866880,
+          "p99_ns": 5796492,
+          "sent_bytes": 29917885,
+          "received_bytes": 29951208
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.381013,
+          "system_s": 0.127238,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10432,
+          "rss_samples": 100
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.37276299999999996,
+          "system_s": 0.133497,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 10428,
+          "rss_samples": 101
+        }
+      },
+      "aggregate_mib_s": 50.349765927361986,
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 77927183,
+          "received_bytes": 77646073
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 842209070,
+          "p50_ns": 6605010,
+          "p99_ns": 15166385,
+          "sent_bytes": 77646073,
+          "received_bytes": 77923855
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.676738,
+          "system_s": 0.16472599999999998,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16240,
+          "rss_samples": 135
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.627752,
+          "system_s": 0.21332299999999998,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16460,
+          "rss_samples": 136
+        }
+      },
+      "aggregate_mib_s": 29.68384085438548,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 1,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 76425702,
+          "received_bytes": 75883863
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 627891964,
+          "p50_ns": 5570768,
+          "p99_ns": 8888536,
+          "sent_bytes": 75883915,
+          "received_bytes": 76421473
+        }
+      },
+      "resources": {
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.400426,
+          "system_s": 0.20796099999999998,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16856,
+          "rss_samples": 112
+        },
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.40398,
+          "system_s": 0.21162599999999998,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16828,
+          "rss_samples": 111
+        }
+      },
+      "aggregate_mib_s": 39.81576677735598,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 77927269,
+          "received_bytes": 77616131
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 695706456,
+          "p50_ns": 6460722,
+          "p99_ns": 9361384,
+          "sent_bytes": 77616131,
+          "received_bytes": 77913867
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.4921,
+          "system_s": 0.186352,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16544,
+          "rss_samples": 119
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.44432299999999997,
+          "system_s": 0.204017,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16676,
+          "rss_samples": 120
+        }
+      },
+      "aggregate_mib_s": 35.934695997703955,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 2,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 77984972,
+          "received_bytes": 77512182
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 885475728,
+          "p50_ns": 7973645,
+          "p99_ns": 13825787,
+          "sent_bytes": 77512182,
+          "received_bytes": 77984920
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.661624,
+          "system_s": 0.217853,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16824,
+          "rss_samples": 139
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.7565459999999999,
+          "system_s": 0.12117,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16892,
+          "rss_samples": 140
+        }
+      },
+      "aggregate_mib_s": 28.23341082026813,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 77989174,
+          "received_bytes": 77711999
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 911635974,
+          "p50_ns": 8207353,
+          "p99_ns": 13127667,
+          "sent_bytes": 77711999,
+          "received_bytes": 77986341
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.7086129999999999,
+          "system_s": 0.19486199999999998,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16248,
+          "rss_samples": 142
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.7448199999999999,
+          "system_s": 0.161706,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16396,
+          "rss_samples": 143
+        }
+      },
+      "aggregate_mib_s": 27.42322671878238,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 3,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 78028927,
+          "received_bytes": 77476692
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 696658672,
+          "p50_ns": 6156792,
+          "p99_ns": 9829881,
+          "sent_bytes": 77476692,
+          "received_bytes": 78019009
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.42514599999999997,
+          "system_s": 0.229876,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16460,
+          "rss_samples": 120
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.46669,
+          "system_s": 0.21831699999999998,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16936,
+          "rss_samples": 121
+        }
+      },
+      "aggregate_mib_s": 35.88557927259965,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 78053450,
+          "received_bytes": 77702646
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 723286028,
+          "p50_ns": 6432740,
+          "p99_ns": 9442172,
+          "sent_bytes": 77702646,
+          "received_bytes": 78045525
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.47983099999999995,
+          "system_s": 0.190628,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 17048,
+          "rss_samples": 121
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.531135,
+          "system_s": 0.180538,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 17208,
+          "rss_samples": 121
+        }
+      },
+      "aggregate_mib_s": 34.56447246620945,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "perconn"
+    },
+    {
+      "version": "native_shared",
+      "count": 256,
+      "iterations": 100,
+      "payload": 1024,
+      "fec": true,
+      "pair": 4,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 77930451,
+          "received_bytes": 77617787
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 942090695,
+          "p50_ns": 8120889,
+          "p99_ns": 13152936,
+          "sent_bytes": 77617839,
+          "received_bytes": 77930399
+        }
+      },
+      "resources": {
+        "client": {
+          "exit_code": 0,
+          "user_s": 0.797385,
+          "system_s": 0.140615,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16092,
+          "rss_samples": 144
+        },
+        "server": {
+          "exit_code": 0,
+          "user_s": 0.745906,
+          "system_s": 0.192491,
+          "max_rss_kib": 17792,
+          "process_peak_rss_kib": 16396,
+          "rss_samples": 145
+        }
+      },
+      "aggregate_mib_s": 26.53672319733505,
+      "fec_policies": {
+        "server": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        },
+        "client": {
+          "max_group_age_ms": 5,
+          "max_retained_age_ms": 100,
+          "min_parity_data_shards": 1,
+          "skip_parity_gap_ms": 0,
+          "verified_connections": 256
+        }
+      },
+      "build": "broadcast"
+    }
+  ],
+  "rows": [
+    {
+      "count": 8,
+      "payload": 64,
+      "fec": false,
+      "pairs": 4,
+      "ratio": 0.9790106998464343,
+      "ci95": [
+        0.9393685950652012,
+        1.0231161080406612
+      ],
+      "wins": 1,
+      "broadcast_mib_s": 6.6716948270296825,
+      "perconn_mib_s": 6.577992281646418,
+      "broadcast_cpu_s": 0.0192735,
+      "perconn_cpu_s": 0.0191785,
+      "broadcast_p99_ms": 0.094496,
+      "perconn_p99_ms": 0.1149225
+    },
+    {
+      "count": 8,
+      "payload": 64,
+      "fec": true,
+      "pairs": 4,
+      "ratio": 0.9944546671281294,
+      "ci95": [
+        0.9595889643709291,
+        1.034809001822254
+      ],
+      "wins": 2,
+      "broadcast_mib_s": 5.616978128285537,
+      "perconn_mib_s": 5.653241216793719,
+      "broadcast_cpu_s": 0.022002,
+      "perconn_cpu_s": 0.0215095,
+      "broadcast_p99_ms": 0.142456,
+      "perconn_p99_ms": 0.1515705
+    },
+    {
+      "count": 8,
+      "payload": 1024,
+      "fec": false,
+      "pairs": 4,
+      "ratio": 1.1666134369432961,
+      "ci95": [
+        0.563557815164391,
+        1.5129646755004862
+      ],
+      "wins": 3,
+      "broadcast_mib_s": 51.23160643382475,
+      "perconn_mib_s": 59.70341792452659,
+      "broadcast_cpu_s": 0.027513499999999996,
+      "perconn_cpu_s": 0.0274405,
+      "broadcast_p99_ms": 0.27713350000000003,
+      "perconn_p99_ms": 0.8237595
+    },
+    {
+      "count": 8,
+      "payload": 1024,
+      "fec": true,
+      "pairs": 4,
+      "ratio": 1.0244504529034355,
+      "ci95": [
+        0.9145630264783458,
+        1.2216367883610406
+      ],
+      "wins": 3,
+      "broadcast_mib_s": 57.290800572250866,
+      "perconn_mib_s": 60.55634678939213,
+      "broadcast_cpu_s": 0.0305895,
+      "perconn_cpu_s": 0.030257,
+      "broadcast_p99_ms": 0.472565,
+      "perconn_p99_ms": 0.226734
+    },
+    {
+      "count": 64,
+      "payload": 64,
+      "fec": false,
+      "pairs": 4,
+      "ratio": 0.9903249234351008,
+      "ci95": [
+        0.764671619707223,
+        1.0211673508053578
+      ],
+      "wins": 2,
+      "broadcast_mib_s": 7.311072043565598,
+      "perconn_mib_s": 6.916877950610198,
+      "broadcast_cpu_s": 0.10894899999999999,
+      "perconn_cpu_s": 0.109819,
+      "broadcast_p99_ms": 1.2533385,
+      "perconn_p99_ms": 2.4646205
+    },
+    {
+      "count": 64,
+      "payload": 64,
+      "fec": true,
+      "pairs": 4,
+      "ratio": 1.009047536896029,
+      "ci95": [
+        0.7877195684218354,
+        1.3250406281093334
+      ],
+      "wins": 2,
+      "broadcast_mib_s": 5.739178291267038,
+      "perconn_mib_s": 5.891163941117268,
+      "broadcast_cpu_s": 0.1349725,
+      "perconn_cpu_s": 0.1282325,
+      "broadcast_p99_ms": 2.4716069999999997,
+      "perconn_p99_ms": 2.5797145
+    },
+    {
+      "count": 64,
+      "payload": 1024,
+      "fec": false,
+      "pairs": 4,
+      "ratio": 1.200080874071083,
+      "ci95": [
+        1.023235778644785,
+        1.256978154648474
+      ],
+      "wins": 4,
+      "broadcast_mib_s": 61.844987067199156,
+      "perconn_mib_s": 74.09783656784813,
+      "broadcast_cpu_s": 0.182012,
+      "perconn_cpu_s": 0.173622,
+      "broadcast_p99_ms": 4.766309,
+      "perconn_p99_ms": 1.075785
+    },
+    {
+      "count": 64,
+      "payload": 1024,
+      "fec": true,
+      "pairs": 4,
+      "ratio": 1.0155897020811295,
+      "ci95": [
+        1.00338783565284,
+        1.0334736807200766
+      ],
+      "wins": 4,
+      "broadcast_mib_s": 57.12980976202093,
+      "perconn_mib_s": 58.01406280339452,
+      "broadcast_cpu_s": 0.2217545,
+      "perconn_cpu_s": 0.217076,
+      "broadcast_p99_ms": 1.647361,
+      "perconn_p99_ms": 1.646986
+    },
+    {
+      "count": 256,
+      "payload": 64,
+      "fec": false,
+      "pairs": 4,
+      "ratio": 1.3496695139428132,
+      "ci95": [
+        1.3030038843503136,
+        1.8201079238878777
+      ],
+      "wins": 4,
+      "broadcast_mib_s": 4.975493752449509,
+      "perconn_mib_s": 7.192563228235011,
+      "broadcast_cpu_s": 0.6481144999999999,
+      "perconn_cpu_s": 0.4464275,
+      "broadcast_p99_ms": 3.8480205,
+      "perconn_p99_ms": 2.5218249999999998
+    },
+    {
+      "count": 256,
+      "payload": 64,
+      "fec": true,
+      "pairs": 4,
+      "ratio": 1.441548417889249,
+      "ci95": [
+        1.4130834236305159,
+        1.4559664160948238
+      ],
+      "wins": 4,
+      "broadcast_mib_s": 3.207660525456334,
+      "perconn_mib_s": 4.623521499206515,
+      "broadcast_cpu_s": 0.9713395,
+      "perconn_cpu_s": 0.6674845,
+      "broadcast_p99_ms": 8.5001475,
+      "perconn_p99_ms": 5.1886845
+    },
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "pairs": 4,
+      "ratio": 1.3426556554416613,
+      "ci95": [
+        1.135146939298185,
+        1.4519712862451037
+      ],
+      "wins": 4,
+      "broadcast_mib_s": 58.07763332298969,
+      "perconn_mib_s": 75.33058633865105,
+      "broadcast_cpu_s": 0.882089,
+      "perconn_cpu_s": 0.677132,
+      "broadcast_p99_ms": 5.311769,
+      "perconn_p99_ms": 3.698764
+    },
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "pairs": 4,
+      "ratio": 1.3055490580146043,
+      "ci95": [
+        1.272772043961024,
+        1.3413279963557552
+      ],
+      "wins": 4,
+      "broadcast_mib_s": 27.828318769525254,
+      "perconn_mib_s": 35.9101376351518,
+      "broadcast_cpu_s": 1.7835969999999999,
+      "perconn_cpu_s": 1.3334104999999998,
+      "broadcast_p99_ms": 13.489361500000001,
+      "perconn_p99_ms": 9.401778
+    }
+  ]
+}

@@ -5,13 +5,15 @@ const std = @import("std");
 const Impl = @import("../owner.zig").Impl;
 const Peer = @import("../peer.zig").Peer;
 const registry = @import("registry.zig");
+const subscription_threshold = @import("../owner.zig").subscription_threshold;
 const interest: u32 = 1;
 pub const Change = union(enum) { all, peer: *Peer, handoff, publish };
 
-/// A single-peer endpoint's original progress word already identifies its peer.
-/// Latch shared mode after the second retained instance, including ID reuse.
+/// Shared-mode storage is active for explicit per-connection endpoints after
+/// the second retained instance and for high-fanout broadcast endpoints.
 pub inline fn enabled(owner: *Impl) bool {
-    return owner.options.notification_policy == .per_connection and owner.next_instance > 2;
+    if (owner.options.notification_policy == .per_connection) return owner.next_instance > 2;
+    return owner.options.max_connections > subscription_threshold;
 }
 pub fn enable(owner: *Impl) void {
     // Round upward, never backward: a global waiter can be between unlock and

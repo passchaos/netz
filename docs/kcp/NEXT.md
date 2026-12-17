@@ -1,5 +1,40 @@
 # KCP goal continuation
 
+## Shared targeted wait subscription checkpoint (2026-12-17)
+
+Broadcast endpoints configured with `max_connections > 128` now allocate the
+shared waiter registry at bind and route peer changes/handoff through targeted
+subscriptions; default `max_connections <= 128` endpoints and small
+per-connection paths keep the original storage, progress word and broadcast
+path, with no packet activation header. Static activation replaces the
+intermediate v1 dynamic-header and v2 fast-path attempts, both preserved with
+their small-N and burst3 bulk losses.
+
+296 Debug and 300 ReleaseFast/official-C tests, public authenticated FEC echo,
+both optimized peers and all 73 original offsets (Owner 848, Peer 4960,
+Encoder 176) pass. All 1,360 primary, 384 targeted v3 and 512 sixteen-pair
+followup transfers pass independent checks. Pinned Go scaling has 31/32
+throughput, 32/32 p50, 26/32 p99, 32/32 CPU and 32/32 RSS wins; shared
+N256/FEC1024 is now a proven win at 1.3932 (1.2746-1.5960) with p50 1.5022,
+p99 1.5515, CPU 1.2673 and RSS 2.6349, and isolated is 1.3639
+(1.3379-1.4212). Native N256/FEC0 shared proves 1.3271 (followup 1.3582),
+N256/FEC64 isolated 1.2332 and shared 1.3368, N256/FEC1024 isolated 1.2298 and
+shared 1.2161, with N256/FEC wire gains on isolated p64/p1024 and shared p64.
+Retained costs remain explicit: Go wire shared N256/FEC1024 5.934 versus 3.512
+bytes/application byte (0.5919) and 26/32 wire losses, pure RTT20 service bulk
+0.9723 (followup 0.9646), RTT20 echo wire 17.71 versus Go 8.91, loopback echo
+p1024 p50 0.9658 (followup 0.9864), N8/shared/FEC followup p50 0.9774,
+N64/FEC1024 isolated CPU 0.9790 and throughput followup 0.9528 crossing,
+N256/FEC0 shared wire 0.9993 and original native_cc bulk 0.8312 (followup
+crossing 0.9797). See
+[shared-subscription evidence](../evidence/kcp_leadership/2026-12-17/shared-subscription-static/README.md).
+
+The whole strongest-KCP objective stays active. Next address the retained Go
+wire/partial-protection gap, pure RTT20 service bulk, RTT20 echo wire, default
+FEC wire efficiency and pacing/adaptation, official ikcp/QUIC comparisons, and
+every current-platform security/lifecycle/resource/service gate in
+ACCEPTANCE.md.
+
 ## FEC report-refresh checkpoint (2026-12-17)
 
 Retransmission now invalidates the prior receiver report while retaining clean

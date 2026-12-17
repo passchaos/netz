@@ -349,3 +349,30 @@ isolated throughput 0.8248 (followup crossing) and N64/FEC1024 shared RSS
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+Targeted shared wait subscriptions for high-fanout broadcast endpoints
+additionally pass 296 Debug and 300 ReleaseFast/official-C tests, public
+authenticated FEC echo, both optimized peers and all 73 original offsets
+(Owner 848, Peer 4960, Encoder 176). Broadcast endpoints configured with
+`max_connections > 128` activate shared subscription storage at bind; default
+`max_connections <= 128` endpoints and small per-connection paths retain the
+original storage, progress word and broadcast path with no activation header.
+All 1,360 primary, 384 targeted v3 and 512 sixteen-pair followup transfers pass
+independent checks; the preserved v1 full qualification (1,360 transfers) and
+v2 targeted matrix (384 transfers) retain their earlier small-path losses.
+Pinned Go scaling has 31/32 throughput, 32/32 p50, 26/32 p99, 32/32 CPU and
+32/32 RSS wins; shared N256/FEC1024 is now a proven win at 1.3932
+(1.2746-1.5960) with p50 1.5022, p99 1.5515, CPU 1.2673 and RSS 2.6349, and
+isolated is 1.3639 (1.3379-1.4212). Native N256/FEC0 shared proves 1.3271
+(followup 1.3582), N256/FEC64 isolated 1.2332 and shared 1.3368, and
+N256/FEC1024 isolated 1.2298 and shared 1.2161. Retained costs remain explicit:
+Go wire shared N256/FEC1024 5.934 versus 3.512 bytes/application byte (0.5919)
+with 26/32 wire losses, pure RTT20 service bulk 0.9723 (followup 0.9646), RTT20
+echo wire 17.71 versus Go 8.91, loopback echo p1024 p50 0.9658 (followup
+0.9864), N8/shared/FEC followup p50 0.9774, N64/FEC1024 isolated CPU 0.9790
+(throughput followup 0.9528 crossing), N256/FEC0 shared wire 0.9993 and
+original native_cc bulk 0.8312 (followup crossing 0.9797). See
+[the complete evidence](../evidence/kcp_leadership/2026-12-17/shared-subscription-static/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.

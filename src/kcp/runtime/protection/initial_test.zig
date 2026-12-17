@@ -102,6 +102,29 @@ test "broadcast notification default retains original storage across multiple in
     try std.testing.expectEqual(@as(u32, 0), endpoint.impl.progress.load(.acquire));
 }
 
+test "high-fanout broadcast endpoints allocate shared subscriptions at bind" {
+    var backend = try support.Backend.initWithExecutors(a, 1);
+    defer backend.deinit();
+    const threshold = @import("../owner.zig").subscription_threshold;
+    var high = try runtime.Endpoint.bind(a, backend.io(), .{ .ip4 = .loopback(0) }, .{ .psk = psk, .max_connections = threshold + 1, .max_pending = 1, .max_draining = 1 });
+    defer high.deinit();
+    try std.testing.expect(@import("../waiters/signals.zig").enabled(high.impl));
+    try std.testing.expect(high.impl.waiters().buckets.len > 0);
+    var low = try runtime.Endpoint.bind(a, backend.io(), .{ .ip4 = .loopback(0) }, .{ .psk = psk, .max_connections = threshold, .max_pending = 1, .max_draining = 1 });
+    defer low.deinit();
+    try std.testing.expect(!@import("../waiters/signals.zig").enabled(low.impl));
+}
+fn highFanoutAllocation(allocator: std.mem.Allocator, io: std.Io) !void {
+    const threshold = @import("../owner.zig").subscription_threshold;
+    var endpoint = try runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(0) }, .{ .psk = psk, .max_connections = threshold + 1, .max_pending = 1, .max_draining = 1 });
+    defer endpoint.deinit();
+    try std.testing.expect(@import("../waiters/signals.zig").enabled(endpoint.impl));
+}
+test "high-fanout broadcast bind releases every allocation failure point" {
+    var backend = try support.Backend.initWithExecutors(a, 1);
+    defer backend.deinit();
+    try std.testing.checkAllAllocationFailures(a, highFanoutAllocation, .{backend.io()});
+}
 test "runtime settings copy preserves every option except separately owned FEC policy" {
     var configuration = options(custom);
     configuration.max_connections = 8;

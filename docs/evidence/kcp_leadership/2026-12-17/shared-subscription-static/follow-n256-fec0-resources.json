@@ -1,0 +1,76 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-17/shared-subscription-static/follow_n256_fec0/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 256,
+      "payload": 64,
+      "fec": false,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.3582026685155328,
+          "wins": 16,
+          "ci95": [
+            1.1713316549431254,
+            1.5305138283458328
+          ],
+          "reference_median": 5.129291633809064,
+          "candidate_median": 6.425416687579396
+        },
+        "p50_ms": {
+          "ratio": 1.338157953922794,
+          "wins": 16,
+          "ci95": [
+            1.134182734597182,
+            1.46119197027183
+          ],
+          "reference_median": 2.829529,
+          "candidate_median": 2.3960375000000003
+        },
+        "p99_ms": {
+          "ratio": 1.428671390355667,
+          "wins": 15,
+          "ci95": [
+            1.2573575859488204,
+            1.8537514741740642
+          ],
+          "reference_median": 3.9940385,
+          "candidate_median": 2.6823284999999997
+        },
+        "cpu_s": {
+          "ratio": 1.376406554695228,
+          "wins": 16,
+          "ci95": [
+            1.1948971184210035,
+            1.4813021006783744
+          ],
+          "reference_median": 0.6283614999999999,
+          "candidate_median": 0.4944285
+        },
+        "rss_kib": {
+          "ratio": 1.0014485259955337,
+          "wins": 10,
+          "ci95": [
+            0.9983477901693515,
+            1.0022722577979757
+          ],
+          "reference_median": 19358.0,
+          "candidate_median": 19356.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9992584579221289,
+          "wins": 3,
+          "ci95": [
+            0.9989200936372263,
+            0.9995647998246902
+          ],
+          "reference_median": 6.545090942382812,
+          "candidate_median": 6.550317687988281
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+RUN broadcast 8 64 False 1 6.801
+RUN perconn 8 64 False 1 6.6
+RUN perconn 8 64 False 2 6.704
+RUN broadcast 8 64 False 2 6.553
+RUN broadcast 8 64 False 3 6.705
+RUN perconn 8 64 False 3 6.298
+RUN perconn 8 64 False 4 6.556
+RUN broadcast 8 64 False 4 6.639
+RUN broadcast 8 64 True 1 5.678
+RUN perconn 8 64 True 1 5.614
+RUN perconn 8 64 True 2 5.739
+RUN broadcast 8 64 True 2 5.546
+RUN broadcast 8 64 True 3 5.556
+RUN perconn 8 64 True 3 5.331
+RUN perconn 8 64 True 4 5.692
+RUN broadcast 8 64 True 4 5.691
+RUN broadcast 8 1024 False 1 51.78
+RUN perconn 8 1024 False 1 67.645
+RUN perconn 8 1024 False 2 52.043
+RUN broadcast 8 1024 False 2 50.683
+RUN broadcast 8 1024 False 3 67.101
+RUN perconn 8 1024 False 3 37.815
+RUN perconn 8 1024 False 4 67.364
+RUN broadcast 8 1024 False 4 44.524
+RUN broadcast 8 1024 True 1 60.453
+RUN perconn 8 1024 True 1 61.308
+RUN perconn 8 1024 True 2 62.228
+RUN broadcast 8 1024 True 2 60.138
+RUN broadcast 8 1024 True 3 54.444
+RUN perconn 8 1024 True 3 49.793
+RUN perconn 8 1024 True 4 59.804
+RUN broadcast 8 1024 True 4 48.954
+RUN broadcast 64 64 False 1 6.846
+RUN perconn 64 64 False 1 6.943
+RUN perconn 64 64 False 2 6.891
+RUN broadcast 64 64 False 2 7.129
+RUN broadcast 64 64 False 3 7.493
+RUN perconn 64 64 False 3 7.652
+RUN perconn 64 64 False 4 5.834
+RUN broadcast 64 64 False 4 7.629
+RUN broadcast 64 64 True 1 4.558
+RUN perconn 64 64 True 1 6.039
+RUN perconn 64 64 True 2 4.561
+RUN broadcast 64 64 True 2 5.79
+RUN broadcast 64 64 True 3 5.996
+RUN perconn 64 64 True 3 5.896
+RUN perconn 64 64 True 4 5.886
+RUN broadcast 64 64 True 4 5.688
+RUN broadcast 64 1024 False 1 59.009
+RUN perconn 64 1024 False 1 73.337
+RUN perconn 64 1024 False 2 74.859
+RUN broadcast 64 1024 False 2 64.681
+RUN broadcast 64 1024 False 3 55.268
+RUN perconn 64 1024 False 3 69.47
+RUN perconn 64 1024 False 4 74.866
+RUN broadcast 64 1024 False 4 73.166
+RUN broadcast 64 1024 True 1 53.433
+RUN perconn 64 1024 True 1 53.614
+RUN perconn 64 1024 True 2 57.628
+RUN broadcast 64 1024 True 2 56.311
+RUN broadcast 64 1024 True 3 58.025
+RUN perconn 64 1024 True 3 59.967
+RUN perconn 64 1024 True 4 58.4
+RUN broadcast 64 1024 True 4 57.949
+RUN broadcast 256 64 False 1 4.877
+RUN perconn 256 64 False 1 6.552
+RUN perconn 256 64 False 2 6.88
+RUN broadcast 256 64 False 2 5.074
+RUN broadcast 256 64 False 3 5.76
+RUN perconn 256 64 False 3 7.505
+RUN perconn 256 64 False 4 8.0
+RUN broadcast 256 64 False 4 4.396
+RUN broadcast 256 64 True 1 3.055
+RUN perconn 256 64 True 1 4.413
+RUN perconn 256 64 True 2 4.924
+RUN broadcast 256 64 True 2 3.484
+RUN broadcast 256 64 True 3 2.964
+RUN perconn 256 64 True 3 4.316
+RUN perconn 256 64 True 4 4.834
+RUN broadcast 256 64 True 4 3.361
+RUN broadcast 256 1024 False 1 55.596
+RUN perconn 256 1024 False 1 78.094
+RUN perconn 256 1024 False 2 77.555
+RUN broadcast 256 1024 False 2 60.559
+RUN broadcast 256 1024 False 3 60.848
+RUN perconn 256 1024 False 3 69.071
+RUN perconn 256 1024 False 4 73.106
+RUN broadcast 256 1024 False 4 50.35
+RUN broadcast 256 1024 True 1 29.684
+RUN perconn 256 1024 True 1 39.816
+RUN perconn 256 1024 True 2 35.935
+RUN broadcast 256 1024 True 2 28.233
+RUN broadcast 256 1024 True 3 27.423
+RUN perconn 256 1024 True 3 35.886
+RUN perconn 256 1024 True 4 34.564
+RUN broadcast 256 1024 True 4 26.537
+ROW {"count": 8, "payload": 64, "fec": false, "pairs": 4, "ratio": 0.9790106998464343, "ci95": [0.9393685950652012, 1.0231161080406612], "wins": 1, "broadcast_mib_s": 6.6716948270296825, "perconn_mib_s": 6.577992281646418, "broadcast_cpu_s": 0.0192735, "perconn_cpu_s": 0.0191785, "broadcast_p99_ms": 0.094496, "perconn_p99_ms": 0.1149225}
+ROW {"count": 8, "payload": 64, "fec": true, "pairs": 4, "ratio": 0.9944546671281294, "ci95": [0.9595889643709291, 1.034809001822254], "wins": 2, "broadcast_mib_s": 5.616978128285537, "perconn_mib_s": 5.653241216793719, "broadcast_cpu_s": 0.022002, "perconn_cpu_s": 0.0215095, "broadcast_p99_ms": 0.142456, "perconn_p99_ms": 0.1515705}
+ROW {"count": 8, "payload": 1024, "fec": false, "pairs": 4, "ratio": 1.1666134369432961, "ci95": [0.563557815164391, 1.5129646755004862], "wins": 3, "broadcast_mib_s": 51.23160643382475, "perconn_mib_s": 59.70341792452659, "broadcast_cpu_s": 0.027513499999999996, "perconn_cpu_s": 0.0274405, "broadcast_p99_ms": 0.27713350000000003, "perconn_p99_ms": 0.8237595}
+ROW {"count": 8, "payload": 1024, "fec": true, "pairs": 4, "ratio": 1.0244504529034355, "ci95": [0.9145630264783458, 1.2216367883610406], "wins": 3, "broadcast_mib_s": 57.290800572250866, "perconn_mib_s": 60.55634678939213, "broadcast_cpu_s": 0.0305895, "perconn_cpu_s": 0.030257, "broadcast_p99_ms": 0.472565, "perconn_p99_ms": 0.226734}
+ROW {"count": 64, "payload": 64, "fec": false, "pairs": 4, "ratio": 0.9903249234351008, "ci95": [0.764671619707223, 1.0211673508053578], "wins": 2, "broadcast_mib_s": 7.311072043565598, "perconn_mib_s": 6.916877950610198, "broadcast_cpu_s": 0.10894899999999999, "perconn_cpu_s": 0.109819, "broadcast_p99_ms": 1.2533385, "perconn_p99_ms": 2.4646205}
+ROW {"count": 64, "payload": 64, "fec": true, "pairs": 4, "ratio": 1.009047536896029, "ci95": [0.7877195684218354, 1.3250406281093334], "wins": 2, "broadcast_mib_s": 5.739178291267038, "perconn_mib_s": 5.891163941117268, "broadcast_cpu_s": 0.1349725, "perconn_cpu_s": 0.1282325, "broadcast_p99_ms": 2.4716069999999997, "perconn_p99_ms": 2.5797145}
+ROW {"count": 64, "payload": 1024, "fec": false, "pairs": 4, "ratio": 1.200080874071083, "ci95": [1.023235778644785, 1.256978154648474], "wins": 4, "broadcast_mib_s": 61.844987067199156, "perconn_mib_s": 74.09783656784813, "broadcast_cpu_s": 0.182012, "perconn_cpu_s": 0.173622, "broadcast_p99_ms": 4.766309, "perconn_p99_ms": 1.075785}
+ROW {"count": 64, "payload": 1024, "fec": true, "pairs": 4, "ratio": 1.0155897020811295, "ci95": [1.00338783565284, 1.0334736807200766], "wins": 4, "broadcast_mib_s": 57.12980976202093, "perconn_mib_s": 58.01406280339452, "broadcast_cpu_s": 0.2217545, "perconn_cpu_s": 0.217076, "broadcast_p99_ms": 1.647361, "perconn_p99_ms": 1.646986}
+ROW {"count": 256, "payload": 64, "fec": false, "pairs": 4, "ratio": 1.3496695139428132, "ci95": [1.3030038843503136, 1.8201079238878777], "wins": 4, "broadcast_mib_s": 4.975493752449509, "perconn_mib_s": 7.192563228235011, "broadcast_cpu_s": 0.6481144999999999, "perconn_cpu_s": 0.4464275, "broadcast_p99_ms": 3.8480205, "perconn_p99_ms": 2.5218249999999998}
+ROW {"count": 256, "payload": 64, "fec": true, "pairs": 4, "ratio": 1.441548417889249, "ci95": [1.4130834236305159, 1.4559664160948238], "wins": 4, "broadcast_mib_s": 3.207660525456334, "perconn_mib_s": 4.623521499206515, "broadcast_cpu_s": 0.9713395, "perconn_cpu_s": 0.6674845, "broadcast_p99_ms": 8.5001475, "perconn_p99_ms": 5.1886845}
+ROW {"count": 256, "payload": 1024, "fec": false, "pairs": 4, "ratio": 1.3426556554416613, "ci95": [1.135146939298185, 1.4519712862451037], "wins": 4, "broadcast_mib_s": 58.07763332298969, "perconn_mib_s": 75.33058633865105, "broadcast_cpu_s": 0.882089, "perconn_cpu_s": 0.677132, "broadcast_p99_ms": 5.311769, "perconn_p99_ms": 3.698764}
+ROW {"count": 256, "payload": 1024, "fec": true, "pairs": 4, "ratio": 1.3055490580146043, "ci95": [1.272772043961024, 1.3413279963557552], "wins": 4, "broadcast_mib_s": 27.828318769525254, "perconn_mib_s": 35.9101376351518, "broadcast_cpu_s": 1.7835969999999999, "perconn_cpu_s": 1.3334104999999998, "broadcast_p99_ms": 13.489361500000001, "perconn_p99_ms": 9.401778}

@@ -11,6 +11,7 @@ const timers = @import("timer_queue.zig");
 const udp = @import("udp/types.zig");
 const signals = @import("waiters/signals.zig");
 pub const Counts = struct { active: usize = 0, pending: usize = 0, draining: usize = 0 };
+pub const subscription_threshold: usize = 128;
 pub const Impl = struct {
     allocator: std.mem.Allocator,
     io: std.Io,
@@ -75,15 +76,15 @@ pub const Impl = struct {
     /// select has been joined, while holding both locks, so no reset races wait.
     pub fn changed(self: *Impl) void {
         self.generation +%= 1;
-        if (self.options.notification_policy == .broadcast) self.notifyBroadcast() else signals.notify(self, .all);
+        if (!signals.enabled(self)) self.notifyBroadcast() else signals.notify(self, .all);
     }
     pub inline fn changedPeer(self: *Impl, p: *Peer) void {
-        if (self.options.notification_policy == .broadcast) return self.changed();
+        if (!signals.enabled(self)) return self.changed();
         self.generation +%= 1;
         signals.notify(self, .{ .peer = p });
     }
     pub fn receiveReleased(self: *Impl) void {
-        if (self.options.notification_policy == .broadcast) return self.changed();
+        if (!signals.enabled(self)) return self.changed();
         self.generation +%= 1;
         signals.notify(self, .handoff);
     }
@@ -97,7 +98,8 @@ pub const Impl = struct {
         if (self.rx_stage) |stage| if (stage.wait) |state| state.wake();
     }
     fn notify(self: *Impl) void {
-        if (self.options.notification_policy == .broadcast) self.notifyBroadcast() else signals.notify(self, .publish);
+        if (!signals.enabled(self)) return self.notifyBroadcast();
+        signals.notify(self, .publish);
     }
     pub fn send(self: *Impl, to: std.Io.net.IpAddress, bytes: []const u8) !void {
         return self.sendFrom(to, bytes, self.operation_source);
@@ -244,7 +246,7 @@ pub const Impl = struct {
         return pump.pollForOperation(self, deadline, observed, datagram_id);
     }
     pub inline fn pollConnectionAfter(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, target: @import("waiters/mod.zig").Target, datagram_id: ?u64) !?types.Event {
-        if (self.options.notification_policy == .broadcast) return pump.pollForOperation(self, deadline, observed, datagram_id);
+        if (!signals.enabled(self)) return pump.pollForOperation(self, deadline, observed, datagram_id);
         if (self.receive_mutex.state.load(.acquire) == .unlocked)
             return pump.pollForOperation(self, deadline, observed, datagram_id);
         return pump.pollForConnection(self, deadline, observed, datagram_id, target);
@@ -259,7 +261,7 @@ pub const Impl = struct {
             guard.unlock();
             return pump.pollForOperation(self, deadline, observed, datagram_id);
         }
-        return if (self.options.notification_policy == .broadcast)
+        return if (!signals.enabled(self))
             pump.pollAdmitted(self, guard, deadline, observed, datagram_id)
         else
             pump.pollAdmittedForConnection(self, guard, deadline, observed, datagram_id, target);

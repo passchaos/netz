@@ -10,6 +10,7 @@ const hs = @import("../handshake/mod.zig");
 const admission = @import("admission.zig");
 const Connection = @import("connection.zig").Connection;
 const initial = @import("protection/initial.zig");
+const subscription_threshold = @import("owner.zig").subscription_threshold;
 pub const Impl = @import("owner.zig").Impl;
 pub const Endpoint = struct {
     impl: *Impl,
@@ -47,13 +48,20 @@ pub const Endpoint = struct {
         errdefer if (tx_queue) |queue| allocator.destroy(queue);
         if (tx_queue) |queue| queue.* = try .init(allocator, batch_size, @max(capacity, hs.wire.cookie_size));
         errdefer if (tx_queue) |queue| queue.deinit(allocator);
-        const plain = try initial.init(allocator, capacity, options.parameters.fec_data > 0, options.fec_policy);
-        errdefer initial.deinit(allocator, plain, options.parameters.fec_data > 0);
+        var plain = try initial.init(allocator, capacity, options.parameters.fec_data > 0, options.fec_policy);
+        var active_storage = false;
+        errdefer if (active_storage) initial.deinitActive(allocator, plain, options.parameters.fec_data > 0) else initial.deinit(allocator, plain, options.parameters.fec_data > 0);
         var secret: [32]u8 = undefined;
         defer std.crypto.secureZero(u8, &secret);
         try std.Io.randomSecure(io, &secret);
         var timers = try @import("timer_queue.zig").Queue.init(allocator, options.max_connections + options.max_draining + 1);
         errdefer timers.deinit(allocator);
+        if (options.notification_policy == .broadcast and options.max_connections > subscription_threshold) {
+            const active = try initial.activate(allocator, plain, options.parameters.fec_data > 0, timers.storage.len);
+            initial.deinit(allocator, plain, options.parameters.fec_data > 0);
+            plain = active;
+            active_storage = true;
+        }
         var accepted: std.ArrayList(u64) = .empty;
         try accepted.ensureTotalCapacity(allocator, options.max_connections + options.max_draining + 1);
         errdefer accepted.deinit(allocator);

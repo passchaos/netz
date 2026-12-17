@@ -1,0 +1,57 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-17/shared-subscription-static/follow_go_rtt20_bulk/results.json",
+  "pairs": 16,
+  "ratio_direction": "netz/Go throughput; Go/netz for lower-is-better costs",
+  "resource_scope": "process lifetime CPU and executable-verified peak RSS; setup and close included",
+  "rows": [
+    {
+      "condition": "rtt20",
+      "mode": "bulk",
+      "payload": 32768,
+      "fec": true,
+      "congestion": true,
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.4997126357776525,
+          "wins": 16,
+          "ci95": [
+            1.43637884339483,
+            1.5370943295463344
+          ],
+          "reference_median": 0.020819,
+          "candidate_median": 0.014199999999999999
+        },
+        "rss_kib": {
+          "ratio": 1.6239649293716512,
+          "wins": 16,
+          "ci95": [
+            1.6173617846750727,
+            1.6312713102776424
+          ],
+          "reference_median": 13338.0,
+          "candidate_median": 8230.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9437888711056488,
+          "wins": 0,
+          "ci95": [
+            0.9437205448439004,
+            0.9451754551897559
+          ],
+          "reference_median": 1.4295425415039062,
+          "candidate_median": 1.5146846771240234
+        },
+        "throughput_mib_s": {
+          "ratio": 0.9646400755958608,
+          "wins": 3,
+          "ci95": [
+            0.955979835341787,
+            0.9878894806036883
+          ],
+          "reference_median": 1.1033065627602223,
+          "candidate_median": 1.0625490146885848
+        }
+      }
+    }
+  ]
+}
