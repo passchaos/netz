@@ -1,0 +1,18 @@
+{
+  "source_commit": "cc815bcfa93bd8371de70a3cff2d21f3f9d4d31c",
+  "debug_tests": {
+    "command": "zig build test-kcp run-kcp-echo -Doptimize=Debug -j3 --summary all",
+    "log": "logs/postpull-debug.log"
+  },
+  "release_tests": {
+    "command": "zig build test-kcp interop-kcp build-kcp-native-peer build-kcp-scaling-peer -Doptimize=ReleaseFast -j3 --summary all",
+    "log": "logs/postpull-release.log"
+  },
+  "layout": {
+    "command": "verify_layout.py reorder-feedback-production burst-deferral-production",
+    "log": "logs/postpull-layout.log"
+  },
+  "production_binary_sha256": "77ebecc38b670027a40fa63411129924c0af669b02dbce1c949322d12655d50d",
+  "scaling_binary_sha256": "4024dc79408856495e2592d89069efbcee99fd4dd82f02c569980f16bddf2118",
+  "matches_frozen_manifests": true
+}
