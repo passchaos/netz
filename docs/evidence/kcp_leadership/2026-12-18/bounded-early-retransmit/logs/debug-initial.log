@@ -1,0 +1,43 @@
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+test-kcp
++- run test 321 pass, 1 fail (322 total)
+error: 'kcp.flush.transmission_test.test.disabled early policy keeps ordinary threshold and repeated fast retries' failed:
+       expected 4, found 3
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14dc0b3 in expectEqualInner__anon_44471 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x14ef8ff in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/flush/transmission_test.zig:102:5: 0x14ef97b in test.disabled early policy keeps ordinary threshold and repeated fast retries (test)
+           try std.testing.expectEqual(@as(usize, 4), capture.count);
+           ^
+failed command: ./.zig-cache/o/61babe87b349c1c97a894bb1fad0b888/test --cache-dir=./.zig-cache --seed=0x8a3739bb --listen=-
+
+Build Summary: 10/12 steps succeeded (1 failed); 321/322 tests passed (1 failed)
+test-kcp transitive failure
++- run test 321 pass, 1 fail (322 total)
+   +- compile test Debug native success 16s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 12ms MaxRSS:28M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 14ms MaxRSS:28M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 33ms
+   +- compile exe netz-kcp-echo Debug native success 10s MaxRSS:909M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x8a3739bb -Z400a0758dcf8d308 test-kcp run-kcp-echo -Doptimize=Debug -j3 --summary all

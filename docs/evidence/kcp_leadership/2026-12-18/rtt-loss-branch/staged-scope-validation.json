@@ -1,0 +1,6 @@
+{
+  "owned_staged_files": 17815,
+  "unrelated_staged_files": [],
+  "code_and_public_docs_whitespace_check": "passed",
+  "raw_artifact_whitespace": "Raw logs retain emitted blank EOF lines; patch archives retain required diff context prefixes. Their exact content is preserved."
+}

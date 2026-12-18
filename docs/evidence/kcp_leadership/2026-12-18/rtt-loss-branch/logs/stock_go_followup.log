@@ -1,0 +1,434 @@
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5927 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.6033 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.4891 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5370 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5709 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5568 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5093 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5883 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5573 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.4965 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5177 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5928 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5927 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.4578 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5545 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6043 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5444 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5481 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5610 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6054 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6008 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5310 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.4798 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5882 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5846 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.4974 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.5371 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5654 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5536 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.6008 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.4730 MiB/s
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5945 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0697 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1087 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1076 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0726 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0715 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.0869 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1110 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0700 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0707 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1001 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.0988 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0673 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0682 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.0783 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.0892 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0735 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0712 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1146 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1140 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0672 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0707 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1051 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1116 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0734 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0738 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1100 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.1083 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0715 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0523 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.0903 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.0866 MiB/s
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0610 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.9154 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7538 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9776 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0703 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0725 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9544 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8739 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0291 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.9387 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7650 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9817 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0721 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.8746 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8411 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7111 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.8726 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.9918 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8761 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9076 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0732 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0705 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8454 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7844 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.9515 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0756 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 1.0355 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8742 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0162 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0676 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9719 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.6803 MiB/s
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6253 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0706 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7744 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8664 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0703 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0705 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8726 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8125 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0702 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0698 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9391 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7823 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0623 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6125 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8622 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8799 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.7213 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.7962 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.7898 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8939 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6790 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0684 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9046 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9817 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0620 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.9347 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9657 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.9362 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.9092 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.9010 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8648 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.8069 MiB/s
+RUN {"condition": "rtt20_burst3", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 1.0608 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5877 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 1, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2878 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2926 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 2, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5379 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5275 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 3, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.3237 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2688 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 4, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6236 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6138 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 5, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.3046 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2650 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 6, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5673 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5654 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 7, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2840 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2613 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 8, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6036 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6445 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 9, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2702 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2697 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 10, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5975 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6410 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 11, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2749 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.3119 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 12, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6240 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5636 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 13, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2871 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.2728 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 14, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6219 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.6571 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 15, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.3014 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "kcp-go", "protocol": "go_fec_cc"}
+PASS kcp-go 0.3027 MiB/s
+RUN {"condition": "rtt20_reorder5", "mode": "bulk", "payload": 32768, "fec": true, "congestion": true, "pair": 16, "implementation": "netz", "protocol": "native_fec_cc"}
+PASS netz 0.5891 MiB/s
+[
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 16,
+    "netz_median": 1.0707406240331396,
+    "kcp_go_median": 1.1063568496775622,
+    "paired_speedup": 0.9678812525458049,
+    "wins": 0,
+    "bootstrap_median_ci95": [
+      0.9651448694151619,
+      0.9738944517892743
+    ],
+    "netz_cpu_s": 0.013049499999999999,
+    "netz_rss_kib": 8162.0,
+    "netz_wire_bytes_per_application_byte": 1.4286823272705078,
+    "kcp_go_cpu_s": 0.020634499999999997,
+    "kcp_go_rss_kib": 13200.0,
+    "kcp_go_wire_bytes_per_application_byte": 1.4295425415039062
+  },
+  {
+    "condition": "rtt20_burst3",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 16,
+    "netz_median": 1.0614305902728118,
+    "kcp_go_median": 0.8694682261985953,
+    "paired_speedup": 1.1104979590709094,
+    "wins": 11,
+    "bootstrap_median_ci95": [
+      0.9712020138843692,
+      1.235357893427366
+    ],
+    "netz_cpu_s": 0.012954,
+    "netz_rss_kib": 8184.0,
+    "netz_wire_bytes_per_application_byte": 1.4423723220825195,
+    "kcp_go_cpu_s": 0.021159499999999998,
+    "kcp_go_rss_kib": 13196.0,
+    "kcp_go_wire_bytes_per_application_byte": 1.4640464782714844
+  },
+  {
+    "condition": "rtt20_loss1",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 16,
+    "netz_median": 1.0226668500315874,
+    "kcp_go_median": 0.8740728442758682,
+    "paired_speedup": 1.1472575858108827,
+    "wins": 15,
+    "bootstrap_median_ci95": [
+      1.09486041505469,
+      1.2130944533023709
+    ],
+    "netz_cpu_s": 0.013064,
+    "netz_rss_kib": 8174.0,
+    "netz_wire_bytes_per_application_byte": 1.438206672668457,
+    "kcp_go_cpu_s": 0.0206735,
+    "kcp_go_rss_kib": 13180.0,
+    "kcp_go_wire_bytes_per_application_byte": 1.4372100830078125
+  },
+  {
+    "condition": "rtt20_rate10",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 16,
+    "netz_median": 0.5882559500418161,
+    "kcp_go_median": 0.5243324862155156,
+    "paired_speedup": 1.1101611830954086,
+    "wins": 13,
+    "bootstrap_median_ci95": [
+      1.052709750017185,
+      1.1601776847873486
+    ],
+    "netz_cpu_s": 0.0240025,
+    "netz_rss_kib": 8126.0,
+    "netz_wire_bytes_per_application_byte": 1.4545373916625977,
+    "kcp_go_cpu_s": 0.038872000000000004,
+    "kcp_go_rss_kib": 13040.0,
+    "kcp_go_wire_bytes_per_application_byte": 1.4691581726074219
+  },
+  {
+    "condition": "rtt20_reorder5",
+    "mode": "bulk",
+    "payload": 32768,
+    "fec": true,
+    "congestion": true,
+    "pairs": 16,
+    "netz_median": 0.6005334921350551,
+    "kcp_go_median": 0.285561318353197,
+    "paired_speedup": 2.091084288268412,
+    "wins": 16,
+    "bootstrap_median_ci95": [
+      1.9906668258414406,
+      2.279515328722352
+    ],
+    "netz_cpu_s": 0.021239499999999998,
+    "netz_rss_kib": 8164.0,
+    "netz_wire_bytes_per_application_byte": 1.4362983703613281,
+    "kcp_go_cpu_s": 0.043277499999999997,
+    "kcp_go_rss_kib": 13238.0,
+    "kcp_go_wire_bytes_per_application_byte": 1.5948600769042969
+  }
+]
+PASS 160 completed transfers, 5 paired rows, no failed attempts
+This validates the requested matrix only; other acceptance gates remain open.

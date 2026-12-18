@@ -1,5 +1,40 @@
 # KCP goal continuation
 
+## RTT-aware exact retry checkpoint (2026-12-19)
+
+Runtime `early_retransmit` now enables exact ordinary retry deadlines and bounded
+RTT-aware fast/early gap retries. The raw core default stays false. Matched RTT
+samples maintain a saturated u16 minimum in existing padding; sampled RTO growth
+extends older budgets, duplicate gaps cannot repeat before RTO, and `check`/
+`update` share loss selection. Per-scan immutable inputs and an inlined rare
+RTO-growth branch reduce selection overhead. Core/runtime initial options and
+stats are described in [RETRANSMISSION.md](RETRANSMISSION.md).
+
+Debug 331, ReleaseFast/official-C 335, public authenticated FEC echo and all 73
+original member offsets/six hot sizes pass. Four official tests cover sixteen
+policy/sequence scenarios, explicit clock/sequence wrap and unique message IDs.
+All 2,688 final-image transfers pass independent checks and raw audits; rejected
+v7/v8 matrices and all earlier probes remain preserved. FEC native sixteen-pair
+bulk wins burst3 1.2099, loss1 1.2152, rate10 1.0422 and reorder5 1.8737;
+RTT20 crosses. Non-FEC throughput crosses five links. Pinned-Go scaling wins
+32/32 throughput/p50/CPU/RSS, p99 30/32, and wire remains 16 wins/16 losses.
+Go FEC bulk wins loss1 1.1473, rate10 1.1102 and reorder5 2.0911; burst3
+1.1105 crosses and RTT20 0.9679 loses. See
+[complete exact-retry evidence](../evidence/kcp_leadership/2026-12-18/rtt-loss-branch/README.md).
+
+Retained costs: NoCC loopback bulk throughput 0.9647/0.9801 and small CPU costs,
+N8/FEC-off1024 isolated p99 0.9349 and small targeted CPU costs, non-FEC reorder5
+wire 0.9747, RTT20 versus Go, burst3 slow throughput samples and 16 FEC-off Go
+wire losses. The short N1/FEC1024 loss and other primary native throughput/p99
+losses do not persist in followups; a separate 1000-request diagnostic also
+crosses throughput/p99 while retaining CPU 0.9926.
+
+The complete strongest-KCP objective stays active. Next reduce retained local
+throughput/CPU/p99 and FEC-off wire costs, close RTT20/burst3 reference gaps,
+and continue pacing/adaptation plus every original current-platform service,
+security, lifecycle, parser/resource and official-ikcp/QUIC requirement.
+
+
 ## On-demand parity coding and receive storage checkpoint (2026-12-18)
 
 The encoder retains only data shards and codes selected parity rows directly

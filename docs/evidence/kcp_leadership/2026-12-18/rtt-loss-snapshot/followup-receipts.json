@@ -1,0 +1,334 @@
+{
+  "driver_source": "\"\"\"Run fixed qualification stages serially and retain every stage receipt.\"\"\"\nimport argparse\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\n\nROOT = Path(__file__).parent\nREPO = Path(__file__).resolve().parents[5]\nparser = argparse.ArgumentParser(description=__doc__)\nparser.add_argument(\"--name\", required=True)\nparser.add_argument(\"--stages\", nargs=\"+\", required=True)\nargs = parser.parse_args()\ncommands = json.loads((ROOT / \"commands.json\").read_text())\noutput = ROOT / (args.name + \"-receipts.json\")\nif output.exists():\n    raise ValueError(\"preserve prior receipts\")\nresult = dict(driver_source=Path(__file__).read_text(), stages=[])\nenvironment = {**os.environ, **commands[\"environment\"]}\n(ROOT / \"logs\").mkdir(exist_ok=True)\nfor stage in args.stages:\n    print(\"START\", stage, flush=True)\n    with (ROOT / \"logs\" / (stage + \".log\")).open(\"x\") as log:\n        trial = subprocess.run(commands[\"commands\"][stage], cwd=REPO, stdout=log, stderr=subprocess.STDOUT, env=environment)\n        record = dict(stage=stage, command=commands[\"commands\"][stage], exit_code=trial.returncode)\n        check = subprocess.run(commands[\"checks\"][stage], cwd=REPO, stdout=log, stderr=subprocess.STDOUT, env=environment)\n        record.update(check_command=commands[\"checks\"][stage], check_exit_code=check.returncode)\n        resource_key = stage + \"_resources\"\n        if resource_key in commands[\"checks\"]:\n            path = ROOT / (stage.replace(\"_\", \"-\") + \"-resources.json\")\n            with path.open(\"x\") as resource:\n                check = subprocess.run(commands[\"checks\"][resource_key], cwd=REPO, stdout=resource, stderr=log, env=environment)\n            record.update(resource_command=commands[\"checks\"][resource_key], resource_exit_code=check.returncode)\n    result[\"stages\"].append(record)\n    output.write_text(json.dumps(result, indent=2) + \"\\n\")\n    print(\"END\", stage, record, flush=True)\nif any(value for record in result[\"stages\"] for key, value in record.items() if key.endswith(\"exit_code\")):\n    raise SystemExit(1)\n",
+  "stages": [
+    {
+      "stage": "bulk_followup_confirm",
+      "command": [
+        "python3",
+        "tools/interop/kcp/production/compare_native.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-production",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-production",
+        "--pairs",
+        "16",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/bulk-followup-confirm"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/production/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/bulk-followup-confirm/results.json"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/bulk-followup-confirm/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_followup_n1",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-scaling",
+        "--counts",
+        "1",
+        "--payloads",
+        "64",
+        "--fec",
+        "off",
+        "--shapes",
+        "native_isolated",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n1"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n1/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n1/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_followup_small",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-scaling",
+        "--iterations",
+        "100",
+        "--pairs",
+        "16",
+        "--counts",
+        "8",
+        "--payloads",
+        "64",
+        "--fec",
+        "on",
+        "--shapes",
+        "native_shared",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-small"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-small/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-small/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_followup_n64",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-scaling",
+        "--counts",
+        "64",
+        "--payloads",
+        "1024",
+        "--fec",
+        "off",
+        "--shapes",
+        "native_shared",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n64"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n64/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n64/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_followup_n256",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-scaling",
+        "--counts",
+        "256",
+        "--payloads",
+        "1024",
+        "--fec",
+        "on",
+        "--shapes",
+        "native_shared",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n256"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n256/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-followup-n256/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "echo_followup_rate10",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-production",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-production",
+        "--conditions",
+        "rtt20_rate10",
+        "--payloads",
+        "64",
+        "--pairs",
+        "16",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/echo-followup-rate10"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "--check",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/echo-followup-rate10/results.json"
+      ],
+      "check_exit_code": 0
+    },
+    {
+      "stage": "echo_followup_burst3",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-production",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-production",
+        "--conditions",
+        "rtt20_burst3",
+        "--payloads",
+        "1024",
+        "--pairs",
+        "16",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/echo-followup-burst3"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+        "--check",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/echo-followup-burst3/results.json"
+      ],
+      "check_exit_code": 0
+    },
+    {
+      "stage": "native_condition_followup",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native_condition_compare.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-production",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-production",
+        "--conditions",
+        "rtt20_rate10",
+        "rtt20",
+        "rtt20_loss1",
+        "rtt20_burst3",
+        "rtt20_reorder5",
+        "--pairs",
+        "16",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-condition-followup"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/check_native_condition.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-condition-followup/results.json"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native_condition_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-condition-followup/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_condition_fec0",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native_condition_compare.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-production",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-production",
+        "--conditions",
+        "rtt20_rate10",
+        "rtt20",
+        "rtt20_loss1",
+        "rtt20_burst3",
+        "rtt20_reorder5",
+        "--pairs",
+        "16",
+        "--protocol",
+        "native_cc",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-condition-fec0"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/check_native_condition.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-condition-fec0/results.json"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native_condition_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/native-condition-fec0/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "stock_go_followup",
+      "command": [
+        "python3",
+        "tools/interop/kcp/production/run.py",
+        "zig-out/bin/netz-kcp-rtt-loss-snapshot-production",
+        "zig-out/bin/kcp-go-production-baseline",
+        "--pairs",
+        "16",
+        "--conditions",
+        "rtt20_rate10",
+        "rtt20",
+        "rtt20_loss1",
+        "rtt20_burst3",
+        "rtt20_reorder5",
+        "--cases",
+        "bulk",
+        "--fec",
+        "on",
+        "--congestion",
+        "on",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/stock-go-followup"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/production/check.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/stock-go-followup/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-snapshot/stock-go-followup/results.json"
+      ],
+      "resource_exit_code": 0
+    }
+  ]
+}

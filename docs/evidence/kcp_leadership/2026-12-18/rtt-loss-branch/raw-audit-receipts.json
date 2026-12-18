@@ -1,0 +1,225 @@
+{
+  "stages": [
+    {
+      "stage": "bulk_followup_confirm",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/bulk-followup-confirm/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 128 transfers and 256 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_followup_fec1_n1",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-followup-fec1-n1/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_diagnostic_fec1_n1",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-diagnostic-fec1-n1/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_followup_fec0_n8",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-followup-fec0-n8/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 transfers and 128 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_followup_fec1_n64",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-followup-fec1-n64/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_followup_fec1_n256",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-followup-fec1-n256/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_followup_fec0_n1",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-followup-fec0-n1/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_followup_fec0_cpu",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-followup-fec0-cpu/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "echo_followup_loopback",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/echo-followup-loopback/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "echo_followup_loss1",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/echo-followup-loss1/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_condition_followup",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-condition-followup/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 160 transfers and 320 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_condition_fec0",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native-condition-fec0/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 160 transfers and 320 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "stock_go_followup",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/stock-go-followup/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 160 transfers and 320 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "bulk_followup",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/bulk-followup/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 128 transfers and 256 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/native/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 512 transfers and 1024 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "go",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/go/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 384 transfers and 768 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "echo",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/echo/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 192 transfers and 384 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "stock_go",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/stock-go/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 416 transfers and 832 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "bulk",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/bulk/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 transfers and 128 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "mixed",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+        "--check",
+        "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/mixed/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 actual old/new encrypted reliable transfers and raw receipts\n",
+      "stderr": ""
+    }
+  ]
+}

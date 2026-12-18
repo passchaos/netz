@@ -3,16 +3,33 @@ const std = @import("std");
 const support = @import("rates/test_support.zig");
 const types = @import("types.zig");
 const wire = @import("../wire.zig");
+test "runtime early retry options reach each initialized peer without wire negotiation" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    for ([_]bool{ false, true }) |fec_enabled| {
+        try std.testing.expect(support.options(fec_enabled, false, false).early_retransmit);
+        for ([_]bool{ false, true }) |enabled| {
+            var options = support.options(fec_enabled, false, false);
+            options.early_retransmit = enabled;
+            var endpoint = try support.runtime.Endpoint.bind(support.allocator, backend.io(), .{ .ip4 = .loopback(0) }, options);
+            defer endpoint.deinit();
+            const peer = try endpoint.impl.create(42, endpoint.address(), options.psk, [_]u8{1} ** 32, [_]u8{2} ** 32, options.parameters, options.parameters, false);
+            try std.testing.expectEqual(enabled, peer.session.config.early_retransmit);
+            try std.testing.expectEqual(@as(u16, if (fec_enabled) 10 else 0), peer.session.config.reorder_grace_ms);
+        }
+    }
+}
 const Estimate = struct {
     sampled: bool,
     rtt: u32,
     variance: u32,
+    minimum: u16,
     rto: u32,
     fn get(pair: *support.Pair) !@This() {
         var guard = pair.client.impl.lock();
         defer guard.unlock();
         const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
-        return .{ .sampled = peer.session.rtt_sampled, .rtt = peer.session.smoothed_rtt, .variance = peer.session.rtt_variance, .rto = peer.session.rx_rto };
+        return .{ .sampled = peer.session.rtt_sampled, .rtt = peer.session.smoothed_rtt, .variance = peer.session.rtt_variance, .minimum = peer.session.minimum_rtt_ms, .rto = peer.session.rx_rto };
     }
 };
 fn inject(pair: *support.Pair, sequence: u32, una: u32, timestamp: u32) !u64 {

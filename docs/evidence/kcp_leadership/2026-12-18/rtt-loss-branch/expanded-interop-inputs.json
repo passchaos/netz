@@ -1,0 +1,16 @@
+{
+  "source_file": "tools/interop/kcp/interop_test.zig",
+  "source_sha256": "c24234d8ee11c2a1601e1b41e667e63623da6da38bf13a6831ac1380714c5d60",
+  "tests": 4,
+  "policy_scenarios": 16,
+  "validation_status": "passed",
+  "reference_sha256": {
+    "tools/interop/kcp/reference/ikcp.c": "8654038a70d1bbe605aa94f066554ffb30bf28580a58769970221de3ba5027f0",
+    "tools/interop/kcp/reference/ikcp.h": "d67a0e67ba5701f1e882894b4415c4d3ad3d7d9f7231dd2ca68c6037c5217933",
+    "tools/interop/kcp/reference_bridge.c": "7ca1747ec2fa18d6518864a0b2e664e5ae6a2295d284ec08538f30a23a3606bc"
+  },
+  "coverage": "four message/stream timing profiles, both policies and zero/near-wrap initial sequences; assert clock and both sequence directions wrap",
+  "payload_oracle": "Unique per-message little-endian u64 ID and a deterministic remainder pattern detect duplicate or swapped complete messages.",
+  "verification_receipt": "build-verification-v9-finish.json",
+  "test_log": "logs/v9-release.log"
+}

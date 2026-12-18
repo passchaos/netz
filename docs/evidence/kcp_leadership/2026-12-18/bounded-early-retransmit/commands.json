@@ -1,0 +1,554 @@
+{
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "stages": [
+    "native",
+    "go",
+    "echo",
+    "stock_go",
+    "bulk",
+    "mixed",
+    "echo_followup",
+    "stock_go_followup",
+    "native_condition_followup",
+    "native_followup_small",
+    "native_followup_n256",
+    "echo_followup_clean",
+    "native_followup_fec0",
+    "native_followup_n1",
+    "native_followup_n64",
+    "echo_followup_rss",
+    "native_condition_fec0",
+    "echo_followup_cpu",
+    "bulk_followup"
+  ],
+  "commands": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+      "zig-out/bin/netz-kcp-bounded-early-scaling",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/run.py",
+      "zig-out/bin/netz-kcp-bounded-early-scaling",
+      "zig-out/bin/kcp-go-scaling-verified",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/go"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "8",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_rate10",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--cases",
+      "echo",
+      "bulk",
+      "--fec",
+      "off",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/stock-go"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/bulk"
+    ],
+    "mixed": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/mixed"
+    ],
+    "echo_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--pairs",
+      "16",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20_burst3",
+      "rtt20_loss1",
+      "rtt20_reorder5",
+      "--payloads",
+      "64",
+      "1024",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup"
+    ],
+    "stock_go_followup": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "16",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--cases",
+      "bulk",
+      "--fec",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/stock-go-followup"
+    ],
+    "native_condition_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native_condition_compare.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-condition-followup"
+    ],
+    "native_followup_small": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+      "zig-out/bin/netz-kcp-bounded-early-scaling",
+      "--iterations",
+      "100",
+      "--pairs",
+      "16",
+      "--counts",
+      "8",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-small"
+    ],
+    "native_followup_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+      "zig-out/bin/netz-kcp-bounded-early-scaling",
+      "--counts",
+      "256",
+      "--payloads",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n256"
+    ],
+    "echo_followup_clean": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--pairs",
+      "16",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "--payloads",
+      "64",
+      "1024",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup-clean"
+    ],
+    "native_followup_fec0": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+      "zig-out/bin/netz-kcp-bounded-early-scaling",
+      "--iterations",
+      "100",
+      "--pairs",
+      "16",
+      "--counts",
+      "256",
+      "--payloads",
+      "64",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_shared",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-fec0"
+    ],
+    "native_followup_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+      "zig-out/bin/netz-kcp-bounded-early-scaling",
+      "--counts",
+      "1",
+      "--payloads",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n1"
+    ],
+    "native_followup_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-scaling",
+      "zig-out/bin/netz-kcp-bounded-early-scaling",
+      "--counts",
+      "64",
+      "--payloads",
+      "64",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n64"
+    ],
+    "echo_followup_rss": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--conditions",
+      "rtt20",
+      "--payloads",
+      "1024",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup-rss"
+    ],
+    "native_condition_fec0": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native_condition_compare.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--pairs",
+      "16",
+      "--protocol",
+      "native_cc",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-condition-fec0"
+    ],
+    "echo_followup_cpu": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--conditions",
+      "rtt20",
+      "--payloads",
+      "1024",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup-cpu"
+    ],
+    "bulk_followup": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-production",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/bulk-followup"
+    ]
+  },
+  "checks": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native/results.json",
+      "--qualification"
+    ],
+    "native_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native/results.json"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/go/results.json",
+      "--qualification"
+    ],
+    "go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/go/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/stock-go/results.json",
+      "--qualification"
+    ],
+    "stock_go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/stock-go/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/bulk/results.json"
+    ],
+    "mixed": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/mixed/results.json"
+    ],
+    "echo_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup/results.json"
+    ],
+    "stock_go_followup": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/stock-go-followup/results.json",
+      "--qualification"
+    ],
+    "stock_go_followup_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/stock-go-followup/results.json"
+    ],
+    "native_condition_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/check_native_condition.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-condition-followup/results.json"
+    ],
+    "native_followup_small": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-small/results.json",
+      "--qualification"
+    ],
+    "native_followup_small_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-small/results.json"
+    ],
+    "native_followup_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n256/results.json",
+      "--qualification"
+    ],
+    "native_followup_n256_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n256/results.json"
+    ],
+    "echo_followup_clean": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup-clean/results.json"
+    ],
+    "native_followup_fec0": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-fec0/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec0_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-fec0/results.json"
+    ],
+    "native_followup_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n1/results.json",
+      "--qualification"
+    ],
+    "native_followup_n1_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n1/results.json"
+    ],
+    "native_followup_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n64/results.json",
+      "--qualification"
+    ],
+    "native_followup_n64_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-followup-n64/results.json"
+    ],
+    "echo_followup_rss": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup-rss/results.json"
+    ],
+    "native_condition_followup_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native_condition_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-condition-followup/results.json"
+    ],
+    "native_condition_fec0": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/check_native_condition.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-condition-fec0/results.json"
+    ],
+    "native_condition_fec0_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native_condition_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/native-condition-fec0/results.json"
+    ],
+    "echo_followup_cpu": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/echo-followup-cpu/results.json"
+    ],
+    "bulk_followup": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/bulk-followup/results.json"
+    ],
+    "bulk_followup_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/bulk-followup/results.json"
+    ]
+  },
+  "followup_stages": [
+    "echo_followup",
+    "stock_go_followup",
+    "native_condition_followup",
+    "native_followup_small",
+    "native_followup_n256",
+    "echo_followup_clean",
+    "native_followup_fec0",
+    "native_followup_n1",
+    "native_followup_n64",
+    "echo_followup_rss",
+    "native_condition_fec0"
+  ]
+}

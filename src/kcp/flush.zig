@@ -4,6 +4,7 @@ const wire = @import("wire.zig");
 const state = @import("state.zig");
 const Writer = @import("output.zig").Writer;
 const transmission = @import("flush/transmission.zig");
+const loss = @import("flush/loss.zig");
 
 pub fn flush(k: anytype) !void {
     if (!k.updated) return;
@@ -55,29 +56,33 @@ pub fn flush(k: anytype) !void {
     state.removePrefix(&k.send_queue, move);
     var changed = false;
     var lost = false;
-    for (k.send_buffer.items) |*s| {
-        if (!transmission.needed(k, s)) continue;
-        const attempt = transmission.prepare(k, s);
-        h.command = .push;
-        h.fragment = s.fragment;
-        h.sequence = s.sequence;
-        h.timestamp = attempt.timestamp;
-        h.length = @intCast(s.data.len);
-        try writer.append(k, h, s.data);
-        attempt.commit(s);
-        switch (attempt.reason) {
-            .initial => {},
-            .timeout => {
-                k.stats.timeout_retransmits += 1;
-                lost = true;
-            },
-            .fast => {
-                k.stats.fast_retransmits += 1;
-                changed = true;
-            },
+    if (k.send_buffer.items.len > 0) {
+        const allow_early = move == 0;
+        const snapshot = loss.Snapshot.init(k);
+        for (k.send_buffer.items) |*s| {
+            if (!transmission.neededWithSnapshot(snapshot, s, allow_early)) continue;
+            const attempt = transmission.prepareWithSnapshot(k, s, allow_early, snapshot);
+            h.command = .push;
+            h.fragment = s.fragment;
+            h.sequence = s.sequence;
+            h.timestamp = attempt.timestamp;
+            h.length = @intCast(s.data.len);
+            try writer.append(k, h, s.data);
+            attempt.commit(s);
+            switch (attempt.reason) {
+                .initial => {},
+                .timeout => {
+                    k.stats.timeout_retransmits += 1;
+                    lost = true;
+                },
+                .fast, .early => {
+                    k.stats.fast_retransmits += 1;
+                    changed = true;
+                },
+            }
+            k.stats.segments_sent += 1;
+            if (s.transmissions >= k.config.dead_link) k.dead = true;
         }
-        k.stats.segments_sent += 1;
-        if (s.transmissions >= k.config.dead_link) k.dead = true;
     }
     try writer.emit(k);
     @import("ack.zig").reset(k);

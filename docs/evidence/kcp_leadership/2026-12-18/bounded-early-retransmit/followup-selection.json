@@ -1,0 +1,17 @@
+{
+  "source": "native/results.json and native-resources.json",
+  "pairs": 16,
+  "selection": {
+    "native_followup_n1": "Primary FEC/1024 shared p50 ratio 0.9682, upper CI 0.9987.",
+    "native_followup_n64": "Primary FEC/64 isolated throughput ratio 0.9298 and p50 loss; shared p99 ratio 0.8224.",
+    "native_followup_fec0": "Primary N256/64 shared FEC-off CPU ratio 0.9580 and p50 ratio 0.9523.",
+    "native_followup_n256": "Primary N256/1024 isolated FEC-on CPU ratio 0.9792.",
+    "echo_followup_cpu": "Completed primary RTT20/1024 echo CPU ratio 0.9607, CI [0.8744,0.9849]; p99 crosses parity.",
+    "bulk_followup": "Primary four-profile 4 MiB bulk CPU has four adverse rows (ratios 0.941-0.966); native_immediate throughput ratio 0.8989, CI [0.8341,0.9398]. Repeat all four profiles.",
+    "native_condition_followup": "Five FEC-on impaired links: original burst3 slow samples and RTT20 cost; final primary Go loss1/rate10/reorder5 gains and burst3 crossing require fixed-native 16-pair confirmation.",
+    "native_condition_fec0": "Five FEC-off impaired links: v7 RTT20 small cost and past non-FEC reorder regression require fixed-native 16-pair confirmation.",
+    "stock_go_followup": "Five FEC-on impaired links: primary RTT20 loss 0.9786, burst3 throughput 1.1716 crossing [0.7786,1.2495], loss1/rate10/reorder5 proven gains. Preserve slow burst samples in 16-pair repeat."
+  },
+  "retained_small_rss_costs": "N8/1024 FEC0 shared and N256/64 FEC1 shared show 0.1-0.2 percent RSS costs. Original rows remain visible; no repeat is needed to record these small costs.",
+  "expected_followup_transfers": 800
+}

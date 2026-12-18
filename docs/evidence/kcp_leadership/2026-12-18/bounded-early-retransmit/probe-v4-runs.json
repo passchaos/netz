@@ -1,0 +1,48 @@
+[
+  {
+    "name": "probe-v4-fec0",
+    "command": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/probe.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-v4-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "4",
+      "--fec",
+      "off",
+      "--conditions",
+      "rtt20",
+      "rtt20_burst3",
+      "rtt20_loss1",
+      "rtt20_reorder5",
+      "rtt20_rate10",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/probe-v4-fec0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "probe-v4",
+    "command": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/probe.py",
+      "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "zig-out/bin/netz-kcp-bounded-early-v4-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "4",
+      "--fec",
+      "on",
+      "--conditions",
+      "rtt20",
+      "rtt20_burst3",
+      "rtt20_loss1",
+      "rtt20_reorder5",
+      "rtt20_rate10",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-18/bounded-early-retransmit/probe-v4"
+    ],
+    "exit_code": 0
+  }
+]

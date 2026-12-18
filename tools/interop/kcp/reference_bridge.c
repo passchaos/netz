@@ -29,3 +29,10 @@ int netz_ikcp_input(void *p, const uint8_t *data, long len) { return ikcp_input(
 int netz_ikcp_recv(void *p, uint8_t *data, int len) { return ikcp_recv(((struct netz_peer *)p)->kcp, (char *)data, len); }
 int netz_ikcp_pending(void *p) { return ikcp_waitsnd(((struct netz_peer *)p)->kcp); }
 void netz_ikcp_update(void *p, uint32_t now) { ikcp_update(((struct netz_peer *)p)->kcp, now); }
+/* Seed an empty test peer so both send directions exercise serial wrap. */
+void netz_ikcp_seed_sequence(void *p, uint32_t sequence) {
+    ikcpcb *kcp = ((struct netz_peer *)p)->kcp;
+    kcp->snd_una = sequence;
+    kcp->snd_nxt = sequence;
+    kcp->rcv_nxt = sequence;
+}

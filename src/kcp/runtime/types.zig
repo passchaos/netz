@@ -25,6 +25,9 @@ pub const Options = struct {
     /// Broadcast preserves the established scheduler. Per-connection mode
     /// reduces unrelated wakes; qualify its CPU/latency tradeoffs for the load.
     notification_policy: NotificationPolicy = .broadcast,
+    /// Honor exact retry deadlines and allow RTT-aware gap retries, including
+    /// one early retry without new data. Repeated gap retries wait for RTO.
+    early_retransmit: bool = true,
     pub fn validate(self: Options) !void {
         if (self.udp_batch_size == 0 or self.udp_batch_size > @import("udp/types.zig").max_batch) return error.InvalidOptions;
         try self.parameters.validate();

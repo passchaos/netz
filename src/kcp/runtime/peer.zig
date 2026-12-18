@@ -52,7 +52,7 @@ pub const Peer = struct {
         errdefer allocator.free(pending);
         var keys = try crypto.Context.init(master, client_nonce, server_nonce, id, local.suite, if (server) .server else .client, .{});
         errdefer keys.deinit();
-        var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true }, .{ .context = self, .send = arqOutput });
+        var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true, .early_retransmit = owner.options.early_retransmit, .reorder_grace_ms = if (local.fec_data > 0) 10 else 0 }, .{ .context = self, .send = arqOutput });
         errdefer session.deinit();
         session.remote_window = remote.receive_window;
         const now = owner.operation_now_ms;

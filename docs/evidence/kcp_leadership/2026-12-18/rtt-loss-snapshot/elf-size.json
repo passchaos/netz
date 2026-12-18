@@ -1,0 +1,29 @@
+{
+  "rows": [
+    {
+      "binary": "zig-out/bin/netz-kcp-on-demand-parity-production",
+      "sha256": "c32f1a85c077ab0d058f48cc7194c5053352e87230b446daa7ba76d02496f3d3",
+      "text_bytes": 1332787,
+      "data_bytes": 30328,
+      "bss_bytes": 290536,
+      "total_bytes": 1653651
+    },
+    {
+      "binary": "zig-out/bin/netz-kcp-bounded-early-production",
+      "sha256": "9d38565b0bdba7bdaf8f288058f7741030446640c3f626d0240e34587161999b",
+      "text_bytes": 1335047,
+      "data_bytes": 30328,
+      "bss_bytes": 288264,
+      "total_bytes": 1653639
+    },
+    {
+      "binary": "zig-out/bin/netz-kcp-rtt-loss-snapshot-production",
+      "sha256": "c3f89ab3df5bf38b85c8d0d142e004f125d3794727ca91709c759c46551794a2",
+      "text_bytes": 1334091,
+      "data_bytes": 30328,
+      "bss_bytes": 289192,
+      "total_bytes": 1653611
+    }
+  ],
+  "interpretation": "Comparable static sizes; observed process RSS costs remain reported independently."
+}

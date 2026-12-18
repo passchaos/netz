@@ -6,6 +6,7 @@ const receiver = @import("receive.zig");
 const sender = @import("flush.zig");
 const ack = @import("ack.zig");
 const configure = @import("configure.zig");
+const loss = @import("flush/loss.zig");
 pub const Config = state.Config;
 pub const Stats = state.Stats;
 pub const Output = struct {
@@ -43,6 +44,7 @@ pub const Session = struct {
     smoothed_rtt: u32 = 0,
     rtt_sampled: bool = false,
     rtt_variance: u32 = 0,
+    minimum_rtt_ms: u16 = 0,
     probe: u2 = 0,
     probe_wait: u32 = 0,
     probe_at: u32 = 0,
@@ -207,6 +209,8 @@ pub const Session = struct {
             self.flush_at +%= self.config.interval_ms;
             if (wire.diff(now_ms, self.flush_at) >= 0) self.flush_at = now_ms +% self.config.interval_ms;
             try self.flush();
+        } else if (loss.due(self, now_ms)) {
+            try self.flush();
         } else if (ack.due(self, now_ms)) {
             try self.flushAcks();
         }
@@ -228,10 +232,18 @@ pub const Session = struct {
             if (wait <= 0) return now_ms;
             wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
         }
-        for (self.send_buffer.items) |s| {
-            const wait = wire.diff(s.resend_at, now_ms);
+        if (self.send_buffer.items.len == 0) return now_ms +% wait_ms;
+        const snapshot = loss.Snapshot.init(self);
+        const allow_early = if (snapshot.gap_margin != null) loss.canEarly(self) else false;
+        for (self.send_buffer.items) |*s| {
+            const wait = wire.diff(snapshot.timeout(s), now_ms);
             if (wait <= 0) return now_ms;
             wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
+            if (snapshot.deadline(s, allow_early)) |at| {
+                const gap_wait = wire.diff(at, now_ms);
+                if (gap_wait <= 0) return now_ms;
+                wait_ms = @min(wait_ms, @as(u32, @intCast(gap_wait)));
+            }
         }
         return now_ms +% wait_ms;
     }

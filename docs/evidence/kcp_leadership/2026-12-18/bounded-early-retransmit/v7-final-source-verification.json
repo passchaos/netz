@@ -1,0 +1,6 @@
+{
+  "runtime_source_files": 150,
+  "source_hash_mismatches": [],
+  "candidate_binary_sha256": "9d38565b0bdba7bdaf8f288058f7741030446640c3f626d0240e34587161999b",
+  "decision": "Full primary and sixteen-pair loopback bulk repeat show persistent CPU/throughput costs; retain candidate and all results. Next candidate shares immutable loss inputs per call."
+}

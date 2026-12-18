@@ -1,0 +1,8 @@
+{
+  "verified_head": "78b61005b693df45b253632c58621a61122bc673",
+  "baseline_binary_sha256": "c32f1a85c077ab0d058f48cc7194c5053352e87230b446daa7ba76d02496f3d3",
+  "manifest_sha256": "c096281645d1e35c78a126596c87362c1548e7cf89c71c1539b66f9f9b3a5891",
+  "verified_source_files": 148,
+  "source_hash_mismatches": [],
+  "verification": "Each runtime_sources hash was compared to git show HEAD:<path> before running followups; all 148 matched."
+}

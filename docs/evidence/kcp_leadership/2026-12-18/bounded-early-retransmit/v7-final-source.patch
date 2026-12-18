@@ -1,0 +1,270 @@
+diff --git a/src/kcp/flush.zig b/src/kcp/flush.zig
+index d8d7c221a..1dfbcd64c 100644
+--- a/src/kcp/flush.zig
++++ b/src/kcp/flush.zig
+@@ -55,9 +55,10 @@ pub fn flush(k: anytype) !void {
+     state.removePrefix(&k.send_queue, move);
+     var changed = false;
+     var lost = false;
++    const allow_early = move == 0;
+     for (k.send_buffer.items) |*s| {
+-        if (!transmission.needed(k, s)) continue;
+-        const attempt = transmission.prepare(k, s);
++        if (!transmission.neededWithEarly(k, s, allow_early)) continue;
++        const attempt = transmission.prepareWithEarly(k, s, allow_early);
+         h.command = .push;
+         h.fragment = s.fragment;
+         h.sequence = s.sequence;
+@@ -71,7 +72,7 @@ pub fn flush(k: anytype) !void {
+                 k.stats.timeout_retransmits += 1;
+                 lost = true;
+             },
+-            .fast => {
++            .fast, .early => {
+                 k.stats.fast_retransmits += 1;
+                 changed = true;
+             },
+diff --git a/src/kcp/flush/transmission.zig b/src/kcp/flush/transmission.zig
+index dbacf8df9..7d1f1b8b5 100644
+--- a/src/kcp/flush/transmission.zig
++++ b/src/kcp/flush/transmission.zig
+@@ -2,41 +2,64 @@
+ const std = @import("std");
+ const wire = @import("../wire.zig");
+ const Segment = @import("../state.zig").Segment;
+-pub const Reason = enum { initial, timeout, fast };
++const loss = @import("loss.zig");
++pub const Reason = enum { initial, timeout, fast, early };
++const suppressed = std.math.maxInt(u32);
+ pub const Attempt = struct {
+     timestamp: u32,
+     transmissions: u32,
+     rto: u32,
+     resend_at: u32,
+     reason: Reason,
++    suppress_fast: bool = false,
+ 
+     pub fn commit(self: Attempt, segment: *Segment) void {
+         segment.timestamp = self.timestamp;
+         segment.transmissions = self.transmissions;
+         segment.rto = self.rto;
+         segment.resend_at = self.resend_at;
+-        if (self.reason == .fast) segment.fast_acks = 0;
++        switch (self.reason) {
++            .fast, .early => segment.fast_acks = if (self.suppress_fast) suppressed else 0,
++            .timeout => if (self.suppress_fast) {
++                segment.fast_acks = 0;
++            },
++            .initial => {},
++        }
+     }
+ };
+ 
+ /// Scan only retry conditions; payload and metadata wait until an actual send.
+ pub fn needed(k: anytype, previous: *const Segment) bool {
+-    if (previous.transmissions == 0 or wire.diff(k.current, previous.resend_at) >= 0) return true;
+-    return k.config.fast_resend > 0 and previous.fast_acks >= k.config.fast_resend and
+-        (k.config.fast_limit == 0 or previous.transmissions <= k.config.fast_limit);
++    return neededWithEarly(k, previous, false);
++}
++pub fn neededWithEarly(k: anytype, previous: *const Segment, allow_early: bool) bool {
++    if (previous.transmissions == 0 or wire.diff(k.current, loss.timeout(k, previous)) >= 0) return true;
++    if (k.config.fast_resend == 0 or (k.config.fast_limit != 0 and previous.transmissions > k.config.fast_limit)) return false;
++    if (k.config.early_retransmit) {
++        if (previous.fast_acks == 0 or previous.fast_acks == suppressed) return false;
++        const at = loss.deadline(k, previous, allow_early, loss.margin(k)) orelse return false;
++        return wire.diff(k.current, at) >= 0;
++    }
++    return previous.fast_acks >= k.config.fast_resend;
+ }
+ 
+ /// The caller has selected a send; determine its reason only on this path.
+ pub fn prepare(k: anytype, previous: *const Segment) Attempt {
+-    std.debug.assert(needed(k, previous));
++    return prepareWithEarly(k, previous, false);
++}
++pub fn prepareWithEarly(k: anytype, previous: *const Segment, allow_early: bool) Attempt {
++    std.debug.assert(neededWithEarly(k, previous, allow_early));
+     const reason: Reason = if (previous.transmissions == 0)
+         .initial
+-    else if (wire.diff(k.current, previous.resend_at) >= 0)
++    else if (wire.diff(k.current, loss.timeout(k, previous)) >= 0)
+         .timeout
++    else if (previous.fast_acks >= k.config.fast_resend)
++        .fast
+     else
+-        .fast;
+-    var rto = if (reason == .initial) k.rx_rto else previous.rto;
++        .early;
++    var rto = if (reason == .initial or (k.config.early_retransmit and (reason == .fast or reason == .early))) k.rx_rto else previous.rto;
+     if (reason == .timeout) {
++        if (k.config.early_retransmit and k.rtt_sampled) rto = @max(rto, k.rx_rto);
+         rto +|= if (k.config.nodelay == 0) @max(rto, k.rx_rto) else (if (k.config.nodelay == 1) rto else k.rx_rto) / 2;
+         // Keep serial-number deadlines in the unambiguous half range.
+         rto = @min(rto, 0x7fffffff);
+@@ -48,5 +71,9 @@ pub fn prepare(k: anytype, previous: *const Segment) Attempt {
+         .rto = rto,
+         .resend_at = k.current +% rto +% extra,
+         .reason = reason,
++        .suppress_fast = k.config.early_retransmit,
+     };
+ }
++test {
++    _ = @import("transmission_test.zig");
++}
+diff --git a/src/kcp/runtime/ack_boundary_test.zig b/src/kcp/runtime/ack_boundary_test.zig
+index a7eb2369b..828bc8c46 100644
+--- a/src/kcp/runtime/ack_boundary_test.zig
++++ b/src/kcp/runtime/ack_boundary_test.zig
+@@ -3,16 +3,33 @@ const std = @import("std");
+ const support = @import("rates/test_support.zig");
+ const types = @import("types.zig");
+ const wire = @import("../wire.zig");
++test "runtime early retry options reach each initialized peer without wire negotiation" {
++    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
++    defer backend.deinit();
++    for ([_]bool{ false, true }) |fec_enabled| {
++        try std.testing.expect(support.options(fec_enabled, false, false).early_retransmit);
++        for ([_]bool{ false, true }) |enabled| {
++            var options = support.options(fec_enabled, false, false);
++            options.early_retransmit = enabled;
++            var endpoint = try support.runtime.Endpoint.bind(support.allocator, backend.io(), .{ .ip4 = .loopback(0) }, options);
++            defer endpoint.deinit();
++            const peer = try endpoint.impl.create(42, endpoint.address(), options.psk, [_]u8{1} ** 32, [_]u8{2} ** 32, options.parameters, options.parameters, false);
++            try std.testing.expectEqual(enabled, peer.session.config.early_retransmit);
++            try std.testing.expectEqual(@as(u16, if (fec_enabled) 10 else 0), peer.session.config.reorder_grace_ms);
++        }
++    }
++}
+ const Estimate = struct {
+     sampled: bool,
+     rtt: u32,
+     variance: u32,
++    minimum: u16,
+     rto: u32,
+     fn get(pair: *support.Pair) !@This() {
+         var guard = pair.client.impl.lock();
+         defer guard.unlock();
+         const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+-        return .{ .sampled = peer.session.rtt_sampled, .rtt = peer.session.smoothed_rtt, .variance = peer.session.rtt_variance, .rto = peer.session.rx_rto };
++        return .{ .sampled = peer.session.rtt_sampled, .rtt = peer.session.smoothed_rtt, .variance = peer.session.rtt_variance, .minimum = peer.session.minimum_rtt_ms, .rto = peer.session.rx_rto };
+     }
+ };
+ fn inject(pair: *support.Pair, sequence: u32, una: u32, timestamp: u32) !u64 {
+diff --git a/src/kcp/runtime/peer.zig b/src/kcp/runtime/peer.zig
+index 528b998df..e33c5c775 100644
+--- a/src/kcp/runtime/peer.zig
++++ b/src/kcp/runtime/peer.zig
+@@ -52,7 +52,7 @@ pub const Peer = struct {
+         errdefer allocator.free(pending);
+         var keys = try crypto.Context.init(master, client_nonce, server_nonce, id, local.suite, if (server) .server else .client, .{});
+         errdefer keys.deinit();
+-        var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true }, .{ .context = self, .send = arqOutput });
++        var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true, .early_retransmit = owner.options.early_retransmit, .reorder_grace_ms = if (local.fec_data > 0) 10 else 0 }, .{ .context = self, .send = arqOutput });
+         errdefer session.deinit();
+         session.remote_window = remote.receive_window;
+         const now = owner.operation_now_ms;
+diff --git a/src/kcp/runtime/types.zig b/src/kcp/runtime/types.zig
+index e7f6096b0..41dce4883 100644
+--- a/src/kcp/runtime/types.zig
++++ b/src/kcp/runtime/types.zig
+@@ -25,6 +25,9 @@ pub const Options = struct {
+     /// Broadcast preserves the established scheduler. Per-connection mode
+     /// reduces unrelated wakes; qualify its CPU/latency tradeoffs for the load.
+     notification_policy: NotificationPolicy = .broadcast,
++    /// Honor exact retry deadlines and allow RTT-aware gap retries, including
++    /// one early retry without new data. Repeated gap retries wait for RTO.
++    early_retransmit: bool = true,
+     pub fn validate(self: Options) !void {
+         if (self.udp_batch_size == 0 or self.udp_batch_size > @import("udp/types.zig").max_batch) return error.InvalidOptions;
+         try self.parameters.validate();
+diff --git a/src/kcp/session.zig b/src/kcp/session.zig
+index 6c36ec36d..1d5ea295b 100644
+--- a/src/kcp/session.zig
++++ b/src/kcp/session.zig
+@@ -6,6 +6,7 @@ const receiver = @import("receive.zig");
+ const sender = @import("flush.zig");
+ const ack = @import("ack.zig");
+ const configure = @import("configure.zig");
++const loss = @import("flush/loss.zig");
+ pub const Config = state.Config;
+ pub const Stats = state.Stats;
+ pub const Output = struct {
+@@ -43,6 +44,7 @@ pub const Session = struct {
+     smoothed_rtt: u32 = 0,
+     rtt_sampled: bool = false,
+     rtt_variance: u32 = 0,
++    minimum_rtt_ms: u16 = 0,
+     probe: u2 = 0,
+     probe_wait: u32 = 0,
+     probe_at: u32 = 0,
+@@ -207,6 +209,8 @@ pub const Session = struct {
+             self.flush_at +%= self.config.interval_ms;
+             if (wire.diff(now_ms, self.flush_at) >= 0) self.flush_at = now_ms +% self.config.interval_ms;
+             try self.flush();
++        } else if (loss.due(self, now_ms)) {
++            try self.flush();
+         } else if (ack.due(self, now_ms)) {
+             try self.flushAcks();
+         }
+@@ -228,10 +232,17 @@ pub const Session = struct {
+             if (wait <= 0) return now_ms;
+             wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
+         }
+-        for (self.send_buffer.items) |s| {
+-            const wait = wire.diff(s.resend_at, now_ms);
++        const gap_margin = loss.margin(self);
++        const allow_early = if (gap_margin != null) loss.canEarly(self) else false;
++        for (self.send_buffer.items) |*s| {
++            const wait = wire.diff(loss.timeout(self, s), now_ms);
+             if (wait <= 0) return now_ms;
+             wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
++            if (loss.deadline(self, s, allow_early, gap_margin)) |at| {
++                const gap_wait = wire.diff(at, now_ms);
++                if (gap_wait <= 0) return now_ms;
++                wait_ms = @min(wait_ms, @as(u32, @intCast(gap_wait)));
++            }
+         }
+         return now_ms +% wait_ms;
+     }
+diff --git a/src/kcp/state.zig b/src/kcp/state.zig
+index 97306bc4e..52dc4e115 100644
+--- a/src/kcp/state.zig
++++ b/src/kcp/state.zig
+@@ -22,12 +22,18 @@ pub const Config = struct {
+     ack_max_delay_ms: u32 = 0,
+     /// Promptly acknowledge gaps and duplicates to accelerate peer recovery.
+     ack_on_reorder: bool = false,
++    /// Honor retry deadlines independently of the periodic flush. Gap retries
++    /// wait for RTT plus a bounded reorder margin; one ACK permits an early
++    /// retry without new segments, then fast/early retries wait for their RTO.
++    early_retransmit: bool = false,
++    /// Extra grace for lower-layer recovery, independent of sampled variance.
++    reorder_grace_ms: u16 = 0,
+ 
+     pub fn validate(self: Config) error{InvalidConfig}!void {
+         if (self.mtu < 50 or self.mtu > 65507 or self.send_window == 0 or
+             self.receive_window < 128 or self.interval_ms < 10 or self.interval_ms > 5000 or
+             self.dead_link == 0 or self.max_send_segments == 0 or self.max_pending_acks == 0 or
+-            self.ack_max_delay_ms > 5000 or self.ack_flush_threshold > self.max_pending_acks or
++            self.ack_max_delay_ms > 5000 or self.reorder_grace_ms > 5000 or self.ack_flush_threshold > self.max_pending_acks or
+             (self.minimum_rto_ms != null and (self.minimum_rto_ms.? == 0 or self.minimum_rto_ms.? > 60000)))
+             return error.InvalidConfig;
+     }
+@@ -37,6 +43,7 @@ pub const Stats = struct {
+     bytes_sent: u64 = 0,
+     segments_sent: u64 = 0,
+     timeout_retransmits: u64 = 0,
++    /// Includes explicitly enabled early retransmissions.
+     fast_retransmits: u64 = 0,
+ };
+ pub const Segment = struct {
+@@ -80,6 +87,8 @@ pub fn shrink(k: anytype) void {
+     k.send_una = if (k.send_buffer.items.len > 0) k.send_buffer.items[0].sequence else k.send_next;
+ }
+ pub fn updateRtt(k: anytype, rtt: u32) void {
++    const minimum: u16 = @intCast(@min(rtt, std.math.maxInt(u16)));
++    k.minimum_rtt_ms = if (!k.rtt_sampled) minimum else @min(k.minimum_rtt_ms, minimum);
+     if (k.smoothed_rtt == 0) {
+         k.smoothed_rtt = rtt;
+         k.rtt_variance = rtt / 2;

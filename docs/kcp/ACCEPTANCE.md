@@ -597,3 +597,32 @@ losses. See [complete on-demand parity evidence](../evidence/kcp_leadership/2026
 The whole strongest-KCP objective remains active, including every outstanding
 current-platform service, functionality, pacing/adaptation, security,
 lifecycle, resource and reference requirement above.
+
+
+RTT-aware exact retransmission additionally passes 331 Debug and 335
+ReleaseFast/official-C tests, public authenticated FEC echo and all 73 original
+offsets (Owner 848, Peer 4960, Encoder 176, Node 64, Registry 48, Context 3584).
+The local initial runtime switch shares exact `check`/`update` retry selection,
+tracks a validated RTT floor, extends older sampled RTO budgets and suppresses
+repeated fast/early attempts until RTO; raw core default behavior remains
+available. Inlined per-scan loss inputs preserve all inline layouts and framing.
+The four official-C tests now cover sixteen policy/sequence scenarios, explicit
+clock/sequence wrap and unique complete message IDs. See public
+[retry configuration](RETRANSMISSION.md).
+
+All 2,688 final-image transfers pass independent checks and full raw audits;
+all rejected variants and slow/negative trials remain preserved. Native FEC
+sixteen-pair impaired bulk proves burst3 1.2099, loss1 1.2152, rate10 1.0422,
+reorder5 1.8737 and four wire wins; RTT20 crosses. Non-FEC throughput crosses
+all five links, retaining reorder5 wire loss 0.9747. Go scaling wins 32/32
+throughput/p50/CPU/RSS and 30/32 p99, with wire 16 wins/16 losses. Go FEC bulk
+proves loss1 1.1473, rate10 1.1102, reorder5 2.0911; burst3 1.1105 crosses
+and RTT20 0.9679 loses. Stock-Go CPU/RSS wins 26/26. Targeted native throughput
+primary losses do not persist; short and 1000-request N1/FEC1024 throughput/p99
+cross. Retained costs include NoCC bulk throughput 0.9647/0.9801 and small CPU
+costs, N8/FEC-off1024 isolated p99 0.9349, small targeted CPU costs, burst3
+slow samples and all remaining FEC-off/reference wire costs. Complete evidence
+is [indexed here](../evidence/kcp_leadership/2026-12-18/rtt-loss-branch/README.md).
+Every original current-platform functionality, performance, service, resource,
+security, lifecycle, pacing/adaptation and reference requirement remains open
+where not already satisfied. This checkpoint does not complete the goal.

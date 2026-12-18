@@ -1,0 +1,6 @@
+{
+  "predecessor": "../bounded-early-retransmit",
+  "reason": "Persistent four-profile CPU cost and native_cc throughput loss in 16-pair loopback bulk; all five targeted native scaling followup rows cross parity.",
+  "source_change": "Share immutable loss inputs per flush/check/update scan; skip empty send buffers.",
+  "source_patch_attempt": "One cleanup patch did not apply because the extra-RTO zero branch uses an explicit u32 cast; corrected with the exact source anchor. No source was changed by the failed patch."
+}

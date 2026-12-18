@@ -22,12 +22,18 @@ pub const Config = struct {
     ack_max_delay_ms: u32 = 0,
     /// Promptly acknowledge gaps and duplicates to accelerate peer recovery.
     ack_on_reorder: bool = false,
+    /// Honor retry deadlines independently of the periodic flush. Gap retries
+    /// wait for RTT plus a bounded reorder margin; one ACK permits an early
+    /// retry without new segments, then fast/early retries wait for their RTO.
+    early_retransmit: bool = false,
+    /// Extra grace for lower-layer recovery, independent of sampled variance.
+    reorder_grace_ms: u16 = 0,
 
     pub fn validate(self: Config) error{InvalidConfig}!void {
         if (self.mtu < 50 or self.mtu > 65507 or self.send_window == 0 or
             self.receive_window < 128 or self.interval_ms < 10 or self.interval_ms > 5000 or
             self.dead_link == 0 or self.max_send_segments == 0 or self.max_pending_acks == 0 or
-            self.ack_max_delay_ms > 5000 or self.ack_flush_threshold > self.max_pending_acks or
+            self.ack_max_delay_ms > 5000 or self.reorder_grace_ms > 5000 or self.ack_flush_threshold > self.max_pending_acks or
             (self.minimum_rto_ms != null and (self.minimum_rto_ms.? == 0 or self.minimum_rto_ms.? > 60000)))
             return error.InvalidConfig;
     }
@@ -37,6 +43,7 @@ pub const Stats = struct {
     bytes_sent: u64 = 0,
     segments_sent: u64 = 0,
     timeout_retransmits: u64 = 0,
+    /// Includes explicitly enabled early retransmissions.
     fast_retransmits: u64 = 0,
 };
 pub const Segment = struct {
@@ -80,6 +87,8 @@ pub fn shrink(k: anytype) void {
     k.send_una = if (k.send_buffer.items.len > 0) k.send_buffer.items[0].sequence else k.send_next;
 }
 pub fn updateRtt(k: anytype, rtt: u32) void {
+    const minimum: u16 = @intCast(@min(rtt, std.math.maxInt(u16)));
+    k.minimum_rtt_ms = if (!k.rtt_sampled) minimum else @min(k.minimum_rtt_ms, minimum);
     if (k.smoothed_rtt == 0) {
         k.smoothed_rtt = rtt;
         k.rtt_variance = rtt / 2;

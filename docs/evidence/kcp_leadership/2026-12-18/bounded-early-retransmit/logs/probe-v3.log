@@ -1,0 +1,100 @@
+RUN rtt20 1 baseline
+RUN rtt20 1 candidate
+RUN rtt20 1 reference
+PAIR rtt20 1 {'baseline': 1.068666003399824, 'candidate': 1.0455215591093507, 'reference': 1.0923087634424704}
+RUN rtt20 2 reference
+RUN rtt20 2 candidate
+RUN rtt20 2 baseline
+PAIR rtt20 2 {'reference': 1.1042453649455402, 'candidate': 1.058988712713738, 'baseline': 1.0664352405504545}
+RUN rtt20 3 baseline
+RUN rtt20 3 candidate
+RUN rtt20 3 reference
+PAIR rtt20 3 {'baseline': 1.0608833124939074, 'candidate': 1.0309860528144916, 'reference': 1.0652326873510212}
+RUN rtt20 4 reference
+RUN rtt20 4 candidate
+RUN rtt20 4 baseline
+PAIR rtt20 4 {'reference': 1.0766326352277937, 'candidate': 1.0201353707395346, 'baseline': 1.064281391265927}
+RUN rtt20_burst3 1 baseline
+RUN rtt20_burst3 1 candidate
+RUN rtt20_burst3 1 reference
+PAIR rtt20_burst3 1 {'baseline': 0.7730412333746718, 'candidate': 1.0526008828896214, 'reference': 0.7597135789249594}
+RUN rtt20_burst3 2 reference
+RUN rtt20_burst3 2 candidate
+RUN rtt20_burst3 2 baseline
+PAIR rtt20_burst3 2 {'reference': 0.8572241944931698, 'candidate': 1.0519801596121106, 'baseline': 0.7708579519346725}
+RUN rtt20_burst3 3 baseline
+RUN rtt20_burst3 3 candidate
+RUN rtt20_burst3 3 reference
+PAIR rtt20_burst3 3 {'baseline': 0.8634252189645492, 'candidate': 1.0554201678981823, 'reference': 0.8508253090580394}
+RUN rtt20_burst3 4 reference
+RUN rtt20_burst3 4 candidate
+RUN rtt20_burst3 4 baseline
+PAIR rtt20_burst3 4 {'reference': 0.814413557598525, 'candidate': 1.0681609275273725, 'baseline': 0.7474091338915031}
+RUN rtt20_loss1 1 baseline
+RUN rtt20_loss1 1 candidate
+RUN rtt20_loss1 1 reference
+PAIR rtt20_loss1 1 {'baseline': 0.5985374524270611, 'candidate': 0.8277577324562282, 'reference': 0.7470947104171923}
+RUN rtt20_loss1 2 reference
+RUN rtt20_loss1 2 candidate
+RUN rtt20_loss1 2 baseline
+PAIR rtt20_loss1 2 {'reference': 0.9594611948395158, 'candidate': 1.0647538372498504, 'baseline': 0.8332885801813203}
+RUN rtt20_loss1 3 baseline
+RUN rtt20_loss1 3 candidate
+RUN rtt20_loss1 3 reference
+PAIR rtt20_loss1 3 {'baseline': 0.9017091133397445, 'candidate': 1.0597896571032337, 'reference': 0.9724316577996815}
+RUN rtt20_loss1 4 reference
+RUN rtt20_loss1 4 candidate
+RUN rtt20_loss1 4 baseline
+PAIR rtt20_loss1 4 {'reference': 0.8637499808377067, 'candidate': 1.0146074042598698, 'baseline': 0.6098130555877164}
+RUN rtt20_reorder5 1 baseline
+RUN rtt20_reorder5 1 candidate
+RUN rtt20_reorder5 1 reference
+PAIR rtt20_reorder5 1 {'baseline': 0.31878237171228263, 'candidate': 0.5608936558876745, 'reference': 0.28799249909021296}
+RUN rtt20_reorder5 2 reference
+RUN rtt20_reorder5 2 candidate
+RUN rtt20_reorder5 2 baseline
+PAIR rtt20_reorder5 2 {'reference': 0.2676283307659819, 'candidate': 0.41227171788351885, 'baseline': 0.3134710618389912}
+RUN rtt20_reorder5 3 baseline
+RUN rtt20_reorder5 3 candidate
+RUN rtt20_reorder5 3 reference
+PAIR rtt20_reorder5 3 {'baseline': 0.2855330461422539, 'candidate': 0.4326728552199749, 'reference': 0.2726477285456266}
+RUN rtt20_reorder5 4 reference
+RUN rtt20_reorder5 4 candidate
+RUN rtt20_reorder5 4 baseline
+PAIR rtt20_reorder5 4 {'reference': 0.2687912824166265, 'candidate': 0.5478467527650351, 'baseline': 0.3603874846159502}
+RUN rtt20_rate10 1 baseline
+RUN rtt20_rate10 1 candidate
+RUN rtt20_rate10 1 reference
+PAIR rtt20_rate10 1 {'baseline': 0.5702953762664779, 'candidate': 0.5786915190322752, 'reference': 0.47613217448589923}
+RUN rtt20_rate10 2 reference
+RUN rtt20_rate10 2 candidate
+RUN rtt20_rate10 2 baseline
+PAIR rtt20_rate10 2 {'reference': 0.4654847195349738, 'candidate': 0.49922138836319657, 'baseline': 0.5546084433221151}
+RUN rtt20_rate10 3 baseline
+RUN rtt20_rate10 3 candidate
+RUN rtt20_rate10 3 reference
+PAIR rtt20_rate10 3 {'baseline': 0.4963158967301617, 'candidate': 0.5033426461655502, 'reference': 0.4843483944853808}
+RUN rtt20_rate10 4 reference
+RUN rtt20_rate10 4 candidate
+RUN rtt20_rate10 4 baseline
+PAIR rtt20_rate10 4 {'reference': 0.45444556864886254, 'candidate': 0.5370104152031566, 'baseline': 0.5433717960254568}
+rtt20 baseline MiB/s 1.0653583159081907 wire 1.4283943176269531 retransmits 0.0
+rtt20 candidate MiB/s 1.0382538059619213 wire 1.4285383224487305 retransmits 0.0
+rtt20 reference MiB/s 1.084470699335132 wire 1.4295425415039062 retransmits 0.0
+rtt20 candidate/baseline 0.9750805997698958
+rtt20_burst3 baseline MiB/s 0.7719495926546722 wire 1.501847267150879 retransmits 14.5
+rtt20_burst3 candidate MiB/s 1.0540105253939018 wire 1.435943603515625 retransmits 0.0
+rtt20_burst3 reference MiB/s 0.8326194333282821 wire 1.469273567199707 retransmits 13.0
+rtt20_burst3 candidate/baseline 1.3631617876611146
+rtt20_loss1 baseline MiB/s 0.7215508178845184 wire 1.4646759033203125 retransmits 5.5
+rtt20_loss1 candidate MiB/s 1.0371985306815517 wire 1.4336109161376953 retransmits 0.5
+rtt20_loss1 reference MiB/s 0.9116055878386112 wire 1.4346542358398438 retransmits 2.0
+rtt20_loss1 candidate/baseline 1.3303702695972786
+rtt20_reorder5 baseline MiB/s 0.3161267167756369 wire 1.6312484741210938 retransmits 27.0
+rtt20_reorder5 candidate MiB/s 0.490259803992505 wire 1.468358039855957 retransmits 8.0
+rtt20_reorder5 reference MiB/s 0.27071950548112655 wire 1.607574462890625 retransmits 51.5
+rtt20_reorder5 candidate/baseline 1.5177382667174577
+rtt20_rate10 baseline MiB/s 0.548990119673786 wire 1.450791358947754 retransmits 3.5
+rtt20_rate10 candidate MiB/s 0.5201765306843534 wire 1.4635868072509766 retransmits 5.0
+rtt20_rate10 reference MiB/s 0.4708084470104365 wire 1.4959945678710938 retransmits 20.0
+rtt20_rate10 candidate/baseline 1.0012252912411106

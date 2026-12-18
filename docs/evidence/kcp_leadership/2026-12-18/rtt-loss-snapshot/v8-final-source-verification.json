@@ -1,0 +1,6 @@
+{
+  "source_hash_mismatches": [],
+  "source_files": 150,
+  "binary_sha256": "c3f89ab3df5bf38b85c8d0d142e004f125d3794727ca91709c759c46551794a2",
+  "decision": "Confirmatory sixteen-pair no-congestion bulk retains throughput losses 0.9265 and 0.9666; reject default adoption pending another correction."
+}

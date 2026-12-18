@@ -1,0 +1,12 @@
+{
+  "interrupted_attempt": "build-verification-v9.json",
+  "completed_debug_tests": 331,
+  "release_log_bytes": 2169,
+  "no_remaining_zig_processes": true,
+  "runtime_inputs_match": true,
+  "dependency_inputs_match": true,
+  "recovery": "Release completion appeared during recovery; reuse both verified steps and finish input validation and freezing.",
+  "later_release_tests": 335,
+  "later_release_log_bytes": 2169,
+  "resume_helper_error": "Verified release log belonged to v9, but the first resume copy used the new attempt name. Corrected to use the retained release record log."
+}

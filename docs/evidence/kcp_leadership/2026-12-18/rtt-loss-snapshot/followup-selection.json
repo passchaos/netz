@@ -1,0 +1,21 @@
+{
+  "source": "native/results.json and native-resources.json",
+  "pairs": 16,
+  "selection": {
+    "native_followup_n1": "N1/64 FEC-off isolated p50 0.9884 [0.9815,0.9975].",
+    "native_followup_small": "N8/64 FEC-on shared p99 0.8824 [0.8248,0.9252].",
+    "native_followup_n64": "N64/1024 FEC-off shared throughput 0.9911 [0.9592,0.9944] and CPU 0.9946 [0.9750,0.9963].",
+    "native_followup_n256": "N256/1024 FEC-on shared p99 0.7829 [0.6015,0.9980] and RSS 0.9977 [0.9923,0.9999].",
+    "bulk_followup_confirm": "Primary four-profile bulk has three throughput losses, including native_cc 0.9419 and FEC immediate 0.9304; initial 16-pair bulk crossed all throughput rows. Confirm after the complete primary matrix.",
+    "echo_followup_rate10": "Primary RTT20-rate10/64 p50 0.99944 [0.99744,0.99982]; retain all small RSS costs without a twelve-row rerun.",
+    "echo_followup_burst3": "Primary RTT20-burst3/1024 p50 0.99786 [0.99584,0.99993]; all primary echo p99/CPU intervals are crossing or favorable.",
+    "native_condition_followup": "FEC-on five-link 16-pair confirmation of original baseline gains and burst3 slow primary samples.",
+    "native_condition_fec0": "FEC-off five-link confirmation of RTT20 and reorder behavior against the exact native baseline.",
+    "stock_go_followup": "FEC-on five-link Go confirmation: RTT20 loss, burst3 crossing, loss1/rate10/reorder5 primary gains."
+  },
+  "targeted_native_transfers": 128,
+  "already_verified_bulk_transfers": 128,
+  "selection_status": "Remaining stages and impaired-link checks are selected after their complete primary findings.",
+  "expected_followup_transfers": 800,
+  "expected_total_snapshot_transfers": 2560
+}

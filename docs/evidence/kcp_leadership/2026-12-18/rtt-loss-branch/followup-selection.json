@@ -1,0 +1,25 @@
+{
+  "source": "native/results.json and native-resources.json",
+  "pairs": 16,
+  "selection": {
+    "native_followup_fec1_n1": "N1/1024 FEC-on shared throughput 0.7889 and p99 0.3801; preserve short 100-request profile.",
+    "native_diagnostic_fec1_n1": "Same N1/1024 shared FEC-on profile with 1000 requests examines sparse short-trial tails without replacing the original 100-request results.",
+    "native_followup_fec0_n8": "N8/1024 FEC-off isolated throughput/CPU and shared p99 primary losses.",
+    "native_followup_fec1_n64": "N64/64 FEC-on isolated throughput/p50/CPU primary losses.",
+    "native_followup_fec1_n256": "N256/64 FEC-on shared throughput/CPU primary losses.",
+    "native_followup_fec0_n1": "N1/64 FEC-off shared p50 primary loss.",
+    "native_followup_fec0_cpu": "N1/1024 FEC-off isolated CPU primary loss.",
+    "echo_followup_loopback": "Primary loopback/64 CPU 0.9926 [0.9844,0.9979].",
+    "echo_followup_loss1": "Primary RTT20-loss1/64 p99 0.98995 [0.9641,0.9940].",
+    "bulk_followup_confirm": "Primary four-profile throughput intervals all cross, but native_cc median 0.8606 and three CPU losses warrant sixteen-pair confirmation after initial all-crossing bulk.",
+    "native_condition_followup": "Five FEC-on impaired links confirm baseline gains, RTT20 behavior and slow burst3 samples.",
+    "native_condition_fec0": "Five FEC-off impaired links check RTT20/reorder5 behavior against the frozen original native code.",
+    "stock_go_followup": "Five FEC-on impaired links confirm Go losses/crossings/wins without dropping burst3 slow samples."
+  },
+  "native_followup_transfers": 224,
+  "diagnostic_transfers": 32,
+  "status": "Additional followups are selected after complete remaining primary stages.",
+  "echo_followup_transfers": 64,
+  "expected_followup_transfers": 928,
+  "expected_total_verified_transfers": 2688
+}
