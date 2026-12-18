@@ -1,5 +1,41 @@
 # KCP goal continuation
 
+## Burst-safe deferred full-parity FEC checkpoint (2026-12-18)
+
+Deferred partial-group batching no longer requires `remote_gap < 2`; bursty
+multi-gap links can batch groups under the existing ACK/retention-safe
+deadlines while adaptive qualification stays disabled there, so deferred
+multi-gap groups close with full configured parity and retain burst recovery.
+Wire/AEAD/KCP/FEC framing, profiles, `Owner=848`, `Peer=4960`, `Encoder=176`
+and all 73 original offsets are unchanged; feedback records and old/new
+interoperability are unchanged. 316 Debug and 320 ReleaseFast/official-C tests,
+public authenticated FEC echo, both optimized peers, layout and actual mixed
+old/new transfers pass. All 2,224 primary and followup transfers pass
+independent checks. Echo burst3 sent bytes win `1.406`/`1.521` primary and
+`1.226`/`1.295` sixteen-pair followup with all burst3 p99 intervals crossing
+parity. Stock-Go burst3 echo wire improves from `0.672` loss to `0.964`
+`[0.907-1.010]` crossing (`9.589` vs Go `9.387` bytes/application byte) while
+burst3 echo p99 wins `2.815` (`60.8` vs `157.9` ms); burst3 bulk wire is `0.984`
+crossing primary/`0.982` tiny loss followup and throughput `0.889` crossing
+primary/`0.890` loss followup. Native scaling primary is throughput 1/0/31,
+p50 0/1/31, p99 1/2/29, CPU 1/0/31, wire 1/1/30; N8/FEC, N256/FEC and FEC0
+followups all cross parity. Go scaling has 29/32 throughput wins, 32/32
+p50/CPU/RSS, 22/32 p99 wins and 16/24 wire. Stock-Go service has throughput
+3/0/3, p50 6/0/1, p99 4/0/3, CPU/RSS 13/13 and wire 5/2/6; followup impaired
+bulk has reorder5 throughput win `1.154`, RTT20/loss1 crossing and burst3
+`0.890` loss, while direct fixed-native impaired bulk followup crosses all four
+conditions (burst3 `1.0702`). Retained costs: burst3 bulk throughput versus Go,
+loss1/reorder5 bulk wire versus Go, FEC-off Go wire 16 losses, RTT20-loss1 p64
+p99 medians, small loopback sub-millisecond p99/CPU and RTT20 p1024 RSS
+layout-sensitive costs, and N256/FEC1024 RSS above older baselines. See
+[burst-safe deferral evidence](../evidence/kcp_leadership/2026-12-18/fec-burst-deferral/README.md).
+
+The whole strongest-KCP objective stays active. Next reduce burst3 bulk
+throughput and loss1/reorder5 bulk wire versus Go, FEC-off Go wire losses,
+RTT20-loss1 p99 tradeoffs and N256/FEC1024 RSS, and continue pacing/adaptation,
+official ikcp/QUIC production comparisons and every current-platform security/
+lifecycle/resource/service gate in ACCEPTANCE.md.
+
 ## Reorder-aware FEC loss reports and single-gap tolerance checkpoint (2026-12-18)
 
 Receiver feedback now tracks a bounded 256-record receive bitmap that lets

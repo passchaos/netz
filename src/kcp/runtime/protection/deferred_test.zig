@@ -169,6 +169,24 @@ test "retransmission and multi-gap clear deferral while a single gap preserves i
     try std.testing.expect(single.defer_at != null);
 }
 
+test "multi-gap links batch deferred groups with full configured parity" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    var fixture: Fixture = .{};
+    try fixture.init(backend.io());
+    defer fixture.deinit();
+    const state = policy.state(fixture.peer.encoder.?.frame);
+    state.feedback.remote_gap = 2;
+    _ = try fixture.connection.sendWithTimeout("x", .fromSeconds(1));
+    const first: u64 = fixture.peer.encoder.?.first_at.?;
+    try fixture.peer.tick(first + 5);
+    try std.testing.expectEqual(@as(usize, 1), Count.fec_packets);
+    try std.testing.expect(state.defer_at != null);
+    try fixture.peer.tick(first + 25);
+    try std.testing.expectEqual(@as(usize, 3), Count.fec_packets);
+    try std.testing.expectEqual(@as(usize, 0), fixture.peer.encoder.?.count);
+}
+
 test "multiple unacknowledged records retain full configured parity at the deadline" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
     defer backend.deinit();

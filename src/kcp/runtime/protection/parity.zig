@@ -17,12 +17,15 @@ pub fn stable(session: *const Session, encoder: *const fec.Encoder, decoder: ?*c
     const margin = session.smoothed_rtt +| session.rtt_variance *| 2;
     return margin +| encoder.config.max_group_age_ms <= target.config.max_age_ms;
 }
+/// Bursty links still batch groups under the retention deadline; adaptive
+/// qualification remains disabled there, so deferred multi-gap groups close
+/// with full configured parity instead of per-group prompt amplification.
 fn deferPartial(encoder: *fec.Encoder, session: *const Session, decoder: *const fec.Decoder, state: *align(1) policy.State, now_ms: u32) !bool {
     if (encoder.count == 0 or encoder.parity_ready or encoder.count >= encoder.config.data_shards) {
         state.defer_at = null;
         return false;
     }
-    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap >= 2 or !stable(session, encoder, decoder)) {
+    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or !stable(session, encoder, decoder)) {
         state.defer_at = null;
         return false;
     }
