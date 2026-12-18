@@ -34,12 +34,12 @@ pub const Cipher = union(Suite) {
 pub const Slot = struct {
     secret: [32]u8,
     cipher: Cipher,
-    epoch: u32 = 0,
-    pub fn init(suite: Suite, secret: [32]u8, epoch: u32) Slot {
+    epoch: u16 = 0,
+    pub fn init(suite: Suite, secret: [32]u8, epoch: u16) Slot {
         return .{ .secret = secret, .cipher = Cipher.init(suite, secret), .epoch = epoch };
     }
     pub fn next(self: *const Slot, suite: Suite) !Slot {
-        if (self.epoch == std.math.maxInt(u32)) return error.KeyEpochExhausted;
+        if (self.epoch == std.math.maxInt(u16)) return error.KeyEpochExhausted;
         var secret: [32]u8 = undefined;
         defer std.crypto.secureZero(u8, &secret);
         Hkdf.expand(&secret, "netz kcp key update v1", self.secret);

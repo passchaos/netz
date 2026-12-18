@@ -1,0 +1,769 @@
+RUN baseline loopback p=64 r=1
+PASS
+RUN candidate loopback p=64 r=1
+PASS
+RUN candidate loopback p=64 r=2
+PASS
+RUN baseline loopback p=64 r=2
+PASS
+RUN baseline loopback p=64 r=3
+PASS
+RUN candidate loopback p=64 r=3
+PASS
+RUN candidate loopback p=64 r=4
+PASS
+RUN baseline loopback p=64 r=4
+PASS
+RUN baseline loopback p=64 r=5
+PASS
+RUN candidate loopback p=64 r=5
+PASS
+RUN candidate loopback p=64 r=6
+PASS
+RUN baseline loopback p=64 r=6
+PASS
+RUN baseline loopback p=64 r=7
+PASS
+RUN candidate loopback p=64 r=7
+PASS
+RUN candidate loopback p=64 r=8
+PASS
+RUN baseline loopback p=64 r=8
+PASS
+RUN baseline loopback p=64 r=9
+PASS
+RUN candidate loopback p=64 r=9
+PASS
+RUN candidate loopback p=64 r=10
+PASS
+RUN baseline loopback p=64 r=10
+PASS
+RUN baseline loopback p=64 r=11
+PASS
+RUN candidate loopback p=64 r=11
+PASS
+RUN candidate loopback p=64 r=12
+PASS
+RUN baseline loopback p=64 r=12
+PASS
+RUN baseline loopback p=64 r=13
+PASS
+RUN candidate loopback p=64 r=13
+PASS
+RUN candidate loopback p=64 r=14
+PASS
+RUN baseline loopback p=64 r=14
+PASS
+RUN baseline loopback p=64 r=15
+PASS
+RUN candidate loopback p=64 r=15
+PASS
+RUN candidate loopback p=64 r=16
+PASS
+RUN baseline loopback p=64 r=16
+PASS
+RUN baseline loopback p=1024 r=1
+PASS
+RUN candidate loopback p=1024 r=1
+PASS
+RUN candidate loopback p=1024 r=2
+PASS
+RUN baseline loopback p=1024 r=2
+PASS
+RUN baseline loopback p=1024 r=3
+PASS
+RUN candidate loopback p=1024 r=3
+PASS
+RUN candidate loopback p=1024 r=4
+PASS
+RUN baseline loopback p=1024 r=4
+PASS
+RUN baseline loopback p=1024 r=5
+PASS
+RUN candidate loopback p=1024 r=5
+PASS
+RUN candidate loopback p=1024 r=6
+PASS
+RUN baseline loopback p=1024 r=6
+PASS
+RUN baseline loopback p=1024 r=7
+PASS
+RUN candidate loopback p=1024 r=7
+PASS
+RUN candidate loopback p=1024 r=8
+PASS
+RUN baseline loopback p=1024 r=8
+PASS
+RUN baseline loopback p=1024 r=9
+PASS
+RUN candidate loopback p=1024 r=9
+PASS
+RUN candidate loopback p=1024 r=10
+PASS
+RUN baseline loopback p=1024 r=10
+PASS
+RUN baseline loopback p=1024 r=11
+PASS
+RUN candidate loopback p=1024 r=11
+PASS
+RUN candidate loopback p=1024 r=12
+PASS
+RUN baseline loopback p=1024 r=12
+PASS
+RUN baseline loopback p=1024 r=13
+PASS
+RUN candidate loopback p=1024 r=13
+PASS
+RUN candidate loopback p=1024 r=14
+PASS
+RUN baseline loopback p=1024 r=14
+PASS
+RUN baseline loopback p=1024 r=15
+PASS
+RUN candidate loopback p=1024 r=15
+PASS
+RUN candidate loopback p=1024 r=16
+PASS
+RUN baseline loopback p=1024 r=16
+PASS
+RUN baseline rtt20 p=64 r=1
+PASS
+RUN candidate rtt20 p=64 r=1
+PASS
+RUN candidate rtt20 p=64 r=2
+PASS
+RUN baseline rtt20 p=64 r=2
+PASS
+RUN baseline rtt20 p=64 r=3
+PASS
+RUN candidate rtt20 p=64 r=3
+PASS
+RUN candidate rtt20 p=64 r=4
+PASS
+RUN baseline rtt20 p=64 r=4
+PASS
+RUN baseline rtt20 p=64 r=5
+PASS
+RUN candidate rtt20 p=64 r=5
+PASS
+RUN candidate rtt20 p=64 r=6
+PASS
+RUN baseline rtt20 p=64 r=6
+PASS
+RUN baseline rtt20 p=64 r=7
+PASS
+RUN candidate rtt20 p=64 r=7
+PASS
+RUN candidate rtt20 p=64 r=8
+PASS
+RUN baseline rtt20 p=64 r=8
+PASS
+RUN baseline rtt20 p=64 r=9
+PASS
+RUN candidate rtt20 p=64 r=9
+PASS
+RUN candidate rtt20 p=64 r=10
+PASS
+RUN baseline rtt20 p=64 r=10
+PASS
+RUN baseline rtt20 p=64 r=11
+PASS
+RUN candidate rtt20 p=64 r=11
+PASS
+RUN candidate rtt20 p=64 r=12
+PASS
+RUN baseline rtt20 p=64 r=12
+PASS
+RUN baseline rtt20 p=64 r=13
+PASS
+RUN candidate rtt20 p=64 r=13
+PASS
+RUN candidate rtt20 p=64 r=14
+PASS
+RUN baseline rtt20 p=64 r=14
+PASS
+RUN baseline rtt20 p=64 r=15
+PASS
+RUN candidate rtt20 p=64 r=15
+PASS
+RUN candidate rtt20 p=64 r=16
+PASS
+RUN baseline rtt20 p=64 r=16
+PASS
+RUN baseline rtt20 p=1024 r=1
+PASS
+RUN candidate rtt20 p=1024 r=1
+PASS
+RUN candidate rtt20 p=1024 r=2
+PASS
+RUN baseline rtt20 p=1024 r=2
+PASS
+RUN baseline rtt20 p=1024 r=3
+PASS
+RUN candidate rtt20 p=1024 r=3
+PASS
+RUN candidate rtt20 p=1024 r=4
+PASS
+RUN baseline rtt20 p=1024 r=4
+PASS
+RUN baseline rtt20 p=1024 r=5
+PASS
+RUN candidate rtt20 p=1024 r=5
+PASS
+RUN candidate rtt20 p=1024 r=6
+PASS
+RUN baseline rtt20 p=1024 r=6
+PASS
+RUN baseline rtt20 p=1024 r=7
+PASS
+RUN candidate rtt20 p=1024 r=7
+PASS
+RUN candidate rtt20 p=1024 r=8
+PASS
+RUN baseline rtt20 p=1024 r=8
+PASS
+RUN baseline rtt20 p=1024 r=9
+PASS
+RUN candidate rtt20 p=1024 r=9
+PASS
+RUN candidate rtt20 p=1024 r=10
+PASS
+RUN baseline rtt20 p=1024 r=10
+PASS
+RUN baseline rtt20 p=1024 r=11
+PASS
+RUN candidate rtt20 p=1024 r=11
+PASS
+RUN candidate rtt20 p=1024 r=12
+PASS
+RUN baseline rtt20 p=1024 r=12
+PASS
+RUN baseline rtt20 p=1024 r=13
+PASS
+RUN candidate rtt20 p=1024 r=13
+PASS
+RUN candidate rtt20 p=1024 r=14
+PASS
+RUN baseline rtt20 p=1024 r=14
+PASS
+RUN baseline rtt20 p=1024 r=15
+PASS
+RUN candidate rtt20 p=1024 r=15
+PASS
+RUN candidate rtt20 p=1024 r=16
+PASS
+RUN baseline rtt20 p=1024 r=16
+PASS
+RUN baseline rtt20_loss1 p=64 r=1
+PASS
+RUN candidate rtt20_loss1 p=64 r=1
+PASS
+RUN candidate rtt20_loss1 p=64 r=2
+PASS
+RUN baseline rtt20_loss1 p=64 r=2
+PASS
+RUN baseline rtt20_loss1 p=64 r=3
+PASS
+RUN candidate rtt20_loss1 p=64 r=3
+PASS
+RUN candidate rtt20_loss1 p=64 r=4
+PASS
+RUN baseline rtt20_loss1 p=64 r=4
+PASS
+RUN baseline rtt20_loss1 p=64 r=5
+PASS
+RUN candidate rtt20_loss1 p=64 r=5
+PASS
+RUN candidate rtt20_loss1 p=64 r=6
+PASS
+RUN baseline rtt20_loss1 p=64 r=6
+PASS
+RUN baseline rtt20_loss1 p=64 r=7
+PASS
+RUN candidate rtt20_loss1 p=64 r=7
+PASS
+RUN candidate rtt20_loss1 p=64 r=8
+PASS
+RUN baseline rtt20_loss1 p=64 r=8
+PASS
+RUN baseline rtt20_loss1 p=64 r=9
+PASS
+RUN candidate rtt20_loss1 p=64 r=9
+PASS
+RUN candidate rtt20_loss1 p=64 r=10
+PASS
+RUN baseline rtt20_loss1 p=64 r=10
+PASS
+RUN baseline rtt20_loss1 p=64 r=11
+PASS
+RUN candidate rtt20_loss1 p=64 r=11
+PASS
+RUN candidate rtt20_loss1 p=64 r=12
+PASS
+RUN baseline rtt20_loss1 p=64 r=12
+PASS
+RUN baseline rtt20_loss1 p=64 r=13
+PASS
+RUN candidate rtt20_loss1 p=64 r=13
+PASS
+RUN candidate rtt20_loss1 p=64 r=14
+PASS
+RUN baseline rtt20_loss1 p=64 r=14
+PASS
+RUN baseline rtt20_loss1 p=64 r=15
+PASS
+RUN candidate rtt20_loss1 p=64 r=15
+PASS
+RUN candidate rtt20_loss1 p=64 r=16
+PASS
+RUN baseline rtt20_loss1 p=64 r=16
+PASS
+RUN baseline rtt20_loss1 p=1024 r=1
+PASS
+RUN candidate rtt20_loss1 p=1024 r=1
+PASS
+RUN candidate rtt20_loss1 p=1024 r=2
+PASS
+RUN baseline rtt20_loss1 p=1024 r=2
+PASS
+RUN baseline rtt20_loss1 p=1024 r=3
+PASS
+RUN candidate rtt20_loss1 p=1024 r=3
+PASS
+RUN candidate rtt20_loss1 p=1024 r=4
+PASS
+RUN baseline rtt20_loss1 p=1024 r=4
+PASS
+RUN baseline rtt20_loss1 p=1024 r=5
+PASS
+RUN candidate rtt20_loss1 p=1024 r=5
+PASS
+RUN candidate rtt20_loss1 p=1024 r=6
+PASS
+RUN baseline rtt20_loss1 p=1024 r=6
+PASS
+RUN baseline rtt20_loss1 p=1024 r=7
+PASS
+RUN candidate rtt20_loss1 p=1024 r=7
+PASS
+RUN candidate rtt20_loss1 p=1024 r=8
+PASS
+RUN baseline rtt20_loss1 p=1024 r=8
+PASS
+RUN baseline rtt20_loss1 p=1024 r=9
+PASS
+RUN candidate rtt20_loss1 p=1024 r=9
+PASS
+RUN candidate rtt20_loss1 p=1024 r=10
+PASS
+RUN baseline rtt20_loss1 p=1024 r=10
+PASS
+RUN baseline rtt20_loss1 p=1024 r=11
+PASS
+RUN candidate rtt20_loss1 p=1024 r=11
+PASS
+RUN candidate rtt20_loss1 p=1024 r=12
+PASS
+RUN baseline rtt20_loss1 p=1024 r=12
+PASS
+RUN baseline rtt20_loss1 p=1024 r=13
+PASS
+RUN candidate rtt20_loss1 p=1024 r=13
+PASS
+RUN candidate rtt20_loss1 p=1024 r=14
+PASS
+RUN baseline rtt20_loss1 p=1024 r=14
+PASS
+RUN baseline rtt20_loss1 p=1024 r=15
+PASS
+RUN candidate rtt20_loss1 p=1024 r=15
+PASS
+RUN candidate rtt20_loss1 p=1024 r=16
+PASS
+RUN baseline rtt20_loss1 p=1024 r=16
+PASS
+RUN baseline rtt20_rate10 p=64 r=1
+PASS
+RUN candidate rtt20_rate10 p=64 r=1
+PASS
+RUN candidate rtt20_rate10 p=64 r=2
+PASS
+RUN baseline rtt20_rate10 p=64 r=2
+PASS
+RUN baseline rtt20_rate10 p=64 r=3
+PASS
+RUN candidate rtt20_rate10 p=64 r=3
+PASS
+RUN candidate rtt20_rate10 p=64 r=4
+PASS
+RUN baseline rtt20_rate10 p=64 r=4
+PASS
+RUN baseline rtt20_rate10 p=64 r=5
+PASS
+RUN candidate rtt20_rate10 p=64 r=5
+PASS
+RUN candidate rtt20_rate10 p=64 r=6
+PASS
+RUN baseline rtt20_rate10 p=64 r=6
+PASS
+RUN baseline rtt20_rate10 p=64 r=7
+PASS
+RUN candidate rtt20_rate10 p=64 r=7
+PASS
+RUN candidate rtt20_rate10 p=64 r=8
+PASS
+RUN baseline rtt20_rate10 p=64 r=8
+PASS
+RUN baseline rtt20_rate10 p=64 r=9
+PASS
+RUN candidate rtt20_rate10 p=64 r=9
+PASS
+RUN candidate rtt20_rate10 p=64 r=10
+PASS
+RUN baseline rtt20_rate10 p=64 r=10
+PASS
+RUN baseline rtt20_rate10 p=64 r=11
+PASS
+RUN candidate rtt20_rate10 p=64 r=11
+PASS
+RUN candidate rtt20_rate10 p=64 r=12
+PASS
+RUN baseline rtt20_rate10 p=64 r=12
+PASS
+RUN baseline rtt20_rate10 p=64 r=13
+PASS
+RUN candidate rtt20_rate10 p=64 r=13
+PASS
+RUN candidate rtt20_rate10 p=64 r=14
+PASS
+RUN baseline rtt20_rate10 p=64 r=14
+PASS
+RUN baseline rtt20_rate10 p=64 r=15
+PASS
+RUN candidate rtt20_rate10 p=64 r=15
+PASS
+RUN candidate rtt20_rate10 p=64 r=16
+PASS
+RUN baseline rtt20_rate10 p=64 r=16
+PASS
+RUN baseline rtt20_rate10 p=1024 r=1
+PASS
+RUN candidate rtt20_rate10 p=1024 r=1
+PASS
+RUN candidate rtt20_rate10 p=1024 r=2
+PASS
+RUN baseline rtt20_rate10 p=1024 r=2
+PASS
+RUN baseline rtt20_rate10 p=1024 r=3
+PASS
+RUN candidate rtt20_rate10 p=1024 r=3
+PASS
+RUN candidate rtt20_rate10 p=1024 r=4
+PASS
+RUN baseline rtt20_rate10 p=1024 r=4
+PASS
+RUN baseline rtt20_rate10 p=1024 r=5
+PASS
+RUN candidate rtt20_rate10 p=1024 r=5
+PASS
+RUN candidate rtt20_rate10 p=1024 r=6
+PASS
+RUN baseline rtt20_rate10 p=1024 r=6
+PASS
+RUN baseline rtt20_rate10 p=1024 r=7
+PASS
+RUN candidate rtt20_rate10 p=1024 r=7
+PASS
+RUN candidate rtt20_rate10 p=1024 r=8
+PASS
+RUN baseline rtt20_rate10 p=1024 r=8
+PASS
+RUN baseline rtt20_rate10 p=1024 r=9
+PASS
+RUN candidate rtt20_rate10 p=1024 r=9
+PASS
+RUN candidate rtt20_rate10 p=1024 r=10
+PASS
+RUN baseline rtt20_rate10 p=1024 r=10
+PASS
+RUN baseline rtt20_rate10 p=1024 r=11
+PASS
+RUN candidate rtt20_rate10 p=1024 r=11
+PASS
+RUN candidate rtt20_rate10 p=1024 r=12
+PASS
+RUN baseline rtt20_rate10 p=1024 r=12
+PASS
+RUN baseline rtt20_rate10 p=1024 r=13
+PASS
+RUN candidate rtt20_rate10 p=1024 r=13
+PASS
+RUN candidate rtt20_rate10 p=1024 r=14
+PASS
+RUN baseline rtt20_rate10 p=1024 r=14
+PASS
+RUN baseline rtt20_rate10 p=1024 r=15
+PASS
+RUN candidate rtt20_rate10 p=1024 r=15
+PASS
+RUN candidate rtt20_rate10 p=1024 r=16
+PASS
+RUN baseline rtt20_rate10 p=1024 r=16
+PASS
+RUN baseline rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=1
+PASS
+RUN candidate rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=2
+PASS
+RUN baseline rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=3
+PASS
+RUN candidate rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=4
+PASS
+RUN baseline rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=5
+PASS
+RUN candidate rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=6
+PASS
+RUN baseline rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=7
+PASS
+RUN candidate rtt20_burst3 p=64 r=8
+PASS
+RUN baseline rtt20_burst3 p=64 r=8
+PASS
+RUN baseline rtt20_burst3 p=64 r=9
+PASS
+RUN candidate rtt20_burst3 p=64 r=9
+PASS
+RUN candidate rtt20_burst3 p=64 r=10
+PASS
+RUN baseline rtt20_burst3 p=64 r=10
+PASS
+RUN baseline rtt20_burst3 p=64 r=11
+PASS
+RUN candidate rtt20_burst3 p=64 r=11
+PASS
+RUN candidate rtt20_burst3 p=64 r=12
+PASS
+RUN baseline rtt20_burst3 p=64 r=12
+PASS
+RUN baseline rtt20_burst3 p=64 r=13
+PASS
+RUN candidate rtt20_burst3 p=64 r=13
+PASS
+RUN candidate rtt20_burst3 p=64 r=14
+PASS
+RUN baseline rtt20_burst3 p=64 r=14
+PASS
+RUN baseline rtt20_burst3 p=64 r=15
+PASS
+RUN candidate rtt20_burst3 p=64 r=15
+PASS
+RUN candidate rtt20_burst3 p=64 r=16
+PASS
+RUN baseline rtt20_burst3 p=64 r=16
+PASS
+RUN baseline rtt20_burst3 p=1024 r=1
+PASS
+RUN candidate rtt20_burst3 p=1024 r=1
+PASS
+RUN candidate rtt20_burst3 p=1024 r=2
+PASS
+RUN baseline rtt20_burst3 p=1024 r=2
+PASS
+RUN baseline rtt20_burst3 p=1024 r=3
+PASS
+RUN candidate rtt20_burst3 p=1024 r=3
+PASS
+RUN candidate rtt20_burst3 p=1024 r=4
+PASS
+RUN baseline rtt20_burst3 p=1024 r=4
+PASS
+RUN baseline rtt20_burst3 p=1024 r=5
+PASS
+RUN candidate rtt20_burst3 p=1024 r=5
+PASS
+RUN candidate rtt20_burst3 p=1024 r=6
+PASS
+RUN baseline rtt20_burst3 p=1024 r=6
+PASS
+RUN baseline rtt20_burst3 p=1024 r=7
+PASS
+RUN candidate rtt20_burst3 p=1024 r=7
+PASS
+RUN candidate rtt20_burst3 p=1024 r=8
+PASS
+RUN baseline rtt20_burst3 p=1024 r=8
+PASS
+RUN baseline rtt20_burst3 p=1024 r=9
+PASS
+RUN candidate rtt20_burst3 p=1024 r=9
+PASS
+RUN candidate rtt20_burst3 p=1024 r=10
+PASS
+RUN baseline rtt20_burst3 p=1024 r=10
+PASS
+RUN baseline rtt20_burst3 p=1024 r=11
+PASS
+RUN candidate rtt20_burst3 p=1024 r=11
+PASS
+RUN candidate rtt20_burst3 p=1024 r=12
+PASS
+RUN baseline rtt20_burst3 p=1024 r=12
+PASS
+RUN baseline rtt20_burst3 p=1024 r=13
+PASS
+RUN candidate rtt20_burst3 p=1024 r=13
+PASS
+RUN candidate rtt20_burst3 p=1024 r=14
+PASS
+RUN baseline rtt20_burst3 p=1024 r=14
+PASS
+RUN baseline rtt20_burst3 p=1024 r=15
+PASS
+RUN candidate rtt20_burst3 p=1024 r=15
+PASS
+RUN candidate rtt20_burst3 p=1024 r=16
+PASS
+RUN baseline rtt20_burst3 p=1024 r=16
+PASS
+RUN baseline rtt20_reorder5 p=64 r=1
+PASS
+RUN candidate rtt20_reorder5 p=64 r=1
+PASS
+RUN candidate rtt20_reorder5 p=64 r=2
+PASS
+RUN baseline rtt20_reorder5 p=64 r=2
+PASS
+RUN baseline rtt20_reorder5 p=64 r=3
+PASS
+RUN candidate rtt20_reorder5 p=64 r=3
+PASS
+RUN candidate rtt20_reorder5 p=64 r=4
+PASS
+RUN baseline rtt20_reorder5 p=64 r=4
+PASS
+RUN baseline rtt20_reorder5 p=64 r=5
+PASS
+RUN candidate rtt20_reorder5 p=64 r=5
+PASS
+RUN candidate rtt20_reorder5 p=64 r=6
+PASS
+RUN baseline rtt20_reorder5 p=64 r=6
+PASS
+RUN baseline rtt20_reorder5 p=64 r=7
+PASS
+RUN candidate rtt20_reorder5 p=64 r=7
+PASS
+RUN candidate rtt20_reorder5 p=64 r=8
+PASS
+RUN baseline rtt20_reorder5 p=64 r=8
+PASS
+RUN baseline rtt20_reorder5 p=64 r=9
+PASS
+RUN candidate rtt20_reorder5 p=64 r=9
+PASS
+RUN candidate rtt20_reorder5 p=64 r=10
+PASS
+RUN baseline rtt20_reorder5 p=64 r=10
+PASS
+RUN baseline rtt20_reorder5 p=64 r=11
+PASS
+RUN candidate rtt20_reorder5 p=64 r=11
+PASS
+RUN candidate rtt20_reorder5 p=64 r=12
+PASS
+RUN baseline rtt20_reorder5 p=64 r=12
+PASS
+RUN baseline rtt20_reorder5 p=64 r=13
+PASS
+RUN candidate rtt20_reorder5 p=64 r=13
+PASS
+RUN candidate rtt20_reorder5 p=64 r=14
+PASS
+RUN baseline rtt20_reorder5 p=64 r=14
+PASS
+RUN baseline rtt20_reorder5 p=64 r=15
+PASS
+RUN candidate rtt20_reorder5 p=64 r=15
+PASS
+RUN candidate rtt20_reorder5 p=64 r=16
+PASS
+RUN baseline rtt20_reorder5 p=64 r=16
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=1
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=1
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=2
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=2
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=3
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=3
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=4
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=4
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=5
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=5
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=6
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=6
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=7
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=7
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=8
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=8
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=9
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=9
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=10
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=10
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=11
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=11
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=12
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=12
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=13
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=13
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=14
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=14
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=15
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=15
+PASS
+RUN candidate rtt20_reorder5 p=1024 r=16
+PASS
+RUN baseline rtt20_reorder5 p=1024 r=16
+PASS
+PASS 384 reliable transfers, 12 paired link/payload rows

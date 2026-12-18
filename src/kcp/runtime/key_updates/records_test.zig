@@ -44,7 +44,7 @@ fn run(fec: bool, closing: bool) !void {
     queue.allocator = failing.allocator();
     var bytes: [32]u8 = undefined;
     try std.testing.expectError(error.OutOfMemory, pair.outgoing.readDatagramWithTimeout(&bytes, .fromSeconds(1)));
-    try std.testing.expectEqual(@as(u32, 1), sender.keys.rx.epoch);
+    try std.testing.expectEqual(@as(u16, 1), sender.keys.rx.epoch);
     try std.testing.expectEqual(sender.keys.tx.epoch, sender.keys.confirmed_tx_epoch);
     try std.testing.expect(queue.readerState().key_probe == null);
     failing = std.testing.FailingAllocator.init(support.allocator, .{ .fail_index = 0 });

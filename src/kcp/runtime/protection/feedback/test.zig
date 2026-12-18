@@ -110,7 +110,7 @@ test "optional feedback preserves pending parity and key-confirmation packet bud
     try fixture.peer.tick(first + 5);
     try std.testing.expect(!policy.state(fixture.peer.encoder.?.frame).feedback.sent_any);
     for (0..3) |_| try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
-    try std.testing.expectEqual(@as(u32, 0), fixture.peer.keys.tx.epoch);
+    try std.testing.expectEqual(@as(u16, 0), fixture.peer.keys.tx.epoch);
     try std.testing.expectEqual(@as(u64, 3), fixture.peer.keys.epoch_packets);
 }
 test "tampered and unmatched reports cannot enable directional spacing" {
@@ -186,11 +186,12 @@ test "feedback record numbers stay global across key updates without replacing r
     try fixture.deliver(.ping, &second, 1);
     const epoch = try fixture.response();
     try std.testing.expectEqual(@as(usize, 0), epoch.bytes.len);
-    try std.testing.expectEqual(@as(u32, 1), fixture.remote.confirmed_tx_epoch);
+    try std.testing.expectEqual(@as(u16, 1), fixture.remote.confirmed_tx_epoch);
     const response = try fixture.response();
     try std.testing.expectEqual(@as(u8, 0), wire.decode(response.bytes).?.report.gap);
     try std.testing.expectEqual(@as(u64, 1), policy.state(fixture.peer.encoder.?.frame).feedback.highest_received);
     const retained = @import("../../key_updates/mod.zig").cachedReply(fixture.peer).?;
-    try std.testing.expectEqual(@as(usize, crypto.wire.overhead), retained.len);
-    try std.testing.expectEqual(crypto.wire.Kind.pong, (try crypto.wire.Header.decode(retained)).kind);
+    const retained_header = try crypto.wire.Header.decode(retained);
+    try std.testing.expectEqual(crypto.wire.overheadFor(retained_header.compact), retained.len);
+    try std.testing.expectEqual(crypto.wire.Kind.pong, retained_header.kind);
 }

@@ -13,10 +13,11 @@ import (
 )
 
 type Vector struct {
-	Suite  int    `json:"suite"`
-	Client string `json:"client"`
-	Server string `json:"server"`
-	Packet string `json:"packet"`
+	Suite   int    `json:"suite"`
+	Compact bool   `json:"compact,omitempty"`
+	Client  string `json:"client"`
+	Server  string `json:"server"`
+	Packet  string `json:"packet"`
 }
 
 func main() {
@@ -63,11 +64,20 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
-		header := make([]byte, 28)
-		copy(header, []byte{'N', 'K', 1, 1})
-		binary.LittleEndian.PutUint64(header[4:12], 42)
-		packet := aead.Seal(header, make([]byte, 12), []byte("packet fixture"), header)
-		vectors = append(vectors, Vector{Suite: suite, Client: hex.EncodeToString(client), Server: hex.EncodeToString(server), Packet: hex.EncodeToString(packet)})
+		for _, compact := range []bool{false, true} {
+			var header []byte
+			if compact {
+				header = make([]byte, 17)
+				header[0] = 0x21
+				header[1] = 42
+			} else {
+				header = make([]byte, 28)
+				copy(header, []byte{'N', 'K', 1, 1})
+				binary.LittleEndian.PutUint64(header[4:12], 42)
+			}
+			packet := aead.Seal(header, make([]byte, 12), []byte("packet fixture"), header)
+			vectors = append(vectors, Vector{Suite: suite, Compact: compact, Client: hex.EncodeToString(client), Server: hex.EncodeToString(server), Packet: hex.EncodeToString(packet)})
+		}
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(vectors); err != nil {
 		panic(err)

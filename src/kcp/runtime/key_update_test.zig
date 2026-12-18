@@ -8,21 +8,23 @@ const Hooks = struct {
     var retry_seen: std.atomic.Value(bool) = .init(false);
     var dropped: std.atomic.Value(u32) = .init(0);
     var first: [crypto.wire.overhead]u8 = undefined;
+    var first_len: usize = 0;
     var first_number: ?u64 = null;
     var same_ciphertext: bool = true;
     fn sendClient(userdata: ?*anyopaque, handle: std.Io.net.Socket.Handle, messages: []std.Io.net.OutgoingMessage, flags: std.Io.net.SendFlags) struct { ?std.Io.net.Socket.SendError, usize } {
         if (messages.len == 1) {
             const bytes = messages[0].data_ptr[0..messages[0].data_len];
             if (crypto.wire.Header.decode(bytes)) |header| {
-                if (header.kind == .ping and header.epoch == 1 and bytes.len == crypto.wire.overhead) {
+                if (header.kind == .ping and header.epoch == 1 and bytes.len == crypto.wire.overheadFor(header.compact)) {
                     if (first_number) |number| {
                         if (number == header.packet_number) {
-                            same_ciphertext = same_ciphertext and std.mem.eql(u8, &first, bytes);
+                            same_ciphertext = same_ciphertext and first_len == bytes.len and std.mem.eql(u8, first[0..first_len], bytes);
                             retry_seen.store(true, .release);
                         }
                     } else {
                         first_number = header.packet_number;
-                        @memcpy(&first, bytes);
+                        first_len = bytes.len;
+                        @memcpy(first[0..bytes.len], bytes);
                     }
                 }
             } else |_| {}

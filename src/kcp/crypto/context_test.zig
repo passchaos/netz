@@ -38,7 +38,7 @@ test "tampering does not advance replay or key state" {
         packet[index] ^= 1;
         if (server.open(&out, packet[0..bytes.len])) |_| return error.AcceptedTamper else |_| {}
         try std.testing.expectEqual(@as(?u64, null), server.replay.last);
-        try std.testing.expectEqual(@as(u32, 0), server.rx.epoch);
+        try std.testing.expectEqual(@as(u16, 0), server.rx.epoch);
     }
     try std.testing.expectEqualStrings("secret", (try server.open(&out, original[0..bytes.len])).bytes);
 }
@@ -69,14 +69,14 @@ test "key updates retain reordered previous packets and require confirmation" {
     var out: [64]u8 = undefined;
     const opened = try server.open(&out, newer);
     try std.testing.expect(opened.key_updated);
-    try std.testing.expectEqual(@as(u32, 1), server.rx.epoch);
+    try std.testing.expectEqual(@as(u16, 1), server.rx.epoch);
     try std.testing.expectEqualStrings("old", (try server.open(&out, original)).bytes);
     try std.testing.expectError(error.KeyUpdatePending, client.seal(&packet, .data, "wait"));
     const ack = try server.seal(&packet, .ping, "");
     _ = try client.open(&out, ack);
     const next = try client.seal(&packet, .data, "next");
     _ = try server.open(&out, next);
-    try std.testing.expectEqual(@as(u32, 2), server.rx.epoch);
+    try std.testing.expectEqual(@as(u16, 2), server.rx.epoch);
 }
 
 test "replayed key probes verify every suite without advancing replay or key confirmation" {
@@ -154,7 +154,7 @@ test "authentication budget is bounded without accepting failed packets" {
     try std.testing.expectError(error.AuthenticationLimitExceeded, server.open(&out, bytes));
 }
 
-const Vector = struct { suite: u8, client: []const u8, server: []const u8, packet: []const u8 };
+const Vector = struct { suite: u8, compact: bool = false, client: []const u8, server: []const u8, packet: []const u8 };
 test "complete packet and traffic secrets match independent Go vectors" {
     const allocator = std.testing.allocator;
     const parsed = try std.json.parseFromSlice([]Vector, allocator, @embedFile("fixtures/packets.json"), .{});
@@ -168,6 +168,7 @@ test "complete packet and traffic secrets match independent Go vectors" {
         };
         var client = try context(suite, .client, .{});
         defer client.deinit();
+        client.compact_tx = vector.compact;
         var expected_secret: [32]u8 = undefined;
         _ = try std.fmt.hexToBytes(&expected_secret, vector.client);
         try std.testing.expectEqualSlices(u8, &expected_secret, &client.tx.secret);
@@ -196,6 +197,59 @@ test "short output and unavailable key epoch preserve receive state" {
     const skipped = try client.seal(&packet, .data, "data");
     var out: [64]u8 = undefined;
     try std.testing.expectError(error.KeyEpochUnavailable, server.open(&out, skipped));
-    try std.testing.expectEqual(@as(u32, 0), server.rx.epoch);
+    try std.testing.expectEqual(@as(u16, 0), server.rx.epoch);
     try std.testing.expectEqual(@as(?u64, null), server.replay.last);
+}
+test "compact headers authenticate every suite with replay and key updates" {
+    inline for (std.meta.tags(crypto.Suite)) |suite| {
+        var client = try context(suite, .client, .{ .packets = 1 });
+        defer client.deinit();
+        var server = try context(suite, .server, .{});
+        defer server.deinit();
+        client.compact_tx = true;
+        server.compact_tx = true;
+        var packet: [128]u8 = undefined;
+        const bytes = try client.seal(&packet, .data, "compact");
+        try std.testing.expectEqual(crypto.wire.compact_overhead + "compact".len, bytes.len);
+        try std.testing.expect((try crypto.wire.Header.decode(bytes)).compact);
+        var out: [64]u8 = undefined;
+        var tampered: [128]u8 = undefined;
+        @memcpy(tampered[0..bytes.len], bytes);
+        tampered[bytes.len - 1] ^= 1;
+        try std.testing.expectError(error.AuthenticationFailed, server.open(&out, tampered[0..bytes.len]));
+        try std.testing.expectEqual(@as(?u64, null), server.replay.last);
+        try std.testing.expectEqualStrings("compact", (try server.open(&out, bytes)).bytes);
+        try std.testing.expectError(error.Replay, server.open(&out, bytes));
+        const newer = try client.seal(&packet, .data, "next epoch");
+        try std.testing.expectEqual(@as(u16, 1), (try crypto.wire.Header.decode(newer)).epoch);
+        const opened = try server.open(&out, newer);
+        try std.testing.expect(opened.key_updated);
+        try std.testing.expectEqualStrings("next epoch", opened.bytes);
+        const confirmation = try server.seal(&packet, .ping, &.{});
+        _ = try client.open(&out, confirmation);
+        try std.testing.expectEqual(@as(u16, 1), client.confirmed_tx_epoch);
+    }
+}
+test "compact headers fall back to legacy format when identifier or counter exceeds 48 bits" {
+    var client = try crypto.Context.init(psk, client_nonce, server_nonce, crypto.wire.connection_id_limit, .aes_256_gcm, .client, .{});
+    defer client.deinit();
+    var server = try crypto.Context.init(psk, client_nonce, server_nonce, crypto.wire.connection_id_limit, .aes_256_gcm, .server, .{});
+    defer server.deinit();
+    client.compact_tx = true;
+    var packet: [128]u8 = undefined;
+    const legacy = try client.seal(&packet, .data, "legacy");
+    try std.testing.expectEqual(crypto.wire.overhead + "legacy".len, legacy.len);
+    try std.testing.expect(!(try crypto.wire.Header.decode(legacy)).compact);
+    var out: [64]u8 = undefined;
+    try std.testing.expectEqualStrings("legacy", (try server.open(&out, legacy)).bytes);
+    var limited = try context(.aes_256_gcm, .client, .{});
+    defer limited.deinit();
+    var peer = try context(.aes_256_gcm, .server, .{});
+    defer peer.deinit();
+    limited.compact_tx = true;
+    limited.next_packet_number = crypto.wire.packet_limit;
+    const overflow = try limited.seal(&packet, .data, "counter");
+    try std.testing.expectEqual(crypto.wire.overhead + "counter".len, overflow.len);
+    try std.testing.expect(!(try crypto.wire.Header.decode(overflow)).compact);
+    try std.testing.expectEqualStrings("counter", (try peer.open(&out, overflow)).bytes);
 }

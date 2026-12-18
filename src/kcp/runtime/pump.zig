@@ -82,7 +82,7 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Eve
         self.stats.invalid_packets += 1;
         return null;
     }
-    if (packet.data[3] >= 0x80) {
+    if (packet.data[0] == 'N' and packet.data[1] == 'K' and packet.data[2] == 1 and packet.data[3] >= 0x80) {
         admission.handshakePacket(self, packet.data, packet.from, self.operation_now_ms) catch |err| {
             if (!invalid(err)) return err;
             self.stats.invalid_packets += 1;

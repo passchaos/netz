@@ -21,12 +21,14 @@ pub const Context = struct {
     next_rx: ?keys.Slot = null,
     replay: replay.Filter = .{},
     next_packet_number: u64 = 0,
-    confirmed_tx_epoch: u32 = 0,
+    confirmed_tx_epoch: u16 = 0,
     epoch_packets: u64 = 0,
     epoch_bytes: u64 = 0,
     authentication_failures: u64 = 0,
     first_rx_epoch_packet: u64 = 0,
     limits: Limits,
+    /// Negotiated outbound header format; stays false for legacy peers.
+    compact_tx: bool = false,
     /// Both nonces must come from a fresh authenticated handshake. Reusing the
     /// same transcript with one PSK reuses traffic keys and is not permitted.
     pub fn init(psk: [32]u8, client_nonce: [32]u8, server_nonce: [32]u8, connection_id: u64, suite: keys.Suite, role: keys.Role, limits: Limits) !Context {
@@ -57,32 +59,37 @@ pub const Context = struct {
     /// Caller-owned buffers must be disjoint, or plaintext must start at the
     /// ciphertext portion of out. Counter zero is valid; maxInt(u64) is reserved.
     pub fn seal(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8) ![]u8 {
-        if (plaintext.len > 65507 - wire.overhead) return error.PacketTooLarge;
-        if (out.len < plaintext.len + wire.overhead) return error.BufferTooSmall;
         if (self.next_packet_number == std.math.maxInt(u64)) return error.PacketCounterExhausted;
+        const compact = self.compact_tx and self.connection_id < wire.connection_id_limit and self.next_packet_number < wire.packet_limit;
+        const header_size = wire.sizeFor(compact);
+        const overhead = wire.overheadFor(compact);
+        if (plaintext.len > 65507 - overhead) return error.PacketTooLarge;
+        if (out.len < plaintext.len + overhead) return error.BufferTooSmall;
         if (plaintext.len > self.limits.plaintext_bytes) return error.RecordLimitExceeded;
         if (self.needsUpdate(plaintext.len)) try self.updateKeys();
-        const header: wire.Header = .{ .kind = kind, .connection_id = self.connection_id, .epoch = self.tx.epoch, .packet_number = self.next_packet_number, .seen_epoch = self.rx.epoch };
-        header.encode(out[0..wire.size]);
+        const header: wire.Header = .{ .kind = kind, .connection_id = self.connection_id, .epoch = self.tx.epoch, .packet_number = self.next_packet_number, .seen_epoch = self.rx.epoch, .compact = compact };
+        if (compact) header.encodeCompact(out[0..header_size]) else header.encode(out[0..header_size]);
         var tag: [16]u8 = undefined;
-        self.tx.cipher.encrypt(out[wire.size..][0..plaintext.len], &tag, plaintext, out[0..wire.size], header.nonce());
-        @memcpy(out[wire.size + plaintext.len ..][0..16], &tag);
+        self.tx.cipher.encrypt(out[header_size..][0..plaintext.len], &tag, plaintext, out[0..header_size], header.nonce());
+        @memcpy(out[header_size + plaintext.len ..][0..16], &tag);
         self.next_packet_number += 1;
         self.epoch_packets += 1;
         self.epoch_bytes += plaintext.len;
-        return out[0 .. wire.overhead + plaintext.len];
+        return out[0 .. overhead + plaintext.len];
     }
     /// Authenticate an already-seen empty current-epoch probe. This permits a
     /// bounded confirmation reply without accepting replayed application data,
     /// promoting keys, confirming TX, or advancing the replay window.
     pub fn verifyReplayedPing(self: *Context, packet: []const u8) !void {
         const header = try wire.Header.decode(packet);
-        if (packet.len != wire.overhead or header.kind != .ping or header.connection_id != self.connection_id or
+        const header_size = wire.sizeFor(header.compact);
+        const overhead = wire.overheadFor(header.compact);
+        if (packet.len != overhead or header.kind != .ping or header.connection_id != self.connection_id or
             header.epoch == 0 or header.epoch != self.rx.epoch or header.seen_epoch > self.tx.epoch or
             header.packet_number == std.math.maxInt(u64) or !self.replay.seen(header.packet_number)) return error.InvalidPacket;
         if (self.authentication_failures >= self.limits.authentication_failures) return error.AuthenticationLimitExceeded;
         var empty: [0]u8 = .{};
-        self.rx.cipher.decrypt(&empty, &.{}, packet[wire.size..][0..16].*, packet[0..wire.size], header.nonce()) catch |err| {
+        self.rx.cipher.decrypt(&empty, &.{}, packet[header_size..][0..16].*, packet[0..header_size], header.nonce()) catch |err| {
             self.authentication_failures += 1;
             return err;
         };
@@ -92,15 +99,18 @@ pub const Context = struct {
         if (packet.len > 65507) return error.PacketTooLarge;
         if (header.connection_id != self.connection_id or header.seen_epoch > self.tx.epoch or header.packet_number == std.math.maxInt(u64)) return error.InvalidPacket;
         if (self.replay.seen(header.packet_number)) return error.Replay;
-        const size = packet.len - wire.overhead;
+        const header_size = wire.sizeFor(header.compact);
+        const overhead = wire.overheadFor(header.compact);
+        if (packet.len < overhead) return error.TruncatedPacket;
+        const size = packet.len - overhead;
         if (out.len < size) return error.BufferTooSmall;
         if (self.authentication_failures >= self.limits.authentication_failures) return error.AuthenticationLimitExceeded;
         const cipher: *const keys.Cipher = if (header.epoch == self.rx.epoch) &self.rx.cipher else if (self.previous_rx != null and header.epoch == self.previous_rx.?.epoch) &self.previous_rx.?.cipher else blk: {
-            if (self.rx.epoch == std.math.maxInt(u32) or header.epoch != self.rx.epoch + 1) return error.KeyEpochUnavailable;
+            if (self.rx.epoch == std.math.maxInt(u16) or header.epoch != self.rx.epoch + 1) return error.KeyEpochUnavailable;
             if (self.next_rx == null) self.next_rx = try self.rx.next(self.suite);
             break :blk &self.next_rx.?.cipher;
         };
-        cipher.decrypt(out[0..size], packet[wire.size..][0..size], packet[packet.len - 16 ..][0..16].*, packet[0..wire.size], header.nonce()) catch |err| {
+        cipher.decrypt(out[0..size], packet[header_size..][0..size], packet[packet.len - 16 ..][0..16].*, packet[0..header_size], header.nonce()) catch |err| {
             self.authentication_failures += 1;
             return err;
         };

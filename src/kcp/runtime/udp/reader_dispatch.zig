@@ -10,8 +10,12 @@ pub const Dispatch = *const fn (*Impl, std.Io.net.IncomingMessage) anyerror!?typ
 
 fn peer(self: *Impl, stage: *Stage, slot: usize) ?*Peer {
     const packet = stage.message(slot).*;
-    if (packet.flags.trunc or packet.data.len < crypto.wire.overhead or packet.data[3] != @intFromEnum(crypto.wire.Kind.oob)) return null;
-    const header = crypto.wire.Header.decode(packet.data) catch return null;
+    const data = packet.data;
+    if (packet.flags.trunc or data.len < crypto.wire.compact_overhead) return null;
+    if ((data[0] & 0xf0) == 0x20) {
+        if ((data[0] & 0x0f) != @intFromEnum(crypto.wire.Kind.oob)) return null;
+    } else if (data[0] != 'N' or data[1] != 'K' or data[2] != 1 or data[3] != @intFromEnum(crypto.wire.Kind.oob)) return null;
+    const header = crypto.wire.Header.decode(data) catch return null;
     const p = self.peers.get(header.connection_id) orelse return null;
     if (p.status != .active or p.datagrams == null or !packet.from.eql(&p.address) or packet.data.len > p.local.mtu) return null;
     if (p.local_source) |expected| {
@@ -28,7 +32,7 @@ fn blocked(self: *Impl, stage: *Stage, slot: usize) bool {
         return false;
     }
     const q = &p.datagrams.?;
-    const length = stage.message(slot).data.len - crypto.wire.overhead;
+    const length = stage.message(slot).data.len - crypto.wire.overheadOf(stage.message(slot).data).?;
     if (length > q.max_bytes) return false;
     if (q.readerState().seen) stage.pool.mark(slot, p.instance);
     return stage.pool.interested & mask != 0 and (q.len == q.slots.len or length > q.max_bytes - q.bytes);

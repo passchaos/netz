@@ -17,25 +17,26 @@ test "authenticated duplicate probes are rate limited without receive state chan
     const receiver = try pair.server.impl.peerInstance(pair.incoming.id, pair.incoming.instance);
     try sender.keys.updateKeys();
     var packet: [crypto.wire.overhead]u8 = undefined;
-    _ = try sender.keys.seal(&packet, .ping, &.{});
-    _ = try receiver.keys.open(pair.server.impl.plain, &packet);
+    const sealed = try sender.keys.seal(&packet, .ping, &.{});
+    _ = try receiver.keys.open(pair.server.impl.plain, sealed);
     const replay = receiver.keys.replay;
     const rx = receiver.keys.rx.epoch;
     const confirmed = receiver.keys.confirmed_tx_epoch;
     const last_rx = receiver.last_rx;
     const sent = pair.server.impl.stats.sent_datagrams;
     pair.server.impl.operation_now_ms = 1000;
-    try std.testing.expect(try updates.replay(receiver, &packet));
-    for (0..64) |_| try std.testing.expect(!try updates.replay(receiver, &packet));
+    try std.testing.expect(try updates.replay(receiver, sealed));
+    for (0..64) |_| try std.testing.expect(!try updates.replay(receiver, sealed));
     pair.server.impl.operation_now_ms = 1099;
-    try std.testing.expect(!try updates.replay(receiver, &packet));
+    try std.testing.expect(!try updates.replay(receiver, sealed));
     pair.server.impl.operation_now_ms = 1100;
-    var forged = packet;
-    forged[forged.len - 1] ^= 1;
-    try std.testing.expect(!try updates.replay(receiver, &forged));
+    var forged: [crypto.wire.overhead]u8 = undefined;
+    @memcpy(forged[0..sealed.len], sealed);
+    forged[sealed.len - 1] ^= 1;
+    try std.testing.expect(!try updates.replay(receiver, forged[0..sealed.len]));
     try std.testing.expectEqual(@as(u64, 1), receiver.keys.authentication_failures);
     try std.testing.expectEqual(@as(u64, 1000), receiver.datagrams.?.readerState().last_probe_reply_ms);
-    try std.testing.expect(try updates.replay(receiver, &packet));
+    try std.testing.expect(try updates.replay(receiver, sealed));
     try std.testing.expectEqual(sent + 2, pair.server.impl.stats.sent_datagrams);
     try std.testing.expectEqualDeep(replay, receiver.keys.replay);
     try std.testing.expectEqual(rx, receiver.keys.rx.epoch);
@@ -44,7 +45,7 @@ test "authenticated duplicate probes are rate limited without receive state chan
     try std.testing.expectEqual(@as(usize, 0), receiver.datagrams.?.len);
     receiver.status = .draining;
     pair.server.impl.operation_now_ms = 1200;
-    try std.testing.expect(!try updates.replay(receiver, &packet));
+    try std.testing.expect(!try updates.replay(receiver, sealed));
     try std.testing.expectEqual(sent + 2, pair.server.impl.stats.sent_datagrams);
 }
 
@@ -93,19 +94,19 @@ test "unconfirmed application traffic reserves a reply and retries its ciphertex
     const sender = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
     try sender.keys.updateKeys();
     var probe: [crypto.wire.overhead]u8 = undefined;
-    _ = try sender.keys.seal(&probe, .ping, &.{});
+    const sealed_probe = try sender.keys.seal(&probe, .ping, &.{});
     const number = receiver.keys.next_packet_number;
     try std.testing.expectError(error.KeyUpdatePending, receiver.send(.oob, "reserved"));
     try std.testing.expectEqual(number, receiver.keys.next_packet_number);
-    _ = try receiver.keys.open(pair.server.impl.plain, &probe);
+    _ = try receiver.keys.open(pair.server.impl.plain, sealed_probe);
     try receiver.send(.pong, &.{});
     try std.testing.expectEqual(@as(u64, 4), receiver.keys.epoch_packets);
-    const reply = receiver.datagrams.?.readerState().key_probe.?.reply_packet;
+    const reply = receiver.datagrams.?.readerState().key_probe.?;
     const exhausted = receiver.keys.next_packet_number;
     pair.server.impl.operation_now_ms += 100;
-    try std.testing.expect(try updates.replay(receiver, &probe));
+    try std.testing.expect(try updates.replay(receiver, sealed_probe));
     try std.testing.expectEqual(exhausted, receiver.keys.next_packet_number);
-    try std.testing.expectEqualSlices(u8, &reply, updates.cachedReply(receiver).?);
+    try std.testing.expectEqualSlices(u8, reply.reply_packet[0..reply.reply_len], updates.cachedReply(receiver).?);
 }
 
 const FailedProbe = struct {
@@ -143,7 +144,6 @@ test "failed auxiliary probe preserves successful OOB output and bounded retry d
     var guard = pair.client.impl.lock();
     defer guard.unlock();
     const probe = sender.datagrams.?.readerState().key_probe.?;
-    const packet = probe.packet;
     const number = sender.keys.next_packet_number;
     const due = probe.last_sent_ms + updates.interval_ms;
     try std.testing.expectEqual(@as(usize, 1), FailedProbe.attempts);
@@ -152,7 +152,7 @@ test "failed auxiliary probe preserves successful OOB output and bounded retry d
     try std.testing.expectEqual(@as(usize, 1), FailedProbe.attempts);
     try std.testing.expectError(error.SystemResources, updates.tick(sender, due));
     try std.testing.expectEqual(@as(usize, 2), FailedProbe.attempts);
-    try std.testing.expectEqualSlices(u8, &packet, &probe.packet);
+    try std.testing.expectEqualSlices(u8, probe.packet[0..probe.packet_len], sender.datagrams.?.readerState().key_probe.?.packet[0..probe.packet_len]);
     try std.testing.expectEqual(number, sender.keys.next_packet_number);
     try std.testing.expectEqual(due + updates.interval_ms, updates.next(sender, due).?);
     guard.unlock();

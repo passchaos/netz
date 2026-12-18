@@ -9,6 +9,7 @@ pub const WriteRateLimit = @import("rates/mod.zig").Config;
 pub const FecPolicy = @import("protection/mod.zig").Policy;
 test {
     _ = @import("ack_boundary_test.zig");
+    _ = @import("compact_test.zig");
     _ = @import("key_update_test.zig");
     _ = @import("waiters/mod.zig");
     _ = @import("socket_wait_test.zig");

@@ -8,6 +8,7 @@ const hs = @import("../handshake/mod.zig");
 const types = @import("types.zig");
 const datagram = @import("datagrams.zig");
 const key_updates = @import("key_updates/mod.zig");
+const capability = @import("capability.zig");
 pub const Peer = struct {
     owner: *Impl,
     instance: u64,
@@ -172,15 +173,19 @@ pub const Peer = struct {
             .connect_ack => {
                 if (self.server and (self.status == .pending or self.status == .active)) {
                     const admitted = self.status == .pending;
+                    const compact = capability.isMarker(opened.bytes);
+                    if (compact) self.keys.compact_tx = true;
                     self.status = .active;
                     // Every fresh authenticated retry needs confirmation: the
                     // first pong may have been lost after server admission.
-                    try self.send(.pong, &.{});
+                    try self.send(.pong, if (compact) &capability.marker else &.{});
                     if (admitted) return .{ .accepted = self.timer.id };
                 }
             },
             .ping => if (!@import("protection/mod.zig").feedback.query(self, opened.bytes)) try self.send(.pong, &.{}),
-            .pong => @import("protection/mod.zig").feedback.report(self, opened.bytes, @truncate(now)),
+            .pong => if (capability.isMarker(opened.bytes)) {
+                self.keys.compact_tx = true;
+            } else @import("protection/mod.zig").feedback.report(self, opened.bytes, @truncate(now)),
             .close => {
                 if (opened.bytes.len != 9) return error.InvalidPacket;
                 const final = std.mem.readInt(u64, opened.bytes[0..8], .little);

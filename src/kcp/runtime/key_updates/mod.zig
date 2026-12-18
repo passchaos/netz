@@ -25,13 +25,15 @@ pub fn reserveReply(peer: *Peer, kind: @import("../../crypto/wire.zig").Kind) !v
 pub fn cachedReply(peer: *Peer) ?[]const u8 {
     const q = if (peer.datagrams) |*q| q else return null;
     const value = q.readerState().key_probe orelse return null;
-    if (value.reply_epoch == 0 or value.reply_epoch != peer.keys.rx.epoch) return null;
-    return &value.reply_packet;
+    if (value.reply_epoch == 0 or value.reply_epoch != peer.keys.rx.epoch or value.reply_len == 0) return null;
+    return value.reply_packet[0..value.reply_len];
 }
 pub fn rememberReply(peer: *Peer, packet: []const u8) void {
     if (peer.keys.rx.epoch == 0) return;
     const value = peer.datagrams.?.readerState().key_probe.?;
-    @memcpy(&value.reply_packet, packet);
+    if (packet.len > value.reply_packet.len) return;
+    @memcpy(value.reply_packet[0..packet.len], packet);
+    value.reply_len = packet.len;
     value.reply_epoch = peer.keys.rx.epoch;
 }
 pub fn arm(peer: *Peer) !void {
@@ -42,7 +44,8 @@ pub fn arm(peer: *Peer) !void {
         return;
     }
     if (value.armed and value.epoch == peer.keys.tx.epoch) return;
-    _ = try peer.keys.seal(&value.packet, .ping, &.{});
+    const packet = try peer.keys.seal(&value.packet, .ping, &.{});
+    value.packet_len = packet.len;
     value.epoch = peer.keys.tx.epoch;
     value.armed = true;
     value.sent = false;
@@ -68,7 +71,7 @@ pub fn tick(peer: *Peer, now: u64) !void {
     value.last_sent_ms = now;
     value.sent = true;
     defer peer.reschedule(now);
-    try peer.owner.sendFrom(peer.address, &value.packet, peer.local_source);
+    try peer.owner.sendFrom(peer.address, value.packet[0..value.packet_len], peer.local_source);
 }
 pub fn replay(peer: *Peer, packet: []const u8) !bool {
     const q = if (peer.datagrams) |*q| q else return false;

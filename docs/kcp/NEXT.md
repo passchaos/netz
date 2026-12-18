@@ -1,5 +1,35 @@
 # KCP goal continuation
 
+## Negotiated compact authenticated header checkpoint (2026-12-18)
+
+New peers negotiate a 17-byte compact authenticated packet header through the
+existing authenticated `connect_ack`/`pong` exchange with no extra packets or
+round trip; legacy 28-byte headers remain supported and actual mixed old/new
+peers pass 64 transfers. The compact header carries a 48-bit connection
+ID/counter, 16-bit epochs and a 33-byte authenticated overhead; KCP/FEC framing,
+payloads, authentication and all 73 original offsets (Owner 848, Peer 4960,
+Encoder 176; Context 3584) are unchanged. 309 Debug and 313 ReleaseFast/official
+C tests, public authenticated FEC echo, both optimized peers and independent Go
+compact vectors pass. All 2,544 primary/followup transfers pass independent
+checks; u48 and pre-fast-path packed attempts are preserved. Native scaling wire
+wins 32/32 (p64 FEC0 `1.1225`, FEC1 `1.1100`; p1024 `1.0199`/`1.0177`); Go
+scaling wire doubles to 16 wins/16 losses (all FEC-on rows `1.078-1.210`; FEC0
+p64 `0.917-0.920` and p1024 `0.9865-0.987` remain losses), throughput 30/32,
+p50/CPU/RSS 32/32, p99 25/32. RTT20 echo p64 wire becomes `8.648` vs Go `8.905`
+(win `1.0298`); echo sent bytes 8 wins/0 losses/4 crossing primary and 10/0/2 followup, p99 all
+crossing; stock-Go CPU/RSS 13/13 wins, p50 4/0/3, p99 4/0/3, throughput 2/1/3,
+wire 5/8. Retained costs: FEC-off wire 16 Go losses, burst3/loss1/reorder echo
+wire `0.6376`/`0.808`/`0.5542`, RTT20 bulk vs Go followup, shared p64/bulk
+CPU/throughput/p50 and loopback echo p50 ~2-3% code-layout costs (confirmed by a
+legacy-only control build), and N256/FEC1024 RSS above the older baseline. See
+[compact header evidence](../evidence/kcp_leadership/2026-12-18/fec-compact-header/README.md).
+
+The whole strongest-KCP objective stays active. Next reduce remaining FEC-off
+wire losses and burst3/loss1/reorder echo wire, recover the small code-layout
+CPU/p50 costs, reduce N256/FEC1024 RSS, and continue pacing/adaptation, official
+ikcp/QUIC production comparisons and every current-platform security/lifecycle/
+resource/service gate in ACCEPTANCE.md.
+
 ## Rounded partial FEC parity guard checkpoint (2026-12-18)
 
 Clean adaptive partial groups now use nearest rounding of the configured parity

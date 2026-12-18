@@ -6,6 +6,8 @@ locked manifest and sums are kept with that generator.
 
 Each vector uses a 32-byte 0x42 test PSK, client/server nonces filled with
 0x11/0x22, connection ID 42, epoch/counter zero and plaintext `packet fixture`.
-The test verifies both directional traffic secrets and every complete packet
-byte, including the authenticated routing header and AEAD tag. These constants
-are verification data, not production connection keys.
+The generator emits both the 28-byte legacy header and the negotiated 17-byte
+compact header (version/kind byte, 48-bit connection ID and counter, 16-bit
+epochs); the test verifies both directional traffic secrets and every complete
+packet byte, including the authenticated routing header and AEAD tag. These
+constants are verification data, not production connection keys.

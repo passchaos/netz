@@ -4,6 +4,7 @@ const Impl = @import("owner.zig").Impl;
 const Connection = @import("connection.zig").Connection;
 const hs = @import("../handshake/mod.zig");
 const types = @import("types.zig");
+const capability = @import("capability.zig");
 pub const ClientState = struct {
     address: std.Io.net.IpAddress,
     client: hs.Client,
@@ -47,7 +48,7 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
                 if (p.peer_instance) |instance| {
                     const old = try self.peerInstance(p.id, instance);
                     if (bytes.len == old.accepted.len and std.mem.eql(u8, bytes, &old.accepted)) {
-                        try old.send(.connect_ack, &.{});
+                        try old.send(.connect_ack, &capability.marker);
                         return;
                     }
                     self.removeInstance(p.id, instance);
@@ -56,7 +57,7 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
                 const created = try self.create(p.id, from, response.master, p.client.hello[16..48].*, response.server_nonce, p.client.parameters, response.parameters, false);
                 @memcpy(&created.accepted, bytes);
                 p.peer_instance = created.instance;
-                try created.send(.connect_ack, &.{});
+                try created.send(.connect_ack, &capability.marker);
                 p.last_sent = now;
                 return;
             },
@@ -155,7 +156,7 @@ pub fn tick(self: *Impl, now: u64) !void {
                 // an unchanged acceptance keeps its existing nonce counter.
                 try self.send(p.address, &p.client.hello);
                 p.cookie_at = now;
-            } else try peer.send(.connect_ack, &.{});
+            } else try peer.send(.connect_ack, &capability.marker);
         } else {
             if (p.cookie_at > 0 and now - p.cookie_at >= 5000) {
                 @memcpy(p.out[0..p.client.hello.len], &p.client.hello);
@@ -177,11 +178,11 @@ pub fn connect(self: *Impl, address: std.Io.net.IpAddress, deadline: std.Io.Cloc
     var private: [32]u8 = undefined;
     defer std.crypto.secureZero(u8, &private);
     var nonce: [32]u8 = undefined;
-    var identifier: [8]u8 = undefined;
+    var identifier: [6]u8 = undefined;
     try std.Io.randomSecure(self.io, &private);
     try std.Io.randomSecure(self.io, &nonce);
     try std.Io.randomSecure(self.io, &identifier);
-    const id = std.mem.readInt(u64, &identifier, .little);
+    const id: u64 = std.mem.readInt(u48, &identifier, .little);
     var client = try hs.Client.init(private, nonce, id, self.options.key_id, self.options.parameters, self.options.psk);
     defer client.deinit();
     var pending: ClientState = .{ .address = address, .client = client, .id = id, .out = undefined, .out_len = client.hello.len, .deadline = handshake_deadline };

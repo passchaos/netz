@@ -20,7 +20,7 @@ test "confirmed OOB send survives optional cache allocation pressure after recei
         var packet: [crypto.wire.overhead]u8 = undefined;
         _ = try receiver.keys.open(pair.server.impl.plain, try sender.keys.seal(&packet, .pong, &.{}));
         _ = try sender.keys.open(pair.client.impl.plain, try receiver.keys.seal(&packet, .pong, &.{}));
-        try std.testing.expectEqual(@as(u32, 1), sender.keys.rx.epoch);
+        try std.testing.expectEqual(@as(u16, 1), sender.keys.rx.epoch);
         try std.testing.expectEqual(sender.keys.tx.epoch, sender.keys.confirmed_tx_epoch);
         try std.testing.expect(sender.datagrams.?.readerState().key_probe == null);
     }
@@ -61,8 +61,8 @@ test "public OOB send recovers after receive update confirmation allocation fail
     queue.allocator = failing.allocator();
     var bytes: [32]u8 = undefined;
     try std.testing.expectError(error.OutOfMemory, pair.outgoing.readDatagramWithTimeout(&bytes, .fromSeconds(1)));
-    try std.testing.expectEqual(@as(u32, 1), sender.keys.rx.epoch);
-    try std.testing.expectEqual(@as(u32, 0), sender.keys.tx.epoch);
+    try std.testing.expectEqual(@as(u16, 1), sender.keys.rx.epoch);
+    try std.testing.expectEqual(@as(u16, 0), sender.keys.tx.epoch);
     try std.testing.expectEqual(sender.keys.tx.epoch, sender.keys.confirmed_tx_epoch);
     try std.testing.expect(queue.readerState().key_probe == null);
     // Keep confirmation allocation unavailable for the following public send.

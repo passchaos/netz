@@ -481,3 +481,32 @@ resource/service gates. See
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+In-band negotiated compact authenticated headers additionally pass 309 Debug and
+313 ReleaseFast/official-C tests, public authenticated FEC echo, both optimized
+peers and all 73 original offsets (Owner 848, Peer 4960, Encoder 176; Context
+3584). The 17-byte compact header (48-bit connection ID/counter, 16-bit epochs,
+33-byte authenticated overhead) is negotiated through the existing
+authenticated `connect_ack`/`pong` exchange with no extra packets or round trip;
+legacy headers remain supported and actual mixed old/new peers pass 64
+transfers. Independent Go vectors now cover both headers across all suites. All
+2,544 primary/followup transfers pass independent checks; rejected u48 and
+pre-fast-path packed attempts are preserved. Native scaling wire wins 32/32
+(p64 FEC0 `1.1225`, FEC1 `1.1100`; p1024 `1.0199`/`1.0177`); Go scaling wire
+doubles to 16 wins/16 losses (all FEC-on rows win `1.078-1.210`; FEC0 p64
+`0.917-0.920` and p1024 `0.9865-0.987` remain losses), with 30/32 throughput
+wins, 32/32 p50/CPU/RSS and 25/32 p99 wins. RTT20 echo p64 wire becomes
+`8.648` versus Go `8.905` (win `1.0298`, previously `9.640` loss); echo sent
+bytes are 8 wins/0 losses/4 crossing primary and 10/0/2 followup with p99 all
+crossing;
+stock-Go service has CPU 13/13 and RSS 13/13 wins, p50 4/0/3, p99 4/0/3,
+throughput 2/1/3 and wire 5/8. Retained costs: FEC-off wire still higher than
+Go (16 wire losses), burst3/loss1/reorder echo wire `0.6376`/`0.808`/`0.5542`,
+RTT20 bulk followup below Go while direct native comparisons cross parity,
+shared-endpoint p64 and bulk CPU/throughput/p50 costs and loopback echo p50
+~2-3% costs attributed to code layout by a legacy-only control build, and
+N256/FEC1024 RSS still above the older baseline. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-18/fec-compact-header/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.

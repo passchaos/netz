@@ -10,11 +10,13 @@ const DropPong = struct {
     fn send(userdata: ?*anyopaque, handle: std.Io.net.Socket.Handle, messages: []std.Io.net.OutgoingMessage, flags: std.Io.net.SendFlags) struct { ?std.Io.net.Socket.SendError, usize } {
         if (remaining > 0 and messages.len == 1) {
             const bytes = messages[0].data_ptr[0..messages[0].data_len];
-            if (bytes.len >= crypto.wire.overhead and bytes[3] == @intFromEnum(crypto.wire.Kind.pong)) {
-                remaining -= 1;
-                dropped += 1;
-                return .{ null, 1 };
-            }
+            if (crypto.wire.Header.decode(bytes)) |header| {
+                if (header.kind == .pong) {
+                    remaining -= 1;
+                    dropped += 1;
+                    return .{ null, 1 };
+                }
+            } else |_| {}
         }
         return base.netSend(userdata, handle, messages, flags);
     }
