@@ -56,6 +56,7 @@ test "zero-gap receiver report enables proportional partial runtime parity and a
     try fixture.deliver(.pong, &wire.report(id, 0), first + 6);
     try std.testing.expect(state.feedback.ready(peer.session.send_una, @truncate(first + 6)));
     try std.testing.expectEqual(@as(u8, 0), state.feedback.remote_gap);
+    peer.encoder.?.acknowledge(1);
 
     const next = first + 30;
     fixture.endpoint.impl.operation_now_ms = next;
@@ -110,7 +111,7 @@ test "retransmission invalidates clean report until a fresh zero-gap report" {
     peer.session.rtt_variance = 0;
     peer.session.send_una = 32;
     var record: [arq.overhead]u8 = undefined;
-    (arq.Header{ .conv = 42, .command = .push, .window = 256, .sequence = 40 }).encode(&record);
+    (arq.Header{ .conv = 42, .command = .push, .window = 256, .sequence = 32 }).encode(&record);
     try peer.encoder.?.push(&record, base + 34);
     try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
     feedback.tick(peer, base + 34);

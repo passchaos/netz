@@ -29,22 +29,27 @@ pub fn partialReduction(self: *const Encoder) bool {
     const state = policy.state(self.frame);
     return enabled(self, state) and plannedLimit(self, state, true) < plannedLimit(self, state, false);
 }
+fn atMostOneUnacknowledged(state: *align(1) const policy.State) bool {
+    if (!state.acknowledged.known or state.acknowledged.end == null or state.acknowledged.prefix == null) return false;
+    const missing = packet.diff(state.acknowledged.end.?, state.acknowledged.prefix.?);
+    return missing >= 0 and missing <= 1;
+}
 pub fn partialEligible(self: *const Encoder, state: *align(1) const policy.State, now_ms: u32) bool {
     _ = self;
     if (!state.partial.qualified(now_ms)) return false;
     const prefix = state.acknowledged.prefix orelse return false;
-    if (!state.acknowledged.known or state.acknowledged.end == null) return false;
+    if (!atMostOneUnacknowledged(state)) return false;
     return state.feedback.partialReady(prefix, now_ms);
 }
 fn proportionalLimit(self: *const Encoder) u8 {
     const data: usize = self.config.data_shards;
     const parity: usize = self.config.parity_shards;
-    const scaled = (@as(usize, self.count) * parity + data - 1) / data;
+    const scaled = (@as(usize, self.count) * parity + data / 2) / data;
     return @intCast(@min(parity, @max(1, scaled)));
 }
 fn plannedLimit(self: *const Encoder, state: *align(1) const policy.State, adaptive: bool) u8 {
     if (state.acknowledged.delivered()) return 1;
-    if (adaptive and state.partial.enabled) return proportionalLimit(self);
+    if (adaptive and state.partial.enabled and atMostOneUnacknowledged(state)) return proportionalLimit(self);
     return self.config.parity_shards;
 }
 fn prepare(self: *Encoder, state: *align(1) policy.State, limit: u8) !void {
@@ -100,9 +105,7 @@ fn cleanDeferredPartial(self: *const Encoder, state: *align(1) const policy.Stat
     if (self.count == 0 or self.count >= self.config.data_shards) return false;
     const age = packet.diff(now_ms, state.partial.last_at);
     if (age < 0 or age > 1000) return false;
-    if (!state.acknowledged.known or state.acknowledged.end == null or state.acknowledged.prefix == null) return false;
-    const missing = packet.diff(state.acknowledged.end.?, state.acknowledged.prefix.?);
-    return missing >= 0 and missing <= 1;
+    return atMostOneUnacknowledged(state);
 }
 pub fn finish(self: *Encoder) !void {
     return finishLimit(self, policy.state(self.frame), false);

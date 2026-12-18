@@ -1,5 +1,37 @@
 # KCP goal continuation
 
+## Rounded partial FEC parity guard checkpoint (2026-12-18)
+
+Clean adaptive partial groups now use nearest rounding of the configured parity
+ratio and require at most one unacknowledged record on both deferred and
+qualified paths; multi-record loss retains full configured parity. Wire/FEC
+framing, authentication, receiver behavior and all 73 original offsets (Owner
+848, Peer 4960, Encoder 176) are unchanged. 305 Debug and 309
+ReleaseFast/official-C tests, public authenticated FEC echo and both optimized
+peers pass. All 2,288 primary/followup transfers pass independent checks;
+unguarded-rounding and safety-deferral attempts are preserved. Echo sent bytes
+are 6 wins/0 losses/6 crossing primary and 7/0/1 in followup; RTT20 echo wire
+falls from 10.746 to 9.640 bytes/application byte versus Go 8.905 (0.9238,
+previously 0.8287), with all primary/followup p99 intervals crossing (unguarded
+burst3 p99 losses did not persist). Native scaling has throughput 2/1/29, p99
+2/1/29, CPU 0/2/30, RSS 1/0/31, wire 1/0/31; primary losses did not repeat in
+followups. Go scaling has 29/32 throughput wins (3 crossing, 0 losses), 32/32
+p50/CPU/RSS, 13/32 p99 wins (19 crossing, 0 losses) and wire 8/24; N256/FEC64
+shared RSS is 23.5 vs Go 86.4 MiB and N256/FEC1024 shared 35.8 vs 87.5 MiB.
+Stock-Go service has CPU 12/0/1, RSS 13/13, p50 6/0/1, p99 3/0/4, throughput
+2/1/3; rtt20/burst3 bulk followups remain below Go while direct native
+comparisons cross parity. Retained costs: N256/FEC1024 RSS, burst3/reorder echo
+wire 0.6315/0.4977 vs Go, RTT20 echo wire 9.64 vs 8.91, some burst3 p99 medians,
+small FEC-off p50/RSS costs, reorder5 p64 p99 followup 0.9773 and Go wire 24/32
+losses. See
+[parity guard evidence](../evidence/kcp_leadership/2026-12-18/fec-parity-guard/README.md).
+
+The whole strongest-KCP objective stays active. Next reduce the remaining
+N256/FEC1024 RSS, close the retained Go wire and burst3/reorder echo wire gaps,
+refine burst3 p99 medians, and continue pacing/adaptation, official ikcp/QUIC
+production comparisons and every current-platform security/lifecycle/resource/
+service gate in ACCEPTANCE.md.
+
 ## Lazy FEC encoder shard storage checkpoint (2026-12-18)
 
 FEC encoder storage now grows to the largest observed shard instead of

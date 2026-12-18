@@ -23,7 +23,7 @@ fn record(out: []u8, sequence: u32) []const u8 {
     (wire.Header{ .conv = 42, .command = .push, .sequence = sequence, .window = 256 }).encode(out[0..wire.overhead]);
     return out[0..wire.overhead];
 }
-const Qualification = enum { qualified, short_clean, gap, stale, delivered, raw };
+const Qualification = enum { qualified, short_clean, gap, stale, delivered, raw, multiple_missing };
 fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !void {
     var capture: Capture = .{};
     defer capture.deinit();
@@ -33,10 +33,11 @@ fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !
     encoder.acknowledge(0);
     var bytes: [wire.overhead]u8 = undefined;
     for (0..count) |i| try encoder.push(record(&bytes, @intCast(i + 1)), 0);
+    if (qualification == .qualified) encoder.acknowledge(@intCast(count));
     const now: u32 = if (qualification == .stale) 1005 else 5;
     const state = policy.state(encoder.frame);
     switch (qualification) {
-        .qualified, .raw => {
+        .qualified, .raw, .multiple_missing => {
             state.partial.clean = 32;
             state.partial.last_at = now;
             state.feedback.reported = true;
@@ -88,9 +89,11 @@ test "qualified clean partial groups scale parity with the configured ratio" {
     try runCase(1, .qualified, 1);
     try runCase(2, .qualified, 1);
     try runCase(3, .qualified, 1);
-    try runCase(4, .qualified, 2);
+    try runCase(4, .qualified, 1);
+    try runCase(5, .qualified, 2);
     try runCase(6, .qualified, 2);
-    try runCase(7, .qualified, 3);
+    try runCase(7, .qualified, 2);
+    try runCase(8, .qualified, 2);
     try runCase(9, .qualified, 3);
     try runCase(10, .qualified, 3);
 }
@@ -100,6 +103,10 @@ test "unqualified, lossy, stale and raw partial groups retain full parity" {
     try runCase(1, .stale, 3);
     try runCase(1, .raw, 3);
     try runCase(2, .short_clean, 3);
+}
+test "qualified partial groups with multiple unacknowledged records retain full parity" {
+    try runCase(4, .multiple_missing, 3);
+    try runCase(5, .multiple_missing, 3);
 }
 test "acknowledged partial groups keep one retention-releasing parity" {
     try runCase(1, .delivered, 1);
@@ -113,6 +120,7 @@ test "adaptive partial parity still announces real data and releases receiver st
     encoder.acknowledge(0);
     var bytes: [wire.overhead]u8 = undefined;
     try encoder.push(record(&bytes, 1), 0);
+    encoder.acknowledge(1);
     const state = policy.state(encoder.frame);
     state.partial.clean = 32;
     state.partial.last_at = 5;

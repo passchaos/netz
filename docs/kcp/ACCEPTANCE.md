@@ -451,3 +451,33 @@ below Go with wire 10/13 losses, and N256/FEC1024 vs Go throughput is 1.9289
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+Rounded partial FEC parity with an at-most-one-unacknowledged-record guard
+additionally passes 305 Debug and 309 ReleaseFast/official-C tests, public
+authenticated FEC echo, both optimized peers and all 73 original offsets
+(Owner 848, Peer 4960, Encoder 176). Clean adaptive partial groups use nearest
+rounding of the configured parity ratio; deferred and qualified paths require at
+most one unacknowledged record, retaining full parity for multi-record loss.
+Rejected unguarded-rounding and safety-deferral attempts are preserved. All
+2,288 primary/followup transfers pass independent checks. Echo sent bytes are 6
+wins/0 losses/6 crossing primary and 7/0/1 in sixteen-pair followup; RTT20 echo
+wire falls from 10.746 to 9.640 bytes/application byte versus Go 8.905 (ratio
+0.9238, previously 0.8287), while primary/followup p99 intervals all cross
+parity (round-only burst3 p99 losses 0.7943/0.7224 did not persist). Stock-Go
+service has CPU 12 wins/0 losses/1 crossing, RSS 13/13, p50 6/0/1, p99 3/0/4
+and throughput 2/1/3; rtt20/burst3 bulk followup remain below Go (0.9646/0.8814)
+while direct native comparisons cross parity. Native scaling has throughput
+2/1/29, p99 2/1/29, CPU 0/2/30, RSS 1/0/31 and wire 1/0/31; significant primary
+losses did not repeat in followups, retaining tiny FEC-off p50/RSS costs and a
+small reorder5 p64 p99 followup cost 0.9773. Go scaling has 29/32 throughput
+wins (3 crossing, 0 losses), 32/32 p50/CPU/RSS, 13/32 p99 wins (19 crossing, 0
+losses) and wire 8/24; N256/FEC64 shared RSS is 23.5 vs Go 86.4 MiB and
+N256/FEC1024 shared 35.8 vs 87.5 MiB. Retained costs: N256/FEC1024 RSS remains
+above the older baseline, burst3/reorder echo wire versus Go 0.6315/0.4977,
+RTT20 echo wire still 9.64 vs Go 8.91, some burst3 p99 medians and small FEC-off
+costs, Go wire 24/32 losses and all pacing/adaptation/security/lifecycle/
+resource/service gates. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-18/fec-parity-guard/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.
