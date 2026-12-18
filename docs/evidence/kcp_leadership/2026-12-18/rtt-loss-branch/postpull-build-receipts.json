@@ -1,0 +1,60 @@
+{
+  "commit": "669c61e44c58bdde73d59efbfffee48a49f5faa9",
+  "runtime_inputs_match": true,
+  "dependency_revisions_match": true,
+  "expanded_official_interop_inputs_match": true,
+  "official_policy_scenarios": 16,
+  "commands": [
+    {
+      "name": "debug",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "run-kcp-echo",
+        "-Doptimize=Debug",
+        "-j3",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/logs/postpull-debug.log"
+    },
+    {
+      "name": "release",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "interop-kcp",
+        "build-kcp-native-peer",
+        "build-kcp-scaling-peer",
+        "-Doptimize=ReleaseFast",
+        "-j3",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/logs/postpull-release.log"
+    },
+    {
+      "name": "layout",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/verify_layout.py",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+        "zig-out/bin/netz-kcp-native-peer",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+        "zig-out/bin/netz-kcp-scaling-peer",
+        "--output",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/rtt-loss-branch/postpull-layout.json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binary_sha256": {
+    "production": "84294120c7a4867b435f6dda53239defd185f1beea4ec2b811b5c44d43a72b92",
+    "scaling": "ef70c4685cb7487bcc6a02089207fe4656c23efd0be490694501727c4c6a2452"
+  },
+  "qualified_binaries_identical": true
+}

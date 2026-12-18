@@ -155,3 +155,14 @@ checkpoint does not complete the strongest-KCP objective.
 
 Commit, remote pull, source/dependency verification, complete post-pull tests,
 byte-identical rebuilt peer hashes and push follow the working agreement.
+
+
+## Published functional checkpoint
+
+Functional commit `669c61e44c58bdde73d59efbfffee48a49f5faa9` was committed, pulled
+from `origin/kcp-notification-policy`, reverified and pushed successfully. The
+pull needed no conflict resolution. Post-pull Debug 331, ReleaseFast/official-C
+335, public FEC echo, all 73 member offsets and six hot sizes pass. Both rebuilt
+peers exactly match the qualified hashes. `publication.json`, the post-pull
+receipt/layout and the retained Git/test logs preserve this sequence. The
+complete strongest-KCP objective stays active with all retained limitations.

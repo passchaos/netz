@@ -1,0 +1,17 @@
+{
+  "functional_commit": "669c61e44c58bdde73d59efbfffee48a49f5faa9",
+  "remote_branch": "origin/kcp-notification-policy",
+  "remote_functional_commit": "669c61e44c58bdde73d59efbfffee48a49f5faa9",
+  "commit_pull_reverify_push": "passed",
+  "debug_tests": 331,
+  "release_and_official_tests": 335,
+  "official_policy_sequence_scenarios": 16,
+  "hot_member_offsets": 73,
+  "verified_transfers": 2688,
+  "binary_sha256": {
+    "production": "84294120c7a4867b435f6dda53239defd185f1beea4ec2b811b5c44d43a72b92",
+    "scaling": "ef70c4685cb7487bcc6a02089207fe4656c23efd0be490694501727c4c6a2452"
+  },
+  "postpull_receipt": "postpull-build-receipts.json",
+  "goal_status": "active; full strongest-KCP requirements remain open"
+}
