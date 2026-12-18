@@ -92,6 +92,52 @@ test "FEC output errors consume indices and pending parity resumes" {
     try std.testing.expectEqual(@as(u8, 1), (try fec.packet.Header.decode(frames.packets.items[0])).index);
     try std.testing.expectEqual(@as(u32, 1), encoder.group);
 }
+test "encoder parity rows match full codec encoding without retained parity storage" {
+    var frames: Frames = .{};
+    defer frames.deinit();
+    var encoder = try fec.Encoder.init(a, .{ .data_shards = 4, .parity_shards = 3, .max_payload = 64 }, .{ .context = &frames, .send = Frames.emit });
+    defer encoder.deinit();
+    try encoder.push(messages[0], 0);
+    try encoder.push(messages[1], 0);
+    try encoder.finish();
+    try std.testing.expectEqual(@as(usize, 4 * 6), encoder.storage.len);
+    try std.testing.expectEqual(@as(usize, 5), frames.packets.items.len);
+    var buffers: [7][6]u8 = @splat(@splat(0));
+    for (messages[0..2], 0..) |message, i| {
+        std.mem.writeInt(u16, buffers[i][0..2], @intCast(message.len + 2), .little);
+        @memcpy(buffers[i][2..][0..message.len], message);
+    }
+    var shards: [7][]u8 = undefined;
+    for (&shards, 0..) |*shard, i| shard.* = &buffers[i];
+    var codec = try fec.Codec.init(a, 4, 3);
+    defer codec.deinit();
+    try codec.encodePrefixLimited(&shards, 2, 3);
+    for (0..3) |row| {
+        const frame = frames.packets.items[2 + row];
+        const header = try fec.packet.Header.decode(frame);
+        try std.testing.expectEqual(@as(u8, 4 + @as(u8, @intCast(row))), header.index);
+        try std.testing.expectEqual(@as(u8, 2), header.real_data);
+        try std.testing.expectEqualSlices(u8, &buffers[4 + row], frame[fec.packet.header_size..]);
+    }
+}
+test "decoder allocates group array capacity only as groups arrive" {
+    var frames: Frames = .{};
+    defer frames.deinit();
+    var encoder = try fec.Encoder.init(a, .{ .data_shards = 3, .parity_shards = 2, .max_payload = 64 }, .{ .context = &frames, .send = Frames.emit });
+    defer encoder.deinit();
+    var decoder = try fec.Decoder.init(a, .{ .max_payload = 64, .max_groups = 2, .max_age_ms = 5 });
+    defer decoder.deinit();
+    try std.testing.expectEqual(@as(usize, 0), decoder.groups.capacity);
+    for (0..3) |i| {
+        try encoder.push(messages[0], @intCast(i));
+        try encoder.finish();
+        const offset = i * 3;
+        _ = try decoder.push(frames.packets.items[offset], @intCast(i), .{ .receive = discard });
+        try std.testing.expect(decoder.groups.items.len <= 2);
+        try std.testing.expect(decoder.groups.capacity <= 2);
+    }
+    try std.testing.expect(decoder.groups.capacity > 0);
+}
 test "FEC caches obey group byte expiry and adaptive profile limits" {
     var frames: Frames = .{};
     defer frames.deinit();
@@ -190,11 +236,11 @@ test "encoder storage grows with observed shards and preserves earlier payloads"
     var encoder = try fec.Encoder.init(a, .{ .data_shards = 3, .parity_shards = 2, .max_payload = 64 }, .{ .context = &frames, .send = Frames.emit });
     defer encoder.deinit();
     try encoder.push(messages[0], 0);
-    try std.testing.expectEqual(@as(usize, 5 * 5), encoder.storage.len);
+    try std.testing.expectEqual(@as(usize, 3 * 5), encoder.storage.len);
     try encoder.push(messages[1], 0);
-    try std.testing.expectEqual(@as(usize, 5 * 6), encoder.storage.len);
+    try std.testing.expectEqual(@as(usize, 3 * 6), encoder.storage.len);
     try encoder.finish();
-    try std.testing.expect(encoder.storage.len <= 5 * 66);
+    try std.testing.expect(encoder.storage.len <= 3 * 66);
     var decoder = try fec.Decoder.init(a, .{ .max_payload = 64 });
     defer decoder.deinit();
     var received: Received = .{ .expected = messages[0..2] };

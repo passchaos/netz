@@ -57,9 +57,26 @@ pub const Codec = struct {
         if (active_data == 0 or active_data > self.data_shards or parity_limit == 0 or parity_limit > self.parity_shards) return error.InvalidShardCount;
         for (self.data_shards..self.data_shards + parity_limit) |row| self.codeRow(shards, row, active_data);
     }
+    /// Encode one parity row into caller-owned `output` over the active data
+    /// columns without retaining full parity shard storage.
+    pub fn encodeRow(self: *const Codec, data: []const []u8, columns: usize, parity_row: usize, output: []u8) void {
+        std.debug.assert(columns > 0 and columns <= self.data_shards);
+        std.debug.assert(parity_row < self.parity_shards);
+        std.debug.assert(data.len >= self.data_shards);
+        for (data[0..columns]) |shard| std.debug.assert(shard.len == output.len);
+        const row = self.data_shards + parity_row;
+        const first = self.generator[row * self.data_shards];
+        if (first == 0) @memset(output, 0) else gf.setMul(first, data[0], output);
+        for (1..columns) |column| gf.addMul(self.generator[row * self.data_shards + column], data[column], output);
+    }
     fn codeRow(self: *const Codec, shards: []const []u8, row: usize, columns: usize) void {
-        @memset(shards[row], 0);
-        for (0..columns) |column| gf.addMul(self.generator[row * self.data_shards + column], shards[column], shards[row]);
+        if (columns == 0) {
+            @memset(shards[row], 0);
+            return;
+        }
+        const first = self.generator[row * self.data_shards];
+        if (first == 0) @memset(shards[row], 0) else gf.setMul(first, shards[0], shards[row]);
+        for (1..columns) |column| gf.addMul(self.generator[row * self.data_shards + column], shards[column], shards[row]);
     }
     /// Missing buffers are supplied by the caller. All fallible work completes
     /// before writing any recovered bytes, preserving buffers on allocation error.

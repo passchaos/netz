@@ -1,0 +1,24 @@
+{
+  "burst-deferral": {
+    "sha256": "4024dc79408856495e2592d89069efbcee99fd4dd82f02c569980f16bddf2118",
+    "sizes": {
+      "kcp.runtime.peer.Peer": 4960,
+      "kcp.crypto.context.Context": 3584,
+      "kcp.fec.encoder.Encoder": 176,
+      "kcp.runtime.owner.Impl": 848,
+      "kcp.runtime.waiters.registry.Registry": 48,
+      "kcp.runtime.waiters.registry.Node": 64
+    }
+  },
+  "on-demand-parity": {
+    "sha256": "f8ae26e08246329bb755a6f716968faaafa1e12dc80577d2f083c71c03f9359e",
+    "sizes": {
+      "kcp.runtime.peer.Peer": 4960,
+      "kcp.crypto.context.Context": 3584,
+      "kcp.fec.encoder.Encoder": 176,
+      "kcp.runtime.owner.Impl": 848,
+      "kcp.runtime.waiters.registry.Registry": 48,
+      "kcp.runtime.waiters.registry.Node": 64
+    }
+  }
+}

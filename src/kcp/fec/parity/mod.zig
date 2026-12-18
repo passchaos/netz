@@ -3,15 +3,26 @@ const Encoder = @import("../encoder.zig").Encoder;
 const packet = @import("../packet.zig");
 const policy = @import("../policy.zig");
 
-pub fn emit(self: *Encoder, index: u8, real: u8, shard: []const u8) !void {
-    (packet.Header{ .group = self.group, .index = index, .data = self.config.data_shards, .parity = self.config.parity_shards, .real_data = real }).encode(self.frame[0..packet.header_size]);
-    @memcpy(self.frame[packet.header_size..][0..shard.len], shard);
-    self.output.send(self.output.context, self.frame[0 .. packet.header_size + shard.len]) catch |err| {
+fn sendFrame(self: *Encoder, length: usize) !void {
+    self.output.send(self.output.context, self.frame[0 .. packet.header_size + length]) catch |err| {
         const state = policy.state(self.frame);
         state.link.clear();
         state.partial.reset();
         return err;
     };
+}
+pub fn emit(self: *Encoder, index: u8, real: u8, shard: []const u8) !void {
+    (packet.Header{ .group = self.group, .index = index, .data = self.config.data_shards, .parity = self.config.parity_shards, .real_data = real }).encode(self.frame[0..packet.header_size]);
+    @memcpy(self.frame[packet.header_size..][0..shard.len], shard);
+    return sendFrame(self, shard.len);
+}
+/// Encode one parity row directly into the output frame, avoiding retained
+/// parity-shard storage and a second copy.
+pub fn emitRow(self: *Encoder, index: u8, real: u8, parity_row: usize) !void {
+    (packet.Header{ .group = self.group, .index = index, .data = self.config.data_shards, .parity = self.config.parity_shards, .real_data = real }).encode(self.frame[0..packet.header_size]);
+    const shard = self.frame[packet.header_size..][0..self.max_length];
+    self.codec.encodeRow(self.shards, self.count, parity_row, shard);
+    return sendFrame(self, shard.len);
 }
 fn enabled(self: *const Encoder, state: *align(1) const policy.State) bool {
     const skip_gap = state.policy.skip_parity_gap_ms != 0 and state.last_gap_ms >= state.policy.skip_parity_gap_ms;
@@ -56,13 +67,13 @@ fn prepare(self: *Encoder, state: *align(1) policy.State, limit: u8) !void {
     if (self.parity_ready) return;
     // Even an acknowledged group announces its real size with one parity.
     state.parity_limit = limit;
-    const stride = self.storage.len / self.codec.total();
-    for (self.shards, 0..) |*s, i| {
+    const stride = self.storage.len / self.codec.data_shards;
+    for (0..self.count) |i| {
+        const s = &self.shards[i];
         const buffer = self.storage[i * stride ..][0..self.max_length];
-        if (i < self.count and s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
+        if (s.*.len < buffer.len) @memset(buffer[s.*.len..], 0);
         s.* = buffer;
     }
-    try self.codec.encodePrefixLimited(self.shards, self.count, limit);
     self.parity_ready = true;
 }
 fn complete(self: *Encoder, state: *align(1) policy.State) void {
@@ -93,9 +104,10 @@ fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !v
     if (emit_parity) {
         if (!self.parity_ready) try prepare(self, state, plannedLimit(self, state, adaptive));
         while (self.parity_cursor < state.parity_limit) {
-            const index = self.config.data_shards + self.parity_cursor;
+            const row = self.parity_cursor;
+            const index = self.config.data_shards + row;
             self.parity_cursor += 1;
-            try emit(self, @intCast(index), @intCast(self.count), self.shards[index]);
+            try emitRow(self, @intCast(index), @intCast(self.count), row);
         }
     }
     complete(self, state);
@@ -132,9 +144,10 @@ pub fn updateSpaced(self: *Encoder, now_ms: u32, delay_ms: u32) !void {
     // The first wave can recover all actual data shards. Only redundancy
     // beyond that requirement waits for a later ACK or the tail deadline.
     while (self.parity_cursor < self.count) {
-        const index = self.config.data_shards + self.parity_cursor;
+        const row = self.parity_cursor;
+        const index = self.config.data_shards + row;
         self.parity_cursor += 1;
-        try emit(self, @intCast(index), @intCast(self.count), self.shards[index]);
+        try emitRow(self, @intCast(index), @intCast(self.count), row);
     }
     if (self.parity_cursor >= state.parity_limit) {
         complete(self, state);

@@ -26,9 +26,7 @@ pub const Decoder = struct {
     shared_codec: ?Codec = null,
     pub fn init(allocator: std.mem.Allocator, config: Config) !Decoder {
         try config.validate();
-        var groups: std.ArrayList(Group) = .empty;
-        try groups.ensureTotalCapacity(allocator, config.max_groups);
-        return .{ .allocator = allocator, .config = config, .groups = groups };
+        return .{ .allocator = allocator, .config = config };
     }
     /// A fixed profile avoids rebuilding generators per group. Its immutable
     /// generator must outlive this decoder; mismatched packet profiles reject
@@ -132,6 +130,7 @@ pub const Decoder = struct {
                 self.remove(victim);
                 self.stats.evicted_groups += 1;
             }
+            try self.groups.ensureUnusedCapacity(self.allocator, 1);
             self.retained_bytes += fresh.retained;
             self.groups.appendAssumeCapacity(fresh);
             found = self.groups.items.len - 1;

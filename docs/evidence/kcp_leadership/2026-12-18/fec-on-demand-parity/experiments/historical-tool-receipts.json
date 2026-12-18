@@ -1,0 +1,527 @@
+[
+  {
+    "timestamp": "2026-12-18T07:33:41.087Z",
+    "ordinal": 23996,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28812-285f-7711-8b7f-68eb6b7e0c65",
+      "call_id": "call_00_bk4vx2iv0yj3p5k76b5ggfkx",
+      "output": "old it 1 ['MALLOC live=592 peak=12634208 allocs=10164 frees=10162 buckets: 5:39432 6:38400 7:520 8:644816 9:1152 10:3608 11:2378328 12:573488 13:1302544 14:19143256 15:69608 16:129624 18:184304', 'MALLOC live=296 peak=12860992 allocs=9851 frees=9850 buckets: 5:39504 6:40936 7:520 8:581416 9:856 10:3608 11:2378344 12:573488 13:1302544 14:20212576 15:69608 16:129624 18:184304']\nold it 10 ['MALLOC live=296 peak=12647512 allocs=24031 frees=24030 buckets: 5:39456 6:131064 7:520 8:1495912 9:856 10:3608 11:7133784 12:571432 13:1302544 14:56154496 15:90096 16:129624 18:184304', 'MALLOC live=296 peak=12863208 allocs=23894 frees=23893 buckets: 5:39504 6:135984 7:520 8:1445056 9:856 10:3608 11:7133800 12:571432 13:1302544 14:58149496 15:90096 16:129624 18:184304']\nold it 100 ['MALLOC live=296 peak=12839160 allocs=161986 frees=161985 buckets: 5:39432 6:1048920 7:520 8:9954096 9:856 10:3608 11:54688344 12:571432 13:1302544 14:422356696 15:69608 16:129624 18:393184', 'MALLOC live=296 peak=13084032 allocs=161426 frees=161425 buckets: 5:39504 6:1048144 7:520 8:9872800 9:856 10:3608 11:54688360 12:571432 13:1302544 14:422101336 15:69608 16:129624 18:393184']\ncur it 1 ['MALLOC live=296 peak=10070632 allocs=10595 frees=10594 buckets: 5:39408 6:69888 7:78136 8:441624 9:856 10:144920 11:2959264 12:655408 13:1302544 14:6420704 15:69608 16:129624 18:184304', 'MALLOC live=296 peak=11081360 allocs=10319 frees=10318 buckets: 5:39432 6:70104 7:81400 8:363832 9:856 10:144920 11:3159536 12:655408 13:1302544 14:6420704 15:69608 16:129624 18:184304']\ncur it 10 ['MALLOC live=296 peak=11201656 allocs=18366 frees=18365 buckets: 5:39480 6:91232 7:98944 8:791736 9:856 10:144920 11:7674456 12:653352 13:1302544 14:9306336 15:90096 16:129624 18:184304', 'MALLOC live=296 peak=11201776 allocs=17859 frees=17858 buckets: 5:39408 6:87208 7:94504 8:713896 9:856 10:144920 11:7812760 12:653352 13:1302544 14:9306336 15:90096 16:129624 18:184304']\ncur it 100 ['MALLOC live=296 peak=11391320 allocs=96651 frees=96650 buckets: 5:37008 6:314488 7:337592 8:4293816 9:856 10:144920 11:55230104 12:653352 13:1302544 14:35277024 15:69608 16:129624 18:393184', 'MALLOC live=296 peak=11391096 allocs=96123 frees=96122 buckets: 5:37128 6:309336 7:334000 8:4216008 9:856 10:144920 11:55317568 12:653352 13:1302544 14:35626456 15:69608 16:129624 18:393184']",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797579221.0871882
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T07:34:43.225Z",
+    "ordinal": 24004,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28813-1b0f-7d93-bcdd-858ac55a6bec",
+      "call_id": "call_00_inf8wvg726gds254yf1y2q6h",
+      "output": "fec False n256-p1024-fec0-r1-native_shared-server.log MALLOC live=296 peak=3898400 allocs=81832 frees=81831 buckets: 5:39504 6:568 7:312 8:4160528 9:856 10:3608 11:54338120 12:12328 13:1302544 14:39136 15:69592 16:129624 18:393184\nfec False n256-p1024-fec0-r1-native_shared-client.log MALLOC live=296 peak=3904520 allocs=82344 frees=82343 buckets: 5:39384 6:768 7:312 8:4238352 9:856 10:3608 11:54338120 12:12328 13:1302544 14:39136 15:69592 16:129624 18:393184\nfec True n256-p1024-fec1-r1-native_shared-client.log MALLOC live=296 peak=11390280 allocs=97227 frees=97226 buckets: 5:39360 6:325224 7:352328 8:4293816 9:856 10:144920 11:54974112 12:653352 13:1302544 14:39616744 15:69608 16:129624 18:393184\nfec True n256-p1024-fec1-r1-native_shared-server.log MALLOC live=296 peak=11390264 allocs=96847 frees=96846 buckets: 5:39504 6:323872 7:351208 8:4215976 9:856 10:144920 11:55080424 12:653352 13:1302544 14:40247976 15:69608 16:129624 18:393184",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797579283.2156036
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T07:35:55.755Z",
+    "ordinal": 24012,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28814-366b-7fa2-a554-0c71621657ea",
+      "call_id": "call_00_sqbtd9yc6umedleubbwwd5u2",
+      "output": "old n256-p1024-fec0-r1-native_shared-server.log MALLOC live=296 peak=3898400 allocs=81832 frees=81831 buckets: 5:39480 6:608 7:312 8:4160528 9:856 10:3608 11:54338120 12:12328 13:1302544 14:39136 15:69592 16:129624 18:393184\nold n256-p1024-fec0-r1-native_shared-client.log MALLOC live=296 peak=3904544 allocs=82344 frees=82343 buckets: 5:39432 6:688 7:312 8:4238352 9:856 10:3608 11:54338120 12:12328 13:1302544 14:39136 15:69592 16:129624 18:393184\ncur n256-p1024-fec0-r1-native_shared-server.log MALLOC live=296 peak=3898400 allocs=81832 frees=81831 buckets: 5:39384 6:768 7:312 8:4160528 9:856 10:3608 11:54338120 12:12328 13:1302544 14:39136 15:69592 16:129624 18:393184\ncur n256-p1024-fec0-r1-native_shared-client.log MALLOC live=296 peak=3904544 allocs=82344 frees=82343 buckets: 5:39432 6:688 7:312 8:4238352 9:856 10:3608 11:54338120 12:12328 13:1302544 14:39136 15:69592 16:129624 18:393184",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797579355.7555687
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T08:25:19.369Z",
+    "ordinal": 24517,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28841-6f07-7500-8bf9-ba648be104aa",
+      "call_id": "call_00_pjkore4q02mk8izl9z9lmb84",
+      "output": "<persisted-output>\nOutput too large (about 11253 tokens). Output snapshot saved to: /nav_env/trae/cli/sessions/2026/12/16/rollout-2026-12-16T23-40-22-01a27f83-02bc-7280-8d10-3e1e76203674.artifacts/tool-results/exec_command-call_00_pjkore4q02mk8izl9z9lmb84.txt\n\nTruncated preview (39.1 KiB):\nTotal output lines: 421\n\nBuild Summary: 19/19 steps succeeded; 320/320 tests passed\ntest-kcp success\ninterop-kcp success\nbuild-kcp-native-peer cached\nbuild-kcp-scaling-peer cached\n-rwxrwxr-x 1 passchaos passchaos 8218024 Dec 17 14:12 zig-out/bin/netz-kcp-ack-rtt-authenticated-production\n-rw-rw-r-- 1 passchaos passchaos   62321 Dec 17 14:16 zig-out/bin/netz-kcp-ack-rtt-authenticated-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8201096 Dec 17 14:12 zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling\n-rw-rw-r-- 1 passchaos passchaos   60579 Dec 17 14:16 zig-out/bin/netz-kcp-ack-rtt-authenticated-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8212184 Dec 17 11:43 zig-out/bin/netz-kcp-ack-rtt-baseline-production\n-rw-rw-r-- 1 passchaos passchaos   37450 Dec 17 13:37 zig-out/bin/netz-kcp-ack-rtt-baseline-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8195112 Dec 17 11:47 zig-out/bin/netz-kcp-ack-rtt-baseline-scaling\n-rw-rw-r-- 1 passchaos passchaos   35708 Dec 17 13:37 zig-out/bin/netz-kcp-ack-rtt-baseline-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8218024 Dec 17 13:55 zig-out/bin/netz-kcp-ack-rtt-receipt-production\n-rw-rw-r-- 1 passchaos passchaos   56722 Dec 17 14:01 zig-out/bin/netz-kcp-ack-rtt-receipt-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8201096 Dec 17 13:55 zig-out/bin/netz-kcp-ack-rtt-receipt-scaling\n-rw-rw-r-- 1 passchaos passchaos   54980 Dec 17 14:01 zig-out/bin/netz-kcp-ack-rtt-receipt-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8297720 Dec 17 20:29 zig-out/bin/netz-kcp-adaptive-parity-production\n-rw-rw-r-- 1 passchaos passchaos   70115 Dec 17 20:29 zig-out/bin/netz-kcp-adaptive-parity-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8278200 Dec 17 20:25 zig-out/bin/netz-kcp-adaptive-parity-scaling\n-rw-rw-r-- 1 passchaos passchaos   68373 Dec 17 20:29 zig-out/bin/netz-kcp-adaptive-parity-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8022656 Dec 16 20:43 zig-out/bin/netz-kcp-admitted-contended-production\n-rw-rw-r-- 1 passchaos passchaos   42327 Dec 16 20:44 zig-out/bin/netz-kcp-admitted-contended-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8022544 Dec 16 20:43 zig-out/bin/netz-kcp-admitted-contended-scaling\n-rw-rw-r-- 1 passchaos passchaos   42129 Dec 16 20:44 zig-out/bin/netz-kcp-admitted-contended-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8017888 Dec 16 20:32 zig-out/bin/netz-kcp-admitted-direct-production\n-rw-rw-r-- 1 passchaos passchaos   41892 Dec 16 20:35 zig-out/bin/netz-kcp-admitted-direct-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8016640 Dec 16 20:32 zig-out/bin/netz-kcp-admitted-direct-scaling\n-rw-rw-r-- 1 passchaos passchaos   41694 Dec 16 20:35 zig-out/bin/netz-kcp-admitted-direct-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8015552 Dec 16 20:18 zig-out/bin/netz-kcp-admitted-local-production\n-rw-rw-r-- 1 passchaos passchaos   42143 Dec 16 20:19 zig-out/bin/netz-kcp-admitted-local-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8014040 Dec 16 20:18 zig-out/bin/netz-kcp-admitted-local-scaling\n-rw-rw-r-- 1 passchaos passchaos   41945 Dec 16 20:19 zig-out/bin/netz-kcp-admitted-local-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8015552 Dec 16 20:10 zig-out/bin/netz-kcp-admitted-poll-production\n-rw-rw-r-- 1 passchaos passchaos   42443 Dec 16 20:11 zig-out/bin/netz-kcp-admitted-poll-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8014056 Dec 16 20:10 zig-out/bin/netz-kcp-admitted-poll-scaling\n-rw-rw-r-- 1 passchaos passchaos   42245 Dec 16 20:11 zig-out/bin/netz-kcp-admitted-poll-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8030960 Dec 16 20:52 zig-out/bin/netz-kcp-admitted-specialized-production\n-rw-rw-r-- 1 passchaos passchaos   42901 Dec 16 20:53 zig-out/bin/netz-kcp-admitted-specialized-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8030672 Dec 16 20:52 zig-out/bin/netz-kcp-admitted-specialized-scaling\n-rw-rw-r-- 1 passchaos passchaos   42703 Dec 16 20:53 zig-out/bin/netz-kcp-admitted-specialized-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7789648 Dec 16 07:08 zig-out/bin/netz-kcp-batch-qualified-production\n-rw-rw-r-- 1 passchaos passchaos    7917 Dec 16 07:20 zig-out/bin/netz-kcp-batch-qualified-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7837008 Dec 16 07:08 zig-out/bin/netz-kcp-batch-qualified-scaling\n-rw-rw-r-- 1 passchaos passchaos   18716 Dec 16 07:20 zig-out/bin/netz-kcp-batch-qualified-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8308160 Dec 18 14:12 zig-out/bin/netz-kcp-burst-deferral-production\n-rw-rw-r-- 1 passchaos passchaos   41767 Dec 18 14:13 zig-out/bin/netz-kcp-burst-deferral-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8294520 Dec 18 14:09 zig-out/bin/netz-kcp-burst-deferral-scaling\n-rw-rw-r-- 1 passchaos passchaos   40025 Dec 18 14:13 zig-out/bin/netz-kcp-burst-deferral-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8302720 Dec 18 11:08 zig-out/bin/netz-kcp-compact-control-production\n-rw-rw-r-- 1 passchaos passchaos   45609 Dec 18 11:08 zig-out/bin/netz-kcp-compact-control-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8289080 Dec 18 10:07 zig-out/bin/netz-kcp-compact-control-scaling\n-rw-rw-r-- 1 passchaos passchaos   43867 Dec 18 10:08 zig-out/bin/netz-kcp-compact-control-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8302744 Dec 18 09:53 zig-out/bin/netz-kcp-compact-header-production\n-rw-rw-r-- 1 passchaos passchaos   88408 Dec 18 09:57 zig-out/bin/netz-kcp-compact-header-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8289096 Dec 18 09:57 zig-out/bin/netz-kcp-compact-header-scaling\n-rw-rw-r-- 1 passchaos passchaos   86666 Dec 18 09:57 zig-out/bin/netz-kcp-compact-header-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8284176 Dec 18 05:47 zig-out/bin/netz-kcp-compact-storage-production\n-rw-rw-r-- 1 passchaos passchaos   53069 Dec 18 05:48 zig-out/bin/netz-kcp-compact-storage-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8271360 Dec 18 05:43 zig-out/bin/netz-kcp-compact-storage-scaling\n-rw-rw-r-- 1 passchaos passchaos   51327 Dec 18 05:48 zig-out/bin/netz-kcp-compact-storage-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7661072 Dec 16 00:03 zig-out/bin/netz-kcp-concurrent-baseline\n-rwxrwxr-x 1 passchaos passchaos 8134008 Dec 17 03:47 zig-out/bin/netz-kcp-confirmed-send-final-oob-production\n-rw-rw-r-- 1 passchaos passchaos   39672 Dec 17 03:49 zig-out/bin/netz-kcp-confirmed-send-final-oob-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8153944 Dec 17 03:47 zig-out/bin/netz-kcp-confirmed-send-final-production\n-rw-rw-r-- 1 passchaos passchaos   39671 Dec 17 03:49 zig-out/bin/netz-kcp-confirmed-send-final-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8154440 Dec 17 03:47 zig-out/bin/netz-kcp-confirmed-send-final-scaling\n-rw-rw-r-- 1 passchaos passchaos   39068 Dec 17 03:49 zig-out/bin/netz-kcp-confirmed-send-final-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8134008 Dec 17 03:35 zig-out/bin/netz-kcp-confirmed-send-v1-oob-production\n-rw-rw-r-- 1 passchaos passchaos   37454 Dec 17 03:36 zig-out/bin/netz-kcp-confirmed-send-v1-oob-production.manifest.json\n-r-xr-xr-x 1 passchaos passchaos 7889792 Dec 16 15:20 zig-out/bin/netz-kcp-data-qualified-production\n-rw-rw-r-- 1 passchaos passchaos   20548 Dec 16 16:07 zig-out/bin/netz-kcp-data-qualified-production.manifest.json\n-r-xr-xr-x 1 passchaos passchaos 7889808 Dec 16 15:20 zig-out/bin/netz-kcp-data-qualified-scaling\n-rw-rw-r-- 1 passchaos passchaos   20350 Dec 16 16:07 zig-out/bin/netz-kcp-data-qualified-scaling.manifest.json\n-r-xr-xr-x 1 passchaos passchaos 7889792 Dec 16 15:20 zig-out/bin/netz-kcp-data-recovery-production\n-rw-rw-r-- 1 passchaos passchaos   32252 Dec 16 15:22 zig-out/bin/netz-kcp-data-recovery-production.manifest.json\n-r-xr-xr-x 1 passchaos passchaos 7889808 Dec 16 15:20 zig-out/bin/netz-kcp-data-recovery-scaling\n-rw-rw-r-- 1 passchaos passchaos   32054 Dec 16 15:22 zig-out/bin/netz-kcp-data-recovery-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8291424 Dec 18 03:32 zig-out/bin/netz-kcp-deferred-fec-production\n-rw-rw-r-- 1 passchaos passchaos   73071 Dec 18 03:33 zig-out/bin/netz-kcp-deferred-fec-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8277760 Dec 18 03:23 zig-out/bin/netz-kcp-deferred-fec-scaling\n-rw-rw-r-- 1 passchaos passchaos   71329 Dec 18 03:33 zig-out/bin/netz-kcp-deferred-fec-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8272872 Dec 18 01:41 zig-out/bin/netz-kcp-deferred-fec-v1-production\n-rw-rw-r-- 1 passchaos passchaos   58463 Dec 18 01:41 zig-out/bin/netz-kcp-deferred-fec-v1-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8272888 Dec 18 02:08 zig-out/bin/netz-kcp-deferred-fec-v1-rss-production\n-rw-rw-r-- 1 passchaos passchaos   59322 Dec 18 02:08 zig-out/bin/netz-kcp-deferred-fec-v1-rss-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8259240 Dec 18 02:08 zig-out/bin/netz-kcp-deferred-fec-v1-rss-scaling\n-rw-rw-r-- 1 passchaos passchaos   57580 Dec 18 02:08 zig-out/bin/netz-kcp-deferred-fec-v1-rss-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8259216 Dec 18 01:41 zig-out/bin/netz-kcp-deferred-fec-v1-scaling\n-rw-rw-r-- 1 passchaos passchaos   56721 Dec 18 01:41 zig-out/bin/netz-kcp-deferred-fec-v1-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8288456 Dec 17 19:04 zig-out/bin/netz-kcp-direct-wait-production\n-rw-rw-r-- 1 passchaos passchaos   58232 Dec 17 19:04 zig-out/bin/netz-kcp-direct-wait-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8268960 Dec 17 19:00 zig-out/bin/netz-kcp-direct-wait-scaling\n-rw-rw-r-- 1 passchaos passchaos   56490 Dec 17 19:04 zig-out/bin/netz-kcp-direct-wait-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8293312 Dec 18 05:56 zig-out/bin/netz-kcp-encoder-storage-production\n-rw-rw-r-- 1 passchaos passchaos   45029 Dec 18 05:57 zig-out/bin/netz-kcp-encoder-storage-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8280496 Dec 18 05:56 zig-out/bin/netz-kcp-encoder-storage-scaling\n-rw-rw-r-- 1 passchaos passchaos   43287 Dec 18 05:57 zig-out/bin/netz-kcp-encoder-storage-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8185336 Dec 17 05:39 zig-out/bin/netz-kcp-fec-ack-candidate-production\n-rw-rw-r-- 1 passchaos passchaos   53339 Dec 17 05:42 zig-out/bin/netz-kcp-fec-ack-candidate-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8168568 Dec 17 05:39 zig-out/bin/netz-kcp-fec-ack-candidate-scaling\n-rw-rw-r-- 1 passchaos passchaos   51597 Dec 17 05:42 zig-out/bin/netz-kcp-fec-ack-candidate-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8185296 Dec 17 06:18 zig-out/bin/netz-kcp-fec-ack-v2-preenable-production\n-rw-rw-r-- 1 passchaos passchaos   55361 Dec 17 06:23 zig-out/bin/netz-kcp-fec-ack-v2-preenable-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8168544 Dec 17 06:18 zig-out/bin/netz-kcp-fec-ack-v2-preenable-scaling\n-rw-rw-r-- 1 passchaos passchaos   53619 Dec 17 06:23 zig-out/bin/netz-kcp-fec-ack-v2-preenable-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8185280 Dec 17 06:27 zig-out/bin/netz-kcp-fec-ack-v2-production\n-rw-rw-r-- 1 passchaos passchaos   55676 Dec 17 06:30 zig-out/bin/netz-kcp-fec-ack-v2-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8168528 Dec 17 06:30 zig-out/bin/netz-kcp-fec-ack-v2-scaling\n-rw-rw-r-- 1 passchaos passchaos   53934 Dec 17 06:30 zig-out/bin/netz-kcp-fec-ack-v2-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8214576 Dec 17 08:32 zig-out/bin/netz-kcp-fec-coding-baseline-production\n-rw-rw-r-- 1 passchaos passchaos   36942 Dec 17 09:27 zig-out/bin/netz-kcp-fec-coding-baseline-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8197512 Dec 17 08:33 zig-out/bin/netz-kcp-fec-coding-baseline-scaling\n-rw-rw-r-- 1 passchaos passchaos   35200 Dec 17 09:27 zig-out/bin/netz-kcp-fec-coding-baseline-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7788944 Dec 16 07:24 zig-out/bin/netz-kcp-fec-lazy-initial-production\n-rw-rw-r-- 1 passchaos passchaos   13332 Dec 16 07:25 zig-out/bin/netz-kcp-fec-lazy-initial-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7836296 Dec 16 07:24 zig-out/bin/netz-kcp-fec-lazy-initial-scaling\n-rw-rw-r-- 1 passchaos passchaos   24131 Dec 16 07:25 zig-out/bin/netz-kcp-fec-lazy-initial-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7789176 Dec 16 07:30 zig-out/bin/netz-kcp-fec-lazy-padding-production\n-rw-rw-r-- 1 passchaos passchaos   15041 Dec 16 07:32 zig-out/bin/netz-kcp-fec-lazy-padding-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7836528 Dec 16 07:30 zig-out/bin/netz-kcp-fec-lazy-padding-scaling\n-rw-rw-r-- 1 passchaos passchaos   25840 Dec 16 07:32 zig-out/bin/netz-kcp-fec-lazy-padding-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7789176 Dec 16 07:30 zig-out/bin/netz-kcp-fec-qualified-production\n-rw-rw-r-- 1 passchaos passchaos    8019 Dec 16 11:43 zig-out/bin/netz-kcp-fec-qualified-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7836528 Dec 16 07:30 zig-out/bin/netz-kcp-fec-qualified-scaling\n-rw-rw-r-- 1 passchaos passchaos   18818 Dec 16 11:43 zig-out/bin/netz-kcp-fec-qualified-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8198296 Dec 17 07:12 zig-out/bin/netz-kcp-fec-spacing-adaptive-production\n-rw-rw-r-- 1 passchaos passchaos   72383 Dec 17 07:17 zig-out/bin/netz-kcp-fec-spacing-adaptive-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8181528 Dec 17 07:12 zig-out/bin/netz-kcp-fec-spacing-adaptive-scaling\n-rw-rw-r-- 1 passchaos passchaos   70641 Dec 17 07:17 zig-out/bin/netz-kcp-fec-spacing-adaptive-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8185280 Dec 17 06:27 zig-out/bin/netz-kcp-fec-spacing-baseline-production\n-rw-rw-r-- 1 passchaos passchaos   35699 Dec 17 06:46 zig-out/bin/netz-kcp-fec-spacing-baseline-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8168528 Dec 17 06:30 zig-out/bin/netz-kcp-fec-spacing-baseline-scaling\n-rw-rw-r-- 1 passchaos passchaos   33957 Dec 17 06:46 zig-out/bin/netz-kcp-fec-spacing-baseline-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8195552 Dec 17 06:56 zig-out/bin/netz-kcp-fec-spacing-candidate-production\n-rw-rw-r-- 1 passchaos passchaos   65276 Dec 17 06:57 zig-out/bin/netz-kcp-fec-spacing-candidate-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8178800 Dec 17 06:56 zig-out/bin/netz-kcp-fec-spacing-candidate-scaling\n-rw-rw-r-- 1 passchaos passchaos   63534 Dec 17 06:57 zig-out/bin/netz-kcp-fec-spacing-candidate-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8214576 Dec 17 08:32 zig-out/bin/netz-kcp-fec-spacing-feedback-production\n-rw-rw-r-- 1 passchaos passchaos  104297 Dec 17 08:34 zig-out/bin/netz-kcp-fec-spacing-feedback-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8197512 Dec 17 08:33 zig-out/bin/netz-kcp-fec-spacing-feedback-scaling\n-rw-rw-r-- 1 passchaos passchaos  102555 Dec 17 08:34 zig-out/bin/netz-kcp-fec-spacing-feedback-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8201488 Dec 17 07:40 zig-out/bin/netz-kcp-fec-spacing-observed-draft-production\n-rw-rw-r-- 1 passchaos passchaos   80795 Dec 17 07:42 zig-out/bin/netz-kcp-fec-spacing-observed-draft-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7752008 Dec 16 05:58 zig-out/bin/netz-kcp-generation-layout-production\n-rw-rw-r-- 1 passchaos passchaos   40047 Dec 16 05:58 zig-out/bin/netz-kcp-generation-layout-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7787672 Dec 16 05:58 zig-out/bin/netz-kcp-generation-layout-scaling\n-rw-rw-r-- 1 passchaos passchaos   50650 Dec 16 05:58 zig-out/bin/netz-kcp-generation-layout-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7752184 Dec 16 05:50 zig-out/bin/netz-kcp-generation-production\n-rw-rw-r-- 1 passchaos passchaos   35071 Dec 16 05:51 zig-out/bin/netz-kcp-generation-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7787136 Dec 16 05:50 zig-out/bin/netz-kcp-generation-scaling\n-rw-rw-r-- 1 passchaos passchaos   45674 Dec 16 05:51 zig-out/bin/netz-kcp-generation-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8291464 Dec 18 05:16 zig-out/bin/netz-kcp-group-alloc-production\n-rw-rw-r-- 1 passchaos passchaos   42521 Dec 18 05:17 zig-out/bin/netz-kcp-group-alloc-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8277792 Dec 18 05:16 zig-out/bin/netz-kcp-group-alloc-scaling\n-rw-rw-r-- 1 passchaos passchaos   40779 Dec 18 05:17 zig-out/bin/netz-kcp-group-alloc-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8282352 Dec 18 05:27 zig-out/bin/netz-kcp-group-storage-production\n-rw-rw-r-- 1 passchaos passchaos   46716 Dec 18 05:31 zig-out/bin/netz-kcp-group-storage-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8268696 Dec 18 05:30 zig-out/bin/netz-kcp-group-storage-scaling\n-rw-rw-r-- 1 passchaos passchaos   44974 Dec 18 05:31 zig-out/bin/netz-kcp-group-storage-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 6973528 Dec 18 04:44 zig-out/bin/netz-kcp-ikcp-20261218\n-rw-rw-r-- 1 passchaos passchaos     279 Dec 18 04:44 zig-out/bin/netz-kcp-ikcp-20261218.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 6958008 Dec 15 21:41 zig-out/bin/netz-kcp-ikcp-baseline\n-rwxrwxr-x 1 passchaos passchaos 6973528 Dec 18 04:44 zig-out/bin/netz-kcp-ikcp-bench\n-rwxrwxr-x 1 passchaos passchaos 7949088 Dec 16 18:51 zig-out/bin/netz-kcp-initial-policy-production\n-rw-rw-r-- 1 passchaos passchaos   99049 Dec 16 18:52 zig-out/bin/netz-kcp-initial-policy-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7947784 Dec 16 18:51 zig-out/bin/netz-kcp-initial-policy-scaling\n-rw-rw-r-- 1 passchaos passchaos   98851 Dec 16 18:52 zig-out/bin/netz-kcp-initial-policy-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8133784 Dec 17 03:15 zig-out/bin/netz-kcp-key-update-candidate-oob-production\n-rw-rw-r-- 1 passchaos passchaos   83595 Dec 17 03:19 zig-out/bin/netz-kcp-key-update-candidate-oob-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8153728 Dec 17 03:15 zig-out/bin/netz-kcp-key-update-candidate-production\n-rw-rw-r-- 1 passchaos passchaos   83590 Dec 17 03:19 zig-out/bin/netz-kcp-key-update-candidate-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8154200 Dec 17 03:18 zig-out/bin/netz-kcp-key-update-candidate-scaling\n-rw-rw-r-- 1 passchaos passchaos   82987 Dec 17 03:19 zig-out/bin/netz-kcp-key-update-candidate-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8139808 Dec 17 02:28 zig-out/bin/netz-kcp-matching-broadcast-production\n-rw-rw-r-- 1 passchaos passchaos  109911 Dec 17 02:30 zig-out/bin/netz-kcp-matching-broadcast-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8142480 Dec 17 02:28 zig-out/bin/netz-kcp-matching-broadcast-scaling\n-rw-rw-r-- 1 passchaos passchaos  109826 Dec 17 02:30 zig-out/bin/netz-kcp-matching-broadcast-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8034160 Dec 17 02:28 zig-out/bin/netz-kcp-matching-runtime-baseline-production\n-rw-rw-r-- 1 passchaos passchaos   40345 Dec 17 02:30 zig-out/bin/netz-kcp-matching-runtime-baseline-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8035400 Dec 17 02:28 zig-out/bin/netz-kcp-matching-runtime-baseline-scaling\n-rw-rw-r-- 1 passchaos passchaos   40260 Dec 17 02:30 zig-out/bin/netz-kcp-matching-runtime-baseline-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8140192 Dec 17 02:28 zig-out/bin/netz-kcp-matching-targeted-production\n-rw-rw-r-- 1 passchaos passchaos  109925 Dec 17 02:30 zig-out/bin/netz-kcp-matching-targeted-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8142480 Dec 17 02:28 zig-out/bin/netz-kcp-matching-targeted-scaling\n-rw-rw-r-- 1 passchaos passchaos  109840 Dec 17 02:30 zig-out/bin/netz-kcp-matching-targeted-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8212080 Dec 17 09:55 zig-out/bin/netz-kcp-mixed-ack-baseline-production\n-rw-rw-r-- 1 passchaos passchaos   37079 Dec 17 10:41 zig-out/bin/netz-kcp-mixed-ack-baselin\u20261253 tokens truncated\u2026haos passchaos 8281536 Dec 18 07:45 zig-out/bin/netz-kcp-parity-guard-scaling\n-rw-rw-r-- 1 passchaos passchaos   43867 Dec 18 07:45 zig-out/bin/netz-kcp-parity-guard-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8293320 Dec 18 07:21 zig-out/bin/netz-kcp-parity-rounding-production\n-rw-rw-r-- 1 passchaos passchaos   40174 Dec 18 07:21 zig-out/bin/netz-kcp-parity-rounding-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8280496 Dec 18 07:21 zig-out/bin/netz-kcp-parity-rounding-scaling\n-rw-rw-r-- 1 passchaos passchaos   38432 Dec 18 07:21 zig-out/bin/netz-kcp-parity-rounding-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8279432 Dec 17 22:44 zig-out/bin/netz-kcp-perconn-scaling\n-rwxrwxr-x 1 passchaos passchaos 7903288 Dec 16 18:25 zig-out/bin/netz-kcp-policy-frame-production\n-rw-rw-r-- 1 passchaos passchaos   69118 Dec 16 18:25 zig-out/bin/netz-kcp-policy-frame-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7903816 Dec 16 18:25 zig-out/bin/netz-kcp-policy-frame-scaling\n-rw-rw-r-- 1 passchaos passchaos   68920 Dec 16 18:25 zig-out/bin/netz-kcp-policy-frame-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7902392 Dec 16 18:17 zig-out/bin/netz-kcp-policy-production\n-rw-rw-r-- 1 passchaos passchaos   63057 Dec 16 18:17 zig-out/bin/netz-kcp-policy-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7902912 Dec 16 18:17 zig-out/bin/netz-kcp-policy-scaling\n-rw-rw-r-- 1 passchaos passchaos   62859 Dec 16 18:17 zig-out/bin/netz-kcp-policy-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7662224 Dec 16 00:09 zig-out/bin/netz-kcp-production-baseline\n-rw-rw-r-- 1 passchaos passchaos    4670 Dec 16 00:13 zig-out/bin/netz-kcp-production-baseline.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7699816 Dec 16 01:29 zig-out/bin/netz-kcp-profiled-candidate\n-rw-rw-r-- 1 passchaos passchaos   47620 Dec 16 01:29 zig-out/bin/netz-kcp-profiled-candidate.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 9795568 Dec 15 21:28 zig-out/bin/netz-kcp-quic-baseline\n-rwxrwxr-x 1 passchaos passchaos 9803088 Dec 15 21:42 zig-out/bin/netz-kcp-quic-bench\n-r-xr-xr-x 1 passchaos passchaos 7891896 Dec 16 14:42 zig-out/bin/netz-kcp-rate-qualified-production\n-rw-rw-r-- 1 passchaos passchaos   20227 Dec 16 15:12 zig-out/bin/netz-kcp-rate-qualified-production.manifest.json\n-r-xr-xr-x 1 passchaos passchaos 7891920 Dec 16 14:42 zig-out/bin/netz-kcp-rate-qualified-scaling\n-rw-rw-r-- 1 passchaos passchaos   20029 Dec 16 15:12 zig-out/bin/netz-kcp-rate-qualified-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7819544 Dec 16 13:51 zig-out/bin/netz-kcp-reader-header-production\n-rw-rw-r-- 1 passchaos passchaos   53891 Dec 16 13:52 zig-out/bin/netz-kcp-reader-header-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7874464 Dec 16 13:51 zig-out/bin/netz-kcp-reader-header-scaling\n-rw-rw-r-- 1 passchaos passchaos   64690 Dec 16 13:52 zig-out/bin/netz-kcp-reader-header-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7817448 Dec 16 13:36 zig-out/bin/netz-kcp-reader-layout-production\n-rw-rw-r-- 1 passchaos passchaos   52660 Dec 16 13:37 zig-out/bin/netz-kcp-reader-layout-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7872280 Dec 16 13:36 zig-out/bin/netz-kcp-reader-layout-scaling\n-rw-rw-r-- 1 passchaos passchaos   63459 Dec 16 13:37 zig-out/bin/netz-kcp-reader-layout-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7815104 Dec 16 13:18 zig-out/bin/netz-kcp-reader-pool-production\n-rw-rw-r-- 1 passchaos passchaos   49320 Dec 16 13:20 zig-out/bin/netz-kcp-reader-pool-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7869352 Dec 16 13:18 zig-out/bin/netz-kcp-reader-pool-scaling\n-rw-rw-r-- 1 passchaos passchaos   60119 Dec 16 13:20 zig-out/bin/netz-kcp-reader-pool-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7819544 Dec 16 13:51 zig-out/bin/netz-kcp-reader-qualified-production\n-rw-rw-r-- 1 passchaos passchaos    8472 Dec 16 14:14 zig-out/bin/netz-kcp-reader-qualified-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7874464 Dec 16 13:51 zig-out/bin/netz-kcp-reader-qualified-scaling\n-rw-rw-r-- 1 passchaos passchaos   19271 Dec 16 14:14 zig-out/bin/netz-kcp-reader-qualified-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8212080 Dec 17 09:55 zig-out/bin/netz-kcp-read-release-candidate-production\n-rw-rw-r-- 1 passchaos passchaos   46453 Dec 17 09:58 zig-out/bin/netz-kcp-read-release-candidate-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8195008 Dec 17 09:55 zig-out/bin/netz-kcp-read-release-candidate-scaling\n-rw-rw-r-- 1 passchaos passchaos   44711 Dec 17 09:58 zig-out/bin/netz-kcp-read-release-candidate-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8147816 Dec 17 04:24 zig-out/bin/netz-kcp-records-candidate-oob-production\n-rw-rw-r-- 1 passchaos passchaos   50634 Dec 17 04:25 zig-out/bin/netz-kcp-records-candidate-oob-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8171592 Dec 17 04:24 zig-out/bin/netz-kcp-records-candidate-production\n-rw-rw-r-- 1 passchaos passchaos   50633 Dec 17 04:28 zig-out/bin/netz-kcp-records-candidate-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8165608 Dec 17 04:28 zig-out/bin/netz-kcp-records-candidate-scaling\n-rw-rw-r-- 1 passchaos passchaos   50051 Dec 17 04:28 zig-out/bin/netz-kcp-records-candidate-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8147848 Dec 17 04:42 zig-out/bin/netz-kcp-records-v2-oob-production\n-rw-rw-r-- 1 passchaos passchaos   50647 Dec 17 04:43 zig-out/bin/netz-kcp-records-v2-oob-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8171600 Dec 17 04:42 zig-out/bin/netz-kcp-records-v2-production\n-rw-rw-r-- 1 passchaos passchaos   50646 Dec 17 04:43 zig-out/bin/netz-kcp-records-v2-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8165616 Dec 17 04:42 zig-out/bin/netz-kcp-records-v2-scaling\n-rw-rw-r-- 1 passchaos passchaos   50064 Dec 17 04:43 zig-out/bin/netz-kcp-records-v2-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7978632 Dec 16 19:32 zig-out/bin/netz-kcp-reentry-clock-production\n-rw-rw-r-- 1 passchaos passchaos   45151 Dec 16 19:34 zig-out/bin/netz-kcp-reentry-clock-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7979736 Dec 16 19:32 zig-out/bin/netz-kcp-reentry-clock-scaling\n-rw-rw-r-- 1 passchaos passchaos   44953 Dec 16 19:34 zig-out/bin/netz-kcp-reentry-clock-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7981832 Dec 16 19:40 zig-out/bin/netz-kcp-reentry-progress-production\n-rw-rw-r-- 1 passchaos passchaos   53370 Dec 16 19:41 zig-out/bin/netz-kcp-reentry-progress-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7982920 Dec 16 19:40 zig-out/bin/netz-kcp-reentry-progress-scaling\n-rw-rw-r-- 1 passchaos passchaos   53172 Dec 16 19:41 zig-out/bin/netz-kcp-reentry-progress-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8308264 Dec 18 12:33 zig-out/bin/netz-kcp-reorder-feedback-production\n-rw-rw-r-- 1 passchaos passchaos   68092 Dec 18 12:33 zig-out/bin/netz-kcp-reorder-feedback-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8294624 Dec 18 12:33 zig-out/bin/netz-kcp-reorder-feedback-scaling\n-rw-rw-r-- 1 passchaos passchaos   66350 Dec 18 12:33 zig-out/bin/netz-kcp-reorder-feedback-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8298960 Dec 17 21:45 zig-out/bin/netz-kcp-report-refresh-production\n-rw-rw-r-- 1 passchaos passchaos   50670 Dec 17 21:49 zig-out/bin/netz-kcp-report-refresh-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8279424 Dec 17 21:45 zig-out/bin/netz-kcp-report-refresh-scaling\n-rw-rw-r-- 1 passchaos passchaos   48928 Dec 17 21:49 zig-out/bin/netz-kcp-report-refresh-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8298008 Dec 17 21:42 zig-out/bin/netz-kcp-report-refresh-v1-production\n-rw-rw-r-- 1 passchaos passchaos   46536 Dec 17 21:42 zig-out/bin/netz-kcp-report-refresh-v1-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8278472 Dec 17 21:42 zig-out/bin/netz-kcp-report-refresh-v1-scaling\n-rw-rw-r-- 1 passchaos passchaos   44794 Dec 17 21:42 zig-out/bin/netz-kcp-report-refresh-v1-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8293328 Dec 18 07:12 zig-out/bin/netz-kcp-safety-deferral-production\n-rw-rw-r-- 1 passchaos passchaos   45147 Dec 18 07:17 zig-out/bin/netz-kcp-safety-deferral-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8280504 Dec 18 07:16 zig-out/bin/netz-kcp-safety-deferral-scaling\n-rw-rw-r-- 1 passchaos passchaos   43405 Dec 18 07:17 zig-out/bin/netz-kcp-safety-deferral-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7760344 Dec 16 02:53 zig-out/bin/netz-kcp-scaling-baseline\n-rw-rw-r-- 1 passchaos passchaos   18700 Dec 16 02:57 zig-out/bin/netz-kcp-scaling-baseline.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8292848 Dec 18 16:18 zig-out/bin/netz-kcp-scaling-peer\n-rwxrwxr-x 1 passchaos passchaos 8106608 Dec 17 01:45 zig-out/bin/netz-kcp-scoped-handoff-production\n-rw-rw-r-- 1 passchaos passchaos   90589 Dec 17 01:46 zig-out/bin/netz-kcp-scoped-handoff-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8109112 Dec 17 01:45 zig-out/bin/netz-kcp-scoped-handoff-scaling\n-rw-rw-r-- 1 passchaos passchaos   90388 Dec 17 01:46 zig-out/bin/netz-kcp-scoped-handoff-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8106640 Dec 17 01:32 zig-out/bin/netz-kcp-scoped-index-production\n-rw-rw-r-- 1 passchaos passchaos   88310 Dec 17 01:33 zig-out/bin/netz-kcp-scoped-index-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8109168 Dec 17 01:32 zig-out/bin/netz-kcp-scoped-index-scaling\n-rw-rw-r-- 1 passchaos passchaos   88109 Dec 17 01:33 zig-out/bin/netz-kcp-scoped-index-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8096408 Dec 17 00:55 zig-out/bin/netz-kcp-scoped-interest-production\n-rw-rw-r-- 1 passchaos passchaos   79946 Dec 17 00:56 zig-out/bin/netz-kcp-scoped-interest-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8097176 Dec 17 00:55 zig-out/bin/netz-kcp-scoped-interest-scaling\n-rw-rw-r-- 1 passchaos passchaos   79745 Dec 17 00:56 zig-out/bin/netz-kcp-scoped-interest-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8101712 Dec 17 01:13 zig-out/bin/netz-kcp-scoped-single-production\n-rw-rw-r-- 1 passchaos passchaos   83100 Dec 17 01:14 zig-out/bin/netz-kcp-scoped-single-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8104616 Dec 17 01:13 zig-out/bin/netz-kcp-scoped-single-scaling\n-rw-rw-r-- 1 passchaos passchaos   82899 Dec 17 01:14 zig-out/bin/netz-kcp-scoped-single-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8113512 Dec 17 00:36 zig-out/bin/netz-kcp-scoped-storage-production\n-rw-rw-r-- 1 passchaos passchaos   74947 Dec 17 00:38 zig-out/bin/netz-kcp-scoped-storage-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8112784 Dec 17 00:36 zig-out/bin/netz-kcp-scoped-storage-scaling\n-rw-rw-r-- 1 passchaos passchaos   74746 Dec 17 00:38 zig-out/bin/netz-kcp-scoped-storage-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8070592 Dec 17 00:14 zig-out/bin/netz-kcp-scoped-uncontended-production\n-rw-rw-r-- 1 passchaos passchaos   68409 Dec 17 00:16 zig-out/bin/netz-kcp-scoped-uncontended-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8074504 Dec 17 00:14 zig-out/bin/netz-kcp-scoped-uncontended-scaling\n-rw-rw-r-- 1 passchaos passchaos   68208 Dec 17 00:16 zig-out/bin/netz-kcp-scoped-uncontended-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8043904 Dec 16 23:52 zig-out/bin/netz-kcp-scoped-wake-production\n-rw-rw-r-- 1 passchaos passchaos   68510 Dec 16 23:53 zig-out/bin/netz-kcp-scoped-wake-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8044672 Dec 17 00:00 zig-out/bin/netz-kcp-scoped-wake-scaling\n-rw-rw-r-- 1 passchaos passchaos   68312 Dec 17 00:00 zig-out/bin/netz-kcp-scoped-wake-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8267696 Dec 17 23:55 zig-out/bin/netz-kcp-shared-subscription-production\n-rw-rw-r-- 1 passchaos passchaos   47845 Dec 17 23:56 zig-out/bin/netz-kcp-shared-subscription-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8254040 Dec 17 23:52 zig-out/bin/netz-kcp-shared-subscription-scaling\n-rw-rw-r-- 1 passchaos passchaos   46103 Dec 17 23:56 zig-out/bin/netz-kcp-shared-subscription-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8299776 Dec 17 23:31 zig-out/bin/netz-kcp-shared-subscription-v1-production\n-rw-rw-r-- 1 passchaos passchaos   51513 Dec 17 23:31 zig-out/bin/netz-kcp-shared-subscription-v1-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8282056 Dec 17 23:31 zig-out/bin/netz-kcp-shared-subscription-v1-scaling\n-rw-rw-r-- 1 passchaos passchaos   49771 Dec 17 23:31 zig-out/bin/netz-kcp-shared-subscription-v1-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8304032 Dec 17 23:48 zig-out/bin/netz-kcp-shared-subscription-v2-production\n-rw-rw-r-- 1 passchaos passchaos   51771 Dec 17 23:48 zig-out/bin/netz-kcp-shared-subscription-v2-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8282888 Dec 17 23:48 zig-out/bin/netz-kcp-shared-subscription-v2-scaling\n-rw-rw-r-- 1 passchaos passchaos   50029 Dec 17 23:48 zig-out/bin/netz-kcp-shared-subscription-v2-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8212184 Dec 17 11:43 zig-out/bin/netz-kcp-short-rtt-bounded-queries-production\n-rw-rw-r-- 1 passchaos passchaos   62078 Dec 17 11:52 zig-out/bin/netz-kcp-short-rtt-bounded-queries-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8195112 Dec 17 11:47 zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling\n-rw-rw-r-- 1 passchaos passchaos   60336 Dec 17 11:52 zig-out/bin/netz-kcp-short-rtt-bounded-queries-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8211256 Dec 17 11:30 zig-out/bin/netz-kcp-short-rtt-count-guard-production\n-rw-rw-r-- 1 passchaos passchaos   58730 Dec 17 11:36 zig-out/bin/netz-kcp-short-rtt-count-guard-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8194184 Dec 17 11:30 zig-out/bin/netz-kcp-short-rtt-count-guard-scaling\n-rw-rw-r-- 1 passchaos passchaos   56988 Dec 17 11:36 zig-out/bin/netz-kcp-short-rtt-count-guard-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8210664 Dec 17 11:08 zig-out/bin/netz-kcp-short-rtt-qualified-production\n-rw-rw-r-- 1 passchaos passchaos   58180 Dec 17 11:09 zig-out/bin/netz-kcp-short-rtt-qualified-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8193584 Dec 17 11:08 zig-out/bin/netz-kcp-short-rtt-qualified-scaling\n-rw-rw-r-- 1 passchaos passchaos   56438 Dec 17 11:09 zig-out/bin/netz-kcp-short-rtt-qualified-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7726832 Dec 16 04:56 zig-out/bin/netz-kcp-source-production\n-rw-rw-r-- 1 passchaos passchaos    6774 Dec 16 04:59 zig-out/bin/netz-kcp-source-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7781160 Dec 16 03:30 zig-out/bin/netz-kcp-source-scaling\n-rw-rw-r-- 1 passchaos passchaos   19352 Dec 16 03:30 zig-out/bin/netz-kcp-source-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7800688 Dec 16 03:43 zig-out/bin/netz-kcp-timers-final\n-rw-rw-r-- 1 passchaos passchaos   47913 Dec 16 03:46 zig-out/bin/netz-kcp-timers-final.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7796608 Dec 16 03:38 zig-out/bin/netz-kcp-timers-first\n-rw-rw-r-- 1 passchaos passchaos   35426 Dec 16 03:39 zig-out/bin/netz-kcp-timers-first.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7743288 Dec 16 05:40 zig-out/bin/netz-kcp-timers-guard-production\n-rw-rw-r-- 1 passchaos passchaos   55926 Dec 16 05:40 zig-out/bin/netz-kcp-timers-guard-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7802880 Dec 16 05:40 zig-out/bin/netz-kcp-timers-guard-scaling\n-rw-rw-r-- 1 passchaos passchaos   66529 Dec 16 05:40 zig-out/bin/netz-kcp-timers-guard-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7741432 Dec 16 03:43 zig-out/bin/netz-kcp-timers-production\n-rw-rw-r-- 1 passchaos passchaos   37310 Dec 16 03:46 zig-out/bin/netz-kcp-timers-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7741728 Dec 16 05:03 zig-out/bin/netz-kcp-timers-progress-production\n-rw-rw-r-- 1 passchaos passchaos   38008 Dec 16 05:04 zig-out/bin/netz-kcp-timers-progress-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7801080 Dec 16 05:03 zig-out/bin/netz-kcp-timers-progress-scaling\n-rw-rw-r-- 1 passchaos passchaos   48611 Dec 16 05:04 zig-out/bin/netz-kcp-timers-progress-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7743328 Dec 16 05:21 zig-out/bin/netz-kcp-timers-window-production\n-rw-rw-r-- 1 passchaos passchaos   41280 Dec 16 05:21 zig-out/bin/netz-kcp-timers-window-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7802920 Dec 16 05:21 zig-out/bin/netz-kcp-timers-window-scaling\n-rw-rw-r-- 1 passchaos passchaos   51883 Dec 16 05:21 zig-out/bin/netz-kcp-timers-window-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8216776 Dec 17 15:33 zig-out/bin/netz-kcp-transmission-due-production\n-rw-rw-r-- 1 passchaos passchaos   42720 Dec 17 15:33 zig-out/bin/netz-kcp-transmission-due-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8199848 Dec 17 15:29 zig-out/bin/netz-kcp-transmission-due-scaling\n-rw-rw-r-- 1 passchaos passchaos   40978 Dec 17 15:33 zig-out/bin/netz-kcp-transmission-due-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8217112 Dec 17 15:12 zig-out/bin/netz-kcp-transmission-fields-production\n-rw-rw-r-- 1 passchaos passchaos   42392 Dec 17 15:17 zig-out/bin/netz-kcp-transmission-fields-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 8200096 Dec 17 15:12 zig-out/bin/netz-kcp-transmission-fields-scaling\n-rw-rw-r-- 1 passchaos passchaos   40650 Dec 17 15:17 zig-out/bin/netz-kcp-transmission-fields-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7789280 Dec 16 06:34 zig-out/bin/netz-kcp-udp-batch-drain-production\n-rw-rw-r-- 1 passchaos passchaos   55745 Dec 16 06:36 zig-out/bin/netz-kcp-udp-batch-drain-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7836856 Dec 16 06:34 zig-out/bin/netz-kcp-udp-batch-drain-scaling\n-rw-rw-r-- 1 passchaos passchaos   66544 Dec 16 06:36 zig-out/bin/netz-kcp-udp-batch-drain-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7787568 Dec 16 06:19 zig-out/bin/netz-kcp-udp-batch-production\n-rw-rw-r-- 1 passchaos passchaos   51134 Dec 16 06:20 zig-out/bin/netz-kcp-udp-batch-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7789648 Dec 16 06:58 zig-out/bin/netz-kcp-udp-batch-prompt-production\n-rw-rw-r-- 1 passchaos passchaos   58496 Dec 16 06:59 zig-out/bin/netz-kcp-udp-batch-prompt-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7837008 Dec 16 06:58 zig-out/bin/netz-kcp-udp-batch-prompt-scaling\n-rw-rw-r-- 1 passchaos passchaos   69295 Dec 16 06:59 zig-out/bin/netz-kcp-udp-batch-prompt-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7824176 Dec 16 06:19 zig-out/bin/netz-kcp-udp-batch-scaling\n-rw-rw-r-- 1 passchaos passchaos   61737 Dec 16 06:20 zig-out/bin/netz-kcp-udp-batch-scaling.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7789200 Dec 16 06:43 zig-out/bin/netz-kcp-udp-batch-single-production\n-rw-rw-r-- 1 passchaos passchaos   55914 Dec 16 06:45 zig-out/bin/netz-kcp-udp-batch-single-production.manifest.json\n-rwxrwxr-x 1 passchaos passchaos 7836792 Dec 16 06:43 zig-out/bin/netz-kcp-udp-batch-single-scaling\n-rw-rw-r-- 1 passchaos passchaos   66713 Dec 16 06:45 zig-out/bin/netz-kcp-udp-batch-single-scaling.manifest.json\n-r-xr-xr-x 1 passchaos passchaos 7891896 Dec 16 14:42 zig-out/bin/netz-kcp-write-rate-production\n-rw-rw-r-- 1 passchaos passchaos   50427 Dec 16 14:42 zig-out/bin/netz-kcp-write-rate-production.manifest.json\n-r-xr-xr-x 1 passchaos passchaos 7891920 Dec 16 14:42 zig-out/bin/netz-kcp-write-rate-scaling\n-rw-rw-r-- 1 passchaos passchaos   50229 Dec 16 14:42 zig-out/bin/netz-kcp-write-rate-scaling.manifest.json\n4024dc79408856495e2592d89069efbcee99fd4dd82f02c569980f16bddf2118  zig-out/bin/netz-kcp-burst-deferral-scaling\n1415997827669db1629905d77b61e9ffdf0b01a4bc1c0b0ae3752d18e3497a79  zig-out/bin/netz-kcp-scaling-peer\n</persisted-output>",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797582319.3673117
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T08:29:09.303Z",
+    "ordinal": 24568,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28844-f132-7022-b026-9f9bb86d6046",
+      "call_id": "call_00_wktop18mz1qjjqvgdfzw8v9d",
+      "output": "pair1 base thr=50.67 cpu=0.99 p99=8.02 wire=2.97 rss=35940 | cand thr=50.00 cpu=1.01 p99=7.66 wire=2.96 rss=35584\npair2 base thr=47.49 cpu=1.04 p99=12.33 wire=2.97 rss=35764 | cand thr=49.69 cpu=1.01 p99=7.63 wire=2.97 rss=35660\npair3 base thr=50.87 cpu=0.98 p99=7.27 wire=2.97 rss=35760 | cand thr=50.64 cpu=0.98 p99=9.79 wire=2.97 rss=35644\npair4 base thr=47.74 cpu=1.03 p99=8.90 wire=2.96 rss=35680 | cand thr=48.88 cpu=1.03 p99=7.96 wire=2.97 rss=35684\nbase thr_med 49.21 cpu_med 1.01 p50 4.49 p99_med 8.46 p99_mean 9.13\ncand thr_med 49.84 cpu_med 1.01 p50 4.49 p99_med 7.81 p99_mean 8.26\npaired thr cand/base median 1.01 wins 2 minmax 0.987 1.046",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797582549.2988286
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T08:31:49.548Z",
+    "ordinal": 24617,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28847-632b-76c2-b48c-b841f247e4f0",
+      "call_id": "call_00_kdk10i09270z3hkiyq2evk3d",
+      "output": "pair1 base thr=60.21 cpu=0.81 p99=11.59 wire=2.24 rss=32768 | cand thr=60.97 cpu=0.83 p99=5.94 wire=2.24 rss=32768\npair2 base thr=57.62 cpu=0.82 p99=11.93 wire=2.24 rss=32768 | cand thr=63.44 cpu=0.79 p99=5.28 wire=2.24 rss=32768\npair3 base thr=61.10 cpu=0.82 p99=5.30 wire=2.24 rss=32768 | cand thr=59.71 cpu=0.81 p99=8.95 wire=2.24 rss=32768\npair4 base thr=65.06 cpu=0.78 p99=4.47 wire=2.24 rss=32768 | cand thr=63.88 cpu=0.78 p99=5.08 wire=2.24 rss=32768\nbase thr_med 60.65 cpu_med 0.81 p50 3.93 p99_med 8.44 p99_mean 8.32\ncand thr_med 62.21 cpu_med 0.8 p50 3.87 p99_med 5.61 p99_mean 6.31\npaired thr cand/base median 0.997 wins 2 minmax 0.977 1.101",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797582709.5478766
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T08:37:13.765Z",
+    "ordinal": 24716,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2884c-55a5-7741-b29e-8d010cb37084",
+      "call_id": "call_00_j7p6szgf3q40wdw9g9mxxbfi",
+      "output": "pair1 base thr=49.06 cpu=4.82 p99=9.81 wire=2.91 rss=37376 | cand thr=49.15 cpu=4.86 p99=7.18 wire=2.90 rss=37368\npair2 base thr=49.53 cpu=4.78 p99=7.27 wire=2.91 rss=37376 | cand thr=48.30 cpu=4.86 p99=9.45 wire=2.91 rss=37624\npair3 base thr=48.44 cpu=4.88 p99=8.72 wire=2.90 rss=37164 | cand thr=48.36 cpu=4.89 p99=8.27 wire=2.90 rss=37120\npair4 base thr=47.63 cpu=4.94 p99=9.94 wire=2.90 rss=37324 | cand thr=48.85 cpu=4.85 p99=8.68 wire=2.90 rss=37196\nbase thr_med 48.75 cpu_med 4.85 p50 4.69 p99_med 9.26 p99_mean 8.93\ncand thr_med 48.61 cpu_med 4.86 p50 4.68 p99_med 8.47 p99_mean 8.39\npaired thr cand/base median 1.0 wins 2 minmax 0.975 1.025",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797583033.7655005
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:09:22.854Z",
+    "ordinal": 25448,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28869-c526-77e2-b304-aeb7f1dd146e",
+      "call_id": "call_00_rf8kwtm6ormhn4jomchwduxv",
+      "output": "thr 51.8832965269423\n--- client\n{\"notification_policy\":\"broadcast\"}\n{\"datagram_capability\":false}\n{\"fec_policy\":{\"max_group_age_ms\":5,\"max_retained_age_ms\":100,\"min_parity_data_shards\":1,\"skip_parity_gap_ms\":0,\"verified_connections\":256}}\n{\"udp_batches\":{\"sent\":32231,\"received\":6258,\"max_received\":32}}\n{\"protocol\":\"native_shared\",\"role\":\"client\",\"connections\":256,\"iterations\":100,\"payload_bytes\":1024,\"total_bytes\":26214400,\"checksum\":3317491200,\"elapsed_ns\":481850647,\"p50_ns\":4453921,\"p99_ns\":7725376,\"sent_bytes\":38788706,\"received_bytes\":38997085}\nMALLOC live=296 peak=11390696 allocs=96660 frees=96659 buckets: 5:36984 6:314040 7:339128 8:4293880 9:856 10:144920 11:55181864 12:653352 13:1302544 14:35795536 15:69608 16:129624 18:393184\n\n--- server\n{\"notification_policy\":\"broadcast\"}\n{\"datagram_capability\":false}\n{\"fec_policy\":{\"max_group_age_ms\":5,\"max_retained_age_ms\":100,\"min_parity_data_shards\":1,\"skip_parity_gap_ms\":0,\"verified_connections\":256}}\n{\"udp_batches\":{\"sent\":28438,\"received\":2031,\"max_received\":32}}\n{\"protocol\":\"native_shared\",\"role\":\"server\",\"connections\":256,\"iterations\":100,\"payload_bytes\":1024,\"total_bytes\":26214400,\"checksum\":3317491200,\"elapsed_ns\":0,\"p50_ns\":0,\"p99_ns\":0,\"sent_bytes\":39000037,\"received_bytes\":38788706}\nMALLOC live=296 peak=11391160 allocs=96351 frees=96350 buckets: 5:38520 6:312296 7:340456 8:4215992 9:856 10:144920 11:55380568 12:653352 13:1302544 14:35581368 15:69608 16:129624 18:393184\n\nMALLOC live=577448 peak=2501488 allocs=65368 frees=63363 buckets: 5:112008 6:147336 7:21056 8:42080 9:9608 10:1898776 11:57134792 12:853624 13:729792 14:2248184 15:749512 16:1801208 17:1020592 18:344032 19:266224",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797584962.8541894
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:17:34.391Z",
+    "ordinal": 25513,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28871-4533-7fd3-9643-4795b340dea3",
+      "call_id": "call_00_jph2eb3t4c0d640zsxm49jf3",
+      "output": "=== fec True thr 50.600369846199264\nclient MALLOC live=296 peak=11390264 allocs=96693 frees=96692 live_buckets: 9:296 peak_buckets: 5:8712 6:25176 7:27096 8:246816 9:856 10:144352 11:2333120 12:651152 13:1298168 14:6420704 15:69608 16:129624 18:393184\nserver MALLOC live=296 peak=11390216 allocs=95991 frees=95990 live_buckets: 9:296 peak_buckets: 5:8424 6:25176 7:27040 8:246800 9:856 10:144352 11:2122624 12:651152 13:1298168 14:6420704 15:69608 16:129624 18:393184\n=== fec False thr 62.881404328290046\nclient MALLOC live=296 peak=3904544 allocs=82344 frees=82343 live_buckets: 9:296 peak_buckets: 5:8784 6:688 7:312 8:191352 9:856 10:3608 11:1760096 12:12328 13:1298168 14:39136 15:69592 16:129624 18:393184\nserver MALLOC live=296 peak=3898400 allocs=81832 frees=81831 live_buckets: 9:296 peak_buckets: 5:8328 6:608 7:312 8:191352 9:856 10:3040 11:1760096 12:10128 13:1298168 14:39136 15:69592 16:129624 18:393184\nMALLOC live=577432 peak=2515968 allocs=119419 frees=116198 live_buckets: 5:168 6:328 7:1648 8:1320 9:1032 10:122024 11:27016 12:18416 13:4104 18:135152 19:266224 peak_buckets: 5:76800 6:96432 7:5056 8:18520 9:2584 10:839008 11:314904 12:186424 13:85224 14:193768 15:30424 16:117296 17:271064 18:344032 19:266224",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797585454.3873172
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:26:19.155Z",
+    "ordinal": 25691,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28879-470d-7432-a49c-89b0deb6be46",
+      "call_id": "call_00_qmiz61y447w4eakii6xsu0mn",
+      "output": "^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x16aa73f in allocAdvancedWithRetAddr (test)\n           const ptr: [*]align(a.toByteUnits()) T = @ptrCast(try self.allocWithSizeAndAlignment(@sizeOf(T), a, n, return_address));\n                                                             ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:262:5: 0x16aa7af in alignedAlloc__anon_99227 (test)\n           return self.allocAdvancedWithRetAddr(T, alignment, n, @returnAddress());\n           ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1477:27: 0x17434f3 in allocate (test)\n                   const slice = try allocator.alignedAlloc(u8, max_align, total_size);\n                                 ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1434:13: 0x17429bf in grow (test)\n                   try map.allocate(allocator, new_cap);\n                   ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1295:17: 0x17427db in growIfNeeded (test)\n                       try self.grow(allocator, capacityForSize(self.load() + new_count), ctx);\n                       ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1119:70: 0x17418f7 in getOrPutContextAdapted__anon_107653 (test)\n                           const index = self.getIndex(key, key_ctx) orelse return err;\n                                                                            ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1100:25: 0x1741307 in getOrPutContext (test)\n                   const gop = try self.getOrPutContextAdapted(allocator, key, ctx, ctx);\n                               ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1026:28: 0x17410eb in putContext (test)\n                   const result = try self.getOrPutContext(allocator, key, ctx);\n                                  ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:323:13: 0x1740fd7 in put (test)\n                   return self.unmanaged.putContext(self.allocator, key, value, self.ctx);\n                   ^\n       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:48:9: 0x173fc03 in set (test)\n               try store.entries.put(p.instance, bucket);\n               ^\n       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:90:9: 0x173ffbf in setWriteRateLimit (test)\n               return @import(\"rates/mod.zig\").set(self, config);\n               ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14db533 in expectEqualInner__anon_44471 (test)\n                       return error.TestExpectedEqual;\n                       ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x182f68b in expectEqual (test)\n           return expectEqualInner(T, expected, actual);\n           ^\n       /nav_env/project-z/netz/src/kcp/fec/packet_test.zig:193:5: 0x182f723 in test.encoder storage grows with observed shards and preserves earlier payloads (test)\n           try std.testing.expectEqual(@as(usize, 5 * 5), encoder.storage.len);\n           ^\nfailed command: ./.zig-cache/o/73337243aad029dded180121c71339f7/test --cache-dir=./.zig-cache --seed=0xd8de5eec --listen=-\n\nBuild Summary: 7/9 steps succeeded (1 failed); 306/316 tests passed (3 failed, 7 crashed)\ntest-kcp transitive failure\n+- run test 306 pass, 3 fail, 7 crash (316 total)\n   +- compile test Debug native success 12s MaxRSS:1G\n      +- WriteFile cached\n      +- compile obj vort-br-record-optimal Debug native cached 4ms MaxRSS:28M\n      +- WriteFile cached\n      +- compile obj vort-zstd-huffman-x2 Debug native cached 7ms MaxRSS:28M\n      +- compile obj vort-br-record-optimal Debug native (reused)\n      +- compile obj vort-zstd-huffman-x2 Debug native (reused)\n      +- options cached\n      +- options cached\n\nerror: the following build command failed with exit code 1:\n.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xd8de5eec -Z92ff84fa05b2250b test-kcp -Doptimize=Debug -j3 --summary all",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797585979.1491148
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:26:59.003Z",
+    "ordinal": 25699,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a28879-e2bb-7401-8605-9feba0c62632",
+      "call_id": "call_00_u760sv8vyu55fkooa7wsb7ww",
+      "output": "test-kcp\n+- run test 306 pass, 3 fail, 7 crash (316 total)\nerror: 'kcp.runtime.lifecycle_test.test.stream reads preserve prefixes empty ARQ segments and expired deadline state' failed:\n       /nav_env/project-z/netz/src/kcp/session.zig:168:29: 0x14daf53 in recv (test)\n               if (out.len < size) return error.BufferTooSmall;\n                                   ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:52:28: 0x16cfadf in loop__anon_100605 (test)\n                       peer.end = try peer.session.recv(peer.pending);\n                                  ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:15:5: 0x16cd7df in run (test)\n           return if (shared) loop(true, connection, out, deadline, &first, &owned) else loop(false, connection, out, deadline, &first, &owned);\n           ^\n       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:117:9: 0x16cd82f in readWithDeadline (test)\n               return operations.read(self, out, deadline);\n               ^\n       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:120:9: 0x16cd913 in readWithTimeout (test)\n               return self.readWithDeadline(out, types.deadline(self.owner.io, timeout));\n               ^\n       /nav_env/project-z/netz/src/kcp/runtime/lifecycle_test.zig:108:45: 0x17f54f3 in test.stream reads preserve prefixes empty ARQ segments and expired deadline state (test)\n           try std.testing.expectEqual(prefix.len, try conn.readWithTimeout(&prefix, .fromSeconds(1)));\n                                                   ^\nerror: 'kcp.runtime.operations.read_release_test.test.ready partial stream reads release their direction in the same publication' failed:\n       /nav_env/project-z/netz/src/kcp/session.zig:168:29: 0x14daf53 in recv (test)\n               if (out.len < size) return error.BufferTooSmall;\n                                   ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:52:28: 0x16cfadf in loop__anon_100605 (test)\n                       peer.end = try peer.session.recv(peer.pending);\n                                  ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:15:5: 0x16cd7df in run (test)\n           return if (shared) loop(true, connection, out, deadline, &first, &owned) else loop(false, connection, out, deadline, &first, &owned);\n           ^\n       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:117:9: 0x16cd82f in readWithDeadline (test)\n               return operations.read(self, out, deadline);\n               ^\n       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:120:9: 0x16cd913 in readWithTimeout (test)\n               return self.readWithDeadline(out, types.deadline(self.owner.io, timeout));\n               ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read_release_test.zig:43:52: 0x16d2c4b in test.ready partial stream reads release their direction in the same publication (test)\n               try std.testing.expectEqual(@as(usize, 2), try pair.outgoing.readWithTimeout(result[i * 2 ..][0..2], .fromSeconds(1)));\n                                                          ^\nerror: 'kcp.runtime.operations.scoped_test.test.unrelated connection reads do not wake an instance subscription' terminated with signal ABRT with stderr:\n       thread 1237386 panic: index out of bounds: index 5, len 0\n       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:42:27: 0x1750063 in exercise (test)\n           @memcpy(second.pending[0..5], \"other\");\n                                 ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:75:17: 0x1750d03 in test.unrelated connection reads do not wake an instance subscription (test)\n           try exercise(false);\n                       ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x149ed0f in mainServer (test)\n                       const status: TestResults.Status = if (test_fn.func()) |v| s: {\n                                                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x149f3bf in main (test)\n               return mainServer(init) catch |err| panic(\"internal test runner failure: {t}\", .{err});\n                                ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x149d13f in callMain (test)\n           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{\n                                                                                              ^\n       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffffa5c584c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)\n       ../csu/libc-start.c:360:3: 0xffffa5c58597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)\n       ???:?:?: 0x118ce2f in ??? (???)\nerror: 'kcp.runtime.operations.scoped_test.test.canceled connection subscriptions detach before subsequent abort' terminated with signal ABRT with stderr:\n       thread 1238393 panic: index out of bounds: index 5, len 0\n       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:42:27: 0x1750063 in exercise (test)\n           @memcpy(second.pending[0..5], \"other\");\n                                 ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/scoped_test.zig:78:17: 0x1750827 in test.canceled connection subscriptions detach before subsequent abort (test)\n           try exercise(true);\n                       ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x149ed0f in mainServer (test)\n                       const status: TestResults.Status = if (test_fn.func()) |v| s: {\n                                                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x149f3bf in main (test)\n               return mainServer(init) catch |err| panic(\"internal test runner failure: {t}\", .{err});\n                                ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x149d13f in callMain (test)\n           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{\n                                                                                              ^\n       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffff998884c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)\n       ../csu/libc-start.c:360:3: 0xffff99888597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)\n       ???:?:?: 0x118ce2f in ??? (???)\nerror: 'kcp.runtime.operations.reentry_test.test.connection progress wake uses the next state admission for a fresh deadline check' terminated with signal ABRT with stderr:\n       thread 1238775 panic: index out of bounds: index 5, len 0\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:52:34: 0x174e18b in wait (test)\n                       @memcpy(p.pending[0..5], if (mode == .reused) \"fresh\" else \"ready\");\n                                        ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1563:31: 0x13ee16f in futexWaitTimeout__anon_12588 (test)\n           return io.vtable.futexWait(io.userdata, @ptrCast(ptr), expected_int, timeout);\n                                     ^\n       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:212:37: 0x15c1063 in pollImpl__anon_78186 (test)\n               try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });\n                                           ^\n       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:184:20: 0x15c2a63 in pollAdmitted (test)\n           return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard, false, {});\n                          ^\n       /nav_env/project-z/netz/src/kcp/runtime/owner.zig:265:30: 0x16ced2f in pollAdmitted (test)\n                   pump.pollAdmitted(self, guard, deadline, observed, datagram_id)\n                                    ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:15:28: 0x16cd75b in run (test)\n           return if (shared) loop(true, connection, out, deadline, &first, &owned) else loop(false, connection, out, deadline, &first, &owned);\n                                  ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:113:72: 0x174c15f in exercise (test)\n               .read, .busy_read => result.count = connection.readWithDeadline(&result.bytes, Probe.deadline) catch |err| captured: {\n                                                                              ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:158:36: 0x174f713 in test.connection progress wake uses the next state admission for a fresh deadline check (test)\n               const result = try exercise(kind, .ready);\n                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x149ed0f in mainServer (test)\n                       const status: TestResults.Status = if (test_fn.func()) |v| s: {\n                                                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x149f3bf in main (test)\n               return mainServer(init) catch |err| panic(\"internal test runner failure: {t}\", .{err});\n                                ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x149d13f in callMain (test)\n           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{\n                                                                                              ^\n       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffff8a8a84c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)\n       ../csu/libc-start.c:360:3: 0xffff8a8a8597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)\n       ???:?:?: 0x118ce2f in ??? (???)\nerror: 'kcp.runtime.operations.reentry_test.test.expired progress wakes preserve ready bytes and release direction and reader ownership' terminated with signal ABRT with stderr:\n       thread 1239114 panic: index out of bounds: index 5, len 0\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:52:34: 0x174e18b in wait (test)\n                       @memcpy(p.pending[0..5], if (mode == .reused) \"fresh\" else \"ready\");\n                                        ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1563:31: 0x13ee16f in futexWaitTimeout__anon_12588 (test)\n           return io.vtable.futexWait(io.userdata, @ptrCast(ptr), expected_int, timeout);\n                                     ^\n       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:212:37: 0x15c1063 in pollImpl__anon_78186 (test)\n               try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });\n                                           ^\n       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:184:20: 0x15c2a63 in pollAdmitted (test)\n           return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard, false, {});\n                          ^\n       /nav_env/project-z/netz/src/kcp/runtime/owner.zig:265:30: 0x16ced2f in pollAdmitted (test)\n                   pump.pollAdmitted(self, guard, deadline, observed, datagram_id)\n                                    ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:15:28: 0x16cd75b in run (test)\n           return if (shared) loop(true, connection, out, deadline, &first, &owned) else loop(false, connection, out, deadline, &first, &owned);\n                                  ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:113:72: 0x174c15f in exercise (test)\n               .read, .busy_read => result.count = connection.readWithDeadline(&result.bytes, Probe.deadline) catch |err| captured: {\n                                                                              ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:166:36: 0x174f1af in test.expired progress wakes preserve ready bytes and release direction and reader ownership (test)\n               const result = try exercise(kind, .expired);\n                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x149ed0f in mainServer (test)\n                       const status: TestResults.Status = if (test_fn.func()) |v| s: {\n                                                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x149f3bf in main (test)\n               return mainServer(init) catch |err| panic(\"internal test runner failure: {t}\", .{err});\n                                ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x149d13f in callMain (test)\n           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{\n                                                                                              ^\n       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffff94f684c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)\n       ../csu/libc-start.c:360:3: 0xffff94f68597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)\n       ???:?:?: 0x118ce2f in ??? (???)\nerror: 'kcp.runtime.operations.reentry_test.test.cancelled shutdown and reused instances interrupt progress reentry without consuming replacement data' terminated with signal ABRT with stderr:\n       thread 1239459 panic: index out of bounds: index 5, len 0\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:52:34: 0x174e18b in wait (test)\n                       @memcpy(p.pending[0..5], if (mode == .reused) \"fresh\" else \"ready\");\n                                        ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/Io.zig:1563:31: 0x13ee16f in futexWaitTimeout__anon_12588 (test)\n           return io.vtable.futexWait(io.userdata, @ptrCast(ptr), expected_int, timeout);\n                                     ^\n       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:212:37: 0x15c1063 in pollImpl__anon_78186 (test)\n               try self.io.futexWaitTimeout(u32, &self.progress.raw, progress, .{ .deadline = deadline });\n                                           ^\n       /nav_env/project-z/netz/src/kcp/runtime/pump.zig:184:20: 0x15c2a63 in pollAdmitted (test)\n           return pollImpl(self, deadline, observed, wanted_datagram, false, true, guard, false, {});\n                          ^\n       /nav_env/project-z/netz/src/kcp/runtime/owner.zig:265:30: 0x16ced2f in pollAdmitted (test)\n                   pump.pollAdmitted(self, guard, deadline, observed, datagram_id)\n                                    ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/read.zig:15:28: 0x16cd75b in run (test)\n           return if (shared) loop(true, connection, out, deadline, &first, &owned) else loop(false, connection, out, deadline, &first, &owned);\n                                  ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:113:72: 0x174c15f in exercise (test)\n               .read, .busy_read => result.count = connection.readWithDeadline(&result.bytes, Probe.deadline) catch |err| captured: {\n                                                                              ^\n       /nav_env/project-z/netz/src/kcp/runtime/operations/reentry_test.zig:177:36: 0x174ebd7 in test.cancelled shutdown and reused instances interrupt progress reentry without consuming replacement data (test)\n               const result = try exercise(kind, mode);\n                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x149ed0f in mainServer (test)\n                       const status: TestResults.Status = if (test_fn.func()) |v| s: {\n                                                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x149f3bf in main (test)\n               return mainServer(init) catch |err| panic(\"internal test runner failure: {t}\", .{err});\n                                ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x149d13f in callMain (test)\n           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{\n                                                                                              ^\n       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffff7ea484c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)\n       ../csu/libc-start.c:360:3: 0xffff7ea48597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)\n       ???:?:?: 0x118ce2f in ??? (???)\nerror: 'kcp.runtime.operations.clock_test.test.ready connection input uses one continuously held deadline admission' terminated with signal ABRT with stderr:\n       thread 1239797 panic: index out of bounds: index 5, len 0\n       /nav_env/project-z/netz/src/kcp/runtime/operations/clock_test.zig:22:22: 0x174b107 in test.ready connection input uses one continuously held deadline admission (test)\n           @memcpy(p.pending[0..5], \"ready\");\n                            ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x149ed0f in mainServer (test)\n                       const status: TestResults.Status = if (test_fn.func()) |v| s: {\n                                                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x149f3bf in main (test)\n               return mainServer(init) catch |err| panic(\"internal test runner failure: {t}\", .{err});\n                                ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x149d13f in callMain (test)\n           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{\n                                                                                              ^\n       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffffa03384c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)\n       ../csu/libc-start.c:360:3: 0xffffa0338597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)\n       ???:?:?: 0x118ce2f in ??? (???)\nerror: 'kcp.runtime.operations.clock_test.test.expired ready input keeps its bytes and direction available' terminated with signal ABRT with stderr:\n       thread 1240120 panic: index out of bounds: index 5, len 0\n       /nav_env/project-z/netz/src/kcp/runtime/operations/clock_test.zig:47:22: 0x174a82b in test.expired ready input keeps its bytes and direction available (test)\n           @memcpy(p.pending[0..5], \"ready\");\n                            ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x149ed0f in mainServer (test)\n                       const status: TestResults.Status = if (test_fn.func()) |v| s: {\n                                                                          ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x149f3bf in main (test)\n               return mainServer(init) catch |err| panic(\"internal test runner failure: {t}\", .{err});\n                                ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x149d13f in callMain (test)\n           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{\n                                                                                              ^\n       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffffb3b484c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)\n       ../csu/libc-start.c:360:3: 0xffffb3b48597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)\n       ???:?:?: 0x118ce2f in ??? (???)\nerror: 'kcp.fec.packet_test.test.encoder storage grows with observed shards and preserves earlier payloads' failed:\n       expected 25, found 15\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x1397f4b in allocBytesWithAlignment__anon_7300 (test)\n           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;\n                                                                                        ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x1743b7f in create__anon_107579 (test)\n           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));\n                                    ^\n       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:44:23: 0x173fb67 in set (test)\n               const store = try owner.allocator.create(Store);\n                             ^\n       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:90:9: 0x173ffbf in setWriteRateLimit (test)\n               return @import(\"rates/mod.zig\").set(self, config);\n               ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x15cdc67 in allocBytesWithAlignment__anon_78794 (test)\n           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;\n                                                                                        ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:286:5: 0x16aaa23 in allocWithSizeAndAlignment__anon_99391 (test)\n           return self.allocBytesWithAlignment(alignment, byte_count, return_address);\n           ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x16aa73f in allocAdvancedWithRetAddr (test)\n           const ptr: [*]align(a.toByteUnits()) T = @ptrCast(try self.allocWithSizeAndAlignment(@sizeOf(T), a, n, return_address));\n                                                             ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:262:5: 0x16aa7af in alignedAlloc__anon_99227 (test)\n           return self.allocAdvancedWithRetAddr(T, alignment, n, @returnAddress());\n           ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1477:27: 0x17434f3 in allocate (test)\n                   const slice = try allocator.alignedAlloc(u8, max_align, total_size);\n                                 ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1434:13: 0x17429bf in grow (test)\n                   try map.allocate(allocator, new_cap);\n                   ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1295:17: 0x17427db in growIfNeeded (test)\n                       try self.grow(allocator, capacityForSize(self.load() + new_count), ctx);\n                       ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1119:70: 0x17418f7 in getOrPutContextAdapted__anon_107653 (test)\n                           const index = self.getIndex(key, key_ctx) orelse return err;\n                                                                            ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1100:25: 0x1741307 in getOrPutContext (test)\n                   const gop = try self.getOrPutContextAdapted(allocator, key, ctx, ctx);\n                               ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1026:28: 0x17410eb in putContext (test)\n                   const result = try self.getOrPutContext(allocator, key, ctx);\n                                  ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:323:13: 0x1740fd7 in put (test)\n                   return self.unmanaged.putContext(self.allocator, key, value, self.ctx);\n                   ^\n       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:48:9: 0x173fc03 in set (test)\n               try store.entries.put(p.instance, bucket);\n               ^\n       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:90:9: 0x173ffbf in setWriteRateLimit (test)\n               return @import(\"rates/mod.zig\").set(self, config);\n               ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14db533 in expectEqualInner__anon_44471 (test)\n                       return error.TestExpectedEqual;\n                       ^\n       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x182f68b in expectEqual (test)\n           return expectEqualInner(T, expected, actual);\n           ^\n       /nav_env/project-z/netz/src/kcp/fec/packet_test.zig:193:5: 0x182f723 in test.encoder storage grows with observed shards and preserves earlier payloads (test)\n           try std.testing.expectEqual(@as(usize, 5 * 5), encoder.storage.len);\n           ^\nfailed command: ./.zig-cache/o/73337243aad029dded180121c71339f7/test --cache-dir=./.zig-cache --seed=0x97699a15 --listen=-\n\nBuild Summary: 7/9 steps succeeded (1 failed); 306/316 tests passed (3 failed, 7 crashed)\ntest-kcp transitive failure\n+- run test 306 pass, 3 fail, 7 crash (316 total)\n\nerror: the following build command failed with exit code 1:\n.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x97699a15 -Z3c77bf0675dea07f test-kcp -Doptimize=Debug -j3",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797586019.003035
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:31:38.666Z",
+    "ordinal": 25732,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2887e-272a-7621-b6e5-7a0be3034712",
+      "call_id": "call_00_5etev6dnqtajnvsh66yj03th",
+      "output": "=== fec True thr 48.412122562027236\nclient MALLOC live=296 peak=10112664 allocs=96913 frees=96656 live_buckets: 9:296 peak_buckets: 5:8616 6:25312 7:28320 8:234512 9:209456 10:403752 11:2122592 12:12328 13:1298168 14:5548256 15:69608 16:129624 18:393184\nserver MALLOC live=296 peak=10113000 allocs=96715 frees=96458 live_buckets: 9:296 peak_buckets: 5:8040 6:24416 7:28872 8:234512 9:209456 10:447968 11:2122704 12:12328 13:1298168 14:5548256 15:69608 16:129624 18:393184\n=== fec False thr 78.47978897751615\nclient MALLOC live=296 peak=3904544 allocs=82344 frees=82343 live_buckets: 9:296 peak_buckets: 5:8784 6:688 7:312 8:191352 9:856 10:3608 11:1760096 12:12328 13:1298168 14:39136 15:69592 16:129624 18:393184\nserver MALLOC live=296 peak=3898400 allocs=81832 frees=81831 live_buckets: 9:296 peak_buckets: 5:8760 6:568 7:312 8:191352 9:856 10:3040 11:1760096 12:12328 13:1298168 14:39136 15:69592 16:129624 18:393184\nMALLOC live=577432 peak=2515920 allocs=119341 frees=116130 live_buckets: 5:168 6:328 7:1648 8:1320 9:1032 10:122024 11:27016 12:18416 13:4104 18:135152 19:266224 peak_buckets: 5:76728 6:96408 7:5000 8:18784 9:2584 10:839040 11:314904 12:186424 13:85224 14:193768 15:30424 16:117296 17:271064 18:344032 19:266224",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797586298.6661527
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:32:04.105Z",
+    "ordinal": 25740,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2887e-8a89-7cc1-8612-f8306d821297",
+      "call_id": "call_00_lbfeewd99dygd9kwzldzdczv",
+      "output": "pair1 base thr=58.39 cpu=1.66 p99=7.32 wire=2.93 rss=36216 | cand thr=60.38 cpu=1.61 p99=6.04 wire=2.92 rss=33536\npair2 base thr=53.69 cpu=1.81 p99=8.05 wire=2.93 rss=35960 | cand thr=51.79 cpu=1.85 p99=8.34 wire=2.92 rss=33536\npair3 base thr=52.85 cpu=1.83 p99=7.20 wire=2.93 rss=36080 | cand thr=57.58 cpu=1.68 p99=6.82 wire=2.92 rss=33536\npair4 base thr=52.33 cpu=1.84 p99=7.57 wire=2.93 rss=36016 | cand thr=58.44 cpu=1.67 p99=6.92 wire=2.93 rss=33452\nbase thr_med 53.27 cpu_med 1.82 p50 4.25 p99_med 7.45 p99_mean 7.54\ncand thr_med 58.01 cpu_med 1.67 p50 3.99 p99_med 6.87 p99_mean 7.03\npaired thr cand/base median 1.062 wins 3 minmax 0.965 1.117",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797586324.105341
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:32:47.346Z",
+    "ordinal": 25748,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2887f-3371-7c60-92fd-f4f1de4a9eb4",
+      "call_id": "call_00_ylzgzddqfcsnjrpcxlwjxair",
+      "output": "pair1 base thr=74.93 cpu=1.30 p99=4.13 wire=2.23 rss=32240 | cand thr=73.84 cpu=1.32 p99=3.83 wire=2.23 rss=32240\npair2 base thr=67.28 cpu=1.45 p99=3.95 wire=2.23 rss=32240 | cand thr=63.70 cpu=1.49 p99=6.93 wire=2.23 rss=32240\npair3 base thr=67.42 cpu=1.45 p99=3.91 wire=2.23 rss=32240 | cand thr=75.44 cpu=1.29 p99=3.92 wire=2.23 rss=32240\npair4 base thr=67.34 cpu=1.45 p99=3.88 wire=2.23 rss=32240 | cand thr=67.67 cpu=1.44 p99=3.94 wire=2.23 rss=32240\nbase thr_med 67.38 cpu_med 1.45 p50 3.68 p99_med 3.93 p99_mean 3.97\ncand thr_med 70.76 cpu_med 1.38 p50 3.44 p99_med 3.93 p99_mean 4.66\npaired thr cand/base median 0.995 wins 2 minmax 0.947 1.119\npair1 base thr=44.64 cpu=2.18 p99=8.56 wire=2.93 rss=59000 | cand thr=44.97 cpu=2.18 p99=8.94 wire=2.93 rss=56280\npair2 base thr=47.99 cpu=2.03 p99=8.21 wire=2.93 rss=59476 | cand thr=44.46 cpu=2.19 p99=9.51 wire=2.93 rss=56236\npair3 base thr=44.63 cpu=2.15 p99=9.33 wire=2.92 rss=60348 | cand thr=44.18 cpu=2.20 p99=9.01 wire=2.92 rss=57076\npair4 base thr=46.74 cpu=2.06 p99=9.96 wire=2.93 rss=58936 | cand thr=48.12 cpu=2.02 p99=8.32 wire=2.93 rss=56192\nbase thr_med 45.69 cpu_med 2.11 p50 4.99 p99_med 8.94 p99_mean 9.01\ncand thr_med 44.71 cpu_med 2.18 p50 5.11 p99_med 8.97 p99_mean 8.94\npaired thr cand/base median 0.999 wins 2 minmax 0.926 1.029\npair1 base thr=6.59 cpu=0.23 p99=0.88 wire=7.30 rss=32256 | cand thr=6.47 cpu=0.23 p99=0.90 wire=7.31 rss=32256\npair2 base thr=6.50 cpu=0.23 p99=0.97 wire=7.32 rss=32256 | cand thr=6.35 cpu=0.24 p99=0.99 wire=7.31 rss=32256\npair3 base thr=6.62 cpu=0.22 p99=0.91 wire=7.30 rss=32256 | cand thr=6.57 cpu=0.23 p99=0.88 wire=7.31 rss=32256\npair4 base thr=6.55 cpu=0.23 p99=0.90 wire=7.31 rss=32256 | cand thr=6.77 cpu=0.22 p99=0.85 wire=7.31 rss=32256\nbase thr_med 6.57 cpu_med 0.23 p50 0.54 p99_med 0.91 p99_mean 0.91\ncand thr_med 6.52 cpu_med 0.23 p50 0.54 p99_med 0.89 p99_mean 0.9\npaired thr cand/base median 0.987 wins 1 minmax 0.976 1.033",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797586367.3452473
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  },
+  {
+    "timestamp": "2026-12-18T09:33:24.501Z",
+    "ordinal": 25756,
+    "type": "response_item",
+    "payload": {
+      "type": "function_call_output",
+      "id": "fco_01a2887f-c495-77a0-bf53-865d9ddc431b",
+      "call_id": "call_00_qg78ku2vv3cpnmytvh3auyv4",
+      "output": "pair1 base thr=4.95 cpu=0.62 p99=7.27 wire=7.54 rss=32000 | cand thr=5.28 cpu=0.60 p99=5.02 wire=7.56 rss=32000\npair2 base thr=5.99 cpu=0.53 p99=4.38 wire=7.59 rss=32000 | cand thr=5.86 cpu=0.54 p99=3.98 wire=7.54 rss=32000\nbase thr_med 5.47 cpu_med 0.57 p50 2.59 p99_med 5.82 p99_mean 5.82\ncand thr_med 5.57 cpu_med 0.57 p50 2.68 p99_med 4.5 p99_mean 4.5\npaired thr cand/base median 1.023 wins 1 minmax 0.979 1.067\npair1 base thr=57.65 cpu=0.06 p99=0.26 wire=2.89 rss=32256 | cand thr=58.34 cpu=0.06 p99=0.26 wire=2.89 rss=32256\npair2 base thr=58.27 cpu=0.06 p99=0.26 wire=2.89 rss=32256 | cand thr=58.98 cpu=0.06 p99=0.24 wire=2.89 rss=32256\nbase thr_med 57.96 cpu_med 0.06 p50 0.12 p99_med 0.26 p99_mean 0.26\ncand thr_med 58.66 cpu_med 0.06 p50 0.12 p99_med 0.25 p99_mean 0.25\npaired thr cand/base median 1.012 wins 2 minmax 1.012 1.012",
+      "internal_chat_message_metadata_passthrough": {
+        "turn_id": "01a287fc-531e-7b33-b8d3-d1625d9da795",
+        "content_item_metadata": [
+          {
+            "provenance": {
+              "type": "tool",
+              "namespace": "functions"
+            },
+            "trae_source": {
+              "origin": {
+                "type": "toolResult",
+                "name": "Bash"
+              },
+              "disposition": "required",
+              "inclusion_basis": "Callable identity captured at tool dispatch"
+            }
+          }
+        ],
+        "create_time": 1797586404.5010538
+      }
+    },
+    "metadata": {
+      "client_authored": false,
+      "fallback_token_limit_override": 12000
+    }
+  }
+]

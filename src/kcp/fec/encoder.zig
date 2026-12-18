@@ -55,7 +55,7 @@ pub const Encoder = struct {
         var codec = shared orelse try Codec.init(allocator, config.data_shards, config.parity_shards);
         errdefer if (shared == null) codec.deinit();
         const shard_size = @as(usize, config.max_payload) + 2;
-        const shards = try allocator.alloc([]u8, codec.total());
+        const shards = try allocator.alloc([]u8, codec.data_shards);
         errdefer allocator.free(shards);
         for (shards) |*s| s.* = &.{};
         const frame = try allocator.alloc(u8, packet.header_size + shard_size + @sizeOf(policy.State));
@@ -74,7 +74,7 @@ pub const Encoder = struct {
         self.* = undefined;
     }
     fn ensureStorage(self: *Encoder, shard_len: usize) !void {
-        const total = self.codec.total();
+        const total = self.codec.data_shards;
         const current = if (self.storage.len > 0) self.storage.len / total else 0;
         if (current >= shard_len) return;
         const fresh = try self.allocator.alloc(u8, total * shard_len);
@@ -147,7 +147,7 @@ pub const Encoder = struct {
         const index = self.count;
         const shard_len = payload.len + 2;
         try self.ensureStorage(shard_len);
-        const stride = self.storage.len / self.codec.total();
+        const stride = self.storage.len / self.codec.data_shards;
         const shard = self.storage[index * stride ..][0..shard_len];
         std.mem.writeInt(u16, shard[0..2], @intCast(shard_len), .little);
         @memcpy(shard[2..][0..payload.len], payload);

@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "docs/evidence/kcp_leadership/2026-12-18/fec-on-demand-parity/native_condition_resources.py",
+    "docs/evidence/kcp_leadership/2026-12-18/fec-on-demand-parity/native-condition-followup/results.json"
+  ],
+  "exit_code": 0,
+  "result": "native-condition-followup-resources.json"
+}

@@ -25,6 +25,21 @@ pub fn pow(a: u8, n: usize) u8 {
     if (a == 0) return 0;
     return tables.exp[(@as(usize, tables.log[a]) * n) % 255];
 }
+pub fn setMul(coefficient: u8, input: []const u8, output: []u8) void {
+    if (coefficient == 0) {
+        @memset(output, 0);
+        return;
+    }
+    if (coefficient == 1) {
+        @memcpy(output, input);
+        return;
+    }
+    if (comptime @import("builtin").cpu.arch == .aarch64) {
+        @import("vector.zig").setMul(coefficient, input, output);
+        return;
+    }
+    for (input, output) |a, *b| b.* = mul(coefficient, a);
+}
 pub fn addMul(coefficient: u8, input: []const u8, output: []u8) void {
     if (coefficient == 0) return;
     if (coefficient == 1) {

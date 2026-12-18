@@ -1,0 +1,6 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"fec_policy":null}
+{"udp_batches":{"sent":28449,"received":2397,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":318553354,"p50_ns":3122234,"p99_ns":3429006,"sent_bytes":29345788,"received_bytes":29360887}
+MALLOC live=296 peak=3904544 allocs=82344 frees=82343 live_buckets: 9:296 peak_buckets: 5:8784 6:688 7:312 8:191352 9:856 10:3608 11:1760096 12:12328 13:1298168 14:39136 15:69592 16:129624 18:393184

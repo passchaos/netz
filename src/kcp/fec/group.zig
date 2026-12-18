@@ -70,7 +70,7 @@ pub const Group = struct {
         return self.data_bytes.?[offset..][0..length];
     }
     fn roundedCapacity(value: usize, maximum: usize) usize {
-        const rounded = (value + 1023) & ~@as(usize, 1023);
+        const rounded = (value + 255) & ~@as(usize, 255);
         return @min(maximum, @max(rounded, value));
     }
     fn ensureCapacity(self: *Group, needed: usize, hint: usize) !void {

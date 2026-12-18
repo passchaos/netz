@@ -1,5 +1,33 @@
 # KCP goal continuation
 
+## On-demand parity coding and receive storage checkpoint (2026-12-18)
+
+The encoder retains only data shards and codes selected parity rows directly
+into the output frame; decoder groups allocate on arrival and round byte
+capacity more closely. Framing, AEAD, parity contents, timing/retention guards,
+failed-output indices and all 73 original offsets remain unchanged (Owner 848,
+Peer 4960, Encoder 176, Node 64, Registry 48, Context 3584). Debug 318 and
+ReleaseFast/official-C 322 tests, public authenticated FEC echo and mixed
+old/new transfers pass. All 2,672 primary/followup transfers pass independent
+checks. N256/FEC sixteen-pair RSS gains are p64 shared 1.0635 and isolated
+1.0307, p1024 shared 1.0743 and isolated 1.0454; p1024 shared medians are
+35,794 to 33,318 KiB and isolated 58,588 to 55,976 KiB. All 16 targeted scaling
+throughput intervals cross; p99/p50/CPU each have 1 win and 15 crossing, so
+primary p99/p50 losses do not persist. Fixed-native impaired bulk proves
+reorder5 throughput 1.0546 and crosses the other four links. Go scaling has
+32/32 throughput/p50/RSS, 22/32 p99, CPU 30/0/2 and wire 16 wins/16 losses.
+Retained costs: burst3 echo CPU 0.9219, small single-peer RSS and N8 wire costs,
+RTT20/p1024 echo RSS 16 KiB (an earlier larger step did not reproduce), burst3
+Go bulk throughput 0.8738 and burst3/reorder5 Go wire losses, FEC-off wire
+losses and the remaining service/pacing/adaptation/security/lifecycle/resource/
+reference gates. See
+[on-demand parity evidence](../evidence/kcp_leadership/2026-12-18/fec-on-demand-parity/README.md).
+
+The complete strongest-KCP objective stays active. Next close impaired bulk
+throughput/wire and FEC-off wire gaps, refine the retained small CPU/RSS costs,
+and continue official ikcp/QUIC production, pacing/adaptation and the full
+current-platform requirements in ACCEPTANCE.md.
+
 ## Burst-safe deferred full-parity FEC checkpoint (2026-12-18)
 
 Deferred partial-group batching no longer requires `remote_gap < 2`; bursty

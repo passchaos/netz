@@ -574,3 +574,26 @@ N256/FEC1024 RSS above older baselines. See
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+
+On-demand FEC parity coding additionally passes 318 Debug and 322
+ReleaseFast/official-C tests, public authenticated FEC echo, all hot-state
+layout checks and actual mixed old/new transfers (64). The encoder retains
+only data columns and codes each selected row into the output frame; decoder
+storage grows on arrival with finer capacity rounding. Framing, AEAD, parity,
+retention/ACK guards, failed-output index consumption and all 73 original
+offsets stay unchanged. All 2,672 primary/followup transfers pass independent
+checks. N256/FEC sixteen-pair RSS wins all four rows (p64 shared/isolated
+1.0635/1.0307, p1024 1.0743/1.0454); p1024 shared is 35,794 to 33,318 KiB and
+isolated 58,588 to 55,976 KiB. All sixteen targeted native throughput intervals
+cross; p50/p99/CPU each have one win and fifteen crossing, so primary p50/p99
+losses do not repeat. Native impaired bulk wins reorder5 1.0546 and crosses
+the other four conditions. Go scaling has throughput/p50/RSS 32/32 wins,
+p99 22/32, CPU 30/0/2 and unchanged wire 16/16; stock-Go CPU/RSS wins 13/13.
+Retained costs include burst3 echo CPU 0.9219, tiny N1/FEC0 RSS and N8 wire
+costs, 16 KiB RTT20/p1024 echo RSS (the earlier larger step did not repeat),
+burst3 Go bulk throughput 0.8738, burst3/reorder5 Go wire and FEC-off wire
+losses. See [complete on-demand parity evidence](../evidence/kcp_leadership/2026-12-18/fec-on-demand-parity/README.md).
+The whole strongest-KCP objective remains active, including every outstanding
+current-platform service, functionality, pacing/adaptation, security,
+lifecycle, resource and reference requirement above.

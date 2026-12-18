@@ -1,0 +1,6 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":256}}
+{"udp_batches":{"sent":32231,"received":6258,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":481850647,"p50_ns":4453921,"p99_ns":7725376,"sent_bytes":38788706,"received_bytes":38997085}
+MALLOC live=296 peak=11390696 allocs=96660 frees=96659 buckets: 5:36984 6:314040 7:339128 8:4293880 9:856 10:144920 11:55181864 12:653352 13:1302544 14:35795536 15:69608 16:129624 18:393184

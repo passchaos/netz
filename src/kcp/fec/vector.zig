@@ -19,6 +19,30 @@ fn lookup(table: Vector, indexes: Vector) Vector {
           [indexes] "w" (indexes),
     );
 }
+pub fn setMul(coefficient: u8, input: []const u8, output: []u8) void {
+    std.debug.assert(input.len == output.len);
+    if (coefficient == 0) {
+        @memset(output, 0);
+        return;
+    }
+    if (coefficient == 1) {
+        @memcpy(output, input);
+        return;
+    }
+    var offset: usize = 0;
+    if (comptime builtin.cpu.arch == .aarch64) {
+        const low: Vector = @bitCast(products[coefficient][0]);
+        const high: Vector = @bitCast(products[coefficient][1]);
+        while (offset + 16 <= input.len) : (offset += 16) {
+            const source: Vector = @bitCast(input[offset..][0..16].*);
+            const indexes: Vector = source & @as(Vector, @splat(15));
+            const upper: Vector = source >> @as(@Vector(16, u3), @splat(4));
+            const encoded: [16]u8 = @bitCast(lookup(low, indexes) ^ lookup(high, upper));
+            @memcpy(output[offset..][0..16], &encoded);
+        }
+    }
+    for (input[offset..], output[offset..]) |byte, *target| target.* = gf.mul(coefficient, byte);
+}
 pub fn addMul(coefficient: u8, input: []const u8, output: []u8) void {
     std.debug.assert(input.len == output.len);
     if (coefficient == 0) return;
