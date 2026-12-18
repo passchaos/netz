@@ -19,7 +19,7 @@ const Count = struct {
         return base.netSend(userdata, handle, messages, flags);
     }
 };
-test "zero-gap receiver report enables proportional partial runtime parity and a gap restores full parity" {
+test "zero-gap and single-gap reports enable proportional partial runtime parity and a multi-gap restores full parity" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
     defer backend.deinit();
     const io = backend.io();
@@ -70,15 +70,31 @@ test "zero-gap receiver report enables proportional partial runtime parity and a
     try std.testing.expectEqual(@as(usize, 0), peer.encoder.?.count);
 
     try fixture.deliver(.pong, &wire.report(id, 1), next + 6);
-    try std.testing.expectEqual(@as(u8, 0), state.partial.clean);
+    try std.testing.expectEqual(@as(u8, 32), state.partial.clean);
     try std.testing.expectEqual(@as(u8, 1), state.feedback.remote_gap);
+    peer.encoder.?.acknowledge(2);
     const last = next + 30;
     fixture.endpoint.impl.operation_now_ms = last;
     peer.session.current = @truncate(last);
     try peer.session.send("z");
     try peer.session.flush();
+    state.partial.last_at = @truncate(last);
     Count.fec_packets = 0;
     try peer.tick(last + 5);
+    try std.testing.expectEqual(@as(usize, 1), Count.fec_packets);
+    try std.testing.expectEqual(@as(usize, 0), peer.encoder.?.count);
+
+    try fixture.deliver(.pong, &wire.report(id, 2), last + 6);
+    try std.testing.expectEqual(@as(u8, 0), state.partial.clean);
+    try std.testing.expectEqual(@as(u8, 2), state.feedback.remote_gap);
+    peer.encoder.?.acknowledge(3);
+    const final = last + 30;
+    fixture.endpoint.impl.operation_now_ms = final;
+    peer.session.current = @truncate(final);
+    try peer.session.send("w");
+    try peer.session.flush();
+    Count.fec_packets = 0;
+    try peer.tick(final + 5);
     try std.testing.expectEqual(@as(usize, 3), Count.fec_packets);
     try std.testing.expectEqual(@as(usize, 0), peer.encoder.?.count);
 }
@@ -145,4 +161,20 @@ test "short-RTT progress qualifies partial link history without spacing RTT requ
     try std.testing.expectEqual(@as(u8, 32), state.partial.clean);
     try std.testing.expect(state.partial.qualified(@truncate(fixture.endpoint.impl.operation_now_ms)));
     try std.testing.expectEqual(@as(u8, 32), state.link.clean);
+}
+
+test "retention-safe stability accepts reorder jitter and rejects exhausted retention" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    var fixture = try Fixture.init(backend.io(), true);
+    defer fixture.deinit();
+    const peer = fixture.peer;
+    peer.session.rtt_sampled = true;
+    peer.session.smoothed_rtt = 20;
+    peer.session.rtt_variance = 12;
+    try std.testing.expect(@import("parity.zig").stable(&peer.session, &peer.encoder.?, &peer.decoder.?));
+    peer.session.rtt_variance = 40;
+    try std.testing.expect(!@import("parity.zig").stable(&peer.session, &peer.encoder.?, &peer.decoder.?));
+    peer.session.rtt_sampled = false;
+    try std.testing.expect(!@import("parity.zig").stable(&peer.session, &peer.encoder.?, &peer.decoder.?));
 }

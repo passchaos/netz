@@ -1,5 +1,49 @@
 # KCP goal continuation
 
+## Reorder-aware FEC loss reports and single-gap tolerance checkpoint (2026-12-18)
+
+Receiver feedback now tracks a bounded 256-record receive bitmap that lets
+reordered arrivals fill holes, reports the largest contiguous missing run with
+a one-record allowance for a run starting inside the recent 8-record guard,
+and keeps recent holes across queries while discarding reported older history.
+A single-gap report no longer resets partial qualification or deferred
+batching; only a multi-gap report resets partial/deferral and triggers
+recovery, while adaptive partial parity still sends at least one parity shard
+and keeps the at-most-one-unacknowledged guard. Stability qualification also
+accepts higher scheduling variance when the RTT margin plus one group age fits
+receiver retention. Packet/AEAD/KCP/FEC wire formats, `Owner=848`, `Peer=4960`,
+`Encoder=176` and all 73 original offsets are unchanged; feedback records keep
+their existing query/report wire shape. 315 Debug and 319
+ReleaseFast/official-C tests, public authenticated FEC echo, both optimized
+peers, layout and actual mixed old/new transfers pass. All 2,032 primary and
+followup transfers pass independent checks; intermediate and rejected attempts
+are preserved. Echo sent bytes are 8 wins/0 losses/4 crossing primary and
+4/0/2 in sixteen-pair followup; RTT20-loss1 p64 p99 primary loss `0.8436` did
+not persist as significant in followup (`0.839` crossing), retaining an
+unfavorable median. Stock-Go echo wire now has RTT20 `8.260` vs Go `8.905`
+(win `1.078`), loss1 `8.538` vs `8.953` (`1.049` crossing, previously `0.808`
+loss), reorder5 `9.058` vs `8.960` (`1.006` crossing, previously `0.5542`
+loss) and burst3 `13.907` vs `9.387` (`0.672` loss, improved from `0.6376`),
+with burst3 p99 win `2.741`. Native scaling primary is throughput 2/0/30,
+p99 3/0/29, wire 0/1/31 (tiny N8/FEC isolated `0.9994`); N8/FEC followup
+retains p50 `0.984` and N256/FEC1024 isolated RSS loss did not repeat. Go
+scaling keeps 30/32 throughput, 32/32 p50/CPU/RSS, 13/32 p99 wins and 16/24
+wire. Stock-Go service has CPU/RSS 13/13 wins, p50 3/0/4, p99 2/0/5,
+throughput 1/2/3 and wire 6/3/4; impaired bulk followup has reorder5
+throughput win `1.096`, RTT20 `0.962` and burst3 `0.834` losses, loss1 `0.946`
+crossing, while direct fixed-native impaired bulk followup crosses all four
+conditions (burst3 `0.9278` unfavorable median). Retained costs: burst3
+echo/bulk wire and RTT20/burst3 bulk throughput versus Go, RTT20-loss1 p64
+p99 medians and elapsed, N8/FEC isolated p64 p50, FEC-off Go wire losses, and
+N256/FEC1024 RSS above older baselines. See
+[reorder-aware feedback evidence](../evidence/kcp_leadership/2026-12-18/fec-reorder-feedback/README.md).
+
+The whole strongest-KCP objective stays active. Next reduce burst3 echo/bulk
+wire and RTT20/burst3 bulk throughput versus Go, FEC-off Go wire losses, the
+N8/FEC p50 cost and N256/FEC1024 RSS, refine RTT20-loss1 p99 tradeoffs, and
+continue pacing/adaptation, official ikcp/QUIC production comparisons and every
+current-platform security/lifecycle/resource/service gate in ACCEPTANCE.md.
+
 ## Negotiated compact authenticated header checkpoint (2026-12-18)
 
 New peers negotiate a 17-byte compact authenticated packet header through the

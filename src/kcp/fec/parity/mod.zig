@@ -101,7 +101,7 @@ fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !v
     complete(self, state);
 }
 fn cleanDeferredPartial(self: *const Encoder, state: *align(1) const policy.State, now_ms: u32) bool {
-    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap != 0) return false;
+    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap >= 2) return false;
     if (self.count == 0 or self.count >= self.config.data_shards) return false;
     const age = packet.diff(now_ms, state.partial.last_at);
     if (age < 0 or age > 1000) return false;

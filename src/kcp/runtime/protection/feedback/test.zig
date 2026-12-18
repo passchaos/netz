@@ -21,6 +21,7 @@ test "authenticated receiver reports missing records and caches the worst duplic
     try std.testing.expectEqual(@as(u8, 0), wire.decode(response.bytes).?.report.gap);
     var skipped: [1280]u8 = undefined;
     for (0..3) |_| _ = try fixture.remote.seal(&skipped, .ping, &.{});
+    for (0..20) |_| try fixture.deliver(.pong, &.{}, 1);
     try fixture.deliver(.ping, &request, 1);
     response = try fixture.response();
     try std.testing.expectEqual(@as(u8, 3), wire.decode(response.bytes).?.report.gap);
@@ -30,6 +31,36 @@ test "authenticated receiver reports missing records and caches the worst duplic
     const fresh = wire.query(2);
     try fixture.deliver(.ping, &fresh, 3);
     response = try fixture.response();
+    try std.testing.expectEqual(@as(u8, 0), wire.decode(response.bytes).?.report.gap);
+}
+test "reordered authenticated records do not report loss" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    var fixture = try Fixture.init(backend.io(), true);
+    defer fixture.deinit();
+    const request = wire.query(1);
+    try fixture.deliver(.ping, &request, 0);
+    _ = try fixture.response();
+    var packet: [1280]u8 = undefined;
+    const delayed = try fixture.remote.seal(&packet, .pong, &.{});
+    var sealed: [20][1280]u8 = undefined;
+    var lengths: [20]usize = undefined;
+    for (&sealed, &lengths) |*slot, *len| {
+        const bytes = try fixture.remote.seal(slot, .pong, &.{});
+        len.* = bytes.len;
+    }
+    fixture.endpoint.impl.operation_now_ms = 1;
+    _ = try fixture.peer.input(try fixture.peer.keys.open(fixture.endpoint.impl.plain, sealed[3][0..lengths[3]]));
+    for (0..20) |i| {
+        if (i == 3) continue;
+        fixture.endpoint.impl.operation_now_ms = 1;
+        _ = try fixture.peer.input(try fixture.peer.keys.open(fixture.endpoint.impl.plain, sealed[i][0..lengths[i]]));
+    }
+    fixture.endpoint.impl.operation_now_ms = 1;
+    _ = try fixture.peer.input(try fixture.peer.keys.open(fixture.endpoint.impl.plain, delayed));
+    const fresh = wire.query(2);
+    try fixture.deliver(.ping, &fresh, 2);
+    const response = try fixture.response();
     try std.testing.expectEqual(@as(u8, 0), wire.decode(response.bytes).?.report.gap);
 }
 test "empty, unknown-version and non-FEC pings retain legacy empty pong behavior" {

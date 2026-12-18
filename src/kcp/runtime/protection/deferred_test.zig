@@ -120,7 +120,7 @@ test "new data in a deferred group recomputes the ACK deadline and batches" {
     try std.testing.expectEqual(@as(usize, 0), fixture.peer.encoder.?.count);
 }
 
-test "retransmission and receiver gap clear deferral and restore full parity" {
+test "retransmission and multi-gap clear deferral while a single gap preserves it" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
     defer backend.deinit();
     var fixture: Fixture = .{};
@@ -144,12 +144,29 @@ test "retransmission and receiver gap clear deferral and restore full parity" {
     const state = policy.state(second.peer.encoder.?.frame);
     state.feedback.start(0, @truncate(start));
     const id = state.feedback.attempt(@truncate(start), 30).?;
-    feedback.report(second.peer, &feedback_wire.report(id, 1), @truncate(start + 6));
-    try std.testing.expectEqual(@as(u8, 1), state.feedback.remote_gap);
+    feedback.report(second.peer, &feedback_wire.report(id, 2), @truncate(start + 6));
+    try std.testing.expectEqual(@as(u8, 2), state.feedback.remote_gap);
     try std.testing.expect(state.defer_at == null);
     try second.peer.tick(start + 6);
     try std.testing.expectEqual(@as(usize, 3), Count.fec_packets);
     try std.testing.expectEqual(@as(usize, 0), second.peer.encoder.?.count);
+
+    var third: Fixture = .{};
+    try third.init(backend.io());
+    defer third.deinit();
+    _ = try third.connection.sendWithTimeout("x", .fromSeconds(1));
+    const begin: u64 = third.peer.encoder.?.first_at.?;
+    try third.peer.tick(begin + 5);
+    const single = policy.state(third.peer.encoder.?.frame);
+    single.feedback.start(0, @truncate(begin));
+    const single_id = single.feedback.attempt(@truncate(begin), 30).?;
+    feedback.report(third.peer, &feedback_wire.report(single_id, 1), @truncate(begin + 6));
+    try std.testing.expectEqual(@as(u8, 1), single.feedback.remote_gap);
+    try std.testing.expect(single.defer_at != null);
+    const before = Count.fec_packets;
+    try third.peer.tick(begin + 6);
+    try std.testing.expectEqual(before, Count.fec_packets);
+    try std.testing.expect(single.defer_at != null);
 }
 
 test "multiple unacknowledged records retain full configured parity at the deadline" {

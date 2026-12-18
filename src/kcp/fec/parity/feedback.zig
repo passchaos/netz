@@ -1,9 +1,16 @@
 //! Bounded directional loss reports carried by authenticated control records.
 const wire = @import("../../wire.zig");
+const window_bits = 256;
+const word_count = window_bits / 64;
+/// A run starting inside this recent sequence distance may still contain a
+/// reordered packet in flight, so one missing record is tolerated; longer
+/// runs still report the burst beyond that allowance.
+const guard_bits = 8;
 pub const State = struct {
     highest_received: u64 = 0,
+    history_start: u64 = 0,
+    received_mask: [word_count]u64 = @splat(0),
     received_any: bool = false,
-    maximum_gap: u8 = 0,
     received_query: u32 = 0,
     queried_any: bool = false,
     cached_gap: u8 = 0,
@@ -20,22 +27,105 @@ pub const State = struct {
     cooling: bool = false,
     allowed_at: u32 = 0,
 
+    fn shift(self: *align(1) State, delta: usize) void {
+        if (delta >= window_bits) {
+            self.received_mask = @splat(0);
+            self.received_mask[0] = 1;
+            return;
+        }
+        const word_shift = delta / 64;
+        const bit_shift: u6 = @intCast(delta % 64);
+        var out: [word_count]u64 = @splat(0);
+        if (bit_shift == 0) {
+            var i = word_shift;
+            while (i < word_count) : (i += 1) out[i] = self.received_mask[i - word_shift];
+        } else {
+            const inverse: u6 = @intCast(64 - @as(u7, bit_shift));
+            var i = word_shift;
+            while (i < word_count) : (i += 1) {
+                const source = i - word_shift;
+                var value = self.received_mask[source] << bit_shift;
+                if (source > 0) value |= self.received_mask[source - 1] >> inverse;
+                out[i] = value;
+            }
+        }
+        out[0] |= 1;
+        self.received_mask = out;
+    }
+    fn currentGap(self: *align(1) const State) u8 {
+        if (!self.received_any) return 0;
+        const span = self.highest_received - self.history_start;
+        const max_distance: usize = @intCast(@min(span, window_bits - 1));
+        var best: u8 = 0;
+        var run: u8 = 0;
+        var run_start: usize = 0;
+        var i: usize = 1;
+        while (i <= max_distance) : (i += 1) {
+            const word = self.received_mask[i / 64];
+            if (((word >> @intCast(i % 64)) & 1) != 0) {
+                if (run > 0) {
+                    const candidate = if (run_start < guard_bits) run -| 1 else run;
+                    if (candidate > best) best = candidate;
+                    run = 0;
+                }
+            } else {
+                if (run == 0) run_start = i;
+                run +|= 1;
+            }
+        }
+        // Every position up to the tracked history start is known, so a
+        // trailing run at that boundary is missing rather than unknown.
+        if (run > 0) {
+            const candidate = if (run_start < guard_bits) run -| 1 else run;
+            if (candidate > best) best = candidate;
+        }
+        return best;
+    }
     pub fn receive(self: *align(1) State, number: u64) void {
-        const gap = if (!self.received_any) number else if (number > self.highest_received) number - self.highest_received - 1 else return;
-        self.maximum_gap = @max(self.maximum_gap, @as(u8, @intCast(@min(gap, 255))));
-        self.highest_received = number;
-        self.received_any = true;
+        if (!self.received_any) {
+            self.highest_received = number;
+            self.history_start = number;
+            self.received_mask = @splat(0);
+            self.received_mask[0] = 1;
+            self.received_any = true;
+            return;
+        }
+        if (number > self.highest_received) {
+            const delta: usize = @intCast(@min(number - self.highest_received, window_bits));
+            self.shift(delta);
+            self.highest_received = number;
+            return;
+        }
+        if (number < self.history_start) return;
+        const distance = self.highest_received - number;
+        if (distance < window_bits) {
+            self.received_mask[@intCast(distance / 64)] |= @as(u64, 1) << @intCast(distance % 64);
+        }
+    }
+    /// Reported older history is discarded, while recent holes remain tracked
+    /// so a reordered packet can fill them and a real loss is reported once it
+    /// ages past the reorder guard.
+    fn retainRecent(self: *align(1) State) void {
+        if (!self.received_any) return;
+        const retained: u64 = @min(self.highest_received, guard_bits - 1);
+        const floor = self.highest_received - retained;
+        if (floor > self.history_start) self.history_start = floor;
+        self.received_mask[0] &= (@as(u64, 1) << @intCast(guard_bits)) - 1;
+        self.received_mask[1] = 0;
+        self.received_mask[2] = 0;
+        self.received_mask[3] = 0;
     }
     pub fn query(self: *align(1) State, id: u32) ?u8 {
+        const gap = self.currentGap();
         if (!self.queried_any or wire.diff(id, self.received_query) > 0) {
             self.received_query = id;
             self.queried_any = true;
-            self.cached_gap = self.maximum_gap;
+            self.cached_gap = gap;
         } else if (id == self.received_query) {
             // A lost reply must never turn an already reported burst into zero.
-            self.cached_gap = @max(self.cached_gap, self.maximum_gap);
+            self.cached_gap = @max(self.cached_gap, gap);
         } else return null;
-        self.maximum_gap = 0;
+        self.retainRecent();
         return self.cached_gap;
     }
     pub fn ready(self: *align(1) const State, prefix: u32, now_ms: u32) bool {
@@ -44,12 +134,12 @@ pub const State = struct {
         return self.reported and !self.pending and self.remote_gap < 2 and
             progress >= 0 and progress < 32 and age >= 0 and age <= 1000;
     }
-    /// Adaptive partial parity retains a zero-gap report for its bounded age;
+    /// Adaptive partial parity retains a single-gap report for its bounded age;
     /// retransmission invalidation still requires a fresh report after loss.
     pub fn partialReady(self: *align(1) const State, prefix: u32, now_ms: u32) bool {
         const progress = wire.diff(prefix, self.report_prefix);
         const age = wire.diff(now_ms, self.probe_at);
-        return self.reported and !self.pending and self.remote_gap == 0 and
+        return self.reported and !self.pending and self.remote_gap < 2 and
             progress >= 0 and age >= 0 and age <= 1000;
     }
     pub fn allowed(self: *align(1) State, now_ms: u32) bool {

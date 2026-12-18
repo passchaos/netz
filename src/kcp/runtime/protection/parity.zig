@@ -8,12 +8,21 @@ const parity = @import("../../fec/parity/mod.zig");
 fn delay(rtt: u32, variance: u32, retained_ms: u32, age_ms: u32) u32 {
     return @min(rtt +| variance *| 2, (retained_ms -| age_ms) / 2);
 }
+/// Low scheduling variance is stable; larger variance stays eligible only
+/// when the RTT margin plus one group age still fits receiver retention.
+pub fn stable(session: *const Session, encoder: *const fec.Encoder, decoder: ?*const fec.Decoder) bool {
+    if (!session.rtt_sampled) return false;
+    if (session.rtt_variance <= encoder.config.max_group_age_ms) return true;
+    const target = decoder orelse return false;
+    const margin = session.smoothed_rtt +| session.rtt_variance *| 2;
+    return margin +| encoder.config.max_group_age_ms <= target.config.max_age_ms;
+}
 fn deferPartial(encoder: *fec.Encoder, session: *const Session, decoder: *const fec.Decoder, state: *align(1) policy.State, now_ms: u32) !bool {
     if (encoder.count == 0 or encoder.parity_ready or encoder.count >= encoder.config.data_shards) {
         state.defer_at = null;
         return false;
     }
-    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap != 0 or session.rtt_variance > encoder.config.max_group_age_ms) {
+    if (!state.partial.enabled or state.link.clean < 2 or state.partial.clean < 2 or state.feedback.remote_gap >= 2 or !stable(session, encoder, decoder)) {
         state.defer_at = null;
         return false;
     }
@@ -72,14 +81,14 @@ pub fn update(encoder: *fec.Encoder, session: *const Session, decoder: *const fe
     }
     if (encoder.count == 0) return;
     if (!session.rtt_sampled) return encoder.update(now_ms);
-    if (session.rtt_variance > encoder.config.max_group_age_ms) {
+    if (!stable(session, encoder, decoder)) {
         state.link.clear();
         state.tail_at = null;
         state.defer_at = null;
         return encoder.update(now_ms);
     }
     if (try deferPartial(encoder, session, decoder, state, now_ms)) return;
-    if (state.feedback.remote_gap == 0 and parity.partialEligible(encoder, state, now_ms)) return encoder.update(now_ms);
+    if (parity.partialEligible(encoder, state, now_ms)) return encoder.update(now_ms);
     if (!state.link.ready(now_ms) or !state.feedback.ready(session.send_una, now_ms)) return encoder.update(now_ms);
     const age = wire.diff(now_ms, encoder.first_at.?);
     const spacing = if (age >= 0) delay(session.smoothed_rtt, session.rtt_variance, decoder.config.max_age_ms, @intCast(age)) else 0;

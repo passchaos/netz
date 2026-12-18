@@ -1,20 +1,59 @@
 const std = @import("std");
 const State = @import("feedback.zig").State;
-test "directional record gaps and duplicate queries retain the worst observation" {
+test "reordered records fill gaps while persistent holes report the worst run" {
     var state: State = .{};
-    state.receive(0);
-    state.receive(1);
-    state.receive(5);
-    state.receive(3);
-    try std.testing.expectEqual(@as(u64, 5), state.highest_received);
-    try std.testing.expectEqual(@as(u8, 3), state.query(1).?);
-    state.receive(8);
-    try std.testing.expectEqual(@as(u8, 3), state.query(1).?);
+    for (0..10) |i| state.receive(i);
     state.receive(12);
-    try std.testing.expectEqual(@as(u8, 3), state.query(2).?);
-    try std.testing.expect(state.query(1) == null);
-    try std.testing.expectEqual(@as(u8, 3), state.query(2).?);
+    state.receive(13);
+    state.receive(11);
+    state.receive(10);
+    for (14..80) |i| state.receive(i);
+    try std.testing.expectEqual(@as(u64, 79), state.highest_received);
+    try std.testing.expectEqual(@as(u8, 0), state.query(1).?);
+    for (80..90) |i| state.receive(i);
+    state.receive(92);
+    state.receive(93);
+    state.receive(94);
+    for (96..131) |i| state.receive(i);
+    try std.testing.expectEqual(@as(u8, 2), state.query(2).?);
+    state.receive(90);
+    state.receive(91);
+    state.receive(95);
+    try std.testing.expectEqual(@as(u8, 2), state.query(2).?);
     try std.testing.expectEqual(@as(u8, 0), state.query(3).?);
+    try std.testing.expect(state.query(1) == null);
+    try std.testing.expectEqual(@as(u8, 0), state.query(3).?);
+}
+test "recent in-flight holes inside the reorder guard are not reported" {
+    var state: State = .{};
+    for (0..41) |i| state.receive(i);
+    state.receive(43);
+    try std.testing.expectEqual(@as(u8, 1), state.query(1).?);
+    state.receive(41);
+    state.receive(42);
+    for (44..80) |i| state.receive(i);
+    try std.testing.expectEqual(@as(u8, 0), state.query(2).?);
+}
+test "unfilled recent holes are reported after aging past the reorder guard" {
+    var state: State = .{};
+    for (0..41) |i| state.receive(i);
+    state.receive(42);
+    try std.testing.expectEqual(@as(u8, 0), state.query(1).?);
+    for (43..71) |i| state.receive(i);
+    try std.testing.expectEqual(@as(u8, 1), state.query(2).?);
+}
+test "a burst crossing the reorder guard still reports multiple missing records" {
+    var state: State = .{};
+    for (0..41) |i| state.receive(i);
+    state.receive(44);
+    try std.testing.expectEqual(@as(u8, 2), state.query(1).?);
+}
+test "holes older than the reorder guard are reported" {
+    var state: State = .{};
+    for (0..41) |i| state.receive(i);
+    state.receive(42);
+    for (43..65) |i| state.receive(i);
+    try std.testing.expectEqual(@as(u8, 1), state.query(1).?);
 }
 test "feedback requires a sent matching query and cannot downgrade a burst report" {
     var state: State = .{};
@@ -40,7 +79,7 @@ test "feedback requires a sent matching query and cannot downgrade a burst repor
     try std.testing.expect(state.report(next, 0, 210));
     try std.testing.expect(state.ready(64, 210));
 }
-test "partial report freshness retains bounded age and zero gap beyond spacing window" {
+test "partial report freshness retains bounded age and single-gap tolerance" {
     var state: State = .{};
     state.start(0, 0);
     const id = state.sent_query;
@@ -51,6 +90,8 @@ test "partial report freshness retains bounded age and zero gap beyond spacing w
     try std.testing.expect(state.partialReady(1000, 1000));
     try std.testing.expect(!state.partialReady(64, 1001));
     state.remote_gap = 1;
+    try std.testing.expect(state.partialReady(64, 20));
+    state.remote_gap = 2;
     try std.testing.expect(!state.partialReady(64, 20));
 }
 test "three feedback attempts suspend retries and clock/query wrap preserve bounds" {
@@ -68,8 +109,11 @@ test "three feedback attempts suspend retries and clock/query wrap preserve boun
     try std.testing.expect(state.allowed(1079));
     try std.testing.expect(state.report(id, 0, 80));
     try std.testing.expect(state.ready(2, 80));
+    for (0..41) |i| {
+        if (i == 20 or i == 21) continue;
+        state.receive(i);
+    }
     state.queried_any = true;
     state.received_query = std.math.maxInt(u32);
-    state.maximum_gap = 2;
     try std.testing.expectEqual(@as(u8, 2), state.query(0).?);
 }

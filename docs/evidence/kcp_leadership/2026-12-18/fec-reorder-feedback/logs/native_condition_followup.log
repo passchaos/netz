@@ -1,0 +1,311 @@
+RUN rtt20 pair=1 baseline
+PASS baseline 1.052 MiB/s
+RUN rtt20 pair=1 candidate
+PASS candidate 1.073 MiB/s
+RUN rtt20 pair=2 candidate
+PASS candidate 1.070 MiB/s
+RUN rtt20 pair=2 baseline
+PASS baseline 1.049 MiB/s
+RUN rtt20 pair=3 baseline
+PASS baseline 1.073 MiB/s
+RUN rtt20 pair=3 candidate
+PASS candidate 1.072 MiB/s
+RUN rtt20 pair=4 candidate
+PASS candidate 1.053 MiB/s
+RUN rtt20 pair=4 baseline
+PASS baseline 1.056 MiB/s
+RUN rtt20 pair=5 baseline
+PASS baseline 1.067 MiB/s
+RUN rtt20 pair=5 candidate
+PASS candidate 1.068 MiB/s
+RUN rtt20 pair=6 candidate
+PASS candidate 1.060 MiB/s
+RUN rtt20 pair=6 baseline
+PASS baseline 1.070 MiB/s
+RUN rtt20 pair=7 baseline
+PASS baseline 1.064 MiB/s
+RUN rtt20 pair=7 candidate
+PASS candidate 1.065 MiB/s
+RUN rtt20 pair=8 candidate
+PASS candidate 1.065 MiB/s
+RUN rtt20 pair=8 baseline
+PASS baseline 1.064 MiB/s
+RUN rtt20 pair=9 baseline
+PASS baseline 1.075 MiB/s
+RUN rtt20 pair=9 candidate
+PASS candidate 1.069 MiB/s
+RUN rtt20 pair=10 candidate
+PASS candidate 1.061 MiB/s
+RUN rtt20 pair=10 baseline
+PASS baseline 1.073 MiB/s
+RUN rtt20 pair=11 baseline
+PASS baseline 0.994 MiB/s
+RUN rtt20 pair=11 candidate
+PASS candidate 1.055 MiB/s
+RUN rtt20 pair=12 candidate
+PASS candidate 1.072 MiB/s
+RUN rtt20 pair=12 baseline
+PASS baseline 1.046 MiB/s
+RUN rtt20 pair=13 baseline
+PASS baseline 1.020 MiB/s
+RUN rtt20 pair=13 candidate
+PASS candidate 1.060 MiB/s
+RUN rtt20 pair=14 candidate
+PASS candidate 1.051 MiB/s
+RUN rtt20 pair=14 baseline
+PASS baseline 1.057 MiB/s
+RUN rtt20 pair=15 baseline
+PASS baseline 1.064 MiB/s
+RUN rtt20 pair=15 candidate
+PASS candidate 1.035 MiB/s
+RUN rtt20 pair=16 candidate
+PASS candidate 1.046 MiB/s
+RUN rtt20 pair=16 baseline
+PASS baseline 1.046 MiB/s
+RUN rtt20_loss1 pair=1 baseline
+PASS baseline 0.671 MiB/s
+RUN rtt20_loss1 pair=1 candidate
+PASS candidate 0.612 MiB/s
+RUN rtt20_loss1 pair=2 candidate
+PASS candidate 0.840 MiB/s
+RUN rtt20_loss1 pair=2 baseline
+PASS baseline 0.765 MiB/s
+RUN rtt20_loss1 pair=3 baseline
+PASS baseline 0.844 MiB/s
+RUN rtt20_loss1 pair=3 candidate
+PASS candidate 0.889 MiB/s
+RUN rtt20_loss1 pair=4 candidate
+PASS candidate 0.615 MiB/s
+RUN rtt20_loss1 pair=4 baseline
+PASS baseline 0.665 MiB/s
+RUN rtt20_loss1 pair=5 baseline
+PASS baseline 0.850 MiB/s
+RUN rtt20_loss1 pair=5 candidate
+PASS candidate 0.848 MiB/s
+RUN rtt20_loss1 pair=6 candidate
+PASS candidate 1.050 MiB/s
+RUN rtt20_loss1 pair=6 baseline
+PASS baseline 1.050 MiB/s
+RUN rtt20_loss1 pair=7 baseline
+PASS baseline 0.695 MiB/s
+RUN rtt20_loss1 pair=7 candidate
+PASS candidate 0.759 MiB/s
+RUN rtt20_loss1 pair=8 candidate
+PASS candidate 0.784 MiB/s
+RUN rtt20_loss1 pair=8 baseline
+PASS baseline 0.819 MiB/s
+RUN rtt20_loss1 pair=9 baseline
+PASS baseline 0.927 MiB/s
+RUN rtt20_loss1 pair=9 candidate
+PASS candidate 0.807 MiB/s
+RUN rtt20_loss1 pair=10 candidate
+PASS candidate 0.702 MiB/s
+RUN rtt20_loss1 pair=10 baseline
+PASS baseline 0.677 MiB/s
+RUN rtt20_loss1 pair=11 baseline
+PASS baseline 0.788 MiB/s
+RUN rtt20_loss1 pair=11 candidate
+PASS candidate 0.817 MiB/s
+RUN rtt20_loss1 pair=12 candidate
+PASS candidate 0.949 MiB/s
+RUN rtt20_loss1 pair=12 baseline
+PASS baseline 0.907 MiB/s
+RUN rtt20_loss1 pair=13 baseline
+PASS baseline 0.794 MiB/s
+RUN rtt20_loss1 pair=13 candidate
+PASS candidate 0.973 MiB/s
+RUN rtt20_loss1 pair=14 candidate
+PASS candidate 0.794 MiB/s
+RUN rtt20_loss1 pair=14 baseline
+PASS baseline 0.838 MiB/s
+RUN rtt20_loss1 pair=15 baseline
+PASS baseline 0.879 MiB/s
+RUN rtt20_loss1 pair=15 candidate
+PASS candidate 0.876 MiB/s
+RUN rtt20_loss1 pair=16 candidate
+PASS candidate 0.684 MiB/s
+RUN rtt20_loss1 pair=16 baseline
+PASS baseline 0.731 MiB/s
+RUN rtt20_burst3 pair=1 baseline
+PASS baseline 0.814 MiB/s
+RUN rtt20_burst3 pair=1 candidate
+PASS candidate 0.786 MiB/s
+RUN rtt20_burst3 pair=2 candidate
+PASS candidate 0.835 MiB/s
+RUN rtt20_burst3 pair=2 baseline
+PASS baseline 0.604 MiB/s
+RUN rtt20_burst3 pair=3 baseline
+PASS baseline 0.609 MiB/s
+RUN rtt20_burst3 pair=3 candidate
+PASS candidate 0.762 MiB/s
+RUN rtt20_burst3 pair=4 candidate
+PASS candidate 0.633 MiB/s
+RUN rtt20_burst3 pair=4 baseline
+PASS baseline 0.935 MiB/s
+RUN rtt20_burst3 pair=5 baseline
+PASS baseline 0.926 MiB/s
+RUN rtt20_burst3 pair=5 candidate
+PASS candidate 0.764 MiB/s
+RUN rtt20_burst3 pair=6 candidate
+PASS candidate 0.796 MiB/s
+RUN rtt20_burst3 pair=6 baseline
+PASS baseline 0.857 MiB/s
+RUN rtt20_burst3 pair=7 baseline
+PASS baseline 0.709 MiB/s
+RUN rtt20_burst3 pair=7 candidate
+PASS candidate 0.607 MiB/s
+RUN rtt20_burst3 pair=8 candidate
+PASS candidate 0.614 MiB/s
+RUN rtt20_burst3 pair=8 baseline
+PASS baseline 0.715 MiB/s
+RUN rtt20_burst3 pair=9 baseline
+PASS baseline 0.729 MiB/s
+RUN rtt20_burst3 pair=9 candidate
+PASS candidate 0.671 MiB/s
+RUN rtt20_burst3 pair=10 candidate
+PASS candidate 0.701 MiB/s
+RUN rtt20_burst3 pair=10 baseline
+PASS baseline 0.689 MiB/s
+RUN rtt20_burst3 pair=11 baseline
+PASS baseline 0.810 MiB/s
+RUN rtt20_burst3 pair=11 candidate
+PASS candidate 0.793 MiB/s
+RUN rtt20_burst3 pair=12 candidate
+PASS candidate 0.845 MiB/s
+RUN rtt20_burst3 pair=12 baseline
+PASS baseline 0.816 MiB/s
+RUN rtt20_burst3 pair=13 baseline
+PASS baseline 0.810 MiB/s
+RUN rtt20_burst3 pair=13 candidate
+PASS candidate 0.640 MiB/s
+RUN rtt20_burst3 pair=14 candidate
+PASS candidate 0.682 MiB/s
+RUN rtt20_burst3 pair=14 baseline
+PASS baseline 0.808 MiB/s
+RUN rtt20_burst3 pair=15 baseline
+PASS baseline 0.760 MiB/s
+RUN rtt20_burst3 pair=15 candidate
+PASS candidate 0.704 MiB/s
+RUN rtt20_burst3 pair=16 candidate
+PASS candidate 0.616 MiB/s
+RUN rtt20_burst3 pair=16 baseline
+PASS baseline 0.604 MiB/s
+RUN rtt20_reorder5 pair=1 baseline
+PASS baseline 0.292 MiB/s
+RUN rtt20_reorder5 pair=1 candidate
+PASS candidate 0.348 MiB/s
+RUN rtt20_reorder5 pair=2 candidate
+PASS candidate 0.345 MiB/s
+RUN rtt20_reorder5 pair=2 baseline
+PASS baseline 0.346 MiB/s
+RUN rtt20_reorder5 pair=3 baseline
+PASS baseline 0.327 MiB/s
+RUN rtt20_reorder5 pair=3 candidate
+PASS candidate 0.316 MiB/s
+RUN rtt20_reorder5 pair=4 candidate
+PASS candidate 0.326 MiB/s
+RUN rtt20_reorder5 pair=4 baseline
+PASS baseline 0.305 MiB/s
+RUN rtt20_reorder5 pair=5 baseline
+PASS baseline 0.316 MiB/s
+RUN rtt20_reorder5 pair=5 candidate
+PASS candidate 0.311 MiB/s
+RUN rtt20_reorder5 pair=6 candidate
+PASS candidate 0.315 MiB/s
+RUN rtt20_reorder5 pair=6 baseline
+PASS baseline 0.317 MiB/s
+RUN rtt20_reorder5 pair=7 baseline
+PASS baseline 0.296 MiB/s
+RUN rtt20_reorder5 pair=7 candidate
+PASS candidate 0.319 MiB/s
+RUN rtt20_reorder5 pair=8 candidate
+PASS candidate 0.341 MiB/s
+RUN rtt20_reorder5 pair=8 baseline
+PASS baseline 0.316 MiB/s
+RUN rtt20_reorder5 pair=9 baseline
+PASS baseline 0.307 MiB/s
+RUN rtt20_reorder5 pair=9 candidate
+PASS candidate 0.277 MiB/s
+RUN rtt20_reorder5 pair=10 candidate
+PASS candidate 0.361 MiB/s
+RUN rtt20_reorder5 pair=10 baseline
+PASS baseline 0.309 MiB/s
+RUN rtt20_reorder5 pair=11 baseline
+PASS baseline 0.299 MiB/s
+RUN rtt20_reorder5 pair=11 candidate
+PASS candidate 0.340 MiB/s
+RUN rtt20_reorder5 pair=12 candidate
+PASS candidate 0.302 MiB/s
+RUN rtt20_reorder5 pair=12 baseline
+PASS baseline 0.327 MiB/s
+RUN rtt20_reorder5 pair=13 baseline
+PASS baseline 0.300 MiB/s
+RUN rtt20_reorder5 pair=13 candidate
+PASS candidate 0.332 MiB/s
+RUN rtt20_reorder5 pair=14 candidate
+PASS candidate 0.343 MiB/s
+RUN rtt20_reorder5 pair=14 baseline
+PASS baseline 0.324 MiB/s
+RUN rtt20_reorder5 pair=15 baseline
+PASS baseline 0.319 MiB/s
+RUN rtt20_reorder5 pair=15 candidate
+PASS candidate 0.314 MiB/s
+RUN rtt20_reorder5 pair=16 candidate
+PASS candidate 0.297 MiB/s
+RUN rtt20_reorder5 pair=16 baseline
+PASS baseline 0.327 MiB/s
+[
+  {
+    "condition": "rtt20",
+    "protocol": "native_fec_cc",
+    "pairs": 16,
+    "baseline_median": 1.0602362017199667,
+    "candidate_median": 1.062842038412272,
+    "paired_speedup": 1.0003894601916528,
+    "wins": 9,
+    "bootstrap_median_ci95": [
+      0.9940949429633267,
+      1.0199508167647093
+    ]
+  },
+  {
+    "condition": "rtt20_burst3",
+    "protocol": "native_fec_cc",
+    "pairs": 16,
+    "baseline_median": 0.783632563282794,
+    "candidate_median": 0.7024164423604031,
+    "paired_speedup": 0.9277846766176923,
+    "wins": 5,
+    "bootstrap_median_ci95": [
+      0.8519190161837668,
+      1.0164279417684283
+    ]
+  },
+  {
+    "condition": "rtt20_loss1",
+    "protocol": "native_fec_cc",
+    "pairs": 16,
+    "baseline_median": 0.8061230663404814,
+    "candidate_median": 0.8116798762114596,
+    "paired_speedup": 0.999157001940057,
+    "wins": 8,
+    "bootstrap_median_ci95": [
+      0.9463832583873406,
+      1.046393711860691
+    ]
+  },
+  {
+    "condition": "rtt20_reorder5",
+    "protocol": "native_fec_cc",
+    "pairs": 16,
+    "baseline_median": 0.3157892610291506,
+    "candidate_median": 0.32239880976501323,
+    "paired_speedup": 1.0276109092499714,
+    "wins": 8,
+    "bootstrap_median_ci95": [
+      0.9767410183184082,
+      1.0886859058260188
+    ]
+  }
+]
+PASS 128 fixed-native impaired bulk transfers and recomputed summary

@@ -23,7 +23,7 @@ fn record(out: []u8, sequence: u32) []const u8 {
     (wire.Header{ .conv = 42, .command = .push, .sequence = sequence, .window = 256 }).encode(out[0..wire.overhead]);
     return out[0..wire.overhead];
 }
-const Qualification = enum { qualified, short_clean, gap, stale, delivered, raw, multiple_missing };
+const Qualification = enum { qualified, short_clean, single_gap, gap, stale, delivered, raw, multiple_missing };
 fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !void {
     var capture: Capture = .{};
     defer capture.deinit();
@@ -33,7 +33,7 @@ fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !
     encoder.acknowledge(0);
     var bytes: [wire.overhead]u8 = undefined;
     for (0..count) |i| try encoder.push(record(&bytes, @intCast(i + 1)), 0);
-    if (qualification == .qualified) encoder.acknowledge(@intCast(count));
+    if (qualification == .qualified or qualification == .single_gap) encoder.acknowledge(@intCast(count));
     const now: u32 = if (qualification == .stale) 1005 else 5;
     const state = policy.state(encoder.frame);
     switch (qualification) {
@@ -52,12 +52,19 @@ fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !
             state.feedback.probe_at = now;
             state.feedback.remote_gap = 0;
         },
-        .gap => {
+        .single_gap => {
             state.partial.clean = 32;
             state.partial.last_at = now;
             state.feedback.reported = true;
             state.feedback.probe_at = now;
             state.feedback.remote_gap = 1;
+        },
+        .gap => {
+            state.partial.clean = 32;
+            state.partial.last_at = now;
+            state.feedback.reported = true;
+            state.feedback.probe_at = now;
+            state.feedback.remote_gap = 2;
         },
         .stale => {
             state.partial.clean = 32;
@@ -85,7 +92,7 @@ fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !
     try std.testing.expectEqual(@as(usize, 0), encoder.count);
     try std.testing.expectEqual(@as(u32, 1), encoder.group);
 }
-test "qualified clean partial groups scale parity with the configured ratio" {
+test "qualified clean and single-gap partial groups scale parity with the configured ratio" {
     try runCase(1, .qualified, 1);
     try runCase(2, .qualified, 1);
     try runCase(3, .qualified, 1);
@@ -96,8 +103,12 @@ test "qualified clean partial groups scale parity with the configured ratio" {
     try runCase(8, .qualified, 2);
     try runCase(9, .qualified, 3);
     try runCase(10, .qualified, 3);
+    try runCase(1, .single_gap, 1);
+    try runCase(4, .single_gap, 1);
+    try runCase(5, .single_gap, 2);
+    try runCase(9, .single_gap, 3);
 }
-test "unqualified, lossy, stale and raw partial groups retain full parity" {
+test "unqualified, multi-gap, stale and raw partial groups retain full parity" {
     try runCase(1, .short_clean, 3);
     try runCase(1, .gap, 3);
     try runCase(1, .stale, 3);

@@ -510,3 +510,38 @@ N256/FEC1024 RSS still above the older baseline. See
 Every remaining current-platform performance, functionality, security,
 lifecycle, resource and reference gate above remains open; this checkpoint does
 not complete the strongest-KCP objective.
+
+Reorder-aware FEC receiver feedback and single-gap tolerance additionally pass
+315 Debug and 319 ReleaseFast/official-C tests, public authenticated FEC echo,
+both optimized peers, layout and actual mixed old/new transfers (64). Receiver
+feedback keeps a bounded 256-record receive bitmap with an 8-record guard that
+tolerates one potentially reordered record per recent run, retains recent holes
+across queries and discards reported older history; single-gap reports preserve
+adaptive partial qualification and deferred batching while multi-gap reports
+reset them, and retention-safe stability accepts higher jitter when the RTT
+margin plus group age fits receiver retention. Packet/AEAD/KCP/FEC wire
+formats, profiles and all 73 original offsets (Owner 848, Peer 4960, Encoder
+176) are unchanged; intermediate/rejected attempts are preserved. All 2,032
+primary and followup transfers pass independent checks. Echo sent bytes are 8
+wins/0 losses/4 crossing primary and 4/0/2 in sixteen-pair followup; RTT20-loss1
+p64 p99 primary loss 0.8436 did not persist as significant in followup (0.839
+crossing) but retains an unfavorable median. Stock-Go echo wire has RTT20
+8.260 vs Go 8.905 (win 1.078), loss1 8.538 vs 8.953 (1.049 crossing, previously
+0.808 loss), reorder5 9.058 vs 8.960 (1.006 crossing, previously 0.5542 loss)
+and burst3 13.907 vs 9.387 (0.672 loss, improved from 0.6376), with burst3 p99
+win 2.741. Native scaling primary has throughput 2/0/30, p99 3/0/29, CPU
+2/2/28, RSS 1/5/26 and wire 0/1/31 (tiny N8/FEC isolated 0.9994); N8/FEC
+followup retains p50 0.984 and N256/FEC1024 isolated RSS loss 0.9826 does not
+repeat. Go scaling has 30/32 throughput, 32/32 p50/CPU/RSS, 13/32 p99 wins and
+16/24 wire rows. Stock-Go service has CPU/RSS 13/13 wins, p50 3/0/4, p99 2/0/5,
+throughput 1/2/3 and wire 6/3/4; impaired bulk followup has reorder5
+throughput win 1.096, RTT20 0.962 and burst3 0.834 losses, loss1 0.946
+crossing, while direct fixed-native impaired bulk followup crosses all four
+conditions (burst3 0.9278 unfavorable median). Retained costs: burst3 echo/bulk
+wire and RTT20/burst3 bulk throughput versus Go, RTT20-loss1 p64 p99 medians
+and elapsed, N8/FEC isolated p64 p50, FEC-off Go wire losses and N256/FEC1024
+RSS above older baselines. See
+[the complete evidence](../evidence/kcp_leadership/2026-12-18/fec-reorder-feedback/README.md).
+Every remaining current-platform performance, functionality, security,
+lifecycle, resource and reference gate above remains open; this checkpoint does
+not complete the strongest-KCP objective.
