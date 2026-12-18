@@ -1,0 +1,56 @@
+{
+  "commit": "37cdeb195412960ada91e2718dcde6f57f7b926f",
+  "runtime_inputs_match": true,
+  "dependency_revisions_match": true,
+  "commands": [
+    {
+      "name": "debug",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "run-kcp-echo",
+        "-Doptimize=Debug",
+        "-j3",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-18/fec-on-demand-parity/logs/postpull-debug.log"
+    },
+    {
+      "name": "release",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "interop-kcp",
+        "build-kcp-native-peer",
+        "build-kcp-scaling-peer",
+        "-Doptimize=ReleaseFast",
+        "-j3",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-18/fec-on-demand-parity/logs/postpull-release.log"
+    },
+    {
+      "name": "layout",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/fec-policy-boundary/verify_layout.py",
+        "zig-out/bin/netz-kcp-on-demand-parity-production",
+        "zig-out/bin/netz-kcp-native-peer",
+        "--output",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-18/fec-on-demand-parity/postpull-layout.json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binary_sha256": {
+    "production": "c32f1a85c077ab0d058f48cc7194c5053352e87230b446daa7ba76d02496f3d3",
+    "scaling": "f8ae26e08246329bb755a6f716968faaafa1e12dc80577d2f083c71c03f9359e"
+  },
+  "qualified_binaries_identical": true
+}

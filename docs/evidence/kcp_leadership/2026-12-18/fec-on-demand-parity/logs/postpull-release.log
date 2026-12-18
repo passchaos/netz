@@ -1,0 +1,45 @@
+Build Summary: 19/19 steps succeeded; 322/322 tests passed
+test-kcp success
++- run test 318 pass (318 total) 3s MaxRSS:19M
+   +- compile test ReleaseFast native cached 58ms MaxRSS:30M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 7ms MaxRSS:28M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 7ms MaxRSS:28M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 19ms MaxRSS:18M
+   +- compile test ReleaseFast native cached 64ms MaxRSS:30M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-native-peer cached
++- install netz-kcp-native-peer cached
+   +- compile exe netz-kcp-native-peer ReleaseFast native cached 64ms MaxRSS:30M
+      +- options cached
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-scaling-peer cached
++- install netz-kcp-scaling-peer cached
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native cached 51ms MaxRSS:30M
+      +- options (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+

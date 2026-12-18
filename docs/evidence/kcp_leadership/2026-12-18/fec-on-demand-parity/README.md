@@ -45,6 +45,12 @@ allocated because partial stream reads use it.
   baseline and candidate. All runs use alternating fixed-CPU pairs, serial
   stages, original workloads and recorded shared-host load.
 
+Post-pull verification at `37cdeb195412960ada91e2718dcde6f57f7b926f` passes
+318 Debug and 322 ReleaseFast/official-C tests, the public authenticated echo,
+and all direct layout offsets. Runtime/dependency fingerprints match the
+qualified manifests, and both rebuilt peer binaries are byte-identical to the
+frozen candidates (`postpull-build-receipts.json`, `logs/postpull-*.log`).
+
 ## Fixed qualification
 
 All **2,672 transfers** pass independent byte/completion checks: 1,424 primary,
