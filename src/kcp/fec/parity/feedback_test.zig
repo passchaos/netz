@@ -94,6 +94,24 @@ test "partial report freshness retains bounded age and single-gap tolerance" {
     state.remote_gap = 2;
     try std.testing.expect(!state.partialReady(64, 20));
 }
+test "clean report survives a pending refresh until age or retransmission" {
+    var state: State = .{};
+    state.start(0, 0);
+    var id = state.sent_query;
+    try std.testing.expectEqual(id, state.attempt(0, 30).?);
+    try std.testing.expect(state.report(id, 0, 0));
+    state.start(64, 20);
+    try std.testing.expect(!state.ready(64, 20));
+    try std.testing.expect(state.partialReady(64, 20));
+    try std.testing.expect(!state.partialReady(64, 1001));
+    state.invalidate();
+    try std.testing.expect(!state.partialReady(64, 20));
+    state.start(64, 30);
+    id = state.sent_query;
+    try std.testing.expectEqual(id, state.attempt(30, 30).?);
+    try std.testing.expect(state.report(id, 2, 40));
+    try std.testing.expect(!state.partialReady(64, 40));
+}
 test "three feedback attempts suspend retries and clock/query wrap preserve bounds" {
     var state: State = .{};
     state.sent_query = std.math.maxInt(u32);

@@ -102,11 +102,49 @@ test "qualified clean and single-gap partial groups scale parity with the config
     try runCase(7, .qualified, 2);
     try runCase(8, .qualified, 2);
     try runCase(9, .qualified, 3);
-    try runCase(10, .qualified, 3);
     try runCase(1, .single_gap, 1);
     try runCase(4, .single_gap, 1);
     try runCase(5, .single_gap, 2);
     try runCase(9, .single_gap, 3);
+}
+test "qualified clean full groups reduce parity while gaps and raw retain full parity" {
+    var bytes: [wire.overhead]u8 = undefined;
+    for ([_]Qualification{ .qualified, .multiple_missing, .gap, .raw }) |qualification| {
+        var capture: Capture = .{};
+        defer capture.deinit();
+        const adaptive = qualification != .raw;
+        var encoder = try Encoder.init(a, .{ .data_shards = 10, .parity_shards = 3, .max_payload = 64, .max_group_age_ms = 5, .adaptive_partial = adaptive }, .{ .context = &capture, .send = Capture.emit });
+        defer encoder.deinit();
+        encoder.acknowledge(0);
+        const state = policy.state(encoder.frame);
+        switch (qualification) {
+            .qualified, .multiple_missing => {
+                state.partial.clean = 32;
+                state.partial.last_at = 0;
+                state.feedback.reported = true;
+                state.feedback.probe_at = 0;
+                state.feedback.report_prefix = 0;
+                state.feedback.remote_gap = 0;
+            },
+            .gap => {
+                state.partial.clean = 32;
+                state.partial.last_at = 0;
+                state.feedback.reported = true;
+                state.feedback.probe_at = 0;
+                state.feedback.report_prefix = 0;
+                state.feedback.remote_gap = 2;
+            },
+            else => {},
+        }
+        for (0..10) |i| try encoder.push(record(&bytes, @intCast(i + 1)), 0);
+        const expected_parity: usize = if (qualification == .qualified or qualification == .multiple_missing) 1 else 3;
+        try std.testing.expectEqual(@as(usize, 10 + expected_parity), capture.packets.items.len);
+        try std.testing.expectEqual(@as(usize, 0), encoder.count);
+        try std.testing.expectEqual(@as(u32, 1), encoder.group);
+        const parity = try packet.Header.decode(capture.packets.items[10]);
+        try std.testing.expectEqual(@as(u8, 10), parity.real_data);
+        try std.testing.expectEqual(@as(u8, 10), parity.index);
+    }
 }
 test "unqualified, multi-gap, stale and raw partial groups retain full parity" {
     try runCase(1, .short_clean, 3);
@@ -115,9 +153,9 @@ test "unqualified, multi-gap, stale and raw partial groups retain full parity" {
     try runCase(1, .raw, 3);
     try runCase(2, .short_clean, 3);
 }
-test "qualified partial groups with multiple unacknowledged records retain full parity" {
-    try runCase(4, .multiple_missing, 3);
-    try runCase(5, .multiple_missing, 3);
+test "qualified clean partial groups with multiple unacknowledged records scale parity" {
+    try runCase(4, .multiple_missing, 1);
+    try runCase(5, .multiple_missing, 2);
 }
 test "acknowledged partial groups keep one retention-releasing parity" {
     try runCase(1, .delivered, 1);

@@ -1,0 +1,7 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"congestion_startup":{"initial_window":1,"slow_start_threshold":2,"verified_connections":64}}
+{"pacing":{"enabled":false,"max_bytes_per_second":0,"burst_packets":10,"queue_packets":64,"max_queue_delay_ms":10,"verified_connections":64}}
+{"fec_policy":null}
+{"udp_batches":{"sent":7736,"received":1268,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":64,"iterations":100,"payload_bytes":64,"total_bytes":409600,"checksum":46038400,"elapsed_ns":134219322,"p50_ns":589256,"p99_ns":7449303,"sent_bytes":1189873,"received_bytes":1196970}

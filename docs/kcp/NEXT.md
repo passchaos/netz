@@ -1,5 +1,26 @@
 # KCP goal continuation
 
+## Clean-link adaptive FEC parity checkpoint (2026-12-20)
+
+Clean-qualified adaptive FEC reduces full 10-data groups to one
+retention-releasing parity and partial groups to the configured ratio even
+with multiple unacknowledged records; a separate bounded clean report survives
+pending refresh queries while retransmission, multi-gap, age and idle expiry
+restore full parity. Debug400, ReleaseFast/official-C404, public echo and
+unchanged layouts pass; independent checkers verify QUIC 312/26, production
+448/28 and scaling 384/32 with zero failures. Production bulk is 11 wins/0
+losses/1 crossing (94/96 pair wins), CPU/RSS 28/28, echo p50/p99 16/16, wire
+13/15; FEC wire drops to 1.260-1.342 versus Go 1.428-1.492 on clean rows.
+Scaling is 31 wins/0 losses/1 crossing (248/256 pair wins, p50/CPU/RSS 32/32,
+p99 28/32, wire 16/16). QUIC FEC rows are loopback 4.745x, burst3 1.521x,
+loss1 1.569x, reorder5 4.748x, RTT20 0.982 crossing and rate10 0.690 loss.
+
+Next close QUIC rate10 plain/FEC and RTT20 gaps, expand FEC default-path/
+service and loss adaptation qualification, reduce enabled-pacing CPU/tail and
+FEC-off wire, and continue expanded security, lifecycle/platform and
+current-platform reference gates in ACCEPTANCE.md. See
+[FEC clean adaptation evidence](../evidence/kcp_leadership/2026-12-20/fec-clean-adaptation/README.md).
+
 ## Stock-Go adaptive requalification checkpoint (2026-12-20)
 
 Adaptive congestion default is requalified against pinned stock kcp-go at

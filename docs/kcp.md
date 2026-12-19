@@ -222,6 +222,19 @@ while delaying or reducing FEC recovery. Incoming retention stays within the
 existing group/byte caps. These local settings preserve negotiated shard counts
 and packet encoding; applications can adapt them using their own link policy.
 
+Production FEC sessions enable clean-link adaptive parity. After 32
+authenticated cumulative ACK progress events and a fresh receiver report with
+zero or one gap, clean full 10-data groups emit one retention-releasing parity
+and clean partial groups use the nearest configured parity ratio, including
+groups with multiple unacknowledged records. A separate bounded clean report
+survives pending refresh queries; retransmission, multi-gap reports, age or
+idle expiry restore the configured full parity. Acknowledged groups retain one
+parity, while raw encoders and unqualified/lossy/stale groups keep full
+configured parity. This adaptation preserves FEC packet framing and negotiated
+profiles; the
+[clean-link FEC qualification](../evidence/kcp_leadership/2026-12-20/fec-clean-adaptation/README.md)
+records production, scaling and QUIC matrices and retained rate10 gaps.
+
 `handshake.Client` and `handshake.Server` provide PSK-authenticated ephemeral
 X25519 handshake primitives. HMAC-SHA256 binds connection/key IDs, both parameter
 sets and public keys; stateless cookies bind the return IP/port and issuance

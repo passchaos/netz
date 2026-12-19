@@ -34,11 +34,13 @@ pub fn hasRedundantParity(self: *const Encoder) bool {
     if (self.parity_ready) return self.count < state.parity_limit and self.parity_cursor < state.parity_limit;
     return self.count < self.config.parity_shards and enabled(self, state);
 }
-/// A partial group can shrink below the configured full-group ratio.
+/// Clean adaptive FEC groups can reduce parity below the configured ratio.
+/// Query receiver feedback whenever adaptive parity is enabled so full groups
+/// and multi-record partial groups share the same fresh qualification.
 pub fn partialReduction(self: *const Encoder) bool {
-    if (self.count == 0 or self.count >= self.config.data_shards) return false;
+    if (self.count == 0 or self.config.parity_shards <= 1) return false;
     const state = policy.state(self.frame);
-    return enabled(self, state) and plannedLimit(self, state, true) < plannedLimit(self, state, false);
+    return state.partial.enabled and enabled(self, state);
 }
 fn atMostOneUnacknowledged(state: *align(1) const policy.State) bool {
     if (!state.acknowledged.known or state.acknowledged.end == null or state.acknowledged.prefix == null) return false;
@@ -49,7 +51,6 @@ pub fn partialEligible(self: *const Encoder, state: *align(1) const policy.State
     _ = self;
     if (!state.partial.qualified(now_ms)) return false;
     const prefix = state.acknowledged.prefix orelse return false;
-    if (!atMostOneUnacknowledged(state)) return false;
     return state.feedback.partialReady(prefix, now_ms);
 }
 fn proportionalLimit(self: *const Encoder) u8 {
@@ -60,7 +61,10 @@ fn proportionalLimit(self: *const Encoder) u8 {
 }
 fn plannedLimit(self: *const Encoder, state: *align(1) const policy.State, adaptive: bool) u8 {
     if (state.acknowledged.delivered()) return 1;
-    if (adaptive and state.partial.enabled and atMostOneUnacknowledged(state)) return proportionalLimit(self);
+    if (adaptive and state.partial.enabled) {
+        if (self.count == self.config.data_shards) return 1;
+        return proportionalLimit(self);
+    }
     return self.config.parity_shards;
 }
 fn prepare(self: *Encoder, state: *align(1) policy.State, limit: u8) !void {

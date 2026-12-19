@@ -26,6 +26,9 @@ pub const State = struct {
     next_at: u32 = 0,
     cooling: bool = false,
     allowed_at: u32 = 0,
+    clean_prefix: u32 = 0,
+    clean_at: u32 = 0,
+    clean_valid: bool = false,
 
     fn shift(self: *align(1) State, delta: usize) void {
         if (delta >= window_bits) {
@@ -134,9 +137,15 @@ pub const State = struct {
         return self.reported and !self.pending and self.remote_gap < 2 and
             progress >= 0 and progress < 32 and age >= 0 and age <= 1000;
     }
-    /// Adaptive partial parity retains a single-gap report for its bounded age;
-    /// retransmission invalidation still requires a fresh report after loss.
+    /// Adaptive partial/full parity retains a single-gap report for its bounded
+    /// age even while another query is pending; retransmission invalidation
+    /// still requires a fresh report after loss.
     pub fn partialReady(self: *align(1) const State, prefix: u32, now_ms: u32) bool {
+        if (self.clean_valid) {
+            const progress = wire.diff(prefix, self.clean_prefix);
+            const age = wire.diff(now_ms, self.clean_at);
+            return self.remote_gap < 2 and progress >= 0 and age >= 0 and age <= 1000;
+        }
         const progress = wire.diff(prefix, self.report_prefix);
         const age = wire.diff(now_ms, self.probe_at);
         return self.reported and !self.pending and self.remote_gap < 2 and
@@ -180,14 +189,20 @@ pub const State = struct {
         self.reported = true;
         self.pending = false;
         self.cooling = false;
+        if (gap < 2) {
+            self.clean_prefix = self.query_prefix;
+            self.clean_at = now_ms;
+            self.clean_valid = true;
+        } else self.clean_valid = false;
         return true;
     }
     /// Retransmission invalidates a prior clean report; a fresh matched report
-    /// is required before adaptive partial parity can resume.
+    /// is required before adaptive parity can resume.
     pub fn invalidate(self: *align(1) State) void {
         self.reported = false;
         self.pending = false;
         self.attempts = 0;
+        self.clean_valid = false;
     }
 };
 test {

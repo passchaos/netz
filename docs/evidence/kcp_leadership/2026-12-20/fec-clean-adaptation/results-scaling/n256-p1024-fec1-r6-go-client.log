@@ -1,0 +1,1 @@
+{"protocol":"go","role":"client","connections":256,"iterations":100,"payload_bytes":1024,"total_bytes":26214400,"checksum":3317491200,"elapsed_ns":1329138213,"p50_ns":11466221,"p99_ns":30797518,"sent_bytes":46060944,"received_bytes":46041744}

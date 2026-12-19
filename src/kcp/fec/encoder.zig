@@ -158,7 +158,7 @@ pub const Encoder = struct {
         self.count += 1;
         self.max_length = @max(self.max_length, payload.len + 2);
         try self.emit(@intCast(index), 0, shard[0 .. payload.len + 2]);
-        if (self.count == self.config.data_shards) try self.finish();
+        if (self.count == self.config.data_shards) try parity.finishAdaptive(self, now_ms);
     }
     fn emit(self: *Encoder, index: u8, real: u8, shard: []const u8) !void {
         return parity.emit(self, index, real, shard);
