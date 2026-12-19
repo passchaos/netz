@@ -1,0 +1,26 @@
+{
+  "verified_trials": 224,
+  "verified_rows": 28,
+  "minimum_pairs": 8,
+  "binary_sha256": "45b1195298d7c6c6ca8c28ca30093941486ec356a553f97a990890eb0a628f1b",
+  "losses": {
+    "rtt20": [
+      23544,
+      0
+    ],
+    "rtt20_loss1": [
+      24334,
+      225
+    ]
+  },
+  "recorded_source_hashes": 2392,
+  "production_and_driver_source_hashes_verified": 2332,
+  "full_workload_coverage": true,
+  "original_peer_identity_verified": true,
+  "summary_wire_and_tail_verified": true,
+  "changed_test_only_sources": [
+    "src/kcp/crypto/context_test.zig",
+    "src/kcp/runtime/compact_test.zig",
+    "src/kcp/runtime/mtu_test.zig"
+  ]
+}

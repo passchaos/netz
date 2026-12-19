@@ -22,9 +22,8 @@ valid skipped packet numbers requiring two, three and four bytes. It verifies
 retransmission and the decrypted data prefix. Before the change it fails at
 the same `DatagramTooLarge` check; after the change all 36 focused tests pass.
 The complete Debug suite passes 1231 tests with two skips. The optimized fixed
-binary completes sixteen seeded 1% loss bulk probes without failures. The full
-ReleaseFast suite remains a running additional gate; its final receipt is added
-with the complete comparison matrices.
+binary completes sixteen seeded 1% loss bulk probes without failures. The repaired full ReleaseFast suite passes 1231/1233 tests with two skips;
+its final receipt is retained with the complete comparison matrices.
 
 The existing native KCP candidate and its old/new compatibility qualification
 remain owned by the active MTU recovery pipeline. This QUIC fix and the

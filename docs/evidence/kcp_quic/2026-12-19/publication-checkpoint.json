@@ -31,13 +31,20 @@
   },
   "current_branch": "kcp-notification-policy",
   "additional_full_quic_release_gate": {
-    "status": "running",
-    "session_id": 37316,
+    "status": "passed",
+    "passed": 1231,
+    "total": 1233,
+    "skipped": 2,
     "log": "stream-budget/release-linked.log"
   },
   "linkage_oracle_tests": {
     "debug": 2,
     "release_fast": 2
   },
-  "full_goal_status": "active"
+  "full_goal_status": "active",
+  "comparison_functional_commit": "9c93d1d498",
+  "comparison_functional_sequence_completed": true,
+  "postpull_current_verified_transfers": 312,
+  "postpull_core_verified_transfers": 224,
+  "postpull_auditor_tests": 7
 }

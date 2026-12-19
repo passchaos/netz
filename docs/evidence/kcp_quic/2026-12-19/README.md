@@ -39,7 +39,7 @@ CPU, 0.5 ms sampled process high-water RSS and UDP payload bytes cover the full 
 
 The current KCP publication passes 342 Debug and 346 ReleaseFast/official-C tests, twelve independent crypto vectors, all 73 original hot offsets/six sizes, and 2240 independently audited qualification transfers. The QUIC STREAM regression fails before the fix and passes afterward for two-, three- and four-byte packet numbers. Full QUIC Debug passes 1231 tests with two skips. Seven real-log auditor cases verify complete receipts and reject omitted/duplicate trials, forged checksums, altered logs, fabricated summaries and smoke promotion.
 
-The initial full QUIC ReleaseFast build exposes six missing Vail ARM64 alternate symbols. The consumer build adds those kernels and converts Ed25519 page relocations to ELF; its full test and independent signature interop receipts are recorded in `stream-budget/`. The Ed25519/P256 oracle tests pass 2/2 in Debug and ReleaseFast, including changed-message rejection. The full QUIC ReleaseFast rerun remains live; publication receipts identify its exact handle and completed gates.
+The initial full QUIC ReleaseFast build exposes six missing Vail ARM64 alternate symbols. The consumer build adds those kernels and converts Ed25519 page relocations to ELF. The repaired full ReleaseFast gate passes 1231/1233 tests with two skips in `stream-budget/release-linked.log`. Ed25519/P256 oracle tests pass 2/2 in Debug and ReleaseFast, including changed-message rejection. Post-pull audits verify all 312 current and 224 core trials, and all seven auditor tests pass. `publication-checkpoint.json` identifies the successful publication sequences.
 
 ```sh
 zig build build-kcp-native-peer build-kcp-quic-bench -Doptimize=ReleaseFast

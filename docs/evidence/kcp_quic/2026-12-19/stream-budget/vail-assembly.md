@@ -12,5 +12,5 @@ for other modes and validates the consumer dependency graph.
 Both Debug and ReleaseFast pass two tests. Ed25519 keys/signatures match the
 Zig oracle in both directions, and P256 verifies the oracle signature. Both
 reject altered messages. Logs are `vail-link-debug.log` and
-`vail-link-release.log`. The full QUIC ReleaseFast rerun is an additional
-running gate; its final log is `release-linked.log`.
+`vail-link-release.log`. The repaired full QUIC ReleaseFast gate passes 1231/1233 tests with two
+skips in `release-linked.log`; the peer build also succeeds in `peers-linked.log`.
