@@ -115,3 +115,15 @@ python3 tools/interop/kcp/scaling/run.py zig-out/bin/netz-kcp-queue-free-scaling
 python3 tools/interop/kcp/scaling/check.py docs/evidence/kcp_leadership/2026-12-20/queue-free-probing/results-scaling/results.json --qualification
 python3 docs/evidence/kcp_leadership/2026-12-20/queue-free-probing/layout.py
 ```
+
+## Publication verification
+
+The checkpoint commit `14fbc40bf1` was pulled (already up to date), reverified
+after pull with Debug 402/402 plus public echo
+(`postpull-verify-debug.log`), ReleaseFast/official-C 406/406 plus public echo
+(`postpull-verify-release.log`), unchanged hot layouts
+(`postpull-layout.log`, `postpull-layout-audit.json`), and all three
+independent checkers (`postpull-quic-check.log`,
+`postpull-production-check.log`, `postpull-scaling-check.log`), and pushed.
+`postpull-receipts.json` and `publication.json` record the complete receipt;
+`git-pull.log` and `git-push.log` retain the remote branch sequence.

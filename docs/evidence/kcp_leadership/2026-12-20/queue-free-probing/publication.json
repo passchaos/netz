@@ -1,0 +1,47 @@
+{
+  "functional_commit": "14fbc40bf1",
+  "branch": "kcp-notification-policy",
+  "debug_tests": 402,
+  "release_tests": 406,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "new_tests": 2,
+  "quic_transfers": 312,
+  "quic_paired_rows": 26,
+  "production_transfers": 448,
+  "production_paired_rows": 28,
+  "scaling_trials": 384,
+  "scaling_paired_rows": 32,
+  "failures": 0,
+  "production_binary_sha256": "90a5dd5861d4af522601790ec9706a7e70e9a9dbfbe900dbeba59eaa6e111f35",
+  "scaling_binary_sha256": "4d436238b5fb6c5241670125ea1d932caaa18a849bf04705cc2d6d30ce83e5b0",
+  "hot_layouts_unchanged": true,
+  "hot_layout_sizes": {
+    "Peer": 4992,
+    "Owner": 880,
+    "Encoder": 184,
+    "Context": 3584,
+    "Node": 64,
+    "Registry": 48
+  },
+  "postpull": {
+    "commit": "14fbc40bf1",
+    "checks": {
+      "debug": 0,
+      "release": 0,
+      "layout": 0,
+      "quic_checker": 0,
+      "production_checker": 0,
+      "scaling_checker": 0
+    }
+  },
+  "production_source_changed": true,
+  "congestion_probing_changed": true,
+  "fec_adaptation_changed": true,
+  "wire_format_changed": false,
+  "fec_default_config_changed": false,
+  "startup_default_changed": false,
+  "pacing_default_changed": false,
+  "industry_leadership_claim": false,
+  "full_goal_status": "active"
+}
