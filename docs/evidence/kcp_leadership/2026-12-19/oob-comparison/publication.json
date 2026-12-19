@@ -1,0 +1,40 @@
+{
+  "functional_commit": "666aea77c1",
+  "branch": "kcp-notification-policy",
+  "debug_tests": 394,
+  "release_tests": 398,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "new_reader_regression_tests": 1,
+  "oob_bursts": 288,
+  "oob_paired_rows": 18,
+  "oob_failures": 0,
+  "native_max_payload": 1247,
+  "go_max_payload": 1240,
+  "oob_loopback_bursts": 48,
+  "oob_loss_datagrams": 90,
+  "hot_layouts_unchanged": true,
+  "hot_layout_sizes": {
+    "Peer": 4992,
+    "Owner": 880,
+    "Encoder": 184,
+    "Context": 3584,
+    "Node": 64,
+    "Registry": 48
+  },
+  "postpull": {
+    "commit": "666aea77c1",
+    "checks": {
+      "debug": 0,
+      "release": 0,
+      "layout": 0,
+      "oob_checker": 0
+    }
+  },
+  "production_source_changed": true,
+  "wire_format_changed": false,
+  "default_policy_changed": false,
+  "comparative_performance_qualification": true,
+  "industry_leadership_claim": false,
+  "full_goal_status": "active"
+}

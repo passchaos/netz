@@ -1,0 +1,19 @@
+{
+  "functional_commit": "666aea77c1",
+  "branch": "kcp-notification-policy",
+  "checks": {
+    "git_pull": 0,
+    "debug": 0,
+    "release": 0,
+    "layout": 0,
+    "oob_checker": 0
+  },
+  "debug_tests": 394,
+  "release_tests": 398,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "oob_bursts": 288,
+  "oob_paired_rows": 18,
+  "oob_failures": 0,
+  "hot_layouts_unchanged": true
+}
