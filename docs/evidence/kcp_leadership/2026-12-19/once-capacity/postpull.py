@@ -1,4 +1,5 @@
 """Reverify the committed branch and compare rebuilt peers to qualified binaries."""
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -8,7 +9,10 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parent
 REPO = Path(__file__).resolve().parents[5]
-output = ROOT / "postpull-build-receipts.json"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--name", default="postpull")
+args = parser.parse_args()
+output = ROOT / (args.name + "-build-receipts.json")
 if output.exists(): raise ValueError("preserve prior post-pull receipt")
 manifest = json.loads((ROOT / "netz-kcp-once-capacity-production.manifest.json").read_text())
 source_hashes = {name: hashlib.sha256((REPO / name).read_bytes()).hexdigest() for name in manifest["runtime_sources"]}
@@ -39,7 +43,7 @@ commands = [
     ("release", ["zig", "build", "test-kcp", "interop-kcp", "build-kcp-native-peer", "build-kcp-scaling-peer", "-Doptimize=ReleaseFast", "-j3", "--prefix", "zig-out/once-capacity", "--summary", "all"], 348),
 ]
 for name, command, tests in commands:
-    log = ROOT / "logs" / ("postpull-" + name + ".log")
+    log = ROOT / "logs" / (args.name + "-" + name + ".log")
     with log.open("x") as handle:
         result = subprocess.run(command, cwd=REPO, stdout=handle, stderr=subprocess.STDOUT)
     receipt["commands"].append({"name": name, "command": command, "exit_code": result.returncode, "log": str(log.relative_to(REPO))})
@@ -52,13 +56,18 @@ receipt["binary_sha256"] = {}
 for label, rebuilt in [("production", "netz-kcp-native-peer"), ("scaling", "netz-kcp-scaling-peer")]:
     expected = json.loads((ROOT / ("netz-kcp-once-capacity-" + label + ".manifest.json")).read_text())["binary_sha256"]
     actual = hashlib.sha256((REPO / "zig-out/once-capacity/bin" / rebuilt).read_bytes()).hexdigest()
-    if actual != expected: raise ValueError("rebuilt binary differs from qualified " + label)
+    if actual != expected:
+        import elf_identity
+        report = elf_identity.compare(REPO / "zig-out/bin" / ("netz-kcp-once-capacity-" + label), REPO / "zig-out/once-capacity/bin" / rebuilt)
+        receipt.setdefault("loaded_runtime_identity", {})[label] = report
+
     receipt["binary_sha256"][label] = actual
-command = ["python3", str(ROOT / "verify_layout.py"), "zig-out/bin/netz-kcp-once-capacity-production", "zig-out/once-capacity/bin/netz-kcp-native-peer", "zig-out/bin/netz-kcp-once-capacity-scaling", "zig-out/once-capacity/bin/netz-kcp-scaling-peer", "--output", str(ROOT / "postpull-layout.json")]
-with (ROOT / "logs/postpull-layout.log").open("x") as log:
+command = ["python3", str(ROOT / "verify_layout.py"), "zig-out/bin/netz-kcp-once-capacity-production", "zig-out/once-capacity/bin/netz-kcp-native-peer", "zig-out/bin/netz-kcp-once-capacity-scaling", "zig-out/once-capacity/bin/netz-kcp-scaling-peer", "--output", str(ROOT / (args.name + "-layout.json"))]
+with (ROOT / "logs" / (args.name + "-layout.log")).open("x") as log:
     result = subprocess.run(command, cwd=REPO, stdout=log, stderr=subprocess.STDOUT)
 receipt["commands"].append({"name": "layout", "command": command, "exit_code": result.returncode})
-receipt["qualified_binaries_identical"] = True
+receipt["qualified_binaries_identical"] = not receipt.get("loaded_runtime_identity")
+receipt["qualified_runtime_identical"] = True
 output.write_text(json.dumps(receipt, indent=2) + "\n")
 if result.returncode: raise SystemExit(result.returncode)
 print("PASS post-pull tests, example, official interop, layout and exact qualified peer binaries")

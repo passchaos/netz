@@ -1,0 +1,850 @@
+{
+  "production": {
+    "qualified": "zig-out/bin/netz-kcp-once-capacity-production",
+    "rebuilt": "zig-out/once-capacity/bin/netz-kcp-native-peer",
+    "loaded_runtime_identical": true,
+    "qualified_sha256": "89b70a950c23354cd6f516ffe3d0ce7d724f44a20a148ab9e7d7d1fdd4fd9c2d",
+    "rebuilt_sha256": "e8bd34674af6615d4c14313c4ff78dbd04c6cd68fcf2790570caf2a52f31d88f",
+    "identity": {
+      "elf_header": [
+        2,
+        183,
+        1,
+        17224192,
+        64,
+        0,
+        64,
+        56,
+        12
+      ],
+      "program_headers": [
+        [
+          6,
+          4,
+          64,
+          16777280,
+          16777280,
+          672,
+          672,
+          8
+        ],
+        [
+          3,
+          4,
+          736,
+          16777952,
+          16777952,
+          27,
+          27,
+          1
+        ],
+        [
+          1,
+          4,
+          0,
+          16777216,
+          16777216,
+          381420,
+          381420,
+          65536
+        ],
+        [
+          1,
+          5,
+          381440,
+          17224192,
+          17224192,
+          956544,
+          956544,
+          65536
+        ],
+        [
+          1,
+          6,
+          1337984,
+          18246272,
+          18246272,
+          10968,
+          13696,
+          65536
+        ],
+        [
+          1,
+          6,
+          1348952,
+          18322776,
+          18322776,
+          19408,
+          44440,
+          65536
+        ],
+        [
+          7,
+          4,
+          1337984,
+          18180736,
+          18180736,
+          0,
+          262424,
+          8
+        ],
+        [
+          2,
+          6,
+          1347720,
+          18256008,
+          18256008,
+          368,
+          368,
+          8
+        ],
+        [
+          1685382482,
+          4,
+          1337984,
+          18246272,
+          18246272,
+          10968,
+          13696,
+          1
+        ],
+        [
+          1685382480,
+          4,
+          298176,
+          17075392,
+          17075392,
+          8068,
+          8068,
+          4
+        ],
+        [
+          1685382481,
+          6,
+          0,
+          0,
+          0,
+          0,
+          16777216,
+          0
+        ],
+        [
+          4,
+          4,
+          764,
+          16777980,
+          16777980,
+          32,
+          32,
+          4
+        ]
+      ],
+      "allocated_sections": {
+        ".interp": {
+          "type": 1,
+          "flags": 2,
+          "address": 16777952,
+          "size": 27,
+          "alignment": 1,
+          "entry_size": 0,
+          "sha256": "be23adc91ec8582e52305c0a524ca336d671113934722eb2d35eecfcda22ec8f"
+        },
+        ".note.ABI-tag": {
+          "type": 7,
+          "flags": 2,
+          "address": 16777980,
+          "size": 32,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+        },
+        ".dynsym": {
+          "type": 11,
+          "flags": 2,
+          "address": 16778016,
+          "size": 2520,
+          "alignment": 8,
+          "entry_size": 24,
+          "sha256": "9715d7849b7ab6821eaaaa27c8a04af8ec04cc0a1455165c7ec391c057ea030d"
+        },
+        ".gnu.version": {
+          "type": 1879048191,
+          "flags": 2,
+          "address": 16780536,
+          "size": 210,
+          "alignment": 2,
+          "entry_size": 2,
+          "sha256": "c2f1208544b87b6a0f66dc425cb588555f255c466252e317504a63a96b20aad3"
+        },
+        ".gnu.version_r": {
+          "type": 1879048190,
+          "flags": 2,
+          "address": 16780748,
+          "size": 96,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "112632cac81713f5b0d3a89006a1745544e1cacb4c70c25c00a8808d85a207cc"
+        },
+        ".gnu.hash": {
+          "type": 1879048182,
+          "flags": 2,
+          "address": 16780848,
+          "size": 28,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "1fc4e9f5fa3852023ca987db2b6a7b762136d978fd7ceda9c3c2d6b755291bfe"
+        },
+        ".hash": {
+          "type": 5,
+          "flags": 2,
+          "address": 16780876,
+          "size": 848,
+          "alignment": 4,
+          "entry_size": 4,
+          "sha256": "f0ebc532cff809e6f9e225facb01e41decc30a093d9aaada944937c7cc4f8fbf"
+        },
+        ".dynstr": {
+          "type": 3,
+          "flags": 2,
+          "address": 16781724,
+          "size": 1102,
+          "alignment": 1,
+          "entry_size": 0,
+          "sha256": "2cee05632ad6097035d224a449d6f8aaf9cbc8b0c7575052411c2d472674f117"
+        },
+        ".rela.dyn": {
+          "type": 4,
+          "flags": 2,
+          "address": 16782832,
+          "size": 48,
+          "alignment": 8,
+          "entry_size": 24,
+          "sha256": "3040f54533872c6063675eb09b5bd1ed58fd9a0dbec390d5599a8c3027df06d2"
+        },
+        ".rela.plt": {
+          "type": 4,
+          "flags": 66,
+          "address": 16782880,
+          "size": 2472,
+          "alignment": 8,
+          "entry_size": 24,
+          "sha256": "0b4dd44279b68cf2bde7b724d91a37ca8712843dfa62869f584dbe8684e6367b"
+        },
+        ".rodata": {
+          "type": 1,
+          "flags": 50,
+          "address": 16785360,
+          "size": 290032,
+          "alignment": 16,
+          "entry_size": 0,
+          "sha256": "ab6eade7d9b14eeddc6edf673f9ab997f951cf87998c5ccb1c013b452fb0db30"
+        },
+        ".eh_frame_hdr": {
+          "type": 1,
+          "flags": 2,
+          "address": 17075392,
+          "size": 8068,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "4c4f9f82c6303206b44d56cbb5eb7d60980257b376b15950b2cdbef7838053c5"
+        },
+        ".eh_frame": {
+          "type": 1,
+          "flags": 2,
+          "address": 17083464,
+          "size": 75172,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "141b9be6dd14b59532890064bcf7ac97980d45a867a8a6e95e5e719061d3f425"
+        },
+        ".text": {
+          "type": 1,
+          "flags": 6,
+          "address": 17224192,
+          "size": 954812,
+          "alignment": 64,
+          "entry_size": 0,
+          "sha256": "21edf3050e32f1818d6bc9aed38263b0f05cdb4354676681cacec938d6f07fa5"
+        },
+        ".init": {
+          "type": 1,
+          "flags": 6,
+          "address": 18179004,
+          "size": 24,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "755a49b3f8dbb59f310760b47b0d2e22383c6affa43c44c25af16dac259b031e"
+        },
+        ".fini": {
+          "type": 1,
+          "flags": 6,
+          "address": 18179028,
+          "size": 20,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "7d39706b791b17f4e655c8b38aef56b5aede4b5bb0623dcb65a38d2f90ad64cf"
+        },
+        ".plt": {
+          "type": 1,
+          "flags": 536870918,
+          "address": 18179056,
+          "size": 1680,
+          "alignment": 16,
+          "entry_size": 0,
+          "sha256": "3a710ca07c45999c487356662b22a631da9d94ee43a8a202fcc348621225af44"
+        },
+        ".tbss": {
+          "type": 8,
+          "flags": 1027,
+          "address": 18180736,
+          "size": 262424,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": null
+        },
+        ".data.rel.ro": {
+          "type": 1,
+          "flags": 3,
+          "address": 18246272,
+          "size": 9736,
+          "alignment": 16,
+          "entry_size": 0,
+          "sha256": "d4361fd97d9e0a2d6123f17d62699169433d67414e66e9004f5d1f68144933b1"
+        },
+        ".dynamic": {
+          "type": 6,
+          "flags": 3,
+          "address": 18256008,
+          "size": 368,
+          "alignment": 8,
+          "entry_size": 16,
+          "sha256": "849c44fb454c22a6a30ff98727712bd6dcf3703721a2ccec7d3cf48bb9479913"
+        },
+        ".got": {
+          "type": 1,
+          "flags": 3,
+          "address": 18256376,
+          "size": 16,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        ".got.plt": {
+          "type": 1,
+          "flags": 3,
+          "address": 18256392,
+          "size": 848,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "7775ebe8494881968b79a4f2fafde838e6cbcf5bd9cdc95f37d324d4dca6609f"
+        },
+        ".relro_padding": {
+          "type": 8,
+          "flags": 3,
+          "address": 18257240,
+          "size": 2728,
+          "alignment": 1,
+          "entry_size": 0,
+          "sha256": null
+        },
+        ".data": {
+          "type": 1,
+          "flags": 3,
+          "address": 18322776,
+          "size": 19408,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "c146a9778d3e2a4a805b44ce1a9c5ad38d9bb3d7fea6bf8bf91e5749c420ca61"
+        },
+        ".bss": {
+          "type": 8,
+          "flags": 3,
+          "address": 18342184,
+          "size": 25032,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": null
+        }
+      },
+      "load_segments": [
+        {
+          "header": [
+            1,
+            4,
+            0,
+            16777216,
+            16777216,
+            381420,
+            381420,
+            65536
+          ],
+          "sha256": "25c90d99f54c1b4f5e7f6f371559f193c0cc4623ac86192262ad9967d887edef"
+        },
+        {
+          "header": [
+            1,
+            5,
+            381440,
+            17224192,
+            17224192,
+            956544,
+            956544,
+            65536
+          ],
+          "sha256": "d6c561232545d96c94ce05def265f6736e6d9cfefaaea54ee5334785b4fc87ca"
+        },
+        {
+          "header": [
+            1,
+            6,
+            1337984,
+            18246272,
+            18246272,
+            10968,
+            13696,
+            65536
+          ],
+          "sha256": "51d4ffcf19271dc4c1bcbe8b47aed14d062dc0d33070bc938efe704905575e76"
+        },
+        {
+          "header": [
+            1,
+            6,
+            1348952,
+            18322776,
+            18322776,
+            19408,
+            44440,
+            65536
+          ],
+          "sha256": "c146a9778d3e2a4a805b44ce1a9c5ad38d9bb3d7fea6bf8bf91e5749c420ca61"
+        }
+      ]
+    },
+    "ignored_metadata": "Only ELF section-table location/count fields; all allocated sections, entrypoint, program headers and normalized PT_LOAD bytes must match"
+  },
+  "scaling": {
+    "qualified": "zig-out/bin/netz-kcp-once-capacity-scaling",
+    "rebuilt": "zig-out/once-capacity/bin/netz-kcp-scaling-peer",
+    "loaded_runtime_identical": true,
+    "qualified_sha256": "a29747e8d9f688d16df54187678e34b4aa6e8ffd55c1ef9c52733ee28b80e490",
+    "rebuilt_sha256": "ecdd304bc750046a353e7edc3d76aa944141b4408fa752b89acdb2eb162f2000",
+    "identity": {
+      "elf_header": [
+        2,
+        183,
+        1,
+        17224000,
+        64,
+        0,
+        64,
+        56,
+        12
+      ],
+      "program_headers": [
+        [
+          6,
+          4,
+          64,
+          16777280,
+          16777280,
+          672,
+          672,
+          8
+        ],
+        [
+          3,
+          4,
+          736,
+          16777952,
+          16777952,
+          27,
+          27,
+          1
+        ],
+        [
+          1,
+          4,
+          0,
+          16777216,
+          16777216,
+          381220,
+          381220,
+          65536
+        ],
+        [
+          1,
+          5,
+          381248,
+          17224000,
+          17224000,
+          957680,
+          957680,
+          65536
+        ],
+        [
+          1,
+          6,
+          1338928,
+          18247216,
+          18247216,
+          10888,
+          12752,
+          65536
+        ],
+        [
+          1,
+          6,
+          1349816,
+          18323640,
+          18323640,
+          19408,
+          44392,
+          65536
+        ],
+        [
+          7,
+          4,
+          1338928,
+          18181680,
+          18181680,
+          0,
+          262424,
+          8
+        ],
+        [
+          2,
+          6,
+          1348584,
+          18256872,
+          18256872,
+          368,
+          368,
+          8
+        ],
+        [
+          1685382482,
+          4,
+          1338928,
+          18247216,
+          18247216,
+          10888,
+          12752,
+          1
+        ],
+        [
+          1685382480,
+          4,
+          297936,
+          17075152,
+          17075152,
+          8068,
+          8068,
+          4
+        ],
+        [
+          1685382481,
+          6,
+          0,
+          0,
+          0,
+          0,
+          16777216,
+          0
+        ],
+        [
+          4,
+          4,
+          764,
+          16777980,
+          16777980,
+          32,
+          32,
+          4
+        ]
+      ],
+      "allocated_sections": {
+        ".interp": {
+          "type": 1,
+          "flags": 2,
+          "address": 16777952,
+          "size": 27,
+          "alignment": 1,
+          "entry_size": 0,
+          "sha256": "be23adc91ec8582e52305c0a524ca336d671113934722eb2d35eecfcda22ec8f"
+        },
+        ".note.ABI-tag": {
+          "type": 7,
+          "flags": 2,
+          "address": 16777980,
+          "size": 32,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+        },
+        ".dynsym": {
+          "type": 11,
+          "flags": 2,
+          "address": 16778016,
+          "size": 2520,
+          "alignment": 8,
+          "entry_size": 24,
+          "sha256": "a429bad6971d0b97799809892ef7ba383d1f5dfdf9e71eb9ec26d20b9464a09f"
+        },
+        ".gnu.version": {
+          "type": 1879048191,
+          "flags": 2,
+          "address": 16780536,
+          "size": 210,
+          "alignment": 2,
+          "entry_size": 2,
+          "sha256": "c2f1208544b87b6a0f66dc425cb588555f255c466252e317504a63a96b20aad3"
+        },
+        ".gnu.version_r": {
+          "type": 1879048190,
+          "flags": 2,
+          "address": 16780748,
+          "size": 96,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "112632cac81713f5b0d3a89006a1745544e1cacb4c70c25c00a8808d85a207cc"
+        },
+        ".gnu.hash": {
+          "type": 1879048182,
+          "flags": 2,
+          "address": 16780848,
+          "size": 28,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "1fc4e9f5fa3852023ca987db2b6a7b762136d978fd7ceda9c3c2d6b755291bfe"
+        },
+        ".hash": {
+          "type": 5,
+          "flags": 2,
+          "address": 16780876,
+          "size": 848,
+          "alignment": 4,
+          "entry_size": 4,
+          "sha256": "9b56d5f0164ec387a5c92bc0529e6c92391e610dd1124e5d216061859b52817e"
+        },
+        ".dynstr": {
+          "type": 3,
+          "flags": 2,
+          "address": 16781724,
+          "size": 1102,
+          "alignment": 1,
+          "entry_size": 0,
+          "sha256": "bbe71fdd8e77c0ce9110e309663a2e855407ee08bc3f5acca6d1f68ea9dfd1f2"
+        },
+        ".rela.dyn": {
+          "type": 4,
+          "flags": 2,
+          "address": 16782832,
+          "size": 48,
+          "alignment": 8,
+          "entry_size": 24,
+          "sha256": "14a0626d15e3baad5a585fd622af61c62c037d2a2eb8fae36fd4a94be2a50d9b"
+        },
+        ".rela.plt": {
+          "type": 4,
+          "flags": 66,
+          "address": 16782880,
+          "size": 2472,
+          "alignment": 8,
+          "entry_size": 24,
+          "sha256": "bd349c18a0e1ef86dbb08f29e8042835828b3e47e018644d7cd7b251410978fc"
+        },
+        ".rodata": {
+          "type": 1,
+          "flags": 50,
+          "address": 16785360,
+          "size": 289792,
+          "alignment": 16,
+          "entry_size": 0,
+          "sha256": "2897ae5da6ff5e195cb0e0ea0321c691c4bc5afd61cadedc4724d0b4ed3a3909"
+        },
+        ".eh_frame_hdr": {
+          "type": 1,
+          "flags": 2,
+          "address": 17075152,
+          "size": 8068,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "03f2acf25912c0df29bf665f24ad0f41d798f3a43858bae5627b5dedb5198519"
+        },
+        ".eh_frame": {
+          "type": 1,
+          "flags": 2,
+          "address": 17083224,
+          "size": 75212,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "ec10f01287f524e9bf9f5c66f7bd553f260818731e3a0fe2b11ef8ff08d32aef"
+        },
+        ".text": {
+          "type": 1,
+          "flags": 6,
+          "address": 17224000,
+          "size": 955948,
+          "alignment": 64,
+          "entry_size": 0,
+          "sha256": "58d01cfeb6e96762d2d9d8e41745f9795384e4230710de5d44023893abfeeab9"
+        },
+        ".init": {
+          "type": 1,
+          "flags": 6,
+          "address": 18179948,
+          "size": 24,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "7ebf5e08ace6a7195bd193c0e099aabdbdac4d0c6d6fec40b14d72ff7f99c069"
+        },
+        ".fini": {
+          "type": 1,
+          "flags": 6,
+          "address": 18179972,
+          "size": 20,
+          "alignment": 4,
+          "entry_size": 0,
+          "sha256": "7d39706b791b17f4e655c8b38aef56b5aede4b5bb0623dcb65a38d2f90ad64cf"
+        },
+        ".plt": {
+          "type": 1,
+          "flags": 536870918,
+          "address": 18180000,
+          "size": 1680,
+          "alignment": 16,
+          "entry_size": 0,
+          "sha256": "b6d17d6ca1fed1f827f3240b44a2b21e12376bc3d8411fb82fda2f0e228bdac5"
+        },
+        ".tbss": {
+          "type": 8,
+          "flags": 1027,
+          "address": 18181680,
+          "size": 262424,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": null
+        },
+        ".data.rel.ro": {
+          "type": 1,
+          "flags": 3,
+          "address": 18247216,
+          "size": 9656,
+          "alignment": 16,
+          "entry_size": 0,
+          "sha256": "09cdaef015f836a6453885388a49b24c66b1e7381badca3aefe35083d732fb28"
+        },
+        ".dynamic": {
+          "type": 6,
+          "flags": 3,
+          "address": 18256872,
+          "size": 368,
+          "alignment": 8,
+          "entry_size": 16,
+          "sha256": "8206abc91a7ea2706789f3344fc08e9536e852a71ed56c5cbee1390664e7c0f8"
+        },
+        ".got": {
+          "type": 1,
+          "flags": 3,
+          "address": 18257240,
+          "size": 16,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+        },
+        ".got.plt": {
+          "type": 1,
+          "flags": 3,
+          "address": 18257256,
+          "size": 848,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "9d314ddbaa4c8a1e4907f84df461d399094dad1649572383e4b7a7550eb577f1"
+        },
+        ".relro_padding": {
+          "type": 8,
+          "flags": 3,
+          "address": 18258104,
+          "size": 1864,
+          "alignment": 1,
+          "entry_size": 0,
+          "sha256": null
+        },
+        ".data": {
+          "type": 1,
+          "flags": 3,
+          "address": 18323640,
+          "size": 19408,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": "ced7b2f07981fdbca82cd11daf7dc3c571e047eba84b8e61527f7d9629a8a0f2"
+        },
+        ".bss": {
+          "type": 8,
+          "flags": 3,
+          "address": 18343048,
+          "size": 24984,
+          "alignment": 8,
+          "entry_size": 0,
+          "sha256": null
+        }
+      },
+      "load_segments": [
+        {
+          "header": [
+            1,
+            4,
+            0,
+            16777216,
+            16777216,
+            381220,
+            381220,
+            65536
+          ],
+          "sha256": "73287ba14e18f36f7f93f99ff7c92afbaaade7ed8cfe13e4f22f43d21088f7c4"
+        },
+        {
+          "header": [
+            1,
+            5,
+            381248,
+            17224000,
+            17224000,
+            957680,
+            957680,
+            65536
+          ],
+          "sha256": "b9aea73a5a0da4d8c551186a916fbd40cdd4dac17cf70393d73a1a0ad45e73dd"
+        },
+        {
+          "header": [
+            1,
+            6,
+            1338928,
+            18247216,
+            18247216,
+            10888,
+            12752,
+            65536
+          ],
+          "sha256": "25e7c375b2d3ad31928dc8fa826f22c5b6a0dd1a3190282012d0a9441ff19531"
+        },
+        {
+          "header": [
+            1,
+            6,
+            1349816,
+            18323640,
+            18323640,
+            19408,
+            44392,
+            65536
+          ],
+          "sha256": "ced7b2f07981fdbca82cd11daf7dc3c571e047eba84b8e61527f7d9629a8a0f2"
+        }
+      ]
+    },
+    "ignored_metadata": "Only ELF section-table location/count fields; all allocated sections, entrypoint, program headers and normalized PT_LOAD bytes must match"
+  }
+}

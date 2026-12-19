@@ -1,0 +1,5 @@
+{
+  "premature_push_retained": true,
+  "reason": "Push started while first postpull ReleaseFast verification was still live. No completion claimed.",
+  "required_correction": "Finish first verification, pull again, run named confirm-postpull verification, push again."
+}

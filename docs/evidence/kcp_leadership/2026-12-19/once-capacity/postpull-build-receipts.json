@@ -1,0 +1,45 @@
+{
+  "commit": "765a0ecd9d4bf3b530a771f8e436af0ad6a15f1e",
+  "runtime_inputs_match": true,
+  "dependency_revisions_match": true,
+  "expanded_official_interop_inputs_match": true,
+  "official_policy_scenarios": 16,
+  "commands": [
+    {
+      "name": "debug",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "run-kcp-echo",
+        "-Doptimize=Debug",
+        "-j3",
+        "--prefix",
+        "zig-out/once-capacity",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-19/once-capacity/logs/postpull-debug.log"
+    },
+    {
+      "name": "release",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "interop-kcp",
+        "build-kcp-native-peer",
+        "build-kcp-scaling-peer",
+        "-Doptimize=ReleaseFast",
+        "-j3",
+        "--prefix",
+        "zig-out/once-capacity",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-19/once-capacity/logs/postpull-release.log"
+    }
+  ]
+}
