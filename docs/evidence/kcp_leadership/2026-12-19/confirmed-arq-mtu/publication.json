@@ -1,0 +1,27 @@
+{
+  "functional_commit": "49211fea43570267a85921b57a00bb19a3f5a5fe",
+  "branch": "kcp-notification-policy",
+  "functional_sequence_completed": true,
+  "remote_functional_commit": "49211fea43570267a85921b57a00bb19a3f5a5fe",
+  "postpull_checks": "postpull-build-receipts.json",
+  "postpull_original_offsets": 73,
+  "hot_sizes_unchanged": 6,
+  "qualified_binaries_identical": true,
+  "binary_sha256": {
+    "production": "14798e10163bace0801938aebaa189859df102e97ec5c922b2d2c924f682bdf6",
+    "scaling": "63a6c0ad835ed1bfb72b0879612982ccf58643c6b7abaabc77b8845fe3de4542"
+  },
+  "crypto_vectors": 12,
+  "final_verified_transfers": 2240,
+  "raw_audit_stages": 19,
+  "functional_pull_log": "logs/git-pull-functional.log",
+  "functional_push_log": "logs/git-push-functional.log",
+  "verified_utc": "2026-12-19T05:04:01Z",
+  "full_goal_status": "active",
+  "remaining_requirements": [
+    "RTT20 FEC throughput versus pinned Go",
+    "FEC-off Go wire overhead and retained burst3 slow samples",
+    "Small native N1 CPU/N8 p50 costs",
+    "Original pacing/adaptation, security, lifecycle, parser/resource, current-platform and official-ikcp/QUIC gates"
+  ]
+}

@@ -123,6 +123,12 @@ recorded beside the matrices. `postpull.py` requires the exact final KCP,
 crypto and official inputs and rebuilds the isolated prefix to verify both
 qualified binary hashes before publication.
 
+Functional commit `49211fea43570267a85921b57a00bb19a3f5a5fe` was pulled, reverified and pushed to
+`origin/kcp-notification-policy`. The post-pull tests, independent vectors,
+layout and exact qualified binary hashes are recorded in
+[postpull-build-receipts.json](postpull-build-receipts.json) and
+[publication.json](publication.json).
+
 The full strongest-KCP objective stays active. Remaining evidence gaps include
 RTT20 FEC throughput versus Go, burst3 slow tails, FEC-off/reference wire costs,
 retained local CPU/p50 costs, and every original pacing/adaptation, security,

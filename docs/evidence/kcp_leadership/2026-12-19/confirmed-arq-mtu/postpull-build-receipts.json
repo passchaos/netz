@@ -1,0 +1,71 @@
+{
+  "commit": "49211fea43570267a85921b57a00bb19a3f5a5fe",
+  "runtime_inputs_match": true,
+  "dependency_revisions_match": true,
+  "expanded_official_interop_inputs_match": true,
+  "official_policy_scenarios": 16,
+  "commands": [
+    {
+      "name": "debug",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "run-kcp-echo",
+        "-Doptimize=Debug",
+        "-j3",
+        "--prefix",
+        "zig-out/confirmed-arq-mtu",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/logs/postpull-debug.log"
+    },
+    {
+      "name": "release",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "interop-kcp",
+        "build-kcp-native-peer",
+        "build-kcp-scaling-peer",
+        "-Doptimize=ReleaseFast",
+        "-j3",
+        "--prefix",
+        "zig-out/confirmed-arq-mtu",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/logs/postpull-release.log"
+    },
+    {
+      "name": "layout",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/verify_layout.py",
+        "zig-out/bin/netz-kcp-confirmed-arq-mtu-production",
+        "zig-out/confirmed-arq-mtu/bin/netz-kcp-native-peer",
+        "zig-out/bin/netz-kcp-confirmed-arq-mtu-scaling",
+        "zig-out/confirmed-arq-mtu/bin/netz-kcp-scaling-peer",
+        "--output",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/postpull-layout.json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binary_sha256": {
+    "production": "14798e10163bace0801938aebaa189859df102e97ec5c922b2d2c924f682bdf6",
+    "scaling": "63a6c0ad835ed1bfb72b0879612982ccf58643c6b7abaabc77b8845fe3de4542"
+  },
+  "qualified_binaries_identical": true,
+  "independent_crypto_vectors": {
+    "count": 12,
+    "fixture_sha256": "8ba6d6cf9c8a05956e9771eb7720eca09945701b64b6149e3e52e97862550dee",
+    "generator_sha256": "6320e667cd54d709f04eccefb9259bc4e8831fe31b0aad5ef0a95766064eb4bc",
+    "postpull_generator_matches_fixture": true,
+    "all_nine_prior_packets_preserved": true
+  }
+}

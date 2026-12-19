@@ -19,12 +19,9 @@
     "Go scaling32/32 throughput/p50/p99/CPU/RSS wins with16 FEC-off wire losses"
   ],
   "next_steps": [
-    "Commit only owned KCP source/docs/three candidate evidence directories",
-    "Pull remote branch and resolve any conflict without unrelated changes",
-    "Run postpull.py: tests/example/official policies, all crypto vectors, original layout and exact qualified isolated binaries",
-    "Push functional commit",
-    "Commit/pull/push postpull receipts",
-    "Keep complete strongest-KCP goal active and close retained FEC RTT20/wire/local costs plus every original gate"
+    "Publish any pending postpull receipts after verifying current branch/remote state",
+    "Close retained FEC RTT20, FEC-off wire and local CPU/p50 gaps",
+    "Continue every original pacing/adaptation, security, lifecycle, parser/resource, current-platform and official-ikcp/QUIC requirement"
   ],
   "isolated_build_prefix": "zig-out/confirmed-arq-mtu",
   "independent_changes_excluded": [
@@ -64,6 +61,8 @@
   "qualification_complete": true,
   "verified_transfers": 2240,
   "raw_audit_stages": 19,
-  "functional_change_complete": false,
-  "publication_status": "pending commit/pull/reverify/push"
+  "functional_change_complete": true,
+  "publication_status": "functional commit pulled/reverified/pushed; postpull evidence ready for publication",
+  "functional_commit": "49211fea43570267a85921b57a00bb19a3f5a5fe",
+  "full_goal_status": "active"
 }
