@@ -24,6 +24,10 @@ pub fn schedule(peer: anytype) void {
     const state = peer.pacer orelse return;
     const queue = peer.owner.pacing_timers.?;
     if (peer.status == .draining) return queue.remove(&state.timer);
+    if (state.count == 0 and state.blocked_ns == 0) {
+        if (state.timer.index != std.math.maxInt(usize)) queue.remove(&state.timer);
+        return;
+    }
     const due = @import("mod.zig").readyNs(peer) orelse return queue.set(&state.timer, std.math.maxInt(u64));
     const now_ns = @import("../types.zig").nowNs(peer.owner.io);
     queue.set(&state.timer, @max(due, now_ns +| 1));

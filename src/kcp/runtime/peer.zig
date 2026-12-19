@@ -185,7 +185,7 @@ pub const Peer = struct {
     pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
         const now = self.owner.operation_now_ms;
         self.last_rx = now;
-        pacing.inputProgress(self);
+        if (self.pacer) |state| if (state.waiting_key and state.count > 0) pacing.inputProgress(self);
         // A new client's first ordinary compact record confirms its receive
         // capacity without an additional handshake packet or round trip.
         if (opened.header.compact and opened.header.mtu_capacity and !self.keys.capacity_tx) try mtu_budget.promote(self, true);
@@ -265,7 +265,7 @@ pub const Peer = struct {
     pub fn tick(self: *Peer, now: u64) !void {
         if (self.status == .draining) return;
         try key_updates.tick(self, now);
-        pacing.drain(self) catch |err| {
+        if (self.pacer) |state| if (state.count > 0 or state.blocked_ns > 0) pacing.drain(self) catch |err| {
             if (err != error.KeyUpdatePending) return err;
         };
         const active = self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0;
@@ -286,11 +286,21 @@ pub const Peer = struct {
         if (self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0) {
             const n = self.session.check(@truncate(now));
             var core_ms = now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now)))));
-            if (self.session.probe == 0 and self.session.remote_window != 0 and (self.session.acks.items.len == 0 or self.owner.options.fec_protect_acks)) core_ms = pacing.blocked(self, core_ms, now);
+            if (self.session.probe == 0 and self.session.remote_window != 0 and (self.session.acks.items.len == 0 or self.owner.options.fec_protect_acks)) {
+                if (self.pacer) |state| {
+                    if (state.blocked_ns > now * std.time.ns_per_ms) core_ms = @max(core_ms, (state.blocked_ns +| (std.time.ns_per_ms - 1)) / std.time.ns_per_ms);
+                }
+            }
             next_ms = @min(next_ms, core_ms);
         }
         if (self.encoder) |*e| {
-            if (e.check(@truncate(now))) |n| next_ms = @min(next_ms, pacing.blocked(self, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))), now));
+            if (e.check(@truncate(now))) |n| {
+                var at = now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now)))));
+                if (self.pacer) |state| {
+                    if (state.blocked_ns > now * std.time.ns_per_ms) at = @max(at, (state.blocked_ns +| (std.time.ns_per_ms - 1)) / std.time.ns_per_ms);
+                }
+                next_ms = @min(next_ms, at);
+            }
         }
         if (self.decoder) |*d| {
             if (d.check(@truncate(now))) |n| next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));

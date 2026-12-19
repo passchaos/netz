@@ -57,8 +57,7 @@ pub const State = struct {
             self.blocked_ns = if (self.count > 0) @max(now +| 1, self.entries[self.head].ready_ns) else now +| std.time.ns_per_ms;
             return false;
         }
-        var trial = self.plan;
-        const decision = trial.peek(slots * self.stride, now);
+        const decision = self.plan.peek(slots * self.stride, now);
         const at = decision.ready_ns orelse now;
         if (at > now +| delay_ns) {
             self.blocked_ns = @max(now +| 1, at -| delay_ns);
@@ -114,10 +113,12 @@ pub const State = struct {
         if (decision.bytes == 0 or self.plan.last_ns > now) return false;
         return self.actual.peek(cost, now).bytes != 0;
     }
-    pub fn commitDirect(self: *State, cost: usize, sent_ns: u64) void {
+    /// Direct output charges both budgets at admission; queued drain retains
+    /// the post-output clock so a stalled socket cannot release a backlog.
+    pub fn commitDirect(self: *State, cost: usize, now_ns: u64) void {
         self.plan.commit(cost);
         self.actual.commit(cost);
-        self.actual.last_ns = @max(self.actual.last_ns, sent_ns);
+        self.actual.last_ns = @max(self.actual.last_ns, now_ns);
         self.sent += 1;
         self.charged_bytes += cost;
     }

@@ -1,0 +1,678 @@
+{
+  "stages": [
+    {
+      "stage": "final-quic-auto",
+      "transfers": 312,
+      "status": "passed",
+      "result_sha256": "13029a0dd54c1a11a0fb0271ad8a9a561cf2e046532226ec7b1b7f4a6810d664",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-quic-auto/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "08f758633cc109edee83d00c5d324ffc3beaa585b2e485db3be4d9bca3f7e75e",
+          "stderr": "",
+          "stdout": "{\n  \"verified_transfers\": 312,\n  \"paired_rows\": 26,\n  \"pairs\": 8,\n  \"conditions\": [\n    \"loopback\",\n    \"rtt20\",\n    \"rtt20_loss1\",\n    \"rtt20_rate10\",\n    \"rtt20_burst3\",\n    \"rtt20_reorder5\"\n  ],\n  \"observed_loss_datagrams\": 277,\n  \"checker_sha256\": \"08f758633cc109edee83d00c5d324ffc3beaa585b2e485db3be4d9bca3f7e75e\",\n  \"changed_test_only_sources\": [],\n  \"native_build_source_commit\": \"1a15ec94e85e1654e14420172b62af1a392cab02\"\n}\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-quic-auto/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 312 transfers and 624 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/quic_resource_audit.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-quic-auto/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "daf334f38a59c1c99d146d469922a82dd326ad1af972082e0558fc4022810410",
+          "stderr": "",
+          "rows": 26
+        }
+      ]
+    },
+    {
+      "stage": "final-quic-cap1250000",
+      "transfers": 312,
+      "status": "passed",
+      "result_sha256": "a5d3d6ed53bc9e5ae7a9760665a5fea34ce77662d5f7ca20d2161a9485a0d9b9",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-quic-cap1250000/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "08f758633cc109edee83d00c5d324ffc3beaa585b2e485db3be4d9bca3f7e75e",
+          "stderr": "",
+          "stdout": "{\n  \"verified_transfers\": 312,\n  \"paired_rows\": 26,\n  \"pairs\": 8,\n  \"conditions\": [\n    \"loopback\",\n    \"rtt20\",\n    \"rtt20_loss1\",\n    \"rtt20_rate10\",\n    \"rtt20_burst3\",\n    \"rtt20_reorder5\"\n  ],\n  \"observed_loss_datagrams\": 278,\n  \"checker_sha256\": \"08f758633cc109edee83d00c5d324ffc3beaa585b2e485db3be4d9bca3f7e75e\",\n  \"changed_test_only_sources\": [],\n  \"native_build_source_commit\": \"1a15ec94e85e1654e14420172b62af1a392cab02\"\n}\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-quic-cap1250000/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 312 transfers and 624 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/quic_resource_audit.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-quic-cap1250000/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "daf334f38a59c1c99d146d469922a82dd326ad1af972082e0558fc4022810410",
+          "stderr": "",
+          "rows": 26
+        }
+      ]
+    },
+    {
+      "stage": "final-default-scaling",
+      "transfers": 512,
+      "status": "passed",
+      "result_sha256": "4aa9fa07d24ce4a7de827908a331d30145ba02b536ef84ecbc6009516dd30840",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-scaling/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "d4f94df7535f4caeb601dff406c8c9f1b45285fa2438043eedb3b14752778e74",
+          "stderr": "",
+          "stdout": "PASS 512 completed native scaling transfers, 32 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-scaling/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 512 transfers and 1024 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-scaling/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 32
+        }
+      ]
+    },
+    {
+      "stage": "final-enabled-scaling",
+      "transfers": 512,
+      "status": "passed",
+      "result_sha256": "30408cdc98e0296c3f6222040fbdfc9a6896cf76dc4cb4e2690dcd1b23502e3f",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-enabled-scaling/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "d4f94df7535f4caeb601dff406c8c9f1b45285fa2438043eedb3b14752778e74",
+          "stderr": "",
+          "stdout": "PASS 512 completed native scaling transfers, 32 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-enabled-scaling/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 512 transfers and 1024 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-enabled-scaling/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 32
+        }
+      ]
+    },
+    {
+      "stage": "final-default-followup",
+      "transfers": 64,
+      "status": "passed",
+      "result_sha256": "a86b40d8432e966ec31f55995dee4973f7932a1cd7f9586635121b550565ef27",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-followup/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "d4f94df7535f4caeb601dff406c8c9f1b45285fa2438043eedb3b14752778e74",
+          "stderr": "",
+          "stdout": "PASS 64 completed native scaling transfers, 2 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-followup/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 64 transfers and 128 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-followup/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "stage": "final-default-bulk",
+      "transfers": 64,
+      "status": "passed",
+      "result_sha256": "ebd6088f604649a91a6f9dad27a2e926de95680c25cd3b75488fa56f5418e843",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/production/check_native.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-bulk/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "50881d50554829ce57c69b685fc064a55ade44f4b59e6dd9fd38d5b69fda3246",
+          "stderr": "",
+          "stdout": "PASS 64 verified direct transfers and 4 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-bulk/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 64 transfers and 128 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-bulk/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "d5308ef9ca8f2a81b1fcc8968c9d62d9acc10e8d657862c5d9a0ee360d5ff28e",
+          "stderr": "",
+          "rows": 4
+        }
+      ]
+    },
+    {
+      "stage": "final-go-default",
+      "transfers": 416,
+      "status": "passed",
+      "result_sha256": "d72848b9ce927910b2c54780fe99e2c9ec2e8a503821a0ef8cfa557e26845416",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/production/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-default/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "88a6a1a08597cd9b249f3534f2486d9c8d6037500e7aa323e94a1c735aad64f5",
+          "stderr": "",
+          "stdout": "PASS 416 completed transfers, 26 paired rows, no failed attempts\nThis validates the requested matrix only; other acceptance gates remain open.\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-default/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 416 transfers and 832 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-default/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "fa55d3b1b600b0f3a15c0bf27f6dcb90583c466d87df2d74778e692303c68e45",
+          "stderr": "",
+          "rows": 26
+        }
+      ]
+    },
+    {
+      "stage": "final-go-auto",
+      "transfers": 416,
+      "status": "passed",
+      "result_sha256": "58cf11687f149ee0d6cb102718c0e53a738323351d717fc63fd10bcfc0d37e2c",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/production/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-auto/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "88a6a1a08597cd9b249f3534f2486d9c8d6037500e7aa323e94a1c735aad64f5",
+          "stderr": "",
+          "stdout": "PASS 416 completed transfers, 26 paired rows, no failed attempts\nThis validates the requested matrix only; other acceptance gates remain open.\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-auto/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 416 transfers and 832 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-auto/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "fa55d3b1b600b0f3a15c0bf27f6dcb90583c466d87df2d74778e692303c68e45",
+          "stderr": "",
+          "rows": 26
+        }
+      ]
+    },
+    {
+      "stage": "final-go-cap1250000",
+      "transfers": 416,
+      "status": "passed",
+      "result_sha256": "6daaa6936d955851173d55883867fef09760bc8734262f309c93501abbc672c0",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/production/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-cap1250000/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "88a6a1a08597cd9b249f3534f2486d9c8d6037500e7aa323e94a1c735aad64f5",
+          "stderr": "",
+          "stdout": "PASS 416 completed transfers, 26 paired rows, no failed attempts\nThis validates the requested matrix only; other acceptance gates remain open.\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-cap1250000/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 416 transfers and 832 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-cap1250000/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "fa55d3b1b600b0f3a15c0bf27f6dcb90583c466d87df2d74778e692303c68e45",
+          "stderr": "",
+          "rows": 26
+        }
+      ]
+    },
+    {
+      "stage": "final-go-scaling-default",
+      "transfers": 384,
+      "status": "passed",
+      "result_sha256": "0213dffa972a639e7e268bb7a3b3219bfdf07a02a95880b39e87896dad03f557",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-default/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "392673c2e63edfb956d7d3be7ec10936a784118b98b3e86dabe14f61e1b82696",
+          "stderr": "",
+          "stdout": "PASS 384 completed scaling trials, 32 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-default/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 384 transfers and 768 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-default/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 32
+        }
+      ]
+    },
+    {
+      "stage": "final-go-scaling-auto",
+      "transfers": 384,
+      "status": "passed",
+      "result_sha256": "ea0516ff291dd703b7cb72b2a10bc8e96bfabba71c6433507fa23f23a16d66c4",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-auto/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "392673c2e63edfb956d7d3be7ec10936a784118b98b3e86dabe14f61e1b82696",
+          "stderr": "",
+          "stdout": "PASS 384 completed scaling trials, 32 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-auto/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 384 transfers and 768 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-auto/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 32
+        }
+      ]
+    },
+    {
+      "stage": "final-go-scaling-cap1250000",
+      "transfers": 384,
+      "status": "passed",
+      "result_sha256": "8c482429842e01282b877f3c38915c1b6ea25d7c9618ddd4685c704babf5289f",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-cap1250000/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "392673c2e63edfb956d7d3be7ec10936a784118b98b3e86dabe14f61e1b82696",
+          "stderr": "",
+          "stdout": "PASS 384 completed scaling trials, 32 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-cap1250000/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 384 transfers and 768 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-go-scaling-cap1250000/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 32
+        }
+      ]
+    },
+    {
+      "stage": "enabled-old-vs-new",
+      "transfers": 128,
+      "status": "passed",
+      "result_sha256": "d9853e57979664d774b5172155dd0f5a81029d0a890406e515aa581b2a72252e",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/enabled-old-vs-new/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "d4f94df7535f4caeb601dff406c8c9f1b45285fa2438043eedb3b14752778e74",
+          "stderr": "",
+          "stdout": "PASS 128 completed native scaling transfers, 8 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/enabled-old-vs-new/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 128 transfers and 256 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/enabled-old-vs-new/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 8
+        }
+      ]
+    },
+    {
+      "stage": "default-old-vs-new",
+      "transfers": 16,
+      "status": "passed",
+      "result_sha256": "e6832950406a7ca231c6c0bbccab6390e6453de2e5c31c1278c236c75d9ea8f2",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/default-old-vs-new/results.json",
+            "--qualification"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "d4f94df7535f4caeb601dff406c8c9f1b45285fa2438043eedb3b14752778e74",
+          "stderr": "",
+          "stdout": "PASS 16 completed native scaling transfers, 1 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/default-old-vs-new/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 16 transfers and 32 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/default-old-vs-new/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "7ae7379d74899707c838ec7eaf0440ac0b6fac58ad88214370498dd8a6a02e95",
+          "stderr": "",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "stage": "default-bulk-old-vs-new",
+      "transfers": 64,
+      "status": "passed",
+      "result_sha256": "5a1a7e000aea3b8eeff5a3438533a64edb85e62090afa29d7167f0c28c56aeb4",
+      "checks": [
+        {
+          "label": "checker",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/tools/interop/kcp/production/check_native.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/default-bulk-old-vs-new/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "50881d50554829ce57c69b685fc064a55ade44f4b59e6dd9fd38d5b69fda3246",
+          "stderr": "",
+          "stdout": "PASS 64 verified direct transfers and 4 paired rows\n"
+        },
+        {
+          "label": "raw_receipts",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/default-bulk-old-vs-new/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "16e7cd286bc0773fb22a61b3f83486fdde58c9b5c1de69dfd61e575e85aeaee4",
+          "stderr": "",
+          "stdout": "PASS 64 transfers and 128 raw peer receipts\n"
+        },
+        {
+          "label": "resources",
+          "command": [
+            "/home/passchaos/.venv/bin/python3",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+            "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/default-bulk-old-vs-new/results.json"
+          ],
+          "exit_code": 0,
+          "tool_sha256": "d5308ef9ca8f2a81b1fcc8968c9d62d9acc10e8d657862c5d9a0ee360d5ff28e",
+          "stderr": "",
+          "rows": 4
+        }
+      ]
+    }
+  ],
+  "verified_transfers": 4384,
+  "passed_stage_transfers": 4384,
+  "raw_peer_receipts": 8768
+}

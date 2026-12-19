@@ -1,5 +1,50 @@
 # KCP goal continuation
 
+## Pacing hot-path overhead checkpoint (2026-12-19)
+
+Optional pacing now admits a full-credit empty queue without a clock read or
+bucket refill, peeks the reservation bucket in place for bounded admission,
+reads one clock for direct output and charges both budgets at admission, keeps
+the post-output clock for queued drain, skips idle pacing timer scheduling and
+avoids pacing calls on peer input/tick/next paths without waiting keys, queued
+work or active blocks. Debug372, ReleaseFast/official-C376, public
+authenticated FEC echo and 59 focused tests pass. Hot layouts remain
+identical to the previous pacing checkpoint: Peer4992/Owner880/Encoder184/
+Context3584/Node64/Registry48. Default pacing remains disabled.
+
+The core matrices verify 1648 transfers plus 128 paired old-versus-new enabled
+transfers with zero failures. Auto pacing QUIC loopback bulk wins
+2.596/2.294, RTT20 plain 1.173, FEC loss1/burst3/reorder5 1.599/1.554/2.916
+and reorder5 plain 1.490; rate10 remains 0.949/0.568 losses and burst3 plain
+0.454. Enabled scaling improves to throughput 1 win/5 losses/26 crossing
+(previously 1/8/23), p50 1/9/22, CPU 0/10/22 (previously 0/14/18), RSS 1/9/22
+and wire 32 crossing; N256 shared plain/FEC CPU ratios are 0.985/0.983
+(previously 0.948/0.970) and throughput 1.013/0.984 (previously 0.946/0.974).
+The paired old/new comparison confirms lower CPU on every N256 row and shared
+plain throughput 1.023 [1.007,1.076] with 8/8 wins; N1 ratios cross and p99
+mostly improves. Retained costs: N256 isolated throughput 0.941/0.963 and
+p50 0.966/0.974, N8/FEC isolated p99 0.748, small CPU/RSS rows, QUIC rate10
+and burst3-plain gaps, and default scaling 64-connection FEC shared losses
+retained for followup. Stock-Go default/auto/cap production matrices verify
+416 transfers each: default wins all 12 bulk throughput, CPU/RSS 26/26 and
+wire 8/14/4; auto has bulk 11/0/1 (rate10 FEC 1.439 crossing), CPU 24/0/2,
+RSS 26/26 and wire 8/13/5; cap has bulk 7/3/2, CPU 16/8/2, RSS 26/26 and wire
+7/13/6. Go scaling default/auto/cap verify 384 transfers each: default
+throughput/p50/CPU/RSS 32/32, p99 23/0/9 and wire 16/16; auto throughput
+31/0/1, p50/CPU/RSS 32/32, p99 26/0/6 and wire 16/16; cap throughput 22/8/2,
+p50 24/8/0, p99 13/7/12, CPU 26/1/5, RSS 32/32 and wire 16/16. Default bulk
+is 0/1/3 with a previous-versus-new production default comparison crossing
+all four profiles; the default 64/1024 FEC followup loss does not persist
+against the previous image (1.017 crossing). The retained audit rechecks 15
+stages, 4384 transfers and 8768 original peer receipts with zero failures.
+
+Next close the remaining enabled-pacing CPU/tail costs, QUIC rate10/burst3
+gaps, FEC-off wire overhead and bottleneck adaptation, and continue every
+original security, lifecycle, parser/resource, matched-startup reference and
+current-platform requirement in ACCEPTANCE.md. See
+[full pacing overhead evidence](../evidence/kcp_leadership/2026-12-19/pacing-overhead/README.md)
+and [API](PACING.md).
+
 ## Pacing queue precision checkpoint (2026-12-19)
 
 Optional pacing now allocates queue entries and compact plaintext storage lazily

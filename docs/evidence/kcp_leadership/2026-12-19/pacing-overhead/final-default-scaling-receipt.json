@@ -1,0 +1,43 @@
+{
+  "stage": "final-default-scaling",
+  "command": [
+    "taskset",
+    "-c",
+    "0,1,2",
+    "/home/passchaos/.venv/bin/python3",
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/compare_native.py",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-candidate-scaling",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacingfast-qualified-scaling",
+    "--pairs",
+    "8",
+    "--iterations",
+    "100",
+    "--counts",
+    "1",
+    "8",
+    "64",
+    "256",
+    "--payloads",
+    "64",
+    "1024",
+    "--fec",
+    "off",
+    "on",
+    "--shapes",
+    "native_shared",
+    "native_isolated",
+    "--cpus",
+    "1",
+    "2",
+    "--output",
+    "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-scaling"
+  ],
+  "checker": [
+    "/home/passchaos/.venv/bin/python3",
+    "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+    "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-overhead/final-default-scaling/results.json",
+    "--qualification"
+  ],
+  "exit_code": 0,
+  "audit_exit_code": 0
+}

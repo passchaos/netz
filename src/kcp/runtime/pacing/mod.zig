@@ -65,6 +65,10 @@ fn allow(context: ?*anyopaque, _: usize, _: u32) bool {
     const current = refreshRate(peer);
     state.rate(current);
     const slots: usize = if (peer.local.fec_data == 0) 1 else 2 * @as(usize, peer.local.fec_parity) + 2;
+    // An empty queue with enough reservation credit for the worst-case FEC
+    // group admits immediately without a clock read or bucket refill.
+    if (state.count == 0 and state.blocked_ns == 0 and slots <= state.config.queue_packets and
+        state.plan.credits >= @as(u128, slots) * state.stride * std.time.ns_per_s) return true;
     return state.permit(slots, types.nowNs(peer.owner.io), delay(peer));
 }
 fn earliest(context: ?*anyopaque, current: u32) u32 {
@@ -96,7 +100,7 @@ pub fn enqueue(peer: anytype, kind: crypto.Kind, bytes: []const u8) !void {
             }
             return;
         };
-        state.commitDirect(cost, types.nowNs(peer.owner.io));
+        state.commitDirect(cost, now);
         return;
     }
     if (!state.permit(1, now, delay(peer))) return error.PacingDeferred;

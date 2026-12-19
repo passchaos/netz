@@ -347,3 +347,24 @@ test "pacing immediate reliable output leaves queue storage unallocated" {
     try std.testing.expect(state.sent > 0);
     try std.testing.expect(state.charged_bytes > 0);
 }
+test "pacing admission fast path uses full credit and falls back to bounded permit" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    const io = backend.io();
+    var options = support.options(false, true, false);
+    options.pacing = .{ .enabled = true };
+    var pair = try support.Pair.init(io, options);
+    defer pair.deinit();
+    var guard = pair.client.impl.lock();
+    defer guard.unlock();
+    const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+    const state = peer.pacer.?;
+    const full = @as(u128, state.plan.config.burst_bytes) * std.time.ns_per_s;
+    state.plan.credits = full;
+    try std.testing.expect(pacing.hooks.allow(peer, 0, 0));
+    try std.testing.expectEqual(full, state.plan.credits);
+    state.plan.credits = 0;
+    state.plan.last_ns = types.nowNs(io) + std.time.ns_per_s;
+    try std.testing.expect(!pacing.hooks.allow(peer, 0, 0));
+    try std.testing.expect(state.blocked_ns > 0);
+}
