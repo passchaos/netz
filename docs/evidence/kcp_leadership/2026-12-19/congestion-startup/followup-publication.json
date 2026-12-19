@@ -1,0 +1,30 @@
+{
+  "functional_commit": "4012ad9e8a4b4e10bbe47c94cd27b432161385a1",
+  "branch": "kcp-notification-policy",
+  "functional_sequence_completed": true,
+  "pull_checkout": "/nav_env/project-z/netz-startup-qualification-20261219",
+  "pull_exit_code": 0,
+  "push_exit_code": 0,
+  "remote_commit": "4012ad9e8a4b4e10bbe47c94cd27b432161385a1",
+  "debug_tests": 351,
+  "release_and_official_c_tests": 355,
+  "receipt_tests": 4,
+  "verified_transfers": 2896,
+  "raw_peer_receipts": 5792,
+  "audited_stages": 17,
+  "default_startup": {
+    "initial_window": 1,
+    "slow_start_threshold": 2
+  },
+  "no_default_promotion": true,
+  "full_goal_status": "active",
+  "verification_files": {
+    "followup-postpull-debug.log": "6a598407b5c906db3442aa374f08d4184491829da7e7de8eafdd15a057f062a2",
+    "followup-postpull-release.log": "6660f09d62fcd39eee62313587740053786a3d225bdb3dfe58a98f9f72b51d82",
+    "followup-postpull-receipt-tests.log": "5a24405f8e1d15e6802a389514c1b937d354d37846c5e7732acc95bb9f48e160",
+    "followup-postpull-qualification.json": "0505f2cd7956980c6da00eb228041562380323b8670bbae623c6908ba181f381",
+    "followup-postpull-source-scope.json": "16dfc0d5fc075f8fac368c4f6a642f7cb6dec5b5f5efe354fa40b909f6e3eb1d",
+    "git-pull-followup.log": "1a129eaf6857885db33af87900f262edeff1f8a1909c82d433d7d3d9a4e48393",
+    "git-push-followup.log": "d287075eea26597c38840d92835af37fdbebfeaedcfe5c57a3e382665cddf13d"
+  }
+}
