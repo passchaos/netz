@@ -1,0 +1,12 @@
+test_completed_bytes_cannot_precede_native_rate_budget (__main__.EvidenceTest.test_completed_bytes_cannot_precede_native_rate_budget) ... ok
+test_current_policy_requires_explicit_native_record_and_rejects_duplicates (__main__.EvidenceTest.test_current_policy_requires_explicit_native_record_and_rejects_duplicates) ... ok
+test_duplicate_raw_configuration_is_rejected (__main__.EvidenceTest.test_duplicate_raw_configuration_is_rejected) ... ok
+test_fabricated_completed_timing_is_rejected (__main__.EvidenceTest.test_fabricated_completed_timing_is_rejected) ... ok
+test_requested_policy_cannot_substitute_for_actual_inherited_settings (__main__.EvidenceTest.test_requested_policy_cannot_substitute_for_actual_inherited_settings) ... ok
+test_valid_matrix_and_missing_peer_rss (__main__.EvidenceTest.test_valid_matrix_and_missing_peer_rss) ... ok
+test_wrong_effective_rate_and_raw_configuration (__main__.EvidenceTest.test_wrong_effective_rate_and_raw_configuration) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.146s
+
+OK

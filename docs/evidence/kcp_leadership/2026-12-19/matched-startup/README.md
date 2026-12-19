@@ -61,3 +61,8 @@ strongest-KCP goal remains active: next close the matched-startup QUIC
 impaired-link and wire gaps, enabled-pacing CPU/tail costs, bottleneck
 adaptation, FEC-off wire and the remaining security/lifecycle/parser/resource/
 current-platform gates in [ACCEPTANCE.md](../../../../kcp/ACCEPTANCE.md).
+
+The functional commit was pulled, reverified after pull with all Python
+tooling tests, independent production/scaling/QUIC checkers, raw receipt
+audits and Debug KCP tests, and pushed; `postpull-receipts.json` and
+`publication.json` record the complete receipt.

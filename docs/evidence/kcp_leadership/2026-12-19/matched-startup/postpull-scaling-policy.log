@@ -1,0 +1,12 @@
+test_boolean_counts_and_invalid_requested_metadata_are_rejected (__main__.PolicyTest.test_boolean_counts_and_invalid_requested_metadata_are_rejected) ... ok
+test_bounds_and_environment_isolation (__main__.PolicyTest.test_bounds_and_environment_isolation) ... ok
+test_forged_completed_timing_and_missing_peer_are_rejected (__main__.PolicyTest.test_forged_completed_timing_and_missing_peer_are_rejected) ... ok
+test_missing_and_duplicate_policy_records (__main__.PolicyTest.test_missing_and_duplicate_policy_records) ... ok
+test_requested_policy_and_verified_count_must_match_actual (__main__.PolicyTest.test_requested_policy_and_verified_count_must_match_actual) ... ok
+test_requested_startup_requires_matching_raw_receipts (__main__.PolicyTest.test_requested_startup_requires_matching_raw_receipts) ... ok
+test_valid_complete_and_legacy_schema (__main__.PolicyTest.test_valid_complete_and_legacy_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.164s
+
+OK

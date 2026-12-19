@@ -1,0 +1,118 @@
+{
+  "commit": "cc74a9da8d091d213935f397d0f7905d68174561",
+  "checks": [
+    {
+      "name": "records",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/interop/kcp/congestion",
+        "-p",
+        "records_test.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-records.log"
+    },
+    {
+      "name": "scaling-policy",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/policy_test.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-scaling-policy.log"
+    },
+    {
+      "name": "production-check-tests",
+      "command": [
+        "python3",
+        "tools/interop/kcp/production/check_test.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-production-check-tests.log"
+    },
+    {
+      "name": "debug",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "run-kcp-echo",
+        "-Doptimize=Debug",
+        "-j2",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-debug.log"
+    },
+    {
+      "name": "production-check",
+      "command": [
+        "python3",
+        "tools/interop/kcp/production/check.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/production/results.json",
+        "--qualification"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-production-check.log"
+    },
+    {
+      "name": "scaling-check",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/check.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/scaling/results.json",
+        "--qualification"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-scaling-check.log"
+    },
+    {
+      "name": "quic-check",
+      "command": [
+        "python3",
+        "tools/interop/kcp/production/quic/check.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/quic/results.json"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-quic-check.log"
+    },
+    {
+      "name": "production-raw",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/production/results.json"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-production-raw.log"
+    },
+    {
+      "name": "scaling-raw",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/scaling/results.json"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-scaling-raw.log"
+    },
+    {
+      "name": "quic-raw",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/quic/results.json"
+      ],
+      "exit_code": 0,
+      "log": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/matched-startup/postpull-quic-raw.log"
+    }
+  ]
+}

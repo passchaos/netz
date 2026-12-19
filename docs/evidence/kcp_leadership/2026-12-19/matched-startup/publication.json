@@ -1,0 +1,46 @@
+{
+  "functional_commit": "cc74a9da8d091d213935f397d0f7905d68174561",
+  "branch": "kcp-notification-policy",
+  "debug_tests": 372,
+  "python_tooling_tests": 11,
+  "audited_transfers": 1112,
+  "raw_peer_receipts": 2224,
+  "stages": {
+    "production": 416,
+    "scaling": 384,
+    "quic": 312
+  },
+  "native_startup": {
+    "initial_window": 1,
+    "slow_start_threshold": 2
+  },
+  "reference_startup": {
+    "initial_window": 1,
+    "slow_start_threshold": 2
+  },
+  "postpull": {
+    "commit": "cc74a9da8d091d213935f397d0f7905d68174561",
+    "checks": {
+      "records": 0,
+      "scaling-policy": 0,
+      "production-check-tests": 0,
+      "debug": 0,
+      "production-check": 0,
+      "scaling-check": 0,
+      "quic-check": 0,
+      "production-raw": 0,
+      "scaling-raw": 0,
+      "quic-raw": 0
+    }
+  },
+  "final_images": {
+    "production_sha256": "5af2fb0fbf2e3b32e695bfb9dbc6147b40c9372af42cefa81115b4cad1dad3f7",
+    "scaling_sha256": "006e45638031aae81a0221195631bb2060c89682d47335b9462949275a82c567",
+    "quic_bench_sha256": "4f8f80be426fffc7bb9f9560993271161800433ef04fb293241c9b3cc713cedd"
+  },
+  "default_pacing": {
+    "enabled": false
+  },
+  "no_default_promotion": true,
+  "full_goal_status": "active"
+}
