@@ -161,6 +161,57 @@ test "blocked stream receiver preserves a batch for a waiting single-slot datagr
         for ([_]u8{ 1, 32 }) |batch_size| for ([_]bool{ false, true }) |fec| try exercise(backend.io(), batch_size, fec, 3, false, false);
     }
 }
+test "active datagram reader preserves a batch across stream polling" {
+    if (comptime builtin.os.tag != .linux) return error.SkipZigTest;
+    var backend = try Backend.initWithExecutors(std.testing.allocator, 1);
+    defer backend.deinit();
+    const io = backend.io();
+    const options: runtime.Options = .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .datagrams = true }, .max_queued_datagrams = 8, .udp_batch_size = 32 };
+    var listener = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, options);
+    defer listener.deinit();
+    var client = try runtime.Endpoint.bind(std.testing.allocator, io, .{ .ip4 = .loopback(0) }, options);
+    defer client.deinit();
+    var accepted = try std.Io.concurrent(io, accept, .{&listener});
+    defer if (accepted.cancel(io)) |value| {
+        var conn = value;
+        conn.abort();
+    } else |_| {};
+    var connection = try client.connectWithTimeout(listener.address(), .fromSeconds(5));
+    defer connection.abort();
+    var remote = try accepted.await(io);
+    defer remote.abort();
+    try connection.sendDatagramWithTimeout("prime", .fromSeconds(1));
+    var buffer: [16]u8 = undefined;
+    const prime_count = try remote.readDatagramWithTimeout(&buffer, .fromSeconds(2));
+    try std.testing.expectEqualStrings("prime", buffer[0..prime_count]);
+
+    const deadline = std.Io.Clock.Timestamp.fromNow(io, .{ .clock = .awake, .raw = .fromSeconds(1) });
+    {
+        var receiver_guard = listener.impl.lock();
+        defer receiver_guard.unlock();
+        var sender_guard = try client.impl.lockBefore(deadline);
+        defer sender_guard.unlock();
+        const peer = try client.impl.peerInstance(connection.id, connection.instance);
+        var ciphertext: [3][1280]u8 = undefined;
+        var packets: [3]Outgoing = undefined;
+        for ([_][]const u8{ "one", "two", "three" }, 0..) |message, index| packets[index] = .{ .address = listener.address(), .bytes = try peer.keys.seal(&ciphertext[index], .oob, message), .source = peer.local_source };
+        var sent: usize = 0;
+        while (sent < packets.len) sent += try client.impl.socket.sendMany(packets[sent..], deadline);
+    }
+    // The reader is active between calls (seen=true, waiters=0) while a
+    // stream-side poll owns reception and sees the whole datagram batch.
+    const event = try listener.poll(deadline);
+    try std.testing.expect(event != null);
+    for ([_][]const u8{ "one", "two", "three" }) |expected| {
+        const n = try remote.readDatagramWithTimeout(&buffer, .fromMilliseconds(500));
+        try std.testing.expectEqualStrings(expected, buffer[0..n]);
+    }
+    const stats = listener.stats();
+    try std.testing.expectEqual(@as(u64, 4), stats.received_oob);
+    try std.testing.expectEqual(@as(u64, 0), stats.dropped_oob);
+    try std.testing.expectEqual(@as(u64, 0), stats.dropped_staged_datagrams);
+}
+
 test "held datagrams do not block another peer's handshake and reliable stream" {
     var backend = try Backend.initWithExecutors(std.testing.allocator, 1);
     defer backend.deinit();

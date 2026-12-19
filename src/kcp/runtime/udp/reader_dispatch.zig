@@ -110,9 +110,7 @@ pub fn process(self: *Impl, stage: *Stage, wanted: ?u64, failure: ?anyerror, sho
                 if (interested or p.datagrams.?.readerState().seen) {
                     markBatch(self, stage, id, p.instance);
                     if (wanted == null or wanted.? != id) should_yield.* = true;
-                    break;
                 }
-                if (wanted != null and wanted.? == id) break;
             },
             else => {},
         };

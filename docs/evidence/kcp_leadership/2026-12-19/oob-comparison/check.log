@@ -1,0 +1,30 @@
+{
+  "verified_bursts": 288,
+  "paired_rows": 18,
+  "pairs": 8,
+  "conditions": [
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5"
+  ],
+  "payloads": [
+    64,
+    1024,
+    1240
+  ],
+  "observed_loss_datagrams": 90,
+  "loopback_bursts": 48,
+  "observed_oob_loss_bursts": {
+    "rtt20_loss1": 39,
+    "rtt20_rate10": 32,
+    "rtt20_burst3": 48
+  },
+  "native_max_payload": 1247,
+  "go_max_payload": 1240,
+  "checker_sha256": "a1a84a71e9df84b91bd2fc085eaa39d6832aece434d6512d644eae7f1b858a6f",
+  "changed_test_only_sources": [],
+  "native_build_source_commit": "051e7c0dae049df74a493682ae111b8a4a787233"
+}

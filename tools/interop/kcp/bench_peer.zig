@@ -2,7 +2,8 @@
 const std = @import("std");
 const netz = @import("netz");
 const transport = @import("transport.zig");
-const Mode = enum { echo, bulk };
+const oob = @import("oob.zig");
+const Mode = enum { echo, bulk, oob };
 pub fn main(init: std.process.Init) !void {
     return run(init, transport);
 }
@@ -24,8 +25,10 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
     if (interval_ms > 1000 or (mode != .echo and interval_ms != 0)) return error.InvalidArgument;
     std.debug.print("{{\"echo_interval_ms\":{d}}}\n", .{interval_ms});
     if (iterations == 0 or iterations > 100000 or warmup > 10000 or payload_size == 0 or payload_size > 32768 or total == 0 or total > 1024 * 1024 * 1024) return error.InvalidArgument;
+    if (mode == .oob and (warmup != 0 or iterations > oob.max_count or payload_size < 8 or total != iterations * payload_size)) return error.InvalidArgument;
     const allocator = std.heap.c_allocator;
-    var backend = try netz.runtime.Backend.initWithExecutors(allocator, 1);
+    const executors: u8 = if (mode == .oob and server) 2 else 1;
+    var backend = try netz.runtime.Backend.initWithExecutors(allocator, executors);
     defer backend.deinit();
     const io = backend.io();
     var traffic: netz.quic.runtime.SocketTrafficCounters = .{};
@@ -42,27 +45,50 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
     var peer: implementation.Transport = undefined;
     try peer.init(&endpoint, .{ .ip4 = .loopback(peer_port) }, protocol, server);
     defer peer.deinit();
+    const max_oob = if (mode == .oob) peer.maxOobSize() else 0;
+    if (mode == .oob) {
+        if (max_oob == 0) return error.DatagramsUnsupported;
+        if (payload_size > max_oob) return error.DatagramTooLarge;
+    }
     const payload = try allocator.alloc(u8, payload_size);
     defer allocator.free(payload);
     const out = try allocator.alloc(u8, payload_size);
     defer allocator.free(out);
     for (payload, 0..) |*b, i| b.* = @truncate(i * 17 + 3);
+    var oob_collector: ?oob.Collector = null;
+    defer if (oob_collector) |*collector| collector.deinit();
+    var oob_future: ?std.Io.Future(anyerror!void) = null;
+    defer if (oob_future) |*future| future.cancel(io) catch {};
+    if (mode == .oob and server) {
+        oob_collector = try oob.Collector.init(allocator, io, iterations, payload_size);
+        const OobReader = struct {
+            fn run(collector: *oob.Collector, peer_ptr: *implementation.Transport) anyerror!void {
+                collector.readerLoop(peer_ptr);
+            }
+        };
+        oob_future = try std.Io.concurrent(io, OobReader.run, .{ &oob_collector.?, &peer });
+    }
     // Untimed READY exchange brings both processes into the application phase.
     if (server) {
         var ready: [1]u8 = undefined;
-        try peer.read(&ready);
+        if (mode == .oob) try peer.readReliable(&ready) else try peer.read(&ready);
         if (ready[0] != 0x55) return error.InvalidReady;
-        try peer.write(&ready);
+        if (mode == .oob) try peer.writeReliable(&ready) else try peer.write(&ready);
     } else {
-        try peer.write(&.{0x55});
+        if (mode == .oob) try peer.writeReliable(&.{0x55}) else try peer.write(&.{0x55});
         var ready: [1]u8 = undefined;
-        try peer.read(&ready);
+        if (mode == .oob) try peer.readReliable(&ready) else try peer.read(&ready);
         if (ready[0] != 0x55) return error.InvalidReady;
     }
     const samples = try allocator.alloc(u64, iterations);
     defer allocator.free(samples);
     var checksum: u64 = 0;
     var elapsed_ns: u64 = 0;
+    var oob_bitmap: ?[]u8 = null;
+    defer if (oob_bitmap) |bitmap| allocator.free(bitmap);
+    var oob_snapshot: oob.Snapshot = .{ .delivered = 0, .duplicates = 0, .checksum = 0 };
+    var oob_send_ns: u64 = 0;
+    var oob_max: usize = 0;
     if (mode == .echo) {
         for (0..iterations + warmup) |i| {
             if (payload.len >= 8) std.mem.writeInt(u64, payload[0..8], i, .little);
@@ -95,7 +121,7 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
             try peer.read(&done);
             if (done[0] != 0x7f) return error.InvalidDone;
         } else try peer.write(&.{0x7f});
-    } else {
+    } else if (mode == .bulk) {
         const started = implementation.nowNs(io);
         var processed: usize = 0;
         while (processed < total) {
@@ -122,14 +148,76 @@ pub fn run(init: std.process.Init, comptime implementation: type) !void {
             elapsed_ns = implementation.nowNs(io) - started;
             try peer.write(&.{0x7f});
         }
+    } else {
+        const count = iterations;
+        const bitmap_len = oob.bitmapBytes(count);
+        const sent_checksum = oob.totalChecksum(count, payload_size);
+        oob_max = max_oob;
+        if (server) {
+            var done: [1]u8 = undefined;
+            try peer.readReliable(&done);
+            if (done[0] != oob.done_marker) return error.InvalidDone;
+            const done_ns = oob.nowNs(io);
+            try oob_collector.?.waitDrain(done_ns);
+            oob_collector.?.stop.store(true, .release);
+            const bitmap = try allocator.alloc(u8, bitmap_len);
+            errdefer allocator.free(bitmap);
+            oob_snapshot = try oob_collector.?.snapshot(bitmap);
+            oob_bitmap = bitmap;
+            const receipt_storage = try allocator.alloc(u8, 24 + bitmap_len);
+            defer allocator.free(receipt_storage);
+            const receipt = try oob.encodeReceipt(receipt_storage, count, oob_snapshot, bitmap);
+            try peer.writeReliable(receipt);
+            var ack: [1]u8 = undefined;
+            try peer.readReliable(&ack);
+            if (ack[0] != oob.ack_marker) return error.InvalidAck;
+            if (oob_future) |*future| {
+                try future.await(io);
+                oob_future = null;
+            }
+            if (oob_collector.?.failure) |err| return err;
+        } else {
+            const started = oob.nowNs(io);
+            for (0..count) |index| {
+                oob.fillPayload(payload, index);
+                try peer.sendOob(payload);
+            }
+            oob_send_ns = oob.nowNs(io) - started;
+            try peer.writeReliable(&.{oob.done_marker});
+            const receipt_storage = try allocator.alloc(u8, 24 + bitmap_len);
+            defer allocator.free(receipt_storage);
+            try peer.readReliable(receipt_storage);
+            const snapshot = try oob.decodeReceipt(receipt_storage, count);
+            const bitmap = try allocator.alloc(u8, bitmap_len);
+            errdefer allocator.free(bitmap);
+            @memcpy(bitmap, receipt_storage[24..]);
+            if (snapshot.checksum != oob.deliveredChecksum(bitmap, count, payload_size)) return error.InvalidReceiptChecksum;
+            oob_snapshot = snapshot;
+            oob_bitmap = bitmap;
+            elapsed_ns = oob.nowNs(io) - started;
+            try peer.writeReliable(&.{oob.ack_marker});
+        }
+        checksum = sent_checksum;
     }
     try peer.drain();
     if (mode == .echo) std.mem.sort(u64, samples, {}, std.sort.asc(u64));
     const stats = if (comptime @hasDecl(implementation, "traffic")) implementation.traffic(&endpoint) else traffic.stats();
     const retransmits = peer.retransmissions();
-    std.debug.print("{{\"protocol\":\"{s}\",\"role\":\"{s}\",\"mode\":\"{s}\",\"iterations\":{d},\"warmup\":{d},\"payload_bytes\":{d},\"total_bytes\":{d},\"checksum\":{d},\"elapsed_ns\":{d},\"p50_ns\":{d},\"p99_ns\":{d},\"sent_bytes\":{d},\"sent_datagrams\":{d},\"received_bytes\":{d},\"received_datagrams\":{d},\"kcp_retransmits\":{d}}}\n", .{
-        @tagName(protocol),       if (server) "server" else "client", @tagName(mode),                                          iterations,                                                            warmup,           payload_size,         if (mode == .bulk) total else iterations * payload_size,
-        checksum,                 elapsed_ns,                         if (mode == .echo) samples[(iterations - 1) / 2] else 0, if (mode == .echo) samples[((iterations * 99 + 99) / 100) - 1] else 0, stats.sent_bytes, stats.sent_datagrams, stats.received_bytes,
-        stats.received_datagrams, retransmits,
-    });
+    const p50_ns: u64 = if (mode == .echo) samples[(iterations - 1) / 2] else 0;
+    const p99_ns: u64 = if (mode == .echo) samples[((iterations * 99 + 99) / 100) - 1] else 0;
+    const total_bytes: usize = if (mode == .bulk) total else iterations * payload_size;
+    if (mode == .oob) {
+        std.debug.print("{{\"protocol\":\"{s}\",\"role\":\"{s}\",\"mode\":\"{s}\",\"iterations\":{d},\"warmup\":{d},\"payload_bytes\":{d},\"total_bytes\":{d},\"checksum\":{d},\"elapsed_ns\":{d},\"p50_ns\":{d},\"p99_ns\":{d},\"sent_bytes\":{d},\"sent_datagrams\":{d},\"received_bytes\":{d},\"received_datagrams\":{d},\"kcp_retransmits\":{d},\"oob\":{{\"count\":{d},\"payload_bytes\":{d},\"max_payload_bytes\":{d},\"delivered\":{d},\"duplicates\":{d},\"bitmap\":\"{x}\",\"delivered_checksum\":{d},\"quiet_window_ms\":{d},\"send_ns\":{d}}}}}\n", .{
+            @tagName(protocol),                      if (server) "server" else "client", @tagName(mode), iterations, warmup, payload_size, total_bytes,
+            checksum,                                elapsed_ns,                      p50_ns,         p99_ns,     stats.sent_bytes, stats.sent_datagrams, stats.received_bytes,
+            stats.received_datagrams,                retransmits,                     iterations,     payload_size, oob_max, oob_snapshot.delivered, oob_snapshot.duplicates,
+            oob_bitmap.?,                            oob_snapshot.checksum,           oob.quiet_window_ms, oob_send_ns,
+        });
+    } else {
+        std.debug.print("{{\"protocol\":\"{s}\",\"role\":\"{s}\",\"mode\":\"{s}\",\"iterations\":{d},\"warmup\":{d},\"payload_bytes\":{d},\"total_bytes\":{d},\"checksum\":{d},\"elapsed_ns\":{d},\"p50_ns\":{d},\"p99_ns\":{d},\"sent_bytes\":{d},\"sent_datagrams\":{d},\"received_bytes\":{d},\"received_datagrams\":{d},\"kcp_retransmits\":{d}}}\n", .{
+            @tagName(protocol), if (server) "server" else "client", @tagName(mode), iterations, warmup, payload_size, total_bytes,
+            checksum,           elapsed_ns,                         p50_ns,         p99_ns,     stats.sent_bytes, stats.sent_datagrams, stats.received_bytes,
+            stats.received_datagrams, retransmits,
+        });
+    }
 }

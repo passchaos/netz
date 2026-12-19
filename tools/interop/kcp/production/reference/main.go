@@ -4,20 +4,142 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/bits"
 	"net"
 	"os"
 	"runtime"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/juju/ratelimit"
 	kcp "github.com/xtaci/kcp-go/v5"
 )
+
+type oobResult struct {
+	Count             int    `json:"count"`
+	PayloadBytes      int    `json:"payload_bytes"`
+	MaxPayloadBytes   int    `json:"max_payload_bytes"`
+	Delivered         int    `json:"delivered"`
+	Duplicates        int    `json:"duplicates"`
+	Bitmap            string `json:"bitmap"`
+	DeliveredChecksum uint64 `json:"delivered_checksum"`
+	QuietWindowMS     int    `json:"quiet_window_ms"`
+	SendNS            int64  `json:"send_ns"`
+}
+
+const (
+	oobMagic         = 0x4f4f4231
+	oobQuietMS       = 20
+	oobMaxCount      = 2048
+	oobReceiptHeader = 24
+)
+
+func oobFillPayload(buf []byte, index int) {
+	binary.LittleEndian.PutUint64(buf[:8], uint64(index))
+	for j := 8; j < len(buf); j++ {
+		buf[j] = byte(j*17 + 3)
+	}
+}
+
+func oobPayloadMatches(buf []byte, index int) bool {
+	if len(buf) < 8 || binary.LittleEndian.Uint64(buf[:8]) != uint64(index) {
+		return false
+	}
+	for j := 8; j < len(buf); j++ {
+		if buf[j] != byte(j*17+3) {
+			return false
+		}
+	}
+	return true
+}
+
+func oobPayloadChecksum(index, size int) uint64 {
+	var sum uint64
+	value := uint64(index)
+	for j := 0; j < size; j++ {
+		if j < 8 {
+			sum += value & 0xff
+			value >>= 8
+		} else {
+			sum += uint64(byte(j*17 + 3))
+		}
+	}
+	return sum
+}
+
+func oobTotalChecksum(count, size int) uint64 {
+	var sum uint64
+	for index := 0; index < count; index++ {
+		sum += oobPayloadChecksum(index, size)
+	}
+	return sum
+}
+
+type oobCollector struct {
+	mu          sync.Mutex
+	count       int
+	payloadSize int
+	bitmap      []byte
+	delivered   int
+	duplicates  int
+	checksum    uint64
+	lastRx      time.Time
+	err         error
+	done        chan struct{}
+	doneOnce    sync.Once
+}
+
+func newOobCollector(count, size int) *oobCollector {
+	return &oobCollector{count: count, payloadSize: size, bitmap: make([]byte, (count+7)/8), done: make(chan struct{})}
+}
+
+func (c *oobCollector) accept(buf []byte) error {
+	if len(buf) != c.payloadSize {
+		return fmt.Errorf("OOB length mismatch")
+	}
+	if len(buf) < 8 {
+		return fmt.Errorf("OOB too short")
+	}
+	index := int(binary.LittleEndian.Uint64(buf[:8]))
+	if index < 0 || index >= c.count {
+		return fmt.Errorf("OOB index out of range")
+	}
+	if !oobPayloadMatches(buf, index) {
+		return fmt.Errorf("OOB payload mismatch")
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.lastRx = time.Now()
+	slot := index / 8
+	mask := byte(1 << uint(index%8))
+	if c.bitmap[slot]&mask == 0 {
+		c.bitmap[slot] |= mask
+		c.delivered++
+		c.checksum += oobPayloadChecksum(index, c.payloadSize)
+		if c.delivered == c.count {
+			c.doneOnce.Do(func() { close(c.done) })
+		}
+	} else {
+		c.duplicates++
+	}
+	return nil
+}
+
+func (c *oobCollector) setErr(err error) {
+	c.mu.Lock()
+	if c.err == nil {
+		c.err = err
+	}
+	c.mu.Unlock()
+	c.doneOnce.Do(func() { close(c.done) })
+}
 
 type result struct {
 	Protocol          string `json:"protocol"`
@@ -36,10 +158,11 @@ type result struct {
 	ReceivedBytes     uint64 `json:"received_bytes"`
 	ReceivedDatagrams uint64 `json:"received_datagrams"`
 	Retransmits       uint64 `json:"kcp_retransmits"`
-	ReceivedBytesKind string `json:"received_bytes_kind"`
-	Allocations       uint64 `json:"go_allocations_workload_and_drain"`
-	AllocatedBytes    uint64 `json:"go_allocated_bytes_workload_and_drain"`
-	HeapBytes         uint64 `json:"go_heap_bytes_after_drain"`
+	ReceivedBytesKind string     `json:"received_bytes_kind"`
+	Allocations       uint64     `json:"go_allocations_workload_and_drain"`
+	AllocatedBytes    uint64     `json:"go_allocated_bytes_workload_and_drain"`
+	HeapBytes         uint64     `json:"go_heap_bytes_after_drain"`
+	OOB               *oobResult `json:"oob,omitempty"`
 }
 
 type peer struct{ conn *kcp.UDPSession }
@@ -100,7 +223,7 @@ func run() error {
 	if protocol != "go" && protocol != "go_fec" && protocol != "go_cc" && protocol != "go_fec_cc" {
 		return fmt.Errorf("invalid protocol")
 	}
-	if mode != "echo" && mode != "bulk" {
+	if mode != "echo" && mode != "bulk" && mode != "oob" {
 		return fmt.Errorf("invalid mode")
 	}
 	numbers := make([]int, 0, 6)
@@ -190,6 +313,31 @@ func run() error {
 		conn.SetBucket(ratelimit.NewBucketWithRate(float64(rate), int64(burst)))
 		fmt.Fprintf(os.Stderr, "{\"write_rate\":{\"bytes_per_second\":%d,\"burst_bytes\":%d,\"policy\":\"after_arq\"}}\n", rate, burst)
 	}
+	var oobMax int
+	var collector *oobCollector
+	if mode == "oob" {
+		if !strings.Contains(protocol, "fec") {
+			return fmt.Errorf("OOB requires FEC protocol")
+		}
+		if warmup != 0 || iterations > oobMaxCount || size < 8 || total != iterations*size {
+			return fmt.Errorf("invalid OOB parameters")
+		}
+		oobMax = conn.GetOOBMaxSize()
+		if oobMax <= 0 {
+			return fmt.Errorf("OOB unsupported")
+		}
+		if size > oobMax {
+			return fmt.Errorf("OOB payload too large")
+		}
+		collector = newOobCollector(iterations, size)
+		if err := conn.SetOOBHandler(func(buf []byte) {
+			if err := collector.accept(buf); err != nil {
+				collector.setErr(err)
+			}
+		}); err != nil {
+			return err
+		}
+	}
 	p := peer{conn}
 	if err := byteExchange(p, server, 0x55); err != nil {
 		return err
@@ -251,7 +399,7 @@ func run() error {
 		}
 		sort.Slice(samples, func(i, j int) bool { return samples[i] < samples[j] })
 		r.P50NS, r.P99NS = samples[(iterations-1)/2], samples[(iterations*99+99)/100-1]
-	} else {
+	} else if mode == "bulk" {
 		r.TotalBytes = total
 		started := time.Now()
 		for offset := 0; offset < total; {
@@ -296,6 +444,138 @@ func run() error {
 				return fmt.Errorf("invalid receipt")
 			}
 			r.ElapsedNS = time.Since(started).Nanoseconds()
+			if err := p.write([]byte{0x7f}); err != nil {
+				return err
+			}
+		}
+	} else {
+		bitmapLen := (iterations + 7) / 8
+		r.Checksum = oobTotalChecksum(iterations, size)
+		if server {
+			done := []byte{0}
+			if err := p.read(done); err != nil {
+				return err
+			}
+			if done[0] != 0x7d {
+				return fmt.Errorf("invalid OOB done")
+			}
+			doneAt := time.Now()
+			for {
+				collector.mu.Lock()
+				delivered := collector.delivered
+				lastRx := collector.lastRx
+				acceptErr := collector.err
+				collector.mu.Unlock()
+				if acceptErr != nil {
+					return acceptErr
+				}
+				if delivered == iterations {
+					break
+				}
+				anchor := doneAt
+				if lastRx.After(anchor) {
+					anchor = lastRx
+				}
+				remaining := oobQuietMS*time.Millisecond - time.Since(anchor)
+				if remaining <= 0 {
+					break
+				}
+				timer := time.NewTimer(remaining)
+				select {
+				case <-collector.done:
+					timer.Stop()
+				case <-timer.C:
+				}
+			}
+			collector.mu.Lock()
+			delivered, duplicates, deliveredChecksum := collector.delivered, collector.duplicates, collector.checksum
+			bitmap := append([]byte(nil), collector.bitmap...)
+			acceptErr := collector.err
+			collector.mu.Unlock()
+			if acceptErr != nil {
+				return acceptErr
+			}
+			receipt := make([]byte, oobReceiptHeader+bitmapLen)
+			binary.LittleEndian.PutUint32(receipt[0:4], oobMagic)
+			binary.LittleEndian.PutUint32(receipt[4:8], uint32(iterations))
+			binary.LittleEndian.PutUint32(receipt[8:12], uint32(delivered))
+			binary.LittleEndian.PutUint32(receipt[12:16], uint32(duplicates))
+			binary.LittleEndian.PutUint64(receipt[16:24], deliveredChecksum)
+			copy(receipt[24:], bitmap)
+			if err := p.write(receipt); err != nil {
+				return err
+			}
+			ack := []byte{0}
+			if err := p.read(ack); err != nil {
+				return err
+			}
+			if ack[0] != 0x7f {
+				return fmt.Errorf("invalid OOB ack")
+			}
+			r.OOB = &oobResult{
+				Count: iterations, PayloadBytes: size, MaxPayloadBytes: oobMax,
+				Delivered: delivered, Duplicates: duplicates, Bitmap: hex.EncodeToString(bitmap),
+				DeliveredChecksum: deliveredChecksum, QuietWindowMS: oobQuietMS, SendNS: 0,
+			}
+		} else {
+			started := time.Now()
+			sendStarted := started
+			for i := 0; i < iterations; i++ {
+				oobFillPayload(payload, i)
+				if err := conn.SendOOB(payload); err != nil {
+					return err
+				}
+			}
+			sendNS := time.Since(sendStarted).Nanoseconds()
+			if err := p.write([]byte{0x7d}); err != nil {
+				return err
+			}
+			receipt := make([]byte, oobReceiptHeader+bitmapLen)
+			if err := p.read(receipt); err != nil {
+				return err
+			}
+			elapsed := time.Since(started).Nanoseconds()
+			if binary.LittleEndian.Uint32(receipt[0:4]) != oobMagic {
+				return fmt.Errorf("invalid OOB receipt magic")
+			}
+			if binary.LittleEndian.Uint32(receipt[4:8]) != uint32(iterations) {
+				return fmt.Errorf("invalid OOB receipt count")
+			}
+			delivered := int(binary.LittleEndian.Uint32(receipt[8:12]))
+			duplicates := int(binary.LittleEndian.Uint32(receipt[12:16]))
+			deliveredChecksum := binary.LittleEndian.Uint64(receipt[16:24])
+			bitmap := append([]byte(nil), receipt[24:]...)
+			if delivered < 0 || delivered > iterations {
+				return fmt.Errorf("invalid OOB delivered")
+			}
+			countBits := 0
+			for _, b := range bitmap {
+				countBits += bits.OnesCount8(b)
+			}
+			if countBits != delivered {
+				return fmt.Errorf("invalid OOB bitmap count")
+			}
+			if iterations%8 != 0 {
+				usedMask := byte((1 << uint(iterations%8)) - 1)
+				if bitmap[len(bitmap)-1]&^usedMask != 0 {
+					return fmt.Errorf("invalid OOB bitmap tail")
+				}
+			}
+			var expectedChecksum uint64
+			for index := 0; index < iterations; index++ {
+				if bitmap[index/8]&(1<<uint(index%8)) != 0 {
+					expectedChecksum += oobPayloadChecksum(index, size)
+				}
+			}
+			if deliveredChecksum != expectedChecksum {
+				return fmt.Errorf("invalid OOB receipt checksum")
+			}
+			r.ElapsedNS = elapsed
+			r.OOB = &oobResult{
+				Count: iterations, PayloadBytes: size, MaxPayloadBytes: oobMax,
+				Delivered: delivered, Duplicates: duplicates, Bitmap: hex.EncodeToString(bitmap),
+				DeliveredChecksum: deliveredChecksum, QuietWindowMS: oobQuietMS, SendNS: sendNS,
+			}
 			if err := p.write([]byte{0x7f}); err != nil {
 				return err
 			}

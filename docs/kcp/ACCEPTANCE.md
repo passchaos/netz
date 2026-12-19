@@ -36,7 +36,7 @@ performance, service, security and resource gates remain required.
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Expanded core/runtime audit passes: atomic malformed batches, receive/encoder/decoder allocation-failure recovery, bounded receive/ACK/datagram queues and authenticated malformed records; production lifecycle/platform matrix pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; real reconnect under draining capacity, zero-draining rejection/recycling and idle-timeout cleanup verified; expanded lifecycle/platform gates pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; current default-path comparisons and automatic adaptation/service qualification remain open |
-| Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; compact authenticated datagrams use the full 1247-byte payload budget at MTU 1280 (legacy 1236) with exact 1280-byte wire verification; bounded key-confirmation retries, simultaneous-update recovery, authenticated duplicate replies and interruptible waits verified; full comparative qualification pending |
+| Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Gate passes: compact authenticated datagrams use the full 1247-byte payload budget at MTU 1280 (legacy 1236) with exact 1280-byte wire verification; bounded key-confirmation/update, authenticated duplicate replies and interruptible waits verified; concurrent stream polling preserves active reader batches; 288-burst comparative qualification against pinned kcp-go across six link conditions and 64/1024/1240-byte payloads passes with 1247 versus 1240 capacity, explicit native queue 2048/4 MiB configuration and all raw receipts/resources checked |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go packet/handshake vectors across all suites implemented; real authenticated UDP all-suite FEC on/off stream/OOB delivery and tamper rejection verified; expanded production security gates pending |
 | Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 qualification required; Windows/macOS work deferred by the user |
 
@@ -925,3 +925,29 @@ Expanded production lifecycle/platform and all remaining FEC adaptation/service,
 security, unreliable-datagram, current-platform and reference performance gates
 remain open. Evidence is under
 [reconnect-draining](../evidence/kcp_leadership/2026-12-19/reconnect-draining/README.md).
+
+## Unreliable datagram comparative qualification checkpoint (2026-12-19)
+
+A real authenticated UDP OOB burst workload, pinned Go adapter OOB mode and
+independent paired checker now qualify native and stock kcp-go unreliable
+datagrams across loopback, RTT 20 ms, 1% loss, shared 10 Mbit/s, burst3 loss and
+reorder5 with payloads 64/1024/1240 bytes. All 288 bursts and 18 paired rows
+pass raw-log, bitmap, checksum, FEC-policy, queue, resource, relay and paired-
+statistics checks; all 48 loopback bursts deliver completely, lossy conditions
+retain measured delivery and crossing/unfavorable rows, native compact capacity
+is verified at 1247 bytes versus Go 1240, and the explicit native benchmark
+queue of 2048 slots / 4 MiB versus production default 32/64 KiB is recorded.
+The matrix exposed and fixed active-reader staged-batch eviction during
+concurrent stream polling: a new real UDP regression fails before the fix and
+passes after it, hot layouts remain Peer 4992 / Owner 880 / Encoder 184 /
+Context 3584 / Node 64 / Registry 48, and Debug394 plus
+ReleaseFast/official-C398 tests and the public authenticated FEC echo pass.
+Loopback completion speedups are 2.343 [1.525, 3.666] at p64, 1.536
+[1.241, 2.560] at p1024 and 1.975 [0.929, 2.630] at p1240; CPU and RSS favor
+native while wire overhead, API send cost and reorder/tail rows remain explicit.
+No wire format, profile or default policy changed. Expanded production
+lifecycle/platform, FEC default-path/adaptation service, expanded security,
+matched-startup QUIC impaired-link/wire, enabled-pacing CPU/tail, bottleneck
+adaptation, FEC-off wire overhead and current-platform reference performance
+gates remain open. Evidence is under
+[oob-comparison](../evidence/kcp_leadership/2026-12-19/oob-comparison/README.md).

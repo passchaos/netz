@@ -140,6 +140,27 @@ pub const Transport = struct {
     pub fn retransmissions(self: *Transport) u64 {
         return if (self.native) |s| s.stats.timeout_retransmits + s.stats.fast_retransmits else 0;
     }
+    pub fn writeReliable(self: *Transport, bytes: []const u8) !void {
+        return self.write(bytes);
+    }
+    pub fn readReliable(self: *Transport, out: []u8) !void {
+        return self.read(out);
+    }
+    pub fn sendOob(self: *Transport, bytes: []const u8) !void {
+        _ = self;
+        _ = bytes;
+        return error.Unsupported;
+    }
+    pub fn readOobWithTimeout(self: *Transport, out: []u8, timeout: std.Io.Duration) !usize {
+        _ = self;
+        _ = out;
+        _ = timeout;
+        return error.Unsupported;
+    }
+    pub fn maxOobSize(self: *Transport) usize {
+        _ = self;
+        return 0;
+    }
     pub fn drain(self: *Transport) !void {
         const deadline = nowNs(self.endpoint.io) + timeout_ms * std.time.ns_per_ms;
         if (self.native) |*s| {

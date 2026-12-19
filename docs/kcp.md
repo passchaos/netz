@@ -288,6 +288,17 @@ The capability uses bit 1 of the authenticated parameter flags; bit 0 remains
 stream mode and reserved bits are rejected. Legacy default packets and the
 independent handshake vectors remain unchanged when datagrams are disabled.
 
+A [288-burst comparative qualification](evidence/kcp_leadership/2026-12-19/oob-comparison/README.md)
+against pinned stock kcp-go verifies loopback, RTT 20 ms, 1% loss, shared
+10 Mbit/s, burst3 loss and reorder5 with payloads 64/1024/1240 bytes. Native
+compact OOB uses 33-byte wire overhead with a 1247-byte maximum payload versus
+Go's 40-byte overhead and 1240-byte maximum; the benchmark explicitly configures
+the native bounded queue to 2048 slots / 4 MiB while production defaults stay
+32 slots / 64 KiB. All 48 loopback bursts delivered completely; lossy bursts
+record delivery ratios, completion, goodput, CPU, RSS and wire differences
+honestly. The same qualification found and fixed active-reader batch eviction
+during concurrent stream polling; see the concurrent message reader section.
+
 ### Profiled FEC and deadline paths
 
 The runtime prepares one immutable RS generator per endpoint and shares it with
@@ -443,10 +454,12 @@ Every packet retains its own remote address and wildcard local source/interface.
 
 The receive mutex owns staged raw packets through dispatch and joined I/O waits.
 Packets completed alongside cancellation are committed before the caller error;
-expired admission leaves both kernel and staged packets intact. A datagram read
-stops when its message is available, retaining the rest of a raw batch so an
-active one-slot application queue does not lose messages from batching alone.
-Fair yielding follows committed state and releasing the endpoint state mutex.
+expired admission leaves both kernel and staged packets intact. A datagram batch
+dispatches every non-blocked OOB packet into its bounded owned queue in one pass;
+only queue-blocked ciphertext remains in the raw pool. An active reader between
+calls is therefore not evicted by a concurrent stream poll, and an active
+one-slot application queue does not lose messages from batching alone. Fair
+yielding follows committed state and releasing the endpoint state mutex.
 
 Nested output scopes copy sealed packets before peer buffers are reused and
 flush ARQ/FEC/handshake/close output before returning. Small single-peer writes
@@ -490,14 +503,26 @@ replacement sessions still authenticate with fresh keys. Capture groups and
 `Stats.dropped_staged_datagrams` distinguish raw staging pressure from
 `dropped_oob`, which counts authenticated application-queue rejection.
 
+Stream-side polling dispatches every non-blocked staged OOB packet into its
+owned queue in the same pass instead of stopping after the first datagram
+event. An active reader that is temporarily between calls (`seen=true`,
+`waiters=0`) therefore cannot lose its staged batch to incoming-traffic
+eviction; only packets blocked by a full application queue remain raw staged
+ciphertext. The real UDP regression
+`active datagram reader preserves a batch across stream polling` fails before
+this fix and passes after it, and the full 288-burst OOB comparison verifies
+all loopback bursts delivered without loss or duplicates.
+
 [Complete concurrency evidence](evidence/kcp_leadership/2026-12-16/reader-boundary/README.md)
 includes the original three-packet/two-drop regression and 133 Debug/137
 ReleaseFast tests. The final 256 native and 64 bulk comparisons show no
 statistically significant regression; most intervals cross parity. The
 [current stock-Go matrix](evidence/kcp_leadership/2026-12-16/reader-header-scaling/README.md)
 verifies 384 transfers and 30/32 throughput wins with intervals above parity,
-while retaining shared N256 FEC and isolated tail limitations. Full acceptance
-remains open.
+while retaining shared N256 FEC and isolated tail limitations. The
+[OOB comparison](evidence/kcp_leadership/2026-12-19/oob-comparison/README.md)
+adds the active-reader regression and 394 Debug/398 ReleaseFast verification.
+Full acceptance remains open.
 
 
 ### Notification policy

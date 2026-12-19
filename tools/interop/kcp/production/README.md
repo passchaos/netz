@@ -115,3 +115,31 @@ keep a separate fixed executable and manifest for each build. Every native
  the owning independent byte/completion checker. Notification mode is a local
  scheduler setting and does not change Go or wire protection. Preserve its
  throughput/tail/CPU/memory tradeoffs and all original service conditions.
+
+## Unreliable datagram (OOB) comparison
+
+`production/oob/run.py` compares authenticated native and pinned stock kcp-go
+unreliable OOB bursts over real UDP. The pinned adapter must be rebuilt from the
+same clean reference checkout so its `oob` mode and FEC OOB handler are present.
+The runner sets native `NETZ_KCP_DATAGRAM_CAPABILITY=1` and explicitly configures
+`NETZ_KCP_DATAGRAM_QUEUE=2048` and `NETZ_KCP_DATAGRAM_QUEUE_BYTES=4194304`
+(production defaults remain 32/65536); Go requires FEC and retains its 2048
+sender backlog. Both peers use FEC 10+3, congestion enabled, immediate ACK,
+MTU 1280 and 256-segment windows. Payloads 64, 1024 and common maximum 1240 are
+tested across loopback, RTT 20 ms, 1% loss, shared 10 Mbit/s, burst3 and
+reorder5 with eight alternating pairs.
+
+```sh
+python3 tools/interop/kcp/production/build_reference.py /tmp/netz-kcp-go-reference --output zig-out/bin/kcp-go-oob-peer
+zig build build-kcp-native-peer -Doptimize=ReleaseFast
+python3 tools/interop/kcp/production/oob/run.py zig-out/bin/netz-kcp-native-peer zig-out/bin/kcp-go-oob-peer --pairs 8 --output zig-out/kcp-oob-comparison
+python3 tools/interop/kcp/production/oob/check.py zig-out/kcp-oob-comparison/results.json
+python3 tools/interop/kcp/production/oob/check_test.py zig-out/kcp-oob-comparison/results.json
+```
+
+The checker independently validates raw logs, delivered bitmaps/checksums,
+native/Go capacity (1247 versus 1240 bytes at MTU 1280), queue configuration,
+FEC policy, resource observations, relay profiles, pairing and paired summary.
+A stream-side poll now dispatches the whole non-blocked OOB batch into owned
+queues, preventing active-reader batch eviction while the reader is between
+calls.

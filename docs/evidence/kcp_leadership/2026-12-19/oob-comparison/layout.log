@@ -1,0 +1,38 @@
+{
+  "kcp.runtime.peer.Peer": {
+    "baseline_size": 4992,
+    "candidate_size": 4992,
+    "moved_members": {},
+    "added_members": {}
+  },
+  "kcp.crypto.context.Context": {
+    "baseline_size": 3584,
+    "candidate_size": 3584,
+    "moved_members": {},
+    "added_members": {}
+  },
+  "kcp.fec.encoder.Encoder": {
+    "baseline_size": 184,
+    "candidate_size": 184,
+    "moved_members": {},
+    "added_members": {}
+  },
+  "kcp.runtime.owner.Impl": {
+    "baseline_size": 880,
+    "candidate_size": 880,
+    "moved_members": {},
+    "added_members": {}
+  },
+  "kcp.runtime.waiters.registry.Node": {
+    "baseline_size": 64,
+    "candidate_size": 64,
+    "moved_members": {},
+    "added_members": {}
+  },
+  "kcp.runtime.waiters.registry.Registry": {
+    "baseline_size": 48,
+    "candidate_size": 48,
+    "moved_members": {},
+    "added_members": {}
+  }
+}

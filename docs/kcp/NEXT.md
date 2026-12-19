@@ -1,5 +1,29 @@
 # KCP goal continuation
 
+## Unreliable datagram comparative qualification checkpoint (2026-12-19)
+
+A real authenticated UDP OOB burst workload, pinned Go adapter OOB mode and
+independent checker now qualify native and stock kcp-go unreliable datagrams
+across six link conditions and 64/1024/1240-byte payloads. All 288 bursts and
+18 paired rows pass independent raw-log, bitmap, checksum, FEC, queue,
+resource, relay and paired-statistics checks; all 48 loopback bursts deliver
+completely, native compact capacity is 1247 bytes versus Go 1240, and the
+explicit native queue 2048/4 MiB versus default 32/64 KiB is recorded. The
+matrix found and fixed active-reader staged-batch eviction during concurrent
+stream polling; the new regression fails before and passes after, hot layouts
+remain unchanged, and Debug394/ReleaseFast+official-C398 plus public echo pass.
+Loopback completion speedups are 2.343 [1.525,3.666] p64, 1.536 [1.241,2.560]
+p1024 and 1.975 [0.929,2.630] p1240; CPU/RSS favor native while wire overhead,
+API send cost, rate10 queue loss and reorder/tail rows remain explicit. No wire,
+profile or default policy changed.
+
+Next close the expanded production lifecycle/platform matrix, FEC
+default-path/adaptation service qualification, expanded security gates,
+matched-startup QUIC impaired-link/wire gaps, enabled-pacing CPU/tail costs,
+bottleneck adaptation, FEC-off wire overhead and current-platform reference
+performance qualification in ACCEPTANCE.md. See
+[OOB comparison evidence](../evidence/kcp_leadership/2026-12-19/oob-comparison/README.md).
+
 ## Production reconnect and draining checkpoint (2026-12-19)
 
 Real authenticated UDP lifecycle coverage now verifies reconnect while a

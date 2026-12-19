@@ -165,6 +165,12 @@ def write_rate_record(path):
 
 def expected_checksum(mode, iterations, payload, total, warmup):
     block = bytes((i * 17 + 3) & 255 for i in range(payload))
+    if mode == "oob":
+        checksum = 0
+        for index in range(iterations):
+            current = index.to_bytes(8, "little") + block[8:] if payload >= 8 else block
+            checksum += sum(current)
+        return checksum
     if mode == "echo":
         return sum(sum(i.to_bytes(8, "little") + block[8:]) if payload >= 8 else sum(block) for i in range(warmup, warmup + iterations))
     checksum = 0
