@@ -1,0 +1,27 @@
+{
+  "source": "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/echo/results.partial.json",
+  "required_transfers": 192,
+  "completed": 115,
+  "failures": 24,
+  "remaining_unrecorded": 53,
+  "failures_by_build": {
+    "baseline": 12,
+    "candidate": 12
+  },
+  "failures_by_condition": {
+    "rtt20_loss1": 1,
+    "rtt20_rate10": 12,
+    "rtt20_burst3": 11
+  },
+  "load_before": [
+    14.46240234375,
+    12.9833984375,
+    11.90087890625
+  ],
+  "cpus": [
+    9,
+    12,
+    13
+  ],
+  "explanation": "Interrupted stage retained with all successful/slow/failed attempts. Both fixed images timed out. Host contention is unproven as the sole cause; fresh full matrix required."
+}

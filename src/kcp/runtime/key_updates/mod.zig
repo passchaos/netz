@@ -4,6 +4,7 @@ const Peer = @import("../peer.zig").Peer;
 pub const State = @import("state.zig").State;
 pub const interval_ms = @import("state.zig").interval_ms;
 pub const send = @import("output.zig").send;
+pub const sendMtuCapability = @import("output.zig").sendMtuCapability;
 
 pub fn prepare(peer: *Peer, size: usize) !void {
     const q = if (peer.datagrams) |*q| q else return;

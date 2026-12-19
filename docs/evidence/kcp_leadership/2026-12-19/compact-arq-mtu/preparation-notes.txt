@@ -1,0 +1,1 @@
+Initial formatter found a struct-literal field access requiring parentheses in the counter-lifetime test. Corrected before build; raw legacy ARQ and crypto formats are unchanged.

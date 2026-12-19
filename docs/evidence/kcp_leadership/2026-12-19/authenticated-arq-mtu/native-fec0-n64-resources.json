@@ -1,0 +1,144 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n64/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 64,
+      "payload": 64,
+      "fec": false,
+      "shape": "native_isolated",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 0.980871606144708,
+          "wins": 5,
+          "ci95": [
+            0.9608547258062673,
+            1.0145568050609564
+          ],
+          "reference_median": 5.6930458313101475,
+          "candidate_median": 5.657862079246103
+        },
+        "p50_ms": {
+          "ratio": 0.987712223322105,
+          "wins": 7,
+          "ci95": [
+            0.9624674059051282,
+            1.0193266898780122
+          ],
+          "reference_median": 0.6708755,
+          "candidate_median": 0.6738985
+        },
+        "p99_ms": {
+          "ratio": 1.0198045143578365,
+          "wins": 8,
+          "ci95": [
+            0.898108372443443,
+            1.1485738895729027
+          ],
+          "reference_median": 1.1865260000000002,
+          "candidate_median": 1.192779
+        },
+        "cpu_s": {
+          "ratio": 0.9884751247859882,
+          "wins": 6,
+          "ci95": [
+            0.97761554158394,
+            1.0044743360833326
+          ],
+          "reference_median": 0.1419865,
+          "candidate_median": 0.14319199999999999
+        },
+        "rss_kib": {
+          "ratio": 1.0012120837464418,
+          "wins": 8,
+          "ci95": [
+            0.9951456310679612,
+            1.0054671968190856
+          ],
+          "reference_median": 16400.0,
+          "candidate_median": 16416.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9998947651789823,
+          "wins": 5,
+          "ci95": [
+            0.9997394646604734,
+            1.0000658379196223
+          ],
+          "reference_median": 5.822218017578125,
+          "candidate_median": 5.823001708984375
+        }
+      }
+    },
+    {
+      "count": 64,
+      "payload": 1024,
+      "fec": false,
+      "shape": "native_isolated",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.0026947658140586,
+          "wins": 9,
+          "ci95": [
+            0.9957222772891167,
+            1.0233386497595036
+          ],
+          "reference_median": 63.43863308933933,
+          "candidate_median": 63.821438791583645
+        },
+        "p50_ms": {
+          "ratio": 1.0018236576847053,
+          "wins": 10,
+          "ci95": [
+            0.9905432479449909,
+            1.0497375934015196
+          ],
+          "reference_median": 0.9652105,
+          "candidate_median": 0.962479
+        },
+        "p99_ms": {
+          "ratio": 0.9570432686633524,
+          "wins": 6,
+          "ci95": [
+            0.8026241028447534,
+            1.0464981176583692
+          ],
+          "reference_median": 1.408444,
+          "candidate_median": 1.6820545
+        },
+        "cpu_s": {
+          "ratio": 0.9989847819871112,
+          "wins": 7,
+          "ci95": [
+            0.9959221297103409,
+            1.009185008806195
+          ],
+          "reference_median": 0.20011,
+          "candidate_median": 0.1995805
+        },
+        "rss_kib": {
+          "ratio": 0.9989321279887254,
+          "wins": 7,
+          "ci95": [
+            0.9955018939393939,
+            1.0033293697978596
+          ],
+          "reference_median": 16844.0,
+          "candidate_median": 16854.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9999803384636721,
+          "wins": 7,
+          "ci95": [
+            0.9999522924922764,
+            1.0000381650827928
+          ],
+          "reference_median": 2.23888916015625,
+          "candidate_median": 2.238971481323242
+        }
+      }
+    }
+  ]
+}

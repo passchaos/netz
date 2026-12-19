@@ -1,0 +1,6 @@
+{
+  "signal_sent": false,
+  "source_guard_stopped_freezing": true,
+  "reason": "Crypto test-source changed to cover both compact formats through all suites and key rotation; prior successful build is retained without qualification.",
+  "replacement": "prepare.py --name final"
+}

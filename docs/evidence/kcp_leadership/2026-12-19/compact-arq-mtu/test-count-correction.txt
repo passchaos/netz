@@ -1,0 +1,1 @@
+Initial Debug build succeeded with all 338 tests and public echo. The verifier expected 337 because it omitted the new importing test block in runtime/mtu.zig. Original receipt/log retained; corrected counts are Debug338 and ReleaseFast/official-C342. Resume validates actual successful tests against these counts without rerunning unchanged Debug.

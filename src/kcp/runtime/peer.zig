@@ -9,6 +9,7 @@ const types = @import("types.zig");
 const datagram = @import("datagrams.zig");
 const key_updates = @import("key_updates/mod.zig");
 const capability = @import("capability.zig");
+const mtu_budget = @import("mtu.zig");
 pub const Peer = struct {
     owner: *Impl,
     instance: u64,
@@ -45,7 +46,8 @@ pub const Peer = struct {
     pub fn init(self: *Peer, owner: *Impl, id: u64, address: std.Io.net.IpAddress, master: [32]u8, client_nonce: [32]u8, server_nonce: [32]u8, local: hs.wire.Parameters, remote: hs.wire.Parameters, server: bool) !void {
         const allocator = owner.allocator;
         const mtu = @min(local.mtu, remote.mtu);
-        const arq_mtu = mtu - crypto.wire.overhead - (if (local.fec_data > 0) @as(u16, 11) else 0);
+        const budgets = mtu_budget.budget(local, remote);
+        const arq_mtu = budgets.capacity;
         const out = try allocator.alloc(u8, mtu);
         errdefer allocator.free(out);
         const pending = try allocator.alloc(u8, arq_mtu);
@@ -54,6 +56,7 @@ pub const Peer = struct {
         errdefer keys.deinit();
         var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true, .early_retransmit = owner.options.early_retransmit, .reorder_grace_ms = if (local.fec_data > 0) 10 else 0 }, .{ .context = self, .send = arqOutput });
         errdefer session.deinit();
+        try session.setMtuWithinCapacity(budgets.legacy);
         session.remote_window = remote.receive_window;
         const now = owner.operation_now_ms;
         self.* = .{ .owner = owner, .instance = owner.next_instance, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
@@ -160,6 +163,9 @@ pub const Peer = struct {
     pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
         const now = self.owner.operation_now_ms;
         self.last_rx = now;
+        // A new client's first ordinary compact record confirms its receive
+        // capacity without an additional handshake packet or round trip.
+        if (opened.header.compact and opened.header.mtu_capacity) try mtu_budget.promote(self, true);
         @import("protection/mod.zig").feedback.received(self, opened.header.packet_number);
         if (opened.key_updated) try self.send(.pong, &.{});
         switch (opened.header.kind) {
@@ -174,17 +180,21 @@ pub const Peer = struct {
                 if (self.server and (self.status == .pending or self.status == .active)) {
                     const admitted = self.status == .pending;
                     const compact = capability.isMarker(opened.bytes);
-                    if (compact) self.keys.compact_tx = true;
+                    if (compact) {
+                        self.keys.compact_tx = true;
+                        try mtu_budget.promote(self, opened.header.mtu_capacity);
+                    }
                     self.status = .active;
                     // Every fresh authenticated retry needs confirmation: the
                     // first pong may have been lost after server admission.
-                    try self.send(.pong, if (compact) &capability.marker else &.{});
+                    if (compact) try capability.send(self, .pong) else try self.send(.pong, &.{});
                     if (admitted) return .{ .accepted = self.timer.id };
                 }
             },
             .ping => if (!@import("protection/mod.zig").feedback.query(self, opened.bytes)) try self.send(.pong, &.{}),
             .pong => if (capability.isMarker(opened.bytes)) {
                 self.keys.compact_tx = true;
+                try mtu_budget.promote(self, opened.header.mtu_capacity);
             } else @import("protection/mod.zig").feedback.report(self, opened.bytes, @truncate(now)),
             .close => {
                 if (opened.bytes.len != 9) return error.InvalidPacket;

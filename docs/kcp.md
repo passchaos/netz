@@ -50,7 +50,12 @@ encoding or peer requirements.
 The default configuration matches ikcp: MTU 1400, send window 32, receive window
 128, interval 100 ms, RTO 200 ms, congestion control enabled. The receive window
 must be at least 128. Messages are limited to 127 MSS-sized fragments, matching
-ikcp's fragment limit. The MTU is fixed at session creation. `nodelay=1` uses
+ikcp's fragment limit. `Session.setMtu` changes the packing limit while preserving
+queued and in-flight fragments; incompatible shrinking returns `MtuBusy`.
+`Session.setMtuWithinCapacity` reuses owned packet storage without allocation.
+Runtime peers promote their packing limit after authenticated compact receive
+capacity negotiation; packet budgets and compatibility are described in
+[MTU.md](kcp/MTU.md). `nodelay=1` uses
 1.5x segment-RTO backoff, `nodelay=2` adds half the current session RTO, and zero
 uses standard backoff. `congestion_control=false` corresponds to ikcp's `nc=1`;
 it is an aggressive application choice, not the default.

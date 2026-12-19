@@ -1,0 +1,7 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":256}}
+{"udp_batches":{"sent":1381017,"received":94330,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":256,"iterations":5000,"payload_bytes":64,"total_bytes":81920000,"checksum":9312179200,"elapsed_ns":11879553795,"p50_ns":2362201,"p99_ns":3059520,"sent_bytes":295648947,"received_bytes":295672257}
+[ perf record: Woken up 80 times to write data ]
+[ perf record: Captured and wrote 19.557 MB docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/profile-n256-fec64/client.data (2393 samples) ]

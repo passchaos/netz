@@ -4,9 +4,15 @@ const crypto = @import("../../crypto/mod.zig");
 const updates = @import("mod.zig");
 
 pub noinline fn send(peer: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
+    return sendRecord(peer, kind, bytes, false);
+}
+pub noinline fn sendMtuCapability(peer: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
+    return sendRecord(peer, kind, bytes, true);
+}
+fn sendRecord(peer: *Peer, kind: crypto.wire.Kind, bytes: []const u8, comptime mtu_capacity: bool) !void {
     try updates.prepare(peer, bytes.len);
     try updates.reserveReply(peer, kind);
-    const packet = peer.keys.seal(peer.out, kind, bytes) catch |err| {
+    const packet = (if (mtu_capacity) peer.keys.sealMtuCapability(peer.out, kind, bytes) else peer.keys.seal(peer.out, kind, bytes)) catch |err| {
         if (err == error.KeyUpdatePending and kind == .pong and bytes.len == 0) {
             if (updates.cachedReply(peer)) |reply| return peer.owner.sendFrom(peer.address, reply, peer.local_source);
         }

@@ -1,0 +1,67 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/stock-confirm-reorder5/results.json",
+  "pairs": 16,
+  "ratio_direction": "netz/Go throughput; Go/netz for lower-is-better costs",
+  "resource_scope": "process lifetime CPU and executable-verified peak RSS; setup and close included",
+  "rows": [
+    {
+      "condition": "rtt20_reorder5",
+      "mode": "echo",
+      "payload": 64,
+      "fec": false,
+      "congestion": true,
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.5328644965554394,
+          "wins": 16,
+          "ci95": [
+            1.387367666958529,
+            1.6810936095738136
+          ],
+          "reference_median": 0.03582149999999999,
+          "candidate_median": 0.0236475
+        },
+        "rss_kib": {
+          "ratio": 1.6304930707030965,
+          "wins": 16,
+          "ci95": [
+            1.6295503211991436,
+            1.6316353887399464
+          ],
+          "reference_median": 12174.0,
+          "candidate_median": 7468.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9145070015729178,
+          "wins": 0,
+          "ci95": [
+            0.9118894234689717,
+            0.9171245796768638
+          ],
+          "reference_median": 5.82421875,
+          "candidate_median": 6.386979166666666
+        },
+        "p50_ms": {
+          "ratio": 1.0093748951638473,
+          "wins": 12,
+          "ci95": [
+            1.0017936717564377,
+            1.0158666994520953
+          ],
+          "reference_median": 25.897312999999997,
+          "candidate_median": 25.707738
+        },
+        "p99_ms": {
+          "ratio": 1.0420504644299817,
+          "wins": 12,
+          "ci95": [
+            1.0043615897783005,
+            1.0538394093315577
+          ],
+          "reference_median": 31.837083999999997,
+          "candidate_median": 30.4511595
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/native-confirm-n256-fec/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 256,
+      "payload": 64,
+      "fec": true,
+      "shape": "native_shared",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.038217368228721,
+          "wins": 14,
+          "ci95": [
+            1.0083713872903015,
+            1.0578677950166848
+          ],
+          "reference_median": 4.366964906362547,
+          "candidate_median": 4.616830806005145
+        },
+        "p50_ms": {
+          "ratio": 1.0231262790580895,
+          "wins": 10,
+          "ci95": [
+            0.9837047685940475,
+            1.046044010055706
+          ],
+          "reference_median": 3.1356865000000003,
+          "candidate_median": 3.0675565000000002
+        },
+        "p99_ms": {
+          "ratio": 1.2587288069699007,
+          "wins": 13,
+          "ci95": [
+            1.082527981692468,
+            1.5348029175730218
+          ],
+          "reference_median": 8.0056075,
+          "candidate_median": 5.9796055
+        },
+        "cpu_s": {
+          "ratio": 1.0035416216225412,
+          "wins": 9,
+          "ci95": [
+            0.9892611535685216,
+            1.0320127895188334
+          ],
+          "reference_median": 0.660489,
+          "candidate_median": 0.6505
+        },
+        "rss_kib": {
+          "ratio": 0.9990075755691983,
+          "wins": 6,
+          "ci95": [
+            0.9935240151106314,
+            1.0018102824040551
+          ],
+          "reference_median": 22138.0,
+          "candidate_median": 22160.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.0057222857575094,
+          "wins": 13,
+          "ci95": [
+            1.0032267258848353,
+            1.0117195067247895
+          ],
+          "reference_median": 7.585252380371093,
+          "candidate_median": 7.541329345703125
+        }
+      }
+    }
+  ]
+}

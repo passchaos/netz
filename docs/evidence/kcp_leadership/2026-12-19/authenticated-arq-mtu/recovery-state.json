@@ -1,0 +1,55 @@
+{
+  "recovered_at_utc": "2026-12-19T03:14:33Z",
+  "prior_turn_classification": "progress",
+  "legacy_matrix_processes_live_at_recovery": false,
+  "interrupted_echo": {
+    "path": "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/echo/results.partial.json",
+    "successful_transfers": 115,
+    "recorded_failures": 24,
+    "retained_unchanged": true,
+    "replacement_path": "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/echo-recovery"
+  },
+  "checks": [
+    {
+      "name": "debug",
+      "tests": 339,
+      "log": "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/logs/recovery-debug.log",
+      "sha256": "4c8879c8703fa6d91b1b1b5eab3344c448f7777e91a167e105aba1847efb67b7"
+    },
+    {
+      "name": "release",
+      "tests": 343,
+      "log": "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/logs/recovery-release.log",
+      "sha256": "e7408427801020b352661d62eceef5e1b81fa81d2a4dc05f1d13173a875c3c4a"
+    }
+  ],
+  "independent_vectors": {
+    "count": 9,
+    "six_original_vectors_unchanged": true,
+    "generator": "tools/interop/kcp/crypto_reference/main.go",
+    "output_sha256": "5cbb9d7f9595274e0204b25158f444db03d950bdfb37a60ac02e43ef5693d9b7"
+  },
+  "native_followups": {
+    "complete": true,
+    "successful_transfers": 416,
+    "cpu_set": [
+      4,
+      5
+    ],
+    "primary_cpu_set": [
+      12,
+      13
+    ],
+    "placement_difference_retained": true
+  },
+  "echo_recovery": {
+    "complete": true,
+    "successful_transfers": 192,
+    "failures": 0,
+    "cpu_set": [
+      9,
+      12,
+      13
+    ]
+  }
+}

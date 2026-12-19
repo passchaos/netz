@@ -1,0 +1,18 @@
+[
+  {
+    "role": "client",
+    "raw_sha256": "7f39b63daaf8ce7b60f158ec9fe30a2e2c36c0105a98922ac577ba95a1332afb",
+    "raw_retained_path": "zig-out/kcp-confirmed-profile-n256-fec64/client.data",
+    "lost_samples": 0,
+    "compressed_sha256": "67f67edc0ab6a9739545602f1c3c8ddd69589fa91dc196c9476dc7e5ad3a8a71",
+    "compressed_retained_path": "zig-out/kcp-confirmed-profile-n256-fec64/client.perf.data.gz"
+  },
+  {
+    "role": "server",
+    "raw_sha256": "8579ed2bcd95a251bcf09b45ce73779e1994f5ac8be66e799b91fb7c3f09eca3",
+    "raw_retained_path": "zig-out/kcp-confirmed-profile-n256-fec64/server.data",
+    "lost_samples": 0,
+    "compressed_sha256": "43890992b57e234585671b81e15c3b4df4c64148f20db45c2aa89e93580f0d08",
+    "compressed_retained_path": "zig-out/kcp-confirmed-profile-n256-fec64/server.perf.data.gz"
+  }
+]

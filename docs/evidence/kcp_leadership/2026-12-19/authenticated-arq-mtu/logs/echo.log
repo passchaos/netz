@@ -1,0 +1,369 @@
+RUN baseline loopback p=64 r=1
+PASS
+RUN candidate loopback p=64 r=1
+PASS
+RUN candidate loopback p=64 r=2
+PASS
+RUN baseline loopback p=64 r=2
+PASS
+RUN baseline loopback p=64 r=3
+PASS
+RUN candidate loopback p=64 r=3
+PASS
+RUN candidate loopback p=64 r=4
+PASS
+RUN baseline loopback p=64 r=4
+PASS
+RUN baseline loopback p=64 r=5
+PASS
+RUN candidate loopback p=64 r=5
+PASS
+RUN candidate loopback p=64 r=6
+PASS
+RUN baseline loopback p=64 r=6
+PASS
+RUN baseline loopback p=64 r=7
+PASS
+RUN candidate loopback p=64 r=7
+PASS
+RUN candidate loopback p=64 r=8
+PASS
+RUN baseline loopback p=64 r=8
+PASS
+RUN baseline loopback p=1024 r=1
+PASS
+RUN candidate loopback p=1024 r=1
+PASS
+RUN candidate loopback p=1024 r=2
+PASS
+RUN baseline loopback p=1024 r=2
+PASS
+RUN baseline loopback p=1024 r=3
+PASS
+RUN candidate loopback p=1024 r=3
+PASS
+RUN candidate loopback p=1024 r=4
+PASS
+RUN baseline loopback p=1024 r=4
+PASS
+RUN baseline loopback p=1024 r=5
+PASS
+RUN candidate loopback p=1024 r=5
+PASS
+RUN candidate loopback p=1024 r=6
+PASS
+RUN baseline loopback p=1024 r=6
+PASS
+RUN baseline loopback p=1024 r=7
+PASS
+RUN candidate loopback p=1024 r=7
+PASS
+RUN candidate loopback p=1024 r=8
+PASS
+RUN baseline loopback p=1024 r=8
+PASS
+RUN baseline rtt20 p=64 r=1
+PASS
+RUN candidate rtt20 p=64 r=1
+PASS
+RUN candidate rtt20 p=64 r=2
+PASS
+RUN baseline rtt20 p=64 r=2
+PASS
+RUN baseline rtt20 p=64 r=3
+PASS
+RUN candidate rtt20 p=64 r=3
+PASS
+RUN candidate rtt20 p=64 r=4
+PASS
+RUN baseline rtt20 p=64 r=4
+PASS
+RUN baseline rtt20 p=64 r=5
+PASS
+RUN candidate rtt20 p=64 r=5
+PASS
+RUN candidate rtt20 p=64 r=6
+PASS
+RUN baseline rtt20 p=64 r=6
+PASS
+RUN baseline rtt20 p=64 r=7
+PASS
+RUN candidate rtt20 p=64 r=7
+PASS
+RUN candidate rtt20 p=64 r=8
+PASS
+RUN baseline rtt20 p=64 r=8
+PASS
+RUN baseline rtt20 p=1024 r=1
+PASS
+RUN candidate rtt20 p=1024 r=1
+PASS
+RUN candidate rtt20 p=1024 r=2
+PASS
+RUN baseline rtt20 p=1024 r=2
+PASS
+RUN baseline rtt20 p=1024 r=3
+PASS
+RUN candidate rtt20 p=1024 r=3
+PASS
+RUN candidate rtt20 p=1024 r=4
+PASS
+RUN baseline rtt20 p=1024 r=4
+PASS
+RUN baseline rtt20 p=1024 r=5
+PASS
+RUN candidate rtt20 p=1024 r=5
+PASS
+RUN candidate rtt20 p=1024 r=6
+PASS
+RUN baseline rtt20 p=1024 r=6
+PASS
+RUN baseline rtt20 p=1024 r=7
+PASS
+RUN candidate rtt20 p=1024 r=7
+PASS
+RUN candidate rtt20 p=1024 r=8
+PASS
+RUN baseline rtt20 p=1024 r=8
+PASS
+RUN baseline rtt20_loss1 p=64 r=1
+PASS
+RUN candidate rtt20_loss1 p=64 r=1
+PASS
+RUN candidate rtt20_loss1 p=64 r=2
+PASS
+RUN baseline rtt20_loss1 p=64 r=2
+PASS
+RUN baseline rtt20_loss1 p=64 r=3
+PASS
+RUN candidate rtt20_loss1 p=64 r=3
+PASS
+RUN candidate rtt20_loss1 p=64 r=4
+PASS
+RUN baseline rtt20_loss1 p=64 r=4
+PASS
+RUN baseline rtt20_loss1 p=64 r=5
+PASS
+RUN candidate rtt20_loss1 p=64 r=5
+PASS
+RUN candidate rtt20_loss1 p=64 r=6
+PASS
+RUN baseline rtt20_loss1 p=64 r=6
+PASS
+RUN baseline rtt20_loss1 p=64 r=7
+PASS
+RUN candidate rtt20_loss1 p=64 r=7
+PASS
+RUN candidate rtt20_loss1 p=64 r=8
+PASS
+RUN baseline rtt20_loss1 p=64 r=8
+PASS
+RUN baseline rtt20_loss1 p=1024 r=1
+PASS
+RUN candidate rtt20_loss1 p=1024 r=1
+PASS
+RUN candidate rtt20_loss1 p=1024 r=2
+PASS
+RUN baseline rtt20_loss1 p=1024 r=2
+PASS
+RUN baseline rtt20_loss1 p=1024 r=3
+PASS
+RUN candidate rtt20_loss1 p=1024 r=3
+PASS
+RUN candidate rtt20_loss1 p=1024 r=4
+PASS
+RUN baseline rtt20_loss1 p=1024 r=4
+PASS
+RUN baseline rtt20_loss1 p=1024 r=5
+FAIL rtt20_loss1-echo-1024-r5-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":1}}
+error: Timeout
+
+RUN candidate rtt20_loss1 p=1024 r=5
+PASS
+RUN candidate rtt20_loss1 p=1024 r=6
+PASS
+RUN baseline rtt20_loss1 p=1024 r=6
+PASS
+RUN baseline rtt20_loss1 p=1024 r=7
+PASS
+RUN candidate rtt20_loss1 p=1024 r=7
+PASS
+RUN candidate rtt20_loss1 p=1024 r=8
+PASS
+RUN baseline rtt20_loss1 p=1024 r=8
+PASS
+RUN baseline rtt20_rate10 p=64 r=1
+PASS
+RUN candidate rtt20_rate10 p=64 r=1
+PASS
+RUN candidate rtt20_rate10 p=64 r=2
+PASS
+RUN baseline rtt20_rate10 p=64 r=2
+PASS
+RUN baseline rtt20_rate10 p=64 r=3
+PASS
+RUN candidate rtt20_rate10 p=64 r=3
+PASS
+RUN candidate rtt20_rate10 p=64 r=4
+PASS
+RUN baseline rtt20_rate10 p=64 r=4
+PASS
+RUN baseline rtt20_rate10 p=64 r=5
+PASS
+RUN candidate rtt20_rate10 p=64 r=5
+PASS
+RUN candidate rtt20_rate10 p=64 r=6
+PASS
+RUN baseline rtt20_rate10 p=64 r=6
+PASS
+RUN baseline rtt20_rate10 p=64 r=7
+PASS
+RUN candidate rtt20_rate10 p=64 r=7
+PASS
+RUN candidate rtt20_rate10 p=64 r=8
+PASS
+RUN baseline rtt20_rate10 p=64 r=8
+PASS
+RUN baseline rtt20_rate10 p=1024 r=1
+PASS
+RUN candidate rtt20_rate10 p=1024 r=1
+PASS
+RUN candidate rtt20_rate10 p=1024 r=2
+PASS
+RUN baseline rtt20_rate10 p=1024 r=2
+PASS
+RUN baseline rtt20_rate10 p=1024 r=3
+FAIL benchmark peers exceeded deadline: ['client', 'server']
+RUN candidate rtt20_rate10 p=1024 r=3
+FAIL rtt20_rate10-echo-1024-r3-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_rate10 p=1024 r=4
+FAIL rtt20_rate10-echo-1024-r4-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_rate10 p=1024 r=4
+FAIL benchmark peers exceeded deadline: ['client', 'server']
+RUN baseline rtt20_rate10 p=1024 r=5
+FAIL rtt20_rate10-echo-1024-r5-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_rate10 p=1024 r=5
+FAIL rtt20_rate10-echo-1024-r5-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_rate10 p=1024 r=6
+FAIL rtt20_rate10-echo-1024-r6-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_rate10 p=1024 r=6
+FAIL rtt20_rate10-echo-1024-r6-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_rate10 p=1024 r=7
+FAIL rtt20_rate10-echo-1024-r7-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_rate10 p=1024 r=7
+FAIL rtt20_rate10-echo-1024-r7-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_rate10 p=1024 r=8
+FAIL rtt20_rate10-echo-1024-r8-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_rate10 p=1024 r=8
+FAIL rtt20_rate10-echo-1024-r8-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_burst3 p=64 r=1
+FAIL rtt20_burst3-echo-64-r1-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_burst3 p=64 r=1
+FAIL rtt20_burst3-echo-64-r1-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_burst3 p=64 r=2
+FAIL rtt20_burst3-echo-64-r2-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_burst3 p=64 r=2
+FAIL rtt20_burst3-echo-64-r2-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_burst3 p=64 r=3
+FAIL rtt20_burst3-echo-64-r3-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_burst3 p=64 r=3
+FAIL rtt20_burst3-echo-64-r3-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_burst3 p=64 r=4
+FAIL rtt20_burst3-echo-64-r4-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_burst3 p=64 r=4
+FAIL rtt20_burst3-echo-64-r4-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_burst3 p=64 r=5
+FAIL rtt20_burst3-echo-64-r5-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_burst3 p=64 r=5
+FAIL rtt20_burst3-echo-64-r5-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN candidate rtt20_burst3 p=64 r=6
+FAIL rtt20_burst3-echo-64-r6-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+error: Timeout
+
+RUN baseline rtt20_burst3 p=64 r=6

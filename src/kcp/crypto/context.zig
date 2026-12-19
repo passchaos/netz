@@ -29,6 +29,8 @@ pub const Context = struct {
     limits: Limits,
     /// Negotiated outbound header format; stays false for legacy peers.
     compact_tx: bool = false,
+    /// The peer confirmed the extended compact format and receive capacity.
+    capacity_tx: bool = false,
     /// Both nonces must come from a fresh authenticated handshake. Reusing the
     /// same transcript with one PSK reuses traffic keys and is not permitted.
     pub fn init(psk: [32]u8, client_nonce: [32]u8, server_nonce: [32]u8, connection_id: u64, suite: keys.Suite, role: keys.Role, limits: Limits) !Context {
@@ -56,18 +58,31 @@ pub const Context = struct {
     pub inline fn needsUpdate(self: *const Context, size: usize) bool {
         return self.epoch_packets >= self.limits.packets or self.epoch_bytes > self.limits.plaintext_bytes or size > self.limits.plaintext_bytes -| self.epoch_bytes;
     }
+    pub inline fn usesCompactHeader(self: *const Context) bool {
+        return self.compact_tx and self.connection_id < wire.connection_id_limit and self.next_packet_number < wire.packet_limit;
+    }
     /// Caller-owned buffers must be disjoint, or plaintext must start at the
     /// ciphertext portion of out. Counter zero is valid; maxInt(u64) is reserved.
     pub fn seal(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8) ![]u8 {
+        return self.sealRecord(out, kind, plaintext, false);
+    }
+    /// Advertise receive capacity in authenticated legacy routing metadata.
+    /// Capability records preserve the existing nonce and low seen-epoch value.
+    pub fn sealMtuCapability(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8) ![]u8 {
+        if (kind != .connect_ack and kind != .pong) return error.InvalidPacket;
+        if (!self.compact_tx) return error.CompactNotNegotiated;
+        return self.sealRecord(out, kind, plaintext, true);
+    }
+    fn sealRecord(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8, comptime mtu_capacity: bool) ![]u8 {
         if (self.next_packet_number == std.math.maxInt(u64)) return error.PacketCounterExhausted;
-        const compact = self.compact_tx and self.connection_id < wire.connection_id_limit and self.next_packet_number < wire.packet_limit;
+        const compact = !mtu_capacity and self.usesCompactHeader();
         const header_size = wire.sizeFor(compact);
         const overhead = wire.overheadFor(compact);
         if (plaintext.len > 65507 - overhead) return error.PacketTooLarge;
         if (out.len < plaintext.len + overhead) return error.BufferTooSmall;
         if (plaintext.len > self.limits.plaintext_bytes) return error.RecordLimitExceeded;
         if (self.needsUpdate(plaintext.len)) try self.updateKeys();
-        const header: wire.Header = .{ .kind = kind, .connection_id = self.connection_id, .epoch = self.tx.epoch, .packet_number = self.next_packet_number, .seen_epoch = self.rx.epoch, .compact = compact };
+        const header: wire.Header = .{ .kind = kind, .connection_id = self.connection_id, .epoch = self.tx.epoch, .packet_number = self.next_packet_number, .seen_epoch = self.rx.epoch, .compact = compact, .mtu_capacity = mtu_capacity or (compact and self.capacity_tx) };
         if (compact) header.encodeCompact(out[0..header_size]) else header.encode(out[0..header_size]);
         var tag: [16]u8 = undefined;
         self.tx.cipher.encrypt(out[header_size..][0..plaintext.len], &tag, plaintext, out[0..header_size], header.nonce());

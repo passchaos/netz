@@ -1,5 +1,35 @@
 # KCP goal continuation
 
+## Confirmed compact receive-capacity checkpoint (2026-12-19)
+
+New peers reserve compact capacity while keeping initial legacy packing. Initial
+confirmation preserves old u32 epoch metadata; authenticated compact support
+permits a capacity reply, and ordinary compact records confirm reverse capacity.
+No additional handshake packet/round trip or nonce change is introduced. Recent
+compact and genuine pre-compact 93cec peers pass 128 full-size mixed transfers.
+Core capacity-only MTU changes allocate nothing and preserve fragments/failures.
+
+Final Debug 342/ReleaseFast-official C 346, public FEC echo, twelve Go vectors,
+all prior nine vector bytes, all 73 offsets and six sizes pass. All 2240 final-image
+transfers and 19 raw-audit stages pass. Initial/full-size-incompatible and premature
+u32-metadata candidates, every failed/slow/interrupted trial and default-prefix/
+invalidated builds remain retained. See [final evidence](../evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/README.md).
+
+Sixteen-pair RTT20 plain throughput wins 1.04362 vs fixed native and1.00715 vs
+pinned Go; FEC vs native wins 1.00279 while FEC vs Go loses 0.96617. Go scaling
+wins 32/32 throughput/p50/p99/CPU/RSS, retaining 16 FEC-off wire losses. Native
+N256/FEC64 shared followups win throughput1.03822/p99 1.25873; retained local
+costs are N1/FEC64 CPU 0.97382, N8/FEC1024 p50 0.98164, small RSS and capability
+wire bytes. Rate10 echo timing/CPU primary losses cross in followup; stock-Go
+reorder5 plain echo p50/p99 win in followup but its wire0.91451 loses. Stock-Go
+FEC bulk wins loss1/rate10/reorder5, RTT20 loses 0.96401, and burst3's1.24868
+interval crosses 0.80307-1.30898 with slow native samples preserved.
+
+The complete strongest-KCP objective remains active. Next close the retained
+RTT20 FEC/burst3-tail and FEC-off wire gaps, reduce local CPU/p50 costs using the
+clock/operation profile, and continue every original pacing/adaptation, security,
+lifecycle, parser/resource, current-platform and official-ikcp/QUIC requirement.
+
 ## RTT-aware exact retry checkpoint (2026-12-19)
 
 Runtime `early_retransmit` now enables exact ordinary retry deadlines and bounded

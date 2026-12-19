@@ -1,0 +1,6 @@
+{
+  "adopted": false,
+  "reason": "Initial FEC capacity advertisement uses high seen_epoch bits before compact support is known. A pre-compact u32 seen_epoch decoder rejects it. All images, measurements and attempts remain retained.",
+  "historical_reference": "93cec7dcf170be2a87c389988553bba5240e85a8",
+  "replacement": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu"
+}

@@ -1,0 +1,10 @@
+{
+  "expected_negative_reproduction": true,
+  "successes": 1,
+  "failures": 1,
+  "failed_role": "new client / precompact server",
+  "historical_reference": "93cec7dcf170be2a87c389988553bba5240e85a8",
+  "cause_evidence": "The historical Header.decode reads the entire u32 seen_epoch and Context.open rejects seen_epoch > tx.epoch. The rejected candidate advertises high metadata in initial connect_ack.",
+  "raw_results": "precompact-reproduction/results.json",
+  "final_requirement": "Eight-pair full-size mixed matrices for both historical and recent peers."
+}

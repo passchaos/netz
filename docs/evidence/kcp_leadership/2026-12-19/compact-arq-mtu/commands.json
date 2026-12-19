@@ -1,0 +1,1057 @@
+{
+  "environment": {
+    "NETZ_KCP_ECHO_INTERVAL_MS": "0",
+    "NETZ_KCP_DATAGRAM_CAPABILITY": "0"
+  },
+  "stages": [
+    "native",
+    "go",
+    "echo",
+    "stock_go",
+    "bulk",
+    "mixed",
+    "echo_followup",
+    "stock_go_followup",
+    "native_condition_followup",
+    "native_followup_small",
+    "native_followup_n256",
+    "echo_followup_clean",
+    "native_followup_fec0",
+    "native_followup_n1",
+    "native_followup_n64",
+    "echo_followup_rss",
+    "native_condition_fec0",
+    "echo_followup_cpu",
+    "bulk_followup",
+    "echo_followup_rate10",
+    "echo_followup_burst3",
+    "bulk_followup_confirm",
+    "native_followup_fec1_n1",
+    "native_followup_fec0_n8",
+    "native_followup_fec1_n64",
+    "native_followup_fec1_n256",
+    "native_followup_fec0_n1",
+    "native_followup_fec0_cpu",
+    "native_diagnostic_fec1_n1",
+    "echo_followup_loopback",
+    "echo_followup_loss1",
+    "native_rtt20",
+    "native_rtt20_fec0",
+    "go_rtt20",
+    "native_fec0_n256",
+    "native_fec1_n64",
+    "native_rss_n64"
+  ],
+  "commands": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/run.py",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "zig-out/bin/kcp-go-scaling-verified",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/go"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "8",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_rate10",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--cases",
+      "echo",
+      "bulk",
+      "--fec",
+      "off",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/stock-go"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk"
+    ],
+    "mixed": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--pairs",
+      "8",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/mixed"
+    ],
+    "echo_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--pairs",
+      "16",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20_burst3",
+      "rtt20_loss1",
+      "rtt20_reorder5",
+      "--payloads",
+      "64",
+      "1024",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup"
+    ],
+    "stock_go_followup": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "16",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--cases",
+      "bulk",
+      "--fec",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/stock-go-followup"
+    ],
+    "native_condition_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_compare.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-condition-followup"
+    ],
+    "native_followup_small": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--iterations",
+      "100",
+      "--pairs",
+      "16",
+      "--counts",
+      "8",
+      "--payloads",
+      "64",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-small"
+    ],
+    "native_followup_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "256",
+      "--payloads",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n256"
+    ],
+    "echo_followup_clean": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--pairs",
+      "16",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "--payloads",
+      "64",
+      "1024",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-clean"
+    ],
+    "native_followup_fec0": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--iterations",
+      "100",
+      "--pairs",
+      "16",
+      "--counts",
+      "256",
+      "--payloads",
+      "64",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_shared",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0"
+    ],
+    "native_followup_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "1",
+      "--payloads",
+      "64",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n1"
+    ],
+    "native_followup_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "64",
+      "--payloads",
+      "1024",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n64"
+    ],
+    "echo_followup_rss": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20",
+      "--payloads",
+      "1024",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-rss"
+    ],
+    "native_condition_fec0": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_compare.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20_rate10",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--pairs",
+      "16",
+      "--protocol",
+      "native_cc",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-condition-fec0"
+    ],
+    "echo_followup_cpu": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20",
+      "--payloads",
+      "1024",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-cpu"
+    ],
+    "bulk_followup": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk-followup"
+    ],
+    "echo_followup_rate10": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20_rate10",
+      "--payloads",
+      "64",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-rate10"
+    ],
+    "echo_followup_burst3": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20_burst3",
+      "--payloads",
+      "1024",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-burst3"
+    ],
+    "bulk_followup_confirm": [
+      "python3",
+      "tools/interop/kcp/production/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk-followup-confirm"
+    ],
+    "native_followup_fec1_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "1",
+      "--payloads",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n1"
+    ],
+    "native_followup_fec0_n8": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "8",
+      "--payloads",
+      "1024",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-n8"
+    ],
+    "native_followup_fec1_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "64",
+      "--payloads",
+      "64",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n64"
+    ],
+    "native_followup_fec1_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "256",
+      "--payloads",
+      "64",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n256"
+    ],
+    "native_followup_fec0_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "1",
+      "--payloads",
+      "64",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-n1"
+    ],
+    "native_followup_fec0_cpu": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "1",
+      "--payloads",
+      "1024",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-cpu"
+    ],
+    "native_diagnostic_fec1_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "1",
+      "--payloads",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "1000",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-diagnostic-fec1-n1"
+    ],
+    "echo_followup_loopback": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "loopback",
+      "--payloads",
+      "64",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-loopback"
+    ],
+    "echo_followup_loss1": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20_loss1",
+      "--payloads",
+      "64",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-loss1"
+    ],
+    "native_rtt20": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_compare.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20",
+      "--pairs",
+      "16",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rtt20"
+    ],
+    "native_rtt20_fec0": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_compare.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-production",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "--conditions",
+      "rtt20",
+      "--pairs",
+      "16",
+      "--protocol",
+      "native_cc",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rtt20-fec0"
+    ],
+    "go_rtt20": [
+      "python3",
+      "tools/interop/kcp/production/run.py",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-production",
+      "zig-out/bin/kcp-go-production-baseline",
+      "--pairs",
+      "16",
+      "--conditions",
+      "rtt20",
+      "--cases",
+      "bulk",
+      "--fec",
+      "off",
+      "on",
+      "--congestion",
+      "on",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/go-rtt20"
+    ],
+    "native_fec0_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "256",
+      "--payloads",
+      "1024",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-fec0-n256"
+    ],
+    "native_fec1_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "64",
+      "--payloads",
+      "1024",
+      "--fec",
+      "on",
+      "--shapes",
+      "native_shared",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-fec1-n64"
+    ],
+    "native_rss_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/compare_native.py",
+      "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+      "zig-out/bin/netz-kcp-compact-arq-mtu-scaling",
+      "--counts",
+      "64",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "--shapes",
+      "native_isolated",
+      "--pairs",
+      "16",
+      "--iterations",
+      "100",
+      "--output",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rss-n64"
+    ]
+  },
+  "checks": {
+    "native": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native/results.json",
+      "--qualification"
+    ],
+    "native_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native/results.json"
+    ],
+    "go": [
+      "python3",
+      "tools/interop/kcp/scaling/check.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/go/results.json",
+      "--qualification"
+    ],
+    "go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/go/results.json"
+    ],
+    "echo": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo/results.json"
+    ],
+    "stock_go": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/stock-go/results.json",
+      "--qualification"
+    ],
+    "stock_go_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/stock-go/results.json"
+    ],
+    "bulk": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk/results.json"
+    ],
+    "bulk_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk/results.json"
+    ],
+    "mixed": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/mixed/results.json"
+    ],
+    "echo_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup/results.json"
+    ],
+    "stock_go_followup": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/stock-go-followup/results.json",
+      "--qualification"
+    ],
+    "stock_go_followup_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/stock-go-followup/results.json"
+    ],
+    "native_condition_followup": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/check_native_condition.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-condition-followup/results.json"
+    ],
+    "native_followup_small": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-small/results.json",
+      "--qualification"
+    ],
+    "native_followup_small_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-small/results.json"
+    ],
+    "native_followup_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n256/results.json",
+      "--qualification"
+    ],
+    "native_followup_n256_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n256/results.json"
+    ],
+    "echo_followup_clean": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-clean/results.json"
+    ],
+    "native_followup_fec0": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec0_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0/results.json"
+    ],
+    "native_followup_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n1/results.json",
+      "--qualification"
+    ],
+    "native_followup_n1_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n1/results.json"
+    ],
+    "native_followup_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n64/results.json",
+      "--qualification"
+    ],
+    "native_followup_n64_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-n64/results.json"
+    ],
+    "echo_followup_rss": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-rss/results.json"
+    ],
+    "native_condition_followup_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-condition-followup/results.json"
+    ],
+    "native_condition_fec0": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/check_native_condition.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-condition-fec0/results.json"
+    ],
+    "native_condition_fec0_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-condition-fec0/results.json"
+    ],
+    "echo_followup_cpu": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-cpu/results.json"
+    ],
+    "bulk_followup": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk-followup/results.json"
+    ],
+    "bulk_followup_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk-followup/results.json"
+    ],
+    "echo_followup_rate10": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-rate10/results.json"
+    ],
+    "echo_followup_burst3": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-burst3/results.json"
+    ],
+    "bulk_followup_confirm": [
+      "python3",
+      "tools/interop/kcp/production/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk-followup-confirm/results.json"
+    ],
+    "bulk_followup_confirm_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-link-control/bulk-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/bulk-followup-confirm/results.json"
+    ],
+    "native_followup_fec1_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n1/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec1_n1_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n1/results.json"
+    ],
+    "native_followup_fec0_n8": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-n8/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec0_n8_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-n8/results.json"
+    ],
+    "native_followup_fec1_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n64/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec1_n64_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n64/results.json"
+    ],
+    "native_followup_fec1_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n256/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec1_n256_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec1-n256/results.json"
+    ],
+    "native_followup_fec0_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-n1/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec0_n1_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-n1/results.json"
+    ],
+    "native_followup_fec0_cpu": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-cpu/results.json",
+      "--qualification"
+    ],
+    "native_followup_fec0_cpu_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-followup-fec0-cpu/results.json"
+    ],
+    "native_diagnostic_fec1_n1": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-diagnostic-fec1-n1/results.json",
+      "--qualification"
+    ],
+    "native_diagnostic_fec1_n1_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-diagnostic-fec1-n1/results.json"
+    ],
+    "echo_followup_loopback": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-loopback/results.json"
+    ],
+    "echo_followup_loss1": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/echo.py",
+      "--check",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/echo-followup-loss1/results.json"
+    ],
+    "native_rtt20": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/check_native_condition.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rtt20/results.json"
+    ],
+    "native_rtt20_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rtt20/results.json"
+    ],
+    "native_rtt20_fec0": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/check_native_condition.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rtt20-fec0/results.json"
+    ],
+    "native_rtt20_fec0_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native_condition_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rtt20-fec0/results.json"
+    ],
+    "go_rtt20": [
+      "python3",
+      "tools/interop/kcp/production/check.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/go-rtt20/results.json",
+      "--qualification"
+    ],
+    "go_rtt20_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/go-rtt20/results.json"
+    ],
+    "native_fec0_n256": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-fec0-n256/results.json",
+      "--qualification"
+    ],
+    "native_fec0_n256_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-fec0-n256/results.json"
+    ],
+    "native_fec1_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-fec1-n64/results.json",
+      "--qualification"
+    ],
+    "native_fec1_n64_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-fec1-n64/results.json"
+    ],
+    "native_rss_n64": [
+      "python3",
+      "tools/interop/kcp/scaling/check_native.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rss-n64/results.json",
+      "--qualification"
+    ],
+    "native_rss_n64_resources": [
+      "python3",
+      "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+      "docs/evidence/kcp_leadership/2026-12-19/compact-arq-mtu/native-rss-n64/results.json"
+    ]
+  },
+  "followup_stages": [
+    "echo_followup",
+    "stock_go_followup",
+    "native_condition_followup",
+    "native_followup_small",
+    "native_followup_n256",
+    "echo_followup_clean",
+    "native_followup_fec0",
+    "native_followup_n1",
+    "native_followup_n64",
+    "echo_followup_rss",
+    "native_condition_fec0"
+  ]
+}

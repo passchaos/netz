@@ -1,0 +1,90 @@
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+test-kcp
++- run test 338 pass, 1 fail (339 total)
+error: 'kcp.crypto.context_test.test.MTU capacity advertisement is authenticated and retains legacy nonce and epoch values' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x139b40b in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x1756ce7 in create__anon_107985 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:44:23: 0x1752ccf in set (test)
+               const store = try owner.allocator.create(Store);
+                             ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:90:9: 0x1753127 in setWriteRateLimit (test)
+               return @import("rates/mod.zig").set(self, config);
+               ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x15e1cdb in allocBytesWithAlignment__anon_79416 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:286:5: 0x16bc497 in allocWithSizeAndAlignment__anon_99910 (test)
+           return self.allocBytesWithAlignment(alignment, byte_count, return_address);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x16bc1b3 in allocAdvancedWithRetAddr (test)
+           const ptr: [*]align(a.toByteUnits()) T = @ptrCast(try self.allocWithSizeAndAlignment(@sizeOf(T), a, n, return_address));
+                                                             ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:262:5: 0x16bc223 in alignedAlloc__anon_99746 (test)
+           return self.allocAdvancedWithRetAddr(T, alignment, n, @returnAddress());
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1477:27: 0x175665b in allocate (test)
+                   const slice = try allocator.alignedAlloc(u8, max_align, total_size);
+                                 ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1434:13: 0x1755b27 in grow (test)
+                   try map.allocate(allocator, new_cap);
+                   ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1295:17: 0x1755943 in growIfNeeded (test)
+                       try self.grow(allocator, capacityForSize(self.load() + new_count), ctx);
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1119:70: 0x1754a5f in getOrPutContextAdapted__anon_108059 (test)
+                           const index = self.getIndex(key, key_ctx) orelse return err;
+                                                                            ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1100:25: 0x175446f in getOrPutContext (test)
+                   const gop = try self.getOrPutContextAdapted(allocator, key, ctx, ctx);
+                               ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1026:28: 0x1754253 in putContext (test)
+                   const result = try self.getOrPutContext(allocator, key, ctx);
+                                  ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:323:13: 0x175413f in put (test)
+                   return self.unmanaged.putContext(self.allocator, key, value, self.ctx);
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:48:9: 0x1752d6b in set (test)
+               try store.entries.put(p.instance, bucket);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:90:9: 0x1753127 in setWriteRateLimit (test)
+               return @import("rates/mod.zig").set(self, config);
+               ^
+       /nav_env/project-z/netz/src/kcp/crypto/wire.zig:68:35: 0x15ab203 in decode (test)
+               if (bytes.len < overhead) return error.TruncatedPacket;
+                                         ^
+       /nav_env/project-z/netz/src/kcp/crypto/context_test.zig:191:21: 0x185ccd3 in test.MTU capacity advertisement is authenticated and retains legacy nonce and epoch values (test)
+           const decoded = try crypto.wire.Header.decode(&legacy_header);
+                           ^
+failed command: ./.zig-cache/o/51fd38cf60610868e9faf716b6e4a4d2/test --cache-dir=./.zig-cache --seed=0xb16bdb3b --listen=-
+
+Build Summary: 10/12 steps succeeded (1 failed); 338/339 tests passed (1 failed)
+test-kcp transitive failure
++- run test 338 pass, 1 fail (339 total)
+   +- compile test Debug native success 13s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 7ms MaxRSS:33M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 7ms MaxRSS:33M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 32ms
+   +- compile exe netz-kcp-echo Debug native success 9s MaxRSS:908M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xb16bdb3b -Z450b235010289c12 test-kcp run-kcp-echo -Doptimize=Debug -j3 --summary all

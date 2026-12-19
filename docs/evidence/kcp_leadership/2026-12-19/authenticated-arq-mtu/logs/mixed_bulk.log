@@ -1,0 +1,130 @@
+RUN loopback off 1 client_old
+PASS 202.99762533377884
+RUN loopback off 1 server_old
+PASS 198.76400590567616
+RUN loopback off 2 server_old
+PASS 198.91028986798722
+RUN loopback off 2 client_old
+PASS 202.66159526290681
+RUN loopback off 3 client_old
+PASS 189.73517523181843
+RUN loopback off 3 server_old
+PASS 164.21822763208155
+RUN loopback off 4 server_old
+PASS 157.79147477908404
+RUN loopback off 4 client_old
+PASS 203.2620303681604
+RUN loopback off 5 client_old
+PASS 202.8741587823006
+RUN loopback off 5 server_old
+PASS 201.46399858491688
+RUN loopback off 6 server_old
+PASS 201.2604539711304
+RUN loopback off 6 client_old
+PASS 103.36254910237895
+RUN loopback off 7 client_old
+PASS 106.28774942280438
+RUN loopback off 7 server_old
+PASS 202.07694685982528
+RUN loopback off 8 server_old
+PASS 149.58071031092743
+RUN loopback off 8 client_old
+PASS 198.03854701494518
+RUN loopback on 1 client_old
+PASS 168.2019580726343
+RUN loopback on 1 server_old
+PASS 155.75567044093808
+RUN loopback on 2 server_old
+PASS 170.06287904889953
+RUN loopback on 2 client_old
+PASS 168.42961949390943
+RUN loopback on 3 client_old
+PASS 168.84413693799806
+RUN loopback on 3 server_old
+PASS 92.43796441988799
+RUN loopback on 4 server_old
+PASS 167.35897495975016
+RUN loopback on 4 client_old
+PASS 141.90947140708633
+RUN loopback on 5 client_old
+PASS 138.44183712317863
+RUN loopback on 5 server_old
+PASS 167.93829543973635
+RUN loopback on 6 server_old
+PASS 103.83161502393631
+RUN loopback on 6 client_old
+PASS 167.4846617546765
+RUN loopback on 7 client_old
+PASS 109.17678953859269
+RUN loopback on 7 server_old
+PASS 169.58971499430857
+RUN loopback on 8 server_old
+PASS 169.5242234858181
+RUN loopback on 8 client_old
+PASS 168.73490666259903
+RUN rtt20_loss1 off 1 client_old
+PASS 0.6322249105928711
+RUN rtt20_loss1 off 1 server_old
+PASS 0.6330300278414076
+RUN rtt20_loss1 off 2 server_old
+PASS 0.7433467260477603
+RUN rtt20_loss1 off 2 client_old
+PASS 0.744332105658258
+RUN rtt20_loss1 off 3 client_old
+PASS 0.7467402477026712
+RUN rtt20_loss1 off 3 server_old
+PASS 0.7477547344311598
+RUN rtt20_loss1 off 4 server_old
+PASS 0.560507840999678
+RUN rtt20_loss1 off 4 client_old
+PASS 0.5496192553829778
+RUN rtt20_loss1 off 5 client_old
+PASS 0.7465687673323498
+RUN rtt20_loss1 off 5 server_old
+PASS 0.748098672437412
+RUN rtt20_loss1 off 6 server_old
+PASS 1.0536239907114533
+RUN rtt20_loss1 off 6 client_old
+PASS 1.0700581013941557
+RUN rtt20_loss1 off 7 client_old
+PASS 0.6265113905967008
+RUN rtt20_loss1 off 7 server_old
+PASS 0.6267273176763839
+RUN rtt20_loss1 off 8 server_old
+PASS 0.6101081254851748
+RUN rtt20_loss1 off 8 client_old
+PASS 0.6059083886535569
+RUN rtt20_loss1 on 1 client_old
+PASS 0.9220658577203401
+RUN rtt20_loss1 on 1 server_old
+PASS 0.9121702365944835
+RUN rtt20_loss1 on 2 server_old
+PASS 1.0505223953725917
+RUN rtt20_loss1 on 2 client_old
+PASS 1.0621214891096222
+RUN rtt20_loss1 on 3 client_old
+PASS 1.0636402782193657
+RUN rtt20_loss1 on 3 server_old
+PASS 1.0654022279832025
+RUN rtt20_loss1 on 4 server_old
+PASS 1.032168936262342
+RUN rtt20_loss1 on 4 client_old
+PASS 1.031833478486852
+RUN rtt20_loss1 on 5 client_old
+PASS 0.94553634803314
+RUN rtt20_loss1 on 5 server_old
+PASS 0.897460979859457
+RUN rtt20_loss1 on 6 server_old
+PASS 1.063348748622163
+RUN rtt20_loss1 on 6 client_old
+PASS 1.0677348844520158
+RUN rtt20_loss1 on 7 client_old
+PASS 0.8836785957804181
+RUN rtt20_loss1 on 7 server_old
+PASS 0.8770360745477647
+RUN rtt20_loss1 on 8 server_old
+PASS 0.8626987028472657
+RUN rtt20_loss1 on 8 client_old
+PASS 0.8823944749653516
+COMPLETE 64 successes 0 failures
+PASS 64 full-size old/new authenticated bulk transfers and raw receipts

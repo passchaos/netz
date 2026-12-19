@@ -1,0 +1,11 @@
+{
+  "source": "native/results.json and native-resources.json",
+  "pairs": 16,
+  "selection": {
+    "native_fec0_n256": "N256/1024 FEC-off isolated throughput 0.9802 and p50 0.9860 primary losses.",
+    "native_fec1_n64": "N64/1024 FEC-on shared p50 0.9863 primary loss.",
+    "native_rss_n64": "N64 FEC-off isolated p64/p1024 RSS primary costs; verify both payloads."
+  },
+  "native_followup_transfers": 128,
+  "retained_small_costs": "N1/FEC64 isolated and N256/FEC-off1024 shared RSS, and tiny N64/FEC isolated wire costs remain visible; no extra matrix is needed to record them."
+}

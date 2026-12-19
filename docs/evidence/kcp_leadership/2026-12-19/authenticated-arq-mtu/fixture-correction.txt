@@ -1,0 +1,1 @@
+First Debug: 338/339 tests passed; standalone legacy header decode fixture supplied 28 header bytes instead of the 44-byte minimum including tag. Corrected to a complete zero-tag buffer; original failed build receipt/log retained. Nine independent Go vectors and runtime maximum-payload tests passed in the first run.

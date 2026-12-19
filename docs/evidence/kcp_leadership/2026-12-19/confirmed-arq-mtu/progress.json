@@ -1,0 +1,69 @@
+{
+  "objective": "实现性能和功能最强的kcp",
+  "goal_status": "active",
+  "branch": "kcp-notification-policy",
+  "source_baseline": "6fbfc756d676eabf7f35c7f97fb3d690abff8797",
+  "updated_utc": "2026-12-19T03:48:37Z",
+  "running_final_prepare_session": null,
+  "observed_prepare_pids": [],
+  "source_snapshot": "build-verification-final.json",
+  "checks_completed": [
+    "Final Debug342 and authenticated FEC example",
+    "Twelve Go vectors preserving all nine prior packet bytes",
+    "Original/recent MTU candidates retained with all attempts",
+    "Genuine precompact reference 93cec7dcf built and frozen",
+    "Rejected precompact mixed probe: one successful old-client role, one failed new-client role",
+    "Final ReleaseFast/official C346 and unchanged frozen sources/dependencies",
+    "All73 original offsets and six hot sizes",
+    "Final2240 transfers and19 independent raw-audit stages",
+    "Go scaling32/32 throughput/p50/p99/CPU/RSS wins with16 FEC-off wire losses"
+  ],
+  "next_steps": [
+    "Commit only owned KCP source/docs/three candidate evidence directories",
+    "Pull remote branch and resolve any conflict without unrelated changes",
+    "Run postpull.py: tests/example/official policies, all crypto vectors, original layout and exact qualified isolated binaries",
+    "Push functional commit",
+    "Commit/pull/push postpull receipts",
+    "Keep complete strongest-KCP goal active and close retained FEC RTT20/wire/local costs plus every original gate"
+  ],
+  "isolated_build_prefix": "zig-out/confirmed-arq-mtu",
+  "independent_changes_excluded": [
+    "src/quic",
+    "tools/interop/kcp/production/quic",
+    "docs/evidence/kcp_quic",
+    "docs/evidence/kcp_leadership/2026-12-16/operation-boundary/launch-and-build-logs"
+  ],
+  "final_build_complete": true,
+  "debug_tests": 342,
+  "release_official_tests": 346,
+  "original_layout_verified": true,
+  "runtime_inputs_unchanged": true,
+  "dependency_inputs_unchanged": true,
+  "binary_sha256": {
+    "production": "14798e10163bace0801938aebaa189859df102e97ec5c922b2d2c924f682bdf6",
+    "scaling": "63a6c0ad835ed1bfb72b0879612982ccf58643c6b7abaabc77b8845fe3de4542"
+  },
+  "running_qualification_stage": null,
+  "scaling_cpus": [
+    4,
+    5
+  ],
+  "running_scaling_stage": "native then go",
+  "running_compatibility_session": null,
+  "legacy_compatibility_complete": true,
+  "full_size_legacy_transfers": 128,
+  "running_scaling_session": null,
+  "running_service_session": null,
+  "native_primary_complete": true,
+  "native_primary_transfers": 512,
+  "native_followup_transfers": 288,
+  "rtt_probe_complete": true,
+  "rtt_nonfec_native_speedup": 1.0436221505800405,
+  "rtt_nonfec_go_speedup": 1.0071518883619968,
+  "rtt_fec_go_speedup": 0.9661749212890333,
+  "qualification_complete": true,
+  "verified_transfers": 2240,
+  "raw_audit_stages": 19,
+  "functional_change_complete": false,
+  "publication_status": "pending commit/pull/reverify/push"
+}

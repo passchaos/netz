@@ -1,0 +1,9 @@
+START native_fec1_n1
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/qualify.py", line 23, in <module>
+    with (ROOT / "logs" / (stage + ".log")).open("x") as log:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: '/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/logs/native_fec1_n1.log'

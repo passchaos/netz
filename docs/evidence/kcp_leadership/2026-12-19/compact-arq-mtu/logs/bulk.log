@@ -1,0 +1,179 @@
+RUN native_immediate pair=1 baseline
+PASS baseline 223.721 MiB/s
+RUN native_immediate pair=1 candidate
+PASS candidate 219.028 MiB/s
+RUN native_immediate pair=2 candidate
+PASS candidate 221.133 MiB/s
+RUN native_immediate pair=2 baseline
+PASS baseline 214.175 MiB/s
+RUN native_immediate pair=3 baseline
+PASS baseline 217.019 MiB/s
+RUN native_immediate pair=3 candidate
+PASS candidate 214.118 MiB/s
+RUN native_immediate pair=4 candidate
+PASS candidate 223.051 MiB/s
+RUN native_immediate pair=4 baseline
+PASS baseline 220.392 MiB/s
+RUN native_immediate pair=5 baseline
+PASS baseline 220.522 MiB/s
+RUN native_immediate pair=5 candidate
+PASS candidate 221.906 MiB/s
+RUN native_immediate pair=6 candidate
+PASS candidate 223.478 MiB/s
+RUN native_immediate pair=6 baseline
+PASS baseline 220.452 MiB/s
+RUN native_immediate pair=7 baseline
+PASS baseline 221.252 MiB/s
+RUN native_immediate pair=7 candidate
+PASS candidate 224.292 MiB/s
+RUN native_immediate pair=8 candidate
+PASS candidate 223.797 MiB/s
+RUN native_immediate pair=8 baseline
+PASS baseline 221.709 MiB/s
+RUN native_cc pair=1 baseline
+PASS baseline 229.264 MiB/s
+RUN native_cc pair=1 candidate
+PASS candidate 230.872 MiB/s
+RUN native_cc pair=2 candidate
+PASS candidate 209.818 MiB/s
+RUN native_cc pair=2 baseline
+PASS baseline 228.563 MiB/s
+RUN native_cc pair=3 baseline
+PASS baseline 226.312 MiB/s
+RUN native_cc pair=3 candidate
+PASS candidate 229.473 MiB/s
+RUN native_cc pair=4 candidate
+PASS candidate 225.216 MiB/s
+RUN native_cc pair=4 baseline
+PASS baseline 209.322 MiB/s
+RUN native_cc pair=5 baseline
+PASS baseline 206.742 MiB/s
+RUN native_cc pair=5 candidate
+PASS candidate 225.999 MiB/s
+RUN native_cc pair=6 candidate
+PASS candidate 228.734 MiB/s
+RUN native_cc pair=6 baseline
+PASS baseline 227.435 MiB/s
+RUN native_cc pair=7 baseline
+PASS baseline 228.248 MiB/s
+RUN native_cc pair=7 candidate
+PASS candidate 215.159 MiB/s
+RUN native_cc pair=8 candidate
+PASS candidate 226.586 MiB/s
+RUN native_cc pair=8 baseline
+PASS baseline 208.532 MiB/s
+RUN native_fec_immediate pair=1 baseline
+PASS baseline 178.496 MiB/s
+RUN native_fec_immediate pair=1 candidate
+PASS candidate 177.712 MiB/s
+RUN native_fec_immediate pair=2 candidate
+PASS candidate 176.396 MiB/s
+RUN native_fec_immediate pair=2 baseline
+PASS baseline 175.189 MiB/s
+RUN native_fec_immediate pair=3 baseline
+PASS baseline 168.717 MiB/s
+RUN native_fec_immediate pair=3 candidate
+PASS candidate 176.608 MiB/s
+RUN native_fec_immediate pair=4 candidate
+PASS candidate 174.310 MiB/s
+RUN native_fec_immediate pair=4 baseline
+PASS baseline 168.629 MiB/s
+RUN native_fec_immediate pair=5 baseline
+PASS baseline 174.247 MiB/s
+RUN native_fec_immediate pair=5 candidate
+PASS candidate 147.611 MiB/s
+RUN native_fec_immediate pair=6 candidate
+PASS candidate 157.356 MiB/s
+RUN native_fec_immediate pair=6 baseline
+PASS baseline 159.491 MiB/s
+RUN native_fec_immediate pair=7 baseline
+PASS baseline 148.638 MiB/s
+RUN native_fec_immediate pair=7 candidate
+PASS candidate 146.473 MiB/s
+RUN native_fec_immediate pair=8 candidate
+PASS candidate 153.339 MiB/s
+RUN native_fec_immediate pair=8 baseline
+PASS baseline 159.984 MiB/s
+RUN native_fec_cc pair=1 baseline
+PASS baseline 180.354 MiB/s
+RUN native_fec_cc pair=1 candidate
+PASS candidate 183.011 MiB/s
+RUN native_fec_cc pair=2 candidate
+PASS candidate 182.855 MiB/s
+RUN native_fec_cc pair=2 baseline
+PASS baseline 180.910 MiB/s
+RUN native_fec_cc pair=3 baseline
+PASS baseline 148.546 MiB/s
+RUN native_fec_cc pair=3 candidate
+PASS candidate 152.645 MiB/s
+RUN native_fec_cc pair=4 candidate
+PASS candidate 155.787 MiB/s
+RUN native_fec_cc pair=4 baseline
+PASS baseline 182.091 MiB/s
+RUN native_fec_cc pair=5 baseline
+PASS baseline 175.240 MiB/s
+RUN native_fec_cc pair=5 candidate
+PASS candidate 183.466 MiB/s
+RUN native_fec_cc pair=6 candidate
+PASS candidate 182.576 MiB/s
+RUN native_fec_cc pair=6 baseline
+PASS baseline 180.879 MiB/s
+RUN native_fec_cc pair=7 baseline
+PASS baseline 182.597 MiB/s
+RUN native_fec_cc pair=7 candidate
+PASS candidate 183.277 MiB/s
+RUN native_fec_cc pair=8 candidate
+PASS candidate 183.010 MiB/s
+RUN native_fec_cc pair=8 baseline
+PASS baseline 182.867 MiB/s
+[
+  {
+    "protocol": "native_cc",
+    "pairs": 8,
+    "baseline_median": 226.87364285768808,
+    "candidate_median": 226.29240203446636,
+    "paired_speedup": 1.0104910454525196,
+    "wins": 6,
+    "bootstrap_median_ci95": [
+      0.942653407662733,
+      1.0865757539829977
+    ]
+  },
+  {
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "baseline_median": 180.89460522223737,
+    "candidate_median": 182.93249768311506,
+    "paired_speedup": 1.0100662252793096,
+    "wins": 7,
+    "bootstrap_median_ci95": [
+      1.0007782948210613,
+      1.027592858003938
+    ]
+  },
+  {
+    "protocol": "native_fec_immediate",
+    "pairs": 8,
+    "baseline_median": 168.67259935999402,
+    "candidate_median": 165.83287924093182,
+    "paired_speedup": 0.9911073063631081,
+    "wins": 3,
+    "bootstrap_median_ci95": [
+      0.958468540164901,
+      1.0336920705301746
+    ]
+  },
+  {
+    "protocol": "native_immediate",
+    "pairs": 8,
+    "baseline_median": 220.48684330257845,
+    "candidate_median": 222.47851981622597,
+    "paired_speedup": 1.0107436802868457,
+    "wins": 6,
+    "bootstrap_median_ci95": [
+      0.9866294830126361,
+      1.01374053360688
+    ]
+  }
+]
+PASS 64 verified direct transfers and 4 paired rows

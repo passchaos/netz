@@ -1,0 +1,250 @@
+{
+  "driver_source": "\"\"\"Run fixed qualification stages serially and retain every stage receipt.\"\"\"\nimport argparse\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\n\nROOT = Path(__file__).parent\nREPO = Path(__file__).resolve().parents[5]\nparser = argparse.ArgumentParser(description=__doc__)\nparser.add_argument(\"--name\", required=True)\nparser.add_argument(\"--stages\", nargs=\"+\", required=True)\nargs = parser.parse_args()\ncommands = json.loads((ROOT / \"commands.json\").read_text())\noutput = ROOT / (args.name + \"-receipts.json\")\nif output.exists():\n    raise ValueError(\"preserve prior receipts\")\nresult = dict(driver_source=Path(__file__).read_text(), stages=[])\nenvironment = {**os.environ, **commands[\"environment\"]}\n(ROOT / \"logs\").mkdir(exist_ok=True)\nfor stage in args.stages:\n    print(\"START\", stage, flush=True)\n    with (ROOT / \"logs\" / (stage + \".log\")).open(\"x\") as log:\n        trial = subprocess.run(commands[\"commands\"][stage], cwd=REPO, stdout=log, stderr=subprocess.STDOUT, env=environment)\n        record = dict(stage=stage, command=commands[\"commands\"][stage], exit_code=trial.returncode)\n        check = subprocess.run(commands[\"checks\"][stage], cwd=REPO, stdout=log, stderr=subprocess.STDOUT, env=environment)\n        record.update(check_command=commands[\"checks\"][stage], check_exit_code=check.returncode)\n        resource_key = stage + \"_resources\"\n        if resource_key in commands[\"checks\"]:\n            path = ROOT / (stage.replace(\"_\", \"-\") + \"-resources.json\")\n            with path.open(\"x\") as resource:\n                check = subprocess.run(commands[\"checks\"][resource_key], cwd=REPO, stdout=resource, stderr=log, env=environment)\n            record.update(resource_command=commands[\"checks\"][resource_key], resource_exit_code=check.returncode)\n    result[\"stages\"].append(record)\n    output.write_text(json.dumps(result, indent=2) + \"\\n\")\n    print(\"END\", stage, record, flush=True)\nif any(value for record in result[\"stages\"] for key, value in record.items() if key.endswith(\"exit_code\")):\n    raise SystemExit(1)\n",
+  "stages": [
+    {
+      "stage": "native_fec1_n1",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+        "zig-out/bin/netz-kcp-authenticated-arq-mtu-scaling",
+        "--counts",
+        "1",
+        "--payloads",
+        "64",
+        "1024",
+        "--fec",
+        "on",
+        "--shapes",
+        "native_shared",
+        "native_isolated",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n1",
+        "--cpus",
+        "4",
+        "5"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n1/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n1/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_fec0_n1",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+        "zig-out/bin/netz-kcp-authenticated-arq-mtu-scaling",
+        "--counts",
+        "1",
+        "--payloads",
+        "1024",
+        "--fec",
+        "off",
+        "--shapes",
+        "native_isolated",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n1",
+        "--cpus",
+        "4",
+        "5"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n1/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n1/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_fec1_n8",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+        "zig-out/bin/netz-kcp-authenticated-arq-mtu-scaling",
+        "--counts",
+        "8",
+        "--payloads",
+        "64",
+        "1024",
+        "--fec",
+        "on",
+        "--shapes",
+        "native_shared",
+        "native_isolated",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n8",
+        "--cpus",
+        "4",
+        "5"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n8/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n8/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_fec0_n64",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+        "zig-out/bin/netz-kcp-authenticated-arq-mtu-scaling",
+        "--counts",
+        "64",
+        "--payloads",
+        "64",
+        "1024",
+        "--fec",
+        "off",
+        "--shapes",
+        "native_isolated",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n64",
+        "--cpus",
+        "4",
+        "5"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n64/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n64/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_fec0_tail_n256",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+        "zig-out/bin/netz-kcp-authenticated-arq-mtu-scaling",
+        "--counts",
+        "256",
+        "--payloads",
+        "64",
+        "--fec",
+        "off",
+        "--shapes",
+        "native_shared",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-tail-n256",
+        "--cpus",
+        "4",
+        "5"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-tail-n256/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-tail-n256/results.json"
+      ],
+      "resource_exit_code": 0
+    },
+    {
+      "stage": "native_fec0_cpu_n256",
+      "command": [
+        "python3",
+        "tools/interop/kcp/scaling/compare_native.py",
+        "zig-out/bin/netz-kcp-rtt-loss-branch-scaling",
+        "zig-out/bin/netz-kcp-authenticated-arq-mtu-scaling",
+        "--counts",
+        "256",
+        "--payloads",
+        "1024",
+        "--fec",
+        "off",
+        "--shapes",
+        "native_isolated",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--output",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-cpu-n256",
+        "--cpus",
+        "4",
+        "5"
+      ],
+      "exit_code": 0,
+      "check_command": [
+        "python3",
+        "tools/interop/kcp/scaling/check_native.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-cpu-n256/results.json",
+        "--qualification"
+      ],
+      "check_exit_code": 0,
+      "resource_command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-cpu-n256/results.json"
+      ],
+      "resource_exit_code": 0
+    }
+  ]
+}

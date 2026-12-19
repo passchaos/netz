@@ -1,0 +1,181 @@
+{
+  "stages": [
+    {
+      "stage": "mixed_bulk",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/check_mixed_bulk.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/mixed-bulk/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 full-size old/new authenticated bulk transfers and raw receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_fec1_n1",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n1/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 128 transfers and 256 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_fec0_n1",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n1/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_fec1_n8",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec1-n8/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 128 transfers and 256 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_fec0_n64",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-n64/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 transfers and 128 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_fec0_tail_n256",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-tail-n256/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_fec0_cpu_n256",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-fec0-cpu-n256/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 512 transfers and 1024 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "go",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/go/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 384 transfers and 768 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_rtt20",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-rtt20/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "native_rtt20_fec0",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/native-rtt20-fec0/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 32 transfers and 64 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "go_rtt20",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/go-rtt20/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 transfers and 128 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "echo_recovery",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/echo-recovery/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 192 transfers and 384 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "stock_go",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/stock-go/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 416 transfers and 832 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "bulk",
+      "command": [
+        "python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/audit_raw.py",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/bulk/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 transfers and 128 raw peer receipts\n",
+      "stderr": ""
+    },
+    {
+      "stage": "mixed",
+      "command": [
+        "python3",
+        "docs/evidence/kcp_leadership/2026-12-17/fec-parity-spacing/mixed.py",
+        "--check",
+        "docs/evidence/kcp_leadership/2026-12-19/authenticated-arq-mtu/mixed/results.json"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS 64 actual old/new encrypted reliable transfers and raw receipts\n",
+      "stderr": ""
+    }
+  ]
+}

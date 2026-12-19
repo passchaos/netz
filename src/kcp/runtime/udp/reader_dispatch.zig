@@ -12,7 +12,7 @@ fn peer(self: *Impl, stage: *Stage, slot: usize) ?*Peer {
     const packet = stage.message(slot).*;
     const data = packet.data;
     if (packet.flags.trunc or data.len < crypto.wire.compact_overhead) return null;
-    if ((data[0] & 0xf0) == 0x20) {
+    if ((data[0] & 0xb0) == 0x20) {
         if ((data[0] & 0x0f) != @intFromEnum(crypto.wire.Kind.oob)) return null;
     } else if (data[0] != 'N' or data[1] != 'K' or data[2] != 1 or data[3] != @intFromEnum(crypto.wire.Kind.oob)) return null;
     const header = crypto.wire.Header.decode(data) catch return null;

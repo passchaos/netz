@@ -1,0 +1,14 @@
+[
+  {
+    "original_path": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/initial-default-output/netz-kcp-confirmed-arq-mtu-production",
+    "retained_path": "zig-out/kcp-confirmed-initial-default/netz-kcp-confirmed-arq-mtu-production",
+    "sha256": "14798e10163bace0801938aebaa189859df102e97ec5c922b2d2c924f682bdf6",
+    "qualified": false
+  },
+  {
+    "original_path": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/initial-default-output/netz-kcp-confirmed-arq-mtu-scaling",
+    "retained_path": "zig-out/kcp-confirmed-initial-default/netz-kcp-confirmed-arq-mtu-scaling",
+    "sha256": "63a6c0ad835ed1bfb72b0879612982ccf58643c6b7abaabc77b8845fe3de4542",
+    "qualified": false
+  }
+]

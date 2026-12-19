@@ -154,7 +154,7 @@ test "authentication budget is bounded without accepting failed packets" {
     try std.testing.expectError(error.AuthenticationLimitExceeded, server.open(&out, bytes));
 }
 
-const Vector = struct { suite: u8, compact: bool = false, client: []const u8, server: []const u8, packet: []const u8 };
+const Vector = struct { suite: u8, compact: bool = false, mtu_capacity: bool = false, client: []const u8, server: []const u8, packet: []const u8 };
 test "complete packet and traffic secrets match independent Go vectors" {
     const allocator = std.testing.allocator;
     const parsed = try std.json.parseFromSlice([]Vector, allocator, @embedFile("fixtures/packets.json"), .{});
@@ -168,17 +168,100 @@ test "complete packet and traffic secrets match independent Go vectors" {
         };
         var client = try context(suite, .client, .{});
         defer client.deinit();
-        client.compact_tx = vector.compact;
+        client.compact_tx = vector.compact or vector.mtu_capacity;
+        client.capacity_tx = vector.compact and vector.mtu_capacity;
         var expected_secret: [32]u8 = undefined;
         _ = try std.fmt.hexToBytes(&expected_secret, vector.client);
         try std.testing.expectEqualSlices(u8, &expected_secret, &client.tx.secret);
         _ = try std.fmt.hexToBytes(&expected_secret, vector.server);
         try std.testing.expectEqualSlices(u8, &expected_secret, &client.rx.secret);
         var packet: [128]u8 = undefined;
-        const bytes = try client.seal(&packet, .data, "packet fixture");
+        const bytes = if (vector.mtu_capacity and !vector.compact)
+            try client.sealMtuCapability(&packet, .connect_ack, &@import("../runtime/capability.zig").marker)
+        else
+            try client.seal(&packet, .data, "packet fixture");
         var expected: [128]u8 = undefined;
         const decoded = try std.fmt.hexToBytes(&expected, vector.packet);
         try std.testing.expectEqualSlices(u8, decoded, bytes);
+    }
+}
+test "capacity declaration requires prior compact confirmation and preserves failed seal state" {
+    var client = try context(.aes_256_gcm, .client, .{});
+    defer client.deinit();
+    var packet: [128]u8 = undefined;
+    const marker = @import("../runtime/capability.zig").marker;
+    try std.testing.expectError(error.CompactNotNegotiated, client.sealMtuCapability(&packet, .connect_ack, &marker));
+    try std.testing.expectEqual(@as(u64, 0), client.next_packet_number);
+    const initial = try client.seal(&packet, .connect_ack, &marker);
+    try std.testing.expectEqual(@as(u32, 0), std.mem.readInt(u32, initial[24..28], .little));
+    try std.testing.expect(!(try crypto.wire.Header.decode(initial)).mtu_capacity);
+}
+test "extended compact capacity bit is authenticated without changing overhead or nonce" {
+    inline for (std.meta.tags(crypto.Suite)) |suite| {
+        var client = try context(suite, .client, .{});
+        defer client.deinit();
+        var server = try context(suite, .server, .{});
+        defer server.deinit();
+        client.compact_tx = true;
+        client.capacity_tx = true;
+        var packet: [128]u8 = undefined;
+        const bytes = try client.seal(&packet, .data, "capacity");
+        try std.testing.expectEqual(@as(usize, crypto.wire.compact_overhead + 8), bytes.len);
+        try std.testing.expectEqual(@as(?usize, crypto.wire.compact_overhead), crypto.wire.overheadOf(bytes));
+        const header = try crypto.wire.Header.decode(bytes);
+        try std.testing.expect(header.compact and header.mtu_capacity);
+        try std.testing.expectEqualSlices(u8, &([_]u8{0} ** 12), &header.nonce());
+        var altered: [128]u8 = undefined;
+        @memcpy(altered[0..bytes.len], bytes);
+        altered[0] ^= 0x40;
+        var plain: [64]u8 = undefined;
+        try std.testing.expectError(error.AuthenticationFailed, server.open(&plain, altered[0..bytes.len]));
+        try std.testing.expectEqual(@as(?u64, null), server.replay.last);
+        const opened = try server.open(&plain, bytes);
+        try std.testing.expect(opened.header.mtu_capacity);
+        try std.testing.expectEqualStrings("capacity", opened.bytes);
+        try std.testing.expectError(error.Replay, server.open(&plain, bytes));
+    }
+}
+test "MTU capacity advertisement is authenticated and retains legacy nonce and epoch values" {
+    var legacy_header: [crypto.wire.overhead]u8 = @splat(0);
+    const advertised: crypto.wire.Header = .{ .kind = .pong, .connection_id = 42, .epoch = 11, .packet_number = 33, .seen_epoch = std.math.maxInt(u16), .mtu_capacity = true };
+    advertised.encode(legacy_header[0..crypto.wire.size]);
+    const decoded = try crypto.wire.Header.decode(&legacy_header);
+    try std.testing.expect(decoded.mtu_capacity and !decoded.compact);
+    try std.testing.expectEqual(advertised.seen_epoch, decoded.seen_epoch);
+    try std.testing.expectEqualSlices(u8, &advertised.nonce(), &decoded.nonce());
+    inline for (std.meta.tags(crypto.Suite)) |suite| {
+        var client = try context(suite, .client, .{});
+        defer client.deinit();
+        var server = try context(suite, .server, .{});
+        defer server.deinit();
+        client.compact_tx = true;
+        var packet: [128]u8 = undefined;
+        const marker = @import("../runtime/capability.zig").marker;
+        const bytes = try client.sealMtuCapability(&packet, .connect_ack, &marker);
+        const header = try crypto.wire.Header.decode(bytes);
+        try std.testing.expect(!header.compact and header.mtu_capacity);
+        try std.testing.expectEqual(@as(u16, 0), header.epoch);
+        try std.testing.expectEqual(@as(u16, 0), header.seen_epoch);
+        try std.testing.expectEqualSlices(u8, &([_]u8{0} ** 12), &header.nonce());
+        // The old native decoder keeps the low half of the legacy u32 field.
+        try std.testing.expectEqual(header.seen_epoch, @as(u16, @truncate(std.mem.readInt(u32, bytes[24..28], .little))));
+        var tampered: [128]u8 = undefined;
+        @memcpy(tampered[0..bytes.len], bytes);
+        tampered[26] ^= 1;
+        var plain: [64]u8 = undefined;
+        try std.testing.expectError(error.AuthenticationFailed, server.open(&plain, tampered[0..bytes.len]));
+        try std.testing.expectEqual(@as(?u64, null), server.replay.last);
+        const opened = try server.open(&plain, bytes);
+        try std.testing.expect(opened.header.mtu_capacity);
+        try std.testing.expectEqualSlices(u8, &marker, opened.bytes);
+        const data = try client.seal(&packet, .data, "compact data");
+        const compact = try crypto.wire.Header.decode(data);
+        try std.testing.expect(compact.compact and !compact.mtu_capacity);
+        const number = client.next_packet_number;
+        try std.testing.expectError(error.InvalidPacket, client.sealMtuCapability(&packet, .data, "invalid"));
+        try std.testing.expectEqual(number, client.next_packet_number);
     }
 }
 test "short output and unavailable key epoch preserve receive state" {
@@ -202,32 +285,38 @@ test "short output and unavailable key epoch preserve receive state" {
 }
 test "compact headers authenticate every suite with replay and key updates" {
     inline for (std.meta.tags(crypto.Suite)) |suite| {
-        var client = try context(suite, .client, .{ .packets = 1 });
-        defer client.deinit();
-        var server = try context(suite, .server, .{});
-        defer server.deinit();
-        client.compact_tx = true;
-        server.compact_tx = true;
-        var packet: [128]u8 = undefined;
-        const bytes = try client.seal(&packet, .data, "compact");
-        try std.testing.expectEqual(crypto.wire.compact_overhead + "compact".len, bytes.len);
-        try std.testing.expect((try crypto.wire.Header.decode(bytes)).compact);
-        var out: [64]u8 = undefined;
-        var tampered: [128]u8 = undefined;
-        @memcpy(tampered[0..bytes.len], bytes);
-        tampered[bytes.len - 1] ^= 1;
-        try std.testing.expectError(error.AuthenticationFailed, server.open(&out, tampered[0..bytes.len]));
-        try std.testing.expectEqual(@as(?u64, null), server.replay.last);
-        try std.testing.expectEqualStrings("compact", (try server.open(&out, bytes)).bytes);
-        try std.testing.expectError(error.Replay, server.open(&out, bytes));
-        const newer = try client.seal(&packet, .data, "next epoch");
-        try std.testing.expectEqual(@as(u16, 1), (try crypto.wire.Header.decode(newer)).epoch);
-        const opened = try server.open(&out, newer);
-        try std.testing.expect(opened.key_updated);
-        try std.testing.expectEqualStrings("next epoch", opened.bytes);
-        const confirmation = try server.seal(&packet, .ping, &.{});
-        _ = try client.open(&out, confirmation);
-        try std.testing.expectEqual(@as(u16, 1), client.confirmed_tx_epoch);
+        for ([_]bool{ false, true }) |capacity| {
+            var client = try context(suite, .client, .{ .packets = 1 });
+            defer client.deinit();
+            var server = try context(suite, .server, .{});
+            defer server.deinit();
+            client.compact_tx = true;
+            server.compact_tx = true;
+            client.capacity_tx = capacity;
+            server.capacity_tx = capacity;
+            var packet: [128]u8 = undefined;
+            const bytes = try client.seal(&packet, .data, "compact");
+            try std.testing.expectEqual(crypto.wire.compact_overhead + "compact".len, bytes.len);
+            try std.testing.expect((try crypto.wire.Header.decode(bytes)).compact);
+            try std.testing.expectEqual(capacity, (try crypto.wire.Header.decode(bytes)).mtu_capacity);
+            var out: [64]u8 = undefined;
+            var tampered: [128]u8 = undefined;
+            @memcpy(tampered[0..bytes.len], bytes);
+            tampered[bytes.len - 1] ^= 1;
+            try std.testing.expectError(error.AuthenticationFailed, server.open(&out, tampered[0..bytes.len]));
+            try std.testing.expectEqual(@as(?u64, null), server.replay.last);
+            try std.testing.expectEqualStrings("compact", (try server.open(&out, bytes)).bytes);
+            try std.testing.expectError(error.Replay, server.open(&out, bytes));
+            const newer = try client.seal(&packet, .data, "next epoch");
+            try std.testing.expectEqual(@as(u16, 1), (try crypto.wire.Header.decode(newer)).epoch);
+            const opened = try server.open(&out, newer);
+            try std.testing.expect(opened.key_updated);
+            try std.testing.expectEqual(capacity, opened.header.mtu_capacity);
+            try std.testing.expectEqualStrings("next epoch", opened.bytes);
+            const confirmation = try server.seal(&packet, .ping, &.{});
+            _ = try client.open(&out, confirmation);
+            try std.testing.expectEqual(@as(u16, 1), client.confirmed_tx_epoch);
+        }
     }
 }
 test "compact headers fall back to legacy format when identifier or counter exceeds 48 bits" {

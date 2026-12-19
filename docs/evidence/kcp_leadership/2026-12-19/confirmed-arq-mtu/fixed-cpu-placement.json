@@ -1,0 +1,12 @@
+{
+  "scaling_primary_cpus": [
+    4,
+    5
+  ],
+  "service_and_compatibility_cpus": [
+    9,
+    12,
+    13
+  ],
+  "policy": "Each native baseline/candidate and native/Go comparison uses identical fixed CPUs within all pairs; independent service/scaling stages run on disjoint sets. Every matrix retains actual host loads and absolute-capacity claims remain limited."
+}

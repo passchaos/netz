@@ -1,0 +1,52 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/native-rtt20/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/baseline throughput; baseline/candidate costs",
+  "rows": [
+    {
+      "condition": "rtt20",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.9884693476661257,
+          "wins": 8,
+          "ci95": [
+            0.9567098726482512,
+            1.0404211653430893
+          ],
+          "reference_median": 0.0115645,
+          "candidate_median": 0.011674499999999999
+        },
+        "rss_kib": {
+          "ratio": 1.0012198692997178,
+          "wins": 9,
+          "ci95": [
+            0.9985344406448461,
+            1.00244140625
+          ],
+          "reference_median": 8190.0,
+          "candidate_median": 8188.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9985918986167004,
+          "wins": 0,
+          "ci95": [
+            0.9985918986167004,
+            0.9986925725318889
+          ],
+          "reference_median": 1.4283943176269531,
+          "candidate_median": 1.4304084777832031
+        },
+        "throughput_mib_s": {
+          "ratio": 1.0027860870613108,
+          "wins": 12,
+          "ci95": [
+            1.0008247207117575,
+            1.0053515983411179
+          ],
+          "reference_median": 1.0732297814420946,
+          "candidate_median": 1.0762529172516186
+        }
+      }
+    }
+  ]
+}

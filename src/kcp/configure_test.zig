@@ -31,6 +31,44 @@ test "failed MTU allocation leaves packet buffer and queued message unchanged" {
     try std.testing.expectEqual(original, s.packet_buffer.ptr);
     try std.testing.expectEqualStrings("keep", s.send_queue.items[0].data);
 }
+test "MTU within reserved capacity changes the limit without allocation" {
+    var failing = std.testing.FailingAllocator.init(a, .{});
+    var s = try session(failing.allocator());
+    defer s.deinit();
+    const buffer = s.packet_buffer.ptr;
+    const allocations = failing.alloc_index;
+    failing.fail_index = allocations;
+    s.cwnd = 3;
+    try s.setMtuWithinCapacity(1200);
+    try std.testing.expectEqual(@as(u32, 1200), s.config.mtu);
+    try std.testing.expectEqual(@as(u64, 3 * 1176), s.increment);
+    try s.setMtuWithinCapacity(1400);
+    try std.testing.expectEqual(buffer, s.packet_buffer.ptr);
+    try std.testing.expectEqual(@as(usize, 1400), s.packet_buffer.len);
+    try std.testing.expectEqual(allocations, failing.alloc_index);
+    try std.testing.expectError(error.MtuCapacityExceeded, s.setMtuWithinCapacity(1500));
+    try std.testing.expectError(error.InvalidConfig, s.setMtuWithinCapacity(49));
+    try std.testing.expectEqual(@as(u32, 1400), s.config.mtu);
+    try std.testing.expectEqual(buffer, s.packet_buffer.ptr);
+}
+test "capacity MTU changes preserve queued and in-flight fragment boundaries" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.send(&([_]u8{1} ** 1000));
+    const data = s.send_queue.items[0].data.ptr;
+    try s.setMtuWithinCapacity(1200);
+    try std.testing.expectEqual(data, s.send_queue.items[0].data.ptr);
+    try std.testing.expectError(error.MtuBusy, s.setMtuWithinCapacity(900));
+    try s.update(0);
+    try s.flush();
+    const sequence = s.send_buffer.items[0].sequence;
+    const timestamp = s.send_buffer.items[0].timestamp;
+    try std.testing.expectError(error.MtuBusy, s.setMtuWithinCapacity(900));
+    try s.setMtuWithinCapacity(1400);
+    try std.testing.expectEqual(data, s.send_buffer.items[0].data.ptr);
+    try std.testing.expectEqual(sequence, s.send_buffer.items[0].sequence);
+    try std.testing.expectEqual(timestamp, s.send_buffer.items[0].timestamp);
+}
 test "window and timing changes preserve in-flight segments" {
     var s = try session(a);
     defer s.deinit();

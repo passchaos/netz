@@ -77,6 +77,11 @@ pub const Session = struct {
     pub fn setMtu(self: *Session, value: u32) !void {
         try configure.mtu(self, value);
     }
+    /// Change the packing limit within already owned packet storage. No
+    /// allocation occurs; incompatible queued/in-flight fragments still reject.
+    pub fn setMtuWithinCapacity(self: *Session, value: u32) !void {
+        try configure.mtuWithinCapacity(self, value);
+    }
     pub fn setWindows(self: *Session, send_window: u16, receive_window: u16) !void {
         try configure.windows(self, send_window, receive_window);
     }

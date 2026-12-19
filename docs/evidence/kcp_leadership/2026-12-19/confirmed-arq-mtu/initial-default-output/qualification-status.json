@@ -1,0 +1,4 @@
+{
+  "used_for_qualification": false,
+  "reason": "Shared default installation; final build uses isolated prefix and strengthened either-initiator payload test."
+}

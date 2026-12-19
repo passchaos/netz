@@ -1,0 +1,7 @@
+START debug
+PASS debug [342, 342]
+START release
+PASS release [346, 346]
+netz-kcp-confirmed-arq-mtu-production 14798e10163bace0801938aebaa189859df102e97ec5c922b2d2c924f682bdf6
+netz-kcp-confirmed-arq-mtu-scaling 63a6c0ad835ed1bfb72b0879612982ccf58643c6b7abaabc77b8845fe3de4542
+PASS required tests, example, official interop and unchanged frozen inputs

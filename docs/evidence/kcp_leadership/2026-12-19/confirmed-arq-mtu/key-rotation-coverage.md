@@ -1,0 +1,1 @@
+The final crypto regression runs all three suites in both original and capacity-bearing compact formats through tamper/replay rejection, traffic-key promotion and key confirmation. This strengthened test changes no runtime code. The prior isolated build is retained; final verification runs after this last test-source change.

@@ -1,0 +1,13 @@
+Build Summary: 9/9 steps succeeded
+build-kcp-native-peer success
++- install netz-kcp-native-peer success
+   +- compile exe netz-kcp-native-peer ReleaseFast native success 3m MaxRSS:1G
+      +- options success
+      +- WriteFile success
+      +- compile obj vort-br-record-optimal ReleaseFast native success 197ms MaxRSS:105M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native success 516ms MaxRSS:116M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options success
+

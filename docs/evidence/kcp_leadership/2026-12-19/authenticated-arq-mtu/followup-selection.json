@@ -1,0 +1,27 @@
+{
+  "source": "native/results.json and native-resources.json",
+  "pairs": 16,
+  "selection": {
+    "native_fec1_n1": "N1 FEC shared throughput/CPU and isolated p99 primary losses; cover both payloads and shapes.",
+    "native_fec0_n1": "N1 FEC-off1024 isolated p50 primary loss.",
+    "native_fec1_n8": "N8 FEC shared throughput and isolated p99 primary losses; cover both payloads/shapes.",
+    "native_fec0_n64": "N64 FEC-off isolated p64 CPU and p1024 throughput/p50 primary losses.",
+    "native_fec0_tail_n256": "N256 FEC-off64 shared p99 primary loss.",
+    "native_fec0_cpu_n256": "N256 FEC-off1024 isolated CPU primary loss.",
+    "echo_confirm_loopback": "Recovered full echo matrix loopback p64/p1024 CPU and p1024 p50 losses; sixteen paired rounds on both payloads.",
+    "echo_confirm_tail": "Recovered full echo matrix burst3/reorder5 p64 p99 losses; sixteen paired rounds on both link conditions."
+  },
+  "native_followup_transfers": 416,
+  "retained_small_costs": "Tiny RSS rows and FEC control-pong wire costs remain visible; no unrelated larger matrix is needed to record them.",
+  "echo_followup_transfers": 128,
+  "native_cpus": [
+    4,
+    5
+  ],
+  "simultaneous_service_cpus": [
+    9,
+    12,
+    13
+  ],
+  "comparison_scope": "All native followup baseline/candidate pairs use the same fixed CPUs. Service stages use a disjoint CPU set; shared-host load remains recorded and limits absolute capacity claims."
+}

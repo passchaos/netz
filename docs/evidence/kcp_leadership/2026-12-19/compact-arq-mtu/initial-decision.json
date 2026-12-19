@@ -1,0 +1,8 @@
+{
+  "runtime_source_files": 152,
+  "source_hashes_match": true,
+  "qualification_transfers": 1760,
+  "large_mixed_reproduction_successes": 3,
+  "large_mixed_reproduction_failures": 1,
+  "decision": "Reject initial MTU promotion for FEC because a compact-capable legacy receiver can still have legacy FEC capacity."
+}

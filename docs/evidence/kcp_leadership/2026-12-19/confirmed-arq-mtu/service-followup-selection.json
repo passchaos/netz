@@ -1,0 +1,15 @@
+{
+  "basis": "Final echo and stock-Go primary matrices",
+  "pairs": 16,
+  "cpus": [
+    9,
+    12,
+    13
+  ],
+  "transfers": 64,
+  "selected": {
+    "echo_confirm_rate10": "Rate10/p1024 native p50 and process-lifetime CPU primary losses",
+    "stock_confirm_reorder5": "Reorder5/non-FEC p64 stock-Go p99 primary loss"
+  },
+  "retained_rtt20_fec_gap": "Already confirmed by final sixteen-pair RTT probe; preserve the primary loss without another duplicate probe."
+}

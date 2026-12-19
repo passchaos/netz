@@ -3,18 +3,34 @@ const state = @import("state.zig");
 const wire = @import("wire.zig");
 const ack = @import("ack.zig");
 
-pub fn mtu(k: anytype, value: u32) !void {
+fn mtuRange(value: u32) !void {
     if (value < 50 or value > 65507) return error.InvalidConfig;
-    if (value == k.config.mtu) return;
+}
+fn mtuSegments(k: anytype, value: u32) !void {
     // Refragmenting an already transmitted message would change its framing.
     // Reject incompatible shrink, while allowing safe increases and small data.
     for (k.send_queue.items) |s| if (s.data.len > value - wire.overhead) return error.MtuBusy;
     for (k.send_buffer.items) |s| if (s.data.len > value - wire.overhead) return error.MtuBusy;
+}
+fn applyMtu(k: anytype, value: u32) void {
+    k.config.mtu = value;
+    k.increment = @as(u64, k.cwnd) * k.mss();
+}
+pub fn mtu(k: anytype, value: u32) !void {
+    try mtuRange(value);
+    if (value == k.config.mtu) return;
+    try mtuSegments(k, value);
     const buffer = try k.allocator.alloc(u8, value);
     k.allocator.free(k.packet_buffer);
     k.packet_buffer = buffer;
-    k.config.mtu = value;
-    k.increment = @as(u64, k.cwnd) * k.mss();
+    applyMtu(k, value);
+}
+pub fn mtuWithinCapacity(k: anytype, value: u32) !void {
+    try mtuRange(value);
+    if (value == k.config.mtu) return;
+    try mtuSegments(k, value);
+    if (value > k.packet_buffer.len) return error.MtuCapacityExceeded;
+    applyMtu(k, value);
 }
 pub fn windows(k: anytype, send: u16, receive: u16) !void {
     if (send == 0 or receive < 128) return error.InvalidConfig;
