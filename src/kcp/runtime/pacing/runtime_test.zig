@@ -287,3 +287,63 @@ test "pacing full data queue does not block standalone receive-window control" {
     const opened = try receiver.keys.open(pair.server.impl.plain, (received.packet orelse return error.MissingControl).data);
     try std.testing.expectEqual(wire.Command.window_tell, (try wire.Header.decode(opened.bytes)).command);
 }
+test "pacing derived rate uses a bounded submillisecond RTT floor" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    var options = support.options(false, true, false);
+    options.congestion_control = true;
+    options.pacing = .{ .enabled = true };
+    var pair = try support.Pair.init(backend.io(), options);
+    defer pair.deinit();
+    var guard = pair.client.impl.lock();
+    defer guard.unlock();
+    const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+    const state = peer.pacer.?;
+    peer.session.rtt_sampled = true;
+    peer.session.smoothed_rtt = 0;
+    peer.session.minimum_rtt_ms = 0;
+    peer.session.cwnd = 2;
+    const expected: u64 = @intCast(@min(@as(u128, 2) * peer.out.len * std.time.ns_per_s * 5 / (@as(u128, 100 * std.time.ns_per_us) * 4), std.math.maxInt(u64)));
+    _ = pacing.hooks.allow(peer, 0, 0);
+    try std.testing.expectEqual(expected, state.plan.config.bytes_per_second);
+    try std.testing.expect(state.rate_cached);
+    // A single 1 ms sample cannot hide a proven sub-millisecond path.
+    peer.session.smoothed_rtt = 1;
+    peer.session.cwnd = 3;
+    const raised: u64 = @intCast(@min(@as(u128, 3) * peer.out.len * std.time.ns_per_s * 5 / (@as(u128, 100 * std.time.ns_per_us) * 4), std.math.maxInt(u64)));
+    _ = pacing.hooks.allow(peer, 0, 0);
+    try std.testing.expectEqual(raised, state.plan.config.bytes_per_second);
+    // Millisecond-quantized loopback can keep both minimum and smoothed at 1 ms.
+    peer.session.minimum_rtt_ms = 1;
+    _ = pacing.hooks.allow(peer, 0, 0);
+    try std.testing.expectEqual(raised, state.plan.config.bytes_per_second);
+    peer.session.minimum_rtt_ms = 20;
+    peer.session.smoothed_rtt = 20;
+    const measured: u64 = @intCast(@min(@as(u128, 3) * peer.out.len * std.time.ns_per_s * 5 / (@as(u128, 20) * std.time.ns_per_ms * 4), std.math.maxInt(u64)));
+    _ = pacing.hooks.allow(peer, 0, 0);
+    try std.testing.expectEqual(measured, state.plan.config.bytes_per_second);
+}
+test "pacing immediate reliable output leaves queue storage unallocated" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    var options = support.options(false, true, false);
+    options.pacing = .{ .enabled = true, .max_bytes_per_second = 10_000_000 };
+    var pair = try support.Pair.init(backend.io(), options);
+    defer pair.deinit();
+    var writer: support.Write = .{ .connection = &pair.outgoing, .bytes = "fast" };
+    try writer.run();
+    try std.testing.expectEqual(@as(usize, 4), writer.committed);
+    var received: [4]u8 = undefined;
+    try support.read(&pair.incoming, &received);
+    try std.testing.expectEqualStrings("fast", &received);
+    var guard = pair.client.impl.lock();
+    defer guard.unlock();
+    const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+    const state = peer.pacer.?;
+    try std.testing.expectEqual(@as(usize, 0), state.count);
+    try std.testing.expectEqual(@as(usize, 0), state.bytes.len);
+    try std.testing.expectEqual(@as(usize, 0), state.entries.len);
+    try std.testing.expectEqual(@as(usize, 0), state.peak);
+    try std.testing.expect(state.sent > 0);
+    try std.testing.expect(state.charged_bytes > 0);
+}

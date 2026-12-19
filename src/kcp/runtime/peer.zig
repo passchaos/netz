@@ -308,13 +308,13 @@ pub const Peer = struct {
     /// progress changes state; the receive owner must still service it.
     pub fn reschedule(self: *Peer, now: u64) void {
         self.owner.timers.set(&self.timer, self.next(now));
-        if (self.pacer != null) pacing.schedule(self, types.nowNs(self.owner.io));
+        if (self.pacer != null) pacing.schedule(self);
     }
     /// A serviced ARQ deadline that must wait for the next core interval is
     /// retried at millisecond precision without spinning the receive owner.
     pub fn rescheduleAfterTick(self: *Peer, now: u64) void {
         const at = self.next(now);
         self.owner.timers.set(&self.timer, if (at == std.math.maxInt(u64)) at else @max(at, now + 1));
-        if (self.pacer != null) pacing.schedule(self, types.nowNs(self.owner.io));
+        if (self.pacer != null) pacing.schedule(self);
     }
 };

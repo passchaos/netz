@@ -1,0 +1,5 @@
+final-default-bulk {'driver_exit_code': 0, 'check_exit_code': 0}
+final-go-auto {'driver_exit_code': 0, 'check_exit_code': 0}
+final-go-cap1250000 {'driver_exit_code': 0, 'check_exit_code': 0}
+final-go-scaling-auto {'driver_exit_code': 0, 'check_exit_code': 0}
+final-go-scaling-cap1250000 {'driver_exit_code': 0, 'check_exit_code': 0}

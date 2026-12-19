@@ -1,0 +1,116 @@
+//! Exercise owned reservations, actual-send limits and bounded clock handling.
+const std = @import("std");
+const State = @import("state.zig").State;
+
+test "pacing owns queued plaintext and preserves FIFO scheduling" {
+    var state = try State.init(std.testing.allocator, .{ .enabled = true, .burst_packets = 2, .queue_packets = 4 }, 100, 1000, 0);
+    defer state.deinit();
+    var bytes = [_]u8{17} ** 64;
+    try state.push(.data, &bytes, null, 100, 0);
+    bytes[0] = 99;
+    try state.push(.data_fec, "parity", null, 100, 0);
+    try state.push(.data, "later", null, 100, 0);
+    try std.testing.expectEqual(@as(u8, 17), state.bytes[0]);
+    try std.testing.expectEqual(@as(u64, 100_000_000), state.entries[2].ready_ns);
+    state.consume(100);
+    try state.push(.data, "wrapped", null, 100, 0);
+    try std.testing.expectEqual(@as(u64, 200_000_000), state.earliest(0));
+    try std.testing.expect(!state.permit(2, 0, 1_000_000));
+    try std.testing.expect(state.blocked_ns > 0);
+}
+test "pacing actual budget prevents a stalled queue from producing catch-up bursts" {
+    var state = try State.init(std.testing.allocator, .{ .enabled = true, .burst_packets = 2, .queue_packets = 8 }, 100, 1000, 0);
+    defer state.deinit();
+    for (0..6) |_| try state.push(.data, "packet", null, 100, 0);
+    const resumed: u64 = 1_000_000_000;
+    for (0..2) |_| {
+        try std.testing.expectEqual(@as(usize, 100), state.actual.peek(100, resumed).bytes);
+        state.actual.commit(100);
+    }
+    const wait = state.actual.peek(100, resumed);
+    try std.testing.expectEqual(@as(usize, 0), wait.bytes);
+    try std.testing.expectEqual(@as(?u64, resumed + 100_000_000), wait.ready_ns);
+}
+test "pacing validates FEC reservation and lazy allocation failures release storage" {
+    const Config = @import("config.zig").Config;
+    try (Config{ .enabled = true }).validate(3);
+    try std.testing.expectError(error.InvalidPacingPolicy, (Config{ .enabled = true, .burst_packets = 7 }).validate(3));
+    try std.testing.expectError(error.InvalidPacingPolicy, (Config{ .enabled = false, .max_bytes_per_second = 1 }).validate(0));
+    for ([_]usize{ 0, 1 }) |fail_index| {
+        var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = fail_index });
+        var state = try State.init(failing.allocator(), .{ .enabled = true }, 1280, 1000, 0);
+        try std.testing.expectEqual(@as(usize, 0), state.bytes.len);
+        try std.testing.expectEqual(@as(usize, 0), state.entries.len);
+        try std.testing.expectError(error.OutOfMemory, state.push(.data, "queued", null, 100, 0));
+        try std.testing.expectEqual(@as(usize, 0), state.count);
+        state.deinit();
+        try std.testing.expectEqual(failing.allocated_bytes, failing.freed_bytes);
+    }
+}
+test "pacing lazy storage compacts and releases after draining" {
+    var state = try State.init(std.testing.allocator, .{ .enabled = true, .burst_packets = 4, .queue_packets = 16 }, 64, 100_000, 0);
+    defer state.deinit();
+    try std.testing.expectEqual(@as(usize, 0), state.bytes.len);
+    var payload: [40]u8 = undefined;
+    for (0..4) |i| {
+        @memset(&payload, @intCast(0x10 + i));
+        try state.push(.data, &payload, null, 50, 0);
+    }
+    try std.testing.expectEqual(@as(usize, 4), state.count);
+    try std.testing.expect(state.bytes.len >= 160);
+    try std.testing.expectEqual(@as(u8, 0x10), state.bytes[0]);
+    state.consume(50);
+    state.consume(50);
+    try std.testing.expectEqual(@as(usize, 80), state.bytes_head);
+    for (4..12) |i| {
+        @memset(&payload, @intCast(0x10 + i));
+        try state.push(.data, &payload, null, 50, 0);
+    }
+    try std.testing.expectEqual(@as(usize, 10), state.count);
+    for (0..10) |i| {
+        const entry = state.entries[(state.head + i) % state.entries.len];
+        const expected: u8 = @intCast(0x12 + i);
+        try std.testing.expectEqual(expected, state.bytes[@as(usize, entry.offset)]);
+    }
+    try std.testing.expect(state.bytes.len <= 16 * 64);
+    while (state.count > 0) state.consume(50);
+    try std.testing.expectEqual(@as(usize, 0), state.bytes.len);
+    try std.testing.expectEqual(@as(usize, 0), state.entries.len);
+}
+test "pacing direct admission reserves both budgets without queue storage" {
+    var state = try State.init(std.testing.allocator, .{ .enabled = true, .burst_packets = 2, .queue_packets = 4 }, 100, 1000, 0);
+    defer state.deinit();
+    try std.testing.expect(state.directReady(100, 0));
+    state.commitDirect(100, 0);
+    try std.testing.expectEqual(@as(usize, 0), state.bytes.len);
+    try std.testing.expectEqual(@as(usize, 0), state.entries.len);
+    try std.testing.expectEqual(@as(u64, 1), state.sent);
+    try std.testing.expectEqual(@as(u64, 100), state.charged_bytes);
+    try std.testing.expect(state.directReady(100, 0));
+    state.commitDirect(100, 0);
+    try std.testing.expect(!state.directReady(100, 0));
+    state.plan.credits = @as(u128, state.plan.config.burst_bytes) * std.time.ns_per_s;
+    state.actual.credits = 0;
+    try std.testing.expect(!state.directReady(100, 0));
+}
+test "pacing accepted wire reservations survive derived-rate decreases" {
+    var state = try State.init(std.testing.allocator, .{ .enabled = true, .max_bytes_per_second = 1_250_000, .burst_packets = 2, .queue_packets = 4 }, 100, 1_250_000, 0);
+    defer state.deinit();
+    for (0..4) |_| try state.push(.data, "packet", null, 100, 0);
+    for (0..2) |_| {
+        try std.testing.expectEqual(@as(usize, 100), state.actual.peek(100, 0).bytes);
+        state.actual.commit(100);
+        state.consume(100);
+    }
+    state.rate(1000);
+    try std.testing.expectEqual(@as(u64, 1000), state.plan.config.bytes_per_second);
+    try std.testing.expect(!state.permit(1, 0, 1_000_000));
+    for ([_]u64{ 80_000, 160_000 }) |at| {
+        try std.testing.expectEqual(@as(usize, 100), state.actual.peek(100, at).bytes);
+        state.actual.commit(100);
+        state.consume(100);
+        state.rate(1000);
+    }
+    try std.testing.expectEqual(@as(u64, 1000), state.actual.config.bytes_per_second);
+    try std.testing.expectEqual(@as(usize, 0), state.actual.peek(100, 160_000).bytes);
+}

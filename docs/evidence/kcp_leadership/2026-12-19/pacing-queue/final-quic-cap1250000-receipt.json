@@ -1,0 +1,32 @@
+{
+  "stage": "final-quic-cap1250000",
+  "command": [
+    "taskset",
+    "-c",
+    "3,7,8,9",
+    "/home/passchaos/.venv/bin/python3",
+    "/nav_env/project-z/netz/tools/interop/kcp/production/quic/run.py",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacingq-qualified-production",
+    "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacingq-qualified-quic-bench",
+    "--native-startup",
+    "10",
+    "128",
+    "--native-pacing-rate",
+    "1250000",
+    "--pairs",
+    "8",
+    "--cpus",
+    "7",
+    "8",
+    "9",
+    "--output",
+    "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-queue/final-quic-cap1250000"
+  ],
+  "checker": [
+    "/home/passchaos/.venv/bin/python3",
+    "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check.py",
+    "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing-queue/final-quic-cap1250000/results.json"
+  ],
+  "exit_code": 0,
+  "audit_exit_code": 0
+}

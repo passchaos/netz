@@ -1,0 +1,17 @@
+{
+  "verified_transfers": 312,
+  "paired_rows": 26,
+  "pairs": 8,
+  "conditions": [
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5"
+  ],
+  "observed_loss_datagrams": 279,
+  "checker_sha256": "08f758633cc109edee83d00c5d324ffc3beaa585b2e485db3be4d9bca3f7e75e",
+  "changed_test_only_sources": [],
+  "native_build_source_commit": "32f1f9159f1137ea46d45b8364fb4e2114be61c1"
+}

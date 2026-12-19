@@ -731,3 +731,50 @@ No tuned default or strongest-KCP claim follows. Full pacing/bottleneck
 adaptation, resource reduction, matched-startup reference comparison and every
 existing security/lifecycle/parser/resource/current-platform requirement remain
 open; this checkpoint does not complete the strongest-KCP objective.
+
+## Pacing queue precision checkpoint (2026-12-19)
+
+Optional pacing now grows compact queue storage lazily up to bounded capacity,
+compacts on ring wrap and releases it when drained. Empty-queue records that
+pass both budgets seal and send immediately without plaintext copying or a
+timer; failed sends still retain accepted plaintext for retry. Derived rate is
+cached until window/RTT/ceiling/MTU inputs change, a smoothed RTT at or below
+one millisecond or zero minimum RTT sample uses the 100us floor, and idle
+pacing timers avoid clock reads. Debug371, ReleaseFast/official-C375, public
+authenticated FEC echo and 58 focused tests pass. All 73 original hot members
+and sizes remain unchanged: Peer4992/Owner880/Encoder184/Context3584/Node64/
+Registry48.
+
+Core qualification verifies 1648 matrix transfers plus 128 paired old-versus-
+new enabled transfers and 32 default followup transfers with zero failures.
+Auto pacing QUIC loopback throughput wins 2.437/2.721 versus QUIC, RTT20 plain
+1.069, FEC loss1/burst3/reorder5 1.698/1.637/4.933 and reorder5 plain 1.392;
+rate10 still loses 0.915/0.483, burst3 plain 0.435 and loss1 plain crosses.
+Enabled scaling has throughput 1 win/8 losses/23 crossing (previously 0/29/3),
+p50 0/12/20, p99 1/3/28, CPU 0/14/18 and wire 1/0/31; N256 shared plain1024
+RSS is 21180 versus 21038 KiB (previously 63870 versus 21086) and FEC1024 is
+33812 versus 33672 (previously 76544 versus 33634). Paired old/new enabled
+comparison confirms N1/p1024 speedups 1.37-2.21 (some crossing), N256 1.04-
+1.145, lower CPU on every row and shared N256 RSS reduced about 3.0x plain and
+2.3x FEC. Retained costs: N256/p1024 enabled throughput 0.946/0.974, CPU
+0.948/0.970, twelve p50 and eight RSS rows; default scaling has small RSS
+costs and a load-affected N256 plain loss that crosses in a 16-pair followup
+(0.970 [0.896,1.294]). Stock-Go production auto has bulk throughput 11/0/1
+(rate10 FEC 0.839 crossing), CPU 22/0/4, RSS 26/0/0, p50 9/0/5, p99 6/0/8 and
+wire 8/14/4; cap has bulk 6/3/3, CPU 16/9/1, RSS 26/0/0, p50 5/3/6, p99
+2/2/10 and wire 8/13/5. Go scaling auto wins 32/32 throughput/p50/CPU/RSS,
+p99 25/0/7 and wire 16/16; cap wins 22/8/2 throughput, p50 24/7/1, p99
+17/8/7, CPU 26/0/6, RSS 32/32 and wire 16/16. Default bulk completes 64
+transfers with all throughput intervals crossing, CPU 1/0/3, RSS crossing and
+wire 1/3. Go production default has bulk throughput 11/0/1 (rate10 plain
+1.159 crossing), CPU/RSS 26/26, p50 11/0/3, p99 6/0/8 and wire 9/14/3; Go
+scaling default has throughput 28/0/4, p50 31/0/1, p99 26/0/6, CPU/RSS 32/32
+and wire 16/16. The retained audit rechecks 13 stages, 4272 transfers and
+8544 original peer receipts with zero failures. The 1.25MB/s ceiling remains
+opt-in and no default promotion follows.
+
+Full enabled-pacing CPU/tail closure, QUIC rate10/burst3 and FEC-off wire
+gaps, bottleneck adaptation, matched-startup reference comparison and every
+existing security/lifecycle/parser/resource/current-platform requirement remain
+open; this checkpoint does not complete the strongest-KCP objective. Evidence
+is under [pacing-queue](../evidence/kcp_leadership/2026-12-19/pacing-queue/README.md).

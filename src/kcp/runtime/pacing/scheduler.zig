@@ -20,12 +20,13 @@ pub fn remove(peer: anytype) void {
     const state = peer.pacer orelse return;
     if (peer.owner.pacing_timers) |queue| queue.remove(&state.timer);
 }
-pub fn schedule(peer: anytype, now_ns: u64) void {
+pub fn schedule(peer: anytype) void {
     const state = peer.pacer orelse return;
     const queue = peer.owner.pacing_timers.?;
     if (peer.status == .draining) return queue.remove(&state.timer);
-    const due = @import("mod.zig").readyNs(peer) orelse std.math.maxInt(u64);
-    queue.set(&state.timer, if (due == std.math.maxInt(u64)) due else @max(due, now_ns +| 1));
+    const due = @import("mod.zig").readyNs(peer) orelse return queue.set(&state.timer, std.math.maxInt(u64));
+    const now_ns = @import("../types.zig").nowNs(peer.owner.io);
+    queue.set(&state.timer, @max(due, now_ns +| 1));
 }
 pub fn nextNs(owner: anytype) ?u64 {
     const queue = owner.pacing_timers orelse return null;
