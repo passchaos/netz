@@ -271,8 +271,10 @@ Run `zig build run-kcp-echo` for a real authenticated UDP + FEC recipe.
 Set `Options.parameters.datagrams = true` on both endpoints to negotiate
 unreliable messages in the authenticated handshake. `Connection.maxDatagramSize`
 is zero when either endpoint did not enable them. A datagram occupies at most
-the negotiated UDP MTU minus 44 AEAD bytes and bypasses ARQ/FEC. It shares the
-connection's directional keys, packet counters, replay window and key updates.
+the negotiated UDP MTU minus the authenticated header/tag: 33 bytes for
+negotiated compact records, 44 bytes for legacy records. It bypasses ARQ/FEC
+and shares the connection's directional keys, packet counters, replay window
+and key updates.
 
 `sendDatagramWithDeadline` and `readDatagramWithDeadline` run alongside reliable
 stream reads/writes. Empty messages are valid. A short output returns

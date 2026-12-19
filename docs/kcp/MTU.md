@@ -39,7 +39,11 @@ For a physical MTU of 1280:
 | FEC on | 1225 | 1236 | 1212 |
 
 The KCP MSS excludes its 24-byte ARQ header. Runtime pending-read and FEC
-encoding/decoding capacities cover the full negotiated ARQ packet.
+encoding/decoding capacities cover the full negotiated ARQ packet. Unreliable
+datagrams bypass ARQ/FEC framing and use the full authenticated record budget:
+1247 payload bytes with negotiated compact headers or 1236 with legacy headers
+at a 1280-byte MTU. High connection IDs or pre-seeded counters retain the
+legacy header and bound.
 
 Core `Session.setMtu` retains its allocating behavior. The additional
 `Session.setMtuWithinCapacity` changes only the packing limit and congestion

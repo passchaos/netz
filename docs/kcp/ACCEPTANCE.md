@@ -36,7 +36,7 @@ performance, service, security and resource gates remain required.
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Expanded core/runtime audit passes: atomic malformed batches, receive/encoder/decoder allocation-failure recovery, bounded receive/ACK/datagram queues and authenticated malformed records; production lifecycle/platform matrix pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; expanded lifecycle/platform gates pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; current default-path comparisons and automatic adaptation/service qualification remain open |
-| Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; bounded key-confirmation retries, simultaneous-update recovery, authenticated duplicate replies and interruptible waits verified; full comparative qualification pending |
+| Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; compact authenticated datagrams use the full 1247-byte payload budget at MTU 1280 (legacy 1236) with exact 1280-byte wire verification; bounded key-confirmation retries, simultaneous-update recovery, authenticated duplicate replies and interruptible waits verified; full comparative qualification pending |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go vectors implemented; expanded security/production gates pending |
 | Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 qualification required; Windows/macOS work deferred by the user |
 
@@ -879,3 +879,19 @@ changed and no performance claim follows. Full production lifecycle/platform,
 FEC adaptation/service, security, current-platform and reference performance
 gates remain open. Evidence is under
 [runtime-configuration](../evidence/kcp_leadership/2026-12-19/runtime-configuration/README.md).
+
+## Compact authenticated datagram capacity checkpoint (2026-12-19)
+
+Datagram capacity now follows the negotiated authenticated header format
+instead of always subtracting the legacy 44-byte overhead: compact peers use
+the 33-byte authenticated header/tag and admit 1247 payload bytes at MTU 1280,
+while legacy peers and high-ID/pre-seeded-counter fallback retain 1236 bytes.
+Real UDP tests verify an exact 1280-byte wire datagram, byte-identical echo with
+FEC on/off, oversized rejection and compact/legacy predicate behavior. Debug388
+and ReleaseFast/official-C392 tests, the public authenticated FEC echo and all
+audited hot layouts pass; no wire framing, security, profile or default policy
+changed and no performance claim follows. Full unreliable-datagram comparative
+qualification and all remaining lifecycle/platform, FEC adaptation/service,
+security, current-platform and reference performance gates remain open.
+Evidence is under
+[compact-datagrams](../evidence/kcp_leadership/2026-12-19/compact-datagrams/README.md).

@@ -61,7 +61,8 @@ pub const Queue = struct {
 };
 pub fn capacity(peer: *Peer) usize {
     if (!peer.local.datagrams or !peer.remote.datagrams) return 0;
-    return @min(peer.local.mtu, peer.remote.mtu) - crypto.wire.overhead;
+    const overhead = crypto.wire.overheadFor(peer.keys.usesCompactHeader());
+    return @min(peer.local.mtu, peer.remote.mtu) - overhead;
 }
 pub fn maximum(conn: Connection) usize {
     var guard = conn.owner.lock();

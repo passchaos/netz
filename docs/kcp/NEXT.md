@@ -1,5 +1,23 @@
 # KCP goal continuation
 
+## Compact authenticated datagram capacity checkpoint (2026-12-19)
+
+Unreliable datagram capacity now follows the negotiated compact authenticated
+header instead of always subtracting legacy overhead: 1247 payload bytes at
+MTU 1280 with compact records (33-byte header/tag), retaining 1236 bytes for
+legacy and high-ID/pre-seeded-counter fallback. Real UDP tests verify the exact
+1280-byte wire datagram, byte-identical FEC on/off echo, oversized rejection
+and compact/legacy capacity behavior. Debug388 and ReleaseFast/official-C392
+tests, public authenticated FEC echo and unchanged audited hot layouts pass.
+No framing/security/profile/default change or performance claim follows.
+
+Next close the full unreliable-datagram comparative qualification, production
+lifecycle/platform matrix, FEC default-path/adaptation service, expanded
+security gates, matched-startup QUIC impaired-link/wire gaps, enabled-pacing
+CPU/tail costs, bottleneck adaptation, FEC-off wire overhead and current-platform
+reference performance qualification in ACCEPTANCE.md. See
+[compact datagram evidence](../evidence/kcp_leadership/2026-12-19/compact-datagrams/README.md).
+
 ## Runtime configuration pressure checkpoint (2026-12-19)
 
 Expanded pressure gates cover live authenticated UDP MTU/window/timing/RTO/ACK
