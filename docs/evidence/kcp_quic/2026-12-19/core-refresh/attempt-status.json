@@ -1,0 +1,6 @@
+{
+  "status": "failed QUIC loss1 bulk pair3",
+  "completed_transfers": 203,
+  "failure_log": "driver.log",
+  "fixed_replacement": "../core-refresh-fixed/results.json"
+}

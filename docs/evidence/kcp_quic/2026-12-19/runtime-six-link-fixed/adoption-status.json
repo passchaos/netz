@@ -1,0 +1,7 @@
+{
+  "status": "experimental candidate; not adopted",
+  "reason": "pre-compact legacy FEC incompatibility",
+  "replacement_functional_commit": "49211fea43570267a85921b57a00bb19a3f5a5fe",
+  "qualification": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/publication.json",
+  "current_comparison": "runtime-current/results.json"
+}

@@ -1,0 +1,19 @@
+{
+  "verified_transfers": 312,
+  "paired_rows": 26,
+  "pairs": 8,
+  "conditions": [
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5"
+  ],
+  "observed_loss_datagrams": 277,
+  "checker_sha256": "5db5b31a132f5446e8bb1d1f7774c19fbf3020d36e26d3b4128bbe999e12de8c",
+  "changed_test_only_sources": [
+    "src/kcp/crypto/context_test.zig",
+    "src/kcp/runtime/compact_test.zig"
+  ]
+}

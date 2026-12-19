@@ -1,0 +1,64 @@
+test_completed_real_receipts (__main__.ReceiptAudit.test_completed_real_receipts) ... ERROR
+test_consistently_forged_checksum (__main__.ReceiptAudit.test_consistently_forged_checksum) ... ok
+test_duplicate_trial (__main__.ReceiptAudit.test_duplicate_trial) ... FAIL
+test_edited_peer_receipt (__main__.ReceiptAudit.test_edited_peer_receipt) ... ok
+test_invented_summary (__main__.ReceiptAudit.test_invented_summary) ... FAIL
+test_missing_trial (__main__.ReceiptAudit.test_missing_trial) ... FAIL
+test_smoke_cannot_qualify (__main__.ReceiptAudit.test_smoke_cannot_qualify) ... ok
+
+======================================================================
+ERROR: test_completed_real_receipts (__main__.ReceiptAudit.test_completed_real_receipts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 41, in test_completed_real_receipts
+    self.assertEqual(72, self.audit()['verified_transfers'])
+                         ^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 38, in audit
+    return check(self.path)
+           ^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check.py", line 54, in check
+    require(min(record['sent_bytes'], record['received_bytes'], record['elapsed_ns']) > 0, 'missing traffic/timing')
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check.py", line 13, in require
+    raise ValueError(message)
+ValueError: missing traffic/timing
+
+======================================================================
+FAIL: test_duplicate_trial (__main__.ReceiptAudit.test_duplicate_trial)
+----------------------------------------------------------------------
+ValueError: missing traffic/timing
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 50, in test_duplicate_trial
+    with self.assertRaisesRegex(ValueError, 'duplicate trial'):
+AssertionError: "duplicate trial" does not match "missing traffic/timing"
+
+======================================================================
+FAIL: test_invented_summary (__main__.ReceiptAudit.test_invented_summary)
+----------------------------------------------------------------------
+ValueError: missing traffic/timing
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 72, in test_invented_summary
+    with self.assertRaisesRegex(ValueError, 'paired statistics differ'):
+AssertionError: "paired statistics differ" does not match "missing traffic/timing"
+
+======================================================================
+FAIL: test_missing_trial (__main__.ReceiptAudit.test_missing_trial)
+----------------------------------------------------------------------
+ValueError: missing traffic/timing
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 45, in test_missing_trial
+    with self.assertRaisesRegex(ValueError, 'missing requested'):
+AssertionError: "missing requested" does not match "missing traffic/timing"
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.817s
+
+FAILED (failures=3, errors=1)

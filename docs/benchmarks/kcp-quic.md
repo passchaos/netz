@@ -137,3 +137,35 @@ out of 24,364 observed datagrams (0.924%). The no-loss relay recorded zero drops
 out of 23,552 datagrams. KCP's standard/fast congestion-controlled bulk rates
 are retained in full rather than omitted from the comparison. The results
 show why the traffic shape and KCP tuning must accompany a performance claim.
+
+## Current authenticated runtime comparison (2026-12-19)
+
+[Current results, exact binaries and independent verification](../evidence/kcp_quic/2026-12-19/README.md)
+cover 312 completed authenticated-runtime transfers across six links and 224
+completed core transfers. Both native profiles retain congestion control; one
+uses default 10+3 FEC. The current native image includes confirmed compact
+receive capacity (`49211fea43`), and QUIC includes safe STREAM packet-number
+width growth (`b114dff3f7`).
+
+| Completed bulk, MiB/s | Native KCP | Native KCP + FEC | QUIC |
+|---|---:|---:|---:|
+| Loopback, 4 MiB | 226.885 | 183.097 | 85.892 |
+| RTT20, 512 KiB | 1.114 | 1.066 | 3.308 |
+| RTT20 + 1% loss | 0.680 | 0.999 | 2.005 |
+| RTT20 + 10 Mbit/s cap | 0.704 | 0.593 | 1.031 |
+| RTT20 + burst3 | 0.705 | 1.051 | 1.973 |
+| RTT20 + reorder5 | 0.323 | 0.607 | 0.242 |
+
+The paired intervals establish native throughput wins on loopback and reorder5.
+QUIC wins on clean RTT20, capped bandwidth and burst loss. The FEC loss1
+interval crosses parity despite a lower native median. Native loopback 64-byte
+p50 is 17.838/18.186 us versus QUIC 25.297 us; loss1 p99 is 50.004/44.671 ms
+versus QUIC 67.027 ms. No-FEC loopback p99 crosses parity.
+
+Native KCP uses AES-256-GCM with PSK/X25519 setup; QUIC uses AES-128-GCM,
+header protection, CUBIC/pacing and pre-established test keys. TLS is excluded.
+Application timing excludes setup; CPU/RSS/wire cover full processes, warmup
+and native close/drain. The shared-host load and coarse 60-request relay tails
+limit absolute-capacity claims. Full paired uncertainty, process RSS sampling,
+failed attempts and rejected pre-compact-incompatible candidates remain in the
+linked evidence.

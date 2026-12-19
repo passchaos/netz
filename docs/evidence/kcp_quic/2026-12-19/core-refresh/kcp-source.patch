@@ -1,0 +1,482 @@
+diff --git a/src/kcp/configure.zig b/src/kcp/configure.zig
+index 09d2aad82d..cb999202ed 100644
+--- a/src/kcp/configure.zig
++++ b/src/kcp/configure.zig
+@@ -3,18 +3,34 @@ const state = @import("state.zig");
+ const wire = @import("wire.zig");
+ const ack = @import("ack.zig");
+ 
+-pub fn mtu(k: anytype, value: u32) !void {
++fn mtuRange(value: u32) !void {
+     if (value < 50 or value > 65507) return error.InvalidConfig;
+-    if (value == k.config.mtu) return;
++}
++fn mtuSegments(k: anytype, value: u32) !void {
+     // Refragmenting an already transmitted message would change its framing.
+     // Reject incompatible shrink, while allowing safe increases and small data.
+     for (k.send_queue.items) |s| if (s.data.len > value - wire.overhead) return error.MtuBusy;
+     for (k.send_buffer.items) |s| if (s.data.len > value - wire.overhead) return error.MtuBusy;
++}
++fn applyMtu(k: anytype, value: u32) void {
++    k.config.mtu = value;
++    k.increment = @as(u64, k.cwnd) * k.mss();
++}
++pub fn mtu(k: anytype, value: u32) !void {
++    try mtuRange(value);
++    if (value == k.config.mtu) return;
++    try mtuSegments(k, value);
+     const buffer = try k.allocator.alloc(u8, value);
+     k.allocator.free(k.packet_buffer);
+     k.packet_buffer = buffer;
+-    k.config.mtu = value;
+-    k.increment = @as(u64, k.cwnd) * k.mss();
++    applyMtu(k, value);
++}
++pub fn mtuWithinCapacity(k: anytype, value: u32) !void {
++    try mtuRange(value);
++    if (value == k.config.mtu) return;
++    try mtuSegments(k, value);
++    if (value > k.packet_buffer.len) return error.MtuCapacityExceeded;
++    applyMtu(k, value);
+ }
+ pub fn windows(k: anytype, send: u16, receive: u16) !void {
+     if (send == 0 or receive < 128) return error.InvalidConfig;
+diff --git a/src/kcp/configure_test.zig b/src/kcp/configure_test.zig
+index 5a9b34f71d..16185a6899 100644
+--- a/src/kcp/configure_test.zig
++++ b/src/kcp/configure_test.zig
+@@ -31,6 +31,44 @@ test "failed MTU allocation leaves packet buffer and queued message unchanged" {
+     try std.testing.expectEqual(original, s.packet_buffer.ptr);
+     try std.testing.expectEqualStrings("keep", s.send_queue.items[0].data);
+ }
++test "MTU within reserved capacity changes the limit without allocation" {
++    var failing = std.testing.FailingAllocator.init(a, .{});
++    var s = try session(failing.allocator());
++    defer s.deinit();
++    const buffer = s.packet_buffer.ptr;
++    const allocations = failing.alloc_index;
++    failing.fail_index = allocations;
++    s.cwnd = 3;
++    try s.setMtuWithinCapacity(1200);
++    try std.testing.expectEqual(@as(u32, 1200), s.config.mtu);
++    try std.testing.expectEqual(@as(u64, 3 * 1176), s.increment);
++    try s.setMtuWithinCapacity(1400);
++    try std.testing.expectEqual(buffer, s.packet_buffer.ptr);
++    try std.testing.expectEqual(@as(usize, 1400), s.packet_buffer.len);
++    try std.testing.expectEqual(allocations, failing.alloc_index);
++    try std.testing.expectError(error.MtuCapacityExceeded, s.setMtuWithinCapacity(1500));
++    try std.testing.expectError(error.InvalidConfig, s.setMtuWithinCapacity(49));
++    try std.testing.expectEqual(@as(u32, 1400), s.config.mtu);
++    try std.testing.expectEqual(buffer, s.packet_buffer.ptr);
++}
++test "capacity MTU changes preserve queued and in-flight fragment boundaries" {
++    var s = try session(a);
++    defer s.deinit();
++    try s.send(&([_]u8{1} ** 1000));
++    const data = s.send_queue.items[0].data.ptr;
++    try s.setMtuWithinCapacity(1200);
++    try std.testing.expectEqual(data, s.send_queue.items[0].data.ptr);
++    try std.testing.expectError(error.MtuBusy, s.setMtuWithinCapacity(900));
++    try s.update(0);
++    try s.flush();
++    const sequence = s.send_buffer.items[0].sequence;
++    const timestamp = s.send_buffer.items[0].timestamp;
++    try std.testing.expectError(error.MtuBusy, s.setMtuWithinCapacity(900));
++    try s.setMtuWithinCapacity(1400);
++    try std.testing.expectEqual(data, s.send_buffer.items[0].data.ptr);
++    try std.testing.expectEqual(sequence, s.send_buffer.items[0].sequence);
++    try std.testing.expectEqual(timestamp, s.send_buffer.items[0].timestamp);
++}
+ test "window and timing changes preserve in-flight segments" {
+     var s = try session(a);
+     defer s.deinit();
+diff --git a/src/kcp/crypto/context.zig b/src/kcp/crypto/context.zig
+index edbb9c5481..bf7b6054f4 100644
+--- a/src/kcp/crypto/context.zig
++++ b/src/kcp/crypto/context.zig
+@@ -56,18 +56,30 @@ pub const Context = struct {
+     pub inline fn needsUpdate(self: *const Context, size: usize) bool {
+         return self.epoch_packets >= self.limits.packets or self.epoch_bytes > self.limits.plaintext_bytes or size > self.limits.plaintext_bytes -| self.epoch_bytes;
+     }
++    pub inline fn usesCompactHeader(self: *const Context) bool {
++        return self.compact_tx and self.connection_id < wire.connection_id_limit and self.next_packet_number < wire.packet_limit;
++    }
+     /// Caller-owned buffers must be disjoint, or plaintext must start at the
+     /// ciphertext portion of out. Counter zero is valid; maxInt(u64) is reserved.
+     pub fn seal(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8) ![]u8 {
++        return self.sealRecord(out, kind, plaintext, false);
++    }
++    /// Advertise receive capacity in authenticated legacy routing metadata.
++    /// Capability records preserve the existing nonce and low seen-epoch value.
++    pub fn sealMtuCapability(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8) ![]u8 {
++        if (kind != .connect_ack and kind != .pong) return error.InvalidPacket;
++        return self.sealRecord(out, kind, plaintext, true);
++    }
++    fn sealRecord(self: *Context, out: []u8, kind: wire.Kind, plaintext: []const u8, comptime mtu_capacity: bool) ![]u8 {
+         if (self.next_packet_number == std.math.maxInt(u64)) return error.PacketCounterExhausted;
+-        const compact = self.compact_tx and self.connection_id < wire.connection_id_limit and self.next_packet_number < wire.packet_limit;
++        const compact = !mtu_capacity and self.usesCompactHeader();
+         const header_size = wire.sizeFor(compact);
+         const overhead = wire.overheadFor(compact);
+         if (plaintext.len > 65507 - overhead) return error.PacketTooLarge;
+         if (out.len < plaintext.len + overhead) return error.BufferTooSmall;
+         if (plaintext.len > self.limits.plaintext_bytes) return error.RecordLimitExceeded;
+         if (self.needsUpdate(plaintext.len)) try self.updateKeys();
+-        const header: wire.Header = .{ .kind = kind, .connection_id = self.connection_id, .epoch = self.tx.epoch, .packet_number = self.next_packet_number, .seen_epoch = self.rx.epoch, .compact = compact };
++        const header: wire.Header = .{ .kind = kind, .connection_id = self.connection_id, .epoch = self.tx.epoch, .packet_number = self.next_packet_number, .seen_epoch = self.rx.epoch, .compact = compact, .mtu_capacity = mtu_capacity };
+         if (compact) header.encodeCompact(out[0..header_size]) else header.encode(out[0..header_size]);
+         var tag: [16]u8 = undefined;
+         self.tx.cipher.encrypt(out[header_size..][0..plaintext.len], &tag, plaintext, out[0..header_size], header.nonce());
+diff --git a/src/kcp/crypto/context_test.zig b/src/kcp/crypto/context_test.zig
+index 30130faabe..3cb14be4aa 100644
+--- a/src/kcp/crypto/context_test.zig
++++ b/src/kcp/crypto/context_test.zig
+@@ -154,7 +154,7 @@ test "authentication budget is bounded without accepting failed packets" {
+     try std.testing.expectError(error.AuthenticationLimitExceeded, server.open(&out, bytes));
+ }
+ 
+-const Vector = struct { suite: u8, compact: bool = false, client: []const u8, server: []const u8, packet: []const u8 };
++const Vector = struct { suite: u8, compact: bool = false, mtu_capacity: bool = false, client: []const u8, server: []const u8, packet: []const u8 };
+ test "complete packet and traffic secrets match independent Go vectors" {
+     const allocator = std.testing.allocator;
+     const parsed = try std.json.parseFromSlice([]Vector, allocator, @embedFile("fixtures/packets.json"), .{});
+@@ -168,19 +168,63 @@ test "complete packet and traffic secrets match independent Go vectors" {
+         };
+         var client = try context(suite, .client, .{});
+         defer client.deinit();
+-        client.compact_tx = vector.compact;
++        client.compact_tx = vector.compact or vector.mtu_capacity;
+         var expected_secret: [32]u8 = undefined;
+         _ = try std.fmt.hexToBytes(&expected_secret, vector.client);
+         try std.testing.expectEqualSlices(u8, &expected_secret, &client.tx.secret);
+         _ = try std.fmt.hexToBytes(&expected_secret, vector.server);
+         try std.testing.expectEqualSlices(u8, &expected_secret, &client.rx.secret);
+         var packet: [128]u8 = undefined;
+-        const bytes = try client.seal(&packet, .data, "packet fixture");
++        const bytes = if (vector.mtu_capacity)
++            try client.sealMtuCapability(&packet, .connect_ack, &@import("../runtime/capability.zig").marker)
++        else
++            try client.seal(&packet, .data, "packet fixture");
+         var expected: [128]u8 = undefined;
+         const decoded = try std.fmt.hexToBytes(&expected, vector.packet);
+         try std.testing.expectEqualSlices(u8, decoded, bytes);
+     }
+ }
++test "MTU capacity advertisement is authenticated and retains legacy nonce and epoch values" {
++    var legacy_header: [crypto.wire.overhead]u8 = @splat(0);
++    const advertised: crypto.wire.Header = .{ .kind = .pong, .connection_id = 42, .epoch = 11, .packet_number = 33, .seen_epoch = std.math.maxInt(u16), .mtu_capacity = true };
++    advertised.encode(legacy_header[0..crypto.wire.size]);
++    const decoded = try crypto.wire.Header.decode(&legacy_header);
++    try std.testing.expect(decoded.mtu_capacity and !decoded.compact);
++    try std.testing.expectEqual(advertised.seen_epoch, decoded.seen_epoch);
++    try std.testing.expectEqualSlices(u8, &advertised.nonce(), &decoded.nonce());
++    inline for (std.meta.tags(crypto.Suite)) |suite| {
++        var client = try context(suite, .client, .{});
++        defer client.deinit();
++        var server = try context(suite, .server, .{});
++        defer server.deinit();
++        client.compact_tx = true;
++        var packet: [128]u8 = undefined;
++        const marker = @import("../runtime/capability.zig").marker;
++        const bytes = try client.sealMtuCapability(&packet, .connect_ack, &marker);
++        const header = try crypto.wire.Header.decode(bytes);
++        try std.testing.expect(!header.compact and header.mtu_capacity);
++        try std.testing.expectEqual(@as(u16, 0), header.epoch);
++        try std.testing.expectEqual(@as(u16, 0), header.seen_epoch);
++        try std.testing.expectEqualSlices(u8, &([_]u8{0} ** 12), &header.nonce());
++        // The old native decoder keeps the low half of the legacy u32 field.
++        try std.testing.expectEqual(header.seen_epoch, @as(u16, @truncate(std.mem.readInt(u32, bytes[24..28], .little))));
++        var tampered: [128]u8 = undefined;
++        @memcpy(tampered[0..bytes.len], bytes);
++        tampered[26] ^= 1;
++        var plain: [64]u8 = undefined;
++        try std.testing.expectError(error.AuthenticationFailed, server.open(&plain, tampered[0..bytes.len]));
++        try std.testing.expectEqual(@as(?u64, null), server.replay.last);
++        const opened = try server.open(&plain, bytes);
++        try std.testing.expect(opened.header.mtu_capacity);
++        try std.testing.expectEqualSlices(u8, &marker, opened.bytes);
++        const data = try client.seal(&packet, .data, "compact data");
++        const compact = try crypto.wire.Header.decode(data);
++        try std.testing.expect(compact.compact and !compact.mtu_capacity);
++        const number = client.next_packet_number;
++        try std.testing.expectError(error.InvalidPacket, client.sealMtuCapability(&packet, .data, "invalid"));
++        try std.testing.expectEqual(number, client.next_packet_number);
++    }
++}
+ test "short output and unavailable key epoch preserve receive state" {
+     var client = try context(.aes_128_gcm, .client, .{});
+     defer client.deinit();
+diff --git a/src/kcp/crypto/fixtures/packets.json b/src/kcp/crypto/fixtures/packets.json
+index 9dda12a691..8152b09bde 100644
+--- a/src/kcp/crypto/fixtures/packets.json
++++ b/src/kcp/crypto/fixtures/packets.json
+@@ -1 +1 @@
+-[{"suite":1,"client":"fbfd14c67447cc7750fbcfbf1184f3591bf4e6a1210df8b9a3d3d9ebbc10aba3","server":"43662bf92b1b1a12c41c3858f0d3a63e9e54da90b2694a84ce6c5bb4f19f53c2","packet":"4e4b01012a0000000000000000000000000000000000000000000000da9389c7f5d80bb0b85f093e2540c58d44fbca95ad99f4fb97437d1fbe42"},{"suite":1,"compact":true,"client":"fbfd14c67447cc7750fbcfbf1184f3591bf4e6a1210df8b9a3d3d9ebbc10aba3","server":"43662bf92b1b1a12c41c3858f0d3a63e9e54da90b2694a84ce6c5bb4f19f53c2","packet":"212a000000000000000000000000000000da9389c7f5d80bb0b85f093e254014eea3e88f6a7a71d32d683cbdf2d460"},{"suite":2,"client":"b9b29ed371ff6aeed5d96c6fea16083de8beabc32e7bc9f22871857cf809940e","server":"d78f6c927239321ba71409a8c5df0f1d35174483ce287db9d01bffe04774eff1","packet":"4e4b01012a0000000000000000000000000000000000000000000000a3b5b2f97461fea7bd7b6c172e359cc54cd15838ae20483f5b2aa74f3ca7"},{"suite":2,"compact":true,"client":"b9b29ed371ff6aeed5d96c6fea16083de8beabc32e7bc9f22871857cf809940e","server":"d78f6c927239321ba71409a8c5df0f1d35174483ce287db9d01bffe04774eff1","packet":"212a000000000000000000000000000000a3b5b2f97461fea7bd7b6c172e35c92062053f457cf3a9f99734a52222b1"},{"suite":3,"client":"acee9f7c80ac6dffbf01324adb2b52ac724d5aaa5469f20a372e8313ee3ef4dd","server":"eebf898060ab295a2a74eb2dcb80d696b362be92e962dde4f081d576ea27042e","packet":"4e4b01012a00000000000000000000000000000000000000000000005fa30d0838b1d6dfa70cfd2a8b048cef5073344c93d5aec4bd9b7563ea1a"},{"suite":3,"compact":true,"client":"acee9f7c80ac6dffbf01324adb2b52ac724d5aaa5469f20a372e8313ee3ef4dd","server":"eebf898060ab295a2a74eb2dcb80d696b362be92e962dde4f081d576ea27042e","packet":"212a0000000000000000000000000000005fa30d0838b1d6dfa70cfd2a8b04b2c58f5d16d6d6ba5316b1a8af11b38d"}]
++[{"suite":1,"client":"fbfd14c67447cc7750fbcfbf1184f3591bf4e6a1210df8b9a3d3d9ebbc10aba3","server":"43662bf92b1b1a12c41c3858f0d3a63e9e54da90b2694a84ce6c5bb4f19f53c2","packet":"4e4b01012a0000000000000000000000000000000000000000000000da9389c7f5d80bb0b85f093e2540c58d44fbca95ad99f4fb97437d1fbe42"},{"suite":1,"compact":true,"client":"fbfd14c67447cc7750fbcfbf1184f3591bf4e6a1210df8b9a3d3d9ebbc10aba3","server":"43662bf92b1b1a12c41c3858f0d3a63e9e54da90b2694a84ce6c5bb4f19f53c2","packet":"212a000000000000000000000000000000da9389c7f5d80bb0b85f093e254014eea3e88f6a7a71d32d683cbdf2d460"},{"suite":1,"mtu_capacity":true,"client":"fbfd14c67447cc7750fbcfbf1184f3591bf4e6a1210df8b9a3d3d9ebbc10aba3","server":"43662bf92b1b1a12c41c3858f0d3a63e9e54da90b2694a84ce6c5bb4f19f53c2","packet":"4e4b01052a000000000000000000000000000000000000000000544de4b9a9edc0ac29d6960c721d8a3b20a6f20a19095c69df40"},{"suite":2,"client":"b9b29ed371ff6aeed5d96c6fea16083de8beabc32e7bc9f22871857cf809940e","server":"d78f6c927239321ba71409a8c5df0f1d35174483ce287db9d01bffe04774eff1","packet":"4e4b01012a0000000000000000000000000000000000000000000000a3b5b2f97461fea7bd7b6c172e359cc54cd15838ae20483f5b2aa74f3ca7"},{"suite":2,"compact":true,"client":"b9b29ed371ff6aeed5d96c6fea16083de8beabc32e7bc9f22871857cf809940e","server":"d78f6c927239321ba71409a8c5df0f1d35174483ce287db9d01bffe04774eff1","packet":"212a000000000000000000000000000000a3b5b2f97461fea7bd7b6c172e35c92062053f457cf3a9f99734a52222b1"},{"suite":2,"mtu_capacity":true,"client":"b9b29ed371ff6aeed5d96c6fea16083de8beabc32e7bc9f22871857cf809940e","server":"d78f6c927239321ba71409a8c5df0f1d35174483ce287db9d01bffe04774eff1","packet":"4e4b01052a000000000000000000000000000000000000000000544d9d9f92d34115dcc1cbc44cd715463f1eaff910dd3ee5b00e"},{"suite":3,"client":"acee9f7c80ac6dffbf01324adb2b52ac724d5aaa5469f20a372e8313ee3ef4dd","server":"eebf898060ab295a2a74eb2dcb80d696b362be92e962dde4f081d576ea27042e","packet":"4e4b01012a00000000000000000000000000000000000000000000005fa30d0838b1d6dfa70cfd2a8b048cef5073344c93d5aec4bd9b7563ea1a"},{"suite":3,"compact":true,"client":"acee9f7c80ac6dffbf01324adb2b52ac724d5aaa5469f20a372e8313ee3ef4dd","server":"eebf898060ab295a2a74eb2dcb80d696b362be92e962dde4f081d576ea27042e","packet":"212a0000000000000000000000000000005fa30d0838b1d6dfa70cfd2a8b04b2c58f5d16d6d6ba5316b1a8af11b38d"},{"suite":3,"mtu_capacity":true,"client":"acee9f7c80ac6dffbf01324adb2b52ac724d5aaa5469f20a372e8313ee3ef4dd","server":"eebf898060ab295a2a74eb2dcb80d696b362be92e962dde4f081d576ea27042e","packet":"4e4b01052a000000000000000000000000000000000000000000544d61892d220dc5f4b940455c5471dd127e4db8962431453451"}]
+diff --git a/src/kcp/crypto/wire.zig b/src/kcp/crypto/wire.zig
+index 42edcd8bce..cb241dcf72 100644
+--- a/src/kcp/crypto/wire.zig
++++ b/src/kcp/crypto/wire.zig
+@@ -7,6 +7,9 @@ pub const overhead = size + tag_size;
+ pub const compact_overhead = compact_size + tag_size;
+ pub const connection_id_limit: u64 = @as(u64, 1) << 48;
+ pub const packet_limit: u64 = @as(u64, 1) << 48;
++// The legacy seen-epoch field reserves its upper half: traffic epochs are u16.
++// Older native decoders retain the same low epoch and nonce interpretation.
++const mtu_capacity_flag: u32 = 0x4d54 << 16;
+ pub const Kind = enum(u8) { data = 1, ping = 2, close = 3, close_ack = 4, connect_ack = 5, oob = 6, data_fec = 7, pong = 8 };
+ pub inline fn sizeFor(compact: bool) usize {
+     return if (compact) compact_size else size;
+@@ -38,13 +41,14 @@ pub const Header = struct {
+     packet_number: u64,
+     seen_epoch: u16,
+     compact: bool = false,
++    mtu_capacity: bool = false,
+     pub fn encode(self: Header, bytes: []u8) void {
+         bytes[0..3].* = .{ 'N', 'K', 1 };
+         bytes[3] = @intFromEnum(self.kind);
+         std.mem.writeInt(u64, bytes[4..12], self.connection_id, .little);
+         std.mem.writeInt(u32, bytes[12..16], @as(u32, self.epoch), .little);
+         std.mem.writeInt(u64, bytes[16..24], self.packet_number, .little);
+-        std.mem.writeInt(u32, bytes[24..28], @as(u32, self.seen_epoch), .little);
++        std.mem.writeInt(u32, bytes[24..28], @as(u32, self.seen_epoch) | (if (self.mtu_capacity) mtu_capacity_flag else 0), .little);
+     }
+     pub fn encodeCompact(self: Header, bytes: []u8) void {
+         bytes[0] = 0x20 | @intFromEnum(self.kind);
+@@ -63,7 +67,8 @@ pub const Header = struct {
+         }
+         if (bytes.len < overhead) return error.TruncatedPacket;
+         if (!std.mem.eql(u8, bytes[0..3], &.{ 'N', 'K', 1 })) return error.InvalidPacket;
+-        return .{ .kind = try kindFromByte(bytes[3]), .connection_id = std.mem.readInt(u64, bytes[4..12], .little), .epoch = @truncate(std.mem.readInt(u32, bytes[12..16], .little)), .packet_number = std.mem.readInt(u64, bytes[16..24], .little), .seen_epoch = @truncate(std.mem.readInt(u32, bytes[24..28], .little)) };
++        const seen = std.mem.readInt(u32, bytes[24..28], .little);
++        return .{ .kind = try kindFromByte(bytes[3]), .connection_id = std.mem.readInt(u64, bytes[4..12], .little), .epoch = @truncate(std.mem.readInt(u32, bytes[12..16], .little)), .packet_number = std.mem.readInt(u64, bytes[16..24], .little), .seen_epoch = @truncate(seen), .mtu_capacity = seen & 0xffff0000 == mtu_capacity_flag };
+     }
+     pub fn nonce(self: Header) [12]u8 {
+         var bytes: [12]u8 = undefined;
+diff --git a/src/kcp/runtime/admission.zig b/src/kcp/runtime/admission.zig
+index 552f2898bc..b0f1089d08 100644
+--- a/src/kcp/runtime/admission.zig
++++ b/src/kcp/runtime/admission.zig
+@@ -48,7 +48,7 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
+                 if (p.peer_instance) |instance| {
+                     const old = try self.peerInstance(p.id, instance);
+                     if (bytes.len == old.accepted.len and std.mem.eql(u8, bytes, &old.accepted)) {
+-                        try old.send(.connect_ack, &capability.marker);
++                        try capability.send(old, .connect_ack);
+                         return;
+                     }
+                     self.removeInstance(p.id, instance);
+@@ -57,7 +57,7 @@ pub fn handshakePacket(self: *Impl, bytes: []const u8, from: std.Io.net.IpAddres
+                 const created = try self.create(p.id, from, response.master, p.client.hello[16..48].*, response.server_nonce, p.client.parameters, response.parameters, false);
+                 @memcpy(&created.accepted, bytes);
+                 p.peer_instance = created.instance;
+-                try created.send(.connect_ack, &capability.marker);
++                try capability.send(created, .connect_ack);
+                 p.last_sent = now;
+                 return;
+             },
+@@ -156,7 +156,7 @@ pub fn tick(self: *Impl, now: u64) !void {
+                 // an unchanged acceptance keeps its existing nonce counter.
+                 try self.send(p.address, &p.client.hello);
+                 p.cookie_at = now;
+-            } else try peer.send(.connect_ack, &capability.marker);
++            } else try capability.send(peer, .connect_ack);
+         } else {
+             if (p.cookie_at > 0 and now - p.cookie_at >= 5000) {
+                 @memcpy(p.out[0..p.client.hello.len], &p.client.hello);
+diff --git a/src/kcp/runtime/capability.zig b/src/kcp/runtime/capability.zig
+index 2fb452df74..2b4963eb3b 100644
+--- a/src/kcp/runtime/capability.zig
++++ b/src/kcp/runtime/capability.zig
+@@ -4,3 +4,11 @@ pub const marker = [8]u8{ 'N', 'K', 'C', 'A', 'P', 0, 2, 0 };
+ pub fn isMarker(bytes: []const u8) bool {
+     return std.mem.eql(u8, bytes, &marker);
+ }
++pub fn send(peer: anytype, kind: @import("../crypto/wire.zig").Kind) !void {
++    if (peer.local.fec_data == 0) return peer.send(kind, &marker);
++    if (peer.datagrams == null) {
++        const packet = try peer.keys.sealMtuCapability(peer.out, kind, &marker);
++        return peer.owner.sendFrom(peer.address, packet, peer.local_source);
++    }
++    return @import("key_updates/mod.zig").sendMtuCapability(peer, kind, &marker);
++}
+diff --git a/src/kcp/runtime/compact_test.zig b/src/kcp/runtime/compact_test.zig
+index 21f38c993c..05d3db2f19 100644
+--- a/src/kcp/runtime/compact_test.zig
++++ b/src/kcp/runtime/compact_test.zig
+@@ -3,24 +3,58 @@ const std = @import("std");
+ const support = @import("rates/test_support.zig");
+ const crypto = @import("../crypto/mod.zig");
+ const capability = @import("capability.zig");
++const mtu = @import("mtu.zig");
+ 
+ test "connected peers negotiate compact outbound headers on both directions" {
+     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+     defer backend.deinit();
+-    var pair = try support.Pair.init(backend.io(), support.options(false, true, false));
+-    defer pair.deinit();
+-    var guard = pair.client.impl.lock();
+-    defer guard.unlock();
+-    const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+-    try std.testing.expect(peer.keys.compact_tx);
+-    try std.testing.expect(peer.keys.connection_id < crypto.wire.connection_id_limit);
+-    var packet: [128]u8 = undefined;
+-    const bytes = try peer.keys.seal(&packet, .data, "compact");
+-    try std.testing.expectEqual(crypto.wire.compact_overhead + "compact".len, bytes.len);
+-    const header = try crypto.wire.Header.decode(bytes);
+-    try std.testing.expect(header.compact);
+-    try std.testing.expectEqual(crypto.wire.Kind.data, header.kind);
+-    try std.testing.expectEqual(peer.keys.connection_id, header.connection_id);
++    for ([_]bool{ false, true }) |protected| {
++        var pair = try support.Pair.init(backend.io(), support.options(protected, true, false));
++        defer pair.deinit();
++        var guard = pair.client.impl.lock();
++        defer guard.unlock();
++        const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
++        try std.testing.expect(peer.keys.compact_tx);
++        try std.testing.expect(peer.keys.connection_id < crypto.wire.connection_id_limit);
++        var packet: [128]u8 = undefined;
++        const bytes = try peer.keys.seal(&packet, .data, "compact");
++        try std.testing.expectEqual(crypto.wire.compact_overhead + "compact".len, bytes.len);
++        const header = try crypto.wire.Header.decode(bytes);
++        try std.testing.expect(header.compact);
++        try std.testing.expectEqual(crypto.wire.Kind.data, header.kind);
++        try std.testing.expectEqual(peer.keys.connection_id, header.connection_id);
++        const limits = mtu.budget(peer.local, peer.remote);
++        try std.testing.expectEqual(@as(u32, limits.capacity), peer.session.config.mtu);
++    }
++}
++test "full negotiated ARQ payload transfers on real UDP with and without FEC" {
++    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
++    defer backend.deinit();
++    for ([_]bool{ false, true }) |protected| {
++        var pair = try support.Pair.init(backend.io(), support.options(protected, true, false));
++        defer pair.deinit();
++        var length: usize = undefined;
++        {
++            var guard = pair.client.impl.lock();
++            defer guard.unlock();
++            const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
++            const limits = mtu.budget(peer.local, peer.remote);
++            try std.testing.expectEqual(@as(u32, limits.capacity), peer.session.config.mtu);
++            length = peer.session.mss() * 4;
++        }
++        const payload = try support.allocator.alloc(u8, length);
++        defer support.allocator.free(payload);
++        const received = try support.allocator.alloc(u8, length);
++        defer support.allocator.free(received);
++        for (payload, 0..) |*b, i| b.* = @truncate(i * 17 + 3);
++        var writer: support.Write = .{ .connection = &pair.outgoing, .bytes = payload };
++        var task = try std.Io.concurrent(backend.io(), support.Write.run, .{&writer});
++        errdefer _ = task.cancel(backend.io()) catch {};
++        try support.read(&pair.incoming, received);
++        try task.await(backend.io());
++        try std.testing.expectEqual(length, writer.committed);
++        try std.testing.expectEqualSlices(u8, payload, received);
++    }
+ }
+ 
+ test "capability marker is exact and legacy empty connect_ack is not compact" {
+diff --git a/src/kcp/runtime/key_updates/mod.zig b/src/kcp/runtime/key_updates/mod.zig
+index dcef92d5a7..999927a067 100644
+--- a/src/kcp/runtime/key_updates/mod.zig
++++ b/src/kcp/runtime/key_updates/mod.zig
+@@ -4,6 +4,7 @@ const Peer = @import("../peer.zig").Peer;
+ pub const State = @import("state.zig").State;
+ pub const interval_ms = @import("state.zig").interval_ms;
+ pub const send = @import("output.zig").send;
++pub const sendMtuCapability = @import("output.zig").sendMtuCapability;
+ 
+ pub fn prepare(peer: *Peer, size: usize) !void {
+     const q = if (peer.datagrams) |*q| q else return;
+diff --git a/src/kcp/runtime/key_updates/output.zig b/src/kcp/runtime/key_updates/output.zig
+index eecbacfc9e..a21386f5c9 100644
+--- a/src/kcp/runtime/key_updates/output.zig
++++ b/src/kcp/runtime/key_updates/output.zig
+@@ -4,9 +4,15 @@ const crypto = @import("../../crypto/mod.zig");
+ const updates = @import("mod.zig");
+ 
+ pub noinline fn send(peer: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
++    return sendRecord(peer, kind, bytes, false);
++}
++pub noinline fn sendMtuCapability(peer: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
++    return sendRecord(peer, kind, bytes, true);
++}
++fn sendRecord(peer: *Peer, kind: crypto.wire.Kind, bytes: []const u8, comptime mtu_capacity: bool) !void {
+     try updates.prepare(peer, bytes.len);
+     try updates.reserveReply(peer, kind);
+-    const packet = peer.keys.seal(peer.out, kind, bytes) catch |err| {
++    const packet = (if (mtu_capacity) peer.keys.sealMtuCapability(peer.out, kind, bytes) else peer.keys.seal(peer.out, kind, bytes)) catch |err| {
+         if (err == error.KeyUpdatePending and kind == .pong and bytes.len == 0) {
+             if (updates.cachedReply(peer)) |reply| return peer.owner.sendFrom(peer.address, reply, peer.local_source);
+         }
+diff --git a/src/kcp/runtime/peer.zig b/src/kcp/runtime/peer.zig
+index e33c5c775a..0a5769b7b7 100644
+--- a/src/kcp/runtime/peer.zig
++++ b/src/kcp/runtime/peer.zig
+@@ -9,6 +9,7 @@ const types = @import("types.zig");
+ const datagram = @import("datagrams.zig");
+ const key_updates = @import("key_updates/mod.zig");
+ const capability = @import("capability.zig");
++const mtu_budget = @import("mtu.zig");
+ pub const Peer = struct {
+     owner: *Impl,
+     instance: u64,
+@@ -45,7 +46,8 @@ pub const Peer = struct {
+     pub fn init(self: *Peer, owner: *Impl, id: u64, address: std.Io.net.IpAddress, master: [32]u8, client_nonce: [32]u8, server_nonce: [32]u8, local: hs.wire.Parameters, remote: hs.wire.Parameters, server: bool) !void {
+         const allocator = owner.allocator;
+         const mtu = @min(local.mtu, remote.mtu);
+-        const arq_mtu = mtu - crypto.wire.overhead - (if (local.fec_data > 0) @as(u16, 11) else 0);
++        const budgets = mtu_budget.budget(local, remote);
++        const arq_mtu = budgets.capacity;
+         const out = try allocator.alloc(u8, mtu);
+         errdefer allocator.free(out);
+         const pending = try allocator.alloc(u8, arq_mtu);
+@@ -54,6 +56,7 @@ pub const Peer = struct {
+         errdefer keys.deinit();
+         var session = try core.Session.init(allocator, @truncate(id), .{ .mtu = arq_mtu, .send_window = owner.options.send_window, .receive_window = local.receive_window, .stream = local.stream, .interval_ms = 10, .nodelay = 1, .fast_resend = 2, .congestion_control = owner.options.congestion_control, .max_send_segments = owner.options.max_send_segments, .ack_flush_threshold = local.ack_threshold, .ack_max_delay_ms = local.ack_delay_ms, .ack_on_reorder = true, .early_retransmit = owner.options.early_retransmit, .reorder_grace_ms = if (local.fec_data > 0) 10 else 0 }, .{ .context = self, .send = arqOutput });
+         errdefer session.deinit();
++        try session.setMtuWithinCapacity(budgets.legacy);
+         session.remote_window = remote.receive_window;
+         const now = owner.operation_now_ms;
+         self.* = .{ .owner = owner, .instance = owner.next_instance, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
+@@ -174,17 +177,21 @@ pub const Peer = struct {
+                 if (self.server and (self.status == .pending or self.status == .active)) {
+                     const admitted = self.status == .pending;
+                     const compact = capability.isMarker(opened.bytes);
+-                    if (compact) self.keys.compact_tx = true;
++                    if (compact) {
++                        self.keys.compact_tx = true;
++                        try mtu_budget.promote(self, opened.header.mtu_capacity);
++                    }
+                     self.status = .active;
+                     // Every fresh authenticated retry needs confirmation: the
+                     // first pong may have been lost after server admission.
+-                    try self.send(.pong, if (compact) &capability.marker else &.{});
++                    if (compact) try capability.send(self, .pong) else try self.send(.pong, &.{});
+                     if (admitted) return .{ .accepted = self.timer.id };
+                 }
+             },
+             .ping => if (!@import("protection/mod.zig").feedback.query(self, opened.bytes)) try self.send(.pong, &.{}),
+             .pong => if (capability.isMarker(opened.bytes)) {
+                 self.keys.compact_tx = true;
++                try mtu_budget.promote(self, opened.header.mtu_capacity);
+             } else @import("protection/mod.zig").feedback.report(self, opened.bytes, @truncate(now)),
+             .close => {
+                 if (opened.bytes.len != 9) return error.InvalidPacket;
+diff --git a/src/kcp/session.zig b/src/kcp/session.zig
+index 0535f38318..77477f99e7 100644
+--- a/src/kcp/session.zig
++++ b/src/kcp/session.zig
+@@ -77,6 +77,11 @@ pub const Session = struct {
+     pub fn setMtu(self: *Session, value: u32) !void {
+         try configure.mtu(self, value);
+     }
++    /// Change the packing limit within already owned packet storage. No
++    /// allocation occurs; incompatible queued/in-flight fragments still reject.
++    pub fn setMtuWithinCapacity(self: *Session, value: u32) !void {
++        try configure.mtuWithinCapacity(self, value);
++    }
+     pub fn setWindows(self: *Session, send_window: u16, receive_window: u16) !void {
+         try configure.windows(self, send_window, receive_window);
+     }

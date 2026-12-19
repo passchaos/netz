@@ -1,0 +1,2 @@
+{"echo_interval_ms":0}
+{"protocol":"kcp","role":"client","mode":"bulk","iterations":1,"warmup":0,"payload_bytes":32768,"total_bytes":524288,"checksum":66839800,"elapsed_ns":16000306480,"p50_ns":0,"p99_ns":0,"sent_bytes":544658,"sent_datagrams":429,"received_bytes":10145,"received_datagrams":85,"kcp_retransmits":8}

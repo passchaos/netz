@@ -1,0 +1,43 @@
+{
+  "status": "interrupted to correct RSS sampling",
+  "completed_transfers": 203,
+  "missing_rss_trials": [
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 64,
+      "pair": 1,
+      "protocol": "quic"
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 64,
+      "pair": 4,
+      "protocol": "quic"
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 64,
+      "pair": 5,
+      "protocol": "quic"
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 64,
+      "pair": 8,
+      "protocol": "quic"
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 1024,
+      "pair": 5,
+      "protocol": "quic"
+    }
+  ],
+  "reason": "10ms sample interval can miss a short QUIC process; raw observations preserved",
+  "sources_preserved_before_correction": true
+}

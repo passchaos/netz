@@ -1,0 +1,428 @@
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 1, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 2, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 3, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 4, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 5, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 6, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 7, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 8, "protocol": "quic"}
+PASS quic 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 2160180
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 1, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 2, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 3, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 4, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 5, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 6, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 7, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 8, "protocol": "quic"}
+PASS quic 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 39052980
+RUN {"condition": "loopback", "mode": "echo", "payload": 1024, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 39052980
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "quic"}
+PASS quic 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 534721984
+RUN {"condition": "loopback", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 534721984
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 1, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 2, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 3, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 4, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 5, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 6, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 7, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 8, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 1, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 2, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 3, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 4, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 5, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 6, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 7, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 8, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "quic"}
+FAIL {'condition': 'rtt20_loss1', 'mode': 'bulk', 'payload': 32768, 'pair': 3, 'protocol': 'quic'} rtt20_loss1-bulk-32768-r3-quic client failed: {"echo_interval_ms":0}
+error: DatagramTooLarge
+
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 7, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_loss1", "mode": "bulk", "payload": 32768, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 1, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 2, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 3, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 4, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 5, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 5, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 6, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 6, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 7, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 7, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 8, "protocol": "quic"}
+PASS quic 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_fec_cc"}
+PASS native_fec_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "echo", "payload": 64, "pair": 8, "protocol": "native_cc"}
+PASS native_cc 427110
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 1, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 2, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 3, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "quic"}
+PASS quic 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_fec_cc"}
+PASS native_fec_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 4, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_cc"}
+PASS native_cc 66839800
+RUN {"condition": "rtt20_rate10", "mode": "bulk", "payload": 32768, "pair": 5, "protocol": "native_fec_cc"}
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/run.py", line 112, in <module>
+    main()
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/run.py", line 85, in main
+    trial = production.udp.trial(binary, args.output, condition, mode, payload, total,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/benchmark.py", line 210, in trial
+    resources = resource_collector(processes, binary, deadline)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/run.py", line 87, in <lambda>
+    resource_collector=lambda processes, executable, deadline: wait_peers(
+                                                               ^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/resources.py", line 32, in wait_peers
+    time.sleep(0.0005)
+KeyboardInterrupt

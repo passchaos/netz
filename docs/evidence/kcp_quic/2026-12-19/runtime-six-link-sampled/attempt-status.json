@@ -1,0 +1,16 @@
+{
+  "status": "interrupted for reproduced QUIC retransmit size error",
+  "completed_transfers": 204,
+  "failures": [
+    {
+      "condition": "rtt20_loss1",
+      "mode": "bulk",
+      "payload": 32768,
+      "pair": 3,
+      "protocol": "quic",
+      "error": "rtt20_loss1-bulk-32768-r3-quic client failed: {\"echo_interval_ms\":0}\nerror: DatagramTooLarge\n",
+      "completed_trial": null
+    }
+  ],
+  "reason": "same seeded loss1 bulk pair3 as the core comparison; Debug trace locates retransmitCandidateOnPath"
+}

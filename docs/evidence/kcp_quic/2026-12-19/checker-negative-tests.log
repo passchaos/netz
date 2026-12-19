@@ -1,0 +1,21 @@
+setUpClass (__main__.ReceiptAudit) ... ERROR
+
+======================================================================
+ERROR: setUpClass (__main__.ReceiptAudit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 24, in setUpClass
+    cls.original['summary'] = summarize(cls.original['trials'])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/stats.py", line 28, in summarize
+    reference = {t['pair']: metrics(t) for t in trials if
+                            ^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/stats.py", line 10, in metrics
+    'rss_kib': sum(r['process_peak_rss_kib'] for r in trial['resources'].values()),
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.053s
+
+FAILED (errors=1)

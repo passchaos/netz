@@ -1,0 +1,43 @@
+{
+  "quic_functional_commit": "b114dff3f7cd4949f83278df4ff520274046ac1c",
+  "quic_functional_sequence_completed": true,
+  "arm64_link_commit": "36ce2a650d",
+  "arm64_functional_sequence_completed": true,
+  "kcp_functional_commit": "49211fea43570267a85921b57a00bb19a3f5a5fe",
+  "kcp_publication_receipt": "docs/evidence/kcp_leadership/2026-12-19/confirmed-arq-mtu/publication.json",
+  "measurements": {
+    "core": 224,
+    "published_native_baseline": 312,
+    "current_native": 312,
+    "rejected_candidate": 312
+  },
+  "images": {
+    "measured_quic": {
+      "path": "zig-out/bin/netz-kcp-quic-stream-budget",
+      "sha256": "45b1195298d7c6c6ca8c28ca30093941486ec356a553f97a990890eb0a628f1b"
+    },
+    "measured_current_kcp": {
+      "path": "zig-out/bin/netz-kcp-confirmed-arq-mtu-production",
+      "sha256": "14798e10163bace0801938aebaa189859df102e97ec5c922b2d2c924f682bdf6"
+    },
+    "rebuilt_quic": {
+      "path": "zig-out/bin/netz-kcp-quic-bench",
+      "sha256": "8589c7fd6d4551454741a5cff26e20d2ff3f560b3cb4da1a35c11d228ea22343"
+    },
+    "rebuilt_kcp": {
+      "path": "zig-out/bin/netz-kcp-native-peer",
+      "sha256": "e8bd34674af6615d4c14313c4ff78dbd04c6cd68fcf2790570caf2a52f31d88f"
+    }
+  },
+  "current_branch": "kcp-notification-policy",
+  "additional_full_quic_release_gate": {
+    "status": "running",
+    "session_id": 37316,
+    "log": "stream-budget/release-linked.log"
+  },
+  "linkage_oracle_tests": {
+    "debug": 2,
+    "release_fast": 2
+  },
+  "full_goal_status": "active"
+}
