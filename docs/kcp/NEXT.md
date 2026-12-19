@@ -1,5 +1,28 @@
 # KCP goal continuation
 
+## Adaptive congestion probing checkpoint (2026-12-20)
+
+Congestion avoidance now probes by delay while smoothed RTT stays near the
+path minimum, backs off and holds under queue delay, and keeps legacy loss
+recovery; a multi-in-flight RTO cushion avoids spurious queueing timeouts and
+adaptive state sits after the owned packet buffer with unchanged hot layouts.
+Optional FEC derived pacing now accounts for parity wire bytes. Debug398,
+ReleaseFast/official-C402, public echo and unchanged layouts pass; the
+independent matched-startup QUIC checker verifies 312 transfers / 26 rows with
+zero failures. Impaired bulk ratios improve substantially over prior
+matched-startup evidence: RTT20 0.915/0.905, burst3 0.851/1.522, loss1
+0.988/1.483, rate10 0.760/0.622 and reorder5 2.269/5.021; loopback remains 8/8
+wins and echo tails improve or cross without proven loss. Retained gaps are
+rate10, small RTT20 bulk loss, crossing burst3/loss1 plain rows and FEC rate10
+wire overhead.
+
+Next close the retained rate10 bottleneck and FEC adaptation/service gaps,
+requalify stock-Go production/scaling with the adaptive default, reduce
+enabled-pacing CPU/tail and FEC-off wire overhead, and continue expanded
+security, lifecycle/platform and current-platform reference qualification in
+ACCEPTANCE.md. See
+[adaptive congestion evidence](../evidence/kcp_leadership/2026-12-20/adaptive-congestion/README.md).
+
 ## Unreliable datagram comparative qualification checkpoint (2026-12-19)
 
 A real authenticated UDP OOB burst workload, pinned Go adapter OOB mode and

@@ -3,6 +3,7 @@ const std = @import("std");
 const wire = @import("wire.zig");
 const state = @import("state.zig");
 const acknowledgments = @import("receive/ack.zig");
+const adaptive = @import("congestion/adaptive.zig");
 
 pub fn input(k: anytype, packet: []const u8) !void {
     // Validate the complete datagram before changing state; malformed suffixes
@@ -81,9 +82,7 @@ pub fn input(k: anytype, packet: []const u8) !void {
             k.cwnd += 1;
             k.increment += mss;
         } else {
-            k.increment = @max(k.increment, mss);
-            k.increment += @as(u64, mss) * mss / k.increment + mss / 16;
-            if ((@as(u64, k.cwnd) + 1) * mss <= k.increment) k.cwnd = @intCast((k.increment + mss - 1) / mss);
+            adaptive.ack(k, mss);
         }
         if (k.cwnd > k.remote_window) {
             k.cwnd = k.remote_window;

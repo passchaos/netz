@@ -951,3 +951,27 @@ matched-startup QUIC impaired-link/wire, enabled-pacing CPU/tail, bottleneck
 adaptation, FEC-off wire overhead and current-platform reference performance
 gates remain open. Evidence is under
 [oob-comparison](../evidence/kcp_leadership/2026-12-19/oob-comparison/README.md).
+
+## Adaptive congestion probing checkpoint (2026-12-20)
+
+Congestion avoidance now probes with one-segment-per-ACK growth while smoothed
+RTT stays within `max(2 ms, minimum_rtt / 3)` of the path minimum, backs off
+and holds when queue delay persists, and keeps legacy fast/timeout recovery.
+A bounded `smoothed_rtt + 40 ms` RTO cushion applies only with multiple records
+in flight; adaptive state lives after the owned packet buffer, preserving all
+audited hot layouts. Optional derived pacing now scales its effective window by
+the negotiated FEC parity ratio so FEC wire bytes are budgeted correctly.
+Debug398 and ReleaseFast/official-C402 tests, the public authenticated FEC echo
+and unchanged layouts (Peer 4992 / Owner 880 / Encoder 184 / Context 3584 /
+Node 64 / Registry 48) pass. The independent matched-startup QUIC checker
+verifies 312 transfers / 26 paired rows with zero failures: impaired bulk
+ratios improve from the previous matched-startup evidence to 0.915/0.905
+(RTT20), 0.851/1.522 (burst3), 0.988/1.483 (loss1), 0.760/0.622 (rate10) and
+2.269/5.021 (reorder5), while loopback remains 8/8 wins and echo p99 improves
+or crosses without a proven loss. Retained gaps include rate10, small RTT20
+bulk loss, crossing burst3/loss1 plain rows and FEC rate10 wire overhead.
+Stock-Go production/scaling requalification, FEC default-path/adaptation
+service, enabled-pacing CPU/tail, FEC-off wire, expanded security,
+lifecycle/platform and current-platform reference performance gates remain
+open. Evidence is under
+[adaptive-congestion](../evidence/kcp_leadership/2026-12-20/adaptive-congestion/README.md).

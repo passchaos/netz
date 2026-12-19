@@ -323,6 +323,27 @@ test "pacing derived rate uses a bounded submillisecond RTT floor" {
     _ = pacing.hooks.allow(peer, 0, 0);
     try std.testing.expectEqual(measured, state.plan.config.bytes_per_second);
 }
+test "pacing derived rate accounts for configured FEC parity" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    var options = support.options(true, true, false);
+    options.congestion_control = true;
+    options.pacing = .{ .enabled = true };
+    var pair = try support.Pair.init(backend.io(), options);
+    defer pair.deinit();
+    var guard = pair.client.impl.lock();
+    defer guard.unlock();
+    const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+    const state = peer.pacer.?;
+    peer.session.rtt_sampled = true;
+    peer.session.smoothed_rtt = 20;
+    peer.session.minimum_rtt_ms = 20;
+    peer.session.cwnd = 3;
+    const effective: u128 = (3 * (3 + 2) + 2) / 3;
+    const expected: u64 = @intCast(@min(effective * peer.out.len * std.time.ns_per_s * 5 / (@as(u128, 20) * std.time.ns_per_ms * 4), std.math.maxInt(u64)));
+    _ = pacing.hooks.allow(peer, 0, 0);
+    try std.testing.expectEqual(expected, state.plan.config.bytes_per_second);
+}
 test "pacing immediate reliable output leaves queue storage unallocated" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
     defer backend.deinit();

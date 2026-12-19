@@ -2,6 +2,7 @@
 const state = @import("state.zig");
 const wire = @import("wire.zig");
 const ack = @import("ack.zig");
+const adaptive = @import("congestion/adaptive.zig");
 
 fn mtuRange(value: u32) !void {
     if (value < 50 or value > 65507) return error.InvalidConfig;
@@ -20,9 +21,11 @@ pub fn mtu(k: anytype, value: u32) !void {
     try mtuRange(value);
     if (value == k.config.mtu) return;
     try mtuSegments(k, value);
-    const buffer = try k.allocator.alloc(u8, value);
-    k.allocator.free(k.packet_buffer);
-    k.packet_buffer = buffer;
+    const allocation = try k.allocator.alloc(u8, value + adaptive.storage_size);
+    const saved = adaptive.state(k).*;
+    k.allocator.free(k.packet_buffer.ptr[0 .. k.packet_buffer.len + adaptive.storage_size]);
+    k.packet_buffer = allocation[0..value];
+    adaptive.state(k).* = saved;
     applyMtu(k, value);
 }
 pub fn mtuWithinCapacity(k: anytype, value: u32) !void {

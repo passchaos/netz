@@ -34,6 +34,28 @@ timeout recovery retain the existing reductions, rather than resetting to the
 configured startup window. With congestion control disabled, output still uses
 flow-control windows.
 
+## Delay-aware congestion probing
+
+After slow start exits (`cwnd >= ssthresh`), congestion avoidance probes with
+one-segment-per-ACK growth while the smoothed RTT stays within
+`max(2 ms, minimum_rtt / 3)` of the path minimum. When queue delay crosses that
+bound, the first observation disables probing and reduces the window by one
+eighth; the window is held while delay persists and returns to conservative
+additive growth once the path drains. Fast/timeout loss recovery keeps its
+existing reductions and additive state. This replaces the legacy
+one-segment-per-RTT avoidance growth that underutilized long-RTT and
+bandwidth-limited paths; it does not change slow start, the wire format,
+handshake parameters or startup defaults.
+
+A bounded RTO cushion (`smoothed_rtt + 40 ms`) applies only for
+congestion-controlled sessions with more than one record in flight, preventing
+spurious queueing timeouts during probing without delaying single-record
+recovery. Adaptive state lives after the owned `packet_buffer` allocation so
+Peer/Session layouts stay unchanged; allocating MTU changes copy the state and
+capacity-only changes retain it. See the
+[adaptive congestion evidence](../evidence/kcp_leadership/2026-12-20/adaptive-congestion/README.md)
+for the 312-transfer matched-startup QUIC matrix and retained rate10 gaps.
+
 The benchmark peers read `NETZ_KCP_INITIAL_CWND` and
 `NETZ_KCP_INITIAL_SSTHRESH`. Both fields are verified on actual newly connected
 peers and reported before the untimed READY exchange. The six-link QUIC runner

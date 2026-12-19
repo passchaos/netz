@@ -15,7 +15,10 @@ var endpoint = try netz.kcp.runtime.Endpoint.bind(allocator, io, address, .{
 defer endpoint.deinit();
 ```
 
-Zero maximum rate derives pacing from 1.25*cwnd*MTU/RTT. A nonzero value caps
+Zero maximum rate derives pacing from 1.25*cwnd*MTU/RTT. For negotiated FEC,
+the effective congestion window is scaled by `ceil((fec_data + fec_parity) /
+fec_data)` so the derived budget covers the parity packets charged as FEC wire
+bytes instead of throttling FEC data by the parity ratio. A nonzero value caps
 that derived rate in encrypted data/FEC bytes per second. An unsampled RTT
 uses 100ms; after sampling, a smoothed RTT at or below one millisecond or a
 zero-millisecond minimum RTT sample uses a 100us floor, and other paths use

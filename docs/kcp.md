@@ -49,8 +49,11 @@ encoding or peer requirements.
 
 `Session.setCongestionStartup` selects the first congestion window and slow-start
 threshold before the first update. Runtime `Options.congestion_startup` applies
-the policy to every peer. Standard 1/2 defaults, error boundaries, local/remote
-window limits and measured tuning costs are described in
+the policy to every peer. After slow start exits, congestion avoidance uses
+delay-aware probing: it grows while smoothed RTT stays near the path minimum,
+backs off and holds while queue delay persists, and keeps legacy fast/timeout
+recovery. Standard 1/2 defaults, error boundaries, local/remote window limits,
+the RTO cushion and measured tuning costs are described in
 [CONGESTION.md](kcp/CONGESTION.md).
 
 The default configuration matches ikcp: MTU 1400, send window 32, receive window

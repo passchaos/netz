@@ -12,8 +12,11 @@ const Inputs = struct { window: u32, rtt_ns: u64, limit: u64, mtu: usize };
 
 fn rateInputs(peer: anytype) Inputs {
     const window: u32 = if (peer.session.config.congestion_control) @max(1, peer.session.cwnd) else peer.session.config.send_window;
+    const data: u32 = peer.local.fec_data;
+    const parity: u32 = peer.local.fec_parity;
+    const effective = if (data > 0 and parity > 0) (window * (data + parity) + data - 1) / data else window;
     const rtt_ns: u64 = if (!peer.session.rtt_sampled) 100 * std.time.ns_per_ms else if (peer.session.smoothed_rtt <= 1 or peer.session.minimum_rtt_ms == 0) rtt_floor_ns else @as(u64, peer.session.smoothed_rtt) * std.time.ns_per_ms;
-    return .{ .window = window, .rtt_ns = rtt_ns, .limit = peer.owner.options.pacing.max_bytes_per_second, .mtu = peer.out.len };
+    return .{ .window = effective, .rtt_ns = rtt_ns, .limit = peer.owner.options.pacing.max_bytes_per_second, .mtu = peer.out.len };
 }
 fn computeRate(inputs: Inputs) u64 {
     const derived: u64 = @intCast(@min(@as(u128, inputs.window) * inputs.mtu * std.time.ns_per_s * 5 / (@as(u128, inputs.rtt_ns) * 4), std.math.maxInt(u64)));
