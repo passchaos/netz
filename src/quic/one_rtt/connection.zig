@@ -3,6 +3,7 @@
 const std = @import("std");
 const secure_random = @import("../../internal/secure_random.zig");
 const send_deadline = @import("send_deadline.zig");
+const stream_packet_budget = @import("stream_packet_budget.zig");
 const bounded_send = @import("../../internal/progress_deadline.zig");
 const quic = @import("../mod.zig");
 const net = std.Io.net;
@@ -1648,7 +1649,7 @@ pub const Connection = struct {
             error.DatagramTooLarge => return false,
             else => |other| return other,
         };
-        return packet_len <= self.currentSendDatagramSize();
+        return stream_packet_budget.fits(packet_len, self.currentSendDatagramSize());
     }
 
     fn streamPayloadSendAvailable(
@@ -1688,7 +1689,7 @@ pub const Connection = struct {
             error.DatagramTooLarge => return false,
             else => |other| return other,
         };
-        return packet_len <= self.currentSendDatagramSize();
+        return stream_packet_budget.fits(packet_len, self.currentSendDatagramSize());
     }
 
     /// Attempt one send using the current awake-clock timestamp without

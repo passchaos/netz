@@ -1,0 +1,35 @@
+test-quic
++- run test 35 pass, 1 fail (36 total)
+error: 'quic.one_rtt.tests.stream_retransmit_budget.test.QUIC STREAM retransmits full packets after packet number width grows' failed:
+       /nav_env/project-z/netz/src/quic/one_rtt/connection.zig:7656:13: 0x1598c8b in retransmitCandidateOnPath (test)
+                   return error.DatagramTooLarge;
+                   ^
+       /nav_env/project-z/netz/src/quic/one_rtt/connection.zig:6844:13: 0x15981a3 in retransmitPtoProbesForPath (test)
+                   try self.retransmitCandidateOnPath(
+                   ^
+       /nav_env/project-z/netz/src/quic/one_rtt/connection.zig:6796:22: 0x15979db in retransmitPtoProbesAt (test)
+                   total += try self.retransmitPtoProbesForPath(
+                            ^
+       /nav_env/project-z/netz/src/quic/one_rtt/connection.zig:6789:17: 0x15976af in retransmitPtoAt (test)
+               return (try self.retransmitPtoProbesAt(now_ns, 1)) != 0;
+                       ^
+       /nav_env/project-z/netz/src/quic/one_rtt/tests/stream_retransmit_budget.zig:56:32: 0x145e8cf in test.QUIC STREAM retransmits full packets after packet number width grows (test)
+               try std.testing.expect(try client.retransmitPtoAt(1_000_000));
+                                      ^
+failed command: ./.zig-cache/o/832184f5164c3815579543c1168df203/test --cache-dir=./.zig-cache --seed=0x8c8d07f0 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 35/36 tests passed (1 failed)
+test-quic transitive failure
++- run test 35 pass, 1 fail (36 total)
+   +- compile test Debug native success 8s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x8c8d07f0 -Zab390eb7953e60ad test-quic -Doptimize=Debug -Dtest-filter=QUIC STREAM retransmits full packets -j3 --summary all

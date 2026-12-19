@@ -1,0 +1,12 @@
+{
+  "before_binary_path": "zig-out/bin/netz-kcp-quic-before-budget",
+  "before_binary_sha256": "d38e49342d5ed23b1a97b3877b3dfac916dccb368e6d1dff7a9a54d39d0e44bd",
+  "source_patch_sha256": "d3bf2568b3567cae897a61c14eb3a8c802b6c10593c462cd47bc4537e6576b71",
+  "failure_evidence": [
+    "core-refresh/driver.log",
+    "runtime-six-link-sampled/results.partial.json",
+    "quic-debug-probe/results.json"
+  ],
+  "regression_before": "stream-budget/regression-before.log",
+  "regression_after": "stream-budget/regression-after.log"
+}

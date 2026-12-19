@@ -1,0 +1,75 @@
+RUN 1
+PASS 0.6712712563245667
+RUN 2
+PASS 2.1622305213722885
+RUN 3
+PASS 2.2415243872137443
+RUN 4
+PASS 1.731964505438107
+RUN 5
+PASS 1.96618370863671
+RUN 6
+PASS 0.9741948526014547
+RUN 7
+PASS 2.005990489398491
+RUN 8
+PASS 1.4685074379989844
+RUN 9
+PASS 0.9205495585127167
+RUN 10
+PASS 0.6928967248795074
+RUN 11
+PASS 0.9559813017858179
+RUN 12
+PASS 1.7567952277233867
+RUN 13
+PASS 2.1324764758523163
+RUN 14
+PASS 2.0844095052758678
+RUN 15
+FAIL rtt20_loss1-bulk-32768-r15-quic client failed: nav_env/project-z/netz/src/quic/one_rtt/connection.zig:7577:9: 0x1558463 in retransmitCandidate (netz-kcp-quic-bench)
+        try self.retransmitCandidateAt(candidate, mode, self.monotonicNowNs());
+        ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:6978:25: 0x15580df in retransmitPacketThresholdLosses (netz-kcp-quic-bench)
+                else => return err,
+                        ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:13246:21: 0x1557943 in visit (netz-kcp-quic-bench)
+                _ = try adapter.connection.retransmitPacketThresholdLosses(
+                    ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:13933:9: 0x15c6983 in processOpenedBytesInPlaceVisitingAt__anon_53477 (netz-kcp-quic-bench)
+        try visitor(context, .{
+        ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:13634:17: 0x15502df in processReceivedBytesVisitingWithDestinationIdAt__anon_53390 (netz-kcp-quic-bench)
+                try self.processOpenedBytesInPlaceVisitingAt(
+                ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:13502:9: 0x154efe7 in processReceivedBytesVisitingAt__anon_53379 (netz-kcp-quic-bench)
+        return self.processReceivedBytesVisitingWithDestinationIdAt(
+        ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:13273:17: 0x154eb77 in visitPacketServicingTimersUntil__anon_53330 (netz-kcp-quic-bench)
+                return err;
+                ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:12959:9: 0x154e667 in visitPacketServicingTimersDeadline__anon_53324 (netz-kcp-quic-bench)
+        return self.visitPacketServicingTimersUntil(
+        ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:13299:9: 0x154e437 in servicePacketServicingTimersDeadline (netz-kcp-quic-bench)
+        return self.visitPacketServicingTimersDeadline(
+        ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:1541:49: 0x154dcef in sendStreamUntil (netz-kcp-quic-bench)
+                                else => |other| return other,
+                                                ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:1124:9: 0x154cc87 in sendStreamWithDeadline (netz-kcp-quic-bench)
+        return self.sendStreamUntil(
+        ^
+/nav_env/project-z/netz/src/quic/one_rtt/connection.zig:1097:9: 0x154c967 in sendStreamWithTimeout (netz-kcp-quic-bench)
+        return self.sendStreamWithDeadline(
+        ^
+/nav_env/project-z/netz/tools/interop/kcp/transport.zig:99:13: 0x146d907 in write (netz-kcp-quic-bench)
+            try q.sendStreamWithTimeout(0, self.offset, bytes, false, &committed, .fromMilliseconds(timeout_ms));
+            ^
+/nav_env/project-z/netz/tools/interop/kcp/bench_peer.zig:107:20: 0x14709bf in run__anon_32306 (netz-kcp-quic-bench)
+            } else try peer.write(payload[0..count]);
+                   ^
+/nav_env/project-z/netz/tools/interop/kcp/bench_peer.zig:7:5: 0x147181f in main (netz-kcp-quic-bench)
+    return run(init, transport);
+    ^
+
