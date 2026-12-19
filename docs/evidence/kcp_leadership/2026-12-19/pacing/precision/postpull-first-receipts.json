@@ -1,0 +1,38 @@
+{
+  "commit": "6a16a661ee230302ec0072cad37a12a681c796cb",
+  "checks": [
+    {
+      "name": "debug",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "run-kcp-echo",
+        "-Doptimize=Debug",
+        "-j2",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "release",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "interop-kcp",
+        "build-kcp-native-peer",
+        "build-kcp-scaling-peer",
+        "-Doptimize=ReleaseFast",
+        "-j3",
+        "--prefix",
+        "zig-out/pacing-postpull",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binaries": {}
+}

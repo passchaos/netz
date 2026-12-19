@@ -69,11 +69,16 @@ The authoritative final images are:
 
 Final verification passes Debug 367/367, ReleaseFast/official-C 371/371, the
 public authenticated FEC echo, 54 focused pacing tests and Python receipt suites
-(4 pacing, 7 scaling, 4 startup, 7 QUIC checker). Rebuilding both peers from the
-frozen sources produces byte-identical images. The layout audit checks every
-one of the 73 original Peer/Encoder/Owner members: Peer 4960 to 4992, Owner
-864 to 880, Encoder 176 to 184; Crypto Context 3584, waiter Node 64 and Registry
-48 retain identical sizes and offsets. Enabled pacing allocates a bounded queue
+(4 pacing, 7 scaling, 4 startup, 7 QUIC checker). A same-worktree rebuild from
+the frozen sources is byte-identical. The isolated post-pull rebuild has the
+same allocated ELF sections, program headers and normalized PT_LOAD bytes; its
+full ELF hashes differ only in debug/symbol path metadata, and both the first
+strict full-hash rejection and the loaded-image verification are retained in
+`precision/postpull-first-receipts.json` and
+`precision/postpull-verify-receipts.json`. The layout audit checks every one of
+the 73 original Peer/Encoder/Owner members: Peer 4960 to 4992, Owner 864 to
+880, Encoder 176 to 184; Crypto Context 3584, waiter Node 64 and Registry 48
+retain identical sizes and offsets. Enabled pacing allocates a bounded queue
 and plaintext slots per peer; disabled pacing allocates none.
 
 The precision candidate fixes four concrete issues found in the retained
@@ -194,3 +199,10 @@ reference gate passes. Remaining gaps include QUIC rate10 FEC (0.727), auto
 burst3/loss1 plain throughput, enabled-scaling resource overhead, FEC-off wire
 overhead and the original security, lifecycle, parser/resource, pacing/
 bottleneck adaptation and current-platform requirements in ACCEPTANCE.md.
+
+The functional commit `6a16a661ee230302ec0072cad37a12a681c796cb` was pulled in
+an isolated checkout, reverified with Debug367, ReleaseFast/official-C371 and
+the loaded-image check, and pushed. The post-pull audit rechecks all 19 stages,
+6,958 transfers and 13,916 original receipts. `precision/publication.json`
+records the completed functional sequence, exact image hashes and all
+post-pull receipts.

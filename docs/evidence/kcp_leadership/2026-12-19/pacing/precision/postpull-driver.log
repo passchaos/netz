@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz-startup-qualification-20261219/docs/evidence/kcp_leadership/2026-12-19/pacing/postpull.py", line 38, in <module>
+    raise ValueError('post-pull image differs from qualification: ' + role)
+ValueError: post-pull image differs from qualification: production

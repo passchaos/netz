@@ -1,0 +1,51 @@
+{
+  "functional_commit": "6a16a661ee230302ec0072cad37a12a681c796cb",
+  "branch": "kcp-notification-policy",
+  "functional_sequence_completed": true,
+  "debug_tests": 367,
+  "release_and_official_c_tests": 371,
+  "focused_tests": 54,
+  "python_suites": {
+    "pacing": 4,
+    "scaling": 7,
+    "startup": 4,
+    "quic_checker": 7
+  },
+  "final_stage_transfers": 4112,
+  "retained_audit_stages": 19,
+  "retained_audit_transfers": 6958,
+  "retained_raw_peer_receipts": 13916,
+  "final_images": {
+    "production": {
+      "qualified_sha256": "451e9a6f3f5af7e864d25817264b4322e16cded10a2df764583cf82d2c39ea81",
+      "postpull_rebuilt_sha256": "28d0d85c867d99e61332148381a3ff1c9dc12c7c94392a7aa60ea132954a6cba",
+      "loaded_runtime_identical": true
+    },
+    "scaling": {
+      "qualified_sha256": "4a5c4ed8e468d86c50c1ec1f4234044580e27f0e137cfa82efeacbced77743bb",
+      "postpull_rebuilt_sha256": "5cbdad6b2e3c2590af7df0b5a9fe9c96038ceed11fb54cfe0ea1b071000359b1",
+      "loaded_runtime_identical": true
+    }
+  },
+  "default_pacing": {
+    "enabled": false
+  },
+  "no_default_promotion": true,
+  "full_goal_status": "active",
+  "remote_commit": "6a16a661ee230302ec0072cad37a12a681c796cb",
+  "receipt_sha256": {
+    "final-debug.log": "02d8d202d67b40699de809dedad0b6b7a102aa3a6f176e31021e6f5ddc48f734",
+    "final-release.log": "17addede558efaf5d1e232e0cea431957b9023dcdf4fee4c40dc691f3211feb0",
+    "layout-audit.json": "e2cb69fc4f079f1a5bcf1de9c3b7659924c6b55163f4037a321f9e29af5a66a6",
+    "quic-checker-tests.log": "b45545c2399f817ff0ec7fa395eca1b491fb7ffcfc7d6b2c891297b85cb26af1",
+    "postpull-first-receipts.json": "3eda035edf223c8fda26cc81006a891446a43aeda9fd849ccb1fe523e5a3f1af",
+    "postpull-first-debug.log": "8fa428d78e268f875cf8804f4b338589d51009bfe3085e4dd8eac87de57a61f6",
+    "postpull-first-release.log": "bc4d3112a82d5840868cb30beb7827ff61c18299c1730f81a42c4966ddcadb72",
+    "postpull-verify-receipts.json": "0023abccc52aaafbd34295db00a7404a3cbc7a603287f689cba9ade1fb4dcf60",
+    "postpull-verify-debug.log": "33ff4ce633e5fa4cea5f34902b75bb9bfd63bd09c1500fc40e709c41ac214e66",
+    "postpull-verify-release.log": "1026503da503d2320dc89adbd01cde0b5c1f82b281aba47181c08a841d958bae",
+    "postpull-audit.log": "18cdfe26cc252940e14838ac4a475bc15d20206e91cb76d2364f8b979c3e3b36",
+    "git-pull-isolated.log": "a96c1b124e76b9db345b230a167336a75094af8ca0c028aac3d1a5de3afdd77c",
+    "git-push-functional.log": "c09f736dd0641cddf1a0875afb29baab02d5a605a95273ec25c47c9834d1b7f1"
+  }
+}
