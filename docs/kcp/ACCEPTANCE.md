@@ -31,7 +31,7 @@ performance, service, security and resource gates remain required.
 |---|---|---|
 | Official KCP ARQ wire and ordered delivery | Bidirectional official reference interop in message/stream modes, loss/reordering/duplicates, sequence/clock wrap | Initial gate passes |
 | ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core and authenticated UDP integration tested |
-| Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Core setters, partial stream reads and committed-prefix deadline APIs implemented; expanded pressure gates pending |
+| Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Expanded pressure gates pass: live authenticated UDP MTU/window/timing/RTO/ACK changes preserve partial reads and counters, receive-window growth allocation failure preserves data, no-rate backpressure deadline/cancel/abort/shutdown/remote-close preserve exact prefixes, stream switching waits for receive quiescence; production lifecycle/platform matrix pending |
 | Application write rate | Exact per-instance application-byte budget, atomic messages, partial prefixes, dynamic configuration and interruptible waits | Integer bucket, optional instance store and real UDP deadline/cancel/abort/shutdown/remote-close/isolation tests implemented; fixed stock-Go six-link bulk 384 and loopback echo 128 qualifications pass; cap/scheduling differences and bandwidth gaps remain explicit |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Expanded core/runtime audit passes: atomic malformed batches, receive/encoder/decoder allocation-failure recovery, bounded receive/ACK/datagram queues and authenticated malformed records; production lifecycle/platform matrix pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; expanded lifecycle/platform gates pending |
@@ -861,3 +861,21 @@ changes or default promotion are introduced, and this checkpoint makes no
 performance claim. Full production lifecycle/platform, FEC adaptation/service,
 security, current-platform and reference performance gates remain open. Evidence
 is under [parser-boundaries](../evidence/kcp_leadership/2026-12-19/parser-boundaries/README.md).
+
+## Runtime configuration pressure checkpoint (2026-12-19)
+
+Expanded test-only pressure gates now cover live authenticated UDP MTU,
+window, timing, minimum-RTO and ACK-policy changes with FEC off/on while
+preserving partial stream reads, bidirectional delivery, endpoint counters and
+configured session state. Receive-window growth allocation failure preserves
+the caller buffer, queued and buffered data, and retries without leaks; stream
+mode switching waits for empty receive queues and buffers. With a one-segment
+send queue and no rate limit, backpressure deadline expiry, cancellation,
+abort, shutdown and remote close all preserve the exact committed MSS prefix,
+and a concurrent writer resumes byte-identically. Debug386 and
+ReleaseFast/official-C390 tests, the public authenticated FEC echo and all
+audited hot layouts pass; no production source, wire, profile or default
+changed and no performance claim follows. Full production lifecycle/platform,
+FEC adaptation/service, security, current-platform and reference performance
+gates remain open. Evidence is under
+[runtime-configuration](../evidence/kcp_leadership/2026-12-19/runtime-configuration/README.md).

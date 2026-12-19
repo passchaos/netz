@@ -156,3 +156,66 @@ test "large receive windows keep tiny reads within allocator budget" {
     try std.testing.expectEqual(@as(usize, 4), try s.recv(&output));
     try std.testing.expectEqualStrings("tiny", &output);
 }
+
+test "receive window growth allocation failure preserves queued and buffered data" {
+    var failing = std.testing.FailingAllocator.init(a, .{});
+    var s = try kcp.Session.init(failing.allocator(), 42, .{ .congestion_control = false, .receive_window = 128 }, .{ .send = discard });
+    var cleaned = false;
+    defer if (!cleaned) s.deinit();
+    var packet: [kcp.wire.overhead + 1]u8 = undefined;
+    packet[kcp.wire.overhead] = 'x';
+    for (0..128) |sequence| {
+        (kcp.wire.Header{ .conv = 42, .command = .push, .window = 128, .sequence = @intCast(sequence), .length = 1 }).encode(packet[0..kcp.wire.overhead]);
+        try s.inputAt(&packet, 100);
+    }
+    for (128..256) |sequence| {
+        (kcp.wire.Header{ .conv = 42, .command = .push, .window = 128, .sequence = @intCast(sequence), .length = 1 }).encode(packet[0..kcp.wire.overhead]);
+        try s.inputAt(&packet, 100);
+    }
+    try std.testing.expectEqual(@as(u32, 128), s.receive_next);
+    try std.testing.expectEqual(@as(usize, 128), s.receive_queue.items.len);
+    try std.testing.expectEqual(@as(usize, 128), s.receive_buffer.items.len);
+    try s.setWindows(32, 256);
+    failing.fail_index = failing.alloc_index;
+    var out: [1]u8 = .{0xaa};
+    try std.testing.expectError(error.OutOfMemory, s.recv(&out));
+    try std.testing.expectEqual(@as(u8, 0xaa), out[0]);
+    try std.testing.expectEqual(@as(u32, 128), s.receive_next);
+    try std.testing.expectEqual(@as(usize, 128), s.receive_queue.items.len);
+    try std.testing.expectEqual(@as(usize, 128), s.receive_buffer.items.len);
+    try std.testing.expectEqual(@as(u8, 'x'), s.receive_queue.items[0].data[0]);
+    failing.fail_index = std.math.maxInt(usize);
+    try std.testing.expectEqual(@as(usize, 1), try s.recv(&out));
+    try std.testing.expectEqual(@as(u8, 'x'), out[0]);
+    try std.testing.expectEqual(@as(u32, 256), s.receive_next);
+    try std.testing.expectEqual(@as(usize, 255), s.receive_queue.items.len);
+    try std.testing.expectEqual(@as(usize, 0), s.receive_buffer.items.len);
+    var rest: [1]u8 = undefined;
+    for (0..255) |_| try std.testing.expectEqual(@as(usize, 1), try s.recv(&rest));
+    s.deinit();
+    cleaned = true;
+    try std.testing.expectEqual(failing.allocated_bytes, failing.freed_bytes);
+}
+
+test "stream mode switching requires empty receive queues and buffers" {
+    var s = try session(a);
+    defer s.deinit();
+    try s.setStreamMode(true);
+    var packet: [kcp.wire.overhead + 1]u8 = undefined;
+    packet[kcp.wire.overhead] = 'z';
+    (kcp.wire.Header{ .conv = 42, .command = .push, .window = 128, .sequence = 1, .length = 1 }).encode(packet[0..kcp.wire.overhead]);
+    try s.inputAt(&packet, 100);
+    try std.testing.expectEqual(@as(usize, 1), s.receive_buffer.items.len);
+    try std.testing.expectError(error.StreamModeBusy, s.setStreamMode(false));
+    (kcp.wire.Header{ .conv = 42, .command = .push, .window = 128, .sequence = 0, .length = 1 }).encode(packet[0..kcp.wire.overhead]);
+    try s.inputAt(&packet, 100);
+    try std.testing.expectEqual(@as(usize, 2), s.receive_queue.items.len);
+    try std.testing.expectEqual(@as(usize, 0), s.receive_buffer.items.len);
+    try std.testing.expectError(error.StreamModeBusy, s.setStreamMode(false));
+    var out: [1]u8 = undefined;
+    try std.testing.expectEqual(@as(usize, 1), try s.recv(&out));
+    try std.testing.expectEqual(@as(u8, 'z'), out[0]);
+    try std.testing.expectError(error.StreamModeBusy, s.setStreamMode(false));
+    try std.testing.expectEqual(@as(usize, 1), try s.recv(&out));
+    try s.setStreamMode(false);
+}

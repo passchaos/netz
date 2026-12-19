@@ -1,5 +1,26 @@
 # KCP goal continuation
 
+## Runtime configuration pressure checkpoint (2026-12-19)
+
+Expanded pressure gates cover live authenticated UDP MTU/window/timing/RTO/ACK
+changes with FEC off/on, preserving partial stream reads, bidirectional
+delivery, endpoint counters and configured session state. Receive-window
+growth allocation failure preserves queued/buffered data and retries without
+leaks; stream-mode switching requires empty receive queues and buffers.
+No-rate one-segment backpressure deadline expiry, cancellation, abort,
+shutdown and remote close preserve the exact committed MSS prefix, and a
+concurrent writer resumes byte-identically. Debug386 and ReleaseFast/
+official-C390 tests, public authenticated FEC echo and unchanged audited hot
+layouts pass. No production source, wire, profile or default changed and no
+performance claim follows.
+
+Next close the remaining production lifecycle/platform matrix, FEC
+default-path/adaptation service qualification, expanded security gates,
+matched-startup QUIC impaired-link/wire gaps, enabled-pacing CPU/tail costs,
+bottleneck adaptation, FEC-off wire overhead and current-platform reference
+performance qualification in ACCEPTANCE.md. See
+[runtime configuration evidence](../evidence/kcp_leadership/2026-12-19/runtime-configuration/README.md).
+
 ## Parser and allocation-failure boundary checkpoint (2026-12-19)
 
 Receive input now promotes contiguous segments before recording their ACK, so
