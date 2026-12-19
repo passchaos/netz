@@ -1,5 +1,30 @@
 # KCP goal continuation
 
+## Queue-free accelerated probing checkpoint (2026-12-20)
+
+Queue-free adaptive probing now grows threefold per round trip on measurable
+paths (minimum RTT at least 5 ms) while local sub-5 ms paths keep
+one-segment-per-ACK probing; configured 1/2 startup, delay reduction, wire
+format and FEC defaults are unchanged. Clean receiver-report queries prefetch
+at 16 authenticated progress events while adaptation still requires all 32.
+Debug402, ReleaseFast/official-C406, public echo and unchanged layouts pass;
+independent checkers verify QUIC 312/26, production 448/28 and scaling 384/32
+with zero failures. QUIC bulk is 10 wins/2 losses: loopback 4.415x/3.473x,
+RTT20 1.279x/1.339x, burst3 1.373x/1.976x, loss1 1.324x/1.998x and reorder5
+3.156x/7.061x (plain/FEC), with rate10 0.814/0.688 losses. Production bulk is
+12 wins/0 losses/0 crossing (95/96 pair wins), CPU/RSS 28/28, echo p50 15/16,
+p99 14/16 and wire 13/28; clean FEC wire is 1.287-1.299 loopback, 1.337
+RTT20/cc and 1.333 loss1/cc versus Go 1.428-1.442. Scaling is 32 wins/0
+losses/0 crossing (247/256 pair wins, p50/CPU/RSS 32/32, p99 28/32, wire
+16/32).
+
+Next close QUIC rate10 plain/FEC and FEC-off wire overhead, reduce small
+production/scaling p99 and wire costs, expand FEC default-path/service and
+loss adaptation qualification, reduce enabled-pacing CPU/tail, and continue
+expanded security, lifecycle/platform and current-platform reference gates in
+ACCEPTANCE.md. See
+[queue-free probing evidence](../evidence/kcp_leadership/2026-12-20/queue-free-probing/README.md).
+
 ## Clean-link adaptive FEC parity checkpoint (2026-12-20)
 
 Clean-qualified adaptive FEC reduces full 10-data groups to one

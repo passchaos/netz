@@ -163,6 +163,42 @@ test "short-RTT progress qualifies partial link history without spacing RTT requ
     try std.testing.expectEqual(@as(u8, 32), state.link.clean);
 }
 
+test "half-qualified clean progress prefetches a report without enabling adaptation" {
+    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+    defer backend.deinit();
+    const io = backend.io();
+    var options = support.options(true, false, false);
+    options.parameters.fec_data = 10;
+    options.parameters.fec_parity = 3;
+    var fixture = try Fixture.initWithOptions(io, options);
+    defer fixture.deinit();
+    const peer = fixture.peer;
+    const state = policy.state(peer.encoder.?.frame);
+    const base: u32 = @truncate(fixture.endpoint.impl.operation_now_ms);
+    for (1..17) |i| peer.encoder.?.acknowledgeLink(@intCast(i), true, base + @as(u32, @intCast(i)));
+    peer.session.rtt_sampled = true;
+    peer.session.smoothed_rtt = 20;
+    peer.session.rtt_variance = 0;
+    peer.session.send_una = 16;
+    var record: [arq.overhead]u8 = undefined;
+    (arq.Header{ .conv = 42, .command = .push, .window = 256, .sequence = 16 }).encode(&record);
+    try peer.encoder.?.push(&record, base + 16);
+    try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
+    state.acknowledged.end = 32;
+    try std.testing.expectEqual(@as(u8, 16), state.partial.clean);
+    try std.testing.expect(!state.partial.qualified(base + 16));
+    feedback.tick(peer, base + 17);
+    try std.testing.expect(state.feedback.pending);
+    const request = try fixture.response();
+    const id = wire.decode(request.bytes).?.query;
+    try fixture.deliver(.pong, &wire.report(id, 0), base + 18);
+    try std.testing.expect(state.feedback.partialReady(16, base + 18));
+    try std.testing.expect(!@import("../../fec/parity/mod.zig").partialEligible(&peer.encoder.?, state, base + 18));
+    for (17..33) |i| peer.encoder.?.acknowledgeLink(@intCast(i), true, base + @as(u32, @intCast(i)));
+    try std.testing.expect(state.partial.qualified(base + 32));
+    try std.testing.expect(@import("../../fec/parity/mod.zig").partialEligible(&peer.encoder.?, state, base + 32));
+}
+
 test "retention-safe stability accepts reorder jitter and rejects exhausted retention" {
     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
     defer backend.deinit();

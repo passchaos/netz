@@ -23,9 +23,15 @@ test "adaptive congestion probes at low delay and holds on queue delay" {
     s.rtt_variance = 0;
     s.current = 100;
     adaptive.ack(&s, mss);
-    try std.testing.expectEqual(@as(u32, 3), s.cwnd);
-    try std.testing.expectEqual(@as(u64, 3) * mss, s.increment);
+    try std.testing.expectEqual(@as(u32, 4), s.cwnd);
+    try std.testing.expectEqual(@as(u64, 4) * mss, s.increment);
     try std.testing.expect(adaptive.state(&s).probing);
+
+    s.smoothed_rtt = 25;
+    s.current = 110;
+    adaptive.ack(&s, mss);
+    try std.testing.expectEqual(@as(u32, 5), s.cwnd);
+    try std.testing.expectEqual(@as(u64, 5) * mss, s.increment);
 
     s.cwnd = 8;
     s.increment = @as(u64, s.cwnd) * mss;
@@ -46,6 +52,37 @@ test "adaptive congestion probes at low delay and holds on queue delay" {
     adaptive.ack(&s, mss);
     try std.testing.expectEqual(@as(u32, 7), s.cwnd);
     try std.testing.expect(s.increment > @as(u64, 7) * mss);
+}
+
+test "adaptive probing accelerates only on queue-free measurable paths" {
+    var s = try session(allocator);
+    defer s.deinit();
+    const mss = s.mss();
+    s.ssthresh = 2;
+    s.rtt_sampled = true;
+
+    s.cwnd = 2;
+    s.increment = @as(u64, s.cwnd) * mss;
+    s.minimum_rtt_ms = 4;
+    s.smoothed_rtt = 4;
+    adaptive.ack(&s, mss);
+    try std.testing.expectEqual(@as(u32, 3), s.cwnd);
+    try std.testing.expectEqual(@as(u64, 3) * mss, s.increment);
+
+    s.cwnd = 2;
+    s.increment = @as(u64, s.cwnd) * mss;
+    s.minimum_rtt_ms = 0;
+    s.smoothed_rtt = 0;
+    adaptive.ack(&s, mss);
+    try std.testing.expectEqual(@as(u32, 3), s.cwnd);
+
+    s.cwnd = 2;
+    s.increment = @as(u64, s.cwnd) * mss;
+    s.minimum_rtt_ms = 5;
+    s.smoothed_rtt = 6;
+    adaptive.ack(&s, mss);
+    try std.testing.expectEqual(@as(u32, 4), s.cwnd);
+    try std.testing.expectEqual(@as(u64, 4) * mss, s.increment);
 }
 
 test "adaptive RTO cushion applies only with multiple records in flight" {

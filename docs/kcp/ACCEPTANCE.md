@@ -35,7 +35,7 @@ performance, service, security and resource gates remain required.
 | Application write rate | Exact per-instance application-byte budget, atomic messages, partial prefixes, dynamic configuration and interruptible waits | Integer bucket, optional instance store and real UDP deadline/cancel/abort/shutdown/remote-close/isolation tests implemented; fixed stock-Go six-link bulk 384 and loopback echo 128 qualifications pass; cap/scheduling differences and bandwidth gaps remain explicit |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Expanded core/runtime audit passes: atomic malformed batches, receive/encoder/decoder allocation-failure recovery, bounded receive/ACK/datagram queues and authenticated malformed records; production lifecycle/platform matrix pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; real reconnect under draining capacity, zero-draining rejection/recycling and idle-timeout cleanup verified; expanded lifecycle/platform gates pending |
-| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; clean-link adaptive full/partial parity now uses bounded receiver feedback and drops to one full-group parity/configured partial ratio while loss/stale/multi-gap paths retain full parity; current default-path comparisons and remaining automatic adaptation/service qualification stay open |
+| FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; clean-link adaptive full/partial parity uses bounded receiver feedback (queries prefetched at 16 progress events, adaptation at 32) and drops to one full-group parity/configured partial ratio while loss/stale/multi-gap paths retain full parity; current default-path comparisons and remaining automatic adaptation/service qualification stay open |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Gate passes: compact authenticated datagrams use the full 1247-byte payload budget at MTU 1280 (legacy 1236) with exact 1280-byte wire verification; bounded key-confirmation/update, authenticated duplicate replies and interruptible waits verified; concurrent stream polling preserves active reader batches; 288-burst comparative qualification against pinned kcp-go across six link conditions and 64/1024/1240-byte payloads passes with 1247 versus 1240 capacity, explicit native queue 2048/4 MiB configuration and all raw receipts/resources checked |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go packet/handshake vectors across all suites implemented; real authenticated UDP all-suite FEC on/off stream/OOB delivery and tamper rejection verified; expanded production security gates pending |
 | Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 production, scaling and QUIC matrices qualified; remaining expanded lifecycle/platform, security, service and reference gates pending; Windows/macOS work deferred by the user |
@@ -1017,3 +1017,28 @@ costs. Enabled-pacing CPU/tail, FEC-off wire, expanded security,
 lifecycle/platform and current-platform reference gates remain open. Evidence
 is under
 [fec-clean-adaptation](../evidence/kcp_leadership/2026-12-20/fec-clean-adaptation/README.md).
+
+## Queue-free accelerated probing checkpoint (2026-12-20)
+
+Queue-free adaptive probing now grows threefold per round trip on measurable
+paths (minimum RTT at least 5 ms, smoothed RTT within
+`max(1 ms, minimum_rtt / 10)` of the minimum) while local sub-5 ms paths keep
+one-segment-per-ACK probing; the configured 1/2 startup, delay reduction, wire
+format and FEC defaults are unchanged. Clean receiver-report queries are
+prefetched after 16 authenticated progress events while adaptation still
+requires all 32 events and a fresh zero/single-gap report. Debug402 and
+ReleaseFast/official-C406 tests, public echo and unchanged hot layouts pass.
+Independent checkers verify zero failures: QUIC 312 transfers/26 rows,
+production 448/28 and scaling 384/32. QUIC bulk is 10 wins and 2 losses:
+loopback 4.415x/3.473x, RTT20 1.279x/1.339x, burst3 1.373x/1.976x, loss1
+1.324x/1.998x and reorder5 3.156x/7.061x (plain/FEC), with rate10 plain 0.814
+and FEC 0.688 remaining losses. Production bulk is 12 proven wins, 0 losses,
+0 crossing and 95/96 pair wins with CPU/RSS 28/28, echo p50 15/16, p99 14/16
+and wire 13/28; clean FEC wire is 1.287-1.299 loopback, 1.337 RTT20/cc and
+1.333 loss1/cc versus Go 1.428-1.442. Scaling is 32/32 proven wins (1.457-3.831,
+247/256 pair wins), p50/CPU/RSS 32/32, p99 28/32 and wire 16/32. Retained gaps:
+QUIC rate10 plain/FEC and wire overhead, rtt20 FEC/no-congestion wire 1.432,
+small production echo p50/p99 and scaling p99 costs, enabled-pacing CPU/tail,
+FEC-off wire, expanded security, lifecycle/platform and current-platform
+reference gates. Evidence is under
+[queue-free-probing](../evidence/kcp_leadership/2026-12-20/queue-free-probing/README.md).

@@ -5,10 +5,12 @@
 //! slow-start threshold this state probes with slow-start-like growth while
 //! the smoothed RTT stays near the path minimum, then backs off once and holds
 //! while queue delay persists, returning to conservative additive probing.
-//! Loss recovery keeps its existing reductions. A bounded RTO cushion applies
-//! only while multiple records are in flight, avoiding spurious timeouts under
-//! queueing without delaying single-record recovery. State lives after the
-//! owned packet buffer so hot Peer/Session layouts stay unchanged.
+//! Measurable paths that remain queue-free accelerate to threefold growth per
+//! round trip so a small configured initial window still reaches capacity
+//! promptly. Loss recovery keeps its existing reductions. A bounded RTO cushion
+//! applies only while multiple records are in flight, avoiding spurious
+//! timeouts under queueing without delaying single-record recovery. State lives
+//! after the owned packet buffer so hot Peer/Session layouts stay unchanged.
 const std = @import("std");
 
 pub const State = struct {
@@ -32,6 +34,16 @@ fn delayThreshold(k: anytype) u32 {
     return @max(@as(u32, 2), min_rtt / 3);
 }
 
+/// Paths with a measurable base RTT and no observed queueing grow threefold
+/// per round trip instead of doubling, so bandwidth-limited links reach their
+/// capacity sooner without changing the configured initial window. Local
+/// sub-millisecond paths keep the original probing growth.
+fn queueFree(k: anytype, min_rtt: u32) bool {
+    if (!k.rtt_sampled or min_rtt < 5) return false;
+    const margin = @max(@as(u32, 1), min_rtt / 10);
+    return k.smoothed_rtt <= min_rtt + margin;
+}
+
 pub fn ack(k: anytype, mss: u32) void {
     const s = state(k);
     if (k.config.congestion_control and k.rtt_sampled and k.send_buffer.items.len > 1) {
@@ -50,8 +62,9 @@ pub fn ack(k: anytype, mss: u32) void {
         return;
     }
     if (s.probing) {
-        k.cwnd += 1;
-        k.increment += mss;
+        const grow: u32 = if (queueFree(k, min_rtt)) 2 else 1;
+        k.cwnd += grow;
+        k.increment += @as(u64, grow) * mss;
         return;
     }
     k.increment = @max(k.increment, mss);

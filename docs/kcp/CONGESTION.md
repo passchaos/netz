@@ -36,16 +36,19 @@ flow-control windows.
 
 ## Delay-aware congestion probing
 
-After slow start exits (`cwnd >= ssthresh`), congestion avoidance probes with
-one-segment-per-ACK growth while the smoothed RTT stays within
-`max(2 ms, minimum_rtt / 3)` of the path minimum. When queue delay crosses that
-bound, the first observation disables probing and reduces the window by one
-eighth; the window is held while delay persists and returns to conservative
-additive growth once the path drains. Fast/timeout loss recovery keeps its
-existing reductions and additive state. This replaces the legacy
-one-segment-per-RTT avoidance growth that underutilized long-RTT and
-bandwidth-limited paths; it does not change slow start, the wire format,
-handshake parameters or startup defaults.
+After slow start exits (`cwnd >= ssthresh`), congestion avoidance probes while
+the smoothed RTT stays within `max(2 ms, minimum_rtt / 3)` of the path minimum.
+On local sub-5 ms paths probing adds one segment per ACK. Measurable paths with
+a minimum RTT of at least 5 ms that remain queue-free (smoothed RTT within
+`max(1 ms, minimum_rtt / 10)` of the minimum) add two additional segments per
+ACK, growing threefold per round trip so the standard 1/2 startup still reaches
+capacity promptly. When queue delay crosses the delay bound, the first
+observation disables probing and reduces the window by one eighth; the window
+is held while delay persists and returns to conservative additive growth once
+the path drains. Fast/timeout loss recovery keeps its existing reductions and
+additive state. This replaces the legacy one-segment-per-RTT avoidance growth
+that underutilized long-RTT and bandwidth-limited paths; it does not change
+slow start, the wire format, handshake parameters or startup defaults.
 
 A bounded RTO cushion (`smoothed_rtt + 40 ms`) applies only for
 congestion-controlled sessions with more than one record in flight, preventing
@@ -53,8 +56,11 @@ spurious queueing timeouts during probing without delaying single-record
 recovery. Adaptive state lives after the owned `packet_buffer` allocation so
 Peer/Session layouts stay unchanged; allocating MTU changes copy the state and
 capacity-only changes retain it. See the
+[queue-free probing evidence](../evidence/kcp_leadership/2026-12-20/queue-free-probing/README.md)
+for the 312-transfer matched-startup QUIC matrix, production/scaling
+requalification and retained rate10 gaps, and the
 [adaptive congestion evidence](../evidence/kcp_leadership/2026-12-20/adaptive-congestion/README.md)
-for the 312-transfer matched-startup QUIC matrix and retained rate10 gaps.
+for the original probing checkpoint.
 
 The benchmark peers read `NETZ_KCP_INITIAL_CWND` and
 `NETZ_KCP_INITIAL_SSTHRESH`. Both fields are verified on actual newly connected

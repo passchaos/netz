@@ -50,10 +50,11 @@ encoding or peer requirements.
 `Session.setCongestionStartup` selects the first congestion window and slow-start
 threshold before the first update. Runtime `Options.congestion_startup` applies
 the policy to every peer. After slow start exits, congestion avoidance uses
-delay-aware probing: it grows while smoothed RTT stays near the path minimum,
-backs off and holds while queue delay persists, and keeps legacy fast/timeout
-recovery. Standard 1/2 defaults, error boundaries, local/remote window limits,
-the RTO cushion and measured tuning costs are described in
+delay-aware probing: measurable queue-free paths (minimum RTT at least 5 ms)
+grow threefold per round trip while local sub-5 ms paths keep one-segment-per-
+ACK growth, backs off and holds while queue delay persists, and keeps legacy
+fast/timeout recovery. Standard 1/2 defaults, error boundaries, local/remote
+window limits, the RTO cushion and measured tuning costs are described in
 [CONGESTION.md](kcp/CONGESTION.md).
 
 The default configuration matches ikcp: MTU 1400, send window 32, receive window
@@ -226,14 +227,18 @@ Production FEC sessions enable clean-link adaptive parity. After 32
 authenticated cumulative ACK progress events and a fresh receiver report with
 zero or one gap, clean full 10-data groups emit one retention-releasing parity
 and clean partial groups use the nearest configured parity ratio, including
-groups with multiple unacknowledged records. A separate bounded clean report
-survives pending refresh queries; retransmission, multi-gap reports, age or
-idle expiry restore the configured full parity. Acknowledged groups retain one
-parity, while raw encoders and unqualified/lossy/stale groups keep full
-configured parity. This adaptation preserves FEC packet framing and negotiated
-profiles; the
+groups with multiple unacknowledged records. Report queries start after half
+that progress window (16 events) so the fresh report is ready when full
+qualification completes; adaptation still requires all 32 events. A separate
+bounded clean report survives pending refresh queries; retransmission,
+multi-gap reports, age or idle expiry restore the configured full parity.
+Acknowledged groups retain one parity, while raw encoders and
+unqualified/lossy/stale groups keep full configured parity. This adaptation
+preserves FEC packet framing and negotiated profiles; the
+[queue-free probing qualification](../evidence/kcp_leadership/2026-12-20/queue-free-probing/README.md)
+and
 [clean-link FEC qualification](../evidence/kcp_leadership/2026-12-20/fec-clean-adaptation/README.md)
-records production, scaling and QUIC matrices and retained rate10 gaps.
+record production, scaling and QUIC matrices and retained rate10 gaps.
 
 `handshake.Client` and `handshake.Server` provide PSK-authenticated ephemeral
 X25519 handshake primitives. HMAC-SHA256 binds connection/key IDs, both parameter
