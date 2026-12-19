@@ -66,3 +66,13 @@ service qualification, expanded security gates, matched-startup QUIC
 impaired-link/wire gaps, enabled-pacing CPU/tail costs, bottleneck adaptation,
 FEC-off wire overhead and current-platform reference performance qualification
 in [ACCEPTANCE.md](../../../../kcp/ACCEPTANCE.md).
+
+## Publication verification
+
+The functional commit `7d7c490bce` was pulled (already up to date),
+reverified after pull with Debug 381/381 plus public echo
+(`postpull-verify-debug.log`) and ReleaseFast/official-C 385/385 plus public
+echo (`postpull-verify-release.log`), rechecked against the unchanged hot
+layouts (`postpull-layout.log`), and pushed. `postpull-receipts.json` and
+`publication.json` record the complete receipt; `git-pull.log` and
+`git-push.log` retain the remote branch sequence.

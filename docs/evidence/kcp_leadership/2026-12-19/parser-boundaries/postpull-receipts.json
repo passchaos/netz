@@ -1,0 +1,17 @@
+{
+  "functional_commit": "7d7c490bce",
+  "branch": "kcp-notification-policy",
+  "checks": {
+    "git_pull": 0,
+    "debug": 0,
+    "release": 0,
+    "layout": 0
+  },
+  "debug_tests": 381,
+  "release_tests": 385,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "hot_layouts_unchanged": true,
+  "candidate_production_sha256": "09c0c67a6037b568bcaeb6b725584e31ca1d0a15d4160ab1567bbf26c1f38ddf",
+  "previous_fixed_production_sha256": "5af2fb0fbf2e3b32e695bfb9dbc6147b40c9372af42cefa81115b4cad1dad3f7"
+}
