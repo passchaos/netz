@@ -25,6 +25,12 @@ Peers predating compact support retain the legacy header and packing limit;
 their full 32-bit seen-epoch interpretation remains valid. The same crypto
 predicate chooses the outbound format and permits promotion.
 
+FEC capacity confirmation is established once per connection instance. Later
+capacity-bearing records reuse that state and preserve a smaller packing limit
+selected after negotiation. Failed packing promotion leaves confirmation unset,
+so restoring packet storage permits another attempt. Both behaviours avoid
+repeating the negotiation work for every ordinary authenticated record.
+
 For a physical MTU of 1280:
 
 | Mode | Legacy ARQ packet | Compact ARQ packet | Compact KCP MSS |

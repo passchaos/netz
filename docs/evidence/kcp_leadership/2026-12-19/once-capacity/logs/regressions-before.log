@@ -1,0 +1,38 @@
+test-kcp
++- run test 342 pass, 2 fail (344 total)
+error: 'kcp.runtime.mtu_test.test.confirmed capacity records preserve a later caller-selected packing limit' failed:
+       expected 1225, found 1236
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14eadb3 in expectEqualInner__anon_45303 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16f4f37 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/mtu_test.zig:91:5: 0x16f500b in test.confirmed capacity records preserve a later caller-selected packing limit (test)
+           try std.testing.expectEqual(@as(u32, limits.legacy), peer.session.config.mtu);
+           ^
+error: 'kcp.runtime.mtu_test.test.failed capacity promotion remains retryable without confirming transmit capability' failed:
+       expected error.MtuCapacityExceeded, found void
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:65:9: 0x16f3a07 in expectError__anon_101543 (test)
+               return error.TestExpectedError;
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/mtu_test.zig:105:5: 0x16f3fe7 in test.failed capacity promotion remains retryable without confirming transmit capability (test)
+           try std.testing.expectError(error.MtuCapacityExceeded, mtu.promote(peer, true));
+           ^
+failed command: ./.zig-cache/o/62e1c5a85b78b64ab869405ff1fd1a2d/test --cache-dir=./.zig-cache --seed=0x9ea07727 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 342/344 tests passed (2 failed)
+test-kcp transitive failure
++- run test 342 pass, 2 fail (344 total)
+   +- compile test Debug native success 11s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 7ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x9ea07727 -Z72b007c8889b6b4b test-kcp -Doptimize=Debug -j3 --summary all

@@ -1,0 +1,276 @@
+{
+  "scope": "N1 FEC-off; matched workloads,100 vs1000 iterations; wire counts diagnostic only",
+  "small_matrix": "docs/evidence/kcp_leadership/2026-12-19/once-capacity/go/results.json",
+  "large_matrix": "docs/evidence/kcp_leadership/2026-12-19/once-capacity/wire-go1000/results.json",
+  "small_cpus": [
+    4,
+    5
+  ],
+  "large_cpus": [
+    6,
+    7
+  ],
+  "crypto_overhead_bytes": {
+    "native": 33,
+    "Go": 28
+  },
+  "rows": [
+    {
+      "payload": 64,
+      "version": "native_shared",
+      "median_per_echo_excess_bytes": 20.0,
+      "median_fixed_excess_bytes": 1101.0,
+      "pairs": [
+        {
+          "pair": 1,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 2,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 3,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 4,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 5,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 6,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 7,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 8,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        }
+      ]
+    },
+    {
+      "payload": 64,
+      "version": "native_isolated",
+      "median_per_echo_excess_bytes": 20.0,
+      "median_fixed_excess_bytes": 1101.0,
+      "pairs": [
+        {
+          "pair": 1,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 2,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 3,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 4,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 5,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 6,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 7,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 8,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        }
+      ]
+    },
+    {
+      "payload": 1024,
+      "version": "native_shared",
+      "median_per_echo_excess_bytes": 20.0,
+      "median_fixed_excess_bytes": 1101.0,
+      "pairs": [
+        {
+          "pair": 1,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 2,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 3,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 4,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 5,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 6,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 7,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 8,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        }
+      ]
+    },
+    {
+      "payload": 1024,
+      "version": "native_isolated",
+      "median_per_echo_excess_bytes": 20.0,
+      "median_fixed_excess_bytes": 1101.0,
+      "pairs": [
+        {
+          "pair": 1,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 2,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 3,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 4,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 5,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 6,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 7,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        },
+        {
+          "pair": 8,
+          "excess_bytes_100": 3101,
+          "excess_bytes_1000": 21101,
+          "per_echo_excess_bytes": 20.0,
+          "fixed_excess_bytes": 1101.0
+        }
+      ]
+    }
+  ],
+  "interpretation": "Measured20-byte per-echo excess is consistent with four records carrying5 additional crypto-header bytes each. The1101-byte residual is fixed setup/drain/control overhead; exact packet-category attribution requires a packet trace."
+}

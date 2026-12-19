@@ -1,0 +1,52 @@
+{
+  "source_directory": "/tmp/netz-kcp-go-pinned-3t_9nrpx",
+  "reference_commit": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "init",
+        "-q",
+        "/tmp/netz-kcp-go-pinned-3t_9nrpx"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/netz-kcp-go-pinned-3t_9nrpx",
+        "remote",
+        "add",
+        "origin",
+        "https://github.com/xtaci/kcp-go.git"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/netz-kcp-go-pinned-3t_9nrpx",
+        "fetch",
+        "--depth=1",
+        "origin",
+        "f7d332cad5a5abc5ded9bc02f89f81803ffff866"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/netz-kcp-go-pinned-3t_9nrpx",
+        "checkout",
+        "--detach",
+        "-q",
+        "f7d332cad5a5abc5ded9bc02f89f81803ffff866"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "reference_tree": "86635137a6c76a39fafaabe758f83bd23f328e72"
+}

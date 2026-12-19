@@ -1,0 +1,24 @@
+test-kcp
++- run test 10 pass, 1 fail (11 total)
+error: 'test_scope.test_0' failed:
+       focused suite kcp: no named protocol test matches the requested filters
+       /nav_env/project-z/netz/src/test_scope.zig:42:9: 0x13f9d47 in test_0 (test)
+               return error.NoMatchingProtocolTests;
+               ^
+failed command: ./.zig-cache/o/7f49a7665fa5ad5ee1dab39384a3de22/test --cache-dir=./.zig-cache --seed=0x97a3a494 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 10/11 tests passed (1 failed)
+test-kcp transitive failure
++- run test 10 pass, 1 fail (11 total)
+   +- compile test Debug native success 3s MaxRSS:628M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x97a3a494 -Z3a4743fd2dc00b49 test-kcp -Doptimize=Debug -Dtest-filter=mtu_test -j3 --summary all

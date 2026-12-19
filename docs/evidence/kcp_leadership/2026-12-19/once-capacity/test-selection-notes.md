@@ -1,0 +1,1 @@
+The initial full run contains both added tests; its failure-atomicity setup was corrected to force a genuinely smaller packet allocation (the equal-value setter is a no-op). Two focused-filter attempts selected no named protocol tests and are retained as harness failures. The corrected full run is the before/after regression authority.

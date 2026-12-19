@@ -1,0 +1,13 @@
+{
+  "basis": "Complete four-profile bulk primary",
+  "adverse_protocol": "native_immediate",
+  "primary_ratio": 0.9099586825089907,
+  "pairs": 16,
+  "profiles": "Original four congestion/FEC profiles",
+  "transfers": 128,
+  "cpus": [
+    9,
+    12,
+    13
+  ]
+}

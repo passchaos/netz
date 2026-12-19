@@ -1,0 +1,7 @@
+START debug
+PASS debug [344, 344]
+START release
+PASS release [348, 348]
+netz-kcp-once-capacity-production 89b70a950c23354cd6f516ffe3d0ce7d724f44a20a148ab9e7d7d1fdd4fd9c2d
+netz-kcp-once-capacity-scaling a29747e8d9f688d16df54187678e34b4aa6e8ffd55c1ef9c52733ee28b80e490
+PASS required tests, example, official interop and unchanged frozen inputs

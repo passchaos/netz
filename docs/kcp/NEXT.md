@@ -1,5 +1,34 @@
 # KCP goal continuation
 
+## One-time capacity promotion checkpoint (2026-12-19)
+
+Confirmed FEC records now skip repeated capacity negotiation, preserve later
+caller-selected packing limits and mark transmit capability only after a
+successful packing upgrade. Two baseline regressions (342/344) now pass; final
+Debug344/ReleaseFast-officialC348, example, unchanged crypto vectors, all73
+original offsets and six sizes pass. Only three KCP source/test files change.
+
+All2544 successful transfers and25 raw-audit stages pass, including128 full-size
+old/new transfers. Shared FEC CPU improvement remains unproven. Native primary
+throughput/p99/CPU losses and the initial shared N8/p64 probe loss cross in224
+sixteen-pair followups; native_immediate bulk loss crosses in128 full-profile
+followups. Echo128 followups retain burst3/p64 p99 ratio0.99016; other selected
+primary timing/CPU losses do not persist. Every rejected/slow sample remains.
+Go scaling keeps32 throughput/p50/CPU/RSS wins,28 p99 wins/4 crossing and16
+FEC-off wire losses. RTT20 Go plain wins1.00813; FEC loses0.96799/0.97200.
+See [complete evidence](../evidence/kcp_leadership/2026-12-19/once-capacity/README.md).
+
+A separate48-transfer1000-request wire diagnostic, validated within its explicit
+subset scope, separates20 extra bytes per echo and1101 fixed excess bytes for
+both payloads and endpoint shapes. Its full-matrix rejection is preserved and
+does not substitute for the complete384-transfer reference gate. Exact fixed
+setup/control/drain attribution requires a packet trace. Restored pinned Go
+source and native enqueue inspection contradict periodic-only/stale-clock gap
+assumptions, so next trace actual FEC packet/window timing and reduce the wire
+costs while preserving all original latency, security/lifecycle/resource,
+pacing/adaptation, current-platform and official-ikcp/QUIC requirements.
+The complete strongest-KCP objective stays active.
+
 ## Confirmed compact receive-capacity checkpoint (2026-12-19)
 
 New peers reserve compact capacity while keeping initial legacy packing. Initial

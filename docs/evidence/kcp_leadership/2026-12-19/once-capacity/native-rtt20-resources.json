@@ -1,0 +1,52 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-19/once-capacity/native-rtt20/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/baseline throughput; baseline/candidate costs",
+  "rows": [
+    {
+      "condition": "rtt20",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.0032222477896837,
+          "wins": 8,
+          "ci95": [
+            0.9801720912832026,
+            1.0436057163796262
+          ],
+          "reference_median": 0.0141865,
+          "candidate_median": 0.014041499999999998
+        },
+        "rss_kib": {
+          "ratio": 1.0000001181109988,
+          "wins": 8,
+          "ci95": [
+            0.9980563654033042,
+            1.0019496753031167
+          ],
+          "reference_median": 8232.0,
+          "candidate_median": 8228.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 1.0,
+          "wins": 1,
+          "ci95": [
+            0.9997986927024105,
+            1.0
+          ],
+          "reference_median": 1.4304084777832031,
+          "candidate_median": 1.4304084777832031
+        },
+        "throughput_mib_s": {
+          "ratio": 1.000192843985821,
+          "wins": 8,
+          "ci95": [
+            0.996149993663968,
+            1.0039169902111689
+          ],
+          "reference_median": 1.0639386110446674,
+          "candidate_median": 1.0635307194854156
+        }
+      }
+    }
+  ]
+}

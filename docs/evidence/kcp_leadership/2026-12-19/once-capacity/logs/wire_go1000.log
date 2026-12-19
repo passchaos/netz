@@ -1,0 +1,206 @@
+RUN n=1 p=64 fec=off r=1 native_shared
+PASS 3.248 MiB/s
+RUN n=1 p=64 fec=off r=1 native_isolated
+PASS 2.879 MiB/s
+RUN n=1 p=64 fec=off r=1 go
+PASS 1.652 MiB/s
+RUN n=1 p=64 fec=off r=2 go
+PASS 1.655 MiB/s
+RUN n=1 p=64 fec=off r=2 native_isolated
+PASS 3.329 MiB/s
+RUN n=1 p=64 fec=off r=2 native_shared
+PASS 2.842 MiB/s
+RUN n=1 p=64 fec=off r=3 native_shared
+PASS 3.292 MiB/s
+RUN n=1 p=64 fec=off r=3 native_isolated
+PASS 3.183 MiB/s
+RUN n=1 p=64 fec=off r=3 go
+PASS 1.547 MiB/s
+RUN n=1 p=64 fec=off r=4 go
+PASS 1.756 MiB/s
+RUN n=1 p=64 fec=off r=4 native_isolated
+PASS 2.941 MiB/s
+RUN n=1 p=64 fec=off r=4 native_shared
+PASS 2.983 MiB/s
+RUN n=1 p=64 fec=off r=5 native_shared
+PASS 2.856 MiB/s
+RUN n=1 p=64 fec=off r=5 native_isolated
+PASS 2.766 MiB/s
+RUN n=1 p=64 fec=off r=5 go
+PASS 1.591 MiB/s
+RUN n=1 p=64 fec=off r=6 go
+PASS 1.411 MiB/s
+RUN n=1 p=64 fec=off r=6 native_isolated
+PASS 3.188 MiB/s
+RUN n=1 p=64 fec=off r=6 native_shared
+PASS 2.419 MiB/s
+RUN n=1 p=64 fec=off r=7 native_shared
+PASS 2.870 MiB/s
+RUN n=1 p=64 fec=off r=7 native_isolated
+PASS 3.201 MiB/s
+RUN n=1 p=64 fec=off r=7 go
+PASS 1.672 MiB/s
+RUN n=1 p=64 fec=off r=8 go
+PASS 1.761 MiB/s
+RUN n=1 p=64 fec=off r=8 native_isolated
+PASS 3.013 MiB/s
+RUN n=1 p=64 fec=off r=8 native_shared
+PASS 2.832 MiB/s
+RUN n=1 p=1024 fec=off r=1 native_shared
+PASS 29.169 MiB/s
+RUN n=1 p=1024 fec=off r=1 native_isolated
+PASS 24.814 MiB/s
+RUN n=1 p=1024 fec=off r=1 go
+PASS 20.366 MiB/s
+RUN n=1 p=1024 fec=off r=2 go
+PASS 20.142 MiB/s
+RUN n=1 p=1024 fec=off r=2 native_isolated
+PASS 27.384 MiB/s
+RUN n=1 p=1024 fec=off r=2 native_shared
+PASS 27.987 MiB/s
+RUN n=1 p=1024 fec=off r=3 native_shared
+PASS 27.945 MiB/s
+RUN n=1 p=1024 fec=off r=3 native_isolated
+PASS 28.463 MiB/s
+RUN n=1 p=1024 fec=off r=3 go
+PASS 20.318 MiB/s
+RUN n=1 p=1024 fec=off r=4 go
+PASS 16.881 MiB/s
+RUN n=1 p=1024 fec=off r=4 native_isolated
+PASS 30.011 MiB/s
+RUN n=1 p=1024 fec=off r=4 native_shared
+PASS 30.031 MiB/s
+RUN n=1 p=1024 fec=off r=5 native_shared
+PASS 30.756 MiB/s
+RUN n=1 p=1024 fec=off r=5 native_isolated
+PASS 27.816 MiB/s
+RUN n=1 p=1024 fec=off r=5 go
+PASS 19.999 MiB/s
+RUN n=1 p=1024 fec=off r=6 go
+PASS 20.283 MiB/s
+RUN n=1 p=1024 fec=off r=6 native_isolated
+PASS 28.073 MiB/s
+RUN n=1 p=1024 fec=off r=6 native_shared
+PASS 29.774 MiB/s
+RUN n=1 p=1024 fec=off r=7 native_shared
+PASS 27.853 MiB/s
+RUN n=1 p=1024 fec=off r=7 native_isolated
+PASS 29.140 MiB/s
+RUN n=1 p=1024 fec=off r=7 go
+PASS 21.958 MiB/s
+RUN n=1 p=1024 fec=off r=8 go
+PASS 20.294 MiB/s
+RUN n=1 p=1024 fec=off r=8 native_isolated
+PASS 25.541 MiB/s
+RUN n=1 p=1024 fec=off r=8 native_shared
+PASS 23.926 MiB/s
+[
+  {
+    "count": 1,
+    "payload": 64,
+    "fec": false,
+    "version": "native_shared",
+    "pairs": 8,
+    "native_mib_s": 2.8630327587573507,
+    "go_mib_s": 1.6533354808178586,
+    "paired_speedup": 1.7164020684768668,
+    "wins": 8,
+    "ci95": [
+      1.6986165614751698,
+      1.9668108141420388
+    ],
+    "native_p50_ms": 0.0180925,
+    "native_p99_ms": 0.0389125,
+    "native_cpu_s": 0.029159499999999998,
+    "native_rss_kib": 7398.0,
+    "native_wire_bytes_per_application_byte": 5.59025,
+    "go_p50_ms": 0.032107,
+    "go_p99_ms": 0.068889,
+    "go_cpu_s": 0.0434305,
+    "go_rss_kib": 11474.0,
+    "go_wire_bytes_per_application_byte": 5.260546875
+  },
+  {
+    "count": 1,
+    "payload": 64,
+    "fec": false,
+    "version": "native_isolated",
+    "pairs": 8,
+    "native_mib_s": 3.098155731236713,
+    "go_mib_s": 1.6533354808178586,
+    "paired_speedup": 1.8285511823260896,
+    "wins": 8,
+    "ci95": [
+      1.7110307380360221,
+      2.0579793136506197
+    ],
+    "native_p50_ms": 0.018305500000000002,
+    "native_p99_ms": 0.0331665,
+    "native_cpu_s": 0.0292555,
+    "native_rss_kib": 7384.0,
+    "native_wire_bytes_per_application_byte": 5.59025,
+    "go_p50_ms": 0.032107,
+    "go_p99_ms": 0.068889,
+    "go_cpu_s": 0.0434305,
+    "go_rss_kib": 11474.0,
+    "go_wire_bytes_per_application_byte": 5.260546875
+  },
+  {
+    "count": 1,
+    "payload": 1024,
+    "fec": false,
+    "version": "native_shared",
+    "pairs": 8,
+    "native_mib_s": 28.577917355814975,
+    "go_mib_s": 20.28826728056044,
+    "paired_speedup": 1.4108497589949036,
+    "wins": 8,
+    "ci95": [
+      1.2684606375270469,
+      1.5378583784498097
+    ],
+    "native_p50_ms": 0.030273,
+    "native_p99_ms": 0.041102,
+    "native_cpu_s": 0.0477625,
+    "native_rss_kib": 7396.0,
+    "native_wire_bytes_per_application_byte": 2.224390625,
+    "go_p50_ms": 0.0394495,
+    "go_p99_ms": 0.125969,
+    "go_cpu_s": 0.053528,
+    "go_rss_kib": 11480.0,
+    "go_wire_bytes_per_application_byte": 2.2037841796875
+  },
+  {
+    "count": 1,
+    "payload": 1024,
+    "fec": false,
+    "version": "native_isolated",
+    "pairs": 8,
+    "native_mib_s": 27.944525631214866,
+    "go_mib_s": 20.28826728056044,
+    "paired_speedup": 1.3718020503149955,
+    "wins": 8,
+    "ci95": [
+      1.2585884986404852,
+      1.4008863826076414
+    ],
+    "native_p50_ms": 0.029847,
+    "native_p99_ms": 0.0589355,
+    "native_cpu_s": 0.0476785,
+    "native_rss_kib": 7388.0,
+    "native_wire_bytes_per_application_byte": 2.224390625,
+    "go_p50_ms": 0.0394495,
+    "go_p99_ms": 0.125969,
+    "go_cpu_s": 0.053528,
+    "go_rss_kib": 11480.0,
+    "go_wire_bytes_per_application_byte": 2.2037841796875
+  }
+]
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/scaling/check.py", line 43, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/scaling/check.py", line 16, in main
+    if args.qualification and (not {1,8,64,256}<=set(r['counts']) or not {64,1024}<=set(r['payloads']) or not {'off','on'}<=set(r['fec_profiles'])):raise ValueError('qualification needs the complete connection/payload/FEC matrix')
+                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: qualification needs the complete connection/payload/FEC matrix

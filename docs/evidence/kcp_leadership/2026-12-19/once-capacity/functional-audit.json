@@ -1,0 +1,34 @@
+{
+  "functional_scope": [
+    "Confirm receive capacity once per connection instance",
+    "Preserve caller-selected packing limit after negotiation",
+    "Keep failed confirmation unset and retryable"
+  ],
+  "before_regressions": "logs/regressions-before-full.log",
+  "after_regressions": "logs/verified-debug.log",
+  "debug_tests": 344,
+  "release_official_tests": 348,
+  "runtime_changed_files": [
+    "src/kcp/runtime/mtu.zig",
+    "src/kcp/runtime/mtu_test.zig",
+    "src/kcp/runtime/peer.zig"
+  ],
+  "wire_nonce_crypto_fec_sources_unchanged": true,
+  "original_offsets": 73,
+  "original_hot_sizes": 6,
+  "old_new_full_size_transfers": 128,
+  "native_followup_transfers": 224,
+  "performance_gain_proven": false,
+  "full_goal_status": "active",
+  "required_remaining_for_checkpoint": [
+    "Finish original service/bulk/mixed stages",
+    "Confirm actual echo adverse rows",
+    "Audit all raw receipts",
+    "Commit/pull/reverify/push"
+  ],
+  "full_goal_remaining": [
+    "FEC RTT20 gap versus Go",
+    "Sixteen FEC-off Go wire losses",
+    "Original pacing/adaptation/security/lifecycle/parser-resource/current-platform/official-ikcp-QUIC requirements"
+  ]
+}

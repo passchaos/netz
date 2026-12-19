@@ -165,7 +165,7 @@ pub const Peer = struct {
         self.last_rx = now;
         // A new client's first ordinary compact record confirms its receive
         // capacity without an additional handshake packet or round trip.
-        if (opened.header.compact and opened.header.mtu_capacity) try mtu_budget.promote(self, true);
+        if (opened.header.compact and opened.header.mtu_capacity and !self.keys.capacity_tx) try mtu_budget.promote(self, true);
         @import("protection/mod.zig").feedback.received(self, opened.header.packet_number);
         if (opened.key_updated) try self.send(.pong, &.{});
         switch (opened.header.kind) {

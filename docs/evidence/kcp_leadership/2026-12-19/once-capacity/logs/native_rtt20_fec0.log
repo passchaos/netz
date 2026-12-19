@@ -1,0 +1,80 @@
+RUN rtt20 pair=1 baseline
+PASS baseline 1.118 MiB/s
+RUN rtt20 pair=1 candidate
+PASS candidate 1.109 MiB/s
+RUN rtt20 pair=2 candidate
+PASS candidate 1.107 MiB/s
+RUN rtt20 pair=2 baseline
+PASS baseline 1.115 MiB/s
+RUN rtt20 pair=3 baseline
+PASS baseline 1.112 MiB/s
+RUN rtt20 pair=3 candidate
+PASS candidate 1.101 MiB/s
+RUN rtt20 pair=4 candidate
+PASS candidate 1.112 MiB/s
+RUN rtt20 pair=4 baseline
+PASS baseline 1.107 MiB/s
+RUN rtt20 pair=5 baseline
+PASS baseline 1.117 MiB/s
+RUN rtt20 pair=5 candidate
+PASS candidate 1.107 MiB/s
+RUN rtt20 pair=6 candidate
+PASS candidate 1.108 MiB/s
+RUN rtt20 pair=6 baseline
+PASS baseline 1.111 MiB/s
+RUN rtt20 pair=7 baseline
+PASS baseline 1.110 MiB/s
+RUN rtt20 pair=7 candidate
+PASS candidate 1.125 MiB/s
+RUN rtt20 pair=8 candidate
+PASS candidate 1.125 MiB/s
+RUN rtt20 pair=8 baseline
+PASS baseline 1.119 MiB/s
+RUN rtt20 pair=9 baseline
+PASS baseline 1.116 MiB/s
+RUN rtt20 pair=9 candidate
+PASS candidate 1.115 MiB/s
+RUN rtt20 pair=10 candidate
+PASS candidate 1.100 MiB/s
+RUN rtt20 pair=10 baseline
+PASS baseline 1.104 MiB/s
+RUN rtt20 pair=11 baseline
+PASS baseline 1.103 MiB/s
+RUN rtt20 pair=11 candidate
+PASS candidate 1.123 MiB/s
+RUN rtt20 pair=12 candidate
+PASS candidate 1.111 MiB/s
+RUN rtt20 pair=12 baseline
+PASS baseline 1.113 MiB/s
+RUN rtt20 pair=13 baseline
+PASS baseline 1.099 MiB/s
+RUN rtt20 pair=13 candidate
+PASS candidate 1.107 MiB/s
+RUN rtt20 pair=14 candidate
+PASS candidate 1.111 MiB/s
+RUN rtt20 pair=14 baseline
+PASS baseline 1.113 MiB/s
+RUN rtt20 pair=15 baseline
+PASS baseline 1.111 MiB/s
+RUN rtt20 pair=15 candidate
+PASS candidate 1.122 MiB/s
+RUN rtt20 pair=16 candidate
+PASS candidate 1.103 MiB/s
+RUN rtt20 pair=16 baseline
+PASS baseline 1.099 MiB/s
+[
+  {
+    "condition": "rtt20",
+    "protocol": "native_cc",
+    "pairs": 16,
+    "baseline_median": 1.1117919838661474,
+    "candidate_median": 1.1100316991220165,
+    "paired_speedup": 0.9987795526328608,
+    "wins": 7,
+    "bootstrap_median_ci95": [
+      0.9964487285346945,
+      1.0056413051691488
+    ]
+  }
+]
+PASS 32 fixed-native impaired bulk transfers and recomputed summary

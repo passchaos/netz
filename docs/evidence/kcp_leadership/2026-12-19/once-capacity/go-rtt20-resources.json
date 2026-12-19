@@ -1,0 +1,106 @@
+{
+  "result": "docs/evidence/kcp_leadership/2026-12-19/once-capacity/go-rtt20/results.json",
+  "pairs": 16,
+  "ratio_direction": "netz/Go throughput; Go/netz for lower-is-better costs",
+  "resource_scope": "process lifetime CPU and executable-verified peak RSS; setup and close included",
+  "rows": [
+    {
+      "condition": "rtt20",
+      "mode": "bulk",
+      "payload": 32768,
+      "fec": false,
+      "congestion": true,
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.536293684932904,
+          "wins": 16,
+          "ci95": [
+            1.4745058114872318,
+            1.615811931406489
+          ],
+          "reference_median": 0.018342999999999998,
+          "candidate_median": 0.011755499999999999
+        },
+        "rss_kib": {
+          "ratio": 1.5842680754800553,
+          "wins": 16,
+          "ci95": [
+            1.5808500244259893,
+            1.5920859794821691
+          ],
+          "reference_median": 12974.0,
+          "candidate_median": 8200.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9908992812015942,
+          "wins": 0,
+          "ci95": [
+            0.9906578970263263,
+            0.9908992812015942
+          ],
+          "reference_median": 1.0859317779541016,
+          "candidate_median": 1.0959053039550781
+        },
+        "throughput_mib_s": {
+          "ratio": 1.0081296113171239,
+          "wins": 13,
+          "ci95": [
+            1.001518145120719,
+            1.0136763735106626
+          ],
+          "reference_median": 1.1059554925308575,
+          "candidate_median": 1.1141338874113784
+        }
+      }
+    },
+    {
+      "condition": "rtt20",
+      "mode": "bulk",
+      "payload": 32768,
+      "fec": true,
+      "congestion": true,
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.5063042972860536,
+          "wins": 16,
+          "ci95": [
+            1.4577624449254085,
+            1.5555717195228398
+          ],
+          "reference_median": 0.020191999999999998,
+          "candidate_median": 0.013687999999999999
+        },
+        "rss_kib": {
+          "ratio": 1.6207676643832525,
+          "wins": 16,
+          "ci95": [
+            1.6174039863879437,
+            1.624269485416101
+          ],
+          "reference_median": 13332.0,
+          "candidate_median": 8232.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9993946230795284,
+          "wins": 0,
+          "ci95": [
+            0.9991934376487308,
+            0.9993946230795284
+          ],
+          "reference_median": 1.4295425415039062,
+          "candidate_median": 1.4304084777832031
+        },
+        "throughput_mib_s": {
+          "ratio": 0.9679890622330138,
+          "wins": 0,
+          "ci95": [
+            0.9653155182583707,
+            0.9725520689596315
+          ],
+          "reference_median": 1.0983081766020417,
+          "candidate_median": 1.0627093456173422
+        }
+      }
+    }
+  ]
+}

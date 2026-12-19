@@ -1,0 +1,54 @@
+{
+  "basis": "Complete twelve-row echo primary",
+  "pairs": 16,
+  "cpus": [
+    9,
+    12,
+    13
+  ],
+  "transfers": 128,
+  "cases": [
+    [
+      "echo_confirm_loopback",
+      [
+        "loopback"
+      ],
+      [
+        "64"
+      ]
+    ],
+    [
+      "echo_confirm_burst",
+      [
+        "rtt20_burst3"
+      ],
+      [
+        "64"
+      ]
+    ],
+    [
+      "echo_confirm_rate",
+      [
+        "rtt20_rate10"
+      ],
+      [
+        "1024"
+      ]
+    ],
+    [
+      "echo_confirm_reorder",
+      [
+        "rtt20_reorder5"
+      ],
+      [
+        "1024"
+      ]
+    ]
+  ],
+  "targets": [
+    "Loopback64 p50",
+    "Burst3/64 CPU",
+    "Rate10/1024 p99",
+    "Reorder5/1024 p99"
+  ]
+}
