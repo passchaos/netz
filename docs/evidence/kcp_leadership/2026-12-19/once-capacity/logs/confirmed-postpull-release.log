@@ -1,0 +1,69 @@
+build-kcp-native-peer
++- install netz-kcp-native-peer
+   +- compile exe netz-kcp-native-peer ReleaseFast native 1 errors
+tools/interop/kcp/native/peer.zig:4:48: error: no module named 'kcp_startup_policy' available within module 'root'
+    transport.congestion_startup = try @import("kcp_startup_policy").read(init.environ_map);
+                                               ^~~~~~~~~~~~~~~~~~~~
+referenced by:
+    callMain [inlined]: /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:737:30
+    callMainWithArgs [inlined]: /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:638:20
+    main: /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:663:28
+    1 reference(s) hidden; use '-freference-trace=4' to see all references
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -OReleaseFast --dep netz --dep kcp_workload --dep kcp_fec_policy --dep kcp_notification_options -Mroot=/nav_env/project-z/netz/tools/interop/kcp/native/peer.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz/src/root.zig -OReleaseFast --dep netz -Mkcp_workload=/nav_env/project-z/netz/tools/interop/kcp/bench_peer.zig -OReleaseFast --dep netz -Mkcp_fec_policy=/nav_env/project-z/netz/tools/interop/kcp/protection/peer.zig -Mkcp_notification_options=.zig-cache/c/0ea038ae439213fa40c7e62d7475aa28/options.zig /nav_env/project-z/vail/src/crypto/ec/p256_field_mul_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_field_square_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_point_double_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_point_mixed_add_alt_arm64.S .zig-cache/o/313e5f84ffa6cb0526f80492b18da8fa/ed25519_scalarmulbase_alt_arm64.S .zig-cache/o/313e5f84ffa6cb0526f80492b18da8fa/ed25519_scalarmuldouble_alt_arm64.S -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-native-peer --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 17/20 steps succeeded (1 failed); 353/353 tests passed
+test-kcp success
++- run test 349 pass (349 total) 3s MaxRSS:20M
+   +- compile test ReleaseFast native success 4m MaxRSS:1G
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 61ms MaxRSS:18M
+   +- compile test ReleaseFast native success 15s MaxRSS:765M
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-native-peer transitive failure
++- install netz-kcp-native-peer transitive failure
+   +- compile exe netz-kcp-native-peer ReleaseFast native 1 errors
+      +- options cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-scaling-peer success
++- install netz-kcp-scaling-peer success
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native success 3m MaxRSS:1G
+      +- options (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/427a6b39b7b2acd1c25a181ce2a7945e/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x32a7ca74 -Z9757c9389df374c9 test-kcp interop-kcp build-kcp-native-peer build-kcp-scaling-peer -Doptimize=ReleaseFast -j3 --prefix zig-out/once-capacity --summary all

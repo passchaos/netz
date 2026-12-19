@@ -17,10 +17,9 @@
   },
   "updated_utc": "2026-12-19T05:22:32Z",
   "next_steps": [
-    "Complete full native/Go/service matrices and targeted adverse followups",
-    "Audit original peer logs and preserve all negative samples",
-    "Commit/pull/reverify/push only owned source/evidence",
-    "Keep original strongest-KCP scope active and close remaining FEC RTT20/wire and other gates"
+    "Publish any pending recovery receipt commit after inspecting current remote state",
+    "Continue complete strongest-KCP goal: FEC RTT20, FEC-off wire, retained costs and original gates",
+    "Preserve separate congestion-startup work and verify its current owner/state before editing"
   ],
   "running_sessions": {},
   "build_complete": true,
@@ -35,5 +34,6 @@
   "raw_audit_stages": 25,
   "qualification_complete": true,
   "performance_gain_proven": false,
-  "publication_status": "pending commit/pull/reverify/push"
+  "publication_status": "functional commit and saved verifier independently reverified and pushed; final recovery receipts ready",
+  "functional_change_complete": true
 }

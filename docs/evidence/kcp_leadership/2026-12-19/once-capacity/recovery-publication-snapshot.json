@@ -1,0 +1,22 @@
+{
+  "source_commit": "56a670427b72788e02d35f66dc427825c4cfcd37",
+  "snapshot_directory": "/nav_env/project-z/netz-once-publication-y9qfqvhx",
+  "qualified_kcp_inputs_match": true,
+  "reason": "Current worktree contains separate uncommitted congestion-startup changes. Verify the saved publication commit in an immutable checkout without editing that work.",
+  "build_command": [
+    "zig",
+    "build",
+    "test-kcp",
+    "run-kcp-echo",
+    "interop-kcp",
+    "build-kcp-native-peer",
+    "build-kcp-scaling-peer",
+    "-Doptimize=ReleaseFast",
+    "-j3",
+    "--prefix",
+    "zig-out/once-publication",
+    "--summary",
+    "all"
+  ],
+  "build_exit_code": 0
+}

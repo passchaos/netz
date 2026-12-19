@@ -1,0 +1,17 @@
+{
+  "functional_commit": "765a0ecd9d4bf3b530a771f8e436af0ad6a15f1e",
+  "verified_saved_commit": "56a670427b72788e02d35f66dc427825c4cfcd37",
+  "functional_sequence_completed": true,
+  "verification": "recovery-snapshot-verification.json",
+  "snapshot": "recovery-publication-snapshot.json",
+  "runtime_identity": "recovery-snapshot-image-identity.json",
+  "complete_file_hashes_identical": false,
+  "loaded_runtime_identical": true,
+  "debug_tests": 344,
+  "release_official_tests": 348,
+  "crypto_vectors": 12,
+  "qualified_transfers": 2544,
+  "raw_audit_stages": 25,
+  "full_goal_status": "active",
+  "separate_uncommitted_work_preserved": "congestion-startup"
+}

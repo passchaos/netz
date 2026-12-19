@@ -1,0 +1,26 @@
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+Build Summary: 12/12 steps succeeded; 344/344 tests passed
+test-kcp success
++- run test 344 pass (344 total) 3s MaxRSS:22M
+   +- compile test Debug native success 12s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native success 2s MaxRSS:303M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native success 2s MaxRSS:315M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 30ms
+   +- compile exe netz-kcp-echo Debug native success 8s MaxRSS:919M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+

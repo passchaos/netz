@@ -1,0 +1,17 @@
+{
+  "source_commit": "56a670427b72788e02d35f66dc427825c4cfcd37",
+  "snapshot_directory": "/nav_env/project-z/netz-once-publication-y9qfqvhx",
+  "command": [
+    "zig",
+    "build",
+    "test-kcp",
+    "run-kcp-echo",
+    "-Doptimize=Debug",
+    "-j2",
+    "--prefix",
+    "zig-out/once-debug-publication",
+    "--summary",
+    "all"
+  ],
+  "exit_code": 0
+}

@@ -1,0 +1,18 @@
+{
+  "source_commit": "56a670427b72788e02d35f66dc427825c4cfcd37",
+  "saved_commit_kcp_inputs_match": true,
+  "debug_tests": 344,
+  "release_official_tests": 348,
+  "example_passed": true,
+  "crypto_vectors": 12,
+  "original_offsets": 73,
+  "original_sizes": 6,
+  "loaded_runtime_identical": true,
+  "complete_file_hashes_identical": false,
+  "scope": "Immutable saved commit; separate uncommitted congestion work excluded",
+  "logs": [
+    "logs/recovery-snapshot-debug.log",
+    "logs/recovery-snapshot-release.log"
+  ],
+  "runtime_identity": "recovery-snapshot-image-identity.json"
+}

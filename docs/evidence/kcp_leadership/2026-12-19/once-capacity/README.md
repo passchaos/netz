@@ -102,3 +102,13 @@ FEC-off wire gaps using packet/window evidence and the measured overhead split,
 address retained local/burst3 p99 costs, and continue every original pacing,
 adaptation, security, lifecycle, parser/resource, current-platform and official
 ikcp/QUIC gate in [ACCEPTANCE.md](../../../../kcp/ACCEPTANCE.md). No gate is narrowed.
+
+Functional commit765a0ecd9d and saved verifier56a670427b have completed publication.
+The server-recovery verification exports the exact saved commit to an immutable
+checkout, excluding separate uncommitted congestion-startup work. Debug344,
+ReleaseFast/officialC348, example,12 Go vectors and original layouts pass; every
+entrypoint/program header/allocated section/normalized PT_LOAD byte matches the
+qualified image. Full ELF hashes differ only in debug/symbol metadata. The
+interrupted mixed-source verifier failure and premature push remain recorded;
+[recovery verification](recovery-snapshot-verification.json) and
+[publication](publication.json) are authoritative for the completed sequence.
