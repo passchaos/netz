@@ -1,0 +1,5 @@
+{
+  "reference_commit": "f7d332cad5a5abc5ded9bc02f89f81803ffff866",
+  "go_version": "go version go1.27.3 linux/arm64",
+  "binary_sha256": "1427813066aa3805f3bc68993d2ed635bff1f385470145ab4a9338c4b3a955ae"
+}

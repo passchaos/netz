@@ -1,5 +1,22 @@
 # KCP goal continuation
 
+## Stock-Go adaptive requalification checkpoint (2026-12-20)
+
+Adaptive congestion default is requalified against pinned stock kcp-go at
+matched startup 1/2 with zero failures. Production verifies 448 transfers /
+28 paired rows: bulk throughput 11 proven wins, 0 losses, one crossing
+(93/96 pair wins), CPU/RSS lower 28/28, echo p50 16/16 and p99 medians 14/16,
+wire 12/16 split. Scaling verifies 384 trials / 32 paired rows: all 32
+throughput rows proven wins (1.324-3.883, 248/256 pair wins), p50/CPU/RSS
+32/32, p99 29/32 and wire 16/16. Retained costs remain explicit: rtt20_loss1
+plain/no-congestion crossing, 16/28 production wire losses, 2/16 echo p99 and
+3/32 scaling p99 median costs.
+
+Next close QUIC rate10/FEC-wire gaps, FEC adaptation/service qualification,
+enabled-pacing CPU/tail, FEC-off wire, expanded security, lifecycle/platform
+and current-platform reference gates in ACCEPTANCE.md. See
+[stock-Go adaptive evidence](../evidence/kcp_leadership/2026-12-20/stock-go-adaptive/README.md).
+
 ## Adaptive congestion probing checkpoint (2026-12-20)
 
 Congestion avoidance now probes by delay while smoothed RTT stays near the

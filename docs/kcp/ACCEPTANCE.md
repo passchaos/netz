@@ -38,7 +38,7 @@ performance, service, security and resource gates remain required.
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; current default-path comparisons and automatic adaptation/service qualification remain open |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Gate passes: compact authenticated datagrams use the full 1247-byte payload budget at MTU 1280 (legacy 1236) with exact 1280-byte wire verification; bounded key-confirmation/update, authenticated duplicate replies and interruptible waits verified; concurrent stream polling preserves active reader batches; 288-burst comparative qualification against pinned kcp-go across six link conditions and 64/1024/1240-byte payloads passes with 1247 versus 1240 capacity, explicit native queue 2048/4 MiB configuration and all raw receipts/resources checked |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go packet/handshake vectors across all suites implemented; real authenticated UDP all-suite FEC on/off stream/OOB delivery and tamper rejection verified; expanded production security gates pending |
-| Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 qualification required; Windows/macOS work deferred by the user |
+| Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 production, scaling and QUIC matrices qualified; remaining expanded lifecycle/platform, security, service and reference gates pending; Windows/macOS work deferred by the user |
 
 ## Required performance evidence
 
@@ -975,3 +975,22 @@ service, enabled-pacing CPU/tail, FEC-off wire, expanded security,
 lifecycle/platform and current-platform reference performance gates remain
 open. Evidence is under
 [adaptive-congestion](../evidence/kcp_leadership/2026-12-20/adaptive-congestion/README.md).
+
+## Stock-Go adaptive requalification checkpoint (2026-12-20)
+
+The adaptive congestion default is requalified against pinned stock kcp-go at
+matched startup 1/2. The independent production checker verifies 448 transfers
+/ 28 paired rows with zero failures: bulk throughput is 11 proven wins, 0
+losses and one crossing row (93/96 pair wins), with native lower CPU and RSS
+in 28/28 rows, echo p50 lower in 16/16 rows and p99 medians lower in 14/16;
+wire is lower in 12 and higher in 16 rows. The independent scaling checker
+verifies 384 trials / 32 paired rows with zero failures: all 32 throughput
+rows are proven wins (1.324-3.883, 248/256 pair wins), p50/CPU/RSS medians are
+lower on 32/32 rows, p99 on 29/32 and wire splits 16/16. Fixed production
+`1be3a2c0...` and scaling `e0918e1e...` binaries and manifests are recorded.
+Retained costs include the crossing rtt20_loss1 plain/no-congestion bulk row,
+16/28 wire losses, 2/16 echo p99 and 3/32 scaling p99 median costs. QUIC
+rate10/FEC-wire gaps and FEC adaptation/service, enabled-pacing CPU/tail,
+FEC-off wire, expanded security, lifecycle/platform and current-platform
+reference gates remain open. Evidence is under
+[stock-go-adaptive](../evidence/kcp_leadership/2026-12-20/stock-go-adaptive/README.md).
