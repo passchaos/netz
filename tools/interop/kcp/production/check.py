@@ -26,12 +26,23 @@ def check(path, qualification):
                     for pair in range(1,result['requested_pairs']+1):
                         for implementation in ['netz','kcp-go']:
                             expected.add((condition,mode,payload,fec=='on',congestion=='on',pair,implementation))
+    startup = None
+    if 'native_startup' in result:
+        if result.get('reference_startup') != run.startup_records.DEFAULT:
+            raise ValueError('stock Go startup policy differs from the reference fixture')
+        configured = result['native_startup']
+        startup = run.startup_records.requested(None if configured is None else [
+            configured['initial_window'], configured['slow_start_threshold']])
     actual = set()
     for trial in result['trials']:
         identity = tuple(trial[key] for key in ['condition','mode','payload','fec','congestion','pair','implementation'])
         if identity in actual:
             raise ValueError(f'duplicate transfer: {identity}')
         actual.add(identity)
+        if 'native_startup' in result:
+            values = run.startup_records.peer_records(path.parent, trial, startup)
+            if values != trial.get('congestion_startup_configs'):
+                raise ValueError(f'raw startup policy mismatch: {identity}')
         if 'native_fec_policy' in result:
             name=f"{trial['condition']}-{trial['mode']}-{trial['payload']}-r{trial['pair']}-{trial['protocol']}"
             if set(trial.get('fec_policies',{}))!={'client','server'}:raise ValueError('missing FEC policy records')

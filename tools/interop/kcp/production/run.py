@@ -18,6 +18,9 @@ spec.loader.exec_module(udp)
 resource_spec = importlib.util.spec_from_file_location('kcp_peer_resources',ROOT/'scaling/resources.py')
 peer_resources = importlib.util.module_from_spec(resource_spec)
 resource_spec.loader.exec_module(peer_resources)
+startup_spec = importlib.util.spec_from_file_location('startup_records', ROOT/'congestion/records.py')
+startup_records = importlib.util.module_from_spec(startup_spec)
+startup_spec.loader.exec_module(startup_records)
 
 def validate_rate(trial, rate, burst):
     expected = None if rate == 0 else {
@@ -74,6 +77,7 @@ def main():
     parser.add_argument('--write-rate',type=int,default=0)
     parser.add_argument('--write-burst',type=int,default=0)
     parser.add_argument('--native-fec-policy',nargs=4,type=int,metavar=('GROUP_MS','RETAINED_MS','MIN_DATA','GAP_MS'))
+    parser.add_argument('--native-startup',nargs=2,type=int,metavar=('INITIAL_WINDOW','SLOW_START_THRESHOLD'))
     args = parser.parse_args()
     if not 1<=args.pairs<=64 or (args.bulk_bytes is not None and not 1<=args.bulk_bytes<=1073741824):
         parser.error('invalid pairs or bulk size')
@@ -81,6 +85,13 @@ def main():
         parser.error('invalid rate/burst')
     try: requested_policy=udp.fec_policy.requested(args.native_fec_policy)
     except ValueError as error: parser.error(str(error))
+    try: requested_startup = startup_records.requested(args.native_startup)
+    except ValueError as error: parser.error(str(error))
+    for name in startup_records.ENVIRONMENT:
+        os.environ.pop(name, None)
+    if requested_startup is not None:
+        for name, value in zip(startup_records.ENVIRONMENT, args.native_startup):
+            os.environ[name] = str(value)
     os.environ['NETZ_KCP_WRITE_RATE']=str(args.write_rate)
     os.environ['NETZ_KCP_WRITE_BURST']=str(args.write_burst)
     allowed_cpus = sorted(os.sched_getaffinity(0))
@@ -106,9 +117,12 @@ def main():
     if native_manifest and native_manifest['binary_sha256']!=hashlib.sha256(binaries['netz'].read_bytes()).hexdigest():
         parser.error('native source manifest does not match fixed binary')
     sources = [ROOT/'bench_peer.zig',ROOT/'native/peer.zig',ROOT/'native/transport.zig',ROOT/'protection/peer.zig',ROOT/'protection/policy.py',ROOT/'benchmark.py',ROOT/'scaling/resources.py',Path(__file__).resolve(),Path(__file__).resolve().parent/'reference/main.go']
+    sources.extend([ROOT/'congestion/peer.zig',ROOT/'congestion/records.py'])
     runner_commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     result = {'schema':2,'source_commit':native_manifest['source_commit'] if native_manifest else runner_commit,'runner_source_commit':runner_commit,'native_build':native_manifest,
               'native_fec_policy':requested_policy,'reference_fec_policy':{'full_groups_only':True,'skip_parity_gap_ms':500,'retained_group_distance':3,'retention_expiry':'group distance, no elapsed-time age bound'},
+              'native_startup':requested_startup,'reference_startup':startup_records.DEFAULT,
+              'startup_scope':'explicit native policy; stock Go retains its standard one/two startup',
               'binary_sha256':{key:hashlib.sha256(value.read_bytes()).hexdigest() for key,value in binaries.items()},
               'reference_build':manifest,'benchmark_sources':{str(p.relative_to(Path.cwd())):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
               'runtime_sources':native_manifest['runtime_sources'] if native_manifest else {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src/kcp').rglob('*.zig'))},
@@ -151,6 +165,7 @@ def main():
                             try:
                                 record = udp.trial(binaries[implementation],args.output,condition,mode,payload,total,iterations if mode=='echo' else 1,warmup if mode=='echo' else 0,pair,protocol,cpus,resource_collector=peer_resources.wait_peers,native_fec_policy=requested_policy,require_fec_policy=True)
                                 record.update(identity)
+                                record['congestion_startup_configs']=startup_records.peer_records(args.output,record,requested_startup)
                                 validate_rate(record,args.write_rate,args.write_burst)
                                 if any(not resource['process_peak_rss_kib'] or resource['rss_samples']<=0 for resource in record['resources'].values()):
                                     raise ValueError('missing executable-verified peer RSS samples')

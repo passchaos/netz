@@ -687,14 +687,19 @@ pacing/adaptation, current-platform and official-ikcp/QUIC requirements.
 The complete strongest-KCP objective stays active.
 
 
-Configurable congestion startup passes 350 Debug and 354 ReleaseFast/official-C
-tests, real authenticated UDP with FEC on/off and 1712 independently checked
+Configurable congestion startup passes 351 Debug and 355 ReleaseFast/official-C
+tests, real authenticated UDP with FEC on/off and 2896 independently checked
 transfers. Core changes are before-first-update and allocation-free; endpoint
 policy is inherited before timers. Standard 1/2 defaults stay fixed. Owner grows
 848 to 864 due to stored startup configuration; all original member changes are
 audited and Peer/Encoder/Context/registry layouts remain unchanged. 10/128
 RTT20 wins versus QUIC are 1.216/1.212, and FEC loss1/burst3/reorder5 wins are
 1.816/1.804/7.014. Both rate10 rows lose, FEC-off loss1 crosses and burst3 loses.
-Default and tuned scaling retain p50/p99/CPU/RSS costs. Full pacing/adaptation
+Both stock-Go profiles win all12 bulk throughput and all26 CPU/RSS rows with
+explicit native startup versus standard Go1/2, retaining14 wire losses each.
+Sixteen-pair followups cross selected default timing/CPU and Go p99 losses;
+tuned N1/plain64 isolated and N1/FEC64 shared p50 costs remain. QUIC retains26
+wire/RSS and10 echo CPU losses per profile. Small configuration/RSS costs remain.
+Full pacing/adaptation, matched-startup reference comparison
 and every existing security/lifecycle/parser/resource/reference requirement
 remain open; this checkpoint does not complete the strongest-KCP objective.

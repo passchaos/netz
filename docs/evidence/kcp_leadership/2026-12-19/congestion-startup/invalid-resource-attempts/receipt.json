@@ -1,0 +1,6 @@
+{
+  "command_module": "tools/interop/kcp/production/quic/resources.py",
+  "result": "module has no CLI entry point; invocation exits without producing JSON",
+  "benchmark_effect": "none; all original transfers and resource observations are intact",
+  "replacement_auditor": "docs/evidence/kcp_leadership/2026-12-19/congestion-startup/quic_resource_audit.py"
+}

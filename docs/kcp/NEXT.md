@@ -3,13 +3,18 @@
 ## Configurable congestion startup checkpoint (2026-12-19)
 
 Core startup can be configured before the first update; runtime endpoints inherit
-the policy on both peer roles. Standard 1/2 values remain the default. Debug350,
-ReleaseFast/official-C354, authenticated echo and 1712 audited transfers pass.
+the policy on both peer roles. Standard 1/2 values remain the default. Debug351,
+ReleaseFast/official-C355, authenticated echo and 2896 audited transfers pass.
 10/128 establishes RTT20 throughput ratios 1.216/1.212 versus QUIC, and FEC
 loss1/burst3/reorder5 wins 1.816/1.804/7.014. Rate10 remains 0.733/0.561 losses,
-FEC-off loss1 crosses and burst3 loses. Default and policy scaling retain
-p50/p99/CPU/RSS costs; Owner adds 16 aligned bytes while other hot types stay
-fixed. No tuned default or strongest-KCP claim follows.
+FEC-off loss1 crosses and burst3 loses. Both eight-pair stock-Go matrices win
+all12 bulk throughput and all26 CPU/RSS rows, with explicit native startup versus
+standard Go1/2; this is not a matched-startup comparison. Sixteen-pair followups
+cross the selected default p50/p99/CPU and Go p99 losses. Tuned N1/plain64
+isolated and N1/FEC64 shared p50 losses remain, as do small RSS costs and both
+profiles'14 Go wire losses. QUIC retains26 wire/RSS losses and10 echo CPU losses
+per profile. Owner adds16 aligned bytes while other hot types stay fixed.
+No tuned default or strongest-KCP claim follows.
 
 Next add and qualify pacing/bottleneck adaptation with matched startup, retaining
 all current scaling/service/security/lifecycle/parser/resource/reference gates.

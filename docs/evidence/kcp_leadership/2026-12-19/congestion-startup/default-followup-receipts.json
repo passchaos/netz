@@ -1,0 +1,148 @@
+{
+  "group": "default",
+  "scope": "targeted sixteen-pair followup; primary full matrices remain retained",
+  "stages": [
+    {
+      "stage": "default-followup-n1-p64-fecon",
+      "command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/scaling/compare_native.py",
+        "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-baseline-scaling",
+        "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-candidate-scaling",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--counts",
+        "1",
+        "--payloads",
+        "64",
+        "--fec",
+        "on",
+        "--shapes",
+        "native_shared",
+        "native_isolated",
+        "--cpus",
+        "1",
+        "2",
+        "--output",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n1-p64-fecon"
+      ],
+      "startup_environment": {},
+      "driver_exit_code": 0,
+      "checker_exit_code": 0,
+      "checker_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n1-p64-fecon/results.json",
+        "--qualification"
+      ],
+      "raw_audit_exit_code": 0,
+      "raw_audit_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n1-p64-fecon/results.json"
+      ],
+      "resources_exit_code": 0,
+      "resources_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n1-p64-fecon/results.json"
+      ]
+    },
+    {
+      "stage": "default-followup-n8-p64-fecon",
+      "command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/scaling/compare_native.py",
+        "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-baseline-scaling",
+        "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-candidate-scaling",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--counts",
+        "8",
+        "--payloads",
+        "64",
+        "--fec",
+        "on",
+        "--shapes",
+        "native_isolated",
+        "--cpus",
+        "1",
+        "2",
+        "--output",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n8-p64-fecon"
+      ],
+      "startup_environment": {},
+      "driver_exit_code": 0,
+      "checker_exit_code": 0,
+      "checker_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n8-p64-fecon/results.json",
+        "--qualification"
+      ],
+      "raw_audit_exit_code": 0,
+      "raw_audit_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n8-p64-fecon/results.json"
+      ],
+      "resources_exit_code": 0,
+      "resources_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n8-p64-fecon/results.json"
+      ]
+    },
+    {
+      "stage": "default-followup-n256-p1024-fecoff",
+      "command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/scaling/compare_native.py",
+        "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-baseline-scaling",
+        "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-candidate-scaling",
+        "--pairs",
+        "16",
+        "--iterations",
+        "100",
+        "--counts",
+        "256",
+        "--payloads",
+        "1024",
+        "--fec",
+        "off",
+        "--shapes",
+        "native_isolated",
+        "--cpus",
+        "1",
+        "2",
+        "--output",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n256-p1024-fecoff"
+      ],
+      "startup_environment": {},
+      "driver_exit_code": 0,
+      "checker_exit_code": 0,
+      "checker_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/scaling/check_native.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n256-p1024-fecoff/results.json",
+        "--qualification"
+      ],
+      "raw_audit_exit_code": 0,
+      "raw_audit_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n256-p1024-fecoff/results.json"
+      ],
+      "resources_exit_code": 0,
+      "resources_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-16/instance-wake-boundary/paired_resources.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/default-followup-n256-p1024-fecoff/results.json"
+      ]
+    }
+  ]
+}

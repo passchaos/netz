@@ -1,0 +1,7 @@
+{
+  "command": "python3 tools/interop/kcp/production/quic/check.py quic-10-64/results.json",
+  "error": "recorded source unavailable or changed: src/kcp/session.zig",
+  "cause": "Later uncommitted pacing edits changed runtime files after the fixed-image build. The published startup revision matches every recorded production source hash.",
+  "resolution": "Add the exact published revision as a strict hash-checked historical source, without weakening the checker.",
+  "historical_patch_note": "Original runtime_patch ends in an incomplete hunk; exact published revision is the authoritative recoverable source."
+}

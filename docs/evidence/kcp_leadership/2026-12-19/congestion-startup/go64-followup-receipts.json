@@ -1,0 +1,55 @@
+{
+  "group": "go64",
+  "scope": "targeted sixteen-pair followup; primary full matrices remain retained",
+  "stages": [
+    {
+      "stage": "go-10-64-followup-rtt20-echo",
+      "command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/production/run.py",
+        "/nav_env/project-z/netz/zig-out/bin/netz-kcp-startup-candidate-production",
+        "/nav_env/project-z/netz/zig-out/bin/kcp-go-production-baseline",
+        "--native-startup",
+        "10",
+        "64",
+        "--pairs",
+        "16",
+        "--conditions",
+        "rtt20",
+        "--cases",
+        "echo",
+        "--fec",
+        "off",
+        "--congestion",
+        "on",
+        "--cpus",
+        "4",
+        "5",
+        "6",
+        "--output",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/go-10-64-followup-rtt20-echo"
+      ],
+      "startup_environment": {},
+      "driver_exit_code": 0,
+      "checker_exit_code": 0,
+      "checker_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/tools/interop/kcp/production/check.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/go-10-64-followup-rtt20-echo/results.json",
+        "--qualification"
+      ],
+      "raw_audit_exit_code": 0,
+      "raw_audit_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/once-capacity/audit_raw.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/go-10-64-followup-rtt20-echo/results.json"
+      ],
+      "resources_exit_code": 0,
+      "resources_command": [
+        "/home/passchaos/.venv/bin/python3",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-17/fec-coding-cost/stock-go-resources.py",
+        "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/go-10-64-followup-rtt20-echo/results.json"
+      ]
+    }
+  ]
+}

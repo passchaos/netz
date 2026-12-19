@@ -1,0 +1,76 @@
+{
+  "result": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/congestion-startup/policy-followup-n64-p1024-fecoff/results.json",
+  "pairs": 16,
+  "ratio_direction": "candidate/reference throughput; reference/candidate for lower-is-better metrics",
+  "resource_scope": "process lifetime, including setup and close/drain; executable-verified RSS",
+  "rows": [
+    {
+      "count": 64,
+      "payload": 1024,
+      "fec": false,
+      "shape": "native_isolated",
+      "metrics": {
+        "throughput_mib_s": {
+          "ratio": 1.006562329763284,
+          "wins": 9,
+          "ci95": [
+            0.9839739665543237,
+            1.0238222631064904
+          ],
+          "reference_median": 57.18449101915057,
+          "candidate_median": 58.88623113002355
+        },
+        "p50_ms": {
+          "ratio": 1.0157416205507073,
+          "wins": 9,
+          "ci95": [
+            0.9918064624441338,
+            1.123257145790327
+          ],
+          "reference_median": 1.0093475,
+          "candidate_median": 1.0030375
+        },
+        "p99_ms": {
+          "ratio": 0.9801478394475587,
+          "wins": 8,
+          "ci95": [
+            0.8013651523404342,
+            1.1998795039580274
+          ],
+          "reference_median": 1.993404,
+          "candidate_median": 2.2503505
+        },
+        "cpu_s": {
+          "ratio": 1.0111287683927497,
+          "wins": 13,
+          "ci95": [
+            1.0044087271153186,
+            1.0775862757822994
+          ],
+          "reference_median": 0.209452,
+          "candidate_median": 0.205503
+        },
+        "rss_kib": {
+          "ratio": 0.9994088145978195,
+          "wins": 6,
+          "ci95": [
+            0.992181947405828,
+            1.0009505703422052
+          ],
+          "reference_median": 16830.0,
+          "candidate_median": 16900.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9999828933119588,
+          "wins": 7,
+          "ci95": [
+            0.9999401947037241,
+            1.0000190829497662
+          ],
+          "reference_median": 2.2388219451904297,
+          "candidate_median": 2.23888916015625
+        }
+      }
+    }
+  ]
+}
