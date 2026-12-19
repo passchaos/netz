@@ -33,7 +33,7 @@ performance, service, security and resource gates remain required.
 | ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core and authenticated UDP integration tested |
 | Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Core setters, partial stream reads and committed-prefix deadline APIs implemented; expanded pressure gates pending |
 | Application write rate | Exact per-instance application-byte budget, atomic messages, partial prefixes, dynamic configuration and interruptible waits | Integer bucket, optional instance store and real UDP deadline/cancel/abort/shutdown/remote-close/isolation tests implemented; fixed stock-Go six-link bulk 384 and loopback echo 128 qualifications pass; cap/scheduling differences and bandwidth gaps remain explicit |
-| Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Initial tests; expanded audit pending |
+| Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Expanded core/runtime audit passes: atomic malformed batches, receive/encoder/decoder allocation-failure recovery, bounded receive/ACK/datagram queues and authenticated malformed records; production lifecycle/platform matrix pending |
 | Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; expanded lifecycle/platform gates pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; current default-path comparisons and automatic adaptation/service qualification remain open |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; bounded key-confirmation retries, simultaneous-update recovery, authenticated duplicate replies and interruptible waits verified; full comparative qualification pending |
@@ -845,3 +845,19 @@ RSS/wire gaps. The complete strongest-KCP objective remains active; remaining
 bottleneck adaptation, enabled-pacing CPU/tail, FEC-off wire, security,
 lifecycle, parser/resource and current-platform gates stay open. Evidence is
 under [matched-startup](../evidence/kcp_leadership/2026-12-19/matched-startup/README.md).
+
+## Parser and allocation-failure boundary checkpoint (2026-12-19)
+
+Receive input now promotes contiguous data before recording its ACK, so an
+allocation failure cannot leave an ACK for data stuck in the receive buffer;
+malformed multi-segment batches are validated atomically before any state
+change. FEC encoder storage reservation precedes group/policy updates, and new
+decoder groups store their first shard before evicting or appending cached
+groups, preserving existing recovery state on allocation failure. Debug381 and
+ReleaseFast/official-C385 tests, the public authenticated FEC echo and all
+audited hot layouts pass: Peer4992/Owner880/Encoder184/Context3584/Node64/
+Registry48 keep every original member offset. No wire/frame/profile format
+changes or default promotion are introduced, and this checkpoint makes no
+performance claim. Full production lifecycle/platform, FEC adaptation/service,
+security, current-platform and reference performance gates remain open. Evidence
+is under [parser-boundaries](../evidence/kcp_leadership/2026-12-19/parser-boundaries/README.md).

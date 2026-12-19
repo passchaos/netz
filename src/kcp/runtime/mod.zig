@@ -18,6 +18,7 @@ test {
     _ = @import("waiters/mod.zig");
     _ = @import("socket_wait_test.zig");
     _ = @import("runtime_test.zig");
+    _ = @import("boundary_test.zig");
     _ = @import("concurrency_test.zig");
     _ = @import("lifecycle_test.zig");
     _ = @import("close_test.zig");

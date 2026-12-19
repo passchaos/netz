@@ -56,8 +56,10 @@ pub fn input(k: anytype, packet: []const u8) !void {
                         }
                     }
                     if (h.sequence != k.receive_next) k.reordered_input = true;
-                    k.acks.appendAssumeCapacity(.{ .sequence = h.sequence, .timestamp = h.timestamp });
+                    // Promote before recording the ACK so an allocation failure
+                    // cannot acknowledge data that remains stuck in the buffer.
                     try state.promote(k);
+                    k.acks.appendAssumeCapacity(.{ .sequence = h.sequence, .timestamp = h.timestamp });
                 }
             },
             .window_ask => k.probe |= 2,

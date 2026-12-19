@@ -19,6 +19,7 @@ test {
     _ = handshake;
     _ = runtime;
     _ = @import("session_test.zig");
+    _ = @import("receive_test.zig");
     _ = @import("ack_test.zig");
     _ = @import("configure_test.zig");
     _ = @import("congestion/startup_test.zig");

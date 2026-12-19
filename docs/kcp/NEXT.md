@@ -1,5 +1,25 @@
 # KCP goal continuation
 
+## Parser and allocation-failure boundary checkpoint (2026-12-19)
+
+Receive input now promotes contiguous segments before recording their ACK, so
+an allocation failure cannot acknowledge data that remains stuck in the
+receive buffer. Malformed multi-segment batches are still validated atomically
+before any state change, including ACKs that would retire sent data. FEC
+encoder `push` reserves coding storage before updating pending group/policy
+history, and new decoder groups store their first shard before evicting or
+appending cached groups, preserving cached recovery state on allocation
+failure. Debug381 and ReleaseFast/official-C385 tests, the public authenticated
+FEC echo and all audited hot layouts pass; Peer4992/Owner880/Encoder184/
+Context3584/Node64/Registry48 retain every original member offset. No wire,
+frame, profile or default policy changes and no performance claim follow.
+
+Next close the remaining production lifecycle/platform, FEC adaptation/service,
+security, current-platform and reference performance gates, including the
+matched-startup QUIC impaired-link/wire gaps, enabled-pacing CPU/tail costs,
+bottleneck adaptation and FEC-off wire overhead in ACCEPTANCE.md. See
+[parser boundary evidence](../evidence/kcp_leadership/2026-12-19/parser-boundaries/README.md).
+
 ## Matched-startup reference comparison checkpoint (2026-12-19)
 
 The scaling harness now accepts `--native-startup INITIAL_WINDOW

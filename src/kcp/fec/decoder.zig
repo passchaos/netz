@@ -116,9 +116,13 @@ pub const Decoder = struct {
                 break;
             }
         }
+        var created = false;
         if (found == null) {
             var fresh = try Group.initShared(self.allocator, h, @as(usize, self.config.max_payload) + 2, now, self.shared_codec);
             errdefer fresh.deinit();
+            // Store the first shard before evicting cached groups or inserting
+            // the entry, so allocation and validation failures preserve them.
+            try fresh.store(h, shard);
             while (self.groups.items.len >= self.config.max_groups or self.retained_bytes + fresh.retained > self.config.max_retained_bytes) {
                 var victim: usize = 0;
                 for (self.groups.items, 0..) |g, i| {
@@ -135,12 +139,13 @@ pub const Decoder = struct {
             self.groups.appendAssumeCapacity(fresh);
             found = self.groups.items.len - 1;
             if (self.newest == null or packet.diff(h.group, self.newest.?) > 0) self.newest = h.group;
+            created = true;
         }
         const index = found.?;
         const g = &self.groups.items[index];
         if (h.data != g.data or h.parity != g.parity) return error.InvalidFecGroup;
-        const duplicate = g.completed or g.physical()[h.index];
-        try g.store(h, shard);
+        const duplicate = if (created) false else g.completed or g.physical()[h.index];
+        if (!created) try g.store(h, shard);
         if (duplicate) self.stats.duplicates += 1;
         const before = self.stats.deliveries;
         // Prompt physical data delivery cannot depend on decode allocation.

@@ -134,6 +134,11 @@ pub const Encoder = struct {
     pub fn push(self: *Encoder, payload: []const u8, now_ms: u32) !void {
         if (payload.len == 0 or payload.len > self.config.max_payload) return error.InvalidFecPayload;
         if (self.parity_ready or self.count == self.config.data_shards) try self.finish();
+        const index = self.count;
+        const shard_len = payload.len + 2;
+        // Reserve coding storage before recording policy or group metadata, so
+        // an allocation failure leaves the pending group and history intact.
+        try self.ensureStorage(shard_len);
         const state = self.policyState();
         state.defer_at = null;
         state.acknowledged.observe(payload);
@@ -144,9 +149,6 @@ pub const Encoder = struct {
             state.last_gap_ms = if (gap > 0) @intCast(gap) else 0;
         }
         state.last_push_at = now_ms;
-        const index = self.count;
-        const shard_len = payload.len + 2;
-        try self.ensureStorage(shard_len);
         const stride = self.storage.len / self.codec.data_shards;
         const shard = self.storage[index * stride ..][0..shard_len];
         std.mem.writeInt(u16, shard[0..2], @intCast(shard_len), .little);
