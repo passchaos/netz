@@ -1,0 +1,44 @@
+{
+  "functional_commit": "2013bc79e4",
+  "branch": "kcp-notification-policy",
+  "debug_tests": 400,
+  "release_tests": 404,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "new_fec_tests": 2,
+  "quic_transfers": 312,
+  "quic_paired_rows": 26,
+  "production_transfers": 448,
+  "production_paired_rows": 28,
+  "scaling_trials": 384,
+  "scaling_paired_rows": 32,
+  "failures": 0,
+  "production_binary_sha256": "767c727b64ca45c62f31835c95e74c81cc08a547f7ec6a63731b596e9955a552",
+  "scaling_binary_sha256": "cd41e6db3b157a8c83ecd74b2f8bdf8dc507c2c5b17d3e66b4716fb9ff1e6f47",
+  "hot_layouts_unchanged": true,
+  "hot_layout_sizes": {
+    "Peer": 4992,
+    "Owner": 880,
+    "Encoder": 184,
+    "Context": 3584,
+    "Node": 64,
+    "Registry": 48
+  },
+  "postpull": {
+    "commit": "2013bc79e4",
+    "checks": {
+      "debug": 0,
+      "release": 0,
+      "layout": 0,
+      "quic_checker": 0,
+      "production_checker": 0,
+      "scaling_checker": 0
+    }
+  },
+  "production_source_changed": true,
+  "fec_adaptation_changed": true,
+  "wire_format_changed": false,
+  "fec_default_config_changed": false,
+  "industry_leadership_claim": false,
+  "full_goal_status": "active"
+}

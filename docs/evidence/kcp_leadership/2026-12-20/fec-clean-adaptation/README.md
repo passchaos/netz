@@ -110,3 +110,15 @@ python3 tools/interop/kcp/production/check.py docs/evidence/kcp_leadership/2026-
 python3 tools/interop/kcp/scaling/run.py zig-out/bin/netz-kcp-fec-clean-scaling zig-out/bin/kcp-go-scaling-adaptive-reference --output docs/evidence/kcp_leadership/2026-12-20/fec-clean-adaptation/results-scaling --native-startup 1 2
 python3 tools/interop/kcp/scaling/check.py docs/evidence/kcp_leadership/2026-12-20/fec-clean-adaptation/results-scaling/results.json --qualification
 ```
+
+## Publication verification
+
+The checkpoint commit `2013bc79e4` was pulled (already up to date), reverified
+after pull with Debug 400/400 plus public echo (`postpull-verify-debug.log`),
+ReleaseFast/official-C 404/404 plus public echo
+(`postpull-verify-release.log`), unchanged hot layouts
+(`postpull-layout.log`), and all three independent checkers
+(`postpull-quic-check.log`, `postpull-production-check.log`,
+`postpull-scaling-check.log`), and pushed. `postpull-receipts.json` and
+`publication.json` record the complete receipt; `git-pull.log` and
+`git-push.log` retain the remote branch sequence.
