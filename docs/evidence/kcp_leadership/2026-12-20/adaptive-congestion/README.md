@@ -99,3 +99,14 @@ python3 docs/evidence/kcp_leadership/2026-12-20/adaptive-congestion/build_peers.
 python3 tools/interop/kcp/production/quic/run.py zig-out/bin/netz-kcp-adaptive-production zig-out/bin/netz-kcp-pacingfast-qualified-quic-bench --pairs 8 --conditions loopback rtt20 rtt20_loss1 rtt20_rate10 rtt20_burst3 rtt20_reorder5 --native-startup 1 2 --output docs/evidence/kcp_leadership/2026-12-20/adaptive-congestion/results
 python3 tools/interop/kcp/production/quic/check.py docs/evidence/kcp_leadership/2026-12-20/adaptive-congestion/results/results.json
 ```
+
+## Publication verification
+
+The checkpoint commit `f148dff938` was pulled (already up to date), reverified
+after pull with Debug 398/398 plus public echo (`postpull-verify-debug.log`),
+ReleaseFast/official-C 402/402 plus public echo
+(`postpull-verify-release.log`), unchanged hot layouts
+(`postpull-layout.log`) and the independent QUIC checker 312 transfers / 26
+rows (`postpull-check.log`), and pushed. `postpull-receipts.json` and
+`publication.json` record the complete receipt; `git-pull.log` and
+`git-push.log` retain the remote branch sequence.
