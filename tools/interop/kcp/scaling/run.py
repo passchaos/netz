@@ -17,6 +17,8 @@ spec=importlib.util.spec_from_file_location('fec_policy',Path(__file__).resolve(
 fec_policy=importlib.util.module_from_spec(spec);spec.loader.exec_module(fec_policy)
 spec=importlib.util.spec_from_file_location('pacing_policy',Path(__file__).resolve().parents[1]/'pacing/policy.py')
 pacing_policy=importlib.util.module_from_spec(spec);spec.loader.exec_module(pacing_policy)
+spec=importlib.util.spec_from_file_location('startup_records',Path(__file__).resolve().parents[1]/'congestion/records.py')
+startup_records=importlib.util.module_from_spec(spec);spec.loader.exec_module(startup_records)
 
 def checksum(count,iterations,payload):
     total=0
@@ -25,7 +27,7 @@ def checksum(count,iterations,payload):
         total+=sum(sum(sequence.to_bytes(8,'little')+template[8:]) for sequence in range(iterations))
     return total
 
-def trial(binaries,out,version,count,iterations,payload,fec,pair,cpus,executors,native_fec_policy=None,require_fec_policy=False,native_pacing_rate=None,require_pacing_policy=False):
+def trial(binaries,out,version,count,iterations,payload,fec,pair,cpus,executors,native_fec_policy=None,require_fec_policy=False,native_pacing_rate=None,require_pacing_policy=False,native_startup=None,require_startup=False):
     port=production.udp.free_ports()[1]
     logs={role:out/f'n{count}-p{payload}-fec{int(fec)}-r{pair}-{version}-{role}.log' for role in ['server','client']}
     processes={};handles={};resources={}
@@ -35,6 +37,9 @@ def trial(binaries,out,version,count,iterations,payload,fec,pair,cpus,executors,
             command=['taskset','-c',str(cpu),str(binaries['go' if version=='go' else 'native']),role,str(port),str(count),str(iterations),str(payload),str(int(fec)),str(int(version=='native_shared')),str(executors)]
             environment=fec_policy.environment(os.environ,native_fec_policy,version!='go' and fec)
             environment=pacing_policy.environment(environment,native_pacing_rate if version!='go' else None)
+            environment={key:value for key,value in environment.items() if key not in startup_records.ENVIRONMENT}
+            if version!='go' and native_startup is not None:
+                environment.update({name:str(native_startup[key]) for name,key in zip(startup_records.ENVIRONMENT,['initial_window','slow_start_threshold'])})
             processes[role]=subprocess.Popen(command,stdout=handles[role],stderr=subprocess.STDOUT,env=environment)
             if role=='server':time.sleep(0.1)
         deadline=time.monotonic()+180
@@ -54,6 +59,9 @@ def trial(binaries,out,version,count,iterations,payload,fec,pair,cpus,executors,
     for policy in policies.values():
         fec_policy.validate(policy,native_fec_policy,fec,count,native=version!='go',required=require_fec_policy)
     paced={role:pacing_policy.record(path,native_pacing_rate,count,require_pacing_policy) for role,path in logs.items()} if version!='go' else {}
+    startup={role:startup_records.record(path,count) for role,path in logs.items()}
+    for value in startup.values():
+        startup_records.validate(value,native_startup,version!='go',count)
     expected=checksum(count,iterations,payload)
     for role,record in records.items():
         if (record['protocol'],record['role'],record['connections'],record['iterations'],record['payload_bytes'],record['total_bytes'],record['checksum'])!=(version,role,count,iterations,payload,count*iterations*payload,expected):raise ValueError(f'invalid completed identity: {record}')
@@ -64,6 +72,7 @@ def trial(binaries,out,version,count,iterations,payload,fec,pair,cpus,executors,
             'aggregate_mib_s':count*iterations*payload*1e9/client['elapsed_ns']/1048576}
     if require_fec_policy or native_fec_policy is not None or any(p is not None for p in policies.values()): result['fec_policies']=policies
     if paced and (require_pacing_policy or any(p is not None for p in paced.values())): result['pacing_policies']=paced
+    if require_startup or native_startup is not None or any(value is not None for value in startup.values()): result['startup_configs']=startup
     return result
 
 def summary(trials):
@@ -95,12 +104,16 @@ def main():
     parser.add_argument('--fec',nargs='+',choices=['off','on'],default=['off','on']);parser.add_argument('--pairs',type=int,default=8);parser.add_argument('--iterations',type=int,default=100)
     parser.add_argument('--native-fec-policy',nargs=4,type=int,metavar=('GROUP_MS','RETAINED_MS','MIN_DATA','GAP_MS'))
     parser.add_argument('--native-pacing-rate',type=int,help='Enable native pacing; zero derives rate from congestion')
+    parser.add_argument('--native-startup',nargs=2,type=int,metavar=('INITIAL_WINDOW','SLOW_START_THRESHOLD'))
     parser.add_argument('--cpus',nargs=2,type=int);parser.add_argument('--executors',type=int,default=1);args=parser.parse_args()
     if not 1<=args.pairs<=64 or not 1<=args.iterations<=10000 or any(not 1<=n<=1024 for n in args.counts) or any(not 8<=p<=32768 for p in args.payloads):parser.error('invalid workload')
     try: requested_policy=fec_policy.requested(args.native_fec_policy)
     except ValueError as error: parser.error(str(error))
     try: pacing_policy.validate_rate(args.native_pacing_rate)
     except ValueError as error: parser.error(str(error))
+    try: requested_startup=startup_records.requested(args.native_startup)
+    except ValueError as error: parser.error(str(error))
+    for name in startup_records.ENVIRONMENT: os.environ.pop(name,None)
     allowed=sorted(os.sched_getaffinity(0));cpus=args.cpus or allowed[-2:]
     if len(set(cpus))!=2 or not set(cpus)<=set(allowed):parser.error('two distinct allowed CPUs required')
     if args.output.exists() and any(args.output.iterdir()):parser.error('new or empty output required')
@@ -120,8 +133,10 @@ def main():
             'ack_fec_scope':{'native':'data and window control; pure ACKs use AEAD without FEC','kcp_go':'all ARQ output including ACKs'},
             'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'binary_sha256':{k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in binaries.items()},
             'native_pacing_rate':args.native_pacing_rate,
-            'reference_build':manifest,'sources':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path(__file__),Path(__file__).with_name('resources.py'),Path(__file__).with_name('native.zig'),Path(__file__).parent/'reference/main.go',Path(fec_policy.__file__),Path(pacing_policy.__file__)]},
+            'reference_build':manifest,'sources':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path(__file__),Path(__file__).with_name('resources.py'),Path(__file__).with_name('native.zig'),Path(__file__).parent/'reference/main.go',Path(fec_policy.__file__),Path(pacing_policy.__file__),Path(__file__).resolve().parents[1]/'congestion/peer.zig',Path(startup_records.__file__)]},
             'load_before':os.getloadavg(),'trials':[],'failures':[]}
+    if requested_startup is not None:
+        result.update(native_startup=requested_startup,reference_startup=startup_records.DEFAULT,startup_scope='explicit native policy; stock Go retains its standard one/two startup')
     for count in args.counts:
         for payload in args.payloads:
             for fec_value in args.fec:
@@ -131,7 +146,7 @@ def main():
                     for version in order:
                         print(f'RUN n={count} p={payload} fec={fec_value} r={pair} {version}',flush=True)
                         try:
-                            record=trial(binaries,args.output,version,count,args.iterations,payload,fec_value=='on',pair,cpus,args.executors,requested_policy,True,native_pacing_rate=args.native_pacing_rate if version!='go' else None,require_pacing_policy=version!='go' and args.native_pacing_rate is not None)
+                            record=trial(binaries,args.output,version,count,args.iterations,payload,fec_value=='on',pair,cpus,args.executors,requested_policy,True,native_pacing_rate=args.native_pacing_rate if version!='go' else None,require_pacing_policy=version!='go' and args.native_pacing_rate is not None,native_startup=requested_startup,require_startup=requested_startup is not None)
                             result['trials'].append(record);print(f"PASS {record['aggregate_mib_s']:.3f} MiB/s",flush=True)
                         except Exception as exc:
                             result['failures'].append({'count':count,'payload':payload,'fec':fec_value,'pair':pair,'version':version,'error':str(exc)});print(f'FAIL {exc}',flush=True)

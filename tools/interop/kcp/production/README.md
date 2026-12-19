@@ -73,6 +73,13 @@ public `SetBucket` and waits after enqueue. This scheduling difference is
 recorded and must remain explicit. Native atomic messages also require a burst
 large enough for the whole message; this benchmark uses streams.
 
+`--native-startup INITIAL_WINDOW SLOW_START_THRESHOLD` selects the explicit
+native congestion startup policy (stock Go retains its standard 1/2). Every
+native connection verifies its inherited startup before READY and each peer
+emits a raw policy record; the independent checker matches those records to
+the request and rejects forged or unexpected stock-Go receipts. This allows a
+matched-startup comparison with stock Go without changing the default 1/2.
+
 Pinned `juju/ratelimit v1.0.2` documents up to 1% rate quantization error in
 `NewBucketWithRate`. For example, requesting 1048576 bytes/s selects one byte
 every 953 ns, or about 1049317.943 bytes/s (+0.07076%). Native uses exact integer

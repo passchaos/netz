@@ -62,6 +62,14 @@ Rows also record total sent UDP bytes from both peers per client application
 byte, including setup/drain. Controlled environment variables are removed for
 default/Go/non-FEC trials, so ambient policy cannot alter qualification.
 
+`--native-startup INITIAL_WINDOW SLOW_START_THRESHOLD` selects the explicit
+native congestion startup policy (stock Go retains its standard 1/2). The
+runner strips ambient `NETZ_KCP_INITIAL_CWND`/`NETZ_KCP_INITIAL_SSTHRESH` and
+records the requested policy plus actual per-peer receipts, where each process
+verifies every established connection and reports its verified connection
+count. The independent checker validates those raw records against the request
+and rejects forged startup metadata or unexpected stock-Go receipts.
+
 `compare_native.py --baseline-fec-policy ... --candidate-fec-policy ...` can
 compare two policies on the same fixed executable. Preserve their differences:
 native defaults protect partial groups at 5 ms; a 500/500/10/500 experiment

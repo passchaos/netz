@@ -16,6 +16,11 @@ def main():
     if args.qualification and (not {1,8,64,256}<=set(r['counts']) or not {64,1024}<=set(r['payloads']) or not {'off','on'}<=set(r['fec_profiles'])):raise ValueError('qualification needs the complete connection/payload/FEC matrix')
     if r['schema']>=2 and r.get('rss_source')!='proc_status_VmHWM_after_exec':raise ValueError('invalid process RSS provenance')
     expected={(count,payload,fec=='on',pair,version) for count in r['counts'] for payload in r['payloads'] for fec in r['fec_profiles'] for pair in range(1,r['pairs']+1) for version in ['native_shared','native_isolated','go']}
+    startup=None
+    if 'native_startup' in r:
+        if r.get('reference_startup')!=scaling.startup_records.DEFAULT:raise ValueError('stock Go startup policy differs from the reference fixture')
+        configured=r['native_startup']
+        startup=scaling.startup_records.requested(None if configured is None else [configured['initial_window'],configured['slow_start_threshold']])
     actual=set()
     for trial in r['trials']:
         key=tuple(trial[k] for k in ['count','payload','fec','pair','version'])
@@ -24,8 +29,13 @@ def main():
         if r['schema']>=3:
             name=f"n{trial['count']}-p{trial['payload']}-fec{int(trial['fec'])}-r{trial['pair']}-{trial['version']}"
             if set(trial['records'])!={'client','server'} or set(trial['resources'])!={'client','server'} or set(trial.get('fec_policies',{}))!={'client','server'}:raise ValueError('missing peer or FEC policy record')
+            if 'native_startup' in r and set(trial.get('startup_configs',{}))!={'client','server'}:raise ValueError('missing startup policy record')
             for role in ['client','server']:
                 path=args.result.parent/f'{name}-{role}.log'
+                if 'native_startup' in r:
+                    actual_startup=scaling.startup_records.record(path,trial['count'])
+                    if actual_startup!=trial['startup_configs'][role]:raise ValueError('raw startup policy mismatch')
+                    scaling.startup_records.validate(actual_startup,startup,trial['version']!='go',trial['count'])
                 if 'pacing_policies' in trial or r.get('native_pacing_rate') is not None:
                     actual_pacing=scaling.pacing_policy.record(path,r.get('native_pacing_rate') if trial['version']!='go' else None,trial['count'],trial['version']!='go' and r.get('native_pacing_rate') is not None)
                     if actual_pacing!=trial.get('pacing_policies',{}).get(role):raise ValueError('raw pacing policy mismatch')

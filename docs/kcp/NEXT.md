@@ -1,5 +1,37 @@
 # KCP goal continuation
 
+## Matched-startup reference comparison checkpoint (2026-12-19)
+
+The scaling harness now accepts `--native-startup INITIAL_WINDOW
+SLOW_START_THRESHOLD`, strips ambient startup environment variables, records
+the requested policy and validates actual per-peer receipts with the verified
+connection count; production and QUIC harnesses already supported the same.
+Tooling tests pass (4 records + 7 scaling policy tests), and independent
+checkers plus raw receipt audits verify 1112 transfers / 2224 receipts:
+production stock-Go 416, scaling stock-Go 384 and QUIC 312, all at native
+startup 1/2 matched to stock Go 1/2. Default startup remains 1/2 and no tuned
+policy is promoted.
+
+Matched-startup production native/Go throughput is 7 wins/1 loss/4 crossing
+with CPU/RSS 26/26 wins, p50 11/0/3, p99 3/0/11 and wire 10/12/4; bulk
+loopback wins 2.084/1.964, RTT20 plain crosses 1.010 and FEC loses 0.977,
+burst3 1.040/1.314, loss1 0.969/1.317, rate10 1.175/1.190 and reorder5
+1.168/1.955. Matched-startup scaling has throughput 30/0/2, p50 32/32, p99
+22/0/10, CPU/RSS 32/32 and wire 16/16; N256 shared plain/FEC throughput is
+1.947/1.845 with CPU 1.671/1.612 and RSS 2.709/2.576. Matched-startup QUIC
+(1/2, default pacing disabled) wins loopback 2.452/1.822 and reorder5
+1.099/2.116 but loses RTT20 0.343/0.330, burst3 0.365/0.501, loss1
+0.335/0.529 crossing and rate10 0.678/0.574, with 2/4 and 2/3/1 throughput
+counts. Retained costs: production RTT20 FEC 0.977 and 12 wire losses,
+scaling 16/16 wire split, QUIC impaired-link/RSS/wire gaps. The strongest-KCP
+objective remains active.
+
+Next close the matched-startup QUIC impaired-link and wire gaps, remaining
+enabled-pacing CPU/tail costs, bottleneck adaptation, FEC-off wire and every
+original security, lifecycle, parser/resource and current-platform requirement
+in ACCEPTANCE.md. See
+[matched-startup evidence](../evidence/kcp_leadership/2026-12-19/matched-startup/README.md).
+
 ## Pacing hot-path overhead checkpoint (2026-12-19)
 
 Optional pacing now admits a full-credit empty queue without a clock read or

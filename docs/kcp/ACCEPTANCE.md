@@ -820,3 +820,28 @@ gaps, bottleneck adaptation, matched-startup reference comparison and every
 existing security/lifecycle/parser/resource/current-platform requirement remain
 open; this checkpoint does not complete the strongest-KCP objective. Evidence
 is under [pacing-overhead](../evidence/kcp_leadership/2026-12-19/pacing-overhead/README.md).
+
+## Matched-startup reference comparison checkpoint (2026-12-19)
+
+The scaling harness now accepts `--native-startup` and validates actual
+per-peer receipts with the verified connection count; production and QUIC
+harnesses already supported the same. Tooling tests pass (4 records + 7
+scaling policy tests), and independent checkers plus raw receipt audits verify
+1112 transfers/2224 receipts: stock-Go production 416, scaling 384 and QUIC
+312, all at matched native startup 1/2. Default startup remains 1/2.
+
+Matched-startup production native/Go throughput is 7 wins/1 loss/4 crossing
+with CPU/RSS 26/26, p50 11/0/3, p99 3/0/11 and wire 10/12/4; bulk loopback
+2.084/1.964, RTT20 1.010 crossing/0.977 FEC loss, burst3 1.040/1.314, loss1
+0.969/1.317, rate10 1.175/1.190 and reorder5 1.168/1.955. Matched-startup
+scaling has throughput 30/0/2, p50 32/32, p99 22/0/10, CPU/RSS 32/32 and wire
+16/16; N256 shared plain/FEC throughput is 1.947/1.845 with CPU 1.671/1.612
+and RSS 2.709/2.576. Matched-startup QUIC (1/2, default pacing disabled) wins
+loopback 2.452/1.822 and reorder5 1.099/2.116, loses RTT20 0.343/0.330,
+burst3 0.365/0.501, loss1 0.335/0.529 crossing and rate10 0.678/0.574, with
+2/4 plain and 2/3/1 FEC throughput counts. Retained costs: production RTT20
+FEC 0.977 and 12 wire losses, scaling 16/16 wire split, QUIC impaired-link/
+RSS/wire gaps. The complete strongest-KCP objective remains active; remaining
+bottleneck adaptation, enabled-pacing CPU/tail, FEC-off wire, security,
+lifecycle, parser/resource and current-platform gates stay open. Evidence is
+under [matched-startup](../evidence/kcp_leadership/2026-12-19/matched-startup/README.md).

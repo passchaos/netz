@@ -117,6 +117,32 @@ class PolicyTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'bounds'):
             policy.validate(policy.expected(requested, True, 1), requested, True, 1, required=True)
 
+    def test_requested_startup_requires_matching_raw_receipts(self):
+        startup = checker.scaling.startup_records
+        configured = startup.requested([10, 64])
+        for trial in self.result['trials']:
+            count = trial['count']
+            actual = None if trial['version'] == 'go' else {**configured, 'verified_connections': count}
+            trial['startup_configs'] = dict.fromkeys(['client', 'server'], actual)
+            if trial['version'] != 'go':
+                for role in ['client', 'server']:
+                    path = self.log(trial['fec'], trial['version'], role)
+                    path.write_text(path.read_text() + json.dumps({'congestion_startup': actual}) + '\n')
+        self.result.update(native_startup=configured, reference_startup=startup.DEFAULT)
+        self.check()
+        forged = copy.deepcopy(self.result)
+        forged['trials'][0]['startup_configs']['client']['slow_start_threshold'] = 128
+        with self.assertRaisesRegex(ValueError, 'raw startup'):
+            self.check(forged)
+        forged = copy.deepcopy(self.result)
+        forged['native_startup']['slow_start_threshold'] = 128
+        with self.assertRaisesRegex(ValueError, 'actual native startup'):
+            self.check(forged)
+        forged = copy.deepcopy(self.result)
+        forged['reference_startup']['slow_start_threshold'] = 3
+        with self.assertRaisesRegex(ValueError, 'stock Go startup'):
+            self.check(forged)
+
 
 if __name__ == '__main__':
     unittest.main()

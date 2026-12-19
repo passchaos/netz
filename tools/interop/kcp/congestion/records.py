@@ -16,7 +16,7 @@ def requested(value):
     return dict(initial_window=window, slow_start_threshold=threshold)
 
 
-def record(path):
+def record(path, count=1):
     entries = [json.loads(line) for line in path.read_text().splitlines() if line.startswith("{")]
     found = [v for v in entries if "congestion_startup" in v]
     if not found:
@@ -27,12 +27,12 @@ def record(path):
     if set(value) != {*DEFAULT, "verified_connections"} or any(type(v) is not int for v in value.values()):
         raise ValueError("malformed startup receipt")
     requested([value["initial_window"], value["slow_start_threshold"]])
-    if value["verified_connections"] != 1:
-        raise ValueError("startup must be verified on the actual connection")
+    if value["verified_connections"] != count:
+        raise ValueError("startup verified connection count differs")
     return value
 
 
-def validate(value, policy, native):
+def validate(value, policy, native, count=1):
     if not native:
         if value is not None:
             raise ValueError("unexpected startup receipt from stock Go")
@@ -40,13 +40,13 @@ def validate(value, policy, native):
     # Older frozen native images do not report this optional feature.
     if value is None and policy is None:
         return
-    if value != {**(policy or DEFAULT), "verified_connections": 1}:
+    if value != {**(policy or DEFAULT), "verified_connections": count}:
         raise ValueError("actual native startup differs from the explicit request")
 
 
-def peer_records(directory, trial, policy):
+def peer_records(directory, trial, policy, count=1):
     name = f"{trial['condition']}-{trial['mode']}-{trial['payload']}-r{trial['pair']}-{trial['protocol']}"
-    values = {role: record(directory / f"{name}-{role}.log") for role in ("client", "server")}
+    values = {role: record(directory / f"{name}-{role}.log", count) for role in ("client", "server")}
     for value in values.values():
-        validate(value, policy, trial["implementation"] == "netz")
+        validate(value, policy, trial["implementation"] == "netz", count)
     return values

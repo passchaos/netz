@@ -41,6 +41,13 @@ class StartupReceipts(unittest.TestCase):
             path.write_text(json.dumps(valid) + "\n")
             with self.assertRaises(ValueError):
                 records.record(path)
+            self.assertEqual(records.record(path, 2), valid["congestion_startup"])
+            records.validate(valid["congestion_startup"], records.requested([10, 64]), True, 2)
+            with self.assertRaises(ValueError):
+                records.validate(valid["congestion_startup"], records.requested([10, 64]), True, 1)
+            records.validate(None, None, True, 2)
+            with self.assertRaises(ValueError):
+                records.validate(None, records.requested([10, 64]), True, 2)
 
 
 if __name__ == "__main__":
