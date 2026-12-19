@@ -174,3 +174,9 @@ costs, QUIC rate10/burst3 and FEC-off wire gaps, add bottleneck adaptation,
 and continue every original security, lifecycle, parser/resource,
 matched-startup reference and current-platform requirement in
 [ACCEPTANCE.md](../../../../kcp/ACCEPTANCE.md) and [PACING.md](../../../../kcp/PACING.md).
+
+The functional commit `d2873eb96ac2c372295574c8df4ca815c3579256` was pulled,
+reverified after pull with Debug371/public FEC echo, ReleaseFast/official-C375
+and exact qualified images, and pushed with verification commit
+`1712ef7c7a64acc86f6881958a291b35e7ac00de`; `publication.json` records the
+complete receipt.

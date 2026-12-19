@@ -1,0 +1,44 @@
+{
+  "functional_commit": "d2873eb96ac2c372295574c8df4ca815c3579256",
+  "verification_commit": "1712ef7c7a64acc86f6881958a291b35e7ac00de",
+  "remote_branch": "kcp-notification-policy",
+  "debug_tests": 371,
+  "release_and_official_c_tests": 375,
+  "focused_tests": 58,
+  "layout_unchanged_from_previous_pacing_checkpoint": true,
+  "audited_stages": 13,
+  "audited_transfers": 4272,
+  "raw_peer_receipts": 8544,
+  "postpull": {
+    "commit": "d2873eb96ac2c372295574c8df4ca815c3579256",
+    "checks": {
+      "debug": 0,
+      "release": 0
+    },
+    "loaded_runtime_identical": true,
+    "binaries": {
+      "production": {
+        "qualified_sha256": "f72dd76b4b4173caa682a20a41e82e0b79f7d0c82fa30ca52a2c80fc2a83a6fb",
+        "rebuilt_sha256": "f72dd76b4b4173caa682a20a41e82e0b79f7d0c82fa30ca52a2c80fc2a83a6fb",
+        "full_file_identical": true,
+        "loaded_runtime_identical": true
+      },
+      "scaling": {
+        "qualified_sha256": "9e1adf4cbc4300911f7d70ca405553ddd7f24df4c3adbe51e6b609eaa16e3244",
+        "rebuilt_sha256": "9e1adf4cbc4300911f7d70ca405553ddd7f24df4c3adbe51e6b609eaa16e3244",
+        "full_file_identical": true,
+        "loaded_runtime_identical": true
+      }
+    }
+  },
+  "final_images": {
+    "production_sha256": "f72dd76b4b4173caa682a20a41e82e0b79f7d0c82fa30ca52a2c80fc2a83a6fb",
+    "scaling_sha256": "9e1adf4cbc4300911f7d70ca405553ddd7f24df4c3adbe51e6b609eaa16e3244",
+    "quic_bench_sha256": "4f8f80be426fffc7bb9f9560993271161800433ef04fb293241c9b3cc713cedd"
+  },
+  "default_pacing": {
+    "enabled": false
+  },
+  "no_default_promotion": true,
+  "full_goal_status": "active"
+}
