@@ -1,0 +1,2 @@
+usage: check_native.py [-h] result
+check_native.py: error: unrecognized arguments: --qualification

@@ -1,0 +1,1650 @@
+{
+  "purpose": "diagnostic repeats; no performance qualification",
+  "binary_sha256": "7c402012ebbb302b536adcca26facaccaa6286ff22797f9e993e5e63ee44d2dc",
+  "attempts": [
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 1,
+      "error": "rtt20_rate10-bulk-32768-r3-native_fec_cc client failed: {\"echo_interval_ms\":0}\n{\"notification_policy\":\"broadcast\"}\n{\"datagram_workload\":false}\n{\"congestion_startup\":{\"initial_window\":10,\"slow_start_threshold\":128,\"verified_connections\":1}}\n{\"pacing\":{\"enabled\":true,\"max_bytes_per_second\":0,\"burst_packets\":10,\"queue_packets\":64,\"max_queue_delay_ms\":10,\"verified_connections\":1}}\n{\"datagram_capability\":false}\n{\"fec_policy\":{\"max_group_age_ms\":5,\"max_retained_age_ms\":100,\"min_parity_data_shards\":1,\"skip_parity_gap_ms\":0,\"verified_connections\":1}}\n{\"pacing_failure\":{\"operation\":\"read\",\"error\":\"Timeout\",\"current_ms\":39685934,\"cwnd\":4,\"send_una\":253,\"send_next\":294,\"receive_next\":1,\"pending\":141,\"rtt_ms\":6789,\"rto_ms\":35949,\"queued\":5,\"blocked_ns\":0,\"plan_rate\":942,\"plan_at_ns\":39668549012859,\"actual_at_ns\":39685186033180,\"plan_credit_bytes\":5818,\"actual_credit_bytes\":0,\"sent\":491,\"charged_bytes\":623636,\"retransmits\":25}}\n{\"pacing_first_segment\":{\"sequence\":253,\"transmissions\":2,\"timestamp\":39668544,\"resend_at\":39682150}}\nerror: Timeout\n",
+      "wall_seconds": 56.73899775600148
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 1,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25894,
+            "sent_datagrams": 450,
+            "received_bytes": 564720,
+            "received_datagrams": 449,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 499971415,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 580080,
+            "sent_datagrams": 461,
+            "received_bytes": 25210,
+            "received_datagrams": 438,
+            "kcp_retransmits": 24
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.010763,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4428,
+            "rss_samples": 107
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.008504,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3876,
+            "rss_samples": 109
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 33640,
+          "server": 58116,
+          "relay": 48713
+        },
+        "relay": {
+          "seen": [
+            461,
+            450
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24377,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 1.0000571732685957,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 1.2321389029966667
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 2,
+      "completed_trial": {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "protocol": "native_fec_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_fec_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 26468,
+            "sent_datagrams": 458,
+            "received_bytes": 745686,
+            "received_datagrams": 601,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_fec_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 1774640286,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 842966,
+            "sent_datagrams": 677,
+            "received_bytes": 26468,
+            "received_datagrams": 458,
+            "kcp_retransmits": 29
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.013916,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4452,
+            "rss_samples": 231
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0064719999999999995,
+            "system_s": 0.00645,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4068,
+            "rss_samples": 233
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 59783,
+          "server": 34332,
+          "relay": 45262
+        },
+        "relay": {
+          "seen": [
+            677,
+            458
+          ],
+          "dropped": [
+            76,
+            0
+          ],
+          "queue_dropped": [
+            76,
+            0
+          ],
+          "burst_dropped": [
+            0,
+            0
+          ],
+          "peak_queued_bytes": 81744,
+          "bandwidth_bytes_s": 1250000,
+          "queue_limit_bytes": 81920,
+          "burst_every": 0,
+          "burst_length": 0,
+          "burst_phase": 0,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": true
+        },
+        "throughput_mib_s": 0.28174723854995365,
+        "fec_policies": {
+          "server": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          },
+          "client": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          }
+        }
+      },
+      "wall_seconds": 2.5087097290015663
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 2,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25723,
+            "sent_datagrams": 447,
+            "received_bytes": 560880,
+            "received_datagrams": 446,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 1877771755,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 576240,
+            "sent_datagrams": 458,
+            "received_bytes": 25039,
+            "received_datagrams": 435,
+            "kcp_retransmits": 21
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.01345,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4420,
+            "rss_samples": 241
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.01009,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3880,
+            "rss_samples": 243
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 57614,
+          "server": 54087,
+          "relay": 42010
+        },
+        "relay": {
+          "seen": [
+            458,
+            447
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24320,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 0.26627304339232644,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 2.599954418001289
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 3,
+      "error": "rtt20_rate10-bulk-32768-r3-native_fec_cc client failed: {\"echo_interval_ms\":0}\n{\"notification_policy\":\"broadcast\"}\n{\"datagram_workload\":false}\n{\"congestion_startup\":{\"initial_window\":10,\"slow_start_threshold\":128,\"verified_connections\":1}}\n{\"pacing\":{\"enabled\":true,\"max_bytes_per_second\":0,\"burst_packets\":10,\"queue_packets\":64,\"max_queue_delay_ms\":10,\"verified_connections\":1}}\n{\"datagram_capability\":false}\n{\"fec_policy\":{\"max_group_age_ms\":5,\"max_retained_age_ms\":100,\"min_parity_data_shards\":1,\"skip_parity_gap_ms\":0,\"verified_connections\":1}}\n{\"pacing_failure\":{\"operation\":\"read\",\"error\":\"Timeout\",\"current_ms\":39747646,\"cwnd\":1,\"send_una\":219,\"send_next\":294,\"receive_next\":1,\"pending\":154,\"rtt_ms\":3382,\"rto_ms\":21382,\"queued\":24,\"blocked_ns\":39751982929419,\"plan_rate\":473,\"plan_at_ns\":39741225047079,\"actual_at_ns\":39747625069699,\"plan_credit_bytes\":5146,\"actual_credit_bytes\":0,\"sent\":477,\"charged_bytes\":605716,\"retransmits\":27}}\n{\"pacing_first_segment\":{\"sequence\":219,\"transmissions\":2,\"timestamp\":39729841,\"resend_at\":39742682}}\nerror: Timeout\n",
+      "wall_seconds": 50.68933737099724
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 3,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25935,
+            "sent_datagrams": 451,
+            "received_bytes": 564819,
+            "received_datagrams": 451,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 631814767,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 580179,
+            "sent_datagrams": 463,
+            "received_bytes": 25251,
+            "received_datagrams": 439,
+            "kcp_retransmits": 24
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.010988,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4432,
+            "rss_samples": 119
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.008726,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3900,
+            "rss_samples": 122
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 34665,
+          "server": 42656,
+          "relay": 38821
+        },
+        "relay": {
+          "seen": [
+            463,
+            451
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24377,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 0.7913711836368016,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 1.3682004549991689
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 4,
+      "completed_trial": {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "protocol": "native_fec_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_fec_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 26123,
+            "sent_datagrams": 452,
+            "received_bytes": 755857,
+            "received_datagrams": 607,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_fec_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 656343979,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 853137,
+            "sent_datagrams": 683,
+            "received_bytes": 26123,
+            "received_datagrams": 452,
+            "kcp_retransmits": 29
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.011913,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4448,
+            "rss_samples": 123
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.005215,
+            "system_s": 0.005188,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4056,
+            "rss_samples": 125
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 40553,
+          "server": 45731,
+          "relay": 40877
+        },
+        "relay": {
+          "seen": [
+            683,
+            452
+          ],
+          "dropped": [
+            76,
+            0
+          ],
+          "queue_dropped": [
+            76,
+            0
+          ],
+          "burst_dropped": [
+            0,
+            0
+          ],
+          "peak_queued_bytes": 81915,
+          "bandwidth_bytes_s": 1250000,
+          "queue_limit_bytes": 81920,
+          "burst_every": 0,
+          "burst_length": 0,
+          "burst_phase": 0,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": true
+        },
+        "throughput_mib_s": 0.7617956681217609,
+        "fec_policies": {
+          "server": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          },
+          "client": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          }
+        }
+      },
+      "wall_seconds": 1.3912432750003063
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 4,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25935,
+            "sent_datagrams": 451,
+            "received_bytes": 564819,
+            "received_datagrams": 451,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 630787615,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 580179,
+            "sent_datagrams": 463,
+            "received_bytes": 25251,
+            "received_datagrams": 439,
+            "kcp_retransmits": 24
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.010617999999999999,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4436,
+            "rss_samples": 120
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.008484,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3904,
+            "rss_samples": 122
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 35269,
+          "server": 35129,
+          "relay": 58272
+        },
+        "relay": {
+          "seen": [
+            463,
+            451
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24377,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 0.7926598241786976,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 1.352302849998523
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 5,
+      "completed_trial": {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "protocol": "native_fec_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_fec_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 26515,
+            "sent_datagrams": 459,
+            "received_bytes": 757252,
+            "received_datagrams": 611,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_fec_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 1720795420,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 850692,
+            "sent_datagrams": 684,
+            "received_bytes": 26515,
+            "received_datagrams": 459,
+            "kcp_retransmits": 31
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.012086999999999999,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4452,
+            "rss_samples": 227
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.010968,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4064,
+            "rss_samples": 229
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 50350,
+          "server": 54791,
+          "relay": 42146
+        },
+        "relay": {
+          "seen": [
+            684,
+            459
+          ],
+          "dropped": [
+            73,
+            0
+          ],
+          "queue_dropped": [
+            73,
+            0
+          ],
+          "burst_dropped": [
+            0,
+            0
+          ],
+          "peak_queued_bytes": 81915,
+          "bandwidth_bytes_s": 1250000,
+          "queue_limit_bytes": 81920,
+          "burst_every": 0,
+          "burst_length": 0,
+          "burst_phase": 0,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": true
+        },
+        "throughput_mib_s": 0.2905633024058142,
+        "fec_policies": {
+          "server": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          },
+          "client": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          }
+        }
+      },
+      "wall_seconds": 2.4444688750008936
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 5,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25837,
+            "sent_datagrams": 449,
+            "received_bytes": 563440,
+            "received_datagrams": 448,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 1738272142,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 578800,
+            "sent_datagrams": 460,
+            "received_bytes": 25153,
+            "received_datagrams": 437,
+            "kcp_retransmits": 23
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.010766,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4424,
+            "rss_samples": 229
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.007892999999999999,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3876,
+            "rss_samples": 230
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 33635,
+          "server": 40306,
+          "relay": 50813
+        },
+        "relay": {
+          "seen": [
+            460,
+            449
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24320,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 0.28764195658380404,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 2.4606120190001093
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 6,
+      "completed_trial": {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "protocol": "native_fec_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_fec_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 26421,
+            "sent_datagrams": 457,
+            "received_bytes": 725160,
+            "received_datagrams": 584,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_fec_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 1570126581,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 821160,
+            "sent_datagrams": 659,
+            "received_bytes": 26421,
+            "received_datagrams": 457,
+            "kcp_retransmits": 19
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.015155,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4444,
+            "rss_samples": 211
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.003961,
+            "system_s": 0.007961,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4056,
+            "rss_samples": 213
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 53665,
+          "server": 46682,
+          "relay": 43397
+        },
+        "relay": {
+          "seen": [
+            659,
+            457
+          ],
+          "dropped": [
+            75,
+            0
+          ],
+          "queue_dropped": [
+            75,
+            0
+          ],
+          "burst_dropped": [
+            0,
+            0
+          ],
+          "peak_queued_bytes": 81744,
+          "bandwidth_bytes_s": 1250000,
+          "queue_limit_bytes": 81920,
+          "burst_every": 0,
+          "burst_length": 0,
+          "burst_phase": 0,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": true
+        },
+        "throughput_mib_s": 0.3184456629487505,
+        "fec_policies": {
+          "server": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          },
+          "client": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          }
+        }
+      },
+      "wall_seconds": 2.3031341149981017
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 6,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25894,
+            "sent_datagrams": 450,
+            "received_bytes": 564720,
+            "received_datagrams": 449,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 499961100,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 580080,
+            "sent_datagrams": 461,
+            "received_bytes": 25210,
+            "received_datagrams": 438,
+            "kcp_retransmits": 24
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.012452,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4428,
+            "rss_samples": 107
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.007737999999999999,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3936,
+            "rss_samples": 109
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 56948,
+          "server": 38913,
+          "relay": 56406
+        },
+        "relay": {
+          "seen": [
+            461,
+            450
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24377,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 1.0000778060533109,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 1.2389371789977304
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 7,
+      "completed_trial": {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "protocol": "native_fec_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_fec_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 26123,
+            "sent_datagrams": 452,
+            "received_bytes": 767377,
+            "received_datagrams": 616,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_fec_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 666697200,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 856977,
+            "sent_datagrams": 686,
+            "received_bytes": 26123,
+            "received_datagrams": 452,
+            "kcp_retransmits": 29
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.012499999999999999,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4448,
+            "rss_samples": 123
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.012022,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4060,
+            "rss_samples": 125
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 51726,
+          "server": 59982,
+          "relay": 42755
+        },
+        "relay": {
+          "seen": [
+            686,
+            452
+          ],
+          "dropped": [
+            70,
+            0
+          ],
+          "queue_dropped": [
+            70,
+            0
+          ],
+          "burst_dropped": [
+            0,
+            0
+          ],
+          "peak_queued_bytes": 81915,
+          "bandwidth_bytes_s": 1250000,
+          "queue_limit_bytes": 81920,
+          "burst_every": 0,
+          "burst_length": 0,
+          "burst_phase": 0,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": true
+        },
+        "throughput_mib_s": 0.749965651573158,
+        "fec_policies": {
+          "server": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          },
+          "client": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          }
+        }
+      },
+      "wall_seconds": 1.4082637440005783
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 7,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25666,
+            "sent_datagrams": 446,
+            "received_bytes": 559600,
+            "received_datagrams": 445,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 19312677037,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 574960,
+            "sent_datagrams": 457,
+            "received_bytes": 24982,
+            "received_datagrams": 434,
+            "kcp_retransmits": 20
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.041892,
+            "system_s": 0.000556,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4420,
+            "rss_samples": 1943
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.014863,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3900,
+            "rss_samples": 1945
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 35451,
+          "server": 43144,
+          "relay": 43142
+        },
+        "relay": {
+          "seen": [
+            457,
+            446
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24320,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 0.025889730307304366,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 20.035491025999363
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "rate": 0,
+      "seed_pair": 3,
+      "attempt": 8,
+      "completed_trial": {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "protocol": "native_fec_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_fec_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 26877,
+            "sent_datagrams": 465,
+            "received_bytes": 805800,
+            "received_datagrams": 647,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_fec_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 6124916162,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 897960,
+            "sent_datagrams": 719,
+            "received_bytes": 26877,
+            "received_datagrams": 465,
+            "kcp_retransmits": 23
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.012395,
+            "system_s": 0.0061909999999999995,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4444,
+            "rss_samples": 656
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.0,
+            "system_s": 0.015978,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4040,
+            "rss_samples": 658
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 47260,
+          "server": 57748,
+          "relay": 51177
+        },
+        "relay": {
+          "seen": [
+            719,
+            465
+          ],
+          "dropped": [
+            72,
+            0
+          ],
+          "queue_dropped": [
+            72,
+            0
+          ],
+          "burst_dropped": [
+            0,
+            0
+          ],
+          "peak_queued_bytes": 81868,
+          "bandwidth_bytes_s": 1250000,
+          "queue_limit_bytes": 81920,
+          "burst_every": 0,
+          "burst_length": 0,
+          "burst_phase": 0,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": true
+        },
+        "throughput_mib_s": 0.08163377045094646,
+        "fec_policies": {
+          "server": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          },
+          "client": {
+            "max_group_age_ms": 5,
+            "max_retained_age_ms": 100,
+            "min_parity_data_shards": 1,
+            "skip_parity_gap_ms": 0,
+            "verified_connections": 1
+          }
+        }
+      },
+      "wall_seconds": 6.8485662050006795
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "rate": 1250000,
+      "seed_pair": 5,
+      "attempt": 8,
+      "completed_trial": {
+        "condition": "rtt20_burst3",
+        "pair": 5,
+        "protocol": "native_cc",
+        "mode": "bulk",
+        "payload": 32768,
+        "records": {
+          "server": {
+            "protocol": "native_cc",
+            "role": "server",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 0,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 25894,
+            "sent_datagrams": 450,
+            "received_bytes": 564720,
+            "received_datagrams": 449,
+            "kcp_retransmits": 0
+          },
+          "client": {
+            "protocol": "native_cc",
+            "role": "client",
+            "mode": "bulk",
+            "iterations": 1,
+            "warmup": 0,
+            "payload_bytes": 32768,
+            "total_bytes": 524288,
+            "checksum": 66839800,
+            "elapsed_ns": 499809531,
+            "p50_ns": 0,
+            "p99_ns": 0,
+            "sent_bytes": 580080,
+            "sent_datagrams": 461,
+            "received_bytes": 25210,
+            "received_datagrams": 438,
+            "kcp_retransmits": 24
+          }
+        },
+        "resources": {
+          "client": {
+            "exit_code": 0,
+            "user_s": 0.011678,
+            "system_s": 0.0,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 4420,
+            "rss_samples": 107
+          },
+          "server": {
+            "exit_code": 0,
+            "user_s": 0.003565,
+            "system_s": 0.005271,
+            "max_rss_kib": 26104,
+            "process_peak_rss_kib": 3868,
+            "rss_samples": 109
+          }
+        },
+        "write_rate_configs": {
+          "server": null,
+          "client": null
+        },
+        "ports": {
+          "client": 54138,
+          "server": 37300,
+          "relay": 60401
+        },
+        "relay": {
+          "seen": [
+            461,
+            450
+          ],
+          "dropped": [
+            12,
+            12
+          ],
+          "queue_dropped": [
+            0,
+            0
+          ],
+          "burst_dropped": [
+            12,
+            12
+          ],
+          "peak_queued_bytes": 24377,
+          "bandwidth_bytes_s": 0,
+          "queue_limit_bytes": 0,
+          "burst_every": 100,
+          "burst_length": 3,
+          "burst_phase": 5,
+          "reorder_ms": 0.0,
+          "shared_bandwidth": false
+        },
+        "throughput_mib_s": 1.0003810831690603,
+        "fec_policies": {
+          "server": null,
+          "client": null
+        }
+      },
+      "wall_seconds": 1.2316055479968782
+    }
+  ]
+}

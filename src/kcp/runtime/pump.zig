@@ -6,6 +6,29 @@ const crypto = @import("../crypto/mod.zig");
 const admission = @import("admission.zig");
 const Guard = @import("../../internal/mutex_guard.zig").Guard;
 const waiters = @import("waiters/mod.zig");
+const pacing_scheduler = @import("pacing/scheduler.zig");
+
+fn visit(self: *Impl, p: *@import("peer.zig").Peer, now: u64, event: *?types.Event) anyerror!void {
+    self.stats.timer_visits += 1;
+    if (p.status == .draining) {
+        self.remove(p.timer.id);
+        return;
+    }
+    defer p.rescheduleAfterTick(now);
+    if ((p.status == .pending and now - p.started >= self.options.handshake_timeout_ms) or (self.options.idle_timeout_ms > 0 and now - p.last_rx >= self.options.idle_timeout_ms)) {
+        p.reason = .idle;
+        p.status = .draining;
+        p.drain_until = now + self.options.drain_timeout_ms;
+        self.changedPeer(p);
+        if (event.* == null) event.* = .{ .closed = .{ .id = p.timer.id, .reason = .idle } };
+        return;
+    }
+    try p.tick(now);
+    if (try p.finishRemote()) {
+        self.changedPeer(p);
+        if (event.* == null) event.* = .{ .closed = .{ .id = p.timer.id, .reason = p.reason } };
+    }
+}
 
 fn tick(self: *Impl, now: u64) anyerror!?types.Event {
     // Timer work has no received packet's destination. Peers use their saved
@@ -13,27 +36,14 @@ fn tick(self: *Impl, now: u64) anyerror!?types.Event {
     self.operation_source = null;
     try admission.tick(self, now);
     var event: ?types.Event = null;
+    if (self.pacing_timers != null) {
+        const now_ns = types.nowNs(self.io);
+        while (pacing_scheduler.popDue(self, now_ns)) |timer| {
+            try visit(self, self.peers.get(timer.id).?, now, &event);
+        }
+    }
     while (self.timers.popDue(now)) |timer| {
-        const p = self.peers.get(timer.id).?;
-        self.stats.timer_visits += 1;
-        if (p.status == .draining) {
-            self.remove(p.timer.id);
-            continue;
-        }
-        defer p.rescheduleAfterTick(now);
-        if ((p.status == .pending and now - p.started >= self.options.handshake_timeout_ms) or (self.options.idle_timeout_ms > 0 and now - p.last_rx >= self.options.idle_timeout_ms)) {
-            p.reason = .idle;
-            p.status = .draining;
-            p.drain_until = now + self.options.drain_timeout_ms;
-            self.changedPeer(p);
-            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = .idle } };
-            continue;
-        }
-        try p.tick(now);
-        if (try p.finishRemote()) {
-            self.changedPeer(p);
-            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = p.reason } };
-        }
+        try visit(self, self.peers.get(timer.id).?, now, &event);
     }
     return event;
 }
@@ -169,6 +179,12 @@ fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerro
 pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64) !?types.Event {
     return pollImpl(self, deadline, observed, wanted_datagram, true, false, {}, false, {});
 }
+pub fn timerDeadlineNs(self: *const Impl) ?u64 {
+    const ordinary = if (self.timers.first()) |timer| timer.at *| std.time.ns_per_ms else std.math.maxInt(u64);
+    const paced = pacing_scheduler.nextNs(self) orelse std.math.maxInt(u64);
+    const at = @min(ordinary, paced);
+    return if (at == std.math.maxInt(u64)) null else at;
+}
 /// A normal progress wake may already be expired. These callers immediately
 /// reenter lockBefore with their original deadline before inspecting peer state.
 pub fn pollForOperation(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64) !?types.Event {
@@ -232,14 +248,18 @@ fn pollImpl(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wante
     if (self.rx_stage) |stage| if (stage.pool.enabled) @import("udp/reader_dispatch.zig").prepare(self, stage);
     const ns = types.nowNs(self.io);
     var next_ns: u64 = @intCast(deadline.raw.nanoseconds);
-    if (self.timers.first()) |timer| next_ns = @min(next_ns, timer.at *| std.time.ns_per_ms);
+    if (timerDeadlineNs(self)) |at| next_ns = @min(next_ns, at);
     var clients = self.pending.valueIterator();
     while (clients.next()) |p| {
         if (p.*.connected or p.*.failure != null) continue;
         next_ns = @min(next_ns, @as(u64, @intCast(p.*.deadline.raw.nanoseconds)));
         next_ns = @min(next_ns, (p.*.last_sent + 100) *| std.time.ns_per_ms);
     }
-    if (next_ns <= ns) next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns + std.time.ns_per_ms);
+    if (next_ns <= ns) {
+        const paced = pacing_scheduler.nextNs(self);
+        const retry_ns: u64 = if (paced != null and paced.? <= ns) 1 else std.time.ns_per_ms;
+        next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns +| retry_ns);
+    }
     const wait_state: ?*@import("socket_wait.zig").WaitState = if (self.rx_stage) |stage| stage.wait else null;
     const direct_wait = wait_state != null and !wait_state.?.disabled and self.peers.count() + self.pending.count() <= 1;
     if (direct_wait) wait_state.?.beginWait();

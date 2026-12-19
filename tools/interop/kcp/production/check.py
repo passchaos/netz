@@ -39,6 +39,10 @@ def check(path, qualification):
         if identity in actual:
             raise ValueError(f'duplicate transfer: {identity}')
         actual.add(identity)
+        if 'native_pacing_rate' in result:
+            values = run.pacing_policy.peer_records(path.parent, trial, result['native_pacing_rate'])
+            if values != trial.get('pacing_configs'):
+                raise ValueError(f'raw pacing policy mismatch: {identity}')
         if 'native_startup' in result:
             values = run.startup_records.peer_records(path.parent, trial, startup)
             if values != trial.get('congestion_startup_configs'):

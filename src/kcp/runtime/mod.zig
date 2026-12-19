@@ -3,12 +3,14 @@ pub const Endpoint = @import("endpoint.zig").Endpoint;
 pub const Connection = @import("connection.zig").Connection;
 pub const Options = @import("types.zig").Options;
 pub const CongestionStartup = @import("types.zig").CongestionStartup;
+pub const Pacing = @import("types.zig").Pacing;
 pub const NotificationPolicy = @import("types.zig").NotificationPolicy;
 pub const Event = @import("types.zig").Event;
 pub const Stats = @import("types.zig").Stats;
 pub const WriteRateLimit = @import("rates/mod.zig").Config;
 pub const FecPolicy = @import("protection/mod.zig").Policy;
 test {
+    _ = @import("pacing/mod.zig");
     _ = @import("congestion_startup_test.zig");
     _ = @import("ack_boundary_test.zig");
     _ = @import("compact_test.zig");

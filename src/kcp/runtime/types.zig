@@ -3,12 +3,14 @@ const std = @import("std");
 const hs = @import("../handshake/mod.zig");
 pub const NotificationPolicy = enum { broadcast, per_connection };
 pub const CongestionStartup = @import("../congestion/startup.zig").Startup;
+pub const Pacing = @import("pacing/config.zig").Config;
 pub const Options = struct {
     psk: [32]u8,
     key_id: u32 = 0,
     parameters: hs.wire.Parameters = .{},
     /// Per-connection initial window and slow-start threshold, in segments.
     congestion_startup: CongestionStartup = .{},
+    pacing: Pacing = .{},
     max_connections: usize = 128,
     max_pending: usize = 16,
     max_draining: usize = 32,
@@ -41,6 +43,7 @@ pub const Options = struct {
         if (self.parameters.datagrams and (self.max_queued_datagrams == 0 or self.max_queued_datagrams > 65535 or self.max_queued_datagram_bytes == 0 or self.max_queued_datagram_bytes > 64 * 1024 * 1024)) return error.InvalidOptions;
         if (self.max_connections == 0 or self.max_connections > 65535 or self.max_pending == 0 or self.max_pending > self.max_connections or self.max_draining > 65535 or self.handshake_timeout_ms == 0 or self.drain_timeout_ms == 0 or self.send_window == 0 or self.max_send_segments == 0) return error.InvalidOptions;
         try self.congestion_startup.validate(self.send_window);
+        try self.pacing.validate(self.parameters.fec_parity);
     }
 };
 pub const Status = enum { pending, active, closing, draining };

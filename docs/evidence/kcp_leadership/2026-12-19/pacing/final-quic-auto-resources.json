@@ -1,0 +1,1398 @@
+{
+  "result": "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing/final-quic-auto/results.json",
+  "pairs": 8,
+  "verified_transfers": 312,
+  "raw_peer_receipts": 624,
+  "ratio_direction": "native/QUIC throughput; QUIC/native for lower-is-better costs",
+  "resource_scope": "process lifetime CPU and executable-verified peak RSS; setup and close included",
+  "rows": [
+    {
+      "condition": "loopback",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.5495550348535185,
+          "wins": 8,
+          "ci95": [
+            1.513357927595573,
+            1.5705235777815068
+          ],
+          "reference_median": 0.0747635,
+          "candidate_median": 0.048367
+        },
+        "rss_kib": {
+          "ratio": 0.88080093567023,
+          "wins": 0,
+          "ci95": [
+            0.8791157102539982,
+            0.8825503116778628
+          ],
+          "reference_median": 7478.0,
+          "candidate_median": 8492.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9672417176095089,
+          "wins": 0,
+          "ci95": [
+            0.9672417176095089,
+            0.9672712407613316
+          ],
+          "reference_median": 1.0577638149261475,
+          "candidate_median": 1.093587875366211
+        },
+        "throughput_mib_s": {
+          "ratio": 1.7934950367462326,
+          "wins": 8,
+          "ci95": [
+            1.7127658593416186,
+            1.815384680553594
+          ],
+          "reference_median": 85.53946705165384,
+          "candidate_median": 153.4821072363523
+        }
+      }
+    },
+    {
+      "condition": "loopback",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.1920297136771754,
+          "wins": 8,
+          "ci95": [
+            1.1850831790050176,
+            1.2006496952543302
+          ],
+          "reference_median": 0.0747635,
+          "candidate_median": 0.062581
+        },
+        "rss_kib": {
+          "ratio": 0.8751461236399514,
+          "wins": 0,
+          "ci95": [
+            0.8721910112359551,
+            0.8759363295880149
+          ],
+          "reference_median": 7478.0,
+          "candidate_median": 8544.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.7438913687544288,
+          "wins": 0,
+          "ci95": [
+            0.7438333737112257,
+            0.7439029686312392
+          ],
+          "reference_median": 1.0577638149261475,
+          "candidate_median": 1.4219331741333008
+        },
+        "throughput_mib_s": {
+          "ratio": 1.3243502549289976,
+          "wins": 8,
+          "ci95": [
+            1.3035802350418275,
+            1.3310978647818912
+          ],
+          "reference_median": 85.53946705165384,
+          "candidate_median": 112.88080942987781
+        }
+      }
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.1926539050764116,
+          "wins": 8,
+          "ci95": [
+            1.1834351298744883,
+            1.2130338016413966
+          ],
+          "reference_median": 0.017502499999999997,
+          "candidate_median": 0.014613
+        },
+        "rss_kib": {
+          "ratio": 0.871821718953995,
+          "wins": 0,
+          "ci95": [
+            0.8673205988642231,
+            0.8727272727272727
+          ],
+          "reference_median": 6720.0,
+          "candidate_median": 7708.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.7142496592801978,
+          "wins": 0,
+          "ci95": [
+            0.7142496592801978,
+            0.7142496592801978
+          ],
+          "reference_median": 4.421875,
+          "candidate_median": 6.1909375
+        },
+        "p50_ms": {
+          "ratio": 1.3986443115291136,
+          "wins": 8,
+          "ci95": [
+            1.3793588741204066,
+            1.4055513554379522
+          ],
+          "reference_median": 0.0262785,
+          "candidate_median": 0.018783
+        },
+        "p99_ms": {
+          "ratio": 1.4759929982932993,
+          "wins": 5,
+          "ci95": [
+            0.6618152664929619,
+            2.4028553432710478
+          ],
+          "reference_median": 0.042681,
+          "candidate_median": 0.0402645
+        }
+      }
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.169864247616418,
+          "wins": 8,
+          "ci95": [
+            1.1512895853738165,
+            1.1807871003006285
+          ],
+          "reference_median": 0.017502499999999997,
+          "candidate_median": 0.014992499999999999
+        },
+        "rss_kib": {
+          "ratio": 0.8715953893890489,
+          "wins": 0,
+          "ci95": [
+            0.8689119170984456,
+            0.8729545443499983
+          ],
+          "reference_median": 6720.0,
+          "candidate_median": 7710.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.5573499291003624,
+          "wins": 0,
+          "ci95": [
+            0.5573499291003624,
+            0.5573499291003624
+          ],
+          "reference_median": 4.421875,
+          "candidate_median": 7.93375
+        },
+        "p50_ms": {
+          "ratio": 1.3710656828206775,
+          "wins": 8,
+          "ci95": [
+            1.3540734574966184,
+            1.3746471510716152
+          ],
+          "reference_median": 0.0262785,
+          "candidate_median": 0.0191815
+        },
+        "p99_ms": {
+          "ratio": 1.4236259320911229,
+          "wins": 7,
+          "ci95": [
+            1.0793570047817684,
+            1.9150630835648068
+          ],
+          "reference_median": 0.042681,
+          "candidate_median": 0.0299915
+        }
+      }
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 1024,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.104697036325667,
+          "wins": 8,
+          "ci95": [
+            1.0930232558139537,
+            1.1278068749623744
+          ],
+          "reference_median": 0.0187435,
+          "candidate_median": 0.01697
+        },
+        "rss_kib": {
+          "ratio": 0.8735725405886279,
+          "wins": 0,
+          "ci95": [
+            0.8688693856479092,
+            0.8747401247401247
+          ],
+          "reference_median": 6732.0,
+          "candidate_median": 7702.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9565030180765642,
+          "wins": 0,
+          "ci95": [
+            0.9565030180765642,
+            0.9565030180765642
+          ],
+          "reference_median": 2.342890625,
+          "candidate_median": 2.44943359375
+        },
+        "p50_ms": {
+          "ratio": 1.1637985036276661,
+          "wins": 8,
+          "ci95": [
+            1.1561019336662826,
+            1.1755842821676226
+          ],
+          "reference_median": 0.0270745,
+          "candidate_median": 0.023352499999999998
+        },
+        "p99_ms": {
+          "ratio": 1.278181466613846,
+          "wins": 8,
+          "ci95": [
+            1.0438518994458277,
+            1.4851553654547742
+          ],
+          "reference_median": 0.047417,
+          "candidate_median": 0.0365335
+        }
+      }
+    },
+    {
+      "condition": "loopback",
+      "mode": "echo",
+      "payload": 1024,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.0557198095015448,
+          "wins": 8,
+          "ci95": [
+            1.0308967182526616,
+            1.0732558805013452
+          ],
+          "reference_median": 0.0187435,
+          "candidate_median": 0.017783499999999997
+        },
+        "rss_kib": {
+          "ratio": 0.8660833667602621,
+          "wins": 0,
+          "ci95": [
+            0.8639630390143738,
+            0.8684889118102115
+          ],
+          "reference_median": 6732.0,
+          "candidate_median": 7770.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.7374283817345759,
+          "wins": 0,
+          "ci95": [
+            0.7373581217517449,
+            0.7374283817345759
+          ],
+          "reference_median": 2.342890625,
+          "candidate_median": 3.177109375
+        },
+        "p50_ms": {
+          "ratio": 1.1414674789520367,
+          "wins": 8,
+          "ci95": [
+            1.1307235962566844,
+            1.1713575804309644
+          ],
+          "reference_median": 0.0270745,
+          "candidate_median": 0.023616
+        },
+        "p99_ms": {
+          "ratio": 1.0666694881333816,
+          "wins": 4,
+          "ci95": [
+            0.899297333718356,
+            1.495053317535545
+          ],
+          "reference_median": 0.047417,
+          "candidate_median": 0.0408385
+        }
+      }
+    },
+    {
+      "condition": "rtt20",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.875492729307543,
+          "wins": 8,
+          "ci95": [
+            1.8499583878254668,
+            1.925828918387999
+          ],
+          "reference_median": 0.031980999999999996,
+          "candidate_median": 0.0169295
+        },
+        "rss_kib": {
+          "ratio": 0.8803441458330132,
+          "wins": 0,
+          "ci95": [
+            0.8744609487302348,
+            0.8849129593810445
+          ],
+          "reference_median": 7302.0,
+          "candidate_median": 8294.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9644203348519106,
+          "wins": 0,
+          "ci95": [
+            0.9642149953889788,
+            0.964458638634109
+          ],
+          "reference_median": 1.0569515228271484,
+          "candidate_median": 1.096038818359375
+        },
+        "throughput_mib_s": {
+          "ratio": 1.0827038963109694,
+          "wins": 8,
+          "ci95": [
+            1.0818062097172456,
+            1.0856749014111078
+          ],
+          "reference_median": 3.3279367588712647,
+          "candidate_median": 3.602276291486464
+        }
+      }
+    },
+    {
+      "condition": "rtt20",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.3725727022443404,
+          "wins": 8,
+          "ci95": [
+            1.3540488841657812,
+            1.3921425190412668
+          ],
+          "reference_median": 0.031980999999999996,
+          "candidate_median": 0.02325
+        },
+        "rss_kib": {
+          "ratio": 0.8773448489672022,
+          "wins": 0,
+          "ci95": [
+            0.8748801534036433,
+            0.8791526239768898
+          ],
+          "reference_median": 7302.0,
+          "candidate_median": 8316.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.7387737852571068,
+          "wins": 0,
+          "ci95": [
+            0.7387631199698173,
+            0.7389071013482257
+          ],
+          "reference_median": 1.0569515228271484,
+          "candidate_median": 1.4306964874267578
+        },
+        "throughput_mib_s": {
+          "ratio": 0.9710720247856786,
+          "wins": 0,
+          "ci95": [
+            0.9688689089280373,
+            0.972995615859869
+          ],
+          "reference_median": 3.3279367588712647,
+          "candidate_median": 3.2291568207551107
+        }
+      }
+    },
+    {
+      "condition": "rtt20",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.8923884692088464,
+          "wins": 1,
+          "ci95": [
+            0.8485191900876397,
+            0.9769603559227774
+          ],
+          "reference_median": 0.0118155,
+          "candidate_median": 0.013016
+        },
+        "rss_kib": {
+          "ratio": 0.8690228336406184,
+          "wins": 0,
+          "ci95": [
+            0.8684347373894956,
+            0.8704474505723205
+          ],
+          "reference_median": 6690.0,
+          "candidate_median": 7692.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.6834379841800539,
+          "wins": 0,
+          "ci95": [
+            0.6834379841800539,
+            0.6834379841800539
+          ],
+          "reference_median": 4.365104166666667,
+          "candidate_median": 6.386979166666666
+        },
+        "p50_ms": {
+          "ratio": 1.0016176567486004,
+          "wins": 8,
+          "ci95": [
+            1.0007805919144768,
+            1.0018907446188072
+          ],
+          "reference_median": 20.3697565,
+          "candidate_median": 20.337419
+        },
+        "p99_ms": {
+          "ratio": 1.02495348374449,
+          "wins": 6,
+          "ci95": [
+            0.9995669880132388,
+            1.0454209417750016
+          ],
+          "reference_median": 24.754367000000002,
+          "candidate_median": 24.214658
+        }
+      }
+    },
+    {
+      "condition": "rtt20",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.8180873233831265,
+          "wins": 0,
+          "ci95": [
+            0.7649699564887078,
+            0.8768672951414067
+          ],
+          "reference_median": 0.0118155,
+          "candidate_median": 0.014453999999999998
+        },
+        "rss_kib": {
+          "ratio": 0.8676699176587687,
+          "wins": 0,
+          "ci95": [
+            0.8652849740932642,
+            0.8687078360145304
+          ],
+          "reference_median": 6690.0,
+          "candidate_median": 7710.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.5282531278560398,
+          "wins": 0,
+          "ci95": [
+            0.5267094017094017,
+            0.5282531278560398
+          ],
+          "reference_median": 4.365104166666667,
+          "candidate_median": 8.26328125
+        },
+        "p50_ms": {
+          "ratio": 1.0015812584070636,
+          "wins": 8,
+          "ci95": [
+            1.0007659554232806,
+            1.0024292093279437
+          ],
+          "reference_median": 20.3697565,
+          "candidate_median": 20.339974499999997
+        },
+        "p99_ms": {
+          "ratio": 1.031887286391357,
+          "wins": 6,
+          "ci95": [
+            0.9868979665582915,
+            1.07069113378557
+          ],
+          "reference_median": 24.754367000000002,
+          "candidate_median": 23.965244
+        }
+      }
+    },
+    {
+      "condition": "rtt20_burst3",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.7381385149955015,
+          "wins": 8,
+          "ci95": [
+            1.625585266881698,
+            1.8663303210068194
+          ],
+          "reference_median": 0.033335500000000004,
+          "candidate_median": 0.019070999999999998
+        },
+        "rss_kib": {
+          "ratio": 0.8632923038588448,
+          "wins": 0,
+          "ci95": [
+            0.8579545454545454,
+            0.8660629170638704
+          ],
+          "reference_median": 7266.0,
+          "candidate_median": 8418.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9428016814049175,
+          "wins": 0,
+          "ci95": [
+            0.9412857962521722,
+            0.9446688983163197
+          ],
+          "reference_median": 1.0865850448608398,
+          "candidate_median": 1.152512550354004
+        },
+        "throughput_mib_s": {
+          "ratio": 0.43285591492277364,
+          "wins": 1,
+          "ci95": [
+            0.3959289102163402,
+            0.943294261112793
+          ],
+          "reference_median": 1.9695690566403372,
+          "candidate_median": 0.8503942650884291
+        }
+      }
+    },
+    {
+      "condition": "rtt20_burst3",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.4369049443672475,
+          "wins": 8,
+          "ci95": [
+            1.3448199396842293,
+            1.5166233651856091
+          ],
+          "reference_median": 0.033335500000000004,
+          "candidate_median": 0.0226855
+        },
+        "rss_kib": {
+          "ratio": 0.8706284948106617,
+          "wins": 0,
+          "ci95": [
+            0.8669856459330143,
+            0.8839328537170263
+          ],
+          "reference_median": 7266.0,
+          "candidate_median": 8340.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.7561935891245404,
+          "wins": 0,
+          "ci95": [
+            0.7551535861531032,
+            0.7563437633094642
+          ],
+          "reference_median": 1.0865850448608398,
+          "candidate_median": 1.4377985000610352
+        },
+        "throughput_mib_s": {
+          "ratio": 1.6194979132213922,
+          "wins": 8,
+          "ci95": [
+            1.5893094751061287,
+            1.6919179102638173
+          ],
+          "reference_median": 1.9695690566403372,
+          "candidate_median": 3.1871830039151487
+        }
+      }
+    },
+    {
+      "condition": "rtt20_burst3",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.8796066706615722,
+          "wins": 0,
+          "ci95": [
+            0.7595076244717986,
+            0.9300267073636017
+          ],
+          "reference_median": 0.01153,
+          "candidate_median": 0.013316
+        },
+        "rss_kib": {
+          "ratio": 0.8712357217030114,
+          "wins": 0,
+          "ci95": [
+            0.8685031185031185,
+            0.8735691987513007
+          ],
+          "reference_median": 6712.0,
+          "candidate_median": 7696.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.6882460623232345,
+          "wins": 0,
+          "ci95": [
+            0.6852874567920854,
+            0.6901684606458325
+          ],
+          "reference_median": 4.491666666666666,
+          "candidate_median": 6.526302083333333
+        },
+        "p50_ms": {
+          "ratio": 1.0017850492597802,
+          "wins": 6,
+          "ci95": [
+            0.999668125826537,
+            1.0031541693614912
+          ],
+          "reference_median": 20.266857,
+          "candidate_median": 20.233860999999997
+        },
+        "p99_ms": {
+          "ratio": 1.5798645065184242,
+          "wins": 8,
+          "ci95": [
+            1.4578869537900632,
+            2.992609903760753
+          ],
+          "reference_median": 347.482732,
+          "candidate_median": 199.35599100000002
+        }
+      }
+    },
+    {
+      "condition": "rtt20_burst3",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.8276458607127496,
+          "wins": 0,
+          "ci95": [
+            0.6996090495417546,
+            0.9061925345088753
+          ],
+          "reference_median": 0.01153,
+          "candidate_median": 0.0137925
+        },
+        "rss_kib": {
+          "ratio": 0.8698807672369103,
+          "wins": 0,
+          "ci95": [
+            0.8677385892116183,
+            0.8707836014530358
+          ],
+          "reference_median": 6712.0,
+          "candidate_median": 7714.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.4700130066139828,
+          "wins": 0,
+          "ci95": [
+            0.44846593863754547,
+            0.49052954894488365
+          ],
+          "reference_median": 4.491666666666666,
+          "candidate_median": 9.567708333333334
+        },
+        "p50_ms": {
+          "ratio": 1.0023163763554208,
+          "wins": 7,
+          "ci95": [
+            1.000235394039351,
+            1.003733916027413
+          ],
+          "reference_median": 20.266857,
+          "candidate_median": 20.2254035
+        },
+        "p99_ms": {
+          "ratio": 6.327440851571874,
+          "wins": 8,
+          "ci95": [
+            5.999613315903271,
+            8.844264599289929
+          ],
+          "reference_median": 347.482732,
+          "candidate_median": 54.911941999999996
+        }
+      }
+    },
+    {
+      "condition": "rtt20_loss1",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.66330098670606,
+          "wins": 8,
+          "ci95": [
+            1.569821056098364,
+            1.780626623197215
+          ],
+          "reference_median": 0.0310425,
+          "candidate_median": 0.0182395
+        },
+        "rss_kib": {
+          "ratio": 0.8604156162508044,
+          "wins": 0,
+          "ci95": [
+            0.8409859835669405,
+            0.874940561103186
+          ],
+          "reference_median": 7212.0,
+          "candidate_median": 8382.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9642095137040414,
+          "wins": 0,
+          "ci95": [
+            0.9588256104292958,
+            0.9653465006440533
+          ],
+          "reference_median": 1.0698976516723633,
+          "candidate_median": 1.109466552734375
+        },
+        "throughput_mib_s": {
+          "ratio": 0.8710797289486731,
+          "wins": 1,
+          "ci95": [
+            0.7992350651867253,
+            0.9625430461433915
+          ],
+          "reference_median": 2.0163180517987174,
+          "candidate_median": 1.5436282528882068
+        }
+      }
+    },
+    {
+      "condition": "rtt20_loss1",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.3422781453579065,
+          "wins": 8,
+          "ci95": [
+            1.242192590018677,
+            1.3706507868991917
+          ],
+          "reference_median": 0.0310425,
+          "candidate_median": 0.0231655
+        },
+        "rss_kib": {
+          "ratio": 0.8630925864818787,
+          "wins": 0,
+          "ci95": [
+            0.8321377331420373,
+            0.8787010506208214
+          ],
+          "reference_median": 7212.0,
+          "candidate_median": 8362.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.7478159491372449,
+          "wins": 0,
+          "ci95": [
+            0.7422947785573895,
+            0.7493337528346334
+          ],
+          "reference_median": 1.0698976516723633,
+          "candidate_median": 1.4306964874267578
+        },
+        "throughput_mib_s": {
+          "ratio": 1.6063347418945675,
+          "wins": 8,
+          "ci95": [
+            1.3610850867419038,
+            3.271034658478485
+          ],
+          "reference_median": 2.0163180517987174,
+          "candidate_median": 3.202692428825827
+        }
+      }
+    },
+    {
+      "condition": "rtt20_loss1",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.9127564788058762,
+          "wins": 1,
+          "ci95": [
+            0.894291754756871,
+            0.9404725609756097
+          ],
+          "reference_median": 0.012069,
+          "candidate_median": 0.012945499999999999
+        },
+        "rss_kib": {
+          "ratio": 0.8710683562477635,
+          "wins": 0,
+          "ci95": [
+            0.8679440704298291,
+            0.8713025428126622
+          ],
+          "reference_median": 6704.0,
+          "candidate_median": 7698.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.685380418128763,
+          "wins": 0,
+          "ci95": [
+            0.6775684037124834,
+            0.6920111981174178
+          ],
+          "reference_median": 4.416145833333333,
+          "candidate_median": 6.434244791666667
+        },
+        "p50_ms": {
+          "ratio": 1.001959841854811,
+          "wins": 7,
+          "ci95": [
+            1.001506722671522,
+            1.0028826587756619
+          ],
+          "reference_median": 20.252249,
+          "candidate_median": 20.212636500000002
+        },
+        "p99_ms": {
+          "ratio": 1.3525983412745544,
+          "wins": 7,
+          "ci95": [
+            1.29288192226605,
+            1.4498456049770527
+          ],
+          "reference_median": 67.8643665,
+          "candidate_median": 50.1497155
+        }
+      }
+    },
+    {
+      "condition": "rtt20_loss1",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.8007649283386102,
+          "wins": 0,
+          "ci95": [
+            0.7626711185308848,
+            0.8990845844013182
+          ],
+          "reference_median": 0.012069,
+          "candidate_median": 0.014424
+        },
+        "rss_kib": {
+          "ratio": 0.8638120838303021,
+          "wins": 0,
+          "ci95": [
+            0.8627249357326479,
+            0.8692946058091287
+          ],
+          "reference_median": 6704.0,
+          "candidate_median": 7754.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.515791810078649,
+          "wins": 0,
+          "ci95": [
+            0.494507723966032,
+            0.5247555390518628
+          ],
+          "reference_median": 4.416145833333333,
+          "candidate_median": 8.537630208333333
+        },
+        "p50_ms": {
+          "ratio": 1.001673916774127,
+          "wins": 7,
+          "ci95": [
+            1.001261798641469,
+            1.0028197802646182
+          ],
+          "reference_median": 20.252249,
+          "candidate_median": 20.2140215
+        },
+        "p99_ms": {
+          "ratio": 1.5361760039034302,
+          "wins": 7,
+          "ci95": [
+            1.24117155030547,
+            1.9777584202895262
+          ],
+          "reference_median": 67.8643665,
+          "candidate_median": 44.698873500000005
+        }
+      }
+    },
+    {
+      "condition": "rtt20_rate10",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.5112246123706634,
+          "wins": 8,
+          "ci95": [
+            1.4547949382527823,
+            1.575536930330016
+          ],
+          "reference_median": 0.029976499999999996,
+          "candidate_median": 0.0196915
+        },
+        "rss_kib": {
+          "ratio": 0.8379343935480947,
+          "wins": 0,
+          "ci95": [
+            0.8347537878787878,
+            0.8396764985727878
+          ],
+          "reference_median": 7052.0,
+          "candidate_median": 8408.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.9204574544124736,
+          "wins": 0,
+          "ci95": [
+            0.9204574544124736,
+            0.9243910989432916
+          ],
+          "reference_median": 1.0561714172363281,
+          "candidate_median": 1.1474418640136719
+        },
+        "throughput_mib_s": {
+          "ratio": 0.9426378806097464,
+          "wins": 0,
+          "ci95": [
+            0.9126190910109775,
+            0.9447602877900155
+          ],
+          "reference_median": 1.0316980008867893,
+          "candidate_median": 0.973548789179859
+        }
+      }
+    },
+    {
+      "condition": "rtt20_rate10",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.0872305028881186,
+          "wins": 7,
+          "ci95": [
+            1.0581923090454914,
+            1.1216580655901447
+          ],
+          "reference_median": 0.029976499999999996,
+          "candidate_median": 0.0270665
+        },
+        "rss_kib": {
+          "ratio": 0.828471543559568,
+          "wins": 0,
+          "ci95": [
+            0.8261480787253983,
+            0.8325471698113207
+          ],
+          "reference_median": 7052.0,
+          "candidate_median": 8500.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.6376218396817133,
+          "wins": 0,
+          "ci95": [
+            0.6279490145381144,
+            0.6594050162309438
+          ],
+          "reference_median": 1.0561714172363281,
+          "candidate_median": 1.6564464569091797
+        },
+        "throughput_mib_s": {
+          "ratio": 0.7268802926936111,
+          "wins": 0,
+          "ci95": [
+            0.5381736072549989,
+            0.7402878816613543
+          ],
+          "reference_median": 1.0316980008867893,
+          "candidate_median": 0.7498332651097868
+        }
+      }
+    },
+    {
+      "condition": "rtt20_rate10",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.8806228269877958,
+          "wins": 0,
+          "ci95": [
+            0.7792360295641362,
+            0.9030412526347487
+          ],
+          "reference_median": 0.0115765,
+          "candidate_median": 0.013763999999999998
+        },
+        "rss_kib": {
+          "ratio": 0.8682230780328462,
+          "wins": 0,
+          "ci95": [
+            0.8653547384774728,
+            0.8699947997919917
+          ],
+          "reference_median": 6692.0,
+          "candidate_median": 7702.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.6834379841800539,
+          "wins": 0,
+          "ci95": [
+            0.6834379841800539,
+            0.6834379841800539
+          ],
+          "reference_median": 4.365104166666667,
+          "candidate_median": 6.386979166666666
+        },
+        "p50_ms": {
+          "ratio": 0.9962394027209711,
+          "wins": 0,
+          "ci95": [
+            0.9960116394762403,
+            0.9968619857254406
+          ],
+          "reference_median": 20.426078500000003,
+          "candidate_median": 20.4977085
+        },
+        "p99_ms": {
+          "ratio": 1.0256292008912484,
+          "wins": 6,
+          "ci95": [
+            0.9544322886868564,
+            1.0894635344980705
+          ],
+          "reference_median": 24.1681955,
+          "candidate_median": 23.836157999999998
+        }
+      }
+    },
+    {
+      "condition": "rtt20_rate10",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.8138957978873047,
+          "wins": 0,
+          "ci95": [
+            0.7360352654779919,
+            0.824996343425479
+          ],
+          "reference_median": 0.0115765,
+          "candidate_median": 0.014646
+        },
+        "rss_kib": {
+          "ratio": 0.8677385892116183,
+          "wins": 0,
+          "ci95": [
+            0.8660436137071651,
+            0.8686396677050883
+          ],
+          "reference_median": 6692.0,
+          "candidate_median": 7706.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.5282531278560398,
+          "wins": 0,
+          "ci95": [
+            0.5282531278560398,
+            0.5282531278560398
+          ],
+          "reference_median": 4.365104166666667,
+          "candidate_median": 8.26328125
+        },
+        "p50_ms": {
+          "ratio": 0.9959100594303807,
+          "wins": 0,
+          "ci95": [
+            0.9946208045657928,
+            0.9967292289212244
+          ],
+          "reference_median": 20.426078500000003,
+          "candidate_median": 20.5083235
+        },
+        "p99_ms": {
+          "ratio": 1.0560764269545615,
+          "wins": 6,
+          "ci95": [
+            0.9793185871875986,
+            1.1174959765421912
+          ],
+          "reference_median": 24.1681955,
+          "candidate_median": 22.438809
+        }
+      }
+    },
+    {
+      "condition": "rtt20_reorder5",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.484188045563012,
+          "wins": 8,
+          "ci95": [
+            1.431511976047904,
+            1.5163824458751627
+          ],
+          "reference_median": 0.034827,
+          "candidate_median": 0.0235645
+        },
+        "rss_kib": {
+          "ratio": 0.8340186295667682,
+          "wins": 0,
+          "ci95": [
+            0.8317307692307693,
+            0.8359148112294289
+          ],
+          "reference_median": 6908.0,
+          "candidate_median": 8268.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.8985886612192712,
+          "wins": 0,
+          "ci95": [
+            0.8934451819789178,
+            0.9109242894673991
+          ],
+          "reference_median": 1.0924205780029297,
+          "candidate_median": 1.2120695114135742
+        },
+        "throughput_mib_s": {
+          "ratio": 1.2411172538516926,
+          "wins": 8,
+          "ci95": [
+            1.130783196774316,
+            1.4014466723737973
+          ],
+          "reference_median": 0.26318970596168234,
+          "candidate_median": 0.3350433574406375
+        }
+      }
+    },
+    {
+      "condition": "rtt20_reorder5",
+      "mode": "bulk",
+      "payload": 32768,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 1.5280705049080703,
+          "wins": 8,
+          "ci95": [
+            1.4318692288495134,
+            1.5746708552469026
+          ],
+          "reference_median": 0.034827,
+          "candidate_median": 0.023072999999999996
+        },
+        "rss_kib": {
+          "ratio": 0.8236562199671854,
+          "wins": 0,
+          "ci95": [
+            0.8219895287958116,
+            0.8279002876318312
+          ],
+          "reference_median": 6908.0,
+          "candidate_median": 8366.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.7599999344776839,
+          "wins": 0,
+          "ci95": [
+            0.7550341682041699,
+            0.7654928973430191
+          ],
+          "reference_median": 1.0924205780029297,
+          "candidate_median": 1.4377717971801758
+        },
+        "throughput_mib_s": {
+          "ratio": 6.900534877994884,
+          "wins": 8,
+          "ci95": [
+            5.151447057970713,
+            8.060210929660823
+          ],
+          "reference_median": 0.26318970596168234,
+          "candidate_median": 1.8657072433180684
+        }
+      }
+    },
+    {
+      "condition": "rtt20_reorder5",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.79431700273361,
+          "wins": 1,
+          "ci95": [
+            0.7345850941221668,
+            0.9355744876813262
+          ],
+          "reference_median": 0.015948,
+          "candidate_median": 0.021269499999999997
+        },
+        "rss_kib": {
+          "ratio": 0.8682599226077488,
+          "wins": 0,
+          "ci95": [
+            0.8650465356773527,
+            0.8709677419354839
+          ],
+          "reference_median": 6694.0,
+          "candidate_median": 7704.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.6907956467015165,
+          "wins": 0,
+          "ci95": [
+            0.6884938432683683,
+            0.6928565570409252
+          ],
+          "reference_median": 4.399739583333334,
+          "candidate_median": 6.36875
+        },
+        "p50_ms": {
+          "ratio": 0.9887112731293064,
+          "wins": 3,
+          "ci95": [
+            0.962753789918757,
+            1.0220072315942355
+          ],
+          "reference_median": 25.2535325,
+          "candidate_median": 25.470807
+        },
+        "p99_ms": {
+          "ratio": 1.0166047740877282,
+          "wins": 5,
+          "ci95": [
+            0.9974661357384051,
+            1.0663205348045428
+          ],
+          "reference_median": 30.6496295,
+          "candidate_median": 29.9971915
+        }
+      }
+    },
+    {
+      "condition": "rtt20_reorder5",
+      "mode": "echo",
+      "payload": 64,
+      "protocol": "native_fec_cc",
+      "metrics": {
+        "cpu_s": {
+          "ratio": 0.6983528950604782,
+          "wins": 0,
+          "ci95": [
+            0.6942607102879821,
+            0.8164683139008035
+          ],
+          "reference_median": 0.015948,
+          "candidate_median": 0.0225985
+        },
+        "rss_kib": {
+          "ratio": 0.8672887506480041,
+          "wins": 0,
+          "ci95": [
+            0.8660113812726332,
+            0.8687759336099585
+          ],
+          "reference_median": 6694.0,
+          "candidate_median": 7714.0
+        },
+        "wire_bytes_per_application_byte": {
+          "ratio": 0.49912609363922267,
+          "wins": 0,
+          "ci95": [
+            0.49141992903263343,
+            0.505866858237548
+          ],
+          "reference_median": 4.399739583333334,
+          "candidate_median": 8.810546875
+        },
+        "p50_ms": {
+          "ratio": 0.9971390701902587,
+          "wins": 3,
+          "ci95": [
+            0.9740054820318438,
+            1.012941882570469
+          ],
+          "reference_median": 25.2535325,
+          "candidate_median": 25.258546
+        },
+        "p99_ms": {
+          "ratio": 0.9887191566255065,
+          "wins": 3,
+          "ci95": [
+            0.9436771860294711,
+            1.047187326540427
+          ],
+          "reference_median": 30.6496295,
+          "candidate_median": 30.2826025
+        }
+      }
+    }
+  ]
+}

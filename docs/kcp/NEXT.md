@@ -1,5 +1,40 @@
 # KCP goal continuation
 
+## Reliable pacing checkpoint (2026-12-19)
+
+Optional per-connection pacing for reliable PUSH and FEC records is implemented
+without changing the default path. Standard ACKs, window control, handshake and
+unreliable datagrams stay outside the data budget; FEC-protected ACK records
+share it while retaining ARQ delivery proof. The final precision images add
+control-only bypass, admitted-rate preservation across derived-rate decreases,
+nanosecond indexed output deadlines and a bounded per-peer plaintext queue.
+Debug367, ReleaseFast/official-C371, public authenticated FEC echo, 54 focused
+tests, Python receipt suites and exact image rebuilds pass. The layout audit
+checks all 73 original Peer/Encoder/Owner members: Peer 4960 to 4992, Owner
+864 to 880, Encoder 176 to 184; Context/Node/Registry remain unchanged.
+
+The final matrices verify 4112 successful transfers with zero failures:
+QUIC auto/cap 312 each, default/enabled scaling 512 each, default bulk 64,
+stock-Go production default/auto/cap 416 each and stock-Go scaling default/
+auto/cap 384 each. The full retained audit rechecks 19 stages, 6958 transfers
+and 13916 raw peer receipts; both earlier proof QUIC timeouts remain rejected.
+Auto pacing wins QUIC loopback 1.793/1.324, RTT20 plain 1.083 and FEC
+loss1/burst3/reorder5 1.606/1.619/6.901, while rate10 loses 0.943/0.727,
+loss1 plain 0.871 and burst3 plain 0.433. The 1.25 MB/s ceiling hurts
+high-capacity links. Default scaling has one small throughput loss (0.995),
+27 small RSS losses and otherwise crossing intervals; enabled scaling has 29
+throughput losses, 32 CPU/RSS losses and queue RSS 63870 vs 21086 KiB at N256
+shared plain1024. Stock-Go production wins 11/12/6 bulk rows for default/auto/
+cap; Go scaling default wins 32/32 throughput/p50/CPU/RSS, auto 28/2/2 and cap
+22/2/8, with FEC-off wire 16 wins/16 losses. No default promotion follows.
+
+Next reduce enabled-pacing queue memory and CPU/tail overhead, close the QUIC
+rate10/burst3 and FEC-off wire gaps, add bottleneck adaptation, and continue
+every original security, lifecycle, parser/resource, matched-startup reference
+and current-platform requirement in ACCEPTANCE.md. See
+[full pacing evidence](../evidence/kcp_leadership/2026-12-19/pacing/README.md)
+and [API](PACING.md).
+
 ## Configurable congestion startup checkpoint (2026-12-19)
 
 Core startup can be configured before the first update; runtime endpoints inherit

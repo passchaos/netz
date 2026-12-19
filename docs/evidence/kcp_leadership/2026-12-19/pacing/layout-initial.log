@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-19/pacing/layout.py", line 28, in <module>
+    raise ValueError('unrelated state layout changed: ' + name)
+ValueError: unrelated state layout changed: kcp.fec.encoder.Encoder

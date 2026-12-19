@@ -1,0 +1,30 @@
+test-kcp
++- run test 22 pass, 1 fail (23 total)
+error: 'kcp.runtime.pacing.runtime_test.test.pacing queue deadline retains submillisecond socket scheduling' failed:
+       expected 38630642100000, found 38630643000000
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x147e52b in expectEqualInner__anon_47274 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x147eab7 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz-pacing-precision-20261219/src/kcp/runtime/pacing/runtime_test.zig:213:5: 0x147eb83 in test.pacing queue deadline retains submillisecond socket scheduling (test)
+           try std.testing.expectEqual(due, @import("../pump.zig").timerDeadlineNs(pair.client.impl).?);
+           ^
+failed command: ./.zig-cache/o/9446ed1f31644d871fd4cc7a2a36e600/test --cache-dir=./.zig-cache --seed=0xc9655c07 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 22/23 tests passed (1 failed)
+test-kcp transitive failure
++- run test 22 pass, 1 fail (23 total)
+   +- compile test Debug native success 8s MaxRSS:1G
+      +- WriteFile success
+      +- compile obj vort-br-record-optimal Debug native success 2s MaxRSS:309M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native success 2s MaxRSS:313M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options success
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/4a2620c1f801a4eaa3ff15c882563a0e/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz-pacing-precision-20261219 .zig-cache /home/passchaos/.cache/zig --seed 0xc9655c07 -Z41ac4b750b204e50 test-kcp -Doptimize=Debug -Dtest-filter=pacing queue deadline -j2 --summary all

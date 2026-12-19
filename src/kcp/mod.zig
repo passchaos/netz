@@ -22,4 +22,5 @@ test {
     _ = @import("ack_test.zig");
     _ = @import("configure_test.zig");
     _ = @import("congestion/startup_test.zig");
+    _ = @import("pacing_test.zig");
 }

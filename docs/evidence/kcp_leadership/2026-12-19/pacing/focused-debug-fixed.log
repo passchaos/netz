@@ -1,0 +1,36 @@
+test-kcp
++- run test 43 pass, 1 crash (44 total)
+error: 'kcp.pacing_test.test.pacing keeps ACK and receive-window output unpaced' terminated with signal ABRT with stderr:
+       thread 1550085 panic: index out of bounds: index 0, len 0
+       /nav_env/project-z/netz/src/kcp/pacing_test.zig:50:71: 0x147b88b in test.pacing keeps ACK and receive-window output unpaced (test)
+           try std.testing.expectEqual(@as(u32, 0), session.send_buffer.items[0].transmissions);
+                                                                             ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:140:68: 0x1445e4f in mainServer (test)
+                       const status: TestResults.Status = if (test_fn.func()) |v| s: {
+                                                                          ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/compiler/test_runner.zig:71:26: 0x14464ff in main (test)
+               return mainServer(init) catch |err| panic("internal test runner failure: {t}", .{err});
+                                ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/start.zig:699:88: 0x144427f in callMain (test)
+           if (fn_info.params[0].type.? == std.process.Init.Minimal) return wrapMain(root.main(.{
+                                                                                              ^
+       ../sysdeps/nptl/libc_start_call_main.h:58:16: 0xffff987784c3 in __libc_start_call_main (../sysdeps/aarch64/libc-start.c)
+       ../csu/libc-start.c:360:3: 0xffff98778597 in __libc_start_main_impl (../sysdeps/aarch64/libc-start.c)
+       ???:?:?: 0x1133f6f in ??? (???)
+failed command: ./.zig-cache/o/718734c172e69d8e12ccc18fd655c5f7/test --cache-dir=./.zig-cache --seed=0xe716162c --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 43/44 tests passed (1 crashed)
+test-kcp transitive failure
++- run test 43 pass, 1 crash (44 total)
+   +- compile test Debug native success 7s MaxRSS:939M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 7ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 7ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/02ee3f2f6b73ae0ac56eef3e39488914/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xe716162c -Z2e0030a9404e8522 test-kcp -Doptimize=Debug -Dtest-filter=pacing -j3 --summary all

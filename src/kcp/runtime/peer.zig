@@ -10,6 +10,7 @@ const datagram = @import("datagrams.zig");
 const key_updates = @import("key_updates/mod.zig");
 const capability = @import("capability.zig");
 const mtu_budget = @import("mtu.zig");
+const pacing = @import("pacing/mod.zig");
 pub const Peer = struct {
     owner: *Impl,
     instance: u64,
@@ -21,6 +22,7 @@ pub const Peer = struct {
     encoder: ?fec.Encoder = null,
     decoder: ?fec.Decoder = null,
     datagrams: ?datagram.Queue = null,
+    pacer: ?*pacing.State = null,
     out: []u8,
     pending: []u8,
     start: usize = 0,
@@ -62,6 +64,9 @@ pub const Peer = struct {
         const now = owner.operation_now_ms;
         self.* = .{ .owner = owner, .instance = owner.next_instance, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
         errdefer std.crypto.secureZero(u8, std.mem.asBytes(&self.keys));
+        try pacing.init(self);
+        errdefer pacing.deinit(self);
+        if (self.pacer != null) self.session.output.pacing = &pacing.hooks;
         if (local.datagrams and remote.datagrams) self.datagrams = try datagram.Queue.init(allocator, owner.options.max_queued_datagrams, owner.options.max_queued_datagram_bytes);
         errdefer if (self.datagrams) |*q| q.deinit();
         if (local.fec_data > 0) {
@@ -78,6 +83,7 @@ pub const Peer = struct {
         self.session.flush_at = @truncate(now + 10);
     }
     pub fn deinit(self: *Peer) void {
+        pacing.deinit(self);
         self.session.deinit();
         self.keys.deinit();
         if (self.datagrams) |*q| q.deinit();
@@ -106,6 +112,16 @@ pub const Peer = struct {
         }
         return true;
     }
+    fn hasPush(bytes: []const u8) bool {
+        const wire = @import("../wire.zig");
+        var offset: usize = 0;
+        while (offset < bytes.len) {
+            const h = wire.Header.decode(bytes[offset..]) catch return true;
+            if (h.command == .push or h.length > bytes.len - offset - wire.overhead) return true;
+            offset += wire.overhead + h.length;
+        }
+        return false;
+    }
     fn fecOutput(context: ?*anyopaque, bytes: []const u8) !void {
         const self: *Peer = @ptrCast(@alignCast(context.?));
         try self.send(.data_fec, bytes);
@@ -118,6 +134,13 @@ pub const Peer = struct {
         return @import("protection/mod.zig").inputArq(self, bytes);
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
+        if (self.pacer) |state| if (!state.draining and (kind == .data_fec or (kind == .data and hasPush(bytes)))) {
+            return pacing.enqueue(self, kind, bytes);
+        };
+        return self.sendDirect(kind, bytes);
+    }
+    /// Immediate encryption and output for admitted paced records or control.
+    pub fn sendDirect(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         if (self.datagrams == null) {
             const packet = try self.keys.seal(self.out, kind, bytes);
             return self.owner.sendFrom(self.address, packet, self.local_source);
@@ -146,7 +169,7 @@ pub const Peer = struct {
         // Advertise cumulative receive progress even if the last standalone
         // ACK was lost. Window control retains FEC protection when enabled.
         self.session.probe |= 2;
-        try self.session.flush();
+        try pacing.flush(self);
         try self.send(.close, &payload);
     }
     pub fn finishRemote(self: *Peer) !bool {
@@ -162,6 +185,7 @@ pub const Peer = struct {
     pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
         const now = self.owner.operation_now_ms;
         self.last_rx = now;
+        pacing.inputProgress(self);
         // A new client's first ordinary compact record confirms its receive
         // capacity without an additional handshake packet or round trip.
         if (opened.header.compact and opened.header.mtu_capacity and !self.keys.capacity_tx) try mtu_budget.promote(self, true);
@@ -233,7 +257,7 @@ pub const Peer = struct {
             },
         }
         if (self.status != .draining) {
-            if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try self.session.flush();
+            if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try pacing.flush(self);
             if (self.session.peekSize() != null) return .{ .readable = self.timer.id };
         }
         return null;
@@ -241,10 +265,15 @@ pub const Peer = struct {
     pub fn tick(self: *Peer, now: u64) !void {
         if (self.status == .draining) return;
         try key_updates.tick(self, now);
+        pacing.drain(self) catch |err| {
+            if (err != error.KeyUpdatePending) return err;
+        };
         const active = self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0;
-        if (active) try self.session.update(@truncate(now));
+        if (active) try pacing.update(self, now);
         @import("protection/mod.zig").feedback.tick(self, @truncate(now));
-        if (self.encoder) |*e| try @import("protection/mod.zig").updateParity(e, &self.session, &self.decoder.?, @truncate(now));
+        if (self.encoder) |*e| @import("protection/mod.zig").updateParity(e, &self.session, &self.decoder.?, @truncate(now)) catch |err| {
+            if (err != error.PacingDeferred or self.pacer == null) return err;
+        };
         if (self.decoder) |*d| d.expire(@truncate(now));
         if (self.local_closing and now - self.last_close >= 100) try self.closing(self.reason);
     }
@@ -256,10 +285,12 @@ pub const Peer = struct {
         if (@import("protection/mod.zig").feedback.next(self, now)) |at| next_ms = @min(next_ms, at);
         if (self.session.pendingSend() > 0 or self.session.acks.items.len > 0 or self.session.remote_window == 0 or self.session.probe != 0) {
             const n = self.session.check(@truncate(now));
-            next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));
+            var core_ms = now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now)))));
+            if (self.session.probe == 0 and self.session.remote_window != 0 and (self.session.acks.items.len == 0 or self.owner.options.fec_protect_acks)) core_ms = pacing.blocked(self, core_ms, now);
+            next_ms = @min(next_ms, core_ms);
         }
         if (self.encoder) |*e| {
-            if (e.check(@truncate(now))) |n| next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));
+            if (e.check(@truncate(now))) |n| next_ms = @min(next_ms, pacing.blocked(self, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))), now));
         }
         if (self.decoder) |*d| {
             if (d.check(@truncate(now))) |n| next_ms = @min(next_ms, now + @as(u64, @intCast(@max(0, @import("../wire.zig").diff(n, @truncate(now))))));
@@ -277,11 +308,13 @@ pub const Peer = struct {
     /// progress changes state; the receive owner must still service it.
     pub fn reschedule(self: *Peer, now: u64) void {
         self.owner.timers.set(&self.timer, self.next(now));
+        if (self.pacer != null) pacing.schedule(self, types.nowNs(self.owner.io));
     }
     /// A serviced ARQ deadline that must wait for the next core interval is
     /// retried at millisecond precision without spinning the receive owner.
     pub fn rescheduleAfterTick(self: *Peer, now: u64) void {
         const at = self.next(now);
         self.owner.timers.set(&self.timer, if (at == std.math.maxInt(u64)) at else @max(at, now + 1));
+        if (self.pacer != null) pacing.schedule(self, types.nowNs(self.owner.io));
     }
 };

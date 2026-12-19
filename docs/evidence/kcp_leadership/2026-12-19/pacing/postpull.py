@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Reverify tests and exact qualified peer images after pulling the branch."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[4]
+
+
+def verify(name, command):
+    with (ROOT / ('postpull-' + name + '.log')).open('x') as log:
+        result = subprocess.run(command, cwd=REPO, stdout=log, stderr=subprocess.STDOUT)
+    return dict(name=name, command=command, exit_code=result.returncode)
+
+
+if __name__ == '__main__':
+    commands = [
+        ('debug', ['zig', 'build', 'test-kcp', 'run-kcp-echo', '-Doptimize=Debug', '-j2', '--summary', 'all']),
+        ('release', ['zig', 'build', 'test-kcp', 'interop-kcp', 'build-kcp-native-peer', 'build-kcp-scaling-peer',
+                     '-Doptimize=ReleaseFast', '-j3', '--prefix', 'zig-out/pacing-postpull', '--summary', 'all']),
+    ]
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        receipts = list(executor.map(lambda item: verify(*item), commands))
+    report = dict(commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip(),
+                  checks=receipts, binaries={})
+    (ROOT / 'postpull-receipts.json').write_text(json.dumps(report, indent=2) + '\n')
+    if any(row['exit_code'] for row in receipts):
+        raise SystemExit(1)
+    for role, name in [('production', 'netz-kcp-native-peer'), ('scaling', 'netz-kcp-scaling-peer')]:
+        fixed = REPO / 'zig-out/bin' / ('netz-kcp-pacing-precision-final-verified-' + role)
+        manifest = json.loads(fixed.with_suffix('.manifest.json').read_text())
+        rebuilt = REPO / 'zig-out/pacing-postpull/bin' / name
+        actual = hashlib.sha256(rebuilt.read_bytes()).hexdigest()
+        if actual != manifest['binary_sha256']:
+            raise ValueError('post-pull image differs from qualification: ' + role)
+        for source, digest in (manifest['runtime_sources'] | manifest['peer_sources']).items():
+            if hashlib.sha256((REPO / source).read_bytes()).hexdigest() != digest:
+                raise ValueError('post-pull input differs from qualification: ' + source)
+        report['binaries'][role] = dict(sha256=actual, qualified_image=str(fixed), rebuilt_image=str(rebuilt))
+    report['all_qualified_sources_and_images_identical'] = True
+    (ROOT / 'postpull-receipts.json').write_text(json.dumps(report, indent=2) + '\n')
+    print('PASS post-pull Debug, ReleaseFast/official C and exact qualified production/scaling images')

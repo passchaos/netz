@@ -11,7 +11,14 @@ const congestion_startup = @import("congestion/startup.zig");
 pub const Config = state.Config;
 pub const Stats = state.Stats;
 pub const Output = struct {
+    pub const Pacing = struct {
+        /// Called before any PUSH in a new packet changes transmission state.
+        allow: *const fn (?*anyopaque, usize, u32) bool,
+        /// Lower bound on actual send time; ACK timing excludes queued delay.
+        earliest: *const fn (?*anyopaque, u32) u32,
+    };
     context: ?*anyopaque = null,
+    pacing: ?*const Pacing = null,
     /// The callback must consume/copy the borrowed datagram before returning.
     /// Do not re-enter this session. Failed output is recovered by retransmit;
     /// the caller should service update again after a transient I/O failure.

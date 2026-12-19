@@ -21,6 +21,9 @@ resource_spec.loader.exec_module(peer_resources)
 startup_spec = importlib.util.spec_from_file_location('startup_records', ROOT/'congestion/records.py')
 startup_records = importlib.util.module_from_spec(startup_spec)
 startup_spec.loader.exec_module(startup_records)
+pacing_spec = importlib.util.spec_from_file_location('pacing_policy', ROOT/'pacing/policy.py')
+pacing_policy = importlib.util.module_from_spec(pacing_spec)
+pacing_spec.loader.exec_module(pacing_policy)
 
 def validate_rate(trial, rate, burst):
     expected = None if rate == 0 else {
@@ -78,6 +81,7 @@ def main():
     parser.add_argument('--write-burst',type=int,default=0)
     parser.add_argument('--native-fec-policy',nargs=4,type=int,metavar=('GROUP_MS','RETAINED_MS','MIN_DATA','GAP_MS'))
     parser.add_argument('--native-startup',nargs=2,type=int,metavar=('INITIAL_WINDOW','SLOW_START_THRESHOLD'))
+    parser.add_argument('--native-pacing-rate',type=int,help='Enable native pacing; zero derives its wire rate from congestion')
     args = parser.parse_args()
     if not 1<=args.pairs<=64 or (args.bulk_bytes is not None and not 1<=args.bulk_bytes<=1073741824):
         parser.error('invalid pairs or bulk size')
@@ -87,6 +91,12 @@ def main():
     except ValueError as error: parser.error(str(error))
     try: requested_startup = startup_records.requested(args.native_startup)
     except ValueError as error: parser.error(str(error))
+    try: pacing_environment = pacing_policy.environment(os.environ, args.native_pacing_rate)
+    except ValueError as error: parser.error(str(error))
+    for name in pacing_policy.ENVIRONMENT:
+        os.environ.pop(name, None)
+    for name in pacing_policy.ENVIRONMENT:
+        if name in pacing_environment: os.environ[name] = pacing_environment[name]
     for name in startup_records.ENVIRONMENT:
         os.environ.pop(name, None)
     if requested_startup is not None:
@@ -118,11 +128,14 @@ def main():
         parser.error('native source manifest does not match fixed binary')
     sources = [ROOT/'bench_peer.zig',ROOT/'native/peer.zig',ROOT/'native/transport.zig',ROOT/'protection/peer.zig',ROOT/'protection/policy.py',ROOT/'benchmark.py',ROOT/'scaling/resources.py',Path(__file__).resolve(),Path(__file__).resolve().parent/'reference/main.go']
     sources.extend([ROOT/'congestion/peer.zig',ROOT/'congestion/records.py'])
+    sources.extend([ROOT/'pacing/peer.zig',ROOT/'pacing/policy.py'])
     runner_commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     result = {'schema':2,'source_commit':native_manifest['source_commit'] if native_manifest else runner_commit,'runner_source_commit':runner_commit,'native_build':native_manifest,
               'native_fec_policy':requested_policy,'reference_fec_policy':{'full_groups_only':True,'skip_parity_gap_ms':500,'retained_group_distance':3,'retention_expiry':'group distance, no elapsed-time age bound'},
               'native_startup':requested_startup,'reference_startup':startup_records.DEFAULT,
               'startup_scope':'explicit native policy; stock Go retains its standard one/two startup',
+              'native_pacing_rate':args.native_pacing_rate,
+              'pacing_scope':'explicit native reliable/FEC wire pacing; stock Go retains its standard scheduling',
               'binary_sha256':{key:hashlib.sha256(value.read_bytes()).hexdigest() for key,value in binaries.items()},
               'reference_build':manifest,'benchmark_sources':{str(p.relative_to(Path.cwd())):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
               'runtime_sources':native_manifest['runtime_sources'] if native_manifest else {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src/kcp').rglob('*.zig'))},
@@ -162,10 +175,12 @@ def main():
                         for implementation,protocol in order:
                             identity = {'condition':condition,'mode':mode,'payload':payload,'fec':fec,'congestion':cc,'pair':pair,'implementation':implementation,'protocol':protocol}
                             print('RUN '+json.dumps(identity),flush=True)
+                            record = None
                             try:
                                 record = udp.trial(binaries[implementation],args.output,condition,mode,payload,total,iterations if mode=='echo' else 1,warmup if mode=='echo' else 0,pair,protocol,cpus,resource_collector=peer_resources.wait_peers,native_fec_policy=requested_policy,require_fec_policy=True)
                                 record.update(identity)
                                 record['congestion_startup_configs']=startup_records.peer_records(args.output,record,requested_startup)
+                                record['pacing_configs']=pacing_policy.peer_records(args.output,record,args.native_pacing_rate)
                                 validate_rate(record,args.write_rate,args.write_burst)
                                 if any(not resource['process_peak_rss_kib'] or resource['rss_samples']<=0 for resource in record['resources'].values()):
                                     raise ValueError('missing executable-verified peer RSS samples')
@@ -173,7 +188,7 @@ def main():
                                 metric = record['throughput_mib_s'] if mode=='bulk' else record['records']['client']['p50_ns']/1e6
                                 print(f'PASS {implementation} {metric:.4f} '+('MiB/s' if mode=='bulk' else 'ms'),flush=True)
                             except Exception as exc:
-                                result['failures'].append({**identity,'error':str(exc)})
+                                result['failures'].append({**identity,'error':str(exc),'completed_trial':record})
                                 print(f'FAIL {implementation}: {exc}',flush=True)
                             save()
     result['load_after'] = os.getloadavg()

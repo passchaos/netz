@@ -1,0 +1,28 @@
+{
+  "required": [
+    "complete KCP Debug and ReleaseFast/official interop",
+    "paced ARQ admission, ACK priority and timestamp causality",
+    "owned queue, stalled actual-send burst and allocation-failure tests",
+    "encrypted UDP/FEC/key-update wire-budget delivery",
+    "peer abort and shared-endpoint isolation",
+    "complete six-link QUIC comparison with congestion startup 10/128",
+    "default and enabled concurrent native scaling",
+    "commit/pull/reverify/push"
+  ],
+  "default": "pacing disabled",
+  "scope": "reliable data and FEC records; ordinary ACK/control/unreliable datagrams remain unpaced",
+  "rate": "1.25*cwnd*MTU/RTT, with optional wire-byte ceiling",
+  "queue": "bounded ownership; reservation horizon capped by configured delay and a quarter RTO",
+  "final_fixed_images": {
+    "production": "netz-kcp-pacing-proof-production",
+    "scaling": "netz-kcp-pacing-proof-scaling"
+  },
+  "final_transfer_counts": {
+    "quic_derived": 312,
+    "quic_ceiling": 312,
+    "default_scaling": 512,
+    "enabled_scaling": 512
+  },
+  "retained_preliminary_transfers": 1200,
+  "followup_rule": "Rerun only significant default-path timing/CPU losses with sixteen alternating pairs; retain all original rows."
+}

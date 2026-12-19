@@ -1,0 +1,9 @@
+test_actual_policy_requires_each_connection_and_exact_numeric_types (policy_test.PolicyTest.test_actual_policy_requires_each_connection_and_exact_numeric_types) ... ok
+test_environment_clears_inherited_settings (policy_test.PolicyTest.test_environment_clears_inherited_settings) ... ok
+test_invalid_rate_is_rejected (policy_test.PolicyTest.test_invalid_rate_is_rejected) ... ok
+test_stock_go_cannot_report_native_pacing (policy_test.PolicyTest.test_stock_go_cannot_report_native_pacing) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK

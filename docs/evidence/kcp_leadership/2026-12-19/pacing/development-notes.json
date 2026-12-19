@@ -1,0 +1,57 @@
+{
+  "retained_preliminary_source_difference": "v1 omits the final expired blocked_ns cleanup in drain; final runtime_test adds idle wake coverage. No wire format changes. v1 also precedes the protected-ACK/FEC delivery-proof fix; final matrices use a separate proof image.",
+  "development_verification_attempts": [
+    {
+      "check": "unittest discovery for QUIC checker",
+      "result": "fixture SOURCE unset; that checker requires its results JSON CLI argument"
+    },
+    {
+      "check": "QUIC checker tests using older startup fixture",
+      "result": "old fixture source revision sidecar unavailable in its temporary copy; preserved failure log python-quic-audit.log"
+    },
+    {
+      "check": "QUIC checker tests using current v1 fixture",
+      "result": "7/7 passed; python-quic-v1-audit.log"
+    },
+    {
+      "check": "layout initial assumption",
+      "result": "embedded Output also expands FEC Encoder by eight bytes; preserved layout-initial.log and complete corrected layout-audit.json"
+    },
+    {
+      "check": "production native checker qualification flag",
+      "result": "that checker accepts only the result path; original argument error retained in v1-default-bulk-audit.log"
+    },
+    {
+      "check": "final matrix preflight",
+      "result": "test-only seen_epoch correction after freeze rejected before any trial; original preflight log retained. Supplementary protected-ACK regression then exposed missing FEC delivery proof, now fixed at the input boundary."
+    }
+  ],
+  "host_scope": "shared ARM64 host; peers and relays pinned, paired order alternates. Other repository builds and benchmarks may affect absolute timing.",
+  "timing_limit": {
+    "source": "src/kcp/runtime/pacing/mod.zig ready rounds up nanoseconds; peer next and pump timer deadlines use milliseconds",
+    "ten_packet_mtu1280_per_ms_mib_s": 12.20703125,
+    "observation": "v1 derived loopback data throughput 11.242 MiB/s and FEC 9.159 MiB/s; coarse wake timing discards high-rate refill credits above the burst capacity",
+    "next_step": "preserve nanosecond pacing deadlines through endpoint wait/timer dispatch without sleeping while holding state locks"
+  },
+  "qualified_attempt_failures": {
+    "automatic": "rtt20_rate10 bulk native_fec_cc pair 3 timed out after 30 seconds",
+    "ceiling": "rtt20_burst3 bulk native_cc pair 5 timed out after 30 seconds"
+  },
+  "timeout_replay_finding": {
+    "rtt_ms": 6789,
+    "derived_rate_bytes_s": 942,
+    "queued_records": 5,
+    "outstanding_arq_segments": 141,
+    "root_cause": "Previously accepted queue records were slowed again by an RTT/window decrease. Their local queue delay inflated subsequent ACK RTT samples and further reduced the rate.",
+    "repair": "Keep the head reservation's admitted rate for actual output within the fixed configured ceiling; apply the current derived rate to new PUSH admission."
+  },
+  "plain_window_regression": "Runtime data classifier mistook window probes for reliable PUSH; dedicated regression failed then passed after requiring an actual PUSH.",
+  "scheduler_integration": "Verified independent precision-only.patch integrated without changing that worktree; added optional nanosecond indexed deadlines and allocation-failure coverage.",
+  "final_precision_repairs": {
+    "control_only_window_probe": "hasPush bypasses data pacing; full-queue and zero-credit window probes verified",
+    "rate_decrease": "admitted reservation rate retained for queued records; new PUSH follows current derived rate",
+    "scheduler": "optional indexed nanosecond pacing timer queue; protocol timers remain milliseconds",
+    "fec_delivery_proof": "deferred protected-ACK output retains cumulative ARQ delivery proof",
+    "final_audit": "19 stages, 6958 transfers, 13916 raw peer receipts; final 4112 transfers all pass"
+  }
+}

@@ -6,6 +6,7 @@ const Future = std.Io.Future(anyerror!void);
 const psk = [_]u8{0x42} ** 32;
 const protection = @import("kcp_fec_policy");
 const congestion = @import("kcp_startup_policy");
+const pacing = @import("kcp_pacing_policy");
 const State = struct {
     allocator: std.mem.Allocator,
     io: std.Io,
@@ -74,6 +75,7 @@ fn client(state: *State, shared: ?*runtime.Endpoint, address: std.Io.net.IpAddre
     var conn = try endpoint.connectWithTimeout(address, .fromSeconds(30));
     defer conn.abort();
     try congestion.verify(&conn, state.options.congestion_startup);
+    try pacing.verify(&conn, state.options.pacing);
     if ((conn.maxDatagramSize() > 0) != state.options.parameters.datagrams) return error.DatagramCapabilityMismatch;
     try protection.verify(&conn, state.options.parameters.fec_data > 0, state.options.fec_policy);
     if (comptime @hasField(runtime.Options, "notification_policy")) {
@@ -124,6 +126,7 @@ fn server(state: *State, value: runtime.Connection) anyerror!void {
     var conn = value;
     defer conn.abort();
     try congestion.verify(&conn, state.options.congestion_startup);
+    try pacing.verify(&conn, state.options.pacing);
     if ((conn.maxDatagramSize() > 0) != state.options.parameters.datagrams) return error.DatagramCapabilityMismatch;
     try protection.verify(&conn, state.options.parameters.fec_data > 0, state.options.fec_policy);
     if (comptime @hasField(runtime.Options, "notification_policy")) {
@@ -181,6 +184,7 @@ pub fn main(init: std.process.Init) !void {
     const datagrams = if (init.environ_map.get("NETZ_KCP_DATAGRAM_CAPABILITY")) |value| try std.fmt.parseInt(u1, value, 10) != 0 else false;
     var options: runtime.Options = .{ .psk = psk, .parameters = .{ .datagrams = datagrams, .ack_threshold = 1, .ack_delay_ms = 0, .fec_data = if (fec == 1) 10 else 0, .fec_parity = if (fec == 1) 3 else 0 }, .fec_policy = if (fec == 1) configured_policy orelse .{} else .{}, .max_connections = count, .max_pending = count, .max_draining = count, .congestion_control = true };
     options.congestion_startup = try congestion.read(init.environ_map);
+    options.pacing = try pacing.read(init.environ_map);
     if (comptime @hasField(runtime.Options, "notification_policy")) options.notification_policy = if (per_connection) .per_connection else .broadcast else if (per_connection) return error.UnsupportedNotificationPolicy;
     std.debug.print("{{\"notification_policy\":\"{s}\"}}\n", .{if (per_connection) "per_connection" else "broadcast"});
     var state: State = .{ .allocator = allocator, .io = io, .count = count, .iterations = iterations, .payload = payload, .options = options, .samples = try allocator.alloc(u64, count * iterations), .sums = try allocator.alloc(u64, count) };
@@ -214,6 +218,7 @@ pub fn main(init: std.process.Init) !void {
     for (futures) |*future| try future.await(io);
     std.debug.print("{{\"datagram_capability\":{s}}}\n", .{if (state.options.parameters.datagrams) "true" else "false"});
     congestion.report(state.options.congestion_startup, count);
+    pacing.report(state.options.pacing, count);
     protection.report(state.options.fec_policy, fec == 1, count);
     std.mem.sort(u64, state.samples, {}, std.sort.asc(u64));
     var checksum: u64 = 0;

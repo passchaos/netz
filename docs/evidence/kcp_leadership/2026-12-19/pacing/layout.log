@@ -1,0 +1,251 @@
+{
+  "kcp.runtime.peer.Peer": {
+    "baseline_size": 4960,
+    "candidate_size": 4992,
+    "moved_members": {
+      "drain_until": [
+        3584,
+        3592
+      ],
+      "last_rx": [
+        3592,
+        3584
+      ],
+      "last_close": [
+        3600,
+        4464
+      ],
+      "remote_final": [
+        3608,
+        4552
+      ],
+      "session": [
+        3624,
+        3600
+      ],
+      "instance": [
+        3984,
+        3968
+      ],
+      "encoder": [
+        3992,
+        3976
+      ],
+      "decoder": [
+        4176,
+        4168
+      ],
+      "datagrams": [
+        4384,
+        4472
+      ],
+      "out": [
+        4456,
+        4392
+      ],
+      "pending": [
+        4472,
+        4408
+      ],
+      "start": [
+        4488,
+        4424
+      ],
+      "end": [
+        4496,
+        4432
+      ],
+      "rx_bytes": [
+        4504,
+        4568
+      ],
+      "timer": [
+        4512,
+        4440
+      ],
+      "tx_bytes": [
+        4536,
+        4576
+      ],
+      "started": [
+        4544,
+        4376
+      ],
+      "owner": [
+        4552,
+        4544
+      ],
+      "local_source": [
+        4560,
+        4616
+      ],
+      "address": [
+        4600,
+        4584
+      ],
+      "remote": [
+        4632,
+        4670
+      ],
+      "local": [
+        4646,
+        4656
+      ],
+      "accepted": [
+        4660,
+        4687
+      ],
+      "server": [
+        4860,
+        4686
+      ],
+      "hello": [
+        4861,
+        4887
+      ],
+      "write_busy": [
+        4953,
+        4684
+      ],
+      "read_busy": [
+        4954,
+        4685
+      ],
+      "status": [
+        4955,
+        4980
+      ],
+      "local_closing": [
+        4956,
+        4979
+      ],
+      "close_ack": [
+        4957,
+        4981
+      ],
+      "reason": [
+        4958,
+        4982
+      ]
+    },
+    "added_members": {
+      "pacer": 4384
+    }
+  },
+  "kcp.crypto.context.Context": {
+    "baseline_size": 3584,
+    "candidate_size": 3584,
+    "moved_members": {},
+    "added_members": {}
+  },
+  "kcp.fec.encoder.Encoder": {
+    "baseline_size": 176,
+    "candidate_size": 184,
+    "moved_members": {
+      "count": [
+        128,
+        136
+      ],
+      "max_length": [
+        136,
+        144
+      ],
+      "parity_cursor": [
+        144,
+        152
+      ],
+      "config": [
+        152,
+        160
+      ],
+      "group": [
+        160,
+        168
+      ],
+      "first_at": [
+        164,
+        172
+      ],
+      "owns_codec": [
+        172,
+        180
+      ],
+      "parity_ready": [
+        173,
+        181
+      ]
+    },
+    "added_members": {}
+  },
+  "kcp.runtime.owner.Impl": {
+    "baseline_size": 864,
+    "candidate_size": 880,
+    "moved_members": {
+      "output_depth": [
+        592,
+        608
+      ],
+      "operation_now_ms": [
+        600,
+        616
+      ],
+      "tx_queue": [
+        608,
+        624
+      ],
+      "next_instance": [
+        616,
+        632
+      ],
+      "stats": [
+        624,
+        640
+      ],
+      "generation": [
+        752,
+        768
+      ],
+      "operation_source": [
+        760,
+        776
+      ],
+      "state_mutex": [
+        800,
+        816
+      ],
+      "wake": [
+        804,
+        820
+      ],
+      "progress": [
+        808,
+        824
+      ],
+      "receive_mutex": [
+        812,
+        828
+      ],
+      "closed": [
+        816,
+        832
+      ],
+      "handshake": [
+        817,
+        833
+      ]
+    },
+    "added_members": {}
+  },
+  "kcp.runtime.waiters.registry.Node": {
+    "baseline_size": 64,
+    "candidate_size": 64,
+    "moved_members": {},
+    "added_members": {}
+  },
+  "kcp.runtime.waiters.registry.Registry": {
+    "baseline_size": 48,
+    "candidate_size": 48,
+    "moved_members": {},
+    "added_members": {}
+  }
+}

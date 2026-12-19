@@ -1,0 +1,36 @@
+FAIL rtt20_rate10 1 rtt20_rate10-bulk-32768-r3-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"congestion_startup":{"initial_window":10,"slow_start_threshold":128,"verified_connections":1}}
+{"pacing":{"enabled":true,"max_bytes_per_second":0,"burst_packets":10,"queue_packets":64,"max_queue_delay_ms":10,"verified_connections":1}}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":1}}
+{"pacing_failure":{"operation":"read","error":"Timeout","current_ms":39685934,"cwnd":4,"send_una":253,"send_next":294,"receive_next":1,"pending":141,"rtt_ms":6789,"rto_ms":35949,"queued":5,"blocked_ns":0,"plan_rate":942,"plan_at_ns":39668549012859,"actual_at_ns":39685186033180,"plan_credit_bytes":5818,"actual_credit_bytes":0,"sent":491,"charged_bytes":623636,"retransmits":25}}
+{"pacing_first_segment":{"sequence":253,"transmissions":2,"timestamp":39668544,"resend_at":39682150}}
+error: Timeout
+
+PASS rtt20_burst3 1 1.0000571732685957
+PASS rtt20_rate10 2 0.28174723854995365
+PASS rtt20_burst3 2 0.26627304339232644
+FAIL rtt20_rate10 3 rtt20_rate10-bulk-32768-r3-native_fec_cc client failed: {"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"congestion_startup":{"initial_window":10,"slow_start_threshold":128,"verified_connections":1}}
+{"pacing":{"enabled":true,"max_bytes_per_second":0,"burst_packets":10,"queue_packets":64,"max_queue_delay_ms":10,"verified_connections":1}}
+{"datagram_capability":false}
+{"fec_policy":{"max_group_age_ms":5,"max_retained_age_ms":100,"min_parity_data_shards":1,"skip_parity_gap_ms":0,"verified_connections":1}}
+{"pacing_failure":{"operation":"read","error":"Timeout","current_ms":39747646,"cwnd":1,"send_una":219,"send_next":294,"receive_next":1,"pending":154,"rtt_ms":3382,"rto_ms":21382,"queued":24,"blocked_ns":39751982929419,"plan_rate":473,"plan_at_ns":39741225047079,"actual_at_ns":39747625069699,"plan_credit_bytes":5146,"actual_credit_bytes":0,"sent":477,"charged_bytes":605716,"retransmits":27}}
+{"pacing_first_segment":{"sequence":219,"transmissions":2,"timestamp":39729841,"resend_at":39742682}}
+error: Timeout
+
+PASS rtt20_burst3 3 0.7913711836368016
+PASS rtt20_rate10 4 0.7617956681217609
+PASS rtt20_burst3 4 0.7926598241786976
+PASS rtt20_rate10 5 0.2905633024058142
+PASS rtt20_burst3 5 0.28764195658380404
+PASS rtt20_rate10 6 0.3184456629487505
+PASS rtt20_burst3 6 1.0000778060533109
+PASS rtt20_rate10 7 0.749965651573158
+PASS rtt20_burst3 7 0.025889730307304366
+PASS rtt20_rate10 8 0.08163377045094646
+PASS rtt20_burst3 8 1.0003810831690603

@@ -1,0 +1,110 @@
+//! Per-peer paced admission and actual-send accounting without held-lock sleeps.
+const std = @import("std");
+const types = @import("../types.zig");
+const crypto = @import("../../crypto/wire.zig");
+pub const Config = @import("config.zig").Config;
+pub const State = @import("state.zig").State;
+
+fn rate(peer: anytype) u64 {
+    const window = if (peer.session.config.congestion_control) @max(1, peer.session.cwnd) else peer.session.config.send_window;
+    const rtt_ns: u64 = if (!peer.session.rtt_sampled) 100 * std.time.ns_per_ms else if (peer.session.smoothed_rtt == 0) 100 * std.time.ns_per_us else @as(u64, peer.session.smoothed_rtt) * std.time.ns_per_ms;
+    const derived: u64 = @intCast(@min(@as(u128, window) * peer.out.len * std.time.ns_per_s * 5 / (@as(u128, rtt_ns) * 4), std.math.maxInt(u64)));
+    const limit = peer.owner.options.pacing.max_bytes_per_second;
+    return @max(1, if (limit == 0) derived else @min(derived, limit));
+}
+pub fn init(peer: anytype) !void {
+    if (!peer.owner.options.pacing.enabled) return;
+    const a = peer.owner.allocator;
+    const state = try a.create(State);
+    errdefer a.destroy(state);
+    state.* = try State.init(a, peer.owner.options.pacing, peer.out.len, rate(peer), types.nowNs(peer.owner.io));
+    peer.pacer = state;
+}
+pub fn deinit(peer: anytype) void {
+    if (peer.pacer) |state| {
+        state.deinit(peer.owner.allocator);
+        peer.owner.allocator.destroy(state);
+        peer.pacer = null;
+    }
+}
+fn delay(peer: anytype) u64 {
+    return @as(u64, @min(peer.owner.options.pacing.max_queue_delay_ms, @max(1, peer.session.rx_rto / 4))) * std.time.ns_per_ms;
+}
+fn allow(context: ?*anyopaque, _: usize, _: u32) bool {
+    const peer: *@import("../peer.zig").Peer = @ptrCast(@alignCast(context.?));
+    const state = peer.pacer.?;
+    state.rate(rate(peer));
+    const slots: usize = if (peer.local.fec_data == 0) 1 else 2 * @as(usize, peer.local.fec_parity) + 2;
+    return state.permit(slots, types.nowNs(peer.owner.io), delay(peer));
+}
+fn earliest(context: ?*anyopaque, _: u32) u32 {
+    const peer: *@import("../peer.zig").Peer = @ptrCast(@alignCast(context.?));
+    return @truncate(peer.pacer.?.earliest(types.nowNs(peer.owner.io)) / std.time.ns_per_ms);
+}
+pub const hooks: @import("../../session.zig").Output.Pacing = .{ .allow = allow, .earliest = earliest };
+
+pub fn enqueue(peer: anytype, kind: crypto.Kind, bytes: []const u8) !void {
+    const state = peer.pacer.?;
+    state.rate(rate(peer));
+    const now = types.nowNs(peer.owner.io);
+    if (!state.permit(1, now, delay(peer))) return error.PacingDeferred;
+    try state.push(kind, bytes, peer.local_source, bytes.len + crypto.overheadFor(peer.keys.usesCompactHeader()), now);
+    // Queue acceptance owns plaintext. A temporary I/O/key-confirmation error
+    // keeps that accepted record for the next timer instead of duplicating it.
+    drain(peer) catch {};
+}
+pub fn drain(peer: anytype) anyerror!void {
+    const state = peer.pacer orelse return;
+    if (state.draining) return;
+    state.draining = true;
+    defer state.draining = false;
+    const depth = peer.owner.output_depth;
+    peer.owner.output_depth = 0;
+    defer peer.owner.output_depth = depth;
+    while (state.count > 0) {
+        const entry = &state.entries[state.head];
+        const now = types.nowNs(peer.owner.io);
+        if (entry.ready_ns > now) break;
+        state.rate(rate(peer));
+        const cost = @as(usize, entry.len) + crypto.overheadFor(peer.keys.usesCompactHeader());
+        const decision = state.actual.peek(cost, now);
+        if (decision.bytes == 0) {
+            entry.ready_ns = decision.ready_ns.?;
+            break;
+        }
+        const source = peer.local_source;
+        peer.local_source = entry.source;
+        defer peer.local_source = source;
+        try peer.sendDirect(entry.kind, state.bytes[state.head * state.stride ..][0..entry.len]);
+        state.actual.commit(cost);
+        state.actual.last_ns = @max(state.actual.last_ns, types.nowNs(peer.owner.io));
+        state.consume(cost);
+    }
+}
+pub fn flush(peer: anytype) !void {
+    peer.session.flush() catch |err| {
+        if (err != error.PacingDeferred or peer.pacer == null) return err;
+    };
+}
+pub fn update(peer: anytype, now: u64) !void {
+    peer.session.update(@truncate(now)) catch |err| {
+        if (err != error.PacingDeferred or peer.pacer == null) return err;
+    };
+    if (peer.pacer != null and peer.session.pendingSend() > 0) try flush(peer);
+}
+pub fn ready(peer: anytype) ?u64 {
+    const state = peer.pacer orelse return null;
+    var at: u64 = std.math.maxInt(u64);
+    if (state.count > 0) at = state.entries[state.head].ready_ns;
+    if (state.blocked_ns > 0) at = @min(at, state.blocked_ns);
+    return if (at == std.math.maxInt(u64)) null else (at +| (std.time.ns_per_ms - 1)) / std.time.ns_per_ms;
+}
+pub fn blocked(peer: anytype, at: u64, now: u64) u64 {
+    const state = peer.pacer orelse return at;
+    if (state.blocked_ns <= now * std.time.ns_per_ms) return at;
+    return @max(at, (state.blocked_ns +| (std.time.ns_per_ms - 1)) / std.time.ns_per_ms);
+}
+test {
+    _ = @import("state_test.zig");
+    _ = @import("runtime_test.zig");
+}

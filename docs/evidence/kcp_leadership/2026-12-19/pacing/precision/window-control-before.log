@@ -1,0 +1,31 @@
+test-kcp
++- run test 22 pass, 1 fail (23 total)
+ime/pacing/runtime_test.zig:239:9: 0x1483c6f in test.pacing full data queue does not block standalone receive-window control (test)
+        try std.testing.expectEqual(@as(u32, 0), peer.session.probe);
+        ^
+error: 'kcp.runtime.pacing.runtime_test.test.pacing full data queue does not block standalone receive-window control' failed:
+       expected 0, found 2
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14813a7 in expectEqualInner__anon_47486 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x1483be3 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz-pacing-precision-20261219/src/kcp/runt
+failed command: ./.zig-cache/o/059a62f83c3d415db6c66e361157c32b/test --cache-dir=./.zig-cache --seed=0x186d844c --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 22/23 tests passed (1 failed)
+test-kcp transitive failure
++- run test 22 pass, 1 fail (23 total)
+   +- compile test Debug native success 7s MaxRSS:903M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/4a2620c1f801a4eaa3ff15c882563a0e/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz-pacing-precision-20261219 .zig-cache /home/passchaos/.cache/zig --seed 0x186d844c -Z3865e9c8ee1b967e test-kcp -Doptimize=Debug -Dtest-filter=pacing full data queue -j2 --summary all

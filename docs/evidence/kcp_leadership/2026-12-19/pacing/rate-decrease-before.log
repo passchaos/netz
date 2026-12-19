@@ -1,0 +1,30 @@
+test-kcp
++- run test 12 pass, 1 fail (13 total)
+error: 'kcp.runtime.pacing.state_test.test.pacing accepted wire reservations survive derived-rate decreases' failed:
+       expected 100, found 0
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x13fc18f in expectEqualInner__anon_42839 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x13fc87b in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/pacing/state_test.zig:57:9: 0x13fc92f in test.pacing accepted wire reservations survive derived-rate decreases (test)
+               try std.testing.expectEqual(@as(usize, 100), state.actual.peek(100, at).bytes);
+               ^
+failed command: ./.zig-cache/o/06b8d8e387890c4e7dffa4d7e8b73666/test --cache-dir=./.zig-cache --seed=0xeaf498f6 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 12/13 tests passed (1 failed)
+test-kcp transitive failure
++- run test 12 pass, 1 fail (13 total)
+   +- compile test Debug native success 3s MaxRSS:634M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 5ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/682960aafe7c5c07f52f152adccb30df/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xeaf498f6 -Zff45abb1b24bd674 test-kcp -Doptimize=Debug -Dtest-filter=pacing accepted wire reservations -j2 --summary all

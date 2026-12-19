@@ -1,0 +1,36 @@
+test-kcp
++- run test 22 pass, 1 fail (23 total)
+error: 'kcp.runtime.pacing.runtime_test.test.pacing preserves FEC delivery proof when protected ACK output defers' failed:
+       expected 1, found 0
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x14818c3 in expectEqualInner__anon_47489 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x14925c3 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:189:21: 0x1492613 in expectEqualInner__anon_49024 (test)
+                           try expectEqual(expected_payload, actual_payload);
+                           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x1493077 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/pacing/runtime_test.zig:192:5: 0x1493143 in test.pacing preserves FEC delivery proof when protected ACK output defers (test)
+           try std.testing.expectEqual(@as(?u32, 1), policy.state(peer.encoder.?.frame).acknowledged.prefix);
+           ^
+failed command: ./.zig-cache/o/04f8638ddac643c37b3d52fcd2358365/test --cache-dir=./.zig-cache --seed=0x7c049dcc --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 22/23 tests passed (1 failed)
+test-kcp transitive failure
++- run test 22 pass, 1 fail (23 total)
+   +- compile test Debug native success 7s MaxRSS:921M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/682960aafe7c5c07f52f152adccb30df/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x7c049dcc -Z4c6d185d4744e5d0 test-kcp -Doptimize=Debug -Dtest-filter=pacing preserves FEC delivery proof -j2 --summary all

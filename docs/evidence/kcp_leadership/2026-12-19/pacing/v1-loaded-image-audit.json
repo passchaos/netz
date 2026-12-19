@@ -1,0 +1,50 @@
+[
+  {
+    "qualified": "zig-out/bin/netz-kcp-pacing-v1-production",
+    "rebuilt": "zig-out/pacing-source-verify/bin/netz-kcp-native-peer",
+    "loaded_runtime_identical": false,
+    "error": "loaded runtime image differs; requalification required",
+    "changed_allocated_sections": [
+      ".bss",
+      ".data",
+      ".data.rel.ro",
+      ".dynamic",
+      ".eh_frame",
+      ".eh_frame_hdr",
+      ".fini",
+      ".got",
+      ".got.plt",
+      ".init",
+      ".plt",
+      ".rela.dyn",
+      ".rela.plt",
+      ".relro_padding",
+      ".tbss",
+      ".text"
+    ]
+  },
+  {
+    "qualified": "zig-out/bin/netz-kcp-pacing-v1-scaling",
+    "rebuilt": "zig-out/pacing-source-verify/bin/netz-kcp-scaling-peer",
+    "loaded_runtime_identical": false,
+    "error": "loaded runtime image differs; requalification required",
+    "changed_allocated_sections": [
+      ".bss",
+      ".data",
+      ".data.rel.ro",
+      ".dynamic",
+      ".eh_frame",
+      ".eh_frame_hdr",
+      ".fini",
+      ".got",
+      ".got.plt",
+      ".init",
+      ".plt",
+      ".rela.dyn",
+      ".rela.plt",
+      ".relro_padding",
+      ".tbss",
+      ".text"
+    ]
+  }
+]

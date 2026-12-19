@@ -35,6 +35,7 @@ def main():
     parser.add_argument('--cpus', nargs=3, type=int)
     parser.add_argument('--quick', action='store_true')
     parser.add_argument('--native-startup', nargs=2, type=int, metavar=('WINDOW', 'THRESHOLD'))
+    parser.add_argument('--native-pacing-rate', type=int, help='Enable native pacing; zero derives rate from congestion')
     parser.add_argument('--output', type=Path, default=Path('zig-out/kcp-runtime-quic'))
     args = parser.parse_args()
     allowed = sorted(os.sched_getaffinity(0))
@@ -45,6 +46,8 @@ def main():
         parser.error('duplicate condition')
     if args.native_startup is not None and not (1 <= args.native_startup[0] <= 256 and 2 <= args.native_startup[1] <= 65535):
         parser.error('invalid native congestion startup')
+    if args.native_pacing_rate is not None and not 0 <= args.native_pacing_rate <= 18446744073709551615:
+        parser.error('invalid native pacing ceiling')
     controller_cpu = next((cpu for cpu in allowed if cpu not in cpus), None)
     if controller_cpu is None:
         parser.error('one additional allowed CPU required for the resource observer')
@@ -69,6 +72,7 @@ def main():
         'quic_policy': 'one reliable bidirectional STREAM, CUBIC/pacing, 321536-byte windows, GSO/GRO disabled',
         'load_before': os.getloadavg(), 'trials': [], 'failures': [],
         'native_startup': args.native_startup,
+        'native_pacing_rate': args.native_pacing_rate,
     }
     result['native_build'] = native_build(binaries['native'])
     # Archive uncommitted driver/worktree inputs; committed sources remain
@@ -79,11 +83,13 @@ def main():
         'NETZ_KCP_ECHO_INTERVAL_MS', 'NETZ_KCP_DATAGRAM_CAPABILITY', 'NETZ_KCP_WRITE_RATE',
         'NETZ_KCP_WRITE_BURST', 'NETZ_KCP_FEC_GROUP_AGE_MS', 'NETZ_KCP_FEC_RETAINED_AGE_MS',
         'NETZ_KCP_FEC_MIN_PARITY_DATA', 'NETZ_KCP_FEC_SKIP_GAP_MS',
-        'NETZ_KCP_INITIAL_CWND', 'NETZ_KCP_INITIAL_SSTHRESH']}
+        'NETZ_KCP_INITIAL_CWND', 'NETZ_KCP_INITIAL_SSTHRESH', 'NETZ_KCP_PACING', 'NETZ_KCP_PACING_RATE']}
     for name in environment:
         os.environ.pop(name, None)
     if args.native_startup is not None:
         os.environ['NETZ_KCP_INITIAL_CWND'], os.environ['NETZ_KCP_INITIAL_SSTHRESH'] = map(str, args.native_startup)
+    if args.native_pacing_rate is not None:
+        os.environ['NETZ_KCP_PACING'], os.environ['NETZ_KCP_PACING_RATE'] = '1', str(args.native_pacing_rate)
     partial = args.output / 'results.partial.json'
     partial.write_text(json.dumps(result, indent=2) + '\n')
     try:
@@ -117,6 +123,8 @@ def main():
         for name, value in environment.items():
             if value is not None:
                 os.environ[name] = value
+            else:
+                os.environ.pop(name, None)
     result.update(load_after=os.getloadavg(), summary=summarize(result['trials']))
     (args.output / 'results.json').write_text(json.dumps(result, indent=2) + '\n')
     partial.unlink()

@@ -1,0 +1,372 @@
+diff --git a/src/kcp/runtime/endpoint.zig b/src/kcp/runtime/endpoint.zig
+--- a/src/kcp/runtime/endpoint.zig
++++ b/src/kcp/runtime/endpoint.zig
+@@ -87,6 +87,7 @@
+             p.allocator.destroy(entry.*);
+         }
+         p.peers.deinit();
++        @import("pacing/scheduler.zig").deinitOwner(p);
+         if (p.write_rates) |store| {
+             store.deinit();
+             p.allocator.destroy(store);
+diff --git a/src/kcp/runtime/owner.zig b/src/kcp/runtime/owner.zig
+--- a/src/kcp/runtime/owner.zig
++++ b/src/kcp/runtime/owner.zig
+@@ -40,6 +40,7 @@
+     tx_queue: ?*@import("udp/transmit.zig").Queue = null,
+     output_depth: usize = 0,
+     write_rates: ?*@import("rates/mod.zig").Store = null,
++    pacing_timers: ?*timers.Queue = null,
+     pub inline fn waiters(self: *Impl) *@import("waiters/mod.zig").Registry {
+         std.debug.assert(signals.enabled(self));
+         return @import("protection/initial.zig").registry(self.plain, self.options.parameters.fec_data > 0);
+diff --git a/src/kcp/runtime/pacing/allocation_test.zig b/src/kcp/runtime/pacing/allocation_test.zig
+new file mode 100644
+--- /dev/null
++++ b/src/kcp/runtime/pacing/allocation_test.zig
+@@ -0,0 +1,32 @@
++//! Peer removal and every allocation failure release the optional timer store.
++const std = @import("std");
++const support = @import("../rates/test_support.zig");
++const types = @import("../types.zig");
++
++fn createAndRemove(allocator: std.mem.Allocator, io: std.Io, protected: bool) !void {
++    var options = support.options(protected, true, false);
++    options.max_connections = 2;
++    options.max_pending = 2;
++    options.max_draining = 2;
++    options.idle_timeout_ms = 0;
++    options.pacing.enabled = true;
++    var endpoint = try support.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(0) }, options);
++    defer endpoint.deinit();
++    const owner = endpoint.impl;
++    const peer = try owner.create(42, .{ .ip4 = .loopback(12345) }, options.psk, [_]u8{1} ** 32, [_]u8{2} ** 32, options.parameters, options.parameters, false);
++    const now = types.nowNs(io);
++    try peer.pacer.?.push(.data, "queued", null, 100, now);
++    peer.reschedule(now / std.time.ns_per_ms);
++    try std.testing.expectEqual(@as(usize, 1), owner.pacing_timers.?.len);
++    owner.remove(42);
++    try std.testing.expectEqual(@as(usize, 0), owner.pacing_timers.?.len);
++    try std.testing.expectEqual(@as(usize, 0), owner.peers.count());
++}
++
++test "pacing indexed deadlines and endpoint storage release every allocation failure" {
++    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
++    defer backend.deinit();
++    for ([_]bool{ false, true }) |protected| {
++        try std.testing.checkAllAllocationFailures(support.allocator, createAndRemove, .{ backend.io(), protected });
++    }
++}
+diff --git a/src/kcp/runtime/pacing/mod.zig b/src/kcp/runtime/pacing/mod.zig
+--- a/src/kcp/runtime/pacing/mod.zig
++++ b/src/kcp/runtime/pacing/mod.zig
+@@ -4,6 +4,7 @@
+ const crypto = @import("../../crypto/wire.zig");
+ pub const Config = @import("config.zig").Config;
+ pub const State = @import("state.zig").State;
++pub const schedule = @import("scheduler.zig").schedule;
+ 
+ fn rate(peer: anytype) u64 {
+     const window = if (peer.session.config.congestion_control) @max(1, peer.session.cwnd) else peer.session.config.send_window;
+@@ -18,10 +19,14 @@
+     const state = try a.create(State);
+     errdefer a.destroy(state);
+     state.* = try State.init(a, peer.owner.options.pacing, peer.out.len, rate(peer), types.nowNs(peer.owner.io));
++    errdefer state.deinit(a);
++    state.timer.id = peer.timer.id;
++    try @import("scheduler.zig").initOwner(peer.owner);
+     peer.pacer = state;
+ }
+ pub fn deinit(peer: anytype) void {
+     if (peer.pacer) |state| {
++        @import("scheduler.zig").remove(peer);
+         state.deinit(peer.owner.allocator);
+         peer.owner.allocator.destroy(state);
+         peer.pacer = null;
+@@ -78,8 +83,16 @@
+         const source = peer.local_source;
+         peer.local_source = entry.source;
+         defer peer.local_source = source;
+-        try peer.sendDirect(entry.kind, state.bytes[state.head * state.stride ..][0..entry.len]);
++        peer.sendDirect(entry.kind, state.bytes[state.head * state.stride ..][0..entry.len]) catch |err| {
++            if (err == error.KeyUpdatePending) {
++                state.waiting_key = true;
++                const retry = @import("../key_updates/mod.zig").next(peer, peer.owner.operation_now_ms) orelse (peer.owner.operation_now_ms +| 1);
++                entry.ready_ns = @max(now +| 1, retry *| std.time.ns_per_ms);
++            }
++            return err;
++        };
+         state.actual.commit(cost);
++        state.waiting_key = false;
+         state.actual.last_ns = @max(state.actual.last_ns, types.nowNs(peer.owner.io));
+         state.consume(cost);
+     }
+@@ -89,18 +102,24 @@
+         if (err != error.PacingDeferred or peer.pacer == null) return err;
+     };
+ }
++pub fn inputProgress(peer: anytype) void {
++    const state = peer.pacer orelse return;
++    if (!state.waiting_key or state.count == 0) return;
++    state.waiting_key = false;
++    state.entries[state.head].ready_ns = @min(state.entries[state.head].ready_ns, types.nowNs(peer.owner.io));
++}
+ pub fn update(peer: anytype, now: u64) !void {
+     peer.session.update(@truncate(now)) catch |err| {
+         if (err != error.PacingDeferred or peer.pacer == null) return err;
+     };
+     if (peer.pacer != null and peer.session.pendingSend() > 0) try flush(peer);
+ }
+-pub fn ready(peer: anytype) ?u64 {
++pub fn readyNs(peer: anytype) ?u64 {
+     const state = peer.pacer orelse return null;
+     var at: u64 = std.math.maxInt(u64);
+     if (state.count > 0) at = state.entries[state.head].ready_ns;
+     if (state.blocked_ns > 0) at = @min(at, state.blocked_ns);
+-    return if (at == std.math.maxInt(u64)) null else (at +| (std.time.ns_per_ms - 1)) / std.time.ns_per_ms;
++    return if (at == std.math.maxInt(u64)) null else at;
+ }
+ pub fn blocked(peer: anytype, at: u64, now: u64) u64 {
+     const state = peer.pacer orelse return at;
+@@ -108,6 +127,7 @@
+     return @max(at, (state.blocked_ns +| (std.time.ns_per_ms - 1)) / std.time.ns_per_ms);
+ }
+ test {
++    _ = @import("allocation_test.zig");
+     _ = @import("state_test.zig");
+     _ = @import("runtime_test.zig");
+ }
+diff --git a/src/kcp/runtime/pacing/runtime_test.zig b/src/kcp/runtime/pacing/runtime_test.zig
+--- a/src/kcp/runtime/pacing/runtime_test.zig
++++ b/src/kcp/runtime/pacing/runtime_test.zig
+@@ -181,15 +181,34 @@
+     state.plan.credits = 0;
+     state.plan.last_ns = types.nowNs(io) + std.time.ns_per_s;
+     var bytes: [wire.overhead + 1]u8 = undefined;
+-    (wire.Header{ .conv = @truncate(peer.timer.id), .command = .push, .window = 128,
+-        .timestamp = peer.session.current, .sequence = 0, .unacknowledged = 1, .length = 1 }).encode(bytes[0..wire.overhead]);
++    (wire.Header{ .conv = @truncate(peer.timer.id), .command = .push, .window = 128, .timestamp = peer.session.current, .sequence = 0, .unacknowledged = 1, .length = 1 }).encode(bytes[0..wire.overhead]);
+     bytes[wire.overhead] = 17;
+-    _ = try peer.input(.{ .header = .{ .kind = .data, .connection_id = peer.timer.id,
+-        .epoch = 0, .packet_number = 0, .seen_epoch = 0 }, .bytes = &bytes, .key_updated = false });
++    _ = try peer.input(.{ .header = .{ .kind = .data, .connection_id = peer.timer.id, .epoch = 0, .packet_number = 0, .seen_epoch = 0 }, .bytes = &bytes, .key_updated = false });
+     try std.testing.expectEqual(@as(u32, 1), peer.session.send_una);
+     try std.testing.expect(peer.session.acks.items.len > 0);
+     try std.testing.expect(state.blocked_ns > 0);
+     try std.testing.expectEqual(@as(?u32, 1), policy.state(peer.encoder.?.frame).acknowledged.prefix);
++}
++
++test "pacing queue deadline retains submillisecond socket scheduling" {
++    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
++    defer backend.deinit();
++    const io = backend.io();
++    var options = support.options(false, true, false);
++    options.idle_timeout_ms = 0;
++    options.pacing = .{ .enabled = true };
++    var pair = try support.Pair.init(io, options);
++    defer pair.deinit();
++    var guard = pair.client.impl.lock();
++    defer guard.unlock();
++    const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
++    const now = types.nowNs(io);
++    const due = (now / std.time.ns_per_ms + 2) * std.time.ns_per_ms + 100_000;
++    const state = peer.pacer.?;
++    try state.push(.data, "queued", null, 100, now);
++    state.entries[state.head].ready_ns = due;
++    peer.rescheduleAfterTick(now / std.time.ns_per_ms);
++    try std.testing.expectEqual(due, @import("../pump.zig").timerDeadlineNs(pair.client.impl).?);
+ }
+ 
+ test "pacing stale retransmission wake does not keep an idle UDP peer armed" {
+diff --git a/src/kcp/runtime/pacing/scheduler.zig b/src/kcp/runtime/pacing/scheduler.zig
+new file mode 100644
+--- /dev/null
++++ b/src/kcp/runtime/pacing/scheduler.zig
+@@ -0,0 +1,37 @@
++//! Separate indexed nanosecond deadlines for optional paced output.
++const std = @import("std");
++const timers = @import("../timer_queue.zig");
++
++pub fn initOwner(owner: anytype) !void {
++    if (owner.pacing_timers != null) return;
++    const queue = try owner.allocator.create(timers.Queue);
++    errdefer owner.allocator.destroy(queue);
++    queue.* = try timers.Queue.init(owner.allocator, owner.timers.storage.len);
++    owner.pacing_timers = queue;
++}
++pub fn deinitOwner(owner: anytype) void {
++    if (owner.pacing_timers) |queue| {
++        queue.deinit(owner.allocator);
++        owner.allocator.destroy(queue);
++        owner.pacing_timers = null;
++    }
++}
++pub fn remove(peer: anytype) void {
++    const state = peer.pacer orelse return;
++    if (peer.owner.pacing_timers) |queue| queue.remove(&state.timer);
++}
++pub fn schedule(peer: anytype, now_ns: u64) void {
++    const state = peer.pacer orelse return;
++    const queue = peer.owner.pacing_timers.?;
++    if (peer.status == .draining) return queue.remove(&state.timer);
++    const due = @import("mod.zig").readyNs(peer) orelse std.math.maxInt(u64);
++    queue.set(&state.timer, if (due == std.math.maxInt(u64)) due else @max(due, now_ns +| 1));
++}
++pub fn nextNs(owner: anytype) ?u64 {
++    const queue = owner.pacing_timers orelse return null;
++    return if (queue.first()) |timer| timer.at else null;
++}
++pub fn popDue(owner: anytype, now_ns: u64) ?*timers.Node {
++    const queue = owner.pacing_timers orelse return null;
++    return queue.popDue(now_ns);
++}
+diff --git a/src/kcp/runtime/pacing/state.zig b/src/kcp/runtime/pacing/state.zig
+--- a/src/kcp/runtime/pacing/state.zig
++++ b/src/kcp/runtime/pacing/state.zig
+@@ -16,9 +16,11 @@
+     count: usize = 0,
+     blocked_ns: u64 = 0,
+     draining: bool = false,
++    waiting_key: bool = false,
+     sent: u64 = 0,
+     charged_bytes: u64 = 0,
+     peak: usize = 0,
++    timer: @import("../timer_queue.zig").Node = .{ .id = 0 },
+ 
+     pub fn init(a: std.mem.Allocator, config: Config, mtu: usize, initial_rate: u64, now: u64) !State {
+         const bytes = try a.alloc(u8, try std.math.mul(usize, mtu, config.queue_packets));
+diff --git a/src/kcp/runtime/peer.zig b/src/kcp/runtime/peer.zig
+--- a/src/kcp/runtime/peer.zig
++++ b/src/kcp/runtime/peer.zig
+@@ -175,6 +175,7 @@
+     pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
+         const now = self.owner.operation_now_ms;
+         self.last_rx = now;
++        pacing.inputProgress(self);
+         // A new client's first ordinary compact record confirms its receive
+         // capacity without an additional handshake packet or round trip.
+         if (opened.header.compact and opened.header.mtu_capacity and !self.keys.capacity_tx) try mtu_budget.promote(self, true);
+@@ -287,7 +288,6 @@
+         if (self.local_closing) next_ms = @min(next_ms, self.last_close + 100);
+         if (self.remoteReady()) next_ms = @min(next_ms, now);
+         if (key_updates.next(self, now)) |at| next_ms = @min(next_ms, at);
+-        if (pacing.ready(self)) |at| next_ms = @min(next_ms, at);
+         return next_ms;
+     }
+     fn remoteReady(self: *const Peer) bool {
+@@ -298,11 +298,13 @@
+     /// progress changes state; the receive owner must still service it.
+     pub fn reschedule(self: *Peer, now: u64) void {
+         self.owner.timers.set(&self.timer, self.next(now));
++        if (self.pacer != null) pacing.schedule(self, types.nowNs(self.owner.io));
+     }
+     /// A serviced ARQ deadline that must wait for the next core interval is
+     /// retried at millisecond precision without spinning the receive owner.
+     pub fn rescheduleAfterTick(self: *Peer, now: u64) void {
+         const at = self.next(now);
+         self.owner.timers.set(&self.timer, if (at == std.math.maxInt(u64)) at else @max(at, now + 1));
++        if (self.pacer != null) pacing.schedule(self, types.nowNs(self.owner.io));
+     }
+ };
+diff --git a/src/kcp/runtime/pump.zig b/src/kcp/runtime/pump.zig
+--- a/src/kcp/runtime/pump.zig
++++ b/src/kcp/runtime/pump.zig
+@@ -6,6 +6,29 @@
+ const admission = @import("admission.zig");
+ const Guard = @import("../../internal/mutex_guard.zig").Guard;
+ const waiters = @import("waiters/mod.zig");
++const pacing_scheduler = @import("pacing/scheduler.zig");
++
++fn visit(self: *Impl, p: *@import("peer.zig").Peer, now: u64, event: *?types.Event) anyerror!void {
++    self.stats.timer_visits += 1;
++    if (p.status == .draining) {
++        self.remove(p.timer.id);
++        return;
++    }
++    defer p.rescheduleAfterTick(now);
++    if ((p.status == .pending and now - p.started >= self.options.handshake_timeout_ms) or (self.options.idle_timeout_ms > 0 and now - p.last_rx >= self.options.idle_timeout_ms)) {
++        p.reason = .idle;
++        p.status = .draining;
++        p.drain_until = now + self.options.drain_timeout_ms;
++        self.changedPeer(p);
++        if (event.* == null) event.* = .{ .closed = .{ .id = p.timer.id, .reason = .idle } };
++        return;
++    }
++    try p.tick(now);
++    if (try p.finishRemote()) {
++        self.changedPeer(p);
++        if (event.* == null) event.* = .{ .closed = .{ .id = p.timer.id, .reason = p.reason } };
++    }
++}
+ 
+ fn tick(self: *Impl, now: u64) anyerror!?types.Event {
+     // Timer work has no received packet's destination. Peers use their saved
+@@ -13,27 +36,14 @@
+     self.operation_source = null;
+     try admission.tick(self, now);
+     var event: ?types.Event = null;
++    if (self.pacing_timers != null) {
++        const now_ns = types.nowNs(self.io);
++        while (pacing_scheduler.popDue(self, now_ns)) |timer| {
++            try visit(self, self.peers.get(timer.id).?, now, &event);
++        }
++    }
+     while (self.timers.popDue(now)) |timer| {
+-        const p = self.peers.get(timer.id).?;
+-        self.stats.timer_visits += 1;
+-        if (p.status == .draining) {
+-            self.remove(p.timer.id);
+-            continue;
+-        }
+-        defer p.rescheduleAfterTick(now);
+-        if ((p.status == .pending and now - p.started >= self.options.handshake_timeout_ms) or (self.options.idle_timeout_ms > 0 and now - p.last_rx >= self.options.idle_timeout_ms)) {
+-            p.reason = .idle;
+-            p.status = .draining;
+-            p.drain_until = now + self.options.drain_timeout_ms;
+-            self.changedPeer(p);
+-            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = .idle } };
+-            continue;
+-        }
+-        try p.tick(now);
+-        if (try p.finishRemote()) {
+-            self.changedPeer(p);
+-            if (event == null) event = .{ .closed = .{ .id = p.timer.id, .reason = p.reason } };
+-        }
++        try visit(self, self.peers.get(timer.id).?, now, &event);
+     }
+     return event;
+ }
+@@ -169,6 +179,12 @@
+ pub fn poll(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: ?u64, wanted_datagram: ?u64) !?types.Event {
+     return pollImpl(self, deadline, observed, wanted_datagram, true, false, {}, false, {});
+ }
++pub fn timerDeadlineNs(self: *const Impl) ?u64 {
++    const ordinary = if (self.timers.first()) |timer| timer.at *| std.time.ns_per_ms else std.math.maxInt(u64);
++    const paced = pacing_scheduler.nextNs(self) orelse std.math.maxInt(u64);
++    const at = @min(ordinary, paced);
++    return if (at == std.math.maxInt(u64)) null else at;
++}
+ /// A normal progress wake may already be expired. These callers immediately
+ /// reenter lockBefore with their original deadline before inspecting peer state.
+ pub fn pollForOperation(self: *Impl, deadline: std.Io.Clock.Timestamp, observed: u64, wanted_datagram: ?u64) !?types.Event {
+@@ -232,14 +248,18 @@
+     if (self.rx_stage) |stage| if (stage.pool.enabled) @import("udp/reader_dispatch.zig").prepare(self, stage);
+     const ns = types.nowNs(self.io);
+     var next_ns: u64 = @intCast(deadline.raw.nanoseconds);
+-    if (self.timers.first()) |timer| next_ns = @min(next_ns, timer.at *| std.time.ns_per_ms);
++    if (timerDeadlineNs(self)) |at| next_ns = @min(next_ns, at);
+     var clients = self.pending.valueIterator();
+     while (clients.next()) |p| {
+         if (p.*.connected or p.*.failure != null) continue;
+         next_ns = @min(next_ns, @as(u64, @intCast(p.*.deadline.raw.nanoseconds)));
+         next_ns = @min(next_ns, (p.*.last_sent + 100) *| std.time.ns_per_ms);
+     }
+-    if (next_ns <= ns) next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns + std.time.ns_per_ms);
++    if (next_ns <= ns) {
++        const paced = pacing_scheduler.nextNs(self);
++        const retry_ns: u64 = if (paced != null and paced.? <= ns) 1 else std.time.ns_per_ms;
++        next_ns = @min(@as(u64, @intCast(deadline.raw.nanoseconds)), ns +| retry_ns);
++    }
+     const wait_state: ?*@import("socket_wait.zig").WaitState = if (self.rx_stage) |stage| stage.wait else null;
+     const direct_wait = wait_state != null and !wait_state.?.disabled and self.peers.count() + self.pending.count() <= 1;
+     if (direct_wait) wait_state.?.beginWait();

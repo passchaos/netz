@@ -26,6 +26,9 @@ def main():
             if set(trial['records'])!={'client','server'} or set(trial['resources'])!={'client','server'} or set(trial.get('fec_policies',{}))!={'client','server'}:raise ValueError('missing peer or FEC policy record')
             for role in ['client','server']:
                 path=args.result.parent/f'{name}-{role}.log'
+                if 'pacing_policies' in trial or r.get('native_pacing_rate') is not None:
+                    actual_pacing=scaling.pacing_policy.record(path,r.get('native_pacing_rate') if trial['version']!='go' else None,trial['count'],trial['version']!='go' and r.get('native_pacing_rate') is not None)
+                    if actual_pacing!=trial.get('pacing_policies',{}).get(role):raise ValueError('raw pacing policy mismatch')
                 actual_policy=scaling.fec_policy.record(path,required=trial['version']!='go')
                 if actual_policy!=trial['fec_policies'][role]:raise ValueError('raw FEC policy mismatch')
                 scaling.fec_policy.validate(actual_policy,r['native_fec_policy'],trial['fec'],trial['count'],native=trial['version']!='go',required=True)

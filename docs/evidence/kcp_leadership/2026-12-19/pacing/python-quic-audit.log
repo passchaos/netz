@@ -1,0 +1,88 @@
+test_completed_real_receipts (__main__.ReceiptAudit.test_completed_real_receipts) ... ERROR
+test_consistently_forged_checksum (__main__.ReceiptAudit.test_consistently_forged_checksum) ... FAIL
+test_duplicate_trial (__main__.ReceiptAudit.test_duplicate_trial) ... FAIL
+test_edited_peer_receipt (__main__.ReceiptAudit.test_edited_peer_receipt) ... FAIL
+test_invented_summary (__main__.ReceiptAudit.test_invented_summary) ... FAIL
+test_missing_trial (__main__.ReceiptAudit.test_missing_trial) ... FAIL
+test_smoke_cannot_qualify (__main__.ReceiptAudit.test_smoke_cannot_qualify) ... ok
+
+======================================================================
+ERROR: test_completed_real_receipts (__main__.ReceiptAudit.test_completed_real_receipts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 47, in test_completed_real_receipts
+    self.assertEqual(72, self.audit()['verified_transfers'])
+                         ^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 44, in audit
+    return check(self.path)
+           ^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check.py", line 57, in check
+    source_bytes(name, digest, repo, path.parent / 'native-source-snapshots',
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/provenance.py", line 20, in source_bytes
+    raise ValueError('recorded source unavailable or changed: ' + name)
+ValueError: recorded source unavailable or changed: src/kcp/mod.zig
+
+======================================================================
+FAIL: test_consistently_forged_checksum (__main__.ReceiptAudit.test_consistently_forged_checksum)
+----------------------------------------------------------------------
+ValueError: recorded source unavailable or changed: src/kcp/mod.zig
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 73, in test_consistently_forged_checksum
+    with self.assertRaisesRegex(ValueError, 'identity/bytes differ'):
+AssertionError: "identity/bytes differ" does not match "recorded source unavailable or changed: src/kcp/mod.zig"
+
+======================================================================
+FAIL: test_duplicate_trial (__main__.ReceiptAudit.test_duplicate_trial)
+----------------------------------------------------------------------
+ValueError: recorded source unavailable or changed: src/kcp/mod.zig
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 56, in test_duplicate_trial
+    with self.assertRaisesRegex(ValueError, 'duplicate trial'):
+AssertionError: "duplicate trial" does not match "recorded source unavailable or changed: src/kcp/mod.zig"
+
+======================================================================
+FAIL: test_edited_peer_receipt (__main__.ReceiptAudit.test_edited_peer_receipt)
+----------------------------------------------------------------------
+ValueError: recorded source unavailable or changed: src/kcp/mod.zig
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 61, in test_edited_peer_receipt
+    with self.assertRaisesRegex(ValueError, 'original peer log differs'):
+AssertionError: "original peer log differs" does not match "recorded source unavailable or changed: src/kcp/mod.zig"
+
+======================================================================
+FAIL: test_invented_summary (__main__.ReceiptAudit.test_invented_summary)
+----------------------------------------------------------------------
+ValueError: recorded source unavailable or changed: src/kcp/mod.zig
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 78, in test_invented_summary
+    with self.assertRaisesRegex(ValueError, 'paired statistics differ'):
+AssertionError: "paired statistics differ" does not match "recorded source unavailable or changed: src/kcp/mod.zig"
+
+======================================================================
+FAIL: test_missing_trial (__main__.ReceiptAudit.test_missing_trial)
+----------------------------------------------------------------------
+ValueError: recorded source unavailable or changed: src/kcp/mod.zig
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/tools/interop/kcp/production/quic/check_test.py", line 51, in test_missing_trial
+    with self.assertRaisesRegex(ValueError, 'missing requested'):
+AssertionError: "missing requested" does not match "recorded source unavailable or changed: src/kcp/mod.zig"
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.684s
+
+FAILED (failures=5, errors=1)

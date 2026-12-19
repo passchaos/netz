@@ -39,6 +39,8 @@ pub fn flush(k: anytype) !void {
         h.command = .window_tell;
         try writer.append(k, h, &.{});
     }
+    // Pacing applies to reliable data, while ACKs/window control remain prompt.
+    if (k.output.pacing != null) try writer.emit(k);
     const prior_cwnd = k.cwnd;
     var window: u32 = @min(k.config.send_window, k.remote_window);
     if (k.config.congestion_control) window = @min(window, k.cwnd);
@@ -57,17 +59,34 @@ pub fn flush(k: anytype) !void {
     var changed = false;
     var lost = false;
     if (k.send_buffer.items.len > 0) {
+        var packet_data = false;
         const allow_early = move == 0;
         const snapshot = loss.Snapshot.init(k);
         for (k.send_buffer.items) |*s| {
             if (!transmission.neededWithSnapshot(snapshot, s, allow_early)) continue;
-            const attempt = transmission.prepareWithSnapshot(k, s, allow_early, snapshot);
+            if (k.output.pacing) |pacing| {
+                if (writer.used + wire.overhead + s.data.len > k.config.mtu) {
+                    try writer.emit(k);
+                    packet_data = false;
+                }
+                if (!packet_data and !pacing.allow(k.output.context, k.config.mtu, k.current)) break;
+            }
+            var attempt = transmission.prepareWithSnapshot(k, s, allow_early, snapshot);
+            if (k.output.pacing) |pacing| {
+                const at = pacing.earliest(k.output.context, k.current);
+                const delay = wire.diff(at, k.current);
+                if (delay > 0) {
+                    attempt.timestamp = at;
+                    attempt.resend_at +%= @intCast(delay);
+                }
+            }
             h.command = .push;
             h.fragment = s.fragment;
             h.sequence = s.sequence;
             h.timestamp = attempt.timestamp;
             h.length = @intCast(s.data.len);
             try writer.append(k, h, s.data);
+            packet_data = true;
             attempt.commit(s);
             switch (attempt.reason) {
                 .initial => {},

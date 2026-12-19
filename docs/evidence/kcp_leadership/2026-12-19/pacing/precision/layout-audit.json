@@ -1,0 +1,1212 @@
+{
+  "all_original_members_audited": true,
+  "baseline": {
+    "kcp.runtime.peer.Peer": {
+      "size": 4960,
+      "members": [
+        [
+          "keys",
+          0
+        ],
+        [
+          "drain_until",
+          3584
+        ],
+        [
+          "last_rx",
+          3592
+        ],
+        [
+          "last_close",
+          3600
+        ],
+        [
+          "remote_final",
+          3608
+        ],
+        [
+          "session",
+          3624
+        ],
+        [
+          "instance",
+          3984
+        ],
+        [
+          "encoder",
+          3992
+        ],
+        [
+          "decoder",
+          4176
+        ],
+        [
+          "datagrams",
+          4384
+        ],
+        [
+          "out",
+          4456
+        ],
+        [
+          "pending",
+          4472
+        ],
+        [
+          "start",
+          4488
+        ],
+        [
+          "end",
+          4496
+        ],
+        [
+          "rx_bytes",
+          4504
+        ],
+        [
+          "timer",
+          4512
+        ],
+        [
+          "tx_bytes",
+          4536
+        ],
+        [
+          "started",
+          4544
+        ],
+        [
+          "owner",
+          4552
+        ],
+        [
+          "local_source",
+          4560
+        ],
+        [
+          "address",
+          4600
+        ],
+        [
+          "remote",
+          4632
+        ],
+        [
+          "local",
+          4646
+        ],
+        [
+          "accepted",
+          4660
+        ],
+        [
+          "server",
+          4860
+        ],
+        [
+          "hello",
+          4861
+        ],
+        [
+          "write_busy",
+          4953
+        ],
+        [
+          "read_busy",
+          4954
+        ],
+        [
+          "status",
+          4955
+        ],
+        [
+          "local_closing",
+          4956
+        ],
+        [
+          "close_ack",
+          4957
+        ],
+        [
+          "reason",
+          4958
+        ]
+      ]
+    },
+    "kcp.crypto.context.Context": {
+      "size": 3584,
+      "members": [
+        [
+          "tx",
+          0
+        ],
+        [
+          "rx",
+          608
+        ],
+        [
+          "previous_rx",
+          1216
+        ],
+        [
+          "next_rx",
+          1840
+        ],
+        [
+          "connection_id",
+          2464
+        ],
+        [
+          "replay",
+          2472
+        ],
+        [
+          "next_packet_number",
+          3512
+        ],
+        [
+          "epoch_packets",
+          3520
+        ],
+        [
+          "epoch_bytes",
+          3528
+        ],
+        [
+          "authentication_failures",
+          3536
+        ],
+        [
+          "first_rx_epoch_packet",
+          3544
+        ],
+        [
+          "limits",
+          3552
+        ],
+        [
+          "confirmed_tx_epoch",
+          3576
+        ],
+        [
+          "suite",
+          3578
+        ],
+        [
+          "compact_tx",
+          3579
+        ],
+        [
+          "capacity_tx",
+          3580
+        ]
+      ]
+    },
+    "kcp.fec.encoder.Encoder": {
+      "size": 176,
+      "members": [
+        [
+          "allocator",
+          0
+        ],
+        [
+          "codec",
+          16
+        ],
+        [
+          "storage",
+          64
+        ],
+        [
+          "shards",
+          80
+        ],
+        [
+          "frame",
+          96
+        ],
+        [
+          "output",
+          112
+        ],
+        [
+          "count",
+          128
+        ],
+        [
+          "max_length",
+          136
+        ],
+        [
+          "parity_cursor",
+          144
+        ],
+        [
+          "config",
+          152
+        ],
+        [
+          "group",
+          160
+        ],
+        [
+          "first_at",
+          164
+        ],
+        [
+          "owns_codec",
+          172
+        ],
+        [
+          "parity_ready",
+          173
+        ]
+      ]
+    },
+    "kcp.runtime.owner.Impl": {
+      "size": 864,
+      "members": [
+        [
+          "operation_deadline",
+          0
+        ],
+        [
+          "peers",
+          32
+        ],
+        [
+          "rx_stage",
+          64
+        ],
+        [
+          "socket",
+          72
+        ],
+        [
+          "write_rates",
+          224
+        ],
+        [
+          "fec_codec",
+          232
+        ],
+        [
+          "io",
+          288
+        ],
+        [
+          "pending",
+          304
+        ],
+        [
+          "accepted",
+          336
+        ],
+        [
+          "rx",
+          360
+        ],
+        [
+          "plain",
+          376
+        ],
+        [
+          "timers",
+          392
+        ],
+        [
+          "allocator",
+          416
+        ],
+        [
+          "options",
+          432
+        ],
+        [
+          "output_depth",
+          592
+        ],
+        [
+          "operation_now_ms",
+          600
+        ],
+        [
+          "tx_queue",
+          608
+        ],
+        [
+          "next_instance",
+          616
+        ],
+        [
+          "stats",
+          624
+        ],
+        [
+          "generation",
+          752
+        ],
+        [
+          "operation_source",
+          760
+        ],
+        [
+          "state_mutex",
+          800
+        ],
+        [
+          "wake",
+          804
+        ],
+        [
+          "progress",
+          808
+        ],
+        [
+          "receive_mutex",
+          812
+        ],
+        [
+          "closed",
+          816
+        ],
+        [
+          "handshake",
+          817
+        ]
+      ]
+    },
+    "kcp.runtime.waiters.registry.Node": {
+      "size": 64,
+      "members": [
+        [
+          "target",
+          0
+        ],
+        [
+          "previous",
+          16
+        ],
+        [
+          "next",
+          24
+        ],
+        [
+          "bucket_previous",
+          32
+        ],
+        [
+          "bucket_next",
+          40
+        ],
+        [
+          "ready_next",
+          48
+        ],
+        [
+          "progress",
+          56
+        ],
+        [
+          "registered",
+          60
+        ],
+        [
+          "queued",
+          61
+        ],
+        [
+          "notified",
+          62
+        ]
+      ]
+    },
+    "kcp.runtime.waiters.registry.Registry": {
+      "size": 48,
+      "members": [
+        [
+          "buckets",
+          0
+        ],
+        [
+          "first",
+          16
+        ],
+        [
+          "last",
+          24
+        ],
+        [
+          "ready_first",
+          32
+        ],
+        [
+          "ready_last",
+          40
+        ]
+      ]
+    }
+  },
+  "candidate": {
+    "kcp.runtime.peer.Peer": {
+      "size": 4992,
+      "members": [
+        [
+          "keys",
+          0
+        ],
+        [
+          "last_rx",
+          3584
+        ],
+        [
+          "drain_until",
+          3592
+        ],
+        [
+          "session",
+          3600
+        ],
+        [
+          "instance",
+          3968
+        ],
+        [
+          "encoder",
+          3976
+        ],
+        [
+          "decoder",
+          4168
+        ],
+        [
+          "started",
+          4376
+        ],
+        [
+          "pacer",
+          4384
+        ],
+        [
+          "out",
+          4392
+        ],
+        [
+          "pending",
+          4408
+        ],
+        [
+          "start",
+          4424
+        ],
+        [
+          "end",
+          4432
+        ],
+        [
+          "timer",
+          4440
+        ],
+        [
+          "last_close",
+          4464
+        ],
+        [
+          "datagrams",
+          4472
+        ],
+        [
+          "owner",
+          4544
+        ],
+        [
+          "remote_final",
+          4552
+        ],
+        [
+          "rx_bytes",
+          4568
+        ],
+        [
+          "tx_bytes",
+          4576
+        ],
+        [
+          "address",
+          4584
+        ],
+        [
+          "local_source",
+          4616
+        ],
+        [
+          "local",
+          4656
+        ],
+        [
+          "remote",
+          4670
+        ],
+        [
+          "write_busy",
+          4684
+        ],
+        [
+          "read_busy",
+          4685
+        ],
+        [
+          "server",
+          4686
+        ],
+        [
+          "accepted",
+          4687
+        ],
+        [
+          "hello",
+          4887
+        ],
+        [
+          "local_closing",
+          4979
+        ],
+        [
+          "status",
+          4980
+        ],
+        [
+          "close_ack",
+          4981
+        ],
+        [
+          "reason",
+          4982
+        ]
+      ]
+    },
+    "kcp.crypto.context.Context": {
+      "size": 3584,
+      "members": [
+        [
+          "tx",
+          0
+        ],
+        [
+          "rx",
+          608
+        ],
+        [
+          "previous_rx",
+          1216
+        ],
+        [
+          "next_rx",
+          1840
+        ],
+        [
+          "connection_id",
+          2464
+        ],
+        [
+          "replay",
+          2472
+        ],
+        [
+          "next_packet_number",
+          3512
+        ],
+        [
+          "epoch_packets",
+          3520
+        ],
+        [
+          "epoch_bytes",
+          3528
+        ],
+        [
+          "authentication_failures",
+          3536
+        ],
+        [
+          "first_rx_epoch_packet",
+          3544
+        ],
+        [
+          "limits",
+          3552
+        ],
+        [
+          "confirmed_tx_epoch",
+          3576
+        ],
+        [
+          "suite",
+          3578
+        ],
+        [
+          "compact_tx",
+          3579
+        ],
+        [
+          "capacity_tx",
+          3580
+        ]
+      ]
+    },
+    "kcp.fec.encoder.Encoder": {
+      "size": 184,
+      "members": [
+        [
+          "allocator",
+          0
+        ],
+        [
+          "codec",
+          16
+        ],
+        [
+          "storage",
+          64
+        ],
+        [
+          "shards",
+          80
+        ],
+        [
+          "frame",
+          96
+        ],
+        [
+          "output",
+          112
+        ],
+        [
+          "count",
+          136
+        ],
+        [
+          "max_length",
+          144
+        ],
+        [
+          "parity_cursor",
+          152
+        ],
+        [
+          "config",
+          160
+        ],
+        [
+          "group",
+          168
+        ],
+        [
+          "first_at",
+          172
+        ],
+        [
+          "owns_codec",
+          180
+        ],
+        [
+          "parity_ready",
+          181
+        ]
+      ]
+    },
+    "kcp.runtime.owner.Impl": {
+      "size": 880,
+      "members": [
+        [
+          "operation_deadline",
+          0
+        ],
+        [
+          "stats",
+          32
+        ],
+        [
+          "output_depth",
+          160
+        ],
+        [
+          "socket",
+          168
+        ],
+        [
+          "pacing_timers",
+          320
+        ],
+        [
+          "fec_codec",
+          328
+        ],
+        [
+          "peers",
+          384
+        ],
+        [
+          "pending",
+          416
+        ],
+        [
+          "accepted",
+          448
+        ],
+        [
+          "rx",
+          472
+        ],
+        [
+          "plain",
+          488
+        ],
+        [
+          "timers",
+          504
+        ],
+        [
+          "generation",
+          528
+        ],
+        [
+          "options",
+          536
+        ],
+        [
+          "write_rates",
+          712
+        ],
+        [
+          "allocator",
+          720
+        ],
+        [
+          "tx_queue",
+          736
+        ],
+        [
+          "rx_stage",
+          744
+        ],
+        [
+          "io",
+          752
+        ],
+        [
+          "operation_now_ms",
+          768
+        ],
+        [
+          "next_instance",
+          776
+        ],
+        [
+          "wake",
+          784
+        ],
+        [
+          "operation_source",
+          788
+        ],
+        [
+          "progress",
+          828
+        ],
+        [
+          "state_mutex",
+          832
+        ],
+        [
+          "receive_mutex",
+          836
+        ],
+        [
+          "closed",
+          840
+        ],
+        [
+          "handshake",
+          841
+        ]
+      ]
+    },
+    "kcp.runtime.waiters.registry.Node": {
+      "size": 64,
+      "members": [
+        [
+          "target",
+          0
+        ],
+        [
+          "previous",
+          16
+        ],
+        [
+          "next",
+          24
+        ],
+        [
+          "bucket_previous",
+          32
+        ],
+        [
+          "bucket_next",
+          40
+        ],
+        [
+          "ready_next",
+          48
+        ],
+        [
+          "progress",
+          56
+        ],
+        [
+          "registered",
+          60
+        ],
+        [
+          "queued",
+          61
+        ],
+        [
+          "notified",
+          62
+        ]
+      ]
+    },
+    "kcp.runtime.waiters.registry.Registry": {
+      "size": 48,
+      "members": [
+        [
+          "buckets",
+          0
+        ],
+        [
+          "first",
+          16
+        ],
+        [
+          "last",
+          24
+        ],
+        [
+          "ready_first",
+          32
+        ],
+        [
+          "ready_last",
+          40
+        ]
+      ]
+    }
+  },
+  "changes": {
+    "kcp.runtime.peer.Peer": {
+      "baseline_size": 4960,
+      "candidate_size": 4992,
+      "moved_members": {
+        "drain_until": [
+          3584,
+          3592
+        ],
+        "last_rx": [
+          3592,
+          3584
+        ],
+        "last_close": [
+          3600,
+          4464
+        ],
+        "remote_final": [
+          3608,
+          4552
+        ],
+        "session": [
+          3624,
+          3600
+        ],
+        "instance": [
+          3984,
+          3968
+        ],
+        "encoder": [
+          3992,
+          3976
+        ],
+        "decoder": [
+          4176,
+          4168
+        ],
+        "datagrams": [
+          4384,
+          4472
+        ],
+        "out": [
+          4456,
+          4392
+        ],
+        "pending": [
+          4472,
+          4408
+        ],
+        "start": [
+          4488,
+          4424
+        ],
+        "end": [
+          4496,
+          4432
+        ],
+        "rx_bytes": [
+          4504,
+          4568
+        ],
+        "timer": [
+          4512,
+          4440
+        ],
+        "tx_bytes": [
+          4536,
+          4576
+        ],
+        "started": [
+          4544,
+          4376
+        ],
+        "owner": [
+          4552,
+          4544
+        ],
+        "local_source": [
+          4560,
+          4616
+        ],
+        "address": [
+          4600,
+          4584
+        ],
+        "remote": [
+          4632,
+          4670
+        ],
+        "local": [
+          4646,
+          4656
+        ],
+        "accepted": [
+          4660,
+          4687
+        ],
+        "server": [
+          4860,
+          4686
+        ],
+        "hello": [
+          4861,
+          4887
+        ],
+        "write_busy": [
+          4953,
+          4684
+        ],
+        "read_busy": [
+          4954,
+          4685
+        ],
+        "status": [
+          4955,
+          4980
+        ],
+        "local_closing": [
+          4956,
+          4979
+        ],
+        "close_ack": [
+          4957,
+          4981
+        ],
+        "reason": [
+          4958,
+          4982
+        ]
+      },
+      "added_members": {
+        "pacer": 4384
+      }
+    },
+    "kcp.crypto.context.Context": {
+      "baseline_size": 3584,
+      "candidate_size": 3584,
+      "moved_members": {},
+      "added_members": {}
+    },
+    "kcp.fec.encoder.Encoder": {
+      "baseline_size": 176,
+      "candidate_size": 184,
+      "moved_members": {
+        "count": [
+          128,
+          136
+        ],
+        "max_length": [
+          136,
+          144
+        ],
+        "parity_cursor": [
+          144,
+          152
+        ],
+        "config": [
+          152,
+          160
+        ],
+        "group": [
+          160,
+          168
+        ],
+        "first_at": [
+          164,
+          172
+        ],
+        "owns_codec": [
+          172,
+          180
+        ],
+        "parity_ready": [
+          173,
+          181
+        ]
+      },
+      "added_members": {}
+    },
+    "kcp.runtime.owner.Impl": {
+      "baseline_size": 864,
+      "candidate_size": 880,
+      "moved_members": {
+        "peers": [
+          32,
+          384
+        ],
+        "rx_stage": [
+          64,
+          744
+        ],
+        "socket": [
+          72,
+          168
+        ],
+        "write_rates": [
+          224,
+          712
+        ],
+        "fec_codec": [
+          232,
+          328
+        ],
+        "io": [
+          288,
+          752
+        ],
+        "pending": [
+          304,
+          416
+        ],
+        "accepted": [
+          336,
+          448
+        ],
+        "rx": [
+          360,
+          472
+        ],
+        "plain": [
+          376,
+          488
+        ],
+        "timers": [
+          392,
+          504
+        ],
+        "allocator": [
+          416,
+          720
+        ],
+        "options": [
+          432,
+          536
+        ],
+        "output_depth": [
+          592,
+          160
+        ],
+        "operation_now_ms": [
+          600,
+          768
+        ],
+        "tx_queue": [
+          608,
+          736
+        ],
+        "next_instance": [
+          616,
+          776
+        ],
+        "stats": [
+          624,
+          32
+        ],
+        "generation": [
+          752,
+          528
+        ],
+        "operation_source": [
+          760,
+          788
+        ],
+        "state_mutex": [
+          800,
+          832
+        ],
+        "wake": [
+          804,
+          784
+        ],
+        "progress": [
+          808,
+          828
+        ],
+        "receive_mutex": [
+          812,
+          836
+        ],
+        "closed": [
+          816,
+          840
+        ],
+        "handshake": [
+          817,
+          841
+        ]
+      },
+      "added_members": {
+        "pacing_timers": 320
+      }
+    },
+    "kcp.runtime.waiters.registry.Node": {
+      "baseline_size": 64,
+      "candidate_size": 64,
+      "moved_members": {},
+      "added_members": {}
+    },
+    "kcp.runtime.waiters.registry.Registry": {
+      "baseline_size": 48,
+      "candidate_size": 48,
+      "moved_members": {},
+      "added_members": {}
+    }
+  }
+}

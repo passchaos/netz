@@ -7,6 +7,7 @@ pub var write_rate: netz.kcp.runtime.WriteRateLimit = .{};
 pub var fec_policy: ?netz.kcp.runtime.FecPolicy = null;
 pub var datagram_capability: bool = false;
 pub var congestion_startup: netz.kcp.runtime.CongestionStartup = .{};
+pub var pacing: netz.kcp.runtime.Pacing = .{};
 const per_connection = @import("kcp_notification_options").per_connection;
 const datagrams = @import("kcp_notification_options").datagrams;
 pub fn nowNs(io: std.Io) u64 {
@@ -17,6 +18,7 @@ pub fn bindEndpoint(allocator: std.mem.Allocator, io: std.Io, port: u16, protoco
     const immediate = protocol != .native and protocol != .native_fec;
     var options: netz.kcp.runtime.Options = .{ .psk = [_]u8{0x42} ** 32, .parameters = .{ .datagrams = datagrams or datagram_capability, .fec_data = if (fec) 10 else 0, .fec_parity = if (fec) 3 else 0, .ack_threshold = if (immediate) 1 else 16, .ack_delay_ms = if (immediate) 0 else 1 }, .fec_policy = if (fec) fec_policy orelse .{} else .{}, .congestion_control = protocol == .native_cc or protocol == .native_fec_cc };
     options.congestion_startup = congestion_startup;
+    options.pacing = pacing;
     if (comptime @hasField(netz.kcp.runtime.Options, "notification_policy")) options.notification_policy = if (per_connection) .per_connection else .broadcast else if (per_connection) return error.UnsupportedNotificationPolicy;
     var endpoint = try netz.kcp.runtime.Endpoint.bind(allocator, io, .{ .ip4 = .loopback(port) }, options);
     errdefer endpoint.deinit();
@@ -39,6 +41,8 @@ pub const Transport = struct {
         self.* = .{ .endpoint = endpoint, .connection = if (server) try endpoint.acceptWithTimeout(.fromSeconds(30)) else try endpoint.connectWithTimeout(peer, .fromSeconds(30)), .server = server };
         try @import("kcp_startup_policy").verify(&self.connection, congestion_startup);
         @import("kcp_startup_policy").report(congestion_startup, 1);
+        try @import("kcp_pacing_policy").verify(&self.connection, pacing);
+        @import("kcp_pacing_policy").report(pacing, 1);
         const actual_datagrams = self.connection.maxDatagramSize() > 0;
         if (actual_datagrams != (datagrams or datagram_capability)) return error.DatagramCapabilityMismatch;
         std.debug.print("{{\"datagram_capability\":{s}}}\n", .{if (actual_datagrams) "true" else "false"});
@@ -58,7 +62,10 @@ pub const Transport = struct {
         if (datagrams) return self.connection.sendDatagramWithTimeout(bytes, .fromSeconds(30));
         var offset: usize = 0;
         while (offset < bytes.len) {
-            const n = try self.connection.sendWithTimeout(bytes[offset..], .fromSeconds(30));
+            const n = self.connection.sendWithTimeout(bytes[offset..], .fromSeconds(30)) catch |err| {
+                @import("kcp_pacing_policy").failure(&self.connection, "write", err);
+                return err;
+            };
             if (n == 0) return error.NoProgress;
             offset += n;
         }
@@ -71,13 +78,19 @@ pub const Transport = struct {
         }
         var offset: usize = 0;
         while (offset < out.len) {
-            const n = try self.connection.readWithTimeout(out[offset..], .fromSeconds(30));
+            const n = self.connection.readWithTimeout(out[offset..], .fromSeconds(30)) catch |err| {
+                @import("kcp_pacing_policy").failure(&self.connection, "read", err);
+                return err;
+            };
             if (n == 0) return error.EarlyEof;
             offset += n;
         }
     }
     pub fn drain(self: *Transport) !void {
-        try self.connection.closeWithTimeout(.fromSeconds(30));
+        self.connection.closeWithTimeout(.fromSeconds(30)) catch |err| {
+            @import("kcp_pacing_policy").failure(&self.connection, "close", err);
+            return err;
+        };
         {
             const until = std.Io.Clock.Timestamp.fromNow(self.endpoint.impl.io, .{ .clock = .awake, .raw = .fromMilliseconds(500) });
             while (true) {

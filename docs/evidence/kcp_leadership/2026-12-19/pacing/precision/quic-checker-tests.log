@@ -1,0 +1,12 @@
+test_completed_real_receipts (__main__.ReceiptAudit.test_completed_real_receipts) ... ok
+test_consistently_forged_checksum (__main__.ReceiptAudit.test_consistently_forged_checksum) ... ok
+test_duplicate_trial (__main__.ReceiptAudit.test_duplicate_trial) ... ok
+test_edited_peer_receipt (__main__.ReceiptAudit.test_edited_peer_receipt) ... ok
+test_invented_summary (__main__.ReceiptAudit.test_invented_summary) ... ok
+test_missing_trial (__main__.ReceiptAudit.test_missing_trial) ... ok
+test_smoke_cannot_qualify (__main__.ReceiptAudit.test_smoke_cannot_qualify) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 31.517s
+
+OK

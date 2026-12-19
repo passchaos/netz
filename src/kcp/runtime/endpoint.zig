@@ -87,6 +87,7 @@ pub const Endpoint = struct {
             p.allocator.destroy(entry.*);
         }
         p.peers.deinit();
+        @import("pacing/scheduler.zig").deinitOwner(p);
         if (p.write_rates) |store| {
             store.deinit();
             p.allocator.destroy(store);

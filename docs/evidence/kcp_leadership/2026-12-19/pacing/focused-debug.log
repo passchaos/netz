@@ -1,0 +1,38 @@
+test-kcp
++- run test
+   +- compile test Debug native 2 errors
+src/kcp/runtime/pacing/state.zig:22:67: error: function parameter shadows declaration of 'rate'
+    pub fn init(a: std.mem.Allocator, config: Config, mtu: usize, rate: u64, now: u64) !State {
+                                                                  ^~~~
+src/kcp/runtime/pacing/state.zig:34:9: note: declared here
+    pub fn rate(self: *State, value: u64) void {
+    ~~~~^~
+error: dependency loop with length 3
+    src/kcp/runtime/peer.zig:128:9: note: function 'kcp.runtime.peer.Peer.send' uses inferred error set of function 'kcp.runtime.pacing.mod.enqueue__anon_47949' here
+        pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
+        ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/kcp/runtime/pacing/mod.zig:54:17: note: function 'kcp.runtime.pacing.mod.enqueue__anon_47949' uses inferred error set of function 'kcp.runtime.pacing.mod.drain__anon_48202' here
+        drain(peer) catch {};
+        ~~~~~~~~~~~~^~~~~~~~
+    src/kcp/runtime/pacing/mod.zig:78:22: note: function 'kcp.runtime.pacing.mod.drain__anon_48202' uses inferred error set of function 'kcp.runtime.peer.Peer.send' here
+            try peer.send(entry.kind, state.bytes[state.head * state.stride ..][0..entry.len]);
+                ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    note: eliminate any one of these dependencies to break the loop
+error: 2 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -ODebug --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz --dep test_scope_options -Mroot=/nav_env/project-z/netz/src/test_scope.zig -ODebug --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/47d597d6f164817a78c1e653f7aa73ae/vort-br-record-optimal.o .zig-cache/o/b9ad8e890267de7552275819dcb06dad/vort-zstd-huffman-x2.o -ODebug -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -ODebug --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -ODebug -Mkron=/nav_env/project-z/kron/src/root.zig -ODebug -Mregexz=/nav_env/project-z/regexz/src/root.zig -ODebug -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -Mtest_scope_options=.zig-cache/c/10b9694b2aa2295a8f316228f34c0014/options.zig -ODebug -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --test-filter pacing --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 6/9 steps succeeded (1 failed)
+test-kcp transitive failure
++- run test transitive failure
+   +- compile test Debug native 2 errors
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/02ee3f2f6b73ae0ac56eef3e39488914/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x9103c352 -Za650de3a90e22cdb test-kcp -Doptimize=Debug -Dtest-filter=pacing -j3 --summary all

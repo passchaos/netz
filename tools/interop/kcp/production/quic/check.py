@@ -92,6 +92,11 @@ def check(path, min_pairs=8):
             require(resource['user_s'] >= 0 and resource['system_s'] >= 0, 'invalid process CPU')
             if protocol != 'quic':
                 objects = [json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')]
+                if result.get('native_pacing_rate') is not None:
+                    require([o for o in objects if 'pacing' in o] == [{'pacing': {
+                        'enabled': True, 'max_bytes_per_second': result['native_pacing_rate'],
+                        'burst_packets': 10, 'queue_packets': 64, 'max_queue_delay_ms': 10, 'verified_connections': 1}}],
+                        'wrong native pacing policy')
                 if result.get('native_startup') is not None:
                     window, threshold = result['native_startup']
                     require([o for o in objects if 'congestion_startup' in o] == [{'congestion_startup': {

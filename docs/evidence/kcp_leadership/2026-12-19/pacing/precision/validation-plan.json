@@ -1,0 +1,30 @@
+{
+  "source_checkout": "/nav_env/project-z/netz-pacing-precision-20261219",
+  "base_snapshot": "initial-source-snapshot.json",
+  "extension_patch": "precision-only.patch",
+  "initial_candidate_transfers": 1200,
+  "initial_candidate_failure_count": 0,
+  "initial_candidate_rejected": true,
+  "initial_rejection_reasons": [
+    "validated ARQ cumulative progress does not reach FEC when protected ACK output defers",
+    "socket deadline is rounded 900000 ns late in deterministic regression",
+    "automatic pacing loopback native ratios 0.153/0.126 versus QUIC",
+    "automatic pacing rate10 FEC ratio 0.457 versus QUIC",
+    "initial source rebuild has different allocated ELF sections and loaded runtime bytes; its results cannot describe the rebuilt image"
+  ],
+  "current_debug_tests": 367,
+  "current_focused_tests": 50,
+  "optimized_build": "passed; final-debug.log and final-release.log",
+  "required_comparisons": [
+    "full default native scaling and four-profile bulk",
+    "enabled concurrent native scaling",
+    "six-link automatic and capped pacing QUIC matrices",
+    "full stock-Go production and default scaling with every configuration difference retained"
+  ],
+  "full_goal": "All original ACCEPTANCE.md gates remain required, including matched startup, pacing/bottleneck adaptation, security, lifecycle, parser and resources.",
+  "current_release_and_official_c_tests": 371,
+  "focused_tests": 54,
+  "final_candidate": "candidate-precision-final-production.json and candidate-precision-final-scaling.json",
+  "final_candidate_status": "qualified with 4112 successful final transfers and 19-stage retained audit",
+  "superseded_precision_candidate": "candidate-v2-* and precision/candidate-source.json precede hasPush/control-bypass and admitted-rate merge; retained as evidence"
+}

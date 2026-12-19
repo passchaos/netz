@@ -703,3 +703,31 @@ wire/RSS and10 echo CPU losses per profile. Small configuration/RSS costs remain
 Full pacing/adaptation, matched-startup reference comparison
 and every existing security/lifecycle/parser/resource/reference requirement
 remain open; this checkpoint does not complete the strongest-KCP objective.
+
+## Reliable pacing checkpoint (2026-12-19)
+
+Optional per-connection pacing for reliable PUSH/FEC records passes Debug367,
+ReleaseFast/official-C371, public authenticated FEC echo, 54 focused tests,
+Python receipt suites and byte-identical image rebuilds. Standard ACKs, window
+control, handshake and unreliable datagrams bypass the data budget; protected
+FEC ACKs share it while retaining delivery proof. The nanosecond indexed queue,
+admitted-rate preservation and control bypass are covered by regressions and
+the layout audit; Peer4992/Owner880/Encoder184 retain all original 73 members,
+Context3584/Node64/Registry48 unchanged. Default pacing is disabled.
+
+The final images verify 4112 transfers with zero failures: QUIC auto/cap312
+each, default/enabled scaling512 each, default bulk64, stock-Go production
+default/auto/cap416 each and Go scaling default/auto/cap384 each. The retained
+audit covers19 stages/6958 transfers/13916 raw receipts and preserves both
+rejected proof QUIC timeouts. Auto pacing QUIC loopback ratios are1.793/1.324,
+RTT20 plain1.083 and FEC loss1/burst3/reorder5 1.606/1.619/6.901; rate10 loses
+0.943/0.727, loss1 plain0.871 and burst3 plain0.433. The 1.25MB/s ceiling hurts
+high-capacity links. Default scaling retains one0.995 throughput loss and27
+small RSS losses; enabled scaling retains29 throughput losses,32 CPU/RSS
+losses and queue RSS63870 vs21086 KiB at N256 shared plain1024. Stock-Go
+production wins11/12/6 bulk rows for default/auto/cap; Go scaling default wins
+32/32 throughput/p50/CPU/RSS, auto28/2/2 and cap22/2/8, with FEC-off wire16/16.
+No tuned default or strongest-KCP claim follows. Full pacing/bottleneck
+adaptation, resource reduction, matched-startup reference comparison and every
+existing security/lifecycle/parser/resource/current-platform requirement remain
+open; this checkpoint does not complete the strongest-KCP objective.

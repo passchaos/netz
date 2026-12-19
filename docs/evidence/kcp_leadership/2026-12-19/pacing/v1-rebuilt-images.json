@@ -1,0 +1,16 @@
+[
+  {
+    "frozen": "zig-out/bin/netz-kcp-pacing-v1-production",
+    "rebuilt": "zig-out/pacing-source-verify/bin/netz-kcp-native-peer",
+    "frozen_sha256": "b85149a2f47a1919e0ebd03e58e1b60a3591c438bb5f39b2350784ffc96d6e8f",
+    "rebuilt_sha256": "348d4076e9ef950669939a3fe9fece7c1d11801aa71696cd719d61d22dd2991c",
+    "byte_identical": false
+  },
+  {
+    "frozen": "zig-out/bin/netz-kcp-pacing-v1-scaling",
+    "rebuilt": "zig-out/pacing-source-verify/bin/netz-kcp-scaling-peer",
+    "frozen_sha256": "46941b5380f8e00c2a36f8ec6e2693fce69efdb815a799a4db01026296fc6cf8",
+    "rebuilt_sha256": "ca3eef2ee03cb26d01b1bff96b16a63a934da37ad39353979643db01486aca82",
+    "byte_identical": false
+  }
+]

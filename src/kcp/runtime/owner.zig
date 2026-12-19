@@ -40,6 +40,7 @@ pub const Impl = struct {
     tx_queue: ?*@import("udp/transmit.zig").Queue = null,
     output_depth: usize = 0,
     write_rates: ?*@import("rates/mod.zig").Store = null,
+    pacing_timers: ?*timers.Queue = null,
     pub inline fn waiters(self: *Impl) *@import("waiters/mod.zig").Registry {
         std.debug.assert(signals.enabled(self));
         return @import("protection/initial.zig").registry(self.plain, self.options.parameters.fec_data > 0);
