@@ -1,0 +1,13 @@
+{
+  "functional_commit": "6a16a661ee230302ec0072cad37a12a681c796cb",
+  "documentation_commit": "a58f751cdef3e203a4e18804ecf58d2613ac9a35",
+  "postpull_verified_commit": "a58f751cdef3e203a4e18804ecf58d2613ac9a35",
+  "debug_tests": 367,
+  "release_and_official_c_tests": 371,
+  "retained_audit_stages": 19,
+  "retained_audit_transfers": 6958,
+  "retained_raw_peer_receipts": 13916,
+  "final_stage_transfers": 4112,
+  "loaded_runtime_identical": true,
+  "full_goal_status": "active"
+}
