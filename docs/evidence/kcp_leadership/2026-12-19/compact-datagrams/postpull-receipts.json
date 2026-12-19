@@ -1,0 +1,15 @@
+{
+  "functional_commit": "d1c274db98",
+  "branch": "kcp-notification-policy",
+  "checks": {
+    "git_pull": 0,
+    "debug": 0,
+    "release": 0,
+    "layout": 0
+  },
+  "debug_tests": 388,
+  "release_tests": 392,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "hot_layouts_unchanged": true
+}
