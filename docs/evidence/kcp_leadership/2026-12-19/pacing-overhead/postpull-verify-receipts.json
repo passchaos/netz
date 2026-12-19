@@ -1,0 +1,56 @@
+{
+  "commit": "fbc45621c7f8a8d7e1937e2aecae0f680590dff6",
+  "checks": [
+    {
+      "name": "debug",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "run-kcp-echo",
+        "-Doptimize=Debug",
+        "-j2",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "release",
+      "command": [
+        "zig",
+        "build",
+        "test-kcp",
+        "interop-kcp",
+        "build-kcp-native-peer",
+        "build-kcp-scaling-peer",
+        "-Doptimize=ReleaseFast",
+        "-j3",
+        "--prefix",
+        "zig-out/pacingfast-postpull-verify",
+        "--summary",
+        "all"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binaries": {
+    "production": {
+      "qualified_sha256": "5af2fb0fbf2e3b32e695bfb9dbc6147b40c9372af42cefa81115b4cad1dad3f7",
+      "rebuilt_sha256": "5af2fb0fbf2e3b32e695bfb9dbc6147b40c9372af42cefa81115b4cad1dad3f7",
+      "full_file_identical": true,
+      "loaded_runtime_identical": true,
+      "qualified_image": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacingfast-qualified-production",
+      "rebuilt_image": "/nav_env/project-z/netz/zig-out/pacingfast-postpull-verify/bin/netz-kcp-native-peer"
+    },
+    "scaling": {
+      "qualified_sha256": "006e45638031aae81a0221195631bb2060c89682d47335b9462949275a82c567",
+      "rebuilt_sha256": "006e45638031aae81a0221195631bb2060c89682d47335b9462949275a82c567",
+      "full_file_identical": true,
+      "loaded_runtime_identical": true,
+      "qualified_image": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacingfast-qualified-scaling",
+      "rebuilt_image": "/nav_env/project-z/netz/zig-out/pacingfast-postpull-verify/bin/netz-kcp-scaling-peer"
+    }
+  },
+  "all_qualified_sources_and_loaded_images_identical": true
+}
