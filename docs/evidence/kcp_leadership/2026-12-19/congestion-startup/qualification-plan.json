@@ -10,12 +10,15 @@
     "slow_start_threshold": 2
   },
   "required_gates": [
-    "350 Debug tests and public authenticated echo",
+    "351 Debug tests and public authenticated echo",
     "ReleaseFast tests and official C interop",
     "All 73 original member offsets audited; only documented Owner configuration growth accepted, other hot types unchanged",
     "eight alternating six-link QUIC rounds",
     "full counts/payloads/FEC/shared-isolated native scaling",
-    "four-profile 4MiB default bulk"
+    "four-profile 4MiB default bulk",
+    "Pinned-Go six-link416-transfer matrix for each candidate startup profile with raw policy validation",
+    "Configured fast-loss window reduction regression",
+    "All failed/slow/default regression samples retained"
   ],
   "promotion": "No default policy change until current-platform candidate gates prove it; preserve every slow or failed attempt.",
   "memory_tradeoff": "Startup policy adds four logical configuration bytes; automatic options layout rounds by eight and Owner alignment rounds by sixteen."

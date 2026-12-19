@@ -1,5 +1,21 @@
 # KCP goal continuation
 
+## Configurable congestion startup checkpoint (2026-12-19)
+
+Core startup can be configured before the first update; runtime endpoints inherit
+the policy on both peer roles. Standard 1/2 values remain the default. Debug350,
+ReleaseFast/official-C354, authenticated echo and 1712 audited transfers pass.
+10/128 establishes RTT20 throughput ratios 1.216/1.212 versus QUIC, and FEC
+loss1/burst3/reorder5 wins 1.816/1.804/7.014. Rate10 remains 0.733/0.561 losses,
+FEC-off loss1 crosses and burst3 loses. Default and policy scaling retain
+p50/p99/CPU/RSS costs; Owner adds 16 aligned bytes while other hot types stay
+fixed. No tuned default or strongest-KCP claim follows.
+
+Next add and qualify pacing/bottleneck adaptation with matched startup, retaining
+all current scaling/service/security/lifecycle/parser/resource/reference gates.
+See [full startup evidence](../evidence/kcp_leadership/2026-12-19/congestion-startup/README.md)
+and [API](CONGESTION.md).
+
 ## One-time capacity promotion checkpoint (2026-12-19)
 
 Confirmed FEC records now skip repeated capacity negotiation, preserve later

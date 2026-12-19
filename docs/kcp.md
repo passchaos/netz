@@ -47,6 +47,12 @@ manual/update-driven output. A useful bounded batch policy is a threshold of
 pending ACKs and their deadline for retry. These options do not change KCP wire
 encoding or peer requirements.
 
+`Session.setCongestionStartup` selects the first congestion window and slow-start
+threshold before the first update. Runtime `Options.congestion_startup` applies
+the policy to every peer. Standard 1/2 defaults, error boundaries, local/remote
+window limits and measured tuning costs are described in
+[CONGESTION.md](kcp/CONGESTION.md).
+
 The default configuration matches ikcp: MTU 1400, send window 32, receive window
 128, interval 100 ms, RTO 200 ms, congestion control enabled. The receive window
 must be at least 128. Messages are limited to 127 MSS-sized fragments, matching

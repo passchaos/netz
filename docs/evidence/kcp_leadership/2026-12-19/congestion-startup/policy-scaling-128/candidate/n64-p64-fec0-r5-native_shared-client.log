@@ -1,0 +1,6 @@
+{"notification_policy":"broadcast"}
+{"datagram_capability":false}
+{"congestion_startup":{"initial_window":10,"slow_start_threshold":128,"verified_connections":64}}
+{"fec_policy":null}
+{"udp_batches":{"sent":7438,"received":945,"max_received":32}}
+{"protocol":"native_shared","role":"client","connections":64,"iterations":100,"payload_bytes":64,"total_bytes":409600,"checksum":46038400,"elapsed_ns":62610903,"p50_ns":508376,"p99_ns":2604868,"sent_bytes":1189477,"received_bytes":1196847}

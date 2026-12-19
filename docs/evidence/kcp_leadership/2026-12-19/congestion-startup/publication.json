@@ -1,0 +1,26 @@
+{
+  "functional_commit": "696c03126c",
+  "branch": "kcp-notification-policy",
+  "functional_sequence_completed": true,
+  "default_startup": {
+    "initial_window": 1,
+    "slow_start_threshold": 2
+  },
+  "debug_tests": 350,
+  "release_and_official_c_tests": 354,
+  "verified_transfers": 1712,
+  "startup_policies": [
+    [
+      10,
+      64
+    ],
+    [
+      10,
+      128
+    ]
+  ],
+  "owner_config_bytes_added": 8,
+  "owner_aligned_bytes_added": 16,
+  "no_default_promotion": true,
+  "full_goal_status": "active"
+}
