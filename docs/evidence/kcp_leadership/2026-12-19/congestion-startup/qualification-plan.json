@@ -1,0 +1,22 @@
+{
+  "profile": {
+    "initial_window": 10,
+    "slow_start_threshold": 64
+  },
+  "rationale": "Compare a modern ten-packet first flight and bounded slow start against the standard one/two profile; preserve window limits, recovery, FEC, crypto and ACK policy.",
+  "baseline_source": "56a670427b72788e02d35f66dc427825c4cfcd37",
+  "default": {
+    "initial_window": 1,
+    "slow_start_threshold": 2
+  },
+  "required_gates": [
+    "350 Debug tests and public authenticated echo",
+    "ReleaseFast tests and official C interop",
+    "All 73 original member offsets audited; only documented Owner configuration growth accepted, other hot types unchanged",
+    "eight alternating six-link QUIC rounds",
+    "full counts/payloads/FEC/shared-isolated native scaling",
+    "four-profile 4MiB default bulk"
+  ],
+  "promotion": "No default policy change until current-platform candidate gates prove it; preserve every slow or failed attempt.",
+  "memory_tradeoff": "Startup policy adds four logical configuration bytes; automatic options layout rounds by eight and Owner alignment rounds by sixteen."
+}

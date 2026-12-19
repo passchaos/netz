@@ -34,6 +34,7 @@ def main():
     parser.add_argument('--conditions', nargs='+', choices=CONDITIONS, default=CONDITIONS)
     parser.add_argument('--cpus', nargs=3, type=int)
     parser.add_argument('--quick', action='store_true')
+    parser.add_argument('--native-startup', nargs=2, type=int, metavar=('WINDOW', 'THRESHOLD'))
     parser.add_argument('--output', type=Path, default=Path('zig-out/kcp-runtime-quic'))
     args = parser.parse_args()
     allowed = sorted(os.sched_getaffinity(0))
@@ -42,6 +43,8 @@ def main():
         parser.error('require 1..64 pairs and three distinct allowed CPUs')
     if len(set(args.conditions)) != len(args.conditions):
         parser.error('duplicate condition')
+    if args.native_startup is not None and not (1 <= args.native_startup[0] <= 256 and 2 <= args.native_startup[1] <= 65535):
+        parser.error('invalid native congestion startup')
     controller_cpu = next((cpu for cpu in allowed if cpu not in cpus), None)
     if controller_cpu is None:
         parser.error('one additional allowed CPU required for the resource observer')
@@ -65,6 +68,7 @@ def main():
         'native_policy': '256-segment windows, immediate ACK, 10ms update, nodelay=1, fast_resend=2, congestion enabled; FEC 10+3 default policy',
         'quic_policy': 'one reliable bidirectional STREAM, CUBIC/pacing, 321536-byte windows, GSO/GRO disabled',
         'load_before': os.getloadavg(), 'trials': [], 'failures': [],
+        'native_startup': args.native_startup,
     }
     result['native_build'] = native_build(binaries['native'])
     # Archive uncommitted driver/worktree inputs; committed sources remain
@@ -74,9 +78,12 @@ def main():
     environment = {name: os.environ.get(name) for name in [
         'NETZ_KCP_ECHO_INTERVAL_MS', 'NETZ_KCP_DATAGRAM_CAPABILITY', 'NETZ_KCP_WRITE_RATE',
         'NETZ_KCP_WRITE_BURST', 'NETZ_KCP_FEC_GROUP_AGE_MS', 'NETZ_KCP_FEC_RETAINED_AGE_MS',
-        'NETZ_KCP_FEC_MIN_PARITY_DATA', 'NETZ_KCP_FEC_SKIP_GAP_MS']}
+        'NETZ_KCP_FEC_MIN_PARITY_DATA', 'NETZ_KCP_FEC_SKIP_GAP_MS',
+        'NETZ_KCP_INITIAL_CWND', 'NETZ_KCP_INITIAL_SSTHRESH']}
     for name in environment:
         os.environ.pop(name, None)
+    if args.native_startup is not None:
+        os.environ['NETZ_KCP_INITIAL_CWND'], os.environ['NETZ_KCP_INITIAL_SSTHRESH'] = map(str, args.native_startup)
     partial = args.output / 'results.partial.json'
     partial.write_text(json.dumps(result, indent=2) + '\n')
     try:

@@ -7,6 +7,7 @@ const sender = @import("flush.zig");
 const ack = @import("ack.zig");
 const configure = @import("configure.zig");
 const loss = @import("flush/loss.zig");
+const congestion_startup = @import("congestion/startup.zig");
 pub const Config = state.Config;
 pub const Stats = state.Stats;
 pub const Output = struct {
@@ -76,6 +77,11 @@ pub const Session = struct {
 
     pub fn setMtu(self: *Session, value: u32) !void {
         try configure.mtu(self, value);
+    }
+    /// Configure the first flight before the first update. Local and remote
+    /// flow-control windows still bound output; loss recovery keeps its rules.
+    pub fn setCongestionStartup(self: *Session, startup: congestion_startup.Startup) !void {
+        try congestion_startup.apply(self, startup);
     }
     /// Change the packing limit within already owned packet storage. No
     /// allocation occurs; incompatible queued/in-flight fragments still reject.

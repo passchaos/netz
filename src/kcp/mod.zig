@@ -9,6 +9,7 @@ pub const fec = @import("fec/mod.zig");
 pub const wire = @import("wire.zig");
 pub const Session = @import("session.zig").Session;
 pub const Config = @import("session.zig").Config;
+pub const CongestionStartup = @import("congestion/startup.zig").Startup;
 pub const Output = @import("session.zig").Output;
 pub const Stats = @import("session.zig").Stats;
 test {
@@ -20,4 +21,5 @@ test {
     _ = @import("session_test.zig");
     _ = @import("ack_test.zig");
     _ = @import("configure_test.zig");
+    _ = @import("congestion/startup_test.zig");
 }

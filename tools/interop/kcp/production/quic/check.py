@@ -92,6 +92,11 @@ def check(path, min_pairs=8):
             require(resource['user_s'] >= 0 and resource['system_s'] >= 0, 'invalid process CPU')
             if protocol != 'quic':
                 objects = [json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')]
+                if result.get('native_startup') is not None:
+                    window, threshold = result['native_startup']
+                    require([o for o in objects if 'congestion_startup' in o] == [{'congestion_startup': {
+                        'initial_window': window, 'slow_start_threshold': threshold, 'verified_connections': 1}}],
+                        'wrong native startup policy')
                 for field, value in [('echo_interval_ms', 0), ('notification_policy', 'broadcast'),
                                      ('datagram_workload', False), ('datagram_capability', False)]:
                     require([o for o in objects if field in o] == [{field: value}], 'wrong native configuration')

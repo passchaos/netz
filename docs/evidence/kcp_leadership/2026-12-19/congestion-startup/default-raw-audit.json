@@ -1,0 +1,12 @@
+[
+  {
+    "matrix": "default-scaling",
+    "original_peer_logs_verified": 1024,
+    "startup_policy_verified": true
+  },
+  {
+    "matrix": "default-bulk",
+    "original_peer_logs_verified": 128,
+    "startup_policy_verified": true
+  }
+]

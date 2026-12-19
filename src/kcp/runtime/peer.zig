@@ -58,6 +58,7 @@ pub const Peer = struct {
         errdefer session.deinit();
         try session.setMtuWithinCapacity(budgets.legacy);
         session.remote_window = remote.receive_window;
+        try session.setCongestionStartup(owner.options.congestion_startup);
         const now = owner.operation_now_ms;
         self.* = .{ .owner = owner, .instance = owner.next_instance, .timer = .{ .id = id }, .address = address, .local_source = owner.operation_source, .session = session, .keys = keys, .out = out, .pending = pending, .status = if (server) .pending else .active, .local = local, .remote = remote, .server = server, .started = now, .last_rx = now };
         errdefer std.crypto.secureZero(u8, std.mem.asBytes(&self.keys));
@@ -73,8 +74,6 @@ pub const Peer = struct {
         }
         std.crypto.secureZero(u8, std.mem.asBytes(&keys));
         self.session.updated = true;
-        self.session.cwnd = 1;
-        self.session.increment = self.session.mss();
         self.session.current = @truncate(now);
         self.session.flush_at = @truncate(now + 10);
     }
