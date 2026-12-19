@@ -1,0 +1,40 @@
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+Build Summary: 16/16 steps succeeded; 397/397 tests passed
+test-kcp success
++- run test 393 pass (393 total) 3s MaxRSS:20M
+   +- compile test ReleaseFast native cached 56ms MaxRSS:39M
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 11ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 5ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 85ms MaxRSS:20M
+   +- compile test ReleaseFast native cached 61ms MaxRSS:39M
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+run-kcp-echo success
++- run exe netz-kcp-echo success 4ms
+   +- compile exe netz-kcp-echo ReleaseFast native cached 72ms MaxRSS:39M
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+

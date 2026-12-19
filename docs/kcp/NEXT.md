@@ -1,5 +1,23 @@
 # KCP goal continuation
 
+## Production reconnect and draining checkpoint (2026-12-19)
+
+Real authenticated UDP lifecycle coverage now verifies reconnect while a
+previous peer drains under max_draining=1, rejection then timer-driven recycling
+and reconnect with max_draining=0, and idle-timeout draining releasing peers and
+timers before a fresh connection transfers data. Debug393 and
+ReleaseFast/official-C397 tests, public authenticated FEC echo and unchanged
+audited hot layouts pass. No production source, wire/profile/default change or
+performance claim follows.
+
+Next close the expanded production lifecycle/platform matrix, FEC
+default-path/adaptation service qualification, expanded security gates,
+matched-startup QUIC impaired-link/wire gaps, enabled-pacing CPU/tail costs,
+bottleneck adaptation, FEC-off wire overhead, full unreliable-datagram
+comparative qualification and current-platform reference performance
+qualification in ACCEPTANCE.md. See
+[reconnect evidence](../evidence/kcp_leadership/2026-12-19/reconnect-draining/README.md).
+
 ## Cross-suite security vectors checkpoint (2026-12-19)
 
 Independent Go handshake vectors now cover all three AEAD suites plus

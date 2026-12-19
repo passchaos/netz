@@ -34,7 +34,7 @@ performance, service, security and resource gates remain required.
 | Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Expanded pressure gates pass: live authenticated UDP MTU/window/timing/RTO/ACK changes preserve partial reads and counters, receive-window growth allocation failure preserves data, no-rate backpressure deadline/cancel/abort/shutdown/remote-close preserve exact prefixes, stream switching waits for receive quiescence; production lifecycle/platform matrix pending |
 | Application write rate | Exact per-instance application-byte budget, atomic messages, partial prefixes, dynamic configuration and interruptible waits | Integer bucket, optional instance store and real UDP deadline/cancel/abort/shutdown/remote-close/isolation tests implemented; fixed stock-Go six-link bulk 384 and loopback echo 128 qualifications pass; cap/scheduling differences and bandwidth gaps remain explicit |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Expanded core/runtime audit passes: atomic malformed batches, receive/encoder/decoder allocation-failure recovery, bounded receive/ACK/datagram queues and authenticated malformed records; production lifecycle/platform matrix pending |
-| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; expanded lifecycle/platform gates pending |
+| Production UDP connections | Client/listener/session lifecycle, bounded admission, multi-peer routing, socket deadlines/cancellation, shutdown/reconnect, idle timer suspension | Concurrent endpoint/connect/accept/data/close, bounded admission queue, cancellation/shutdown, optional autonomous pump, indexed peer deadlines with idle suspension, Linux wildcard destination/interface preservation and bounded owned UDP batches implemented; real reconnect under draining capacity, zero-draining rejection/recycling and idle-timeout cleanup verified; expanded lifecycle/platform gates pending |
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; current default-path comparisons and automatic adaptation/service qualification remain open |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Native implementation and real UDP regressions added; compact authenticated datagrams use the full 1247-byte payload budget at MTU 1280 (legacy 1236) with exact 1280-byte wire verification; bounded key-confirmation retries, simultaneous-update recovery, authenticated duplicate replies and interruptible waits verified; full comparative qualification pending |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go packet/handshake vectors across all suites implemented; real authenticated UDP all-suite FEC on/off stream/OOB delivery and tamper rejection verified; expanded production security gates pending |
@@ -911,3 +911,17 @@ changed and no performance claim follows. Expanded production security gates
 and all remaining lifecycle/platform, FEC adaptation/service, current-platform
 and reference performance gates remain open. Evidence is under
 [security-vectors](../evidence/kcp_leadership/2026-12-19/security-vectors/README.md).
+
+## Production reconnect and draining checkpoint (2026-12-19)
+
+Real authenticated UDP reconnect coverage now verifies a fresh instance admitted
+while the previous peer drains under `max_draining = 1`, rejection while a peer
+drains with `max_draining = 0` followed by timer-driven recycling and reconnect,
+and idle-timeout draining releasing peers and timer indexes before a fresh
+connection transfers data. Debug393 and ReleaseFast/official-C397 tests, the
+public authenticated FEC echo and all audited hot layouts pass; no production
+source, wire, profile or default changed and no performance claim follows.
+Expanded production lifecycle/platform and all remaining FEC adaptation/service,
+security, unreliable-datagram, current-platform and reference performance gates
+remain open. Evidence is under
+[reconnect-draining](../evidence/kcp_leadership/2026-12-19/reconnect-draining/README.md).
