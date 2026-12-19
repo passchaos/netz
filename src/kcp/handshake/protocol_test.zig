@@ -99,3 +99,42 @@ test "authenticated datagram capability cannot exceed client advertisement" {
     hs.wire.sign(&cookie, psk);
     try std.testing.expectError(error.InvalidParameters, client.finish(&cookie, psk));
 }
+const MultiCase = struct { suite: u8, client_parameters: []const u8, server_parameters: []const u8, hello: []const u8, cookie: []const u8, finish: []const u8, accepted: []const u8, master: []const u8 };
+fn decodeParameters(text: []const u8) !hs.wire.Parameters {
+    var bytes: [12]u8 = undefined;
+    if ((try std.fmt.hexToBytes(&bytes, text)).len != bytes.len) return error.InvalidFixture;
+    return hs.wire.Parameters.decode(&bytes);
+}
+test "handshake vectors match independent Go implementation across suites and parameters" {
+    const allocator = std.testing.allocator;
+    const parsed = try std.json.parseFromSlice([]MultiCase, allocator, @embedFile("fixtures/handshake_cases.json"), .{});
+    defer parsed.deinit();
+    try std.testing.expectEqual(@as(usize, 4), parsed.value.len);
+    var buffer: [200]u8 = undefined;
+    for (parsed.value) |case| {
+        const client_parameters = try decodeParameters(case.client_parameters);
+        const server_parameters = try decodeParameters(case.server_parameters);
+        try std.testing.expectEqual(@as(u8, @intFromEnum(client_parameters.suite)), case.suite);
+        try std.testing.expectEqual(@as(u8, @intFromEnum(server_parameters.suite)), case.suite);
+        var client = try hs.Client.init([_]u8{0x11} ** 32, [_]u8{0x12} ** 32, 42, 7, client_parameters, psk);
+        defer client.deinit();
+        var server: hs.Server = .{ .cookie_secret = [_]u8{0x23} ** 32 };
+        defer server.deinit();
+        var expected = try std.fmt.hexToBytes(&buffer, case.hello);
+        try std.testing.expectEqualSlices(u8, expected, &client.hello);
+        const cookie = try server.challenge(&client.hello, peer, 10, server_parameters, psk);
+        expected = try std.fmt.hexToBytes(&buffer, case.cookie);
+        try std.testing.expectEqualSlices(u8, expected, &cookie);
+        const finish = try client.finish(&cookie, psk);
+        expected = try std.fmt.hexToBytes(&buffer, case.finish);
+        try std.testing.expectEqualSlices(u8, expected, &finish);
+        const accepted = try server.accept(&finish, peer, 10, [_]u8{0x34} ** 32, [_]u8{0x35} ** 32, psk);
+        expected = try std.fmt.hexToBytes(&buffer, case.accepted);
+        try std.testing.expectEqualSlices(u8, expected, &accepted.packet);
+        expected = try std.fmt.hexToBytes(&buffer, case.master);
+        try std.testing.expectEqualSlices(u8, expected, &accepted.master);
+        const response = try client.accept(&accepted.packet, psk);
+        try std.testing.expectEqualSlices(u8, expected, &response.master);
+        try std.testing.expectEqualDeep(server_parameters, response.parameters);
+    }
+}

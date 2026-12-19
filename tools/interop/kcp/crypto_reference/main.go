@@ -26,6 +26,10 @@ func main() {
 		generateHandshake()
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == "handshake_cases" {
+		generateHandshakeCases()
+		return
+	}
 	psk := make([]byte, 32)
 	salt := make([]byte, 64)
 	for i := range psk {

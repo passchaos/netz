@@ -1,5 +1,24 @@
 # KCP goal continuation
 
+## Cross-suite security vectors checkpoint (2026-12-19)
+
+Independent Go handshake vectors now cover all three AEAD suites plus
+stream/datagram/FEC/MTU/ACK parameter combinations and an asymmetric selected
+server parameter set, matching every handshake byte and master while preserving
+the original fixture bytes. Real authenticated UDP tests verify every suite
+with FEC off/on, stream/OOB delivery, tampered-record rejection through the
+authentication-failure counter and continued delivery. Debug390 and
+ReleaseFast/official-C394 tests, public authenticated FEC echo and unchanged
+audited hot layouts pass. No production source, wire/profile/default change or
+performance claim follows.
+
+Next close expanded production security gates and the remaining production
+lifecycle/platform matrix, FEC default-path/adaptation service, matched-startup
+QUIC impaired-link/wire gaps, enabled-pacing CPU/tail costs, bottleneck
+adaptation, FEC-off wire overhead and current-platform reference performance
+qualification in ACCEPTANCE.md. See
+[security vector evidence](../evidence/kcp_leadership/2026-12-19/security-vectors/README.md).
+
 ## Compact authenticated datagram capacity checkpoint (2026-12-19)
 
 Unreliable datagram capacity now follows the negotiated compact authenticated
