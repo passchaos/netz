@@ -14,6 +14,7 @@ const webtransport = @import("build/webtransport.zig");
 const protocols = @import("build/protocols.zig");
 const support_tests = @import("build/testing/support.zig");
 const focused_tests = @import("build/testing/focused.zig");
+const vail_asm = @import("build/vail_asm.zig");
 
 const required_zig_version = "0.16.0";
 const package_version = @import("build.zig.zon").version;
@@ -37,6 +38,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    vail_asm.add(b, vail_dep, target, optimize);
     // An explicit -Dtarget disables Zig's automatic macOS SDK discovery, so
     // framework links (`Security`, `CoreFoundation`) need explicit search
     // paths. CI passes -Dmacos-sdk; local macOS hosts discover the SDK here.

@@ -1,0 +1,80 @@
+test-quic
++- run test
+   +- compile test ReleaseFast native 6 errors
+error: ld.lld: undefined symbol: vailP256MontgomeryJacobianDoubleAltArm64
+    note: referenced by p256_point_arm64.zig:23 (/nav_env/project-z/vail/src/crypto/ec/p256_point_arm64.zig:23)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.precomputeCachedProjective__anon_7653724)
+    note: referenced by p256_point_arm64.zig:23 (/nav_env/project-z/vail/src/crypto/ec/p256_point_arm64.zig:23)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.JacobianPoint.add)
+    note: referenced by p256_point_arm64.zig:23 (/nav_env/project-z/vail/src/crypto/ec/p256_point_arm64.zig:23)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.doubleScalarMulProjectiveTable)
+    note: referenced 21 more times
+error: ld.lld: undefined symbol: vailP256MontgomerySquareAltArm64
+    note: referenced by p256_field_arm64.zig:31 (/nav_env/project-z/vail/src/crypto/ec/p256_field_arm64.zig:31)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.precomputeCachedProjective__anon_7653724)
+    note: referenced by p256_field_arm64.zig:31 (/nav_env/project-z/vail/src/crypto/ec/p256_field_arm64.zig:31)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.jacobianXMatchesR)
+    note: referenced by p256_field_arm64.zig:31 (/nav_env/project-z/vail/src/crypto/ec/p256_field_arm64.zig:31)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.JacobianPoint.add)
+    note: referenced 16 more times
+error: ld.lld: undefined symbol: vailP256MontgomeryMulAltArm64
+    note: referenced by p256_field_arm64.zig:24 (/nav_env/project-z/vail/src/crypto/ec/p256_field_arm64.zig:24)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.precomputeCachedProjective__anon_7653724)
+    note: referenced by p256_field_arm64.zig:24 (/nav_env/project-z/vail/src/crypto/ec/p256_field_arm64.zig:24)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.jacobianXMatchesR)
+    note: referenced by p256_field_arm64.zig:24 (/nav_env/project-z/vail/src/crypto/ec/p256_field_arm64.zig:24)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.jacobianXMatchesR)
+    note: referenced 49 more times
+error: ld.lld: undefined symbol: vailP256MontgomeryJacobianMixedAddAltArm64
+    note: referenced by p256_point_arm64.zig:34 (/nav_env/project-z/vail/src/crypto/ec/p256_point_arm64.zig:34)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.doubleScalarMulProjectiveTable)
+    note: referenced by p256_point_arm64.zig:34 (/nav_env/project-z/vail/src/crypto/ec/p256_point_arm64.zig:34)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.jacobianAddMixedSecret)
+    note: referenced by p256_point_arm64.zig:34 (/nav_env/project-z/vail/src/crypto/ec/p256_point_arm64.zig:34)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.ec.p256.PreparedVerifier.verifyPrehashed__anon_8211173)
+    note: referenced 7 more times
+error: ld.lld: undefined symbol: vailEd25519ScalarMulDoubleAltArm64
+    note: referenced by ed25519_verify_arm64.zig:35 (/nav_env/project-z/vail/src/crypto/sign/ed25519_verify_arm64.zig:35)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.sign.ed25519.verify)
+error: ld.lld: undefined symbol: vailEd25519ScalarMulBaseAltArm64
+    note: referenced by ed25519_base_arm64.zig:23 (/nav_env/project-z/vail/src/crypto/kex/ed25519_base_arm64.zig:23)
+    note:               .zig-cache/o/dcf4138ece10538d0f3a384a242e23a6/test_zcu.o:(crypto.sign.ed25519.signWithNonceHasher)
+error: 6 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz --dep test_scope_options -Mroot=/nav_env/project-z/netz/src/test_scope.zig -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -Mtest_scope_options=.zig-cache/c/716a24676ae97e8593970218537219d0/options.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --test-filter quic. --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 13/16 steps succeeded (1 failed)
+test-quic transitive failure
++- run test transitive failure
+   +- compile test ReleaseFast native 6 errors
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 6ms MaxRSS:37M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 6ms MaxRSS:37M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+build-kcp-native-peer success
++- install netz-kcp-native-peer success
+   +- compile exe netz-kcp-native-peer ReleaseFast native success 3m MaxRSS:1G
+      +- options cached
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-quic-bench success
++- install netz-kcp-quic-bench success
+   +- compile exe netz-kcp-quic-bench ReleaseFast native success 45s MaxRSS:1G
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/46a1c8548e1113c38d2e035189477951/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xc4eaff0b -Z67bd9ad05470d86a test-quic build-kcp-native-peer build-kcp-quic-bench -Doptimize=ReleaseFast -j3 --summary all
