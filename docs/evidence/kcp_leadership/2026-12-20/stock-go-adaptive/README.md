@@ -97,3 +97,11 @@ python3 tools/interop/kcp/production/check.py docs/evidence/kcp_leadership/2026-
 python3 tools/interop/kcp/scaling/run.py zig-out/bin/netz-kcp-adaptive-stockgo-scaling zig-out/bin/kcp-go-scaling-adaptive-reference --output docs/evidence/kcp_leadership/2026-12-20/stock-go-adaptive/results-scaling --native-startup 1 2
 python3 tools/interop/kcp/scaling/check.py docs/evidence/kcp_leadership/2026-12-20/stock-go-adaptive/results-scaling/results.json --qualification
 ```
+
+## Publication verification
+
+The requalification commit `19db8516fe` was pulled (already up to date),
+reverified with the independent production checker 448 transfers / 28 rows and
+scaling checker 384 trials / 32 rows, and pushed. `git-pull.log`,
+`git-push.log`, `postpull-receipts.json` and `publication.json` record the
+complete receipt.

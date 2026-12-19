@@ -1,0 +1,18 @@
+{
+  "functional_commit": "f148dff938",
+  "evidence_commit": "19db8516fe",
+  "branch": "kcp-notification-policy",
+  "production_transfers": 448,
+  "production_paired_rows": 28,
+  "production_bulk_wins": 11,
+  "production_bulk_losses": 0,
+  "production_bulk_crossing": 1,
+  "scaling_trials": 384,
+  "scaling_paired_rows": 32,
+  "scaling_throughput_wins": 32,
+  "scaling_throughput_losses": 0,
+  "failures": 0,
+  "checkers_passed": ["production", "scaling"],
+  "industry_leadership_claim": false,
+  "full_goal_status": "active"
+}
