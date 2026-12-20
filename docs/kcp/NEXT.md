@@ -1,5 +1,18 @@
 # KCP goal continuation
 
+## Multi-peer lifecycle and platform matrix checkpoint (2026-12-20)
+
+Real UDP matrix covers FEC off/on and broadcast/per_connection policies:
+four-peer concurrent exchange, graceful draining, fresh admission during
+draining and full state release; two-peer idle-timeout cleanup with stale
+handle rejection; default-FEC service loss test made deterministic by
+suppressing feedback pings during the loss window. Debug414,
+ReleaseFast/official-C418, public echo and unchanged layouts pass; test-only
+checkpoint with no production source/wire/profile/default change. Remaining
+gates: QUIC rate10 plain/FEC and plain echo wire, enabled-pacing CPU/tail,
+broader FEC service/loss matrix and further expanded lifecycle/platform/
+security qualification.
+
 ## Zero clean full-group FEC parity checkpoint (2026-12-20)
 
 Clean full 10-data FEC groups now emit zero parity (receiver compacts on all

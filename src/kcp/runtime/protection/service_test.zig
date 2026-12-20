@@ -29,13 +29,17 @@ const Drop = struct {
     var base: *const std.Io.VTable = undefined;
     var remaining: usize = 0;
     var dropped: usize = 0;
+    var drop_pings: bool = false;
     fn send(userdata: ?*anyopaque, handle: std.Io.net.Socket.Handle, messages: []std.Io.net.OutgoingMessage, flags: std.Io.net.SendFlags) struct { ?std.Io.net.Socket.SendError, usize } {
-        if (messages.len == 1 and Drop.remaining > 0) {
+        if (messages.len == 1) {
             const bytes = messages[0].data_ptr[0..messages[0].data_len];
-            if (crypto.wire.Header.decode(bytes)) |_| {
-                Drop.remaining -= 1;
-                Drop.dropped += 1;
-                return .{ null, 1 };
+            if (crypto.wire.Header.decode(bytes)) |header| {
+                if (Drop.remaining > 0) {
+                    Drop.remaining -= 1;
+                    Drop.dropped += 1;
+                    return .{ null, 1 };
+                }
+                if (Drop.drop_pings and header.kind == .ping) return .{ null, 1 };
             } else |_| {}
         }
         return Drop.base.netSend(userdata, handle, messages, flags);
@@ -184,13 +188,13 @@ test "default FEC service reduces clean parity, restores full parity after loss 
     Drop.base = io.vtable;
     Drop.remaining = 4;
     Drop.dropped = 0;
+    Drop.drop_pings = true;
     var table = io.vtable.*;
     table.netSend = Drop.send;
     pair.client.impl.socket.io = .{ .userdata = io.userdata, .vtable = &table };
     const before_retransmits = try retransmissions(&pair);
     const loss_payload = [_]u8{0x5a} ** 8192;
     const loss_result = roundTrip(&pair, &loss_payload);
-    pair.client.impl.socket.io = original_io;
     try loss_result;
     try std.testing.expectEqual(@as(usize, 4), Drop.dropped);
     try std.testing.expect((try retransmissions(&pair)) > before_retransmits);
@@ -207,7 +211,10 @@ test "default FEC service reduces clean parity, restores full parity after loss 
     defer support.allocator.free(recovery_payload);
     @memset(recovery_payload, 0x77);
     counter.reset();
-    try roundTrip(&pair, recovery_payload);
+    const recovery_result = roundTrip(&pair, recovery_payload);
+    Drop.drop_pings = false;
+    pair.client.impl.socket.io = original_io;
+    try recovery_result;
     try std.testing.expectEqual(@as(usize, 10), counter.data);
     try std.testing.expectEqual(@as(usize, 3), counter.parity);
 }
