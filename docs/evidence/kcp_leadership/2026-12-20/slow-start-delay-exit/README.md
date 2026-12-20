@@ -94,5 +94,12 @@ gates in [ACCEPTANCE.md](../../../../kcp/ACCEPTANCE.md) and
 
 ## Publication verification
 
-The checkpoint commit will be recorded here after the required
-commit/pull/reverify/push sequence.
+The checkpoint commit `9b732519ab` was pulled (already up to date), reverified
+after pull with Debug 417/417 plus the public echo
+(`postpull-verify-debug.log`), ReleaseFast/official-C 421/421
+(`postpull-verify-release.log`), unchanged hot layouts
+(`postpull-layout.log`, `postpull-layout-audit.json`) and all three result
+checkers (`postpull-impaired-check.log`, `postpull-quic-auto-check.log`,
+`postpull-quic-cap-check.log`), then pushed. `postpull-receipts.json` and
+`publication.json` record the complete receipt; `git-pull.log` and
+`git-push.log` retain the remote branch sequence.

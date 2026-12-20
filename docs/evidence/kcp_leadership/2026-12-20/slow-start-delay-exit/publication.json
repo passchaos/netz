@@ -1,0 +1,46 @@
+{
+  "functional_commit": "9b732519ab",
+  "branch": "kcp-notification-policy",
+  "debug_tests": 417,
+  "release_tests": 421,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "new_tests": 1,
+  "impaired_old_vs_new_trials": 160,
+  "impaired_paired_rows": 10,
+  "quic_auto_transfers": 312,
+  "quic_auto_paired_rows": 26,
+  "quic_cap_transfers": 312,
+  "quic_cap_paired_rows": 26,
+  "failures": 0,
+  "production_binary_sha256": "aabcc987ed7fc9666d35d11ceb208af0604cf7b66692ece4e5c734b491b7c4c0",
+  "scaling_binary_sha256": "26db5c6f6c2495feb3bd5e6465944fe928a4041c6e0398458b5b40655c8c9305",
+  "quic_bench_binary_sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53",
+  "hot_layouts_unchanged": true,
+  "hot_layout_sizes": {
+    "Peer": 4992,
+    "Owner": 880,
+    "Encoder": 184,
+    "Context": 3584,
+    "Node": 64,
+    "Registry": 48
+  },
+  "postpull": {
+    "commit": "9b732519ab",
+    "checks": {
+      "debug": 0,
+      "release": 0,
+      "layout": 0,
+      "impaired_checker": 0,
+      "quic_auto_checker": 0,
+      "quic_cap_checker": 0
+    }
+  },
+  "production_source_changed": true,
+  "wire_format_changed": false,
+  "fec_default_config_changed": false,
+  "startup_default_changed": false,
+  "pacing_default_changed": false,
+  "industry_leadership_claim": false,
+  "full_goal_status": "active"
+}

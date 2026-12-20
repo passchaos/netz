@@ -1,0 +1,12 @@
+{
+  "feature_commit": "9b732519ab",
+  "debug": 0,
+  "release": 0,
+  "layout": 0,
+  "impaired_checker": 0,
+  "quic_auto_checker": 0,
+  "quic_cap_checker": 0,
+  "debug_log": "postpull-verify-debug.log",
+  "release_log": "postpull-verify-release.log",
+  "layout_log": "postpull-layout.log"
+}
