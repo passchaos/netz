@@ -66,7 +66,7 @@ test "zero-gap and single-gap reports enable proportional partial runtime parity
     state.partial.last_at = @truncate(next);
     Count.fec_packets = 0;
     try peer.tick(next + 5);
-    try std.testing.expectEqual(@as(usize, 1), Count.fec_packets);
+    try std.testing.expectEqual(@as(usize, 0), Count.fec_packets);
     try std.testing.expectEqual(@as(usize, 0), peer.encoder.?.count);
 
     try fixture.deliver(.pong, &wire.report(id, 1), next + 6);

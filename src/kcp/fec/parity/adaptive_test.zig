@@ -92,8 +92,8 @@ fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !
     try std.testing.expectEqual(@as(usize, 0), encoder.count);
     try std.testing.expectEqual(@as(u32, 1), encoder.group);
 }
-test "qualified clean and single-gap partial groups emit one retention parity" {
-    for (1..10) |count| try runCase(count, .qualified, 1);
+test "qualified clean partial groups emit zero parity while single-gap retains one parity" {
+    for (1..10) |count| try runCase(count, .qualified, 0);
     for ([_]usize{ 1, 4, 5, 9 }) |count| try runCase(count, .single_gap, 1);
 }
 test "qualified clean full groups reduce parity while gaps and raw retain full parity" {
@@ -161,16 +161,16 @@ test "unqualified, multi-gap, stale and raw partial groups retain full parity" {
     try runCase(1, .raw, 3);
     try runCase(2, .short_clean, 3);
 }
-test "qualified clean partial groups with multiple unacknowledged records emit one parity" {
-    try runCase(4, .multiple_missing, 1);
-    try runCase(5, .multiple_missing, 1);
-    try runCase(9, .multiple_missing, 1);
+test "qualified clean partial groups with multiple unacknowledged records emit zero parity" {
+    try runCase(4, .multiple_missing, 0);
+    try runCase(5, .multiple_missing, 0);
+    try runCase(9, .multiple_missing, 0);
 }
-test "acknowledged partial groups keep one retention-releasing parity" {
-    try runCase(1, .delivered, 1);
-    try runCase(5, .delivered, 1);
+test "acknowledged clean partial groups emit zero parity" {
+    try runCase(1, .delivered, 0);
+    try runCase(5, .delivered, 0);
 }
-test "adaptive partial parity still announces real data and releases receiver storage" {
+test "clean adaptive partial group emits zero parity and releases bounded receiver storage on expiry" {
     var capture: Capture = .{};
     defer capture.deinit();
     var encoder = try Encoder.init(a, .{ .data_shards = 10, .parity_shards = 3, .max_payload = 64, .max_group_age_ms = 5, .adaptive_partial = true }, .{ .context = &capture, .send = Capture.emit });
@@ -186,7 +186,7 @@ test "adaptive partial parity still announces real data and releases receiver st
     state.feedback.probe_at = 5;
     state.feedback.remote_gap = 0;
     try encoder.update(5);
-    try std.testing.expectEqual(@as(usize, 2), capture.packets.items.len);
+    try std.testing.expectEqual(@as(usize, 1), capture.packets.items.len);
     var decoder = try Decoder.init(a, .{ .max_payload = 64 });
     defer decoder.deinit();
     var delivered: usize = 0;
@@ -200,8 +200,8 @@ test "adaptive partial parity still announces real data and releases receiver st
     var delivery = Delivery{ .count = &delivered };
     const callback = @import("../decoder.zig").Delivery{ .context = &delivery, .receive = Delivery.accept };
     _ = try decoder.push(capture.packets.items[0], 0, callback);
-    try std.testing.expect(decoder.retained_bytes > 0);
-    _ = try decoder.push(capture.packets.items[1], 5, callback);
     try std.testing.expectEqual(@as(usize, 1), delivered);
+    try std.testing.expect(decoder.retained_bytes > 0);
+    decoder.expire(105);
     try std.testing.expectEqual(@as(usize, 0), decoder.retained_bytes);
 }

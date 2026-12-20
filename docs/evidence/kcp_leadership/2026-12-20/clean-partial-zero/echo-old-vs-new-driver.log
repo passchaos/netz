@@ -1,0 +1,342 @@
+RUN loopback echo 64 native_fec_cc r=1 baseline
+PASS p50=0.0198 ms wire=7.518
+RUN loopback echo 64 native_fec_cc r=1 candidate
+PASS p50=0.0195 ms wire=7.670
+RUN loopback echo 64 native_fec_cc r=2 candidate
+PASS p50=0.0196 ms wire=7.934
+RUN loopback echo 64 native_fec_cc r=2 baseline
+PASS p50=0.0200 ms wire=7.444
+RUN loopback echo 64 native_fec_cc r=3 baseline
+PASS p50=0.0200 ms wire=7.934
+RUN loopback echo 64 native_fec_cc r=3 candidate
+PASS p50=0.0191 ms wire=7.934
+RUN loopback echo 64 native_fec_cc r=4 candidate
+PASS p50=0.0201 ms wire=6.747
+RUN loopback echo 64 native_fec_cc r=4 baseline
+PASS p50=0.0191 ms wire=7.877
+RUN loopback echo 64 native_fec_cc r=5 baseline
+PASS p50=0.0196 ms wire=7.428
+RUN loopback echo 64 native_fec_cc r=5 candidate
+PASS p50=0.0185 ms wire=7.934
+RUN loopback echo 64 native_fec_cc r=6 candidate
+PASS p50=0.0186 ms wire=7.934
+RUN loopback echo 64 native_fec_cc r=6 baseline
+PASS p50=0.0189 ms wire=7.613
+RUN loopback echo 64 native_fec_cc r=7 baseline
+PASS p50=0.0186 ms wire=7.815
+RUN loopback echo 64 native_fec_cc r=7 candidate
+PASS p50=0.0185 ms wire=7.934
+RUN loopback echo 64 native_fec_cc r=8 candidate
+PASS p50=0.0182 ms wire=7.572
+RUN loopback echo 64 native_fec_cc r=8 baseline
+PASS p50=0.0190 ms wire=7.897
+RUN loopback echo 1024 native_fec_cc r=1 baseline
+PASS p50=0.0214 ms wire=3.018
+RUN loopback echo 1024 native_fec_cc r=1 candidate
+PASS p50=0.0215 ms wire=3.060
+RUN loopback echo 1024 native_fec_cc r=2 candidate
+PASS p50=0.0212 ms wire=3.071
+RUN loopback echo 1024 native_fec_cc r=2 baseline
+PASS p50=0.0217 ms wire=3.049
+RUN loopback echo 1024 native_fec_cc r=3 baseline
+PASS p50=0.0221 ms wire=3.007
+RUN loopback echo 1024 native_fec_cc r=3 candidate
+PASS p50=0.0221 ms wire=3.135
+RUN loopback echo 1024 native_fec_cc r=4 candidate
+PASS p50=0.0213 ms wire=3.156
+RUN loopback echo 1024 native_fec_cc r=4 baseline
+PASS p50=0.0216 ms wire=3.017
+RUN loopback echo 1024 native_fec_cc r=5 baseline
+PASS p50=0.0215 ms wire=2.691
+RUN loopback echo 1024 native_fec_cc r=5 candidate
+PASS p50=0.0221 ms wire=3.145
+RUN loopback echo 1024 native_fec_cc r=6 candidate
+PASS p50=0.0220 ms wire=3.177
+RUN loopback echo 1024 native_fec_cc r=6 baseline
+PASS p50=0.0213 ms wire=3.177
+RUN loopback echo 1024 native_fec_cc r=7 baseline
+PASS p50=0.0215 ms wire=3.177
+RUN loopback echo 1024 native_fec_cc r=7 candidate
+PASS p50=0.0217 ms wire=3.177
+RUN loopback echo 1024 native_fec_cc r=8 candidate
+PASS p50=0.0213 ms wire=2.975
+RUN loopback echo 1024 native_fec_cc r=8 baseline
+PASS p50=0.0219 ms wire=3.007
+RUN rtt20 echo 64 native_fec_cc r=1 baseline
+PASS p50=20.3437 ms wire=8.248
+RUN rtt20 echo 64 native_fec_cc r=1 candidate
+PASS p50=20.3463 ms wire=7.664
+RUN rtt20 echo 64 native_fec_cc r=2 candidate
+PASS p50=20.3292 ms wire=7.629
+RUN rtt20 echo 64 native_fec_cc r=2 baseline
+PASS p50=20.3862 ms wire=8.283
+RUN rtt20 echo 64 native_fec_cc r=3 baseline
+PASS p50=20.3439 ms wire=8.248
+RUN rtt20 echo 64 native_fec_cc r=3 candidate
+PASS p50=20.3908 ms wire=7.669
+RUN rtt20 echo 64 native_fec_cc r=4 candidate
+PASS p50=20.4354 ms wire=7.664
+RUN rtt20 echo 64 native_fec_cc r=4 baseline
+PASS p50=20.4388 ms wire=8.317
+RUN rtt20 echo 64 native_fec_cc r=5 baseline
+PASS p50=20.6461 ms wire=8.248
+RUN rtt20 echo 64 native_fec_cc r=5 candidate
+PASS p50=20.6297 ms wire=7.629
+RUN rtt20 echo 64 native_fec_cc r=6 candidate
+PASS p50=20.6098 ms wire=7.629
+RUN rtt20 echo 64 native_fec_cc r=6 baseline
+PASS p50=20.5428 ms wire=8.287
+RUN rtt20 echo 64 native_fec_cc r=7 baseline
+PASS p50=20.6164 ms wire=8.287
+RUN rtt20 echo 64 native_fec_cc r=7 candidate
+PASS p50=20.6166 ms wire=7.703
+RUN rtt20 echo 64 native_fec_cc r=8 candidate
+PASS p50=20.4837 ms wire=7.629
+RUN rtt20 echo 64 native_fec_cc r=8 baseline
+PASS p50=20.6278 ms wire=8.248
+RUN rtt20_loss1 echo 64 native_fec_cc r=1 baseline
+PASS p50=20.5121 ms wire=8.793
+RUN rtt20_loss1 echo 64 native_fec_cc r=1 candidate
+PASS p50=20.3845 ms wire=8.656
+RUN rtt20_loss1 echo 64 native_fec_cc r=2 candidate
+PASS p50=20.3869 ms wire=8.150
+RUN rtt20_loss1 echo 64 native_fec_cc r=2 baseline
+PASS p50=20.5968 ms wire=8.528
+RUN rtt20_loss1 echo 64 native_fec_cc r=3 baseline
+PASS p50=20.4776 ms wire=8.528
+RUN rtt20_loss1 echo 64 native_fec_cc r=3 candidate
+PASS p50=20.6490 ms wire=8.047
+RUN rtt20_loss1 echo 64 native_fec_cc r=4 candidate
+PASS p50=20.9201 ms wire=8.253
+RUN rtt20_loss1 echo 64 native_fec_cc r=4 baseline
+PASS p50=20.6613 ms wire=8.425
+RUN rtt20_loss1 echo 64 native_fec_cc r=5 baseline
+PASS p50=20.6659 ms wire=8.504
+RUN rtt20_loss1 echo 64 native_fec_cc r=5 candidate
+PASS p50=20.6088 ms wire=7.939
+RUN rtt20_loss1 echo 64 native_fec_cc r=6 candidate
+PASS p50=20.6955 ms wire=8.042
+RUN rtt20_loss1 echo 64 native_fec_cc r=6 baseline
+PASS p50=20.7224 ms wire=8.351
+RUN rtt20_loss1 echo 64 native_fec_cc r=7 baseline
+PASS p50=20.4960 ms wire=8.528
+RUN rtt20_loss1 echo 64 native_fec_cc r=7 candidate
+PASS p50=20.5522 ms wire=7.968
+RUN rtt20_loss1 echo 64 native_fec_cc r=8 candidate
+PASS p50=20.7506 ms wire=8.258
+RUN rtt20_loss1 echo 64 native_fec_cc r=8 baseline
+PASS p50=20.9508 ms wire=8.425
+RUN rtt20_rate10 echo 64 native_fec_cc r=1 baseline
+PASS p50=20.7243 ms wire=8.287
+RUN rtt20_rate10 echo 64 native_fec_cc r=1 candidate
+PASS p50=20.6709 ms wire=7.669
+RUN rtt20_rate10 echo 64 native_fec_cc r=2 candidate
+PASS p50=20.9360 ms wire=7.664
+RUN rtt20_rate10 echo 64 native_fec_cc r=2 baseline
+PASS p50=20.6771 ms wire=8.287
+RUN rtt20_rate10 echo 64 native_fec_cc r=3 baseline
+PASS p50=21.1251 ms wire=8.287
+RUN rtt20_rate10 echo 64 native_fec_cc r=3 candidate
+PASS p50=20.7720 ms wire=7.669
+RUN rtt20_rate10 echo 64 native_fec_cc r=4 candidate
+PASS p50=20.7279 ms wire=7.669
+RUN rtt20_rate10 echo 64 native_fec_cc r=4 baseline
+PASS p50=20.9892 ms wire=8.317
+RUN rtt20_rate10 echo 64 native_fec_cc r=5 baseline
+PASS p50=20.7780 ms wire=8.322
+RUN rtt20_rate10 echo 64 native_fec_cc r=5 candidate
+PASS p50=20.7271 ms wire=7.669
+RUN rtt20_rate10 echo 64 native_fec_cc r=6 candidate
+PASS p50=20.9056 ms wire=7.664
+RUN rtt20_rate10 echo 64 native_fec_cc r=6 baseline
+PASS p50=20.8721 ms wire=8.322
+RUN rtt20_rate10 echo 64 native_fec_cc r=7 baseline
+PASS p50=20.8164 ms wire=8.287
+RUN rtt20_rate10 echo 64 native_fec_cc r=7 candidate
+PASS p50=20.6882 ms wire=7.669
+RUN rtt20_rate10 echo 64 native_fec_cc r=8 candidate
+PASS p50=20.6627 ms wire=7.669
+RUN rtt20_rate10 echo 64 native_fec_cc r=8 baseline
+PASS p50=20.6620 ms wire=8.317
+[
+  {
+    "condition": "loopback",
+    "payload": 64,
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "baseline_p50_ms": 0.019355999999999998,
+    "candidate_p50_ms": 0.018861,
+    "p50_speedup": 1.0195696526216778,
+    "p50_ci95": [
+      1.0044930439019109,
+      1.0469199017712525
+    ],
+    "p50_wins": 7,
+    "baseline_p99_ms": 0.280485,
+    "candidate_p99_ms": 0.2322995,
+    "p99_speedup": 1.5020366603268367,
+    "p99_ci95": [
+      0.1414879172345324,
+      2.3967454136945663
+    ],
+    "p99_wins": 5,
+    "baseline_wire": 7.714140625,
+    "candidate_wire": 7.93375,
+    "wire_ratio": 1.0177324146019098,
+    "wire_ci95": [
+      0.958827137289041,
+      1.065849409097588
+    ],
+    "wire_wins": 2,
+    "baseline_retx": 0.0,
+    "baseline_cpu_s": 0.015213,
+    "baseline_rss_kib": 7450.0,
+    "candidate_retx": 0.0,
+    "candidate_cpu_s": 0.015018,
+    "candidate_rss_kib": 7444.0
+  },
+  {
+    "condition": "loopback",
+    "payload": 1024,
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "baseline_p50_ms": 0.021574,
+    "candidate_p50_ms": 0.021611,
+    "p50_speedup": 0.9974023343538153,
+    "p50_ci95": [
+      0.9743601359003398,
+      1.023030188856968
+    ],
+    "p50_wins": 4,
+    "baseline_p99_ms": 0.331198,
+    "candidate_p99_ms": 0.21174300000000001,
+    "p99_speedup": 1.6084454807926076,
+    "p99_ci95": [
+      1.0149715290305044,
+      2.7391186807245202
+    ],
+    "p99_wins": 7,
+    "baseline_wire": 3.0176025390624996,
+    "candidate_wire": 3.140087890625,
+    "wire_ratio": 1.010514442737079,
+    "wire_ci95": [
+      1.0,
+      1.0460440083239748
+    ],
+    "wire_wins": 1,
+    "baseline_retx": 0.0,
+    "baseline_cpu_s": 0.0172435,
+    "baseline_rss_kib": 7492.0,
+    "candidate_retx": 0.0,
+    "candidate_cpu_s": 0.017117,
+    "candidate_rss_kib": 7490.0
+  },
+  {
+    "condition": "rtt20",
+    "payload": 64,
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "baseline_p50_ms": 20.490766999999998,
+    "candidate_p50_ms": 20.459526500000003,
+    "p50_speedup": 1.0000799910233962,
+    "p50_ci95": [
+      0.9983102237848354,
+      1.002801580659344
+    ],
+    "p50_wins": 4,
+    "baseline_p99_ms": 24.353642999999998,
+    "candidate_p99_ms": 24.7003475,
+    "p99_speedup": 0.9843715545027365,
+    "p99_ci95": [
+      0.9390560616288024,
+      1.0211938383503034
+    ],
+    "p99_wins": 4,
+    "baseline_wire": 8.265364583333334,
+    "candidate_wire": 7.646614583333333,
+    "wire_ratio": 0.924983424367758,
+    "wire_ci95": [
+      0.9211444741392862,
+      0.9294871794871795
+    ],
+    "wire_wins": 8,
+    "baseline_retx": 0.0,
+    "baseline_cpu_s": 0.023382999999999998,
+    "baseline_rss_kib": 7432.0,
+    "candidate_retx": 0.0,
+    "candidate_cpu_s": 0.0250125,
+    "candidate_rss_kib": 7440.0
+  },
+  {
+    "condition": "rtt20_loss1",
+    "payload": 64,
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "baseline_p50_ms": 20.629013,
+    "candidate_p50_ms": 20.628922,
+    "p50_speedup": 1.0020336235935856,
+    "p50_ci95": [
+      0.9916983877331402,
+      1.0096473429374324
+    ],
+    "p50_wins": 5,
+    "baseline_p99_ms": 44.951441,
+    "candidate_p99_ms": 50.251065999999994,
+    "p99_speedup": 0.9091140936390754,
+    "p99_ci95": [
+      0.6156941415645502,
+      1.0026054807440314
+    ],
+    "p99_wins": 2,
+    "baseline_wire": 8.515755208333333,
+    "candidate_wire": 8.098177083333333,
+    "wire_ratio": 0.9593074695033477,
+    "wire_ci95": [
+      0.9343451308516811,
+      0.9801860838923063
+    ],
+    "wire_wins": 8,
+    "baseline_retx": 1.0,
+    "baseline_cpu_s": 0.0260795,
+    "baseline_rss_kib": 7434.0,
+    "candidate_retx": 1.0,
+    "candidate_cpu_s": 0.024728999999999998,
+    "candidate_rss_kib": 7436.0
+  },
+  {
+    "condition": "rtt20_rate10",
+    "payload": 64,
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "baseline_p50_ms": 20.797179999999997,
+    "candidate_p50_ms": 20.727514,
+    "p50_speedup": 1.0025183040175816,
+    "p50_ci95": [
+      0.9984001383746849,
+      1.0126039257123258
+    ],
+    "p50_wins": 5,
+    "baseline_p99_ms": 25.748514999999998,
+    "candidate_p99_ms": 24.961759,
+    "p99_speedup": 0.9988120064880062,
+    "p99_ci95": [
+      0.9822142515358347,
+      1.0692794485761168
+    ],
+    "p99_wins": 4,
+    "baseline_wire": 8.302213541666667,
+    "candidate_wire": 7.66875,
+    "wire_ratio": 0.9234038244608113,
+    "wire_ci95": [
+      0.9215170859932407,
+      0.9253393665158371
+    ],
+    "wire_wins": 8,
+    "baseline_retx": 0.0,
+    "baseline_cpu_s": 0.0273255,
+    "baseline_rss_kib": 7436.0,
+    "candidate_retx": 0.0,
+    "candidate_cpu_s": 0.0268545,
+    "candidate_rss_kib": 7436.0
+  }
+]

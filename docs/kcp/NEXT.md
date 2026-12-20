@@ -1,5 +1,31 @@
 # KCP goal continuation
 
+## Clean zero-gap partial-group FEC parity checkpoint (2026-12-20)
+
+Clean-qualified zero-gap partial FEC groups now emit zero parity, while
+single-gap clean partial groups retain one retention-releasing parity and
+multi-gap/unqualified/stale/raw/non-adaptive paths retain configured parity;
+receiver systematic delivery and bounded expiry/eviction storage are verified.
+Debug417 and ReleaseFast/official-C421 tests, both public echo examples and
+unchanged layouts pass; independent checkers verify zero failures: production
+448/28, scaling 384/32, QUIC 312/26 and paired old/new FEC echo 80/5. Production
+bulk is 11 wins/0 losses/1 crossing (93/96 pair wins), CPU/RSS 28/28, echo p50
+16/16, p99 14/16 and wire 20/28; FEC bulk wire is 1.200-1.229 loopback, 1.269
+RTT20/cc and 1.278 loss1/cc versus Go 1.428-1.447. Scaling is 30 wins/0 losses/
+2 crossing (246/256 pair wins, p50/CPU/RSS 32/32, p99 27/32, wire 16/32, all 16
+FEC wire rows lower). QUIC bulk is 10 wins/2 losses (rate10 plain 0.814, FEC
+0.731); FEC echo64 wire falls to RTT20 7.664, loss1 8.066, rate10 7.669 and
+reorder5 8.233 versus prior 8.319/8.567/8.287/8.990. Paired old/new echo cuts
+FEC wire 7.5%/4.1%/7.7% on RTT20/loss1/rate10 with 8/8 wins each and unchanged
+retransmissions; latency medians and loopback full-group wire cross parity.
+
+Next reduce remaining header/ACK wire overhead, close QUIC rate10 plain/FEC and
+plain echo wire, reduce production crossing/echo p99 and scaling small-N
+crossings/p99, and continue enabled-pacing CPU/tail, broader FEC service/loss,
+lifecycle/platform/security and current-platform reference gates in
+ACCEPTANCE.md. See
+[clean partial-zero evidence](../evidence/kcp_leadership/2026-12-20/clean-partial-zero/README.md).
+
 ## Delay-based slow-start exit checkpoint (2026-12-20)
 
 Congestion-controlled slow start now exits into additive avoidance when

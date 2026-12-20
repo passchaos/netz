@@ -55,11 +55,13 @@ pub fn partialEligible(self: *const Encoder, state: *align(1) const policy.State
 }
 fn plannedLimit(self: *const Encoder, state: *align(1) const policy.State, adaptive: bool) u8 {
     if (adaptive and state.partial.enabled) {
-        // A clean full group is self-delimiting: the receiver knows the
-        // configured data-shard count and compacts the group as soon as all
-        // systematic shards arrive. Partial groups still need one parity to
-        // announce their real size and release receiver storage promptly.
+        // Clean zero-gap groups are self-delimiting at the receiver: full
+        // groups compact on all configured systematic shards, while partial
+        // groups deliver systematic shards immediately and release bounded
+        // storage through age expiry or group eviction. A single reported gap
+        // still emits one retention-releasing parity for recovery.
         if (self.count == self.config.data_shards) return 0;
+        if (state.partial.clean >= 32 and state.feedback.remote_gap == 0) return 0;
         return 1;
     }
     if (state.acknowledged.delivered()) return 1;

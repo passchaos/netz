@@ -1,0 +1,82 @@
+[
+  {
+    "stage": "production",
+    "command": [
+      "taskset",
+      "-c",
+      "0,4,5,6",
+      "/home/passchaos/.venv/bin/python3",
+      "/nav_env/project-z/netz/tools/interop/kcp/production/run.py",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-production",
+      "/nav_env/project-z/netz/zig-out/bin/kcp-go-adaptive-reference",
+      "--pairs",
+      "8",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "rtt20_loss1",
+      "--native-startup",
+      "1",
+      "2",
+      "--cpus",
+      "4",
+      "5",
+      "6",
+      "--output",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/results-production"
+    ],
+    "driver_exit_code": 0,
+    "check_exit_code": 0
+  },
+  {
+    "stage": "scaling",
+    "command": [
+      "taskset",
+      "-c",
+      "3,7,8,9",
+      "/home/passchaos/.venv/bin/python3",
+      "/nav_env/project-z/netz/tools/interop/kcp/scaling/run.py",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-scaling",
+      "/nav_env/project-z/netz/zig-out/bin/kcp-go-scaling-adaptive-reference",
+      "--native-startup",
+      "1",
+      "2",
+      "--output",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/results-scaling"
+    ],
+    "driver_exit_code": 0,
+    "check_exit_code": 0
+  },
+  {
+    "stage": "quic",
+    "command": [
+      "taskset",
+      "-c",
+      "1,2,12,13",
+      "/home/passchaos/.venv/bin/python3",
+      "/nav_env/project-z/netz/tools/interop/kcp/production/quic/run.py",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+      "--pairs",
+      "8",
+      "--conditions",
+      "loopback",
+      "rtt20",
+      "rtt20_loss1",
+      "rtt20_rate10",
+      "rtt20_burst3",
+      "rtt20_reorder5",
+      "--native-startup",
+      "1",
+      "2",
+      "--cpus",
+      "12",
+      "13",
+      "1",
+      "--output",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/results-quic"
+    ],
+    "driver_exit_code": 0,
+    "check_exit_code": 0
+  }
+]
