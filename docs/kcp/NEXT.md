@@ -1,5 +1,18 @@
 # KCP goal continuation
 
+## Timeout flight recovery checkpoint (2026-12-20)
+
+One timeout cut establishes the slow-start threshold for the transmitted
+flight. Additional timeouts and fast retries inside it preserve that
+cut. A matching low-delay ACK of new data can continue slow start while
+the smoothed RTT still reflects the queue before the timeout.
+
+With a 120 ms reverse-path outage at 10 Mbit/s, 16 alternating pairs of
+2 MiB transfers show throughput ratios of 1.064 plain and 1.037 FEC,
+with both intervals above parity. Regular loss1 and reorder5 repeats
+cross parity. Default QUIC rate10 remains at 0.824 plain and 0.737
+FEC. [Timeout recovery evidence](../evidence/kcp_leadership/2026-12-20/timeout-flight-recovery/README.md)
+
 ## ACK send queue retirement checkpoint (2026-12-20)
 
 Duplicate ACKs and window advertisements without cumulative progress skip

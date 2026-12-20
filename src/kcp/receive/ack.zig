@@ -1,6 +1,7 @@
 //! Match ACKs before cumulative retirement, keeping sent-prefix bounds exact.
 const wire = @import("../wire.zig");
 const state = @import("../state.zig");
+const recovery = @import("../congestion/recovery.zig");
 test {
     _ = @import("ack_test.zig");
 }
@@ -25,12 +26,21 @@ fn observe(k: anytype, header: wire.Header, end: u32) Receipt {
     }
     return receipt;
 }
-pub fn apply(k: anytype, header: wire.Header, end: u32) bool {
+pub const Progress = struct {
+    signal: bool,
+    sample: ?recovery.Sample = null,
+};
+
+pub fn apply(k: anytype, header: wire.Header, end: u32) Progress {
     const receipt = observe(k, header, end);
+    var progress: Progress = .{ .signal = receipt.signal };
     var prefix = receipt.prefix;
     if (receipt.index) |index| {
         const rtt = wire.diff(k.current, header.timestamp);
-        if (rtt >= 0) state.updateRtt(k, @intCast(rtt));
+        if (rtt >= 0) {
+            state.updateRtt(k, @intCast(rtt));
+            progress.sample = .{ .sequence = header.sequence, .milliseconds = @intCast(rtt) };
+        }
         if (index == prefix) {
             // Retire the adjacent selective ACK with the cumulative prefix.
             prefix += 1;
@@ -42,5 +52,5 @@ pub fn apply(k: anytype, header: wire.Header, end: u32) bool {
         state.discard(&k.send_buffer, k.allocator, prefix);
         state.shrink(k);
     }
-    return receipt.signal;
+    return progress;
 }

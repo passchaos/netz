@@ -1,0 +1,16 @@
+{
+  "trace_base_commit": "678f0ce64088e817d9162a8e70549d9e7e8f52e1",
+  "zig_version": "0.16.0",
+  "optimize": "Debug",
+  "runtime_changes": {
+    "src/kcp/receive.zig": "--- a/src/kcp/receive.zig\n+++ b/src/kcp/receive.zig\n@@ -6,6 +6,7 @@\n const adaptive = @import(\"congestion/adaptive.zig\");\n \n fn grow(k: anytype) void {\n+    defer @import(\"congestion/trace.zig\").capture(k, \"ack\");\n     if (!(k.cwnd < k.remote_window)) return;\n     const mss = k.mss();\n     if (k.cwnd < k.ssthresh) {\n",
+    "src/kcp/flush.zig": "--- a/src/kcp/flush.zig\n+++ b/src/kcp/flush.zig\n@@ -9,6 +9,8 @@\n \n pub fn flush(k: anytype) !void {\n     if (!k.updated) return;\n+    const prior_sent = k.stats.segments_sent;\n+    defer if (prior_sent != k.stats.segments_sent) @import(\"congestion/trace.zig\").capture(k, \"send\");\n     var writer: Writer = .{};\n     var h: wire.Header = .{ .conv = k.conv, .command = .ack, .window = k.unusedWindow(), .unacknowledged = k.receive_next };\n     // Retain ACKs until the whole flush succeeds; retry may duplicate ACKs.\n",
+    "src/kcp/mod.zig": "--- a/src/kcp/mod.zig\n+++ b/src/kcp/mod.zig\n@@ -26,3 +26,5 @@\n     _ = @import(\"congestion/adaptive_test.zig\");\n     _ = @import(\"pacing_test.zig\");\n }\n+\n+pub const congestion_trace = @import(\"congestion/trace.zig\");\n",
+    "tools/interop/kcp/native/transport.zig": "--- a/tools/interop/kcp/native/transport.zig\n+++ b/tools/interop/kcp/native/transport.zig\n@@ -134,6 +134,7 @@\n         };\n     }\n     pub fn retransmissions(self: *Transport) u64 {\n+        netz.kcp.congestion_trace.dump();\n         const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;\n         return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;\n     }\n"
+  },
+  "new_sources": {
+    "src/kcp/congestion/trace.zig": "const std = @import(\"std\");\nconst Sample = struct {\n    tag: []const u8, now: u32, una: u32, next: u32, cwnd: u32,\n    threshold: u32, srtt: u32, min_rtt: u32, rto: u32, variance: u32,\n    queued: usize, inflight: usize, timeout: u64, fast: u64, sent: u64,\n};\nvar samples: [16384]Sample = undefined;\nvar count: usize = 0;\n\npub fn capture(s: anytype, tag: []const u8) void {\n    if (!s.config.congestion_control or count == samples.len) return;\n    samples[count] = .{ .tag = tag, .now = s.current, .una = s.send_una, .next = s.send_next,\n        .cwnd = s.cwnd, .threshold = s.ssthresh, .srtt = s.smoothed_rtt, .min_rtt = s.minimum_rtt_ms,\n        .rto = s.rx_rto, .variance = s.rtt_variance, .queued = s.send_queue.items.len,\n        .inflight = s.send_buffer.items.len, .timeout = s.stats.timeout_retransmits,\n        .fast = s.stats.fast_retransmits, .sent = s.stats.segments_sent };\n    count += 1;\n}\npub fn dump() void {\n    for (samples[0..count]) |s| {\n        std.debug.print(\"CCTRACE {s} {d} {d} {d} {d} {d} {d} {d} {d} {d} {d} {d} {d} {d} {d}\\n\",\n            .{ s.tag, s.now, s.una, s.next, s.cwnd, s.threshold, s.srtt, s.min_rtt, s.rto, s.variance,\n               s.queued, s.inflight, s.timeout, s.fast, s.sent });\n    }\n}\n"
+  },
+  "benchmark_sha256": "46e8538813bbab9d5f964632a8d2914af1a13a0dbce7b0676f45f1a9b70078ab",
+  "trace_binary_sha256": "b1d950a006675fad8e24ad9703601f3f65e6fab734ec6582370494b5283f5584"
+}

@@ -6,6 +6,7 @@ const Writer = @import("output.zig").Writer;
 const transmission = @import("flush/transmission.zig");
 const loss = @import("flush/loss.zig");
 const ack = @import("ack.zig");
+const adaptive = @import("congestion/adaptive.zig");
 
 pub fn flush(k: anytype) !void {
     if (!k.updated) return;
@@ -101,15 +102,13 @@ pub fn flush(k: anytype) !void {
     try writer.emit(k);
     ack.reset(k);
     k.probe = 0;
-    if (changed) {
+    if (changed and !lost and adaptive.canFastRecover(k)) {
         k.ssthresh = @max(2, (k.send_next -% k.send_una) / 2);
         k.cwnd = k.ssthresh +| k.config.fast_resend;
         k.increment = @as(u64, k.cwnd) * k.mss();
     }
     if (lost) {
-        k.ssthresh = @max(2, prior_cwnd / 2);
-        k.cwnd = 1;
-        k.increment = k.mss();
+        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k));
     }
     if (k.cwnd < 1) {
         k.cwnd = 1;

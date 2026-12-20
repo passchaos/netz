@@ -1,0 +1,30 @@
+test-kcp
++- run test 14 pass, 1 fail (15 total)
+error: 'kcp.congestion.adaptive_test.test.timeouts in one flight preserve its threshold and old ACKs cannot regrow the window' failed:
+       expected 8, found 2
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x1400a9b in expectEqualInner__anon_43068 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x1402a63 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/congestion/adaptive_test.zig:51:9: 0x1402aef in test.timeouts in one flight preserve its threshold and old ACKs cannot regrow the window (test)
+               try std.testing.expectEqual(@as(u32, 8), s.ssthresh);
+               ^
+failed command: ./.zig-cache/o/aa0a6213d347b5e0a24e3f70aaab196b/test --cache-dir=./.zig-cache --seed=0xe26a1a8c --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 14/15 tests passed (1 failed)
+test-kcp transitive failure
++- run test 14 pass, 1 fail (15 total)
+   +- compile test Debug native success 4s MaxRSS:638M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 12ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 10ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bff65547459040fe5317c77fa635371d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xe26a1a8c -Zaf76f4d55d54cc0a test-kcp -Doptimize=Debug -Dtest-filter=timeouts in one flight preserve its threshold -j2 --summary all

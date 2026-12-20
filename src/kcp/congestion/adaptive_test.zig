@@ -2,12 +2,80 @@
 const std = @import("std");
 const Session = @import("../session.zig").Session;
 const adaptive = @import("adaptive.zig");
+const wire = @import("../wire.zig");
 const allocator = std.testing.allocator;
 
 fn discard(_: ?*anyopaque, _: []const u8) !void {}
 
 fn session(a: std.mem.Allocator) !Session {
     return Session.init(a, 42, .{ .mtu = 100, .send_window = 128, .interval_ms = 10, .nodelay = 1 }, .{ .send = discard });
+}
+
+fn acknowledge(s: *Session, sequence: u32, sent: u32, now: u32) !void {
+    var bytes: [wire.overhead]u8 = undefined;
+    (wire.Header{
+        .conv = 42,
+        .command = .ack,
+        .sequence = sequence,
+        .unacknowledged = sequence +% 1,
+        .timestamp = sent,
+        .window = 128,
+    }).encode(&bytes);
+    try s.inputAt(&bytes, now);
+}
+
+test "timeouts in one flight preserve its threshold and old ACKs cannot regrow the window" {
+    for ([_]u32{ 0, std.math.maxInt(u32) - 1 }) |base| {
+        var s = try session(allocator);
+        defer s.deinit();
+        s.send_next = base;
+        s.send_una = base;
+        s.cwnd = 16;
+        s.increment = @as(u64, s.cwnd) * s.mss();
+        s.rx_rto = 30;
+        s.minimum_rtt_ms = 20;
+        s.smoothed_rtt = 60;
+        s.rtt_sampled = true;
+        try s.send("a");
+        try s.update(10);
+        try s.send("b");
+        s.current = 11;
+        try s.flush();
+
+        s.current = 40;
+        try s.flush();
+        try std.testing.expectEqual(@as(u32, 8), s.ssthresh);
+        s.current = 41;
+        try s.flush();
+        try std.testing.expectEqual(@as(u64, 2), s.stats.timeout_retransmits);
+        try std.testing.expectEqual(@as(u32, 8), s.ssthresh);
+
+        // Reordering can arm a fast retry within the timed-out flight.
+        s.config.fast_resend = 2;
+        s.send_buffer.items[0].fast_acks = 2;
+        s.current = 42;
+        try s.flush();
+        try std.testing.expectEqual(@as(u64, 1), s.stats.fast_retransmits);
+        try std.testing.expectEqual(@as(u32, 1), s.cwnd);
+        try std.testing.expectEqual(@as(u32, 8), s.ssthresh);
+
+        try acknowledge(&s, base, 10, 75);
+        try acknowledge(&s, base +% 1, 11, 76);
+        try std.testing.expectEqual(@as(u32, 1), s.cwnd);
+        try std.testing.expectEqual(@as(u32, 8), s.ssthresh);
+        try s.send("fresh");
+        try s.flush();
+        try acknowledge(&s, base +% 2, 76, 98);
+        try std.testing.expect(s.smoothed_rtt > 40);
+        try std.testing.expectEqual(@as(u32, 2), s.cwnd);
+        try std.testing.expectEqual(@as(u32, 8), s.ssthresh);
+
+        try s.send("queued");
+        try s.flush();
+        try acknowledge(&s, base +% 3, 98, 164);
+        try std.testing.expectEqual(@as(u32, 2), s.cwnd);
+        try std.testing.expectEqual(@as(u32, 2), s.ssthresh);
+    }
 }
 
 test "adaptive congestion probes at low delay and holds on queue delay" {
@@ -116,18 +184,18 @@ test "slow start exits on sustained queue delay without dropping the window" {
     s.rtt_sampled = true;
     s.minimum_rtt_ms = 20;
     s.smoothed_rtt = 20;
-    try std.testing.expect(!adaptive.delayExit(&s));
+    try std.testing.expect(!adaptive.delayExit(&s, null));
     s.smoothed_rtt = 40;
-    try std.testing.expect(!adaptive.delayExit(&s));
+    try std.testing.expect(!adaptive.delayExit(&s, null));
     s.smoothed_rtt = 41;
-    try std.testing.expect(adaptive.delayExit(&s));
+    try std.testing.expect(adaptive.delayExit(&s, null));
     adaptive.exitSlowStart(&s, mss);
     try std.testing.expectEqual(@as(u32, 10), s.cwnd);
     try std.testing.expectEqual(@as(u32, 10), s.ssthresh);
     try std.testing.expect(!adaptive.state(&s).probing);
     try std.testing.expectEqual(@as(u64, 10) * mss, s.increment);
     s.smoothed_rtt = 20;
-    try std.testing.expect(!adaptive.delayExit(&s));
+    try std.testing.expect(!adaptive.delayExit(&s, null));
 }
 
 test "adaptive state survives capacity and allocating MTU changes" {

@@ -4,12 +4,13 @@ const wire = @import("wire.zig");
 const state = @import("state.zig");
 const acknowledgments = @import("receive/ack.zig");
 const adaptive = @import("congestion/adaptive.zig");
+const recovery = @import("congestion/recovery.zig");
 
-fn grow(k: anytype) void {
-    if (!(k.cwnd < k.remote_window)) return;
+fn grow(k: anytype, sample: ?recovery.Sample) void {
+    if (k.cwnd >= k.remote_window or !adaptive.canGrow(k)) return;
     const mss = k.mss();
     if (k.cwnd < k.ssthresh) {
-        if (adaptive.delayExit(k)) {
+        if (adaptive.delayExit(k, sample)) {
             adaptive.exitSlowStart(k, mss);
         } else {
             k.cwnd += 1;
@@ -60,6 +61,7 @@ pub fn input(k: anytype, packet: []const u8) !u32 {
     const previous_una = k.send_una;
     var max_ack: ?u32 = null;
     var latest_timestamp: u32 = 0;
+    var latest_sample: ?recovery.Sample = null;
     var events: u32 = 0;
     offset = 0;
     while (offset < packet.len) {
@@ -67,20 +69,23 @@ pub fn input(k: anytype, packet: []const u8) !u32 {
         const data = packet[offset + wire.overhead ..][0..h.length];
         const before_segment = k.send_una;
         k.remote_window = h.window;
-        const ack_signal = acknowledgments.apply(k, h, sent_end);
+        const progress = acknowledgments.apply(k, h, sent_end);
         switch (h.command) {
             .ack => {
                 if (only_acks) {
-                    if (ack_signal) markFastAck(k, h.sequence, h.timestamp);
+                    if (progress.signal) markFastAck(k, h.sequence, h.timestamp);
                     if (wire.diff(k.send_una, before_segment) > 0) {
                         events += 1;
-                        grow(k);
+                        grow(k, progress.sample);
                     }
-                } else if (ack_signal and (max_ack == null or
-                    (wire.diff(h.sequence, max_ack.?) > 0 and wire.diff(h.timestamp, latest_timestamp) > 0)))
-                {
-                    max_ack = h.sequence;
-                    latest_timestamp = h.timestamp;
+                } else {
+                    if (progress.sample) |sample| latest_sample = sample;
+                    if (progress.signal and (max_ack == null or
+                        (wire.diff(h.sequence, max_ack.?) > 0 and wire.diff(h.timestamp, latest_timestamp) > 0)))
+                    {
+                        max_ack = h.sequence;
+                        latest_timestamp = h.timestamp;
+                    }
                 }
             },
             .push => {
@@ -110,7 +115,7 @@ pub fn input(k: anytype, packet: []const u8) !u32 {
         if (max_ack) |sn| markFastAck(k, sn, latest_timestamp);
         if (wire.diff(k.send_una, previous_una) > 0) {
             events = 1;
-            grow(k);
+            grow(k, latest_sample);
         }
     }
     return events;

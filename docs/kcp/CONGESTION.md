@@ -60,6 +60,21 @@ overshooting drop-tail bottlenecks; the standard 1/2 startup still completes
 slow start on its first ACK and is unchanged. See the
 [slow-start delay-exit evidence](../evidence/kcp_leadership/2026-12-20/slow-start-delay-exit/README.md).
 
+## Timeout recovery
+
+The first retransmission timeout reduces the congestion window to one
+segment and sets the slow-start threshold using the window before the cut.
+The controller records the exclusive sequence boundary of the transmitted
+flight. Later timeouts and fast retries within that flight retain the
+threshold and the timeout window. ACKs can retire the original flight
+without opening the window for a new burst.
+
+Cumulative progress past the boundary resumes congestion growth. During
+slow start, a matching post-timeout ACK with RTT within the slow-start
+delay bound can keep recovery open while the smoothed RTT still reflects
+the old queue. The slow-start threshold bounds that recovery.
+[Trace and validation](../evidence/kcp_leadership/2026-12-20/timeout-flight-recovery/README.md)
+
 A bounded RTO cushion (`smoothed_rtt + 40 ms`) applies only for
 congestion-controlled sessions with more than one record in flight, preventing
 spurious queueing timeouts during probing without delaying single-record
