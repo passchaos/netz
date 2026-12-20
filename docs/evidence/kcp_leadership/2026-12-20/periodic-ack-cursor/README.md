@@ -83,3 +83,12 @@ python3 docs/evidence/kcp_leadership/2026-12-20/periodic-ack-cursor/check_startu
 The `ikcp-results.tar.gz` archive contains `ikcp/`, `ikcp-rtt20/` and
 `ack-direct/` with their peer logs and result files. Extract it to a
 separate directory to run `comparison/check.py` on either ikcp result.
+
+## Publication
+
+Commit `769cb63495` was pulled, reverified and pushed to
+`kcp-notification-policy`. The post-pull checks confirm 417 Debug tests,
+421 ReleaseFast tests, two public FEC echo runs and a byte-identical ikcp
+benchmark executable. The archives passed checks against 288 startup
+trials, 288 official comparison transfers and 32 direct transfers.
+[Publication receipt](publication.json)

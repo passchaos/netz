@@ -1,0 +1,13 @@
+{
+  "functional_commit": "769cb63495eb1e9d7708e57b0e5b51d8724a29d9",
+  "branch": "kcp-notification-policy",
+  "postpull_debug_tests": 417,
+  "postpull_release_tests": 421,
+  "official_c_interop_tests": 4,
+  "postpull_public_fec_echo_runs": 2,
+  "ikcp_benchmark_sha256": "b8fefc376c9a67edf784a83e2235582a458dd7fbdcd7ea69deffc1061e117c7b",
+  "postpull_verified_startup_trials": 288,
+  "postpull_verified_ikcp_transfers": 288,
+  "postpull_verified_direct_transfers": 32,
+  "goal_status": "active"
+}
