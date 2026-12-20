@@ -1,0 +1,155 @@
+{
+  "verified_traces": 8,
+  "original_echo_trials": 3,
+  "trials": [
+    {
+      "label": "plain-paced-candidate",
+      "pair": 1,
+      "timeouts": 7,
+      "own_queue_drops": [
+        0,
+        0
+      ],
+      "original_echoes": [
+        {
+          "sequence": 64,
+          "original": 164603191,
+          "retry": 164603358,
+          "ack_delay_after_retry_ms": 19.500514
+        },
+        {
+          "sequence": 65,
+          "original": 164603191,
+          "retry": 164603358,
+          "ack_delay_after_retry_ms": 19.445429
+        },
+        {
+          "sequence": 66,
+          "original": 164603191,
+          "retry": 164603358,
+          "ack_delay_after_retry_ms": 19.426374
+        },
+        {
+          "sequence": 67,
+          "original": 164603191,
+          "retry": 164603358,
+          "ack_delay_after_retry_ms": 19.397735
+        },
+        {
+          "sequence": 68,
+          "original": 164603191,
+          "retry": 164603358,
+          "ack_delay_after_retry_ms": 19.339753
+        },
+        {
+          "sequence": 69,
+          "original": 164603191,
+          "retry": 164603358,
+          "ack_delay_after_retry_ms": 19.304309
+        },
+        {
+          "sequence": 70,
+          "original": 164603210,
+          "retry": 164603376,
+          "ack_delay_after_retry_ms": 21.32003
+        }
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 1,
+      "timeouts": 3,
+      "own_queue_drops": [
+        0,
+        0
+      ],
+      "original_echoes": [
+        {
+          "sequence": 87,
+          "original": 164612657,
+          "retry": 164612798,
+          "ack_delay_after_retry_ms": 17.220002
+        },
+        {
+          "sequence": 88,
+          "original": 164612657,
+          "retry": 164612798,
+          "ack_delay_after_retry_ms": 19.564013
+        },
+        {
+          "sequence": 89,
+          "original": 164612659,
+          "retry": 164612800,
+          "ack_delay_after_retry_ms": 21.10312
+        }
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 2,
+      "timeouts": 0,
+      "own_queue_drops": [
+        3,
+        0
+      ],
+      "original_echoes": []
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 2,
+      "timeouts": 1,
+      "own_queue_drops": [
+        2,
+        0
+      ],
+      "original_echoes": []
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 3,
+      "timeouts": 1,
+      "own_queue_drops": [
+        0,
+        0
+      ],
+      "original_echoes": [
+        {
+          "sequence": 80,
+          "original": 164641549,
+          "retry": 164641729,
+          "ack_delay_after_retry_ms": 10.687657
+        }
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 3,
+      "timeouts": 0,
+      "own_queue_drops": [
+        4,
+        0
+      ],
+      "original_echoes": []
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 4,
+      "timeouts": 0,
+      "own_queue_drops": [
+        3,
+        0
+      ],
+      "original_echoes": []
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 4,
+      "timeouts": 0,
+      "own_queue_drops": [
+        3,
+        0
+      ],
+      "original_echoes": []
+    }
+  ]
+}

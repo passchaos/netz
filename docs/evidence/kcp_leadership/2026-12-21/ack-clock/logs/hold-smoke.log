@@ -1,0 +1,66 @@
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 1, 'version': 'baseline'} 0.75 51
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 1, 'version': 'candidate'} 0.766 53
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 1, 'version': 'baseline'} 0.824 40
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 1, 'version': 'candidate'} 0.834 39
+[
+  {
+    "condition": "rtt20_rate10",
+    "size": 2097152,
+    "protocol": "native_cc",
+    "ratio": 1.0217838954107559,
+    "ci95": [
+      1.0217838954107559,
+      1.0217838954107559
+    ],
+    "pairs": 1,
+    "wins": 1,
+    "cpu_ratio": [
+      0.9051113955128371,
+      [
+        0.9051113955128371,
+        0.9051113955128371
+      ]
+    ],
+    "wire_ratio": [
+      1.00197344884393,
+      [
+        1.00197344884393,
+        1.00197344884393
+      ]
+    ],
+    "retransmits": {
+      "baseline": 51,
+      "candidate": 53
+    }
+  },
+  {
+    "condition": "rtt20_rate10",
+    "size": 2097152,
+    "protocol": "native_fec_cc",
+    "ratio": 1.012103171547508,
+    "ci95": [
+      1.012103171547508,
+      1.012103171547508
+    ],
+    "pairs": 1,
+    "wins": 1,
+    "cpu_ratio": [
+      1.0369828003039303,
+      [
+        1.0369828003039303,
+        1.0369828003039303
+      ]
+    ],
+    "wire_ratio": [
+      1.00216568988072,
+      [
+        1.00216568988072,
+        1.00216568988072
+      ]
+    ],
+    "retransmits": {
+      "baseline": 40,
+      "candidate": 39
+    }
+  }
+]

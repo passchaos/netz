@@ -7,6 +7,7 @@ const transmission = @import("flush/transmission.zig");
 const loss = @import("flush/loss.zig");
 const ack = @import("ack.zig");
 const adaptive = @import("congestion/adaptive.zig");
+const TimeoutProbe = @import("congestion/recovery.zig").TimeoutProbe;
 
 pub fn flush(k: anytype) !void {
     if (!k.updated) return;
@@ -54,6 +55,7 @@ pub fn flush(k: anytype) !void {
     state.removePrefix(&k.send_queue, move);
     var changed = false;
     var lost = false;
+    var timeout_probe: ?TimeoutProbe = null;
     if (k.send_buffer.items.len > 0) {
         var packet_data = false;
         const allow_early = move == 0;
@@ -83,10 +85,12 @@ pub fn flush(k: anytype) !void {
             h.length = @intCast(s.data.len);
             try writer.append(k, h, s.data);
             packet_data = true;
-            attempt.commit(s);
             switch (attempt.reason) {
                 .initial => {},
                 .timeout => {
+                    if (!lost and k.config.early_retransmit and k.config.congestion_control and
+                        s.transmissions == 1 and wire.diff(attempt.timestamp, s.timestamp) > 0)
+                        timeout_probe = .{ .sequence = s.sequence, .first_sent_at = s.timestamp };
                     k.stats.timeout_retransmits += 1;
                     lost = true;
                 },
@@ -95,6 +99,7 @@ pub fn flush(k: anytype) !void {
                     changed = true;
                 },
             }
+            attempt.commit(s);
             k.stats.segments_sent += 1;
             if (s.transmissions >= k.config.dead_link) k.dead = true;
         }
@@ -108,7 +113,7 @@ pub fn flush(k: anytype) !void {
         k.increment = @as(u64, k.cwnd) * k.mss();
     }
     if (lost) {
-        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k));
+        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k), timeout_probe);
     }
     if (k.cwnd < 1) {
         k.cwnd = 1;

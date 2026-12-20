@@ -1,5 +1,26 @@
 # KCP goal continuation
 
+## Recover at the reduced threshold from an original timeout echo (2026-12-21)
+
+Synchronized sender and relay traces place most backlogged KCP time
+in ACK-window wait. In mixed FEC after the bandwidth rise, the median
+window is one segment. An exact matching ACK can echo the first timed-out
+segment's original send. The controller reopens the window at its reduced
+threshold once the old flight retires. The compact implementation keeps
+the adaptive trailer at 16 bytes. The 16-pair held-ACK repeat gains 13.1%
+plain throughput, and the FEC throughput interval crosses parity.
+The compact 16-pair paced mixed repeat improves 17.6% plain and 10.4%
+FEC goodput. Its common forward serialization span shortens by 15.0%
+and 9.5%, respectively.
+Default single-flow capped throughput remains 0.848 plain and 0.766
+FEC relative to the fixed QUIC peer.
+[ACK-clock diagnosis and recovery qualification](../evidence/kcp_leadership/2026-12-21/ack-clock/README.md)
+
+The restore addresses the window after the ACK returns. Measure how
+many retries leave before the first advancing ACK under queue delay
+and genuine loss. Use those traces to test fewer redundant retries
+without slowing recovery from a dropped data record or ACK train.
+
 ## Bandwidth steps and delivery-rate experiments (2026-12-21)
 
 The contention fixture now changes a shared FIFO from 10 to 5 to 15

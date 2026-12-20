@@ -1,0 +1,67 @@
+test-kcp
++- run test
+   +- compile test ReleaseFast native 1 errors
+src/kcp/congestion/adaptive_test.zig:96:80: error: type 'u32' cannot represent integer value '4294967410'
+        for (s.send_buffer.items[1..]) |*segment| segment.resend_at = retry_at + 100;
+                                                                      ~~~~~~~~~^~~~~
+referenced by:
+    test_0: src/kcp/mod.zig:26:17
+    test_0: src/test_scope.zig:20:29
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz --dep test_scope_options -Mroot=/nav_env/project-z/netz/src/test_scope.zig /nav_env/project-z/vail/src/crypto/ec/p256_field_mul_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_field_square_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_point_double_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_point_mixed_add_alt_arm64.S .zig-cache/o/313e5f84ffa6cb0526f80492b18da8fa/ed25519_scalarmulbase_alt_arm64.S .zig-cache/o/313e5f84ffa6cb0526f80492b18da8fa/ed25519_scalarmuldouble_alt_arm64.S -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -Mtest_scope_options=.zig-cache/c/065f740e16dd5e8d7d567407804e29c5/options.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --test-filter kcp. --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+Build Summary: 17/20 steps succeeded (1 failed); 4/4 tests passed
+build-kcp-native-peer success
++- install netz-kcp-native-peer success
+   +- compile exe netz-kcp-native-peer ReleaseFast native success 4m MaxRSS:1G
+      +- options cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 6ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 6ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+test-kcp transitive failure
++- run test transitive failure
+   +- compile test ReleaseFast native 1 errors
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options (reused)
+interop-kcp success
++- run test 4 pass (4 total) 136ms MaxRSS:19M
+   +- compile test ReleaseFast native success 28s MaxRSS:741M
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+run-kcp-echo success
++- run exe netz-kcp-echo success 3ms
+   +- compile exe netz-kcp-echo ReleaseFast native success 3m MaxRSS:1G
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bff65547459040fe5317c77fa635371d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x98b8b6a1 -Zc7c06ef50c5f79d1 build-kcp-native-peer test-kcp interop-kcp run-kcp-echo -Doptimize=ReleaseFast -j4 --prefix zig-out/kcp-ack-clock/proof-release --summary all

@@ -1,0 +1,763 @@
+{
+  "trace_runs": 8,
+  "summary": {
+    "plain-paced": {
+      "0": {
+        "cwnd": 12.5,
+        "sent_sequence_span": 12.5,
+        "srtt_ms": 53.5,
+        "ack_progress_gap_p95_ms": 42.7743875,
+        "relay_ack_gap_p95_ms": 43.1978125,
+        "state_fraction": {
+          "admitted_or_due": 0.0003837025,
+          "waiting_for_ack_credit": 0.9872906425,
+          "waiting_for_paced_send": 0.012325655,
+          "waiting_for_pacing_admission": 0.0
+        }
+      },
+      "1": {
+        "cwnd": 8.0,
+        "sent_sequence_span": 8.5,
+        "srtt_ms": 172.0,
+        "ack_progress_gap_p95_ms": 94.4691685,
+        "relay_ack_gap_p95_ms": 94.8442585,
+        "state_fraction": {
+          "admitted_or_due": 0.0,
+          "waiting_for_ack_credit": 1.0,
+          "waiting_for_paced_send": 0.0,
+          "waiting_for_pacing_admission": 0.0
+        }
+      },
+      "2": {
+        "cwnd": 12.5,
+        "sent_sequence_span": 12.5,
+        "srtt_ms": 64.5,
+        "ack_progress_gap_p95_ms": 35.449310999999994,
+        "relay_ack_gap_p95_ms": 35.168062,
+        "state_fraction": {
+          "admitted_or_due": 0.005599233,
+          "waiting_for_ack_credit": 0.8168565649999999,
+          "waiting_for_paced_send": 0.130282078,
+          "waiting_for_pacing_admission": 0.003257317
+        }
+      },
+      "3": {
+        "cwnd": 14.5,
+        "sent_sequence_span": 15.0,
+        "srtt_ms": 89.0,
+        "ack_progress_gap_p95_ms": 57.590502,
+        "relay_ack_gap_p95_ms": 56.560466500000004,
+        "state_fraction": {
+          "admitted_or_due": 0.0014065885426239166,
+          "waiting_for_ack_credit": 0.9839827937911849,
+          "waiting_for_paced_send": 0.014276027212032642,
+          "waiting_for_pacing_admission": 0.0001265130293397956
+        }
+      }
+    },
+    "fec-paced": {
+      "0": {
+        "cwnd": 12.0,
+        "sent_sequence_span": 11.5,
+        "srtt_ms": 55.5,
+        "ack_progress_gap_p95_ms": 36.7365145,
+        "relay_ack_gap_p95_ms": 37.235751,
+        "state_fraction": {
+          "admitted_or_due": 0.00181318875,
+          "waiting_for_ack_credit": 0.95471127375,
+          "waiting_for_paced_send": 0.0,
+          "waiting_for_pacing_admission": 0.038560185991493016
+        }
+      },
+      "1": {
+        "cwnd": 13.0,
+        "sent_sequence_span": 13.0,
+        "srtt_ms": 137.0,
+        "ack_progress_gap_p95_ms": 60.826242,
+        "relay_ack_gap_p95_ms": 60.553332,
+        "state_fraction": {
+          "admitted_or_due": 0.00024381100000000003,
+          "waiting_for_ack_credit": 0.876490335,
+          "waiting_for_pacing_admission": 0.11744183600000001
+        }
+      },
+      "2": {
+        "cwnd": 21.0,
+        "sent_sequence_span": 23.0,
+        "srtt_ms": 58.5,
+        "ack_progress_gap_p95_ms": 9.084047,
+        "relay_ack_gap_p95_ms": 8.5173945,
+        "state_fraction": {
+          "admitted_or_due": 0.010563941,
+          "waiting_for_ack_credit": 0.85704022,
+          "waiting_for_paced_send": 0.000762625,
+          "waiting_for_pacing_admission": 0.139773493
+        }
+      },
+      "3": {
+        "cwnd": 15.0,
+        "sent_sequence_span": 15.0,
+        "srtt_ms": 85.5,
+        "ack_progress_gap_p95_ms": 20.0788055,
+        "relay_ack_gap_p95_ms": 21.1988525,
+        "state_fraction": {
+          "admitted_or_due": 0.0007294113812235075,
+          "waiting_for_ack_credit": 0.9803908882922754,
+          "waiting_for_pacing_admission": 0.01887970032650102
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "label": "plain-paced",
+      "pair": 1,
+      "exit_ms": 73.501415,
+      "exit_cwnd": 9,
+      "exit_srtt": 30,
+      "exit_min_rtt": 22,
+      "phases": {
+        "0": {
+          "duration_ns": 400000000,
+          "cwnd": 11,
+          "sent_sequence_span": 11,
+          "srtt_ms": 48,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 48,
+          "ack_progress_gap_p95_ms": 46.582555,
+          "relay_ack_gap_p95_ms": 46.452425,
+          "relay_queue_p95_ms": {
+            "data": 36.981277,
+            "ack": 38.184978
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 167,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 26,
+          "ack_progress_gap_p95_ms": 147.767811,
+          "relay_ack_gap_p95_ms": 147.366613,
+          "relay_queue_p95_ms": {
+            "data": 95.169302,
+            "ack": 92.216183
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 95,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.78278895,
+            "waiting_for_pacing_admission": 0.105824748,
+            "admitted_or_due": 0.002434174,
+            "waiting_for_paced_send": 0.108952128
+          },
+          "ack_progress_count": 10,
+          "ack_progress_gap_p95_ms": 106.815423,
+          "relay_ack_gap_p95_ms": 106.776062,
+          "relay_queue_p95_ms": {
+            "data": 22.751334,
+            "ack": 36.539782
+          }
+        },
+        "3": {
+          "duration_ns": 505009842,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 85,
+          "state_fraction": {
+            "waiting_for_paced_send": 0.0024220874491392586,
+            "admitted_or_due": 0.00018367364808704066,
+            "waiting_for_ack_credit": 0.9973942389027737
+          },
+          "ack_progress_count": 5,
+          "ack_progress_gap_p95_ms": 97.368805,
+          "relay_ack_gap_p95_ms": 97.380407,
+          "relay_queue_p95_ms": {
+            "data": 37.481303,
+            "ack": 39.817687
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-paced",
+      "pair": 1,
+      "exit_ms": 122.7386,
+      "exit_cwnd": 20,
+      "exit_srtt": 41,
+      "exit_min_rtt": 30,
+      "phases": {
+        "0": {
+          "duration_ns": 396057304,
+          "cwnd": 21,
+          "sent_sequence_span": 21,
+          "srtt_ms": 65,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.9455254889075344,
+            "waiting_for_pacing_admission": 0.04147816448298603,
+            "admitted_or_due": 0.0031477212701523614,
+            "waiting_for_paced_send": 0.00984862533932716
+          },
+          "ack_progress_count": 81,
+          "ack_progress_gap_p95_ms": 32.744444,
+          "relay_ack_gap_p95_ms": 32.702463,
+          "relay_queue_p95_ms": {
+            "data": 33.380398,
+            "ack": 43.810076
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 182,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.717895544,
+            "waiting_for_pacing_admission": 0.281853832,
+            "admitted_or_due": 0.000250624
+          },
+          "ack_progress_count": 26,
+          "ack_progress_gap_p95_ms": 27.201117,
+          "relay_ack_gap_p95_ms": 27.202265,
+          "relay_queue_p95_ms": {
+            "data": 108.601254,
+            "ack": 104.408717
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 92,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.870947738,
+            "waiting_for_pacing_admission": 0.128069172,
+            "admitted_or_due": 0.00098309
+          },
+          "ack_progress_count": 11,
+          "ack_progress_gap_p95_ms": 62.970634,
+          "relay_ack_gap_p95_ms": 62.98255,
+          "relay_queue_p95_ms": {
+            "data": 19.580683,
+            "ack": 51.049677
+          }
+        },
+        "3": {
+          "duration_ns": 605257087,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 78,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 6,
+          "ack_progress_gap_p95_ms": 99.883272,
+          "relay_ack_gap_p95_ms": 99.827974,
+          "relay_queue_p95_ms": {
+            "data": 39.91264,
+            "ack": 41.657981
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-paced",
+      "pair": 2,
+      "exit_ms": 77.738988,
+      "exit_cwnd": 8,
+      "exit_srtt": 31,
+      "exit_min_rtt": 23,
+      "phases": {
+        "0": {
+          "duration_ns": 400000000,
+          "cwnd": 10,
+          "sent_sequence_span": 9,
+          "srtt_ms": 52,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.962182215,
+            "waiting_for_pacing_admission": 0.0356422075,
+            "admitted_or_due": 0.0021755775
+          },
+          "ack_progress_count": 45,
+          "ack_progress_gap_p95_ms": 36.587588,
+          "relay_ack_gap_p95_ms": 37.627542,
+          "relay_queue_p95_ms": {
+            "data": 37.781104,
+            "ack": 43.995888
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 13,
+          "sent_sequence_span": 13,
+          "srtt_ms": 142,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.99878862,
+            "waiting_for_pacing_admission": 0.001102072,
+            "admitted_or_due": 0.000109308
+          },
+          "ack_progress_count": 33,
+          "ack_progress_gap_p95_ms": 80.578773,
+          "relay_ack_gap_p95_ms": 80.595486,
+          "relay_queue_p95_ms": {
+            "data": 91.464008,
+            "ack": 93.684309
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 24,
+          "sent_sequence_span": 24,
+          "srtt_ms": 63,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.886132522,
+            "waiting_for_pacing_admission": 0.09660383,
+            "admitted_or_due": 0.017263648
+          },
+          "ack_progress_count": 201,
+          "ack_progress_gap_p95_ms": 8.217359,
+          "relay_ack_gap_p95_ms": 7.874505,
+          "relay_queue_p95_ms": {
+            "data": 31.581528,
+            "ack": 30.890617
+          }
+        },
+        "3": {
+          "duration_ns": 1082049194,
+          "cwnd": 32,
+          "sent_sequence_span": 33,
+          "srtt_ms": 98,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.9784909954842589,
+            "waiting_for_pacing_admission": 0.020984113408063776,
+            "admitted_or_due": 0.0005248911076773095
+          },
+          "ack_progress_count": 293,
+          "ack_progress_gap_p95_ms": 12.373313,
+          "relay_ack_gap_p95_ms": 12.573934,
+          "relay_queue_p95_ms": {
+            "data": 51.512044,
+            "ack": 49.064157
+          }
+        }
+      }
+    },
+    {
+      "label": "plain-paced",
+      "pair": 2,
+      "exit_ms": 82.280145,
+      "exit_cwnd": 10,
+      "exit_srtt": 32,
+      "exit_min_rtt": 23,
+      "phases": {
+        "0": {
+          "duration_ns": 400000000,
+          "cwnd": 11,
+          "sent_sequence_span": 11,
+          "srtt_ms": 52,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 51,
+          "ack_progress_gap_p95_ms": 38.96622,
+          "relay_ack_gap_p95_ms": 39.240324,
+          "relay_queue_p95_ms": {
+            "data": 35.280667,
+            "ack": 38.351065
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 15,
+          "sent_sequence_span": 15,
+          "srtt_ms": 161,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 42,
+          "ack_progress_gap_p95_ms": 65.011245,
+          "relay_ack_gap_p95_ms": 65.751788,
+          "relay_queue_p95_ms": {
+            "data": 89.113945,
+            "ack": 96.014642
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 24,
+          "sent_sequence_span": 24,
+          "srtt_ms": 50,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.797452156,
+            "waiting_for_paced_send": 0.171667342,
+            "admitted_or_due": 0.027728574,
+            "waiting_for_pacing_admission": 0.003151928
+          },
+          "ack_progress_count": 203,
+          "ack_progress_gap_p95_ms": 8.862986,
+          "relay_ack_gap_p95_ms": 8.319174,
+          "relay_queue_p95_ms": {
+            "data": 30.826763,
+            "ack": 33.34329
+          }
+        },
+        "3": {
+          "duration_ns": 930951544,
+          "cwnd": 28,
+          "sent_sequence_span": 29,
+          "srtt_ms": 93,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.8998494061254815,
+            "waiting_for_paced_send": 0.08203733319121065,
+            "admitted_or_due": 0.017860234624628324,
+            "waiting_for_pacing_admission": 0.0002530260586795912
+          },
+          "ack_progress_count": 160,
+          "ack_progress_gap_p95_ms": 19.194537,
+          "relay_ack_gap_p95_ms": 17.156474,
+          "relay_queue_p95_ms": {
+            "data": 47.806772,
+            "ack": 49.655081
+          }
+        }
+      }
+    },
+    {
+      "label": "plain-paced",
+      "pair": 3,
+      "exit_ms": 112.584144,
+      "exit_cwnd": 13,
+      "exit_srtt": 31,
+      "exit_min_rtt": 23,
+      "phases": {
+        "0": {
+          "duration_ns": 400000000,
+          "cwnd": 14,
+          "sent_sequence_span": 14,
+          "srtt_ms": 55,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.974581285,
+            "waiting_for_paced_send": 0.02465131,
+            "admitted_or_due": 0.000767405
+          },
+          "ack_progress_count": 58,
+          "ack_progress_gap_p95_ms": 48.178302,
+          "relay_ack_gap_p95_ms": 48.137783,
+          "relay_queue_p95_ms": {
+            "data": 37.188576,
+            "ack": 37.625993
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 1,
+          "sent_sequence_span": 2,
+          "srtt_ms": 177,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 33,
+          "ack_progress_gap_p95_ms": 123.927092,
+          "relay_ack_gap_p95_ms": 123.936729,
+          "relay_queue_p95_ms": {
+            "data": 90.659541,
+            "ack": 92.912749
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 79,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 13,
+          "ack_progress_gap_p95_ms": 62.035636,
+          "relay_ack_gap_p95_ms": 62.01695,
+          "relay_queue_p95_ms": {
+            "data": 19.782227,
+            "ack": 38.779524
+          }
+        },
+        "3": {
+          "duration_ns": 528871080,
+          "cwnd": 1,
+          "sent_sequence_span": 1,
+          "srtt_ms": 72,
+          "state_fraction": {
+            "waiting_for_ack_credit": 1.0
+          },
+          "ack_progress_count": 5,
+          "ack_progress_gap_p95_ms": 95.986467,
+          "relay_ack_gap_p95_ms": 95.964459,
+          "relay_queue_p95_ms": {
+            "data": 38.519504,
+            "ack": 39.278101
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-paced",
+      "pair": 3,
+      "exit_ms": 81.80893,
+      "exit_cwnd": 8,
+      "exit_srtt": 31,
+      "exit_min_rtt": 23,
+      "phases": {
+        "0": {
+          "duration_ns": 400000000,
+          "cwnd": 9,
+          "sent_sequence_span": 9,
+          "srtt_ms": 49,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.9678483975,
+            "waiting_for_pacing_admission": 0.030933435,
+            "admitted_or_due": 0.0012181675
+          },
+          "ack_progress_count": 44,
+          "ack_progress_gap_p95_ms": 43.4594,
+          "relay_ack_gap_p95_ms": 43.533289,
+          "relay_queue_p95_ms": {
+            "data": 31.752563,
+            "ack": 43.63985
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 13,
+          "sent_sequence_span": 13,
+          "srtt_ms": 132,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.981344616,
+            "waiting_for_pacing_admission": 0.018418386,
+            "admitted_or_due": 0.000236998
+          },
+          "ack_progress_count": 31,
+          "ack_progress_gap_p95_ms": 100.1551,
+          "relay_ack_gap_p95_ms": 100.134721,
+          "relay_queue_p95_ms": {
+            "data": 84.762652,
+            "ack": 101.697676
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 18,
+          "sent_sequence_span": 22,
+          "srtt_ms": 48,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.843132702,
+            "waiting_for_pacing_admission": 0.151477814,
+            "admitted_or_due": 0.003864234,
+            "waiting_for_paced_send": 0.00152525
+          },
+          "ack_progress_count": 164,
+          "ack_progress_gap_p95_ms": 9.950735,
+          "relay_ack_gap_p95_ms": 9.160284,
+          "relay_queue_p95_ms": {
+            "data": 30.623519,
+            "ack": 29.116718
+          }
+        },
+        "3": {
+          "duration_ns": 930728721,
+          "cwnd": 14,
+          "sent_sequence_span": 14,
+          "srtt_ms": 85,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.6744949326647028,
+            "waiting_for_pacing_admission": 0.31599063009897166,
+            "admitted_or_due": 0.009514437236325493
+          },
+          "ack_progress_count": 130,
+          "ack_progress_gap_p95_ms": 19.770469,
+          "relay_ack_gap_p95_ms": 19.160307,
+          "relay_queue_p95_ms": {
+            "data": 42.237318,
+            "ack": 42.179337
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-paced",
+      "pair": 4,
+      "exit_ms": 113.191005,
+      "exit_cwnd": 13,
+      "exit_srtt": 34,
+      "exit_min_rtt": 25,
+      "phases": {
+        "0": {
+          "duration_ns": 400000000,
+          "cwnd": 14,
+          "sent_sequence_span": 14,
+          "srtt_ms": 59,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.9472403325,
+            "waiting_for_pacing_admission": 0.0513088675,
+            "admitted_or_due": 0.0014508
+          },
+          "ack_progress_count": 61,
+          "ack_progress_gap_p95_ms": 36.885441,
+          "relay_ack_gap_p95_ms": 36.84396,
+          "relay_queue_p95_ms": {
+            "data": 38.789963,
+            "ack": 35.563933
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 17,
+          "sent_sequence_span": 17,
+          "srtt_ms": 125,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.771636054,
+            "waiting_for_pacing_admission": 0.216465286,
+            "admitted_or_due": 0.01189866
+          },
+          "ack_progress_count": 45,
+          "ack_progress_gap_p95_ms": 41.073711,
+          "relay_ack_gap_p95_ms": 40.511178,
+          "relay_queue_p95_ms": {
+            "data": 93.99869,
+            "ack": 91.327775
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 24,
+          "sent_sequence_span": 28,
+          "srtt_ms": 54,
+          "state_fraction": {
+            "waiting_for_pacing_admission": 0.241586042,
+            "admitted_or_due": 0.017773494,
+            "waiting_for_ack_credit": 0.715171606,
+            "waiting_for_paced_send": 0.025468858
+          },
+          "ack_progress_count": 191,
+          "ack_progress_gap_p95_ms": 6.633252,
+          "relay_ack_gap_p95_ms": 6.2246,
+          "relay_queue_p95_ms": {
+            "data": 32.560307,
+            "ack": 30.532148
+          }
+        },
+        "3": {
+          "duration_ns": 986597890,
+          "cwnd": 16,
+          "sent_sequence_span": 16,
+          "srtt_ms": 86,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.982290781100292,
+            "waiting_for_pacing_admission": 0.01677528724493826,
+            "admitted_or_due": 0.0009339316547697056
+          },
+          "ack_progress_count": 163,
+          "ack_progress_gap_p95_ms": 20.387142,
+          "relay_ack_gap_p95_ms": 23.237398,
+          "relay_queue_p95_ms": {
+            "data": 41.860769,
+            "ack": 42.621873
+          }
+        }
+      }
+    },
+    {
+      "label": "plain-paced",
+      "pair": 4,
+      "exit_ms": 130.102553,
+      "exit_cwnd": 23,
+      "exit_srtt": 47,
+      "exit_min_rtt": 34,
+      "phases": {
+        "0": {
+          "duration_ns": 391069061,
+          "cwnd": 23,
+          "sent_sequence_span": 23,
+          "srtt_ms": 58,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.842461188715719,
+            "waiting_for_paced_send": 0.12590796846493565,
+            "waiting_for_pacing_admission": 0.0011652749998548211,
+            "admitted_or_due": 0.030465567819490582
+          },
+          "ack_progress_count": 73,
+          "ack_progress_gap_p95_ms": 38.76031,
+          "relay_ack_gap_p95_ms": 39.9432,
+          "relay_queue_p95_ms": {
+            "data": 50.003673,
+            "ack": 45.412584
+          }
+        },
+        "1": {
+          "duration_ns": 500000000,
+          "cwnd": 27,
+          "sent_sequence_span": 26,
+          "srtt_ms": 177,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.782601444,
+            "waiting_for_paced_send": 0.20911034,
+            "admitted_or_due": 0.006222568,
+            "waiting_for_pacing_admission": 0.002065648
+          },
+          "ack_progress_count": 76,
+          "ack_progress_gap_p95_ms": 20.033897,
+          "relay_ack_gap_p95_ms": 19.88334,
+          "relay_queue_p95_ms": {
+            "data": 114.415369,
+            "ack": 106.897726
+          }
+        },
+        "2": {
+          "duration_ns": 500000000,
+          "cwnd": 37,
+          "sent_sequence_span": 37,
+          "srtt_ms": 48,
+          "state_fraction": {
+            "waiting_for_paced_send": 0.151612028,
+            "admitted_or_due": 0.008764292,
+            "waiting_for_ack_credit": 0.836260974,
+            "waiting_for_pacing_admission": 0.003362706
+          },
+          "ack_progress_count": 323,
+          "ack_progress_gap_p95_ms": 5.107517,
+          "relay_ack_gap_p95_ms": 4.883442,
+          "relay_queue_p95_ms": {
+            "data": 22.627055,
+            "ack": 23.460582
+          }
+        },
+        "3": {
+          "duration_ns": 1824981832,
+          "cwnd": 47,
+          "sent_sequence_span": 48,
+          "srtt_ms": 93,
+          "state_fraction": {
+            "waiting_for_ack_credit": 0.970571348679596,
+            "waiting_for_paced_send": 0.026129966974926026,
+            "admitted_or_due": 0.0026295034371607924,
+            "waiting_for_pacing_admission": 0.0006691809083171191
+          },
+          "ack_progress_count": 734,
+          "ack_progress_gap_p95_ms": 12.029725,
+          "relay_ack_gap_p95_ms": 11.478268,
+          "relay_queue_p95_ms": {
+            "data": 49.949482,
+            "ack": 48.925153
+          }
+        }
+      }
+    }
+  ]
+}

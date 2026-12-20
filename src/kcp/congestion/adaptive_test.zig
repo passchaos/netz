@@ -78,6 +78,38 @@ test "timeouts in one flight preserve its threshold and old ACKs cannot regrow t
     }
 }
 
+test "an original-send echo restores the reduced window only after the old flight" {
+    for ([_]bool{ true, false }) |original_ack| {
+        var s = try session(allocator);
+        defer s.deinit();
+        const base: u32 = std.math.maxInt(u32) - 1;
+        const first_at: u32 = std.math.maxInt(u32) - 15;
+        const retry_at = first_at +% 30;
+        s.send_next = base;
+        s.send_una = base;
+        s.cwnd = 8;
+        s.increment = @as(u64, s.cwnd) * s.mss();
+        s.config.early_retransmit = true;
+        s.rx_rto = 30;
+        for (0..6) |_| try s.send("data");
+        try s.update(first_at);
+        for (s.send_buffer.items[1..]) |*segment| segment.resend_at = retry_at + 100;
+
+        s.current = retry_at;
+        try s.flush();
+        try std.testing.expectEqual(@as(u64, 1), s.stats.timeout_retransmits);
+        try std.testing.expectEqual(@as(u32, 1), s.cwnd);
+        try std.testing.expectEqual(@as(u32, 4), s.ssthresh);
+        try acknowledge(&s, base, if (original_ack) first_at else retry_at, retry_at + 10);
+        try std.testing.expectEqual(@as(u32, 1), s.cwnd);
+        for (1..6) |i| try acknowledge(&s, base +% @as(u32, @intCast(i)), first_at, retry_at + 10 + @as(u32, @intCast(i)));
+        try std.testing.expectEqual(base +% 6, s.send_una);
+        try std.testing.expectEqual(@as(u32, if (original_ack) 4 else 1), s.cwnd);
+        try std.testing.expectEqual(!original_ack, adaptive.state(&s).timeout.active);
+        try std.testing.expectEqual(@as(u64, s.cwnd) * s.mss(), s.increment);
+    }
+}
+
 test "adaptive congestion stops probing and grows additively on queue delay" {
     var s = try session(allocator);
     defer s.deinit();
@@ -206,15 +238,17 @@ test "adaptive state survives capacity and allocating MTU changes" {
     defer s.deinit();
     const buffer = s.packet_buffer.ptr;
     adaptive.state(&s).probing = false;
-    adaptive.state(&s).last_reduce_ms = 77;
+    adaptive.state(&s).timeout = .{ .end = 77, .first_sent_at = 19, .probe_distance = 3, .active = true, .original_acked = true };
     try s.setMtuWithinCapacity(80);
     try std.testing.expectEqual(buffer, s.packet_buffer.ptr);
     try std.testing.expectEqual(@as(usize, 100), s.packet_buffer.len);
     try std.testing.expect(!adaptive.state(&s).probing);
-    try std.testing.expectEqual(@as(u32, 77), adaptive.state(&s).last_reduce_ms);
+    try std.testing.expectEqual(@as(u32, 77), adaptive.state(&s).timeout.end);
+    try std.testing.expect(adaptive.state(&s).timeout.original_acked);
     try s.setMtuWithinCapacity(100);
     try s.setMtu(160);
     try std.testing.expectEqual(@as(usize, 160), s.packet_buffer.len);
     try std.testing.expect(!adaptive.state(&s).probing);
-    try std.testing.expectEqual(@as(u32, 77), adaptive.state(&s).last_reduce_ms);
+    try std.testing.expectEqual(@as(u32, 19), adaptive.state(&s).timeout.first_sent_at);
+    try std.testing.expectEqual(@as(u16, 3), adaptive.state(&s).timeout.probe_distance);
 }

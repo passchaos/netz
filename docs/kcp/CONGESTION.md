@@ -69,11 +69,15 @@ flight. Later timeouts and fast retries within that flight retain the
 threshold and the timeout window. ACKs can retire the original flight
 without opening the window for a new burst.
 
-Cumulative progress past the boundary resumes congestion growth. During
-slow start, a matching post-timeout ACK with RTT within the slow-start
-delay bound can keep recovery open while the smoothed RTT still reflects
-the old queue. The slow-start threshold bounds that recovery.
-[Trace and validation](../evidence/kcp_leadership/2026-12-20/timeout-flight-recovery/README.md)
+With early retransmission enabled, a matching ACK can identify the first
+timed-out segment's original send by sequence and echoed timestamp. Once
+the old flight retires, that proof opens the window at the already reduced
+slow-start threshold, bounded by the local and remote windows. Window
+growth resumes after that ACK. Ordinary progress beyond the old flight
+boundary also resumes congestion growth. A matching ACK of new data
+within the slow-start delay bound can keep recovery open while smoothed
+RTT still reflects the old queue.
+[Original-echo evidence](../evidence/kcp_leadership/2026-12-21/ack-clock/README.md) · [Flight recovery evidence](../evidence/kcp_leadership/2026-12-20/timeout-flight-recovery/README.md)
 
 A bounded RTO cushion (`smoothed_rtt + 40 ms`) applies only for
 congestion-controlled sessions with more than one record in flight, preventing

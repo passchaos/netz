@@ -1,0 +1,126 @@
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 1, 'version': 'baseline'} 0.734 51
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 1, 'version': 'candidate'} 0.844 53
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 2, 'version': 'candidate'} 0.867 44
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 2, 'version': 'baseline'} 0.851 44
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 3, 'version': 'baseline'} 0.813 55
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 3, 'version': 'candidate'} 0.913 52
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 4, 'version': 'candidate'} 0.86 55
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 4, 'version': 'baseline'} 0.88 42
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 5, 'version': 'baseline'} 0.74 48
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 5, 'version': 'candidate'} 0.875 52
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 6, 'version': 'candidate'} 0.861 54
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 6, 'version': 'baseline'} 0.774 53
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 7, 'version': 'baseline'} 0.762 49
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 7, 'version': 'candidate'} 0.897 51
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 8, 'version': 'candidate'} 0.874 57
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 8, 'version': 'baseline'} 0.757 54
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 9, 'version': 'baseline'} 0.884 43
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 9, 'version': 'candidate'} 0.862 51
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 10, 'version': 'candidate'} 0.881 42
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 10, 'version': 'baseline'} 0.742 55
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 11, 'version': 'baseline'} 0.764 50
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 11, 'version': 'candidate'} 0.845 55
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 12, 'version': 'candidate'} 0.876 51
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 12, 'version': 'baseline'} 0.862 44
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 13, 'version': 'baseline'} 0.742 53
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 13, 'version': 'candidate'} 0.837 55
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 14, 'version': 'candidate'} 0.892 65
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 14, 'version': 'baseline'} 0.741 53
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 15, 'version': 'baseline'} 0.868 44
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 15, 'version': 'candidate'} 0.877 44
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 16, 'version': 'candidate'} 0.861 54
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 16, 'version': 'baseline'} 0.74 52
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 1, 'version': 'baseline'} 0.835 40
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 1, 'version': 'candidate'} 0.863 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 2, 'version': 'candidate'} 0.835 39
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 2, 'version': 'baseline'} 0.814 39
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 3, 'version': 'baseline'} 0.885 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 3, 'version': 'candidate'} 0.831 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 4, 'version': 'candidate'} 0.819 34
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 4, 'version': 'baseline'} 0.846 34
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 5, 'version': 'baseline'} 0.807 37
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 5, 'version': 'candidate'} 0.824 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 6, 'version': 'candidate'} 0.826 39
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 6, 'version': 'baseline'} 0.779 43
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 7, 'version': 'baseline'} 0.82 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 7, 'version': 'candidate'} 0.879 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 8, 'version': 'candidate'} 0.833 42
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 8, 'version': 'baseline'} 0.789 42
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 9, 'version': 'baseline'} 0.734 39
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 9, 'version': 'candidate'} 0.862 40
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 10, 'version': 'candidate'} 0.833 40
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 10, 'version': 'baseline'} 0.836 35
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 11, 'version': 'baseline'} 0.76 39
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 11, 'version': 'candidate'} 0.833 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 12, 'version': 'candidate'} 0.816 28
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 12, 'version': 'baseline'} 0.796 30
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 13, 'version': 'baseline'} 0.86 34
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 13, 'version': 'candidate'} 0.827 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 14, 'version': 'candidate'} 0.83 39
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 14, 'version': 'baseline'} 0.814 40
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 15, 'version': 'baseline'} 0.784 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 15, 'version': 'candidate'} 0.842 40
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 16, 'version': 'candidate'} 0.865 39
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 16, 'version': 'baseline'} 0.814 41
+[
+  {
+    "condition": "rtt20_rate10",
+    "size": 2097152,
+    "protocol": "native_cc",
+    "ratio": 1.1248555380912877,
+    "ci95": [
+      1.018846359213211,
+      1.1640016197825278
+    ],
+    "pairs": 16,
+    "wins": 14,
+    "cpu_ratio": [
+      0.9972455284777448,
+      [
+        0.931790406355026,
+        1.0325010101010101
+      ]
+    ],
+    "wire_ratio": [
+      1.0011365295137482,
+      [
+        1.0008579070793777,
+        1.0033084323058181
+      ]
+    ],
+    "retransmits": {
+      "baseline": 50.5,
+      "candidate": 52.5
+    }
+  },
+  {
+    "condition": "rtt20_rate10",
+    "size": 2097152,
+    "protocol": "native_fec_cc",
+    "ratio": 1.0300304094658954,
+    "ci95": [
+      1.0109733555810643,
+      1.0621617332094142
+    ],
+    "pairs": 16,
+    "wins": 12,
+    "cpu_ratio": [
+      0.9609976674616466,
+      [
+        0.9459410548086866,
+        1.0360315042111012
+      ]
+    ],
+    "wire_ratio": [
+      1.0039810648947682,
+      [
+        1.0000673128702209,
+        1.0069816812390102
+      ]
+    ],
+    "retransmits": {
+      "baseline": 39.5,
+      "candidate": 40.0
+    }
+  }
+]

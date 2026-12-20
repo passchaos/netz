@@ -2,6 +2,7 @@
 const wire = @import("../wire.zig");
 const state = @import("../state.zig");
 const recovery = @import("../congestion/recovery.zig");
+const adaptive = @import("../congestion/adaptive.zig");
 test {
     _ = @import("ack_test.zig");
 }
@@ -38,6 +39,8 @@ pub fn apply(k: anytype, header: wire.Header, end: u32) Progress {
     if (receipt.index) |index| {
         const rtt = wire.diff(k.current, header.timestamp);
         if (rtt >= 0) {
+            if (k.send_buffer.items[index].transmissions > 1)
+                adaptive.observeRetryEcho(k, header.sequence, header.timestamp);
             state.updateRtt(k, @intCast(rtt));
             progress.sample = .{ .sequence = header.sequence, .milliseconds = @intCast(rtt) };
         }

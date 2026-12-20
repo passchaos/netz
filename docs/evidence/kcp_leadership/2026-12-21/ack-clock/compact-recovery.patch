@@ -1,0 +1,283 @@
+diff --git a/src/kcp/congestion/adaptive.zig b/src/kcp/congestion/adaptive.zig
+index d603a5c1e3..85a101882a 100644
+--- a/src/kcp/congestion/adaptive.zig
++++ b/src/kcp/congestion/adaptive.zig
+@@ -16,7 +16,6 @@ const recovery = @import("recovery.zig");
+ 
+ pub const State = struct {
+     probing: bool = true,
+-    last_reduce_ms: u32 = 0,
+     timeout: recovery.Flight = .{},
+ };
+ 
+@@ -58,16 +57,36 @@ fn queueFree(k: anytype, min_rtt: u32) bool {
+     return k.smoothed_rtt <= min_rtt + margin;
+ }
+ 
+-pub fn canGrow(k: anytype) bool {
+-    return !k.config.congestion_control or !state(k).timeout.waitingForProgress(k.send_una);
++/// An original-send echo can reopen the reduced window when the whole old
++/// flight has retired. The ACK that does this earns no additional growth.
++pub fn allowAckGrowth(k: anytype) bool {
++    if (!k.config.congestion_control or !state(k).timeout.active) return true;
++    return recoverOnAck(k);
++}
++
++noinline fn recoverOnAck(k: anytype) bool {
++    const s = state(k);
++    if (s.timeout.original_acked and !s.timeout.outstanding(k.send_una)) {
++        s.timeout.active = false;
++        s.probing = false;
++        k.cwnd = @max(k.cwnd, @min(k.ssthresh, k.config.send_window, k.remote_window));
++        k.increment = @as(u64, k.cwnd) * k.mss();
++        return false;
++    }
++    return !s.timeout.waitingForProgress(k.send_una);
++}
++
++pub noinline fn observeRetryEcho(k: anytype, sequence: u32, timestamp: u32) void {
++    if (k.config.congestion_control and k.config.early_retransmit)
++        state(k).timeout.acknowledgeOriginal(sequence, timestamp);
+ }
+ 
+ pub fn canFastRecover(k: anytype) bool {
+     return !k.config.congestion_control or !state(k).timeout.outstanding(k.send_una);
+ }
+ 
+-pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32) void {
+-    if (!k.config.congestion_control or state(k).timeout.begin(k.send_una, transmitted_end)) {
++pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32, probe: ?recovery.TimeoutProbe) void {
++    if (!k.config.congestion_control or state(k).timeout.begin(k.send_una, transmitted_end, probe)) {
+         k.ssthresh = @max(2, prior_cwnd / 2);
+     }
+     k.cwnd = 1;
+@@ -90,7 +109,6 @@ pub fn exitSlowStart(k: anytype, mss: u32) void {
+     const s = state(k);
+     s.timeout.active = false;
+     s.probing = false;
+-    s.last_reduce_ms = k.current;
+     k.ssthresh = @max(2, k.cwnd);
+     k.increment = @as(u64, k.cwnd) * mss;
+ }
+@@ -106,7 +124,6 @@ pub fn ack(k: anytype, mss: u32) void {
+     if (s.probing) {
+         if (queued) {
+             s.probing = false;
+-            s.last_reduce_ms = k.current;
+             k.increment = @as(u64, k.cwnd) * mss;
+             return;
+         }
+diff --git a/src/kcp/congestion/adaptive_test.zig b/src/kcp/congestion/adaptive_test.zig
+index 9ec5c79c79..0de623d59b 100644
+--- a/src/kcp/congestion/adaptive_test.zig
++++ b/src/kcp/congestion/adaptive_test.zig
+@@ -78,6 +78,38 @@ test "timeouts in one flight preserve its threshold and old ACKs cannot regrow t
+     }
+ }
+ 
++test "an original-send echo restores the reduced window only after the old flight" {
++    for ([_]bool{ true, false }) |original_ack| {
++        var s = try session(allocator);
++        defer s.deinit();
++        const base: u32 = std.math.maxInt(u32) - 1;
++        const first_at: u32 = std.math.maxInt(u32) - 15;
++        const retry_at = first_at +% 30;
++        s.send_next = base;
++        s.send_una = base;
++        s.cwnd = 8;
++        s.increment = @as(u64, s.cwnd) * s.mss();
++        s.config.early_retransmit = true;
++        s.rx_rto = 30;
++        for (0..6) |_| try s.send("data");
++        try s.update(first_at);
++        for (s.send_buffer.items[1..]) |*segment| segment.resend_at = retry_at + 100;
++
++        s.current = retry_at;
++        try s.flush();
++        try std.testing.expectEqual(@as(u64, 1), s.stats.timeout_retransmits);
++        try std.testing.expectEqual(@as(u32, 1), s.cwnd);
++        try std.testing.expectEqual(@as(u32, 4), s.ssthresh);
++        try acknowledge(&s, base, if (original_ack) first_at else retry_at, retry_at + 10);
++        try std.testing.expectEqual(@as(u32, 1), s.cwnd);
++        for (1..6) |i| try acknowledge(&s, base +% @as(u32, @intCast(i)), first_at, retry_at + 10 + @as(u32, @intCast(i)));
++        try std.testing.expectEqual(base +% 6, s.send_una);
++        try std.testing.expectEqual(@as(u32, if (original_ack) 4 else 1), s.cwnd);
++        try std.testing.expectEqual(!original_ack, adaptive.state(&s).timeout.active);
++        try std.testing.expectEqual(@as(u64, s.cwnd) * s.mss(), s.increment);
++    }
++}
++
+ test "adaptive congestion stops probing and grows additively on queue delay" {
+     var s = try session(allocator);
+     defer s.deinit();
+@@ -206,15 +238,17 @@ test "adaptive state survives capacity and allocating MTU changes" {
+     defer s.deinit();
+     const buffer = s.packet_buffer.ptr;
+     adaptive.state(&s).probing = false;
+-    adaptive.state(&s).last_reduce_ms = 77;
++    adaptive.state(&s).timeout = .{ .end = 77, .first_sent_at = 19, .probe_distance = 3, .active = true, .original_acked = true };
+     try s.setMtuWithinCapacity(80);
+     try std.testing.expectEqual(buffer, s.packet_buffer.ptr);
+     try std.testing.expectEqual(@as(usize, 100), s.packet_buffer.len);
+     try std.testing.expect(!adaptive.state(&s).probing);
+-    try std.testing.expectEqual(@as(u32, 77), adaptive.state(&s).last_reduce_ms);
++    try std.testing.expectEqual(@as(u32, 77), adaptive.state(&s).timeout.end);
++    try std.testing.expect(adaptive.state(&s).timeout.original_acked);
+     try s.setMtuWithinCapacity(100);
+     try s.setMtu(160);
+     try std.testing.expectEqual(@as(usize, 160), s.packet_buffer.len);
+     try std.testing.expect(!adaptive.state(&s).probing);
+-    try std.testing.expectEqual(@as(u32, 77), adaptive.state(&s).last_reduce_ms);
++    try std.testing.expectEqual(@as(u32, 19), adaptive.state(&s).timeout.first_sent_at);
++    try std.testing.expectEqual(@as(u16, 3), adaptive.state(&s).timeout.probe_distance);
+ }
+diff --git a/src/kcp/congestion/recovery.zig b/src/kcp/congestion/recovery.zig
+index 96ba91d51a..f251ada64f 100644
+--- a/src/kcp/congestion/recovery.zig
++++ b/src/kcp/congestion/recovery.zig
+@@ -1,33 +1,56 @@
+ //! Timeout recovery covers the transmitted flight in serial sequence space.
+ const wire = @import("../wire.zig");
++const std = @import("std");
+ 
+ pub const Sample = struct {
+     sequence: u32,
+     milliseconds: u32,
+ };
+ 
++pub const TimeoutProbe = struct {
++    sequence: u32,
++    first_sent_at: u32,
++};
++
+ pub const Flight = struct {
+     end: u32 = 0,
++    first_sent_at: u32 = 0,
++    probe_distance: u16 = 0,
+     active: bool = false,
++    original_acked: bool = false,
+ 
+     /// Additional timeouts in the same flight keep its original threshold.
+-    pub fn begin(self: *align(1) Flight, una: u32, transmitted_end: u32) bool {
++    pub fn begin(self: *align(1) Flight, una: u32, transmitted_end: u32, probe: ?TimeoutProbe) bool {
+         if (self.outstanding(una)) return false;
+         self.* = .{ .end = transmitted_end, .active = true };
++        if (probe) |sent| {
++            const distance = transmitted_end -% sent.sequence;
++            // A nonzero distance fits the configured segment window and
++            // identifies a remembered send even when its clock is zero.
++            if (distance > 0 and distance <= std.math.maxInt(u16)) {
++                self.probe_distance = @intCast(distance);
++                self.first_sent_at = sent.first_sent_at;
++            }
++        }
+         return true;
+     }
+ 
+-    pub fn outstanding(self: Flight, una: u32) bool {
++    pub fn outstanding(self: *align(1) const Flight, una: u32) bool {
+         return self.active and wire.diff(una, self.end) < 0;
+     }
+ 
++    pub fn acknowledgeOriginal(self: *align(1) Flight, sequence: u32, timestamp: u32) void {
++        if (self.active and self.probe_distance != 0 and self.end -% self.probe_distance == sequence and
++            self.first_sent_at == timestamp) self.original_acked = true;
++    }
++
+     /// The last ACK of the old flight can empty it but only delivery of a
+     /// post-timeout segment can reopen the congestion window.
+-    pub fn waitingForProgress(self: Flight, una: u32) bool {
++    pub fn waitingForProgress(self: *align(1) const Flight, una: u32) bool {
+         return self.active and wire.diff(una, self.end) <= 0;
+     }
+ 
+-    pub fn sampledBelow(self: Flight, sample: Sample, limit: u32) bool {
++    pub fn sampledBelow(self: *align(1) const Flight, sample: Sample, limit: u32) bool {
+         return self.active and wire.diff(sample.sequence, self.end) >= 0 and sample.milliseconds <= limit;
+     }
+ };
+diff --git a/src/kcp/flush.zig b/src/kcp/flush.zig
+index 3fef0270f7..9eaf856a8f 100644
+--- a/src/kcp/flush.zig
++++ b/src/kcp/flush.zig
+@@ -7,6 +7,7 @@ const transmission = @import("flush/transmission.zig");
+ const loss = @import("flush/loss.zig");
+ const ack = @import("ack.zig");
+ const adaptive = @import("congestion/adaptive.zig");
++const TimeoutProbe = @import("congestion/recovery.zig").TimeoutProbe;
+ 
+ pub fn flush(k: anytype) !void {
+     if (!k.updated) return;
+@@ -54,6 +55,7 @@ pub fn flush(k: anytype) !void {
+     state.removePrefix(&k.send_queue, move);
+     var changed = false;
+     var lost = false;
++    var timeout_probe: ?TimeoutProbe = null;
+     if (k.send_buffer.items.len > 0) {
+         var packet_data = false;
+         const allow_early = move == 0;
+@@ -83,10 +85,12 @@ pub fn flush(k: anytype) !void {
+             h.length = @intCast(s.data.len);
+             try writer.append(k, h, s.data);
+             packet_data = true;
+-            attempt.commit(s);
+             switch (attempt.reason) {
+                 .initial => {},
+                 .timeout => {
++                    if (!lost and k.config.early_retransmit and k.config.congestion_control and
++                        s.transmissions == 1 and wire.diff(attempt.timestamp, s.timestamp) > 0)
++                        timeout_probe = .{ .sequence = s.sequence, .first_sent_at = s.timestamp };
+                     k.stats.timeout_retransmits += 1;
+                     lost = true;
+                 },
+@@ -95,6 +99,7 @@ pub fn flush(k: anytype) !void {
+                     changed = true;
+                 },
+             }
++            attempt.commit(s);
+             k.stats.segments_sent += 1;
+             if (s.transmissions >= k.config.dead_link) k.dead = true;
+         }
+@@ -108,7 +113,7 @@ pub fn flush(k: anytype) !void {
+         k.increment = @as(u64, k.cwnd) * k.mss();
+     }
+     if (lost) {
+-        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k));
++        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k), timeout_probe);
+     }
+     if (k.cwnd < 1) {
+         k.cwnd = 1;
+diff --git a/src/kcp/receive.zig b/src/kcp/receive.zig
+index 0777cf68d8..eb9e1fbe0d 100644
+--- a/src/kcp/receive.zig
++++ b/src/kcp/receive.zig
+@@ -8,7 +8,7 @@ const recovery = @import("congestion/recovery.zig");
+ const compact = @import("receive/compact_acks.zig");
+ 
+ fn grow(k: anytype, sample: ?recovery.Sample) void {
+-    if (k.cwnd >= k.remote_window or !adaptive.canGrow(k)) return;
++    if (k.cwnd >= k.remote_window or !adaptive.allowAckGrowth(k)) return;
+     const mss = k.mss();
+     if (k.cwnd < k.ssthresh) {
+         if (adaptive.delayExit(k, sample)) {
+diff --git a/src/kcp/receive/ack.zig b/src/kcp/receive/ack.zig
+index 368313f150..12b1590310 100644
+--- a/src/kcp/receive/ack.zig
++++ b/src/kcp/receive/ack.zig
+@@ -2,6 +2,7 @@
+ const wire = @import("../wire.zig");
+ const state = @import("../state.zig");
+ const recovery = @import("../congestion/recovery.zig");
++const adaptive = @import("../congestion/adaptive.zig");
+ test {
+     _ = @import("ack_test.zig");
+ }
+@@ -38,6 +39,8 @@ pub fn apply(k: anytype, header: wire.Header, end: u32) Progress {
+     if (receipt.index) |index| {
+         const rtt = wire.diff(k.current, header.timestamp);
+         if (rtt >= 0) {
++            if (k.send_buffer.items[index].transmissions > 1)
++                adaptive.observeRetryEcho(k, header.sequence, header.timestamp);
+             state.updateRtt(k, @intCast(rtt));
+             progress.sample = .{ .sequence = header.sequence, .milliseconds = @intCast(rtt) };
+         }

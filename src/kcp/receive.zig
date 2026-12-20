@@ -8,7 +8,7 @@ const recovery = @import("congestion/recovery.zig");
 const compact = @import("receive/compact_acks.zig");
 
 fn grow(k: anytype, sample: ?recovery.Sample) void {
-    if (k.cwnd >= k.remote_window or !adaptive.canGrow(k)) return;
+    if (k.cwnd >= k.remote_window or !adaptive.allowAckGrowth(k)) return;
     const mss = k.mss();
     if (k.cwnd < k.ssthresh) {
         if (adaptive.delayExit(k, sample)) {

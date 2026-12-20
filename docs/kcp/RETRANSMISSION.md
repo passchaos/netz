@@ -49,8 +49,11 @@ retries while the enabled policy still honors exact ordinary RTO deadlines.
 The existing `fast_limit` applies to fast and early attempts.
 
 `Stats.fast_retransmits` includes early retries. The ordinary timeout counter
-remains separate, and both types preserve their existing congestion response.
-The disabled policy retains legacy periodic-flush and fast-threshold rules.
+remains separate. When a later ACK confirms the first timed-out segment's
+original send and the old flight retires, the congestion window can reopen
+using the reduced threshold. A covering ACK or a new-send timestamp alone
+leaves ordinary timeout recovery in place. The disabled policy uses legacy
+periodic-flush and fast-threshold rules. [Congestion recovery](CONGESTION.md#timeout-recovery)
 The existing window, MTU, timing, minimum-RTO, stream and ACK setters retain
 their contracts; the early-policy choice is an initial configuration option.
 

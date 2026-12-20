@@ -16,7 +16,6 @@ const recovery = @import("recovery.zig");
 
 pub const State = struct {
     probing: bool = true,
-    last_reduce_ms: u32 = 0,
     timeout: recovery.Flight = .{},
 };
 
@@ -58,16 +57,36 @@ fn queueFree(k: anytype, min_rtt: u32) bool {
     return k.smoothed_rtt <= min_rtt + margin;
 }
 
-pub fn canGrow(k: anytype) bool {
-    return !k.config.congestion_control or !state(k).timeout.waitingForProgress(k.send_una);
+/// An original-send echo can reopen the reduced window when the whole old
+/// flight has retired. The ACK that does this earns no additional growth.
+pub fn allowAckGrowth(k: anytype) bool {
+    if (!k.config.congestion_control or !state(k).timeout.active) return true;
+    return recoverOnAck(k);
+}
+
+noinline fn recoverOnAck(k: anytype) bool {
+    const s = state(k);
+    if (s.timeout.original_acked and !s.timeout.outstanding(k.send_una)) {
+        s.timeout.active = false;
+        s.probing = false;
+        k.cwnd = @max(k.cwnd, @min(k.ssthresh, k.config.send_window, k.remote_window));
+        k.increment = @as(u64, k.cwnd) * k.mss();
+        return false;
+    }
+    return !s.timeout.waitingForProgress(k.send_una);
+}
+
+pub noinline fn observeRetryEcho(k: anytype, sequence: u32, timestamp: u32) void {
+    if (k.config.congestion_control and k.config.early_retransmit)
+        state(k).timeout.acknowledgeOriginal(sequence, timestamp);
 }
 
 pub fn canFastRecover(k: anytype) bool {
     return !k.config.congestion_control or !state(k).timeout.outstanding(k.send_una);
 }
 
-pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32) void {
-    if (!k.config.congestion_control or state(k).timeout.begin(k.send_una, transmitted_end)) {
+pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32, probe: ?recovery.TimeoutProbe) void {
+    if (!k.config.congestion_control or state(k).timeout.begin(k.send_una, transmitted_end, probe)) {
         k.ssthresh = @max(2, prior_cwnd / 2);
     }
     k.cwnd = 1;
@@ -90,7 +109,6 @@ pub fn exitSlowStart(k: anytype, mss: u32) void {
     const s = state(k);
     s.timeout.active = false;
     s.probing = false;
-    s.last_reduce_ms = k.current;
     k.ssthresh = @max(2, k.cwnd);
     k.increment = @as(u64, k.cwnd) * mss;
 }
@@ -106,7 +124,6 @@ pub fn ack(k: anytype, mss: u32) void {
     if (s.probing) {
         if (queued) {
             s.probing = false;
-            s.last_reduce_ms = k.current;
             k.increment = @as(u64, k.cwnd) * mss;
             return;
         }

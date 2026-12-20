@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "kcp.congestion.adaptive.State": 16,
+    "kcp.congestion.recovery.Flight": 8
+  },
+  "first": {
+    "kcp.congestion.adaptive.State": 28,
+    "kcp.congestion.recovery.Flight": 20
+  },
+  "compact": {
+    "kcp.congestion.recovery.Flight": 12,
+    "kcp.congestion.adaptive.State": 16
+  }
+}

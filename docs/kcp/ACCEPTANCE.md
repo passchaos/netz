@@ -1296,3 +1296,18 @@ mixed plain repeat has crossing intervals for first-flow throughput,
 queue wait and up-step utilization. Broader congestion adaptation,
 service, resource and reference requirements remain open.
 [Bandwidth-step qualification](../evidence/kcp_leadership/2026-12-21/rate-step/README.md)
+
+## Timeout recovery with an original-send echo (2026-12-21)
+
+Matching the first timed-out segment's sequence and original timestamp
+lets the controller restore its reduced threshold after the old flight
+retires. The wraparound regression covers both an original echo and a
+retry echo. The compact implementation preserves the existing 16-byte
+adaptive trailer. Its held-ACK workload gains 13.1% plain throughput
+in sixteen pairs, with a crossing interval for FEC. Existing retry
+deadlines remain in effect. In the compact mixed repeat, KCP goodput
+gains 17.6% plain and 10.4% FEC, and the common forward span shortens in
+both profiles. Redundant retransmissions under delayed ACKs, broader
+congestion adaptation and the remaining service, resource, security
+and reference requirements stay open.
+[Synchronized trace and qualification](../evidence/kcp_leadership/2026-12-21/ack-clock/README.md)
