@@ -1,0 +1,160 @@
+RUN rtt20 bulk 32768 r1 netz_immediate
+PASS netz_immediate 10.9848
+RUN rtt20 bulk 32768 r1 ikcp_immediate
+PASS ikcp_immediate 10.7276
+RUN rtt20 bulk 32768 r1 netz_batch
+PASS netz_batch 11.6871
+RUN rtt20 bulk 32768 r1 ikcp_batch
+PASS ikcp_batch 11.0990
+RUN rtt20 bulk 32768 r2 ikcp_batch
+PASS ikcp_batch 11.4555
+RUN rtt20 bulk 32768 r2 netz_batch
+PASS netz_batch 11.1240
+RUN rtt20 bulk 32768 r2 ikcp_immediate
+PASS ikcp_immediate 11.6239
+RUN rtt20 bulk 32768 r2 netz_immediate
+PASS netz_immediate 11.6793
+RUN rtt20 bulk 32768 r3 netz_immediate
+PASS netz_immediate 11.5544
+RUN rtt20 bulk 32768 r3 ikcp_immediate
+PASS ikcp_immediate 11.0689
+RUN rtt20 bulk 32768 r3 netz_batch
+PASS netz_batch 11.7378
+RUN rtt20 bulk 32768 r3 ikcp_batch
+PASS ikcp_batch 12.0752
+RUN rtt20 bulk 32768 r4 ikcp_batch
+PASS ikcp_batch 11.7293
+RUN rtt20 bulk 32768 r4 netz_batch
+PASS netz_batch 12.0926
+RUN rtt20 bulk 32768 r4 ikcp_immediate
+PASS ikcp_immediate 11.0114
+RUN rtt20 bulk 32768 r4 netz_immediate
+PASS netz_immediate 11.1397
+RUN rtt20 bulk 32768 r5 netz_immediate
+PASS netz_immediate 11.1088
+RUN rtt20 bulk 32768 r5 ikcp_immediate
+PASS ikcp_immediate 11.4303
+RUN rtt20 bulk 32768 r5 netz_batch
+PASS netz_batch 9.6198
+RUN rtt20 bulk 32768 r5 ikcp_batch
+PASS ikcp_batch 11.6224
+RUN rtt20 bulk 32768 r6 ikcp_batch
+PASS ikcp_batch 11.3753
+RUN rtt20 bulk 32768 r6 netz_batch
+PASS netz_batch 11.1891
+RUN rtt20 bulk 32768 r6 ikcp_immediate
+PASS ikcp_immediate 11.4067
+RUN rtt20 bulk 32768 r6 netz_immediate
+PASS netz_immediate 11.3439
+RUN rtt20 bulk 32768 r7 netz_immediate
+PASS netz_immediate 10.4585
+RUN rtt20 bulk 32768 r7 ikcp_immediate
+PASS ikcp_immediate 9.6746
+RUN rtt20 bulk 32768 r7 netz_batch
+PASS netz_batch 11.6037
+RUN rtt20 bulk 32768 r7 ikcp_batch
+PASS ikcp_batch 10.6137
+RUN rtt20 bulk 32768 r8 ikcp_batch
+PASS ikcp_batch 11.3982
+RUN rtt20 bulk 32768 r8 netz_batch
+PASS netz_batch 10.9683
+RUN rtt20 bulk 32768 r8 ikcp_immediate
+PASS ikcp_immediate 11.6868
+RUN rtt20 bulk 32768 r8 netz_immediate
+PASS netz_immediate 11.1382
+RUN rtt20 bulk 32768 r9 netz_immediate
+PASS netz_immediate 11.2848
+RUN rtt20 bulk 32768 r9 ikcp_immediate
+PASS ikcp_immediate 10.6538
+RUN rtt20 bulk 32768 r9 netz_batch
+PASS netz_batch 11.3136
+RUN rtt20 bulk 32768 r9 ikcp_batch
+PASS ikcp_batch 11.8129
+RUN rtt20 bulk 32768 r10 ikcp_batch
+PASS ikcp_batch 11.0957
+RUN rtt20 bulk 32768 r10 netz_batch
+PASS netz_batch 10.8157
+RUN rtt20 bulk 32768 r10 ikcp_immediate
+PASS ikcp_immediate 10.6576
+RUN rtt20 bulk 32768 r10 netz_immediate
+PASS netz_immediate 10.5615
+RUN rtt20 bulk 32768 r11 netz_immediate
+PASS netz_immediate 10.1282
+RUN rtt20 bulk 32768 r11 ikcp_immediate
+PASS ikcp_immediate 10.8063
+RUN rtt20 bulk 32768 r11 netz_batch
+PASS netz_batch 11.4196
+RUN rtt20 bulk 32768 r11 ikcp_batch
+PASS ikcp_batch 11.0646
+RUN rtt20 bulk 32768 r12 ikcp_batch
+PASS ikcp_batch 11.6167
+RUN rtt20 bulk 32768 r12 netz_batch
+PASS netz_batch 10.8847
+RUN rtt20 bulk 32768 r12 ikcp_immediate
+PASS ikcp_immediate 10.9133
+RUN rtt20 bulk 32768 r12 netz_immediate
+PASS netz_immediate 10.7474
+RUN rtt20 bulk 32768 r13 netz_immediate
+PASS netz_immediate 10.9987
+RUN rtt20 bulk 32768 r13 ikcp_immediate
+PASS ikcp_immediate 10.2036
+RUN rtt20 bulk 32768 r13 netz_batch
+PASS netz_batch 11.2745
+RUN rtt20 bulk 32768 r13 ikcp_batch
+PASS ikcp_batch 11.5723
+RUN rtt20 bulk 32768 r14 ikcp_batch
+PASS ikcp_batch 11.2791
+RUN rtt20 bulk 32768 r14 netz_batch
+PASS netz_batch 11.7336
+RUN rtt20 bulk 32768 r14 ikcp_immediate
+PASS ikcp_immediate 10.8432
+RUN rtt20 bulk 32768 r14 netz_immediate
+PASS netz_immediate 10.5553
+RUN rtt20 bulk 32768 r15 netz_immediate
+PASS netz_immediate 10.8193
+RUN rtt20 bulk 32768 r15 ikcp_immediate
+PASS ikcp_immediate 11.2467
+RUN rtt20 bulk 32768 r15 netz_batch
+PASS netz_batch 12.0183
+RUN rtt20 bulk 32768 r15 ikcp_batch
+PASS ikcp_batch 11.3133
+RUN rtt20 bulk 32768 r16 ikcp_batch
+PASS ikcp_batch 11.2965
+RUN rtt20 bulk 32768 r16 netz_batch
+PASS netz_batch 11.7167
+RUN rtt20 bulk 32768 r16 ikcp_immediate
+PASS ikcp_immediate 11.2592
+RUN rtt20 bulk 32768 r16 netz_immediate
+PASS netz_immediate 10.4014
+[
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "immediate",
+    "pairs": 16,
+    "netz_median": 10.991712201872994,
+    "ikcp_median": 10.962336850206924,
+    "paired_speedup": 0.9927424810545803,
+    "wins": 7,
+    "bootstrap_median_ci95": [
+      0.9718710834456991,
+      1.0243127277268544
+    ]
+  },
+  {
+    "condition": "rtt20",
+    "mode": "bulk",
+    "payload": 32768,
+    "policy": "batch",
+    "pairs": 16,
+    "netz_median": 11.366600451435783,
+    "ikcp_median": 11.386766550316976,
+    "paired_speedup": 0.9791989290810397,
+    "wins": 7,
+    "bootstrap_median_ci95": [
+      0.9671676865552985,
+      1.0371946029594181
+    ]
+  }
+]

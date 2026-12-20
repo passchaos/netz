@@ -15,9 +15,9 @@ pub const Transport = struct {
     pending: [65507]u8 = undefined,
     start: usize = 0,
     end: usize = 0,
+    server: bool = false,
     pub fn init(self: *Transport, endpoint: *netz.quic.runtime.Endpoint, peer: std.Io.net.IpAddress, protocol: Protocol, server: bool) !void {
-        _ = server;
-        self.* = .{ .endpoint = endpoint, .peer = peer };
+        self.* = .{ .endpoint = endpoint, .peer = peer, .server = server };
         const native = protocol == .netz_immediate or protocol == .netz_batch;
         const immediate = protocol == .netz_immediate or protocol == .ikcp_immediate;
         try self.engine.init(native, endpoint.allocator, if (immediate) 1 else 16, if (immediate) 0 else 1, .{ .context = self, .send = emit });
@@ -78,10 +78,47 @@ pub const Transport = struct {
             try self.service(deadline);
         }
     }
+    pub fn writeReliable(self: *Transport, bytes: []const u8) !void {
+        return self.write(bytes);
+    }
+    pub fn readReliable(self: *Transport, out: []u8) !void {
+        return self.read(out);
+    }
+    pub fn sendOob(self: *Transport, bytes: []const u8) anyerror!void {
+        _ = self;
+        _ = bytes;
+        return error.Unsupported;
+    }
+    pub fn readOobWithTimeout(self: *Transport, out: []u8, timeout: std.Io.Duration) anyerror!usize {
+        _ = self;
+        _ = out;
+        _ = timeout;
+        return error.Unsupported;
+    }
+    pub fn maxOobSize(self: *Transport) usize {
+        _ = self;
+        return 0;
+    }
     pub fn drain(self: *Transport) !void {
-        const deadline = nowNs(self.endpoint.io) + timeout_ms * std.time.ns_per_ms;
+        const io = self.endpoint.io;
+        const deadline = nowNs(io) + timeout_ms * std.time.ns_per_ms;
         try self.engine.flush();
-        while (self.engine.pendingSend() > 0) try self.service(deadline);
+        if (self.server) {
+            while (self.engine.pendingSend() > 0) try self.service(deadline);
+            try self.engine.flush();
+            return;
+        }
+        // The final client teardown marker is outside the measured window.
+        // Under seeded loss its ACK can be dropped after the server has read
+        // it and exited; bound the wait so teardown cannot become a 30 s
+        // timeout while still allowing retransmission and ACK progress.
+        const grace = nowNs(io) + 250 * std.time.ns_per_ms;
+        while (self.engine.pendingSend() > 0 and nowNs(io) < grace) {
+            self.service(grace) catch |err| switch (err) {
+                error.Timeout => break,
+                else => return err,
+            };
+        }
         try self.engine.flush();
     }
     pub fn retransmissions(self: *Transport) u64 {

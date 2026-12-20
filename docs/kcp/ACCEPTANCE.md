@@ -38,7 +38,7 @@ performance, service, security and resource gates remain required.
 | FEC | Systematic Reed-Solomon interoperability/correctness, configurable data/parity, loss recovery, expiry and memory bounds | Codec, bounded/expiring groups, authenticated UDP and data-only recovery implemented with six-profile reference/erasure/allocation/retry tests; per-instance sealing/retention/parity threshold/gap policy and encrypted UDP/ARQ fallback tests implemented; clean-link adaptive full/partial parity uses bounded receiver feedback (queries prefetched at 16 progress events, adaptation at 32) and drops to one full-group parity/configured partial ratio while loss/stale/multi-gap paths retain full parity; real-UDP default-FEC 10+3 service test verifies clean parity reduction, four-record loss recovery through ARQ, clean invalidation and exact full-parity restoration; broader default-path service/loss matrix qualification remains open |
 | Unreliable datagrams | Authenticated optional capability, MTU bounds, message preservation, replay/tamper rejection and bounded receive queue | Gate passes: compact authenticated datagrams use the full 1247-byte payload budget at MTU 1280 (legacy 1236) with exact 1280-byte wire verification; bounded key-confirmation/update, authenticated duplicate replies and interruptible waits verified; concurrent stream polling preserves active reader batches; 288-burst comparative qualification against pinned kcp-go across six link conditions and 64/1024/1240-byte payloads passes with 1247 versus 1240 capacity, explicit native queue 2048/4 MiB configuration and all raw receipts/resources checked |
 | Authenticated encryption | Standard AEAD with safe nonce/key lifecycle, tamper/replay rejection, key isolation, handshake and peer validation tests | Standard AEAD, replay/key updates, cookie/X25519 UDP handshake and independent Go packet/handshake vectors across all suites implemented; real authenticated UDP all-suite FEC on/off stream/OOB delivery and tamper rejection verified; expanded production security gates pending |
-| Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 production, scaling and QUIC matrices qualified; remaining expanded lifecycle/platform, security, service and reference gates pending; Windows/macOS work deferred by the user |
+| Current-platform integration | Public package API, runnable examples and native Linux/aarch64 functionality/performance/resource gates | Current Linux/aarch64 production, scaling and QUIC matrices qualified; official ikcp same-driver comparison harness rebuilt and current-tree 8-pair core plus 16-pair followups verified (480 audited trials); remaining expanded lifecycle/platform, security and service gates pending; Windows/macOS work deferred by the user |
 
 ## Required performance evidence
 
@@ -1085,3 +1085,23 @@ follows. Remaining gates include QUIC rate10 plain/FEC and plain echo wire,
 enabled-pacing CPU/tail, broader FEC service/loss matrix, expanded security,
 lifecycle/platform and current-platform reference qualification. Evidence is
 under [fec-service](../evidence/kcp_leadership/2026-12-20/fec-service/README.md).
+
+## Current official ikcp reference requalification checkpoint (2026-12-20)
+
+The same-driver official ikcp comparison harness now compiles against the
+shared OOB-capable workload (unsupported OOB interface methods) and bounds the
+client's post-workload teardown wait to 250 ms so seeded final-ACK loss cannot
+turn teardown into a 30 s timeout; the first failed run and its 170 completed
+trials are preserved. Independent checkers verify 480 trials across the 8-pair
+core matrix (224/14 rows) and 16-pair followups for rtt20 bulk, rtt20_loss1
+bulk and loopback echo. Loopback bulk immediate remains a proven core gain
+(1.0539, 7/8); rtt20 echo64 immediate is a small proven win (1.0058, 6/8).
+The core loopback echo1024 immediate loss did not repeat in a 16-pair followup
+(1.0001 crossing); rtt20_loss1 bulk batch followup is a proven win (1.0187,
+12/16); rtt20 and rtt20_loss1 bulk immediate/batch retain crossing intervals
+with small median deficits (0.9643-1.0017 core; 0.9792-1.0187 followups).
+Loopback bulk batch and all other echo rows cross parity under high host load.
+No production source, wire, profile or default changed; remaining production/
+QUIC/pacing/security/lifecycle and broader service gates stay open. Evidence
+is under
+[ikcp-requalification](../evidence/kcp_leadership/2026-12-20/ikcp-requalification/README.md).

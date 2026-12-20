@@ -1,5 +1,22 @@
 # KCP goal continuation
 
+## Current official ikcp reference requalification checkpoint (2026-12-20)
+
+The official ikcp comparison harness now compiles with the shared OOB-capable
+workload and bounds client teardown wait (250 ms) so seeded final-ACK loss
+cannot cause a 30 s timeout; the failed first run (170 trials) is preserved.
+Independent checkers verify 480 trials: core 224/14 rows and 16-pair followups
+for rtt20 bulk, rtt20_loss1 bulk and loopback echo. Loopback bulk immediate is
+a proven gain 1.0539 (7/8), rtt20 echo64 immediate 1.0058 (6/8); core
+loopback echo1024 immediate loss did not repeat (followup 1.0001 crossing);
+rtt20_loss1 bulk batch followup wins 1.0187 (12/16); rtt20/loss1 bulk
+immediate/batch retain crossing intervals with small median deficits
+(0.9643-1.0017 core, 0.9792-1.0187 followups); loopback bulk batch and other
+echo rows cross parity under high load. No production source/wire/profile/
+default changed. Remaining gates: QUIC rate10 plain/FEC and plain echo wire,
+enabled-pacing CPU/tail, broader FEC service/loss matrix, expanded security,
+lifecycle/platform and current-platform reference qualification.
+
 ## Default-FEC service and loss adaptation checkpoint (2026-12-20)
 
 A real authenticated UDP default-FEC 10+3 service test verifies clean

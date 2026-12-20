@@ -1,0 +1,318 @@
+RUN loopback echo 64 r1 netz_immediate
+PASS netz_immediate 0.0239
+RUN loopback echo 64 r1 ikcp_immediate
+PASS ikcp_immediate 0.0211
+RUN loopback echo 64 r1 netz_batch
+PASS netz_batch 0.0156
+RUN loopback echo 64 r1 ikcp_batch
+PASS ikcp_batch 0.0150
+RUN loopback echo 64 r2 ikcp_batch
+PASS ikcp_batch 0.0158
+RUN loopback echo 64 r2 netz_batch
+PASS netz_batch 0.0161
+RUN loopback echo 64 r2 ikcp_immediate
+PASS ikcp_immediate 0.0217
+RUN loopback echo 64 r2 netz_immediate
+PASS netz_immediate 0.0214
+RUN loopback echo 64 r3 netz_immediate
+PASS netz_immediate 0.0241
+RUN loopback echo 64 r3 ikcp_immediate
+PASS ikcp_immediate 0.0213
+RUN loopback echo 64 r3 netz_batch
+PASS netz_batch 0.0151
+RUN loopback echo 64 r3 ikcp_batch
+PASS ikcp_batch 0.0151
+RUN loopback echo 64 r4 ikcp_batch
+PASS ikcp_batch 0.0154
+RUN loopback echo 64 r4 netz_batch
+PASS netz_batch 0.0156
+RUN loopback echo 64 r4 ikcp_immediate
+PASS ikcp_immediate 0.0216
+RUN loopback echo 64 r4 netz_immediate
+PASS netz_immediate 0.0215
+RUN loopback echo 64 r5 netz_immediate
+PASS netz_immediate 0.0215
+RUN loopback echo 64 r5 ikcp_immediate
+PASS ikcp_immediate 0.0211
+RUN loopback echo 64 r5 netz_batch
+PASS netz_batch 0.0150
+RUN loopback echo 64 r5 ikcp_batch
+PASS ikcp_batch 0.0152
+RUN loopback echo 64 r6 ikcp_batch
+PASS ikcp_batch 0.0151
+RUN loopback echo 64 r6 netz_batch
+PASS netz_batch 0.0154
+RUN loopback echo 64 r6 ikcp_immediate
+PASS ikcp_immediate 0.0216
+RUN loopback echo 64 r6 netz_immediate
+PASS netz_immediate 0.0215
+RUN loopback echo 64 r7 netz_immediate
+PASS netz_immediate 0.0213
+RUN loopback echo 64 r7 ikcp_immediate
+PASS ikcp_immediate 0.0215
+RUN loopback echo 64 r7 netz_batch
+PASS netz_batch 0.0154
+RUN loopback echo 64 r7 ikcp_batch
+PASS ikcp_batch 0.0154
+RUN loopback echo 64 r8 ikcp_batch
+PASS ikcp_batch 0.0153
+RUN loopback echo 64 r8 netz_batch
+PASS netz_batch 0.0153
+RUN loopback echo 64 r8 ikcp_immediate
+PASS ikcp_immediate 0.0211
+RUN loopback echo 64 r8 netz_immediate
+PASS netz_immediate 0.0212
+RUN loopback echo 64 r9 netz_immediate
+PASS netz_immediate 0.0213
+RUN loopback echo 64 r9 ikcp_immediate
+PASS ikcp_immediate 0.0215
+RUN loopback echo 64 r9 netz_batch
+PASS netz_batch 0.0153
+RUN loopback echo 64 r9 ikcp_batch
+PASS ikcp_batch 0.0153
+RUN loopback echo 64 r10 ikcp_batch
+PASS ikcp_batch 0.0153
+RUN loopback echo 64 r10 netz_batch
+PASS netz_batch 0.0151
+RUN loopback echo 64 r10 ikcp_immediate
+PASS ikcp_immediate 0.0211
+RUN loopback echo 64 r10 netz_immediate
+PASS netz_immediate 0.0213
+RUN loopback echo 64 r11 netz_immediate
+PASS netz_immediate 0.0212
+RUN loopback echo 64 r11 ikcp_immediate
+PASS ikcp_immediate 0.0216
+RUN loopback echo 64 r11 netz_batch
+PASS netz_batch 0.0149
+RUN loopback echo 64 r11 ikcp_batch
+PASS ikcp_batch 0.0156
+RUN loopback echo 64 r12 ikcp_batch
+PASS ikcp_batch 0.0148
+RUN loopback echo 64 r12 netz_batch
+PASS netz_batch 0.0150
+RUN loopback echo 64 r12 ikcp_immediate
+PASS ikcp_immediate 0.0215
+RUN loopback echo 64 r12 netz_immediate
+PASS netz_immediate 0.0225
+RUN loopback echo 64 r13 netz_immediate
+PASS netz_immediate 0.0227
+RUN loopback echo 64 r13 ikcp_immediate
+PASS ikcp_immediate 0.0209
+RUN loopback echo 64 r13 netz_batch
+PASS netz_batch 0.0148
+RUN loopback echo 64 r13 ikcp_batch
+PASS ikcp_batch 0.0150
+RUN loopback echo 64 r14 ikcp_batch
+PASS ikcp_batch 0.0146
+RUN loopback echo 64 r14 netz_batch
+PASS netz_batch 0.0144
+RUN loopback echo 64 r14 ikcp_immediate
+PASS ikcp_immediate 0.0207
+RUN loopback echo 64 r14 netz_immediate
+PASS netz_immediate 0.0206
+RUN loopback echo 64 r15 netz_immediate
+PASS netz_immediate 0.0206
+RUN loopback echo 64 r15 ikcp_immediate
+PASS ikcp_immediate 0.0206
+RUN loopback echo 64 r15 netz_batch
+PASS netz_batch 0.0146
+RUN loopback echo 64 r15 ikcp_batch
+PASS ikcp_batch 0.0146
+RUN loopback echo 64 r16 ikcp_batch
+PASS ikcp_batch 0.0148
+RUN loopback echo 64 r16 netz_batch
+PASS netz_batch 0.0151
+RUN loopback echo 64 r16 ikcp_immediate
+PASS ikcp_immediate 0.0205
+RUN loopback echo 64 r16 netz_immediate
+PASS netz_immediate 0.0206
+RUN loopback echo 1024 r1 netz_immediate
+PASS netz_immediate 0.0212
+RUN loopback echo 1024 r1 ikcp_immediate
+PASS ikcp_immediate 0.0215
+RUN loopback echo 1024 r1 netz_batch
+PASS netz_batch 0.0150
+RUN loopback echo 1024 r1 ikcp_batch
+PASS ikcp_batch 0.0150
+RUN loopback echo 1024 r2 ikcp_batch
+PASS ikcp_batch 0.0149
+RUN loopback echo 1024 r2 netz_batch
+PASS netz_batch 0.0153
+RUN loopback echo 1024 r2 ikcp_immediate
+PASS ikcp_immediate 0.0215
+RUN loopback echo 1024 r2 netz_immediate
+PASS netz_immediate 0.0214
+RUN loopback echo 1024 r3 netz_immediate
+PASS netz_immediate 0.0218
+RUN loopback echo 1024 r3 ikcp_immediate
+PASS ikcp_immediate 0.0217
+RUN loopback echo 1024 r3 netz_batch
+PASS netz_batch 0.0159
+RUN loopback echo 1024 r3 ikcp_batch
+PASS ikcp_batch 0.0156
+RUN loopback echo 1024 r4 ikcp_batch
+PASS ikcp_batch 0.0154
+RUN loopback echo 1024 r4 netz_batch
+PASS netz_batch 0.0160
+RUN loopback echo 1024 r4 ikcp_immediate
+PASS ikcp_immediate 0.0216
+RUN loopback echo 1024 r4 netz_immediate
+PASS netz_immediate 0.0218
+RUN loopback echo 1024 r5 netz_immediate
+PASS netz_immediate 0.0216
+RUN loopback echo 1024 r5 ikcp_immediate
+PASS ikcp_immediate 0.0217
+RUN loopback echo 1024 r5 netz_batch
+PASS netz_batch 0.0159
+RUN loopback echo 1024 r5 ikcp_batch
+PASS ikcp_batch 0.0160
+RUN loopback echo 1024 r6 ikcp_batch
+PASS ikcp_batch 0.0158
+RUN loopback echo 1024 r6 netz_batch
+PASS netz_batch 0.0158
+RUN loopback echo 1024 r6 ikcp_immediate
+PASS ikcp_immediate 0.0214
+RUN loopback echo 1024 r6 netz_immediate
+PASS netz_immediate 0.0215
+RUN loopback echo 1024 r7 netz_immediate
+PASS netz_immediate 0.0213
+RUN loopback echo 1024 r7 ikcp_immediate
+PASS ikcp_immediate 0.0213
+RUN loopback echo 1024 r7 netz_batch
+PASS netz_batch 0.0158
+RUN loopback echo 1024 r7 ikcp_batch
+PASS ikcp_batch 0.0158
+RUN loopback echo 1024 r8 ikcp_batch
+PASS ikcp_batch 0.0159
+RUN loopback echo 1024 r8 netz_batch
+PASS netz_batch 0.0158
+RUN loopback echo 1024 r8 ikcp_immediate
+PASS ikcp_immediate 0.0214
+RUN loopback echo 1024 r8 netz_immediate
+PASS netz_immediate 0.0219
+RUN loopback echo 1024 r9 netz_immediate
+PASS netz_immediate 0.0219
+RUN loopback echo 1024 r9 ikcp_immediate
+PASS ikcp_immediate 0.0218
+RUN loopback echo 1024 r9 netz_batch
+PASS netz_batch 0.0160
+RUN loopback echo 1024 r9 ikcp_batch
+PASS ikcp_batch 0.0163
+RUN loopback echo 1024 r10 ikcp_batch
+PASS ikcp_batch 0.0161
+RUN loopback echo 1024 r10 netz_batch
+PASS netz_batch 0.0162
+RUN loopback echo 1024 r10 ikcp_immediate
+PASS ikcp_immediate 0.0222
+RUN loopback echo 1024 r10 netz_immediate
+PASS netz_immediate 0.0223
+RUN loopback echo 1024 r11 netz_immediate
+PASS netz_immediate 0.0223
+RUN loopback echo 1024 r11 ikcp_immediate
+PASS ikcp_immediate 0.0227
+RUN loopback echo 1024 r11 netz_batch
+PASS netz_batch 0.0162
+RUN loopback echo 1024 r11 ikcp_batch
+PASS ikcp_batch 0.0164
+RUN loopback echo 1024 r12 ikcp_batch
+PASS ikcp_batch 0.0159
+RUN loopback echo 1024 r12 netz_batch
+PASS netz_batch 0.0161
+RUN loopback echo 1024 r12 ikcp_immediate
+PASS ikcp_immediate 0.0216
+RUN loopback echo 1024 r12 netz_immediate
+PASS netz_immediate 0.0215
+RUN loopback echo 1024 r13 netz_immediate
+PASS netz_immediate 0.0217
+RUN loopback echo 1024 r13 ikcp_immediate
+PASS ikcp_immediate 0.0214
+RUN loopback echo 1024 r13 netz_batch
+PASS netz_batch 0.0161
+RUN loopback echo 1024 r13 ikcp_batch
+PASS ikcp_batch 0.0163
+RUN loopback echo 1024 r14 ikcp_batch
+PASS ikcp_batch 0.0164
+RUN loopback echo 1024 r14 netz_batch
+PASS netz_batch 0.0157
+RUN loopback echo 1024 r14 ikcp_immediate
+PASS ikcp_immediate 0.0218
+RUN loopback echo 1024 r14 netz_immediate
+PASS netz_immediate 0.0216
+RUN loopback echo 1024 r15 netz_immediate
+PASS netz_immediate 0.0210
+RUN loopback echo 1024 r15 ikcp_immediate
+PASS ikcp_immediate 0.0215
+RUN loopback echo 1024 r15 netz_batch
+PASS netz_batch 0.0161
+RUN loopback echo 1024 r15 ikcp_batch
+PASS ikcp_batch 0.0159
+RUN loopback echo 1024 r16 ikcp_batch
+PASS ikcp_batch 0.0162
+RUN loopback echo 1024 r16 netz_batch
+PASS netz_batch 0.0163
+RUN loopback echo 1024 r16 ikcp_immediate
+PASS ikcp_immediate 0.0222
+RUN loopback echo 1024 r16 netz_immediate
+PASS netz_immediate 0.0222
+[
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "immediate",
+    "pairs": 16,
+    "netz_median": 0.021346999999999998,
+    "ikcp_median": 0.021240500000000002,
+    "paired_speedup": 0.9986351219371388,
+    "wins": 7,
+    "bootstrap_median_ci95": [
+      0.9764587866768359,
+      1.0076376726989686
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 64,
+    "policy": "batch",
+    "pairs": 16,
+    "netz_median": 0.015134,
+    "ikcp_median": 0.015185500000000001,
+    "paired_speedup": 1.0003586059123541,
+    "wins": 9,
+    "bootstrap_median_ci95": [
+      0.9864172048738266,
+      1.0104497354497355
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "policy": "immediate",
+    "pairs": 16,
+    "netz_median": 0.0216345,
+    "ikcp_median": 0.0215925,
+    "paired_speedup": 1.0001380347205473,
+    "wins": 8,
+    "bootstrap_median_ci95": [
+      0.9941189879188511,
+      1.0072985182160248
+    ]
+  },
+  {
+    "condition": "loopback",
+    "mode": "echo",
+    "payload": 1024,
+    "policy": "batch",
+    "pairs": 16,
+    "netz_median": 0.01594,
+    "ikcp_median": 0.0159035,
+    "paired_speedup": 1.0012062948777154,
+    "wins": 9,
+    "bootstrap_median_ci95": [
+      0.9891088430536423,
+      1.0047480374778424
+    ]
+  }
+]

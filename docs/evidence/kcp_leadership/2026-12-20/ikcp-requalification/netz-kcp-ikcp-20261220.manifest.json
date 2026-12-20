@@ -1,0 +1,8 @@
+{
+  "source_commit": "33f1279562",
+  "binary_sha256": "9fe29bd44dacca57512d8b096fb614db6ac031d3259a5c522e0ce3f02b778766",
+  "build_log": "docs/evidence/kcp_leadership/2026-12-20/ikcp-requalification/logs/release-build.log",
+  "optimize": "ReleaseFast",
+  "ikcp_commit": "b1a7a2101dcbb96017681a500d6b82bbe5a88766",
+  "comparison_transport_sha256": "2fd8af134dab89fcefbe3e1da46f21834dbf536e102fc0caf703019e17c8c3c1"
+}
