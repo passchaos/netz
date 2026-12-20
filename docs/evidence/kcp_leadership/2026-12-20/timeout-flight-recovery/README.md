@@ -108,3 +108,12 @@ zig build test-kcp interop-kcp run-kcp-echo build-kcp-native-peer build-kcp-scal
 taskset -c 1,7,8,9 python3 "$evidence/compare_outage.py" "$baseline" "$candidate" --pairs 16 --cpus 7 8 9 --output "$recovery_out/outage-replay"
 python3 "$evidence/check_bulk.py" "$recovery_out/outage-replay/results.json" --reverse-outage
 ```
+
+## Publication
+
+Commit `9cce6615f7` was pulled, reverified and pushed to
+`kcp-notification-policy`. The post-pull Debug and ReleaseFast runs pass
+419 and 423 tests respectively. Both rebuilt peer images match the fixed
+qualification hashes. Archive rechecks cover 1,368 ReleaseFast transfers
+and 12 diagnostic transfers.
+[Publication receipt](publication.json)
