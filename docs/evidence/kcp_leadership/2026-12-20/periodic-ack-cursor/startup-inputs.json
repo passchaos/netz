@@ -1,0 +1,42 @@
+{
+  "base_commit": "cb5f2c83d699addffe31a3d4b0ef4306e0b5d518",
+  "zig_version": "0.16.0",
+  "probe_optimize": "Debug",
+  "probe_runtime_patch": "--- a/src/kcp/congestion/adaptive.zig\n+++ b/src/kcp/congestion/adaptive.zig\n@@ -56,6 +56,14 @@\n     return k.smoothed_rtt <= min_rtt + margin;\n }\n \n+fn probeGrowth(k: anytype, min_rtt: u32) u32 {\n+    if (!queueFree(k, min_rtt)) return 1;\n+    // Fill a small, measured window in two rounds. Bound the larger step to\n+    // the first ten segments and avoid it after a retransmission.\n+    if (k.cwnd <= 6 and k.stats.timeout_retransmits == 0 and k.stats.fast_retransmits == 0) return 4;\n+    return 2;\n+}\n+\n pub fn delayExit(k: anytype) bool {\n     if (!k.config.congestion_control or !k.rtt_sampled) return false;\n     const min_rtt: u32 = k.minimum_rtt_ms;\n@@ -88,7 +96,7 @@\n         return;\n     }\n     if (s.probing) {\n-        const grow: u32 = if (queueFree(k, min_rtt)) 2 else 1;\n+        const grow = probeGrowth(k, min_rtt);\n         k.cwnd += grow;\n         k.increment += @as(u64, grow) * mss;\n         return;\n",
+  "screen_trials": 160,
+  "screen_pairs_per_condition_and_protocol": 4,
+  "screen_configs": [
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      16
+    ],
+    [
+      8,
+      32
+    ],
+    [
+      10,
+      64
+    ],
+    [
+      10,
+      128
+    ]
+  ],
+  "screen_default_pacing": false,
+  "probe_paired_trials": 128,
+  "probe_pairs_per_condition_and_protocol": 8,
+  "probe_smoke_trials": 32,
+  "diagnostic_trace_from_older_build": true,
+  "release_policy": "rejected probe acceleration",
+  "sha256": {
+    "startup-screen.tar.gz": "8b15871573f2465aca1cd9c20c4c1f16c158aeaf0c99b772dadff7e2b11d071d",
+    "probe-debug.tar.gz": "5e2c91f0d83587cdbfd51c43f7dde04945fabee054ee764a1ef775125bb3711c",
+    "zig-out/bin/netz-kcp-partial-zero-production": "cd12a0693ce93f64b755771f2fdd560ef624ddc19ab9227a92181e0bf5b6d173",
+    "zig-out/cc-trace-debug/bin/netz-kcp-native-peer": "7b55a306f5373175016fdd40fe8f7bfea8c071e1fe72b66d0d8d7401c5141dc4"
+  }
+}

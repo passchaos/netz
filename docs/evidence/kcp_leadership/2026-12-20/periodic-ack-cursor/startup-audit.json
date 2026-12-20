@@ -1,0 +1,86 @@
+{
+  "screen_trials": 160,
+  "probe_paired_trials": 128,
+  "probe_rows": [
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_cc",
+      "throughput_ratio": 0.951355576449314,
+      "ci95": [
+        0.9402480274294736,
+        0.9910089552471362
+      ],
+      "wins": 1
+    },
+    {
+      "condition": "rtt20_rate10",
+      "protocol": "native_fec_cc",
+      "throughput_ratio": 1.036671642829948,
+      "ci95": [
+        1.0011864397927082,
+        1.0729959247058003
+      ],
+      "wins": 6
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_cc",
+      "throughput_ratio": 1.087958546596467,
+      "ci95": [
+        0.9588028403396667,
+        1.1273996176593104
+      ],
+      "wins": 6
+    },
+    {
+      "condition": "rtt20_burst3",
+      "protocol": "native_fec_cc",
+      "throughput_ratio": 1.0271074028363412,
+      "ci95": [
+        0.9851836550567392,
+        1.0398287390789607
+      ],
+      "wins": 6
+    },
+    {
+      "condition": "rtt20",
+      "protocol": "native_cc",
+      "throughput_ratio": 1.021858627529642,
+      "ci95": [
+        1.0160392504792262,
+        1.0618089161128519
+      ],
+      "wins": 7
+    },
+    {
+      "condition": "rtt20",
+      "protocol": "native_fec_cc",
+      "throughput_ratio": 1.0130385077178494,
+      "ci95": [
+        0.9963085313085664,
+        1.0489528379914845
+      ],
+      "wins": 6
+    },
+    {
+      "condition": "rtt20_loss1",
+      "protocol": "native_cc",
+      "throughput_ratio": 1.0486443533537306,
+      "ci95": [
+        0.9481778673854518,
+        1.2794093318001476
+      ],
+      "wins": 5
+    },
+    {
+      "condition": "rtt20_loss1",
+      "protocol": "native_fec_cc",
+      "throughput_ratio": 1.2289190213685037,
+      "ci95": [
+        1.04931119499224,
+        1.2939506167020576
+      ],
+      "wins": 7
+    }
+  ]
+}

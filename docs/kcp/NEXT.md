@@ -1,5 +1,21 @@
 # KCP goal continuation
 
+## Periodic flush ACK cursor checkpoint (2026-12-20)
+
+Periodic flushes now retain the cumulative receive cursor from each queued
+ACK's arrival. With three in-order PUSHes acknowledged in an ACK-only
+datagram, the sender sees cumulative cursors `1, 2, 3`, preserving per-ACK
+RTT samples and progress used by congestion control and FEC. The regression
+exercises both the ACK-only path and a periodic flush that runs one
+millisecond before the ACK deadline.
+
+The four-seed ReleaseFast startup screen found repeated loss recovery at
+10/64 and 10/128 on the 10 Mbit/s link. The eight-pair Debug follow-up with
+faster low-window probing gained FEC throughput on that link
+(`1.037 [1.001, 1.073]`) and lost plain throughput
+(`0.951 [0.940, 0.991]`). The probe experiment is archived with the
+[periodic ACK evidence](../evidence/kcp_leadership/2026-12-20/periodic-ack-cursor/README.md).
+
 ## Clean zero-gap partial-group FEC parity checkpoint (2026-12-20)
 
 Clean-qualified zero-gap partial FEC groups now emit zero parity, while

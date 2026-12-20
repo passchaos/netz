@@ -5,19 +5,14 @@ const state = @import("state.zig");
 const Writer = @import("output.zig").Writer;
 const transmission = @import("flush/transmission.zig");
 const loss = @import("flush/loss.zig");
+const ack = @import("ack.zig");
 
 pub fn flush(k: anytype) !void {
     if (!k.updated) return;
     var writer: Writer = .{};
     var h: wire.Header = .{ .conv = k.conv, .command = .ack, .window = k.unusedWindow(), .unacknowledged = k.receive_next };
-    for (k.acks.items) |ack| {
-        h.sequence = ack.sequence;
-        h.timestamp = ack.timestamp;
-        try writer.append(k, h, &.{});
-    }
     // Retain ACKs until the whole flush succeeds; retry may duplicate ACKs.
-    h.sequence = 0;
-    h.timestamp = 0;
+    try ack.appendPending(k, &writer, h);
     if (k.remote_window == 0) {
         if (k.probe_wait == 0) {
             k.probe_wait = 5000;
@@ -104,7 +99,7 @@ pub fn flush(k: anytype) !void {
         }
     }
     try writer.emit(k);
-    @import("ack.zig").reset(k);
+    ack.reset(k);
     k.probe = 0;
     if (changed) {
         k.ssthresh = @max(2, (k.send_next -% k.send_una) / 2);

@@ -74,20 +74,28 @@ test "batched ACK flush retains per-arrival cumulative progress" {
             self.len = packet.len;
         }
     };
-    var capture: Capture = .{};
-    var s = try kcp.Session.init(a, 42, .{ .ack_flush_threshold = 16, .ack_max_delay_ms = 5 }, .{ .context = &capture, .send = Capture.emit });
-    defer s.deinit();
-    for (0..3) |i| try s.inputAt(&push(@intCast(i)), 10 + @as(u32, @intCast(i)));
-    try std.testing.expectEqual(@as(usize, 3), s.acks.items.len);
-    try std.testing.expectEqual(@as(usize, 0), capture.len);
-    try s.flushAcks();
-    try std.testing.expectEqual(@as(usize, 3 * 24), capture.len);
-    for (0..3) |i| {
-        const header = try kcp.wire.Header.decode(capture.bytes[i * 24 ..][0..24]);
-        try std.testing.expectEqual(kcp.wire.Command.ack, header.command);
-        try std.testing.expectEqual(@as(u32, @intCast(i)), header.sequence);
-        try std.testing.expectEqual(@as(u32, @intCast(i + 1)), header.unacknowledged);
-        try std.testing.expectEqual(@as(u32, 10), header.timestamp);
+    for ([_]bool{ false, true }) |periodic| {
+        var capture: Capture = .{};
+        var s = try kcp.Session.init(a, 42, .{ .interval_ms = 10, .ack_flush_threshold = 16, .ack_max_delay_ms = 10 }, .{ .context = &capture, .send = Capture.emit });
+        defer s.deinit();
+        try s.update(0);
+        for (0..3) |i| try s.inputAt(&push(@intCast(i)), 1 + @as(u32, @intCast(i)));
+        try std.testing.expectEqual(@as(usize, 3), s.acks.items.len);
+        try std.testing.expectEqual(@as(usize, 0), capture.len);
+        if (periodic) {
+            // The ordinary flush runs before the delayed ACK deadline.
+            try s.update(10);
+        } else {
+            try s.flushAcks();
+        }
+        try std.testing.expectEqual(@as(usize, 3 * kcp.wire.overhead), capture.len);
+        for (0..3) |i| {
+            const header = try kcp.wire.Header.decode(capture.bytes[i * kcp.wire.overhead ..][0..kcp.wire.overhead]);
+            try std.testing.expectEqual(kcp.wire.Command.ack, header.command);
+            try std.testing.expectEqual(@as(u32, @intCast(i)), header.sequence);
+            try std.testing.expectEqual(@as(u32, @intCast(i + 1)), header.unacknowledged);
+            try std.testing.expectEqual(@as(u32, 10), header.timestamp);
+        }
     }
 }
 test "failed immediate ACK is retained and retry does not transmit data" {

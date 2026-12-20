@@ -32,6 +32,17 @@ pub fn afterInput(k: anytype) !void {
     if (due(k, k.current)) try flush(k);
 }
 
+/// Record each ACK's arrival cursor in both regular and ACK-only flushes.
+pub fn appendPending(k: anytype, writer: *Writer, header: wire.Header) !void {
+    for (k.acks.items) |item| {
+        var h = header;
+        h.sequence = item.sequence;
+        h.timestamp = item.timestamp;
+        if (item.unacknowledged) |una| h.unacknowledged = una;
+        try writer.append(k, h, &.{});
+    }
+}
+
 pub fn flush(k: anytype) !void {
     if (k.acks.items.len == 0) {
         k.ack_due_at = null;
@@ -40,13 +51,7 @@ pub fn flush(k: anytype) !void {
     }
     var writer: Writer = .{};
     const header: wire.Header = .{ .conv = k.conv, .command = .ack, .window = k.unusedWindow(), .unacknowledged = k.receive_next };
-    for (k.acks.items) |item| {
-        var h = header;
-        h.sequence = item.sequence;
-        h.timestamp = item.timestamp;
-        if (item.unacknowledged) |una| h.unacknowledged = una;
-        try writer.append(k, h, &.{});
-    }
+    try appendPending(k, &writer, header);
     try writer.emit(k);
     reset(k);
 }
