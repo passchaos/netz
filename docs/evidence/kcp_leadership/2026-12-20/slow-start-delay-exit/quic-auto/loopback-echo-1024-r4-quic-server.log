@@ -1,0 +1,2 @@
+{"echo_interval_ms":0}
+{"protocol":"quic","role":"server","mode":"echo","iterations":300,"warmup":30,"payload_bytes":1024,"total_bytes":307200,"checksum":39052980,"elapsed_ns":16401271,"p50_ns":29251,"p99_ns":420996,"sent_bytes":359867,"sent_datagrams":667,"received_bytes":359869,"received_datagrams":667,"kcp_retransmits":0}

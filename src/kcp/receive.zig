@@ -9,8 +9,12 @@ fn grow(k: anytype) void {
     if (!(k.cwnd < k.remote_window)) return;
     const mss = k.mss();
     if (k.cwnd < k.ssthresh) {
-        k.cwnd += 1;
-        k.increment += mss;
+        if (adaptive.delayExit(k)) {
+            adaptive.exitSlowStart(k, mss);
+        } else {
+            k.cwnd += 1;
+            k.increment += mss;
+        }
     } else {
         adaptive.ack(k, mss);
     }

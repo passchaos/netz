@@ -1,0 +1,552 @@
+RUN rtt20_rate10 native_cc r=1 baseline
+PASS 0.976 MiB/s retx=15
+RUN rtt20_rate10 native_cc r=1 candidate
+PASS 1.008 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=2 candidate
+PASS 1.001 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=2 baseline
+PASS 0.965 MiB/s retx=13
+RUN rtt20_rate10 native_cc r=3 baseline
+PASS 0.959 MiB/s retx=16
+RUN rtt20_rate10 native_cc r=3 candidate
+PASS 1.008 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=4 candidate
+PASS 1.002 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=4 baseline
+PASS 0.975 MiB/s retx=14
+RUN rtt20_rate10 native_cc r=5 baseline
+PASS 0.974 MiB/s retx=17
+RUN rtt20_rate10 native_cc r=5 candidate
+PASS 1.013 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=6 candidate
+PASS 1.012 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=6 baseline
+PASS 0.976 MiB/s retx=14
+RUN rtt20_rate10 native_cc r=7 baseline
+PASS 0.985 MiB/s retx=17
+RUN rtt20_rate10 native_cc r=7 candidate
+PASS 1.008 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=8 candidate
+PASS 1.008 MiB/s retx=0
+RUN rtt20_rate10 native_cc r=8 baseline
+PASS 0.980 MiB/s retx=15
+RUN rtt20_rate10 native_fec_cc r=1 baseline
+PASS 0.851 MiB/s retx=29
+RUN rtt20_rate10 native_fec_cc r=1 candidate
+PASS 0.943 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=2 candidate
+PASS 0.937 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=2 baseline
+PASS 0.446 MiB/s retx=31
+RUN rtt20_rate10 native_fec_cc r=3 baseline
+PASS 0.779 MiB/s retx=28
+RUN rtt20_rate10 native_fec_cc r=3 candidate
+PASS 0.936 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=4 candidate
+PASS 0.932 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=4 baseline
+PASS 0.550 MiB/s retx=33
+RUN rtt20_rate10 native_fec_cc r=5 baseline
+PASS 0.384 MiB/s retx=26
+RUN rtt20_rate10 native_fec_cc r=5 candidate
+PASS 0.944 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=6 candidate
+PASS 0.942 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=6 baseline
+PASS 0.493 MiB/s retx=26
+RUN rtt20_rate10 native_fec_cc r=7 baseline
+PASS 0.863 MiB/s retx=28
+RUN rtt20_rate10 native_fec_cc r=7 candidate
+PASS 0.942 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=8 candidate
+PASS 0.936 MiB/s retx=0
+RUN rtt20_rate10 native_fec_cc r=8 baseline
+PASS 0.857 MiB/s retx=29
+RUN rtt20 native_cc r=1 baseline
+PASS 3.833 MiB/s retx=0
+RUN rtt20 native_cc r=1 candidate
+PASS 3.872 MiB/s retx=0
+RUN rtt20 native_cc r=2 candidate
+PASS 3.797 MiB/s retx=0
+RUN rtt20 native_cc r=2 baseline
+PASS 3.858 MiB/s retx=0
+RUN rtt20 native_cc r=3 baseline
+PASS 3.899 MiB/s retx=0
+RUN rtt20 native_cc r=3 candidate
+PASS 3.906 MiB/s retx=0
+RUN rtt20 native_cc r=4 candidate
+PASS 3.820 MiB/s retx=0
+RUN rtt20 native_cc r=4 baseline
+PASS 3.866 MiB/s retx=0
+RUN rtt20 native_cc r=5 baseline
+PASS 3.747 MiB/s retx=0
+RUN rtt20 native_cc r=5 candidate
+PASS 3.870 MiB/s retx=0
+RUN rtt20 native_cc r=6 candidate
+PASS 3.866 MiB/s retx=0
+RUN rtt20 native_cc r=6 baseline
+PASS 3.922 MiB/s retx=0
+RUN rtt20 native_cc r=7 baseline
+PASS 3.710 MiB/s retx=0
+RUN rtt20 native_cc r=7 candidate
+PASS 3.851 MiB/s retx=0
+RUN rtt20 native_cc r=8 candidate
+PASS 3.873 MiB/s retx=0
+RUN rtt20 native_cc r=8 baseline
+PASS 3.810 MiB/s retx=0
+RUN rtt20 native_fec_cc r=1 baseline
+PASS 3.981 MiB/s retx=0
+RUN rtt20 native_fec_cc r=1 candidate
+PASS 3.949 MiB/s retx=0
+RUN rtt20 native_fec_cc r=2 candidate
+PASS 4.035 MiB/s retx=0
+RUN rtt20 native_fec_cc r=2 baseline
+PASS 4.041 MiB/s retx=0
+RUN rtt20 native_fec_cc r=3 baseline
+PASS 4.016 MiB/s retx=0
+RUN rtt20 native_fec_cc r=3 candidate
+PASS 4.046 MiB/s retx=0
+RUN rtt20 native_fec_cc r=4 candidate
+PASS 3.855 MiB/s retx=0
+RUN rtt20 native_fec_cc r=4 baseline
+PASS 3.954 MiB/s retx=0
+RUN rtt20 native_fec_cc r=5 baseline
+PASS 3.991 MiB/s retx=0
+RUN rtt20 native_fec_cc r=5 candidate
+PASS 3.900 MiB/s retx=0
+RUN rtt20 native_fec_cc r=6 candidate
+PASS 3.960 MiB/s retx=0
+RUN rtt20 native_fec_cc r=6 baseline
+PASS 4.022 MiB/s retx=0
+RUN rtt20 native_fec_cc r=7 baseline
+PASS 3.890 MiB/s retx=0
+RUN rtt20 native_fec_cc r=7 candidate
+PASS 3.967 MiB/s retx=0
+RUN rtt20 native_fec_cc r=8 candidate
+PASS 3.953 MiB/s retx=0
+RUN rtt20 native_fec_cc r=8 baseline
+PASS 4.027 MiB/s retx=0
+RUN rtt20_loss1 native_cc r=1 baseline
+PASS 1.434 MiB/s retx=8
+RUN rtt20_loss1 native_cc r=1 candidate
+PASS 1.419 MiB/s retx=7
+RUN rtt20_loss1 native_cc r=2 candidate
+PASS 2.920 MiB/s retx=2
+RUN rtt20_loss1 native_cc r=2 baseline
+PASS 2.881 MiB/s retx=2
+RUN rtt20_loss1 native_cc r=3 baseline
+PASS 3.471 MiB/s retx=9
+RUN rtt20_loss1 native_cc r=3 candidate
+PASS 3.413 MiB/s retx=12
+RUN rtt20_loss1 native_cc r=4 candidate
+PASS 1.491 MiB/s retx=7
+RUN rtt20_loss1 native_cc r=4 baseline
+PASS 1.481 MiB/s retx=7
+RUN rtt20_loss1 native_cc r=5 baseline
+PASS 2.596 MiB/s retx=5
+RUN rtt20_loss1 native_cc r=5 candidate
+PASS 2.605 MiB/s retx=5
+RUN rtt20_loss1 native_cc r=6 candidate
+PASS 3.277 MiB/s retx=1
+RUN rtt20_loss1 native_cc r=6 baseline
+PASS 3.299 MiB/s retx=1
+RUN rtt20_loss1 native_cc r=7 baseline
+PASS 2.543 MiB/s retx=7
+RUN rtt20_loss1 native_cc r=7 candidate
+PASS 2.450 MiB/s retx=6
+RUN rtt20_loss1 native_cc r=8 candidate
+PASS 2.141 MiB/s retx=6
+RUN rtt20_loss1 native_cc r=8 baseline
+PASS 2.139 MiB/s retx=6
+RUN rtt20_loss1 native_fec_cc r=1 baseline
+PASS 1.640 MiB/s retx=5
+RUN rtt20_loss1 native_fec_cc r=1 candidate
+PASS 2.279 MiB/s retx=8
+RUN rtt20_loss1 native_fec_cc r=2 candidate
+PASS 3.840 MiB/s retx=0
+RUN rtt20_loss1 native_fec_cc r=2 baseline
+PASS 3.822 MiB/s retx=0
+RUN rtt20_loss1 native_fec_cc r=3 baseline
+PASS 2.443 MiB/s retx=8
+RUN rtt20_loss1 native_fec_cc r=3 candidate
+PASS 2.746 MiB/s retx=6
+RUN rtt20_loss1 native_fec_cc r=4 candidate
+PASS 2.358 MiB/s retx=7
+RUN rtt20_loss1 native_fec_cc r=4 baseline
+PASS 2.331 MiB/s retx=6
+RUN rtt20_loss1 native_fec_cc r=5 baseline
+PASS 3.142 MiB/s retx=4
+RUN rtt20_loss1 native_fec_cc r=5 candidate
+PASS 3.202 MiB/s retx=3
+RUN rtt20_loss1 native_fec_cc r=6 candidate
+PASS 3.141 MiB/s retx=1
+RUN rtt20_loss1 native_fec_cc r=6 baseline
+PASS 3.266 MiB/s retx=1
+RUN rtt20_loss1 native_fec_cc r=7 baseline
+PASS 2.574 MiB/s retx=3
+RUN rtt20_loss1 native_fec_cc r=7 candidate
+PASS 2.932 MiB/s retx=3
+RUN rtt20_loss1 native_fec_cc r=8 candidate
+PASS 2.472 MiB/s retx=5
+RUN rtt20_loss1 native_fec_cc r=8 baseline
+PASS 2.462 MiB/s retx=4
+RUN rtt20_burst3 native_cc r=1 baseline
+PASS 2.567 MiB/s retx=21
+RUN rtt20_burst3 native_cc r=1 candidate
+PASS 1.739 MiB/s retx=22
+RUN rtt20_burst3 native_cc r=2 candidate
+PASS 1.516 MiB/s retx=15
+RUN rtt20_burst3 native_cc r=2 baseline
+PASS 1.598 MiB/s retx=18
+RUN rtt20_burst3 native_cc r=3 baseline
+PASS 1.771 MiB/s retx=21
+RUN rtt20_burst3 native_cc r=3 candidate
+PASS 1.768 MiB/s retx=25
+RUN rtt20_burst3 native_cc r=4 candidate
+PASS 1.768 MiB/s retx=20
+RUN rtt20_burst3 native_cc r=4 baseline
+PASS 1.303 MiB/s retx=23
+RUN rtt20_burst3 native_cc r=5 baseline
+PASS 1.760 MiB/s retx=19
+RUN rtt20_burst3 native_cc r=5 candidate
+PASS 1.749 MiB/s retx=24
+RUN rtt20_burst3 native_cc r=6 candidate
+PASS 1.764 MiB/s retx=21
+RUN rtt20_burst3 native_cc r=6 baseline
+PASS 1.876 MiB/s retx=18
+RUN rtt20_burst3 native_cc r=7 baseline
+PASS 1.757 MiB/s retx=21
+RUN rtt20_burst3 native_cc r=7 candidate
+PASS 1.789 MiB/s retx=20
+RUN rtt20_burst3 native_cc r=8 candidate
+PASS 2.783 MiB/s retx=16
+RUN rtt20_burst3 native_cc r=8 baseline
+PASS 2.684 MiB/s retx=17
+RUN rtt20_burst3 native_fec_cc r=1 baseline
+PASS 2.895 MiB/s retx=7
+RUN rtt20_burst3 native_fec_cc r=1 candidate
+PASS 2.978 MiB/s retx=7
+RUN rtt20_burst3 native_fec_cc r=2 candidate
+PASS 2.974 MiB/s retx=3
+RUN rtt20_burst3 native_fec_cc r=2 baseline
+PASS 2.952 MiB/s retx=6
+RUN rtt20_burst3 native_fec_cc r=3 baseline
+PASS 1.828 MiB/s retx=10
+RUN rtt20_burst3 native_fec_cc r=3 candidate
+PASS 2.437 MiB/s retx=12
+RUN rtt20_burst3 native_fec_cc r=4 candidate
+PASS 3.050 MiB/s retx=7
+RUN rtt20_burst3 native_fec_cc r=4 baseline
+PASS 2.955 MiB/s retx=3
+RUN rtt20_burst3 native_fec_cc r=5 baseline
+PASS 3.103 MiB/s retx=9
+RUN rtt20_burst3 native_fec_cc r=5 candidate
+PASS 2.993 MiB/s retx=6
+RUN rtt20_burst3 native_fec_cc r=6 candidate
+PASS 2.924 MiB/s retx=13
+RUN rtt20_burst3 native_fec_cc r=6 baseline
+PASS 2.890 MiB/s retx=8
+RUN rtt20_burst3 native_fec_cc r=7 baseline
+PASS 2.875 MiB/s retx=6
+RUN rtt20_burst3 native_fec_cc r=7 candidate
+PASS 2.660 MiB/s retx=6
+RUN rtt20_burst3 native_fec_cc r=8 candidate
+PASS 2.813 MiB/s retx=3
+RUN rtt20_burst3 native_fec_cc r=8 baseline
+PASS 2.665 MiB/s retx=26
+RUN rtt20_reorder5 native_cc r=1 baseline
+PASS 1.352 MiB/s retx=38
+RUN rtt20_reorder5 native_cc r=1 candidate
+PASS 1.047 MiB/s retx=102
+RUN rtt20_reorder5 native_cc r=2 candidate
+PASS 1.088 MiB/s retx=88
+RUN rtt20_reorder5 native_cc r=2 baseline
+PASS 1.159 MiB/s retx=83
+RUN rtt20_reorder5 native_cc r=3 baseline
+PASS 1.087 MiB/s retx=99
+RUN rtt20_reorder5 native_cc r=3 candidate
+PASS 0.908 MiB/s retx=89
+RUN rtt20_reorder5 native_cc r=4 candidate
+PASS 1.095 MiB/s retx=84
+RUN rtt20_reorder5 native_cc r=4 baseline
+PASS 1.433 MiB/s retx=78
+RUN rtt20_reorder5 native_cc r=5 baseline
+PASS 0.849 MiB/s retx=82
+RUN rtt20_reorder5 native_cc r=5 candidate
+PASS 1.247 MiB/s retx=83
+RUN rtt20_reorder5 native_cc r=6 candidate
+PASS 1.168 MiB/s retx=90
+RUN rtt20_reorder5 native_cc r=6 baseline
+PASS 0.833 MiB/s retx=103
+RUN rtt20_reorder5 native_cc r=7 baseline
+PASS 0.963 MiB/s retx=92
+RUN rtt20_reorder5 native_cc r=7 candidate
+PASS 0.994 MiB/s retx=103
+RUN rtt20_reorder5 native_cc r=8 candidate
+PASS 0.937 MiB/s retx=110
+RUN rtt20_reorder5 native_cc r=8 baseline
+PASS 1.059 MiB/s retx=90
+RUN rtt20_reorder5 native_fec_cc r=1 baseline
+PASS 1.917 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=1 candidate
+PASS 1.916 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=2 candidate
+PASS 1.818 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=2 baseline
+PASS 1.757 MiB/s retx=9
+RUN rtt20_reorder5 native_fec_cc r=3 baseline
+PASS 1.919 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=3 candidate
+PASS 1.975 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=4 candidate
+PASS 1.749 MiB/s retx=4
+RUN rtt20_reorder5 native_fec_cc r=4 baseline
+PASS 1.852 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=5 baseline
+PASS 1.534 MiB/s retx=1
+RUN rtt20_reorder5 native_fec_cc r=5 candidate
+PASS 1.900 MiB/s retx=5
+RUN rtt20_reorder5 native_fec_cc r=6 candidate
+PASS 1.989 MiB/s retx=1
+RUN rtt20_reorder5 native_fec_cc r=6 baseline
+PASS 1.839 MiB/s retx=5
+RUN rtt20_reorder5 native_fec_cc r=7 baseline
+PASS 2.116 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=7 candidate
+PASS 1.754 MiB/s retx=1
+RUN rtt20_reorder5 native_fec_cc r=8 candidate
+PASS 1.839 MiB/s retx=0
+RUN rtt20_reorder5 native_fec_cc r=8 baseline
+PASS 1.614 MiB/s retx=5
+[
+  {
+    "condition": "rtt20_rate10",
+    "protocol": "native_cc",
+    "pairs": 8,
+    "paired_speedup": 1.0344842795598215,
+    "wins": 8,
+    "ci95": [
+      1.0278310246708167,
+      1.0395371447697226
+    ],
+    "baseline_mib_s": 0.9756190823951658,
+    "baseline_retx": 15.0,
+    "baseline_wire": 1.1319046020507812,
+    "baseline_cpu_s": 0.0334925,
+    "baseline_rss_kib": 8300.0,
+    "baseline_queue_dropped": 15.0,
+    "candidate_mib_s": 1.0083176340667448,
+    "candidate_retx": 0.0,
+    "candidate_wire": 1.0949687957763672,
+    "candidate_cpu_s": 0.029464499999999998,
+    "candidate_rss_kib": 8152.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20_rate10",
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "paired_speedup": 1.447743165004042,
+    "wins": 8,
+    "ci95": [
+      1.0922194887612973,
+      2.099451752468986
+    ],
+    "baseline_mib_s": 0.6648063144264289,
+    "baseline_retx": 28.5,
+    "baseline_wire": 1.3460884094238281,
+    "baseline_cpu_s": 0.029135499999999995,
+    "baseline_rss_kib": 8394.0,
+    "baseline_queue_dropped": 31.0,
+    "candidate_mib_s": 0.9395404079490025,
+    "candidate_retx": 0.0,
+    "candidate_wire": 1.1867713928222656,
+    "candidate_cpu_s": 0.024576,
+    "candidate_rss_kib": 8196.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20",
+    "protocol": "native_cc",
+    "pairs": 8,
+    "paired_speedup": 1.0059772535059448,
+    "wins": 5,
+    "ci95": [
+      0.9870547103889782,
+      1.0328546487428163
+    ],
+    "baseline_mib_s": 3.845827553394127,
+    "baseline_retx": 0.0,
+    "baseline_wire": 1.087132453918457,
+    "baseline_cpu_s": 0.019351,
+    "baseline_rss_kib": 8240.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 3.867697863558143,
+    "candidate_retx": 0.0,
+    "candidate_wire": 1.0867624282836914,
+    "candidate_cpu_s": 0.019482,
+    "candidate_rss_kib": 8228.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20",
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "paired_speedup": 0.9883734994250832,
+    "wins": 2,
+    "ci95": [
+      0.9771500656430144,
+      1.0075890048685585
+    ],
+    "baseline_mib_s": 4.003561511975411,
+    "baseline_retx": 0.0,
+    "baseline_wire": 1.1723508834838867,
+    "baseline_cpu_s": 0.020683,
+    "baseline_rss_kib": 8238.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 3.95623876798407,
+    "candidate_retx": 0.0,
+    "candidate_wire": 1.171992301940918,
+    "candidate_cpu_s": 0.0207535,
+    "candidate_rss_kib": 8244.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20_loss1",
+    "protocol": "native_cc",
+    "pairs": 8,
+    "paired_speedup": 0.9970474285400537,
+    "wins": 4,
+    "ci95": [
+      0.9833433018724903,
+      1.006905919394164
+    ],
+    "baseline_mib_s": 2.569408684712723,
+    "baseline_retx": 6.5,
+    "baseline_wire": 1.1028423309326172,
+    "baseline_cpu_s": 0.021441,
+    "baseline_rss_kib": 8348.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 2.5273888477268702,
+    "candidate_retx": 6.0,
+    "candidate_wire": 1.1007328033447266,
+    "candidate_cpu_s": 0.020786,
+    "candidate_rss_kib": 8346.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20_loss1",
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "paired_speedup": 1.0152115701138553,
+    "wins": 7,
+    "ci95": [
+      1.0040774197719973,
+      1.1390816565216972
+    ],
+    "baseline_mib_s": 2.5176250966834846,
+    "baseline_retx": 4.0,
+    "baseline_wire": 1.2316980361938477,
+    "baseline_cpu_s": 0.02366,
+    "baseline_rss_kib": 8424.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 2.83885028527967,
+    "candidate_retx": 4.0,
+    "candidate_wire": 1.2419252395629883,
+    "candidate_cpu_s": 0.024746999999999998,
+    "candidate_rss_kib": 8430.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20_burst3",
+    "protocol": "native_cc",
+    "pairs": 8,
+    "paired_speedup": 0.9962090308060005,
+    "wins": 3,
+    "ci95": [
+      0.9401770567109248,
+      1.0370804855358298
+    ],
+    "baseline_mib_s": 1.765422362215929,
+    "baseline_retx": 20.0,
+    "baseline_wire": 1.1345787048339844,
+    "baseline_cpu_s": 0.021808,
+    "baseline_rss_kib": 8380.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 1.766017504569441,
+    "candidate_retx": 20.5,
+    "candidate_wire": 1.1345415115356445,
+    "candidate_cpu_s": 0.021943999999999998,
+    "candidate_rss_kib": 8380.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20_burst3",
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "paired_speedup": 1.0202690864240525,
+    "wins": 6,
+    "ci95": [
+      0.9646013864973657,
+      1.0554621970247147
+    ],
+    "baseline_mib_s": 2.8926839937306164,
+    "baseline_retx": 7.5,
+    "baseline_wire": 1.3527965545654297,
+    "baseline_cpu_s": 0.0223695,
+    "baseline_rss_kib": 8508.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 2.9489872917606927,
+    "candidate_retx": 6.5,
+    "candidate_wire": 1.3396739959716797,
+    "candidate_cpu_s": 0.0217665,
+    "candidate_rss_kib": 8492.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20_reorder5",
+    "protocol": "native_cc",
+    "pairs": 8,
+    "paired_speedup": 0.912106480472641,
+    "wins": 3,
+    "ci95": [
+      0.7743751033445897,
+      1.4019154751625855
+    ],
+    "baseline_mib_s": 1.0729548869214167,
+    "baseline_retx": 86.5,
+    "baseline_wire": 1.3103618621826172,
+    "baseline_cpu_s": 0.026534,
+    "baseline_rss_kib": 8116.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 1.0675088617012236,
+    "candidate_retx": 89.5,
+    "candidate_wire": 1.3189010620117188,
+    "candidate_cpu_s": 0.028587,
+    "candidate_rss_kib": 8110.0,
+    "candidate_queue_dropped": 0.0
+  },
+  {
+    "condition": "rtt20_reorder5",
+    "protocol": "native_fec_cc",
+    "pairs": 8,
+    "paired_speedup": 1.0319115853240342,
+    "wins": 5,
+    "ci95": [
+      0.9445528238770099,
+      1.1390874727919094
+    ],
+    "baseline_mib_s": 1.845628755037858,
+    "baseline_retx": 0.5,
+    "baseline_wire": 1.4289531707763672,
+    "baseline_cpu_s": 0.0249515,
+    "baseline_rss_kib": 8206.0,
+    "baseline_queue_dropped": 0.0,
+    "candidate_mib_s": 1.8695406448152756,
+    "candidate_retx": 0.5,
+    "candidate_wire": 1.4255313873291016,
+    "candidate_cpu_s": 0.024827000000000002,
+    "candidate_rss_kib": 8216.0,
+    "candidate_queue_dropped": 0.0
+  }
+]

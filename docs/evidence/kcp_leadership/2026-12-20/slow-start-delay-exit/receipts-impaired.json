@@ -1,0 +1,24 @@
+[
+  {
+    "stage": "impaired-old-vs-new",
+    "command": [
+      "taskset",
+      "-c",
+      "4,12,13",
+      "/home/passchaos/.venv/bin/python3",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/slow-start-delay-exit/impaired_compare.py",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacing-hot-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-slowstart-production",
+      "--pairs",
+      "8",
+      "--cpus",
+      "12",
+      "13",
+      "4",
+      "--output",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/slow-start-delay-exit/impaired-old-vs-new"
+    ],
+    "driver_exit_code": 0,
+    "check_exit_code": 0
+  }
+]

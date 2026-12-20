@@ -106,6 +106,30 @@ test "adaptive RTO cushion applies only with multiple records in flight" {
     try std.testing.expectEqual(@as(u32, 60), s.rx_rto);
 }
 
+test "slow start exits on sustained queue delay without dropping the window" {
+    var s = try session(allocator);
+    defer s.deinit();
+    const mss = s.mss();
+    s.cwnd = 10;
+    s.ssthresh = 64;
+    s.increment = @as(u64, s.cwnd) * mss;
+    s.rtt_sampled = true;
+    s.minimum_rtt_ms = 20;
+    s.smoothed_rtt = 20;
+    try std.testing.expect(!adaptive.delayExit(&s));
+    s.smoothed_rtt = 40;
+    try std.testing.expect(!adaptive.delayExit(&s));
+    s.smoothed_rtt = 41;
+    try std.testing.expect(adaptive.delayExit(&s));
+    adaptive.exitSlowStart(&s, mss);
+    try std.testing.expectEqual(@as(u32, 10), s.cwnd);
+    try std.testing.expectEqual(@as(u32, 10), s.ssthresh);
+    try std.testing.expect(!adaptive.state(&s).probing);
+    try std.testing.expectEqual(@as(u64, 10) * mss, s.increment);
+    s.smoothed_rtt = 20;
+    try std.testing.expect(!adaptive.delayExit(&s));
+}
+
 test "adaptive state survives capacity and allocating MTU changes" {
     var s = try session(allocator);
     defer s.deinit();

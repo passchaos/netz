@@ -50,6 +50,16 @@ additive state. This replaces the legacy one-segment-per-RTT avoidance growth
 that underutilized long-RTT and bandwidth-limited paths; it does not change
 slow start, the wire format, handshake parameters or startup defaults.
 
+Before slow start reaches its configured threshold, sustained queue delay also
+exits slow start into additive avoidance without dropping the current window:
+with congestion control enabled, a sampled nonzero minimum RTT and smoothed RTT
+above `minimum_rtt + max(4 ms, minimum_rtt)`, the session records
+`ssthresh = cwnd`, disables probing and resets the additive increment to
+`cwnd * mss`. Large configured slow-start windows therefore stop before
+overshooting drop-tail bottlenecks; the standard 1/2 startup still completes
+slow start on its first ACK and is unchanged. See the
+[slow-start delay-exit evidence](../evidence/kcp_leadership/2026-12-20/slow-start-delay-exit/README.md).
+
 A bounded RTO cushion (`smoothed_rtt + 40 ms`) applies only for
 congestion-controlled sessions with more than one record in flight, preventing
 spurious queueing timeouts during probing without delaying single-record

@@ -34,6 +34,18 @@ fn delayThreshold(k: anytype) u32 {
     return @max(@as(u32, 2), min_rtt / 3);
 }
 
+fn slowStartDelayThreshold(k: anytype) u32 {
+    const min_rtt: u32 = k.minimum_rtt_ms;
+    return @max(@as(u32, 4), min_rtt);
+}
+
+fn delayed(k: anytype) bool {
+    if (!k.rtt_sampled) return false;
+    const min_rtt: u32 = k.minimum_rtt_ms;
+    if (min_rtt == 0) return false;
+    return k.smoothed_rtt > min_rtt + delayThreshold(k);
+}
+
 /// Paths with a measurable base RTT and no observed queueing grow threefold
 /// per round trip instead of doubling, so bandwidth-limited links reach their
 /// capacity sooner without changing the configured initial window. Local
@@ -44,6 +56,21 @@ fn queueFree(k: anytype, min_rtt: u32) bool {
     return k.smoothed_rtt <= min_rtt + margin;
 }
 
+pub fn delayExit(k: anytype) bool {
+    if (!k.config.congestion_control or !k.rtt_sampled) return false;
+    const min_rtt: u32 = k.minimum_rtt_ms;
+    if (min_rtt == 0) return false;
+    return k.smoothed_rtt > min_rtt + slowStartDelayThreshold(k);
+}
+
+pub fn exitSlowStart(k: anytype, mss: u32) void {
+    const s = state(k);
+    s.probing = false;
+    s.last_reduce_ms = k.current;
+    k.ssthresh = @max(2, k.cwnd);
+    k.increment = @as(u64, k.cwnd) * mss;
+}
+
 pub fn ack(k: anytype, mss: u32) void {
     const s = state(k);
     if (k.config.congestion_control and k.rtt_sampled and k.send_buffer.items.len > 1) {
@@ -51,8 +78,7 @@ pub fn ack(k: anytype, mss: u32) void {
         if (k.rx_rto < floor) k.rx_rto = floor;
     }
     const min_rtt: u32 = k.minimum_rtt_ms;
-    const delayed = k.rtt_sampled and min_rtt > 0 and k.smoothed_rtt > min_rtt + delayThreshold(k);
-    if (delayed) {
+    if (delayed(k)) {
         if (s.probing) {
             s.probing = false;
             s.last_reduce_ms = k.current;

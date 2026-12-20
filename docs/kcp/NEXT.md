@@ -1,5 +1,31 @@
 # KCP goal continuation
 
+## Delay-based slow-start exit checkpoint (2026-12-20)
+
+Congestion-controlled slow start now exits into additive avoidance when
+smoothed RTT exceeds `minimum_rtt + max(4 ms, minimum_rtt)` with a sampled
+nonzero minimum RTT, recording `ssthresh = cwnd`, disabling probing and keeping
+the current window; standard 1/2 startup behavior, wire format, profiles and
+hot layouts are unchanged. Debug417 and ReleaseFast/official-C421 tests, both
+public echo examples and unchanged layouts pass; independent checkers verify
+zero failures: paired impaired old/new160 (startup10/128 derived pacing),
+QUIC auto312/26 rows and QUIC cap312/26 rows. Paired rate10 improves plain
+1.034 [1.028, 1.040] 8/8 (retransmits 15 -> 0, wire 1.132 -> 1.095, lower CPU)
+and FEC 1.448 [1.092, 2.099] 8/8 (retransmits 28.5 -> 0, wire 1.346 -> 1.187);
+loss1 FEC wins 1.015 [1.004, 1.139] 7/8 while other impaired rows cross
+parity. QUIC auto bulk is 9 wins/1 crossing/2 losses: loopback 3.345x/3.950x,
+RTT20 1.215x/1.240x, burst3 plain 0.997 crossing/FEC 1.547x, loss1
+1.452x/1.764x (7/8), reorder5 3.560x/6.532x, and rate10 improves to
+0.985 [0.978, 0.993] plain and 0.922 [0.916, 0.927] FEC but remains loss;
+auto CPU is 16/10, p50 7/7, p99 4/10, RSS/wire 26/26 losses versus QUIC. Cap
+retains its opt-in high-capacity limits with reorder5 wins 3.855x/3.813x.
+
+Next reduce plain/FEC wire overhead (header and clean partial-group parity),
+close default-startup rate10 and enabled-pacing CPU/tail, and continue
+broader FEC service/loss, lifecycle/platform/security and current-platform
+reference gates in ACCEPTANCE.md. See
+[slow-start delay-exit evidence](../evidence/kcp_leadership/2026-12-20/slow-start-delay-exit/README.md).
+
 ## Pacing hot-path and rate-cache checkpoint (2026-12-20)
 
 Optional pacing now mirrors the reservation bucket into the actual-send budget
