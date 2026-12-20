@@ -1,0 +1,24 @@
+{
+  "functional_commit": "635e08ee4d4b55bf56366163ab7fa82cc019fcec",
+  "branch": "kcp-notification-policy",
+  "debug_tests": 418,
+  "release_tests": 422,
+  "official_c_interop_tests": 4,
+  "public_fec_echo_runs": 2,
+  "postpull_rebuilt_sha256": {
+    "native": "ab592db9a78f08be317061cace4057cce5d5fb83adbcdc103c8f280ab75e2611",
+    "scaling": "fa1af9724eccdc2d6df63390a9bb10275c819e7be50add7ca752c731c613a135"
+  },
+  "verified_transfers": {
+    "native_bulk": 224,
+    "capped_and_reorder_repeat": 192,
+    "rtt20_repeat": 64,
+    "native_scaling": 256,
+    "native_scaling_repeat": 64,
+    "counted_scaling": 64,
+    "quic": 312,
+    "stock_go_scaling": 384
+  },
+  "total_verified_transfers": 1560,
+  "goal_status": "active"
+}

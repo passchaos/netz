@@ -105,3 +105,11 @@ python3 docs/evidence/kcp_leadership/2026-12-20/ack-retirement/check_perf.py zig
 python3 tools/interop/kcp/production/quic/check.py zig-out/kcp-ack-retire/quic/results.json
 python3 tools/interop/kcp/scaling/check.py zig-out/kcp-ack-retire/go-scaling/results.json --qualification
 ```
+
+## Publication
+
+Commit `635e08ee4d` was pulled, reverified and pushed to
+`kcp-notification-policy`. Both rebuilt native benchmark images match
+their qualified binary hashes. The post-pull audit replays 1,560
+completed transfers from the committed archives.
+[Publication receipt](publication.json)
