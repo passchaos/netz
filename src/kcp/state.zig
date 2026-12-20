@@ -62,8 +62,10 @@ pub fn discard(q: *Queue, allocator: std.mem.Allocator, count: usize) void {
     removePrefix(q, count);
 }
 pub fn removePrefix(q: *Queue, count: usize) void {
-    std.mem.copyForwards(Segment, q.items[0 .. q.items.len - count], q.items[count..]);
-    q.items.len -= count;
+    if (count == 0) return;
+    const tail = q.items[count..];
+    @memmove(q.items[0..tail.len], tail);
+    q.items.len = tail.len;
 }
 pub fn release(q: *Queue, allocator: std.mem.Allocator) void {
     discard(q, allocator, q.items.len);

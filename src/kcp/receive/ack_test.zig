@@ -123,6 +123,24 @@ test "valid ACK samples before cumulative UNA retires its matching segment" {
     try std.testing.expectEqualDeep(before, Estimate.get(&s));
     try std.testing.expectEqual(@as(usize, 0), s.pendingSend());
 }
+test "combined cumulative and selective ACK retirement preserves holes across sequence wrap" {
+    for ([_]u32{ 0xffffffff, 0 }) |selected| {
+        var output: Output = .{};
+        var s = try output.init();
+        defer s.deinit();
+        s.send_next = 0xfffffffd;
+        s.send_una = s.send_next;
+        for (0..5) |_| try s.send(payload);
+        try s.update(10);
+        try s.inputAt(&ack(selected, 0xffffffff, 10), 30);
+        try std.testing.expectEqual(@as(usize, 2), s.pendingSend());
+        const first = if (selected == 0) @as(u32, 0xffffffff) else 0;
+        try std.testing.expectEqual(first, s.send_una);
+        try std.testing.expectEqual(first, s.send_buffer.items[0].sequence);
+        try std.testing.expectEqual(@as(u32, 1), s.send_buffer.items[1].sequence);
+        try std.testing.expectEqual(@as(u32, 20), s.smoothed_rtt);
+    }
+}
 test "ACK membership and RTT remain valid across sequence and clock wrap" {
     var output: Output = .{};
     var s = try output.init();

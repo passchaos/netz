@@ -1,0 +1,27 @@
+Build Summary: 13/13 steps succeeded
+build-kcp-native-peer success
++- install netz-kcp-native-peer success
+   +- compile exe netz-kcp-native-peer ReleaseFast native success 4m MaxRSS:1G
+      +- options success
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S success
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native success 288ms MaxRSS:107M
+      +- WriteFile success
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native success 610ms MaxRSS:117M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options success
+build-kcp-scaling-peer success
++- install netz-kcp-scaling-peer success
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native success 4m MaxRSS:1G
+      +- options (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)

@@ -1,5 +1,23 @@
 # KCP goal continuation
 
+## ACK send queue retirement checkpoint (2026-12-20)
+
+Duplicate ACKs and window advertisements without cumulative progress skip
+the send-buffer copy. An adjacent selective ACK shares the cumulative
+retirement and the wraparound test checks the exact remaining order, UNA
+and the RTT sample. In eight ReleaseFast pairs with 255 segments outstanding,
+the duplicate-ACK fixture used 14.1% of baseline user instructions. Four
+N256 real-UDP instruction intervals crossed parity.
+
+Bulk, shared/isolated scaling and targeted 16-pair repeats retain the
+initial tail and CPU costs in the evidence. The default QUIC matrix
+verified 312 transfers. Ten bulk rows win and the two 10 Mbit/s rows
+remain at 0.809 plain and 0.732 FEC. The relay trace exposes unused
+serialization time during startup and, in some 2 MiB runs, after a
+retransmission. The fractional-RTT experiment was withdrawn after the
+2 MiB rate10 FEC throughput loss.
+[ACK retirement evidence](../evidence/kcp_leadership/2026-12-20/ack-retirement/README.md)
+
 ## Periodic flush ACK cursor checkpoint (2026-12-20)
 
 Periodic flushes now retain the cumulative receive cursor from each queued

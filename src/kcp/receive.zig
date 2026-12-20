@@ -67,19 +67,16 @@ pub fn input(k: anytype, packet: []const u8) !u32 {
         const data = packet[offset + wire.overhead ..][0..h.length];
         const before_segment = k.send_una;
         k.remote_window = h.window;
-        const receipt = acknowledgments.observe(k, h, sent_end);
-        state.discard(&k.send_buffer, k.allocator, receipt.prefix);
-        state.shrink(k);
+        const ack_signal = acknowledgments.apply(k, h, sent_end);
         switch (h.command) {
             .ack => {
-                acknowledgments.consume(k, h, receipt);
                 if (only_acks) {
-                    if (receipt.signal) markFastAck(k, h.sequence, h.timestamp);
+                    if (ack_signal) markFastAck(k, h.sequence, h.timestamp);
                     if (wire.diff(k.send_una, before_segment) > 0) {
                         events += 1;
                         grow(k);
                     }
-                } else if (receipt.signal and (max_ack == null or
+                } else if (ack_signal and (max_ack == null or
                     (wire.diff(h.sequence, max_ack.?) > 0 and wire.diff(h.timestamp, latest_timestamp) > 0)))
                 {
                     max_ack = h.sequence;

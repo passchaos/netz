@@ -1,0 +1,42 @@
+"""Audit ACK retirement bulk pairs against the original peer logs."""
+import argparse
+import hashlib
+import itertools
+import json
+from pathlib import Path
+
+from compare_bulk import PROTOCOLS, summary
+from benchmark import expected_checksum, record
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('results', type=Path)
+args = parser.parse_args()
+result = json.loads(args.results.read_text())
+assert not result['failures'] and result['pairs'] >= 8
+for binary in result['binaries'].values():
+    assert hashlib.sha256(Path(binary['path']).read_bytes()).hexdigest() == binary['sha256']
+expected = set(itertools.product(
+    map(tuple, result['cases']), PROTOCOLS, range(1, result['pairs'] + 1), result['binaries']))
+checksums = {size: expected_checksum('bulk', 1, 32768, size, 0) for _, size in result['cases']}
+actual = set()
+for trial in result['trials']:
+    condition, size, protocol, pair, label = (trial[key] for key in ('condition', 'size', 'protocol', 'pair', 'version'))
+    identity = ((condition, size), protocol, pair, label)
+    assert identity in expected and identity not in actual, identity
+    actual.add(identity)
+    for role in ('server', 'client'):
+        path = args.results.parent / str(size) / label / f'{condition}-bulk-32768-r{pair}-{protocol}-{role}.log'
+        peer = record(path)
+        assert peer == trial['records'][role]
+        assert (peer['total_bytes'], peer['checksum'], peer['role'], peer['protocol']) == (
+            size, checksums[size], role, protocol), path
+        receipt = trial['resources'][role]
+        assert receipt['exit_code'] == 0 and receipt['rss_samples'] > 0
+        fields = [json.loads(line) for line in path.read_text().splitlines() if line.startswith('{')]
+        assert [row['congestion_startup'] for row in fields if 'congestion_startup' in row] == [
+            dict(initial_window=1, slow_start_threshold=2, verified_connections=1)], path
+        assert [row['pacing']['enabled'] for row in fields if 'pacing' in row] == [False], path
+    nanos = trial['records']['client']['elapsed_ns']
+    assert nanos > 0 and abs(size * 1e9 / nanos / 1048576 - trial['throughput_mib_s']) < 1e-9
+assert actual == expected and result['summary'] == summary(result['trials'])
+print(json.dumps(dict(verified_transfers=len(actual), paired_rows=len(result['summary'])), indent=2))
