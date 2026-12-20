@@ -49,5 +49,10 @@ lifecycle/platform and current-platform reference qualification in
 
 ## Publication verification
 
-The checkpoint commit will be recorded here after the required
-commit/pull/reverify/push sequence.
+The checkpoint commit `ecdccdf306` was pulled (already up to date), reverified
+after pull with Debug 407/407 plus public echo
+(`postpull-verify-debug.log`), ReleaseFast/official-C 411/411 plus public echo
+(`postpull-verify-release.log`), unchanged hot layouts
+(`postpull-layout.log`, `postpull-layout-audit.json`), and pushed.
+`postpull-receipts.json` and `publication.json` record the complete receipt;
+`git-pull.log` and `git-push.log` retain the remote branch sequence.

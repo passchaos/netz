@@ -1,0 +1,34 @@
+{
+  "functional_commit": "ecdccdf306",
+  "branch": "kcp-notification-policy",
+  "debug_tests": 407,
+  "release_tests": 411,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "new_tests": 1,
+  "test_only": true,
+  "production_source_changed": false,
+  "wire_format_changed": false,
+  "fec_default_config_changed": false,
+  "startup_default_changed": false,
+  "pacing_default_changed": false,
+  "hot_layouts_unchanged": true,
+  "hot_layout_sizes": {
+    "Peer": 4992,
+    "Owner": 880,
+    "Encoder": 184,
+    "Context": 3584,
+    "Node": 64,
+    "Registry": 48
+  },
+  "postpull": {
+    "commit": "ecdccdf306",
+    "checks": {
+      "debug": 0,
+      "release": 0,
+      "layout": 0
+    }
+  },
+  "industry_leadership_claim": false,
+  "full_goal_status": "active"
+}
