@@ -228,16 +228,18 @@ and packet encoding; applications can adapt them using their own link policy.
 
 Production FEC sessions enable clean-link adaptive parity. After 32
 authenticated cumulative ACK progress events and a fresh receiver report with
-zero or one gap, clean full 10-data groups emit one retention-releasing parity
-and clean partial groups use the nearest configured parity ratio, including
-groups with multiple unacknowledged records. Report queries start after half
+zero or one gap, clean full 10-data groups emit zero parity because the
+receiver knows the configured data-shard count and compacts the group once all
+systematic shards arrive; clean partial groups emit one retention-releasing
+parity that announces their real data count. Report queries start after half
 that progress window (16 events) so the fresh report is ready when full
 qualification completes; adaptation still requires all 32 events. A separate
 bounded clean report survives pending refresh queries; retransmission,
 multi-gap reports, age or idle expiry restore the configured full parity.
-Acknowledged groups retain one parity, while raw encoders and
+Acknowledged non-clean groups retain one parity, while raw encoders and
 unqualified/lossy/stale groups keep full configured parity. This adaptation
 preserves FEC packet framing and negotiated profiles; the
+[fec-zero-full qualification](../evidence/kcp_leadership/2026-12-20/fec-zero-full/README.md),
 [queue-free probing qualification](../evidence/kcp_leadership/2026-12-20/queue-free-probing/README.md)
 and
 [clean-link FEC qualification](../evidence/kcp_leadership/2026-12-20/fec-clean-adaptation/README.md)

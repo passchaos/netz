@@ -1,0 +1,8 @@
+{"echo_interval_ms":0}
+{"notification_policy":"broadcast"}
+{"datagram_workload":false}
+{"congestion_startup":{"initial_window":1,"slow_start_threshold":2,"verified_connections":1}}
+{"pacing":{"enabled":false,"max_bytes_per_second":0,"burst_packets":10,"queue_packets":64,"max_queue_delay_ms":10,"verified_connections":1}}
+{"datagram_capability":false}
+{"fec_policy":null}
+{"protocol":"native_immediate","role":"server","mode":"echo","iterations":300,"warmup":30,"payload_bytes":64,"total_bytes":19200,"checksum":2160180,"elapsed_ns":12331375,"p50_ns":19370,"p99_ns":690183,"sent_bytes":59424,"sent_datagrams":668,"received_bytes":59302,"received_datagrams":667,"kcp_retransmits":0}

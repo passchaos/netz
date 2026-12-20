@@ -92,20 +92,9 @@ fn runCase(count: usize, qualification: Qualification, expected_parity: usize) !
     try std.testing.expectEqual(@as(usize, 0), encoder.count);
     try std.testing.expectEqual(@as(u32, 1), encoder.group);
 }
-test "qualified clean and single-gap partial groups scale parity with the configured ratio" {
-    try runCase(1, .qualified, 1);
-    try runCase(2, .qualified, 1);
-    try runCase(3, .qualified, 1);
-    try runCase(4, .qualified, 1);
-    try runCase(5, .qualified, 2);
-    try runCase(6, .qualified, 2);
-    try runCase(7, .qualified, 2);
-    try runCase(8, .qualified, 2);
-    try runCase(9, .qualified, 3);
-    try runCase(1, .single_gap, 1);
-    try runCase(4, .single_gap, 1);
-    try runCase(5, .single_gap, 2);
-    try runCase(9, .single_gap, 3);
+test "qualified clean and single-gap partial groups emit one retention parity" {
+    for (1..10) |count| try runCase(count, .qualified, 1);
+    for ([_]usize{ 1, 4, 5, 9 }) |count| try runCase(count, .single_gap, 1);
 }
 test "qualified clean full groups reduce parity while gaps and raw retain full parity" {
     var bytes: [wire.overhead]u8 = undefined;
@@ -137,13 +126,32 @@ test "qualified clean full groups reduce parity while gaps and raw retain full p
             else => {},
         }
         for (0..10) |i| try encoder.push(record(&bytes, @intCast(i + 1)), 0);
-        const expected_parity: usize = if (qualification == .qualified or qualification == .multiple_missing) 1 else 3;
+        const clean = qualification == .qualified or qualification == .multiple_missing;
+        const expected_parity: usize = if (clean) 0 else 3;
         try std.testing.expectEqual(@as(usize, 10 + expected_parity), capture.packets.items.len);
         try std.testing.expectEqual(@as(usize, 0), encoder.count);
         try std.testing.expectEqual(@as(u32, 1), encoder.group);
-        const parity = try packet.Header.decode(capture.packets.items[10]);
-        try std.testing.expectEqual(@as(u8, 10), parity.real_data);
-        try std.testing.expectEqual(@as(u8, 10), parity.index);
+        if (clean) {
+            var decoder = try Decoder.init(a, .{ .max_payload = 64, .max_shards = 13 });
+            defer decoder.deinit();
+            var delivered: usize = 0;
+            const Delivery = struct {
+                count: *usize,
+                fn accept(context: ?*anyopaque, _: []const u8, recovered: bool) !void {
+                    const self: *@This() = @ptrCast(@alignCast(context.?));
+                    if (!recovered) self.count.* += 1;
+                }
+            };
+            var delivery = Delivery{ .count = &delivered };
+            const callback = @import("../decoder.zig").Delivery{ .context = &delivery, .receive = Delivery.accept };
+            for (capture.packets.items) |frame| _ = try decoder.push(frame, 0, callback);
+            try std.testing.expectEqual(@as(usize, 10), delivered);
+            try std.testing.expectEqual(@as(usize, 0), decoder.retained_bytes);
+        } else {
+            const parity = try packet.Header.decode(capture.packets.items[10]);
+            try std.testing.expectEqual(@as(u8, 10), parity.real_data);
+            try std.testing.expectEqual(@as(u8, 10), parity.index);
+        }
     }
 }
 test "unqualified, multi-gap, stale and raw partial groups retain full parity" {
@@ -153,9 +161,10 @@ test "unqualified, multi-gap, stale and raw partial groups retain full parity" {
     try runCase(1, .raw, 3);
     try runCase(2, .short_clean, 3);
 }
-test "qualified clean partial groups with multiple unacknowledged records scale parity" {
+test "qualified clean partial groups with multiple unacknowledged records emit one parity" {
     try runCase(4, .multiple_missing, 1);
-    try runCase(5, .multiple_missing, 2);
+    try runCase(5, .multiple_missing, 1);
+    try runCase(9, .multiple_missing, 1);
 }
 test "acknowledged partial groups keep one retention-releasing parity" {
     try runCase(1, .delivered, 1);

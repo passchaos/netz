@@ -53,18 +53,16 @@ pub fn partialEligible(self: *const Encoder, state: *align(1) const policy.State
     const prefix = state.acknowledged.prefix orelse return false;
     return state.feedback.partialReady(prefix, now_ms);
 }
-fn proportionalLimit(self: *const Encoder) u8 {
-    const data: usize = self.config.data_shards;
-    const parity: usize = self.config.parity_shards;
-    const scaled = (@as(usize, self.count) * parity + data / 2) / data;
-    return @intCast(@min(parity, @max(1, scaled)));
-}
 fn plannedLimit(self: *const Encoder, state: *align(1) const policy.State, adaptive: bool) u8 {
-    if (state.acknowledged.delivered()) return 1;
     if (adaptive and state.partial.enabled) {
-        if (self.count == self.config.data_shards) return 1;
-        return proportionalLimit(self);
+        // A clean full group is self-delimiting: the receiver knows the
+        // configured data-shard count and compacts the group as soon as all
+        // systematic shards arrive. Partial groups still need one parity to
+        // announce their real size and release receiver storage promptly.
+        if (self.count == self.config.data_shards) return 0;
+        return 1;
     }
+    if (state.acknowledged.delivered()) return 1;
     return self.config.parity_shards;
 }
 fn prepare(self: *Encoder, state: *align(1) policy.State, limit: u8) !void {
@@ -106,7 +104,10 @@ fn finishLimit(self: *Encoder, state: *align(1) policy.State, adaptive: bool) !v
     state.defer_at = null;
     const emit_parity = self.parity_ready or enabled(self, state);
     if (emit_parity) {
-        if (!self.parity_ready) try prepare(self, state, plannedLimit(self, state, adaptive));
+        if (!self.parity_ready) {
+            const limit = plannedLimit(self, state, adaptive);
+            if (limit > 0) try prepare(self, state, limit);
+        }
         while (self.parity_cursor < state.parity_limit) {
             const row = self.parity_cursor;
             const index = self.config.data_shards + row;

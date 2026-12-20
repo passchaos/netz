@@ -1,5 +1,25 @@
 # KCP goal continuation
 
+## Zero clean full-group FEC parity checkpoint (2026-12-20)
+
+Clean full 10-data FEC groups now emit zero parity (receiver compacts on all
+systematic shards) and clean partial groups emit one retention-releasing
+parity; raw/unqualified/loss/stale paths retain configured full parity.
+Debug412, ReleaseFast/official-C416, public echo and unchanged layouts pass;
+independent checkers verify QUIC 312/26, production 448/28 and scaling 384/32
+with zero failures. Production FEC wire drops to 1.167-1.175 loopback, 1.268
+RTT20/cc and 1.277 loss1/cc versus Go 1.428-1.447; bulk is 11 wins/0 losses/1
+crossing (93/96 pair wins), CPU/RSS 28/28, echo p50 15/16, p99 14/16, wire
+20/28. QUIC FEC wire improves to loopback 1.182, RTT20 1.268, loss1 1.277 and
+rate10 1.176; rate10 FEC ratio improves from 0.692 to 0.738 but remains a
+loss (plain 0.821). Scaling is 29 wins/0 losses/3 crossing (244/256 pair wins,
+p50/CPU/RSS 32/32, p99 31/32, wire 16/32, all 16 FEC wire rows lower).
+
+Next close QUIC rate10 plain/FEC and plain echo wire, reduce production
+crossing/echo p50-p99 and scaling small-N crossings/p99, expand FEC service/loss
+matrix, reduce enabled-pacing CPU/tail, and continue expanded security/
+lifecycle/platform gates in ACCEPTANCE.md.
+
 ## Expanded security and platform qualification checkpoint (2026-12-20)
 
 Real authenticated UDP tests verify tampered ACK/close/OOB records (FEC
