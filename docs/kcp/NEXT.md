@@ -1,5 +1,18 @@
 # KCP goal continuation
 
+## Expanded security and platform qualification checkpoint (2026-12-20)
+
+Real authenticated UDP tests verify tampered ACK/close/OOB records (FEC
+off/on) preserve peer state and delivery, wrong-source authenticated records
+are rejected before delivery, runtime authentication-failure budget 2 rejects
+subsequent records, Linux loopback interface binding works by name/index with
+FEC off/on and missing interfaces reject, and IPv6 wildcard FEC lifecycle
+completes. Debug412, ReleaseFast/official-C416, public echo and unchanged
+layouts pass; test-only checkpoint with no production source/wire/profile/
+default change. Remaining gates: QUIC rate10 plain/FEC and plain echo wire,
+enabled-pacing CPU/tail, broader FEC service/loss matrix and further expanded
+security/lifecycle/platform qualification.
+
 ## Current official ikcp reference requalification checkpoint (2026-12-20)
 
 The official ikcp comparison harness now compiles with the shared OOB-capable

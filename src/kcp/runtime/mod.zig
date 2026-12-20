@@ -22,6 +22,8 @@ test {
     _ = @import("boundary_test.zig");
     _ = @import("configuration_test.zig");
     _ = @import("security_test.zig");
+    _ = @import("security_matrix_test.zig");
+    _ = @import("platform_test.zig");
     _ = @import("reconnect_test.zig");
     _ = @import("concurrency_test.zig");
     _ = @import("lifecycle_test.zig");
