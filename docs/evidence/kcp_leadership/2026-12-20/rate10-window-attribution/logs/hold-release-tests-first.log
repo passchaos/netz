@@ -1,0 +1,35 @@
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+test-kcp
++- run test 423 pass, 1 fail (424 total)
+error: 'kcp.runtime.protection.service_test.test.default FEC service reduces clean parity, restores full parity after loss and recovers data' failed without output
+failed command: ./.zig-cache/o/a39958e6db19ea7fa604676a940b0c46/test --cache-dir=./.zig-cache --seed=0xda73d81c --listen=-
+
+Build Summary: 11/13 steps succeeded (1 failed); 423/424 tests passed (1 failed)
+test-kcp transitive failure
++- run test 423 pass, 1 fail (424 total)
+   +- compile test ReleaseFast native success 4m MaxRSS:1G
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 9ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 14ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 3ms
+   +- compile exe netz-kcp-echo ReleaseFast native success 4m MaxRSS:1G
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bff65547459040fe5317c77fa635371d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xda73d81c -Zf1f9dcf3e25fdb2e test-kcp run-kcp-echo -Doptimize=ReleaseFast -j2 --prefix zig-out/kcp-rate10-window-attribution/hold-release --summary all

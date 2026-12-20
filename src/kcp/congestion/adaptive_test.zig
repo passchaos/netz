@@ -106,20 +106,20 @@ test "adaptive congestion probes at low delay and holds on queue delay" {
     s.smoothed_rtt = 30;
     s.current = 120;
     adaptive.ack(&s, mss);
-    try std.testing.expectEqual(@as(u32, 7), s.cwnd);
+    try std.testing.expectEqual(@as(u32, 8), s.cwnd);
     try std.testing.expect(!adaptive.state(&s).probing);
-    try std.testing.expectEqual(@as(u64, 7) * mss, s.increment);
+    try std.testing.expectEqual(@as(u64, 8) * mss, s.increment);
 
     s.current = 140;
     adaptive.ack(&s, mss);
-    try std.testing.expectEqual(@as(u32, 7), s.cwnd);
-    try std.testing.expectEqual(@as(u64, 7) * mss, s.increment);
+    try std.testing.expectEqual(@as(u32, 8), s.cwnd);
+    try std.testing.expectEqual(@as(u64, 8) * mss, s.increment);
 
     s.smoothed_rtt = 20;
     s.current = 160;
     adaptive.ack(&s, mss);
-    try std.testing.expectEqual(@as(u32, 7), s.cwnd);
-    try std.testing.expect(s.increment > @as(u64, 7) * mss);
+    try std.testing.expectEqual(@as(u32, 8), s.cwnd);
+    try std.testing.expect(s.increment > @as(u64, 8) * mss);
 }
 
 test "adaptive probing accelerates only on queue-free measurable paths" {

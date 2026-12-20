@@ -43,12 +43,14 @@ a minimum RTT of at least 5 ms that remain queue-free (smoothed RTT within
 `max(1 ms, minimum_rtt / 10)` of the minimum) add two additional segments per
 ACK, growing threefold per round trip so the standard 1/2 startup still reaches
 capacity promptly. When queue delay crosses the delay bound, the first
-observation disables probing and reduces the window by one eighth; the window
-is held while delay persists and returns to conservative additive growth once
-the path drains. Fast/timeout loss recovery keeps its existing reductions and
-additive state. This replaces the legacy one-segment-per-RTT avoidance growth
+observation disables probing and resets the additive credit to the current
+window. The sender holds that window while delay persists and resumes
+conservative additive growth once the path drains. Fast/timeout loss recovery
+keeps its existing reductions and additive state. This replaces the legacy
+one-segment-per-RTT avoidance growth
 that underutilized long-RTT and bandwidth-limited paths; it does not change
 slow start, the wire format, handshake parameters or startup defaults.
+[Capped-link trace and paired evidence](../evidence/kcp_leadership/2026-12-20/rate10-window-attribution/README.md)
 
 Before slow start reaches its configured threshold, sustained queue delay also
 exits slow start into additive avoidance without dropping the current window:

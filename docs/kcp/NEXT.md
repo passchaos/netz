@@ -1,5 +1,20 @@
 # KCP goal continuation
 
+## Hold the congestion window when delay ends probing (2026-12-20)
+
+The first delay crossing ends probing and holds the current congestion
+window. The 16-pair repeat shows capped FEC throughput ratios of
+`1.034 [1.010, 1.055]` at 512 KiB and `1.024 [1.010, 1.055]` at 2 MiB.
+The plain capped rows and both ordinary RTT20 rows cross parity in the
+repeat. Default 10 Mbit/s bulk remains at 0.830 plain and 0.753 FEC
+against fixed QUIC. [Trace and qualification](../evidence/kcp_leadership/2026-12-20/rate10-window-attribution/README.md)
+
+The 2 MiB relay traces show that queued KCP senders exhaust congestion
+credit during the longer idle intervals. Shorter gaps account for much
+of the idle time after startup. Test flight-level delivery sampling and
+pacing against burst formation, measuring admission and ACK timing at
+sub-millisecond resolution. Include competing traffic and both FEC modes.
+
 ## FEC receiver-report scheduling experiments (2026-12-20)
 
 Sending the first FEC report query before the next queued PUSH reduced

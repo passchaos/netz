@@ -3,7 +3,7 @@
 //! KCP's legacy additive avoidance grows one segment per RTT, which leaves
 //! bandwidth-limited and long-RTT paths underutilized. After the configured
 //! slow-start threshold this state probes with slow-start-like growth while
-//! the smoothed RTT stays near the path minimum, then backs off once and holds
+//! the smoothed RTT stays near the path minimum, then holds the window
 //! while queue delay persists, returning to conservative additive probing.
 //! Measurable paths that remain queue-free accelerate to threefold growth per
 //! round trip so a small configured initial window still reaches capacity
@@ -107,7 +107,6 @@ pub fn ack(k: anytype, mss: u32) void {
         if (s.probing) {
             s.probing = false;
             s.last_reduce_ms = k.current;
-            k.cwnd = @max(2, k.cwnd -| @max(1, k.cwnd / 8));
             k.increment = @as(u64, k.cwnd) * mss;
         }
         return;

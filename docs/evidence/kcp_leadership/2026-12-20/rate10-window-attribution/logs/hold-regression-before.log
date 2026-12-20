@@ -1,0 +1,31 @@
+test-kcp
++- run test 12 pass, 1 fail (13 total)
+kcp/congestion/adaptive_test.zig:109:5: 0x13fc4db in test.adaptive congestion probes at low delay and holds on queue delay (test)
+    try std.testing.expectEqual(@as(u32, 8), s.cwnd);
+    ^
+error: 'kcp.congestion.adaptive_test.test.adaptive congestion probes at low delay and holds on queue delay' failed:
+       expected 8, found 7
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x13fbd0f in expectEqualInner__anon_42799 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x13fc443 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/.netz-rate10-window-attribution.bQK1Qw/src/
+failed command: ./.zig-cache/o/9d42fcea9f27d9a438340996e518933c/test --cache-dir=./.zig-cache --seed=0x3a7ad649 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 12/13 tests passed (1 failed)
+test-kcp transitive failure
++- run test 12 pass, 1 fail (13 total)
+   +- compile test Debug native success 4s MaxRSS:617M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 39ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 20ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/e2bf216de3a07d8cb214e762923c25ab/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/.netz-rate10-window-attribution.bQK1Qw .zig-cache /home/passchaos/.cache/zig --seed 0x3a7ad649 -Z431776e1dd4de099 test-kcp -Dtest-filter=adaptive congestion probes at low delay -Doptimize=Debug -j2 --summary all

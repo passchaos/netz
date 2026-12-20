@@ -1,0 +1,27 @@
+--- a/tools/interop/kcp/benchmark.py
++++ b/tools/interop/kcp/benchmark.py
+@@ -46,6 +46,7 @@
+         self.shared_bandwidth = shared_bandwidth
+         self.queued = [0, 0]
+         self.peak_queued = 0
++        self.timeline = []
+         self.queue_dropped = [0, 0]
+         self.burst_dropped = [0, 0]
+ 
+@@ -87,6 +88,7 @@
+                     lane = 0 if self.shared_bandwidth else direction
+                     when = max(now, departures[lane]) + len(data) / self.bandwidth
+                     departures[lane] = when
++                self.timeline.append((now, when, direction, len(data)))
+                 when += self.delay
+                 if self.reorder:
+                     when += self.rng[direction].random() * self.reorder
+@@ -264,6 +266,8 @@
+                          "burst_every": relay.burst_every, "burst_length": relay.burst_length, "burst_phase": relay.burst_phase,
+                          "reorder_ms": relay.reorder * 1000, "shared_bandwidth": relay.shared_bandwidth},
+             "throughput_mib_s": total * 1e9 / client["elapsed_ns"] / 1048576 if mode == "bulk" else None}
++    if relay:
++        result["relay_timeline"] = relay.timeline
+     if require_fec_policy or native_fec_policy is not None or any(policy is not None for policy in policies.values()):
+         result['fec_policies'] = policies
+     return result

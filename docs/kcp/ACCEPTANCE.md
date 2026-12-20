@@ -1249,3 +1249,22 @@ production crossing/echo p99, scaling small-N crossings/p99, enabled-pacing
 CPU/tail, broader FEC service/loss matrix and expanded lifecycle/platform/
 security and current-platform reference gates. Evidence is under
 [clean-partial-zero](../evidence/kcp_leadership/2026-12-20/clean-partial-zero/README.md).
+
+## Holding the congestion window when delay ends probing (2026-12-20)
+
+The first delay crossing disables probing and holds the current window.
+The sender resumes additive congestion growth when the queue drains.
+The window regression, authenticated FEC echo, official C interop and
+six hot layout comparisons pass. The first ReleaseFast FEC service test
+failed and its same-seed repeat passed.
+
+The old/new bulk screen and repeat verify 416 transfers. The capped FEC
+repeat gains 3.4% at 512 KiB and 2.4% at 2 MiB with intervals above
+parity. The initial RTT20 plain loss crosses parity in the repeat.
+The N1 shared FEC scaling loss also crosses parity in its 16-pair repeat.
+Stock kcp-go scaling verifies 384 transfers with 30 throughput intervals
+above parity. The 312-transfer QUIC suite still has default capped bulk
+ratios of 0.830 plain and 0.753 FEC. The Linux/aarch64 requirement
+continues to include bottleneck contention, paced and unpaced resource
+costs, and expanded lifecycle, security and reference gates.
+[Capped-link trace and qualification](../evidence/kcp_leadership/2026-12-20/rate10-window-attribution/README.md)
