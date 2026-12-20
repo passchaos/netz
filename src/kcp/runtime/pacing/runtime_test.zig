@@ -260,6 +260,7 @@ test "pacing full data queue does not block standalone receive-window control" {
     options.pacing.enabled = true;
     var pair = try support.Pair.init(io, options);
     defer pair.deinit();
+    try pair.awaitCompactAcks();
     {
         var guard = pair.client.impl.lock();
         defer guard.unlock();

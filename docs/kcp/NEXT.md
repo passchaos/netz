@@ -1,5 +1,21 @@
 # KCP goal continuation
 
+## Negotiated compact ACK checkpoint (2026-12-20)
+
+Authenticated peers negotiate a compact standalone ACK record with a
+shared receive window and the original per-ACK sequence and timestamp.
+The expanded cumulative cursor remains exact across sequence wrap.
+Both versions of the record feed the common receive path. Mixed tests
+against the predecessor and a pre-compact-header image audit 128
+transfers and observe the original format in both directions.
+
+The 256-transfer native comparison gives wire ratios of 0.921 plain
+and 0.919 FEC for loopback echo64, and about 0.990 for both rate10 bulk
+profiles. The first loopback FEC bulk throughput loss crosses parity
+in the 16-pair repeat. Go scaling has 32 winning throughput intervals.
+The two default QUIC rate10 throughput rows remain at 0.816 plain
+and 0.747 FEC. [Compact ACK evidence](../evidence/kcp_leadership/2026-12-20/compact-ack/README.md)
+
 ## Timeout flight recovery checkpoint (2026-12-20)
 
 One timeout cut establishes the slow-start threshold for the transmitted

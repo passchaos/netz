@@ -90,6 +90,7 @@ fn fullPayload(io: std.Io, protected: bool, server_first: bool) !void {
     defer guard.unlock();
     const peer = try pair.server.impl.peerInstance(pair.incoming.id, pair.incoming.instance);
     try std.testing.expectEqual(@as(u32, mtu.budget(peer.local, peer.remote).capacity), peer.session.config.mtu);
+    try std.testing.expect(peer.ackFeatures().compact_ack_tx);
 }
 
 test "full negotiated ARQ payload transfers in both directions with either initiator and FEC" {

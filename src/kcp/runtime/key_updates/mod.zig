@@ -19,7 +19,7 @@ pub fn prepare(peer: *Peer, size: usize) !void {
 /// Keep one control record available until TX confirmation. Otherwise two
 /// simultaneous unconfirmed updates could exhaust both pong budgets.
 pub fn reserveReply(peer: *Peer, kind: @import("../../crypto/wire.zig").Kind) !void {
-    if (kind != .oob and kind != .data and kind != .data_fec) return;
+    if (kind != .oob and kind != .data and kind != .data_fec and kind != .compact_ack) return;
     if (peer.keys.tx.epoch > peer.keys.confirmed_tx_epoch and
         peer.keys.epoch_packets >= peer.keys.limits.packets -| 1) return error.KeyUpdatePending;
 }

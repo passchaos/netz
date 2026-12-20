@@ -35,6 +35,22 @@ pub const Pair = struct {
         errdefer outgoing.abort();
         return .{ .outgoing = outgoing, .incoming = try accepted.await(self.client.impl.io) };
     }
+    pub fn awaitCompactAcks(self: *Pair) !void {
+        const deadline = @import("../types.zig").deadline(self.client.impl.io, .fromSeconds(2));
+        try awaitCompactAck(&self.client, self.outgoing, deadline);
+        try awaitCompactAck(&self.server, self.incoming, deadline);
+    }
+    fn awaitCompactAck(endpoint: *runtime.Endpoint, connection: runtime.Connection, deadline: std.Io.Clock.Timestamp) !void {
+        while (true) {
+            {
+                var guard = endpoint.impl.lock();
+                defer guard.unlock();
+                const peer = try endpoint.impl.peerInstance(connection.id, connection.instance);
+                if (peer.ackFeatures().compact_ack_tx) return;
+            }
+            _ = try endpoint.poll(deadline);
+        }
+    }
     pub fn deinit(self: *Pair) void {
         self.outgoing.abort();
         self.incoming.abort();

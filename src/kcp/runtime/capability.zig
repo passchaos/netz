@@ -14,3 +14,28 @@ pub fn send(peer: anytype, kind: @import("../crypto/wire.zig").Kind) !void {
     }
     return @import("key_updates/mod.zig").sendMtuCapability(peer, kind, &marker);
 }
+
+const ack_offer = "NKACK\x00\x01\x01";
+const ack_reply = "NKACK\x00\x01\x02";
+
+/// A separate authenticated pong lets older peers confirm the original
+/// marker and ignore this extension without waiting for another round trip.
+pub fn offerCompactAck(peer: anytype) void {
+    if (peer.ackFeatures().compact_ack_offered) return;
+    peer.send(.pong, ack_offer) catch return;
+    peer.ackFeatures().compact_ack_offered = true;
+}
+
+pub fn handleCompactAck(peer: anytype, bytes: []const u8) bool {
+    if (peer.server) {
+        if (!std.mem.eql(u8, bytes, ack_reply)) return false;
+        if (peer.ackFeatures().compact_ack_offered) peer.ackFeatures().compact_ack_tx = true;
+        return true;
+    }
+    if (!std.mem.eql(u8, bytes, ack_offer)) return false;
+    if (!peer.ackFeatures().compact_ack_tx) {
+        peer.ackFeatures().compact_ack_tx = true;
+        peer.send(.pong, ack_reply) catch {};
+    }
+    return true;
+}

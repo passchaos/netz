@@ -10,7 +10,7 @@ pub const packet_limit: u64 = @as(u64, 1) << 48;
 // Only compact-capable peers use a u16 seen epoch. Pre-compact peers interpret
 // all 32 bits, so this declaration requires prior compact confirmation.
 const mtu_capacity_flag: u32 = 0x4d54 << 16;
-pub const Kind = enum(u8) { data = 1, ping = 2, close = 3, close_ack = 4, connect_ack = 5, oob = 6, data_fec = 7, pong = 8 };
+pub const Kind = enum(u8) { data = 1, ping = 2, close = 3, close_ack = 4, connect_ack = 5, oob = 6, data_fec = 7, pong = 8, compact_ack = 9 };
 pub inline fn sizeFor(compact: bool) usize {
     return if (compact) compact_size else size;
 }
@@ -31,6 +31,7 @@ inline fn kindFromByte(byte: u8) !Kind {
         6 => .oob,
         7 => .data_fec,
         8 => .pong,
+        9 => .compact_ack,
         else => error.InvalidPacket,
     };
 }

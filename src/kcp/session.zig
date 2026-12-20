@@ -9,6 +9,7 @@ const configure = @import("configure.zig");
 const loss = @import("flush/loss.zig");
 const congestion_startup = @import("congestion/startup.zig");
 const adaptive = @import("congestion/adaptive.zig");
+const packet_storage = @import("packet_storage.zig");
 pub const Config = state.Config;
 pub const Stats = state.Stats;
 pub const Output = struct {
@@ -62,10 +63,11 @@ pub const Session = struct {
 
     pub fn init(allocator: std.mem.Allocator, conv: u32, config: Config, output: Output) !Session {
         try config.validate();
-        const allocation = try allocator.alloc(u8, config.mtu + adaptive.storage_size);
+        const allocation = try allocator.alloc(u8, config.mtu + packet_storage.trailer_size);
         errdefer allocator.free(allocation);
         var session: Session = .{ .allocator = allocator, .conv = conv, .config = config, .output = output, .packet_buffer = allocation[0..config.mtu] };
         adaptive.init(&session);
+        packet_storage.capabilities(session.packet_buffer).* = .{};
         return session;
     }
     pub fn deinit(self: *Session) void {
@@ -74,7 +76,7 @@ pub const Session = struct {
         state.release(&self.receive_queue, self.allocator);
         state.release(&self.receive_buffer, self.allocator);
         self.acks.deinit(self.allocator);
-        self.allocator.free(self.packet_buffer.ptr[0 .. self.packet_buffer.len + adaptive.storage_size]);
+        self.allocator.free(self.packet_buffer.ptr[0 .. self.packet_buffer.len + packet_storage.trailer_size]);
         self.* = undefined;
     }
     pub fn mss(self: *const Session) u32 {

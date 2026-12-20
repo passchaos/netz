@@ -1,0 +1,115 @@
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+test-kcp
++- run test 421 pass, 2 fail (423 total)
+error: 'kcp.runtime.boundary_test.test.authenticated malformed records preserve connection state and delivery' failed:
+       expected 4, found 5
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x15903d3 in expectEqualInner__anon_45043 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x19204cf in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/boundary_test.zig:25:5: 0x1920537 in injectInvalid (test)
+           try std.testing.expectEqual(before.received_datagrams + 1, after.received_datagrams);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/boundary_test.zig:48:9: 0x1920e73 in test.authenticated malformed records preserve connection state and delivery (test)
+               try injectInvalid(&pair, .data, &.{ 1, 2, 3 });
+               ^
+error: 'kcp.runtime.pacing.runtime_test.test.pacing full data queue does not block standalone receive-window control' failed:
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x1440a8b in allocBytesWithAlignment__anon_7300 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:170:30: 0x182b27b in create__anon_109881 (test)
+           const ptr: *T = @ptrCast(try a.allocBytesWithAlignment(.of(T), @sizeOf(T), @returnAddress()));
+                                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:44:23: 0x18272a3 in set (test)
+               const store = try owner.allocator.create(Store);
+                             ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:90:9: 0x18276eb in setWriteRateLimit (test)
+               return @import("rates/mod.zig").set(self, config);
+               ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:300:82: 0x16a9d3b in allocBytesWithAlignment__anon_81707 (test)
+           const byte_ptr = self.rawAlloc(byte_count, alignment, return_address) orelse return error.OutOfMemory;
+                                                                                        ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:286:5: 0x17a83cf in allocWithSizeAndAlignment__anon_103994 (test)
+           return self.allocBytesWithAlignment(alignment, byte_count, return_address);
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:274:55: 0x17a80eb in allocAdvancedWithRetAddr (test)
+           const ptr: [*]align(a.toByteUnits()) T = @ptrCast(try self.allocWithSizeAndAlignment(@sizeOf(T), a, n, return_address));
+                                                             ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/mem/Allocator.zig:262:5: 0x17a815b in alignedAlloc__anon_103830 (test)
+           return self.allocAdvancedWithRetAddr(T, alignment, n, @returnAddress());
+           ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1477:27: 0x182abf7 in allocate (test)
+                   const slice = try allocator.alignedAlloc(u8, max_align, total_size);
+                                 ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1434:13: 0x182a0d3 in grow (test)
+                   try map.allocate(allocator, new_cap);
+                   ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1295:17: 0x1829eef in growIfNeeded (test)
+                       try self.grow(allocator, capacityForSize(self.load() + new_count), ctx);
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1119:70: 0x182901b in getOrPutContextAdapted__anon_109955 (test)
+                           const index = self.getIndex(key, key_ctx) orelse return err;
+                                                                            ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1100:25: 0x1828a33 in getOrPutContext (test)
+                   const gop = try self.getOrPutContextAdapted(allocator, key, ctx, ctx);
+                               ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:1026:28: 0x1828817 in putContext (test)
+                   const result = try self.getOrPutContext(allocator, key, ctx);
+                                  ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/hash_map.zig:323:13: 0x1828703 in put (test)
+                   return self.unmanaged.putContext(self.allocator, key, value, self.ctx);
+                   ^
+       /nav_env/project-z/netz/src/kcp/runtime/rates/limits.zig:48:9: 0x182733f in set (test)
+               try store.entries.put(p.instance, bucket);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/connection.zig:90:9: 0x18276eb in setWriteRateLimit (test)
+               return @import("rates/mod.zig").set(self, config);
+               ^
+       /nav_env/project-z/netz/src/kcp/wire.zig:17:35: 0x157eebb in decode (test)
+               if (bytes.len < overhead) return error.TruncatedPacket;
+                                         ^
+       /nav_env/project-z/netz/src/kcp/runtime/pacing/runtime_test.zig:288:60: 0x193881b in test.pacing full data queue does not block standalone receive-window control (test)
+           try std.testing.expectEqual(wire.Command.window_tell, (try wire.Header.decode(opened.bytes)).command);
+                                                                  ^
+failed command: ./.zig-cache/o/4a703fd90f90dffab5274068f2860836/test --cache-dir=./.zig-cache --seed=0xe7a1fe47 --listen=-
+
+Build Summary: 14/16 steps succeeded (1 failed); 421/423 tests passed (2 failed)
+test-kcp transitive failure
++- run test 421 pass, 2 fail (423 total)
+   +- compile test Debug native success 15s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 9ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 9ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 47ms
+   +- compile exe netz-kcp-echo Debug native success 10s MaxRSS:921M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+build-kcp-native-peer success
++- install netz-kcp-native-peer success
+   +- compile exe netz-kcp-native-peer Debug native success 11s MaxRSS:950M
+      +- options cached
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bff65547459040fe5317c77fa635371d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0xe7a1fe47 -Z4aff239610f29c57 test-kcp run-kcp-echo build-kcp-native-peer -Doptimize=Debug -j3 --prefix zig-out/kcp-compact-ack/debug --summary all

@@ -43,6 +43,7 @@ test "authenticated malformed records preserve connection state and delivery" {
         defer backend.deinit();
         var pair = try support.Pair.init(backend.io(), support.options(protected, true, false));
         defer pair.deinit();
+        try pair.awaitCompactAcks();
         const conv: u32 = @truncate(pair.outgoing.id);
 
         try injectInvalid(&pair, .data, &.{ 1, 2, 3 });

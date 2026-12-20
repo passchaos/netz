@@ -9,6 +9,8 @@ const types = @import("types.zig");
 const datagram = @import("datagrams.zig");
 const key_updates = @import("key_updates/mod.zig");
 const capability = @import("capability.zig");
+const compact_ack = @import("compact_ack.zig");
+const packet_storage = @import("../packet_storage.zig");
 const mtu_budget = @import("mtu.zig");
 const pacing = @import("pacing/mod.zig");
 const Recovery = struct {
@@ -100,6 +102,9 @@ pub const Peer = struct {
         self.owner.allocator.free(self.out);
         self.owner.allocator.free(self.pending);
     }
+    pub fn ackFeatures(self: *Peer) *align(1) packet_storage.Capabilities {
+        return packet_storage.capabilities(self.session.packet_buffer);
+    }
     fn arqOutput(context: ?*anyopaque, bytes: []const u8) !void {
         const self: *Peer = @ptrCast(@alignCast(context.?));
         if (self.encoder) |*e| {
@@ -108,6 +113,8 @@ pub const Peer = struct {
                 return;
             }
         }
+        if (bytes.len > 4 and bytes[4] == @intFromEnum(@import("../wire.zig").Command.ack) and self.ackFeatures().compact_ack_tx)
+            return compact_ack.send(self, bytes);
         try self.send(.data, bytes);
     }
     fn ackOnly(bytes: []const u8) bool {
@@ -139,6 +146,13 @@ pub const Peer = struct {
     }
     fn inputArqMode(self: *Peer, bytes: []const u8, defer_acks: bool) !void {
         return @import("protection/mod.zig").inputArqMode(self, bytes, defer_acks);
+    }
+    noinline fn inputCompactAck(self: *Peer, bytes: []const u8, defer_acks: bool) !void {
+        const features = self.ackFeatures();
+        if (!features.compact_ack_offered and !features.compact_ack_tx) return error.UnsupportedPacket;
+        var buffer: [compact_ack.expanded_capacity]u8 = undefined;
+        const raw = try compact_ack.expand(bytes, buffer[0..@min(buffer.len, self.session.packet_buffer.len)], self.session.conv);
+        try self.inputArqMode(raw, defer_acks);
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         if (self.pacer) |state| if (!state.draining and (kind == .data_fec or (kind == .data and hasPush(bytes)))) {
@@ -210,6 +224,9 @@ pub const Peer = struct {
             .data => {
                 if (self.status != .draining) try self.inputArqMode(opened.bytes, defer_acks);
             },
+            .compact_ack => {
+                if (self.status != .draining) try self.inputCompactAck(opened.bytes, defer_acks);
+            },
             .data_fec => {
                 if (self.decoder == null) return error.InvalidPacket;
                 if (self.status != .draining) {
@@ -228,7 +245,10 @@ pub const Peer = struct {
                     self.status = .active;
                     // Every fresh authenticated retry needs confirmation: the
                     // first pong may have been lost after server admission.
-                    if (compact) try capability.send(self, .pong) else try self.send(.pong, &.{});
+                    if (compact) {
+                        try capability.send(self, .pong);
+                        capability.offerCompactAck(self);
+                    } else try self.send(.pong, &.{});
                     if (admitted) return .{ .accepted = self.timer.id };
                 }
             },
@@ -236,7 +256,8 @@ pub const Peer = struct {
             .pong => if (capability.isMarker(opened.bytes)) {
                 self.keys.compact_tx = true;
                 try mtu_budget.promote(self, opened.header.mtu_capacity);
-            } else @import("protection/mod.zig").feedback.report(self, opened.bytes, @truncate(now)),
+            } else if (!capability.handleCompactAck(self, opened.bytes))
+                @import("protection/mod.zig").feedback.report(self, opened.bytes, @truncate(now)),
             .close => {
                 if (opened.bytes.len != 9) return error.InvalidPacket;
                 const final = std.mem.readInt(u64, opened.bytes[0..8], .little);
