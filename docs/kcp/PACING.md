@@ -33,10 +33,12 @@ state. An empty queue whose reservation and actual-send budgets both admit a
 record now seals and sends it immediately without queue storage or a plaintext
 copy; a failed send falls back to owning that plaintext for retry. An empty
 queue with full reservation credit admits without a clock read or bucket
-refill. Immediate output charges both budgets and the actual-send clock at
-admission; queued data is encrypted with current traffic keys at actual output
-and charges the post-output clock, so a stalled socket cannot release a
-backlog. Socket/key-confirmation failures keep the accepted plaintext for
+refill. While no queue has diverged the budgets, immediate output charges the
+reservation bucket and mirrors credits/clock into the actual-send budget
+without a second bucket peek; a drained queue merges the stricter credits and
+later clock from both budgets before resuming mirrored accounting. Queued data
+is encrypted with current traffic keys at actual output and charges the
+post-output clock, so a stalled socket cannot release a backlog. Socket/key-confirmation failures keep the accepted plaintext for
 retry. The send timestamp uses a conservative lower bound on departure, while
 local/remote windows and normal loss recovery retain their bounds.
 
