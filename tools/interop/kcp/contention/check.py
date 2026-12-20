@@ -1,0 +1,195 @@
+"""Replay relay admission and compare verified concurrent bulk transfers."""
+import argparse
+from collections import deque
+import hashlib
+import json
+from pathlib import Path
+import random
+import statistics
+
+from run import PAYLOAD, TOTAL, expected_checksum, profiles, record
+from congestion import records as startup
+from pacing.policy import record as pacing_record
+from protection import policy as fec_policy
+
+CAPACITY = 1_250_000
+DELAY_NS = 10_000_000
+QUEUE_BYTES = 81_920
+LARGE = 1000
+
+
+def quantiles(values):
+    ordered = sorted(values)
+    if not ordered:
+        return None
+    return [statistics.median(ordered), ordered[(len(ordered) * 95 - 1) // 100]]
+
+
+def link_stats(trace, flows):
+    # Reconstruct the bytes held by the relay at every ingress event. The
+    # timestamp after sendto determines when queued bytes were released.
+    queued = deque()
+    bytes_pending = peak = available = last_arrival = 0
+    windows = [None] * flows
+    large_arrivals = [[] for _ in range(flows)]
+    ack_departures = [[] for _ in range(flows)]
+    departures = []
+    drops = [0] * flows
+    for flow, direction, size, arrival, finish, forwarded, compact_ack in trace['events']:
+        assert 0 <= flow < flows and direction in (0, 1) and size > 0
+        assert arrival >= last_arrival and type(compact_ack) is bool
+        last_arrival = arrival
+        while queued and queued[0][0] <= arrival:
+            bytes_pending -= queued.popleft()[1]
+        if finish is None:
+            assert bytes_pending + size > QUEUE_BYTES and forwarded is None
+            drops[flow] += 1
+            continue
+        service = (size * 1_000_000_000 + CAPACITY - 1) // CAPACITY
+        start = max(arrival, available)
+        assert finish == start + service and bytes_pending + size <= QUEUE_BYTES
+        assert forwarded is not None and forwarded >= finish + DELAY_NS
+        available = finish
+        bytes_pending += size
+        peak = max(peak, bytes_pending)
+        assert not queued or forwarded >= queued[-1][0]
+        queued.append((forwarded, size))
+        departures.append((flow, direction, start, finish))
+        if direction == 0 and size >= LARGE:
+            if windows[flow] is None:
+                windows[flow] = (start, finish)
+            else:
+                windows[flow] = (windows[flow][0], finish)
+            large_arrivals[flow].append(arrival)
+        if direction == 1 and compact_ack:
+            ack_departures[flow].append(forwarded)
+    assert peak == trace['peak_bytes'] and all(window is not None for window in windows)
+    begin = max(window[0] for window in windows)
+    end = min(window[1] for window in windows)
+    assert end > begin, 'flows have no overlapping forward traffic'
+    midpoint = (begin + end) // 2
+    forward_time = [0] * flows
+    late_forward_time = [0] * flows
+    occupied = 0
+    idle = []
+    previous = begin
+    for flow, direction, start, finish in departures:
+        lo, hi = max(start, begin), min(finish, end)
+        if lo >= hi:
+            continue
+        if lo > previous:
+            idle.append(lo - previous)
+        previous = hi
+        occupied += hi - lo
+        if direction == 0:
+            forward_time[flow] += hi - lo
+            late_forward_time[flow] += max(0, hi - max(lo, midpoint))
+    assert sum(idle) + occupied == end - begin
+
+    def gaps(events):
+        in_window = [event for event in events if begin <= event <= end]
+        return quantiles([b - a for a, b in zip(in_window, in_window[1:])])
+
+    start_offset = windows[0][0] - windows[1][0] if flows == 2 else None
+    ingress_offset = large_arrivals[0][0] - large_arrivals[1][0] if flows == 2 else None
+    return dict(overlap_ns=end - begin, start_offset_ns=start_offset,
+                ingress_offset_ns=ingress_offset,
+                forward_share=[value / sum(forward_time) for value in forward_time],
+                late_forward_share=[value / sum(late_forward_time) for value in late_forward_time],
+                busy_fraction=occupied / (end - begin), drops=drops,
+                idle_gap_ns=quantiles(idle), large_ingress_gap_ns=[gaps(items) for items in large_arrivals],
+                compact_ack_gap_ns=[gaps(items) for items in ack_departures])
+
+
+def paired(values):
+    rng = random.Random(93173)
+    boot = sorted(statistics.median(rng.choices(values, k=len(values))) for _ in range(5000))
+    return dict(ratio=statistics.median(values), ci95=[boot[124], boot[4874]])
+
+
+def audit(path):
+    matrix = json.loads(path.read_text())
+    assert not matrix['failures'], matrix['failures']
+    assert len(set(matrix['cpus'])) == 5 and matrix['controller_cpu'] not in matrix['cpus']
+    for build in matrix['binaries'].values():
+        assert hashlib.sha256(Path(build['path']).read_bytes()).hexdigest() == build['sha256']
+    has_candidate = 'candidate' in matrix['binaries']
+    cases = profiles(has_candidate, matrix.get('profiles'))
+    assert cases
+    recorded = [tuple(row) if len(row) == 4 else (*row, 'native') for row in matrix['rows']]
+    assert recorded == cases
+    policies = {label: (protocol, paced) for label, protocol, paced, _ in cases}
+    keys = {(label, pair) for label in policies for pair in range(1, matrix['pairs'] + 1)}
+    rows = {}
+    checksum = expected_checksum('bulk', 1, PAYLOAD, TOTAL, 0)
+    for trial in matrix['trials']:
+        label, pair = trial['label'], trial['pair']
+        assert (label, pair) in keys and (label, pair) not in rows
+        where = path.parent / f'{pair}-{label}'
+        protocol, paced = policies[label]
+        protocols = [protocol] if matrix['solo'] else [protocol, 'quic']
+        elapsed = []
+        retx = []
+        for flow, expected in enumerate(protocols):
+            for role in ('client', 'server'):
+                peer_path = where / f'{flow}-{role}.log'
+                peer = record(peer_path)
+                assert peer == trial['records'][flow][role]
+                assert (peer['protocol'], peer['role'], peer['mode'], peer['iterations'], peer['payload_bytes'],
+                        peer['total_bytes'], peer['checksum']) == (expected, role, 'bulk', 1, PAYLOAD, TOTAL, checksum)
+                resource = trial['resources'][flow][role]
+                assert resource['exit_code'] == 0 and resource['rss_samples'] > 0
+                native = expected != 'quic'
+                pace = pacing_record(peer_path, 0 if native and paced else None, 1, required=native)
+                assert native or pace is None
+                startup.validate(startup.record(peer_path), startup.DEFAULT, native)
+                fec_policy.validate(fec_policy.record(peer_path, required=native), None,
+                                    expected == 'native_fec_cc', 1, native=native, required=native)
+                if role == 'client':
+                    assert peer['elapsed_ns'] > 0
+                    elapsed.append(peer['elapsed_ns'])
+                    retx.append(peer['kcp_retransmits'])
+        result = link_stats(json.loads((where / 'relay.json').read_text()), len(protocols))
+        rows[label, pair] = dict(label=label, pair=pair, elapsed_ns=elapsed, retransmits=retx, **result)
+    assert set(rows) == keys
+    medians = []
+    for label in policies:
+        subset = [row for (name, _), row in rows.items() if name == label]
+        def numbers(field):
+            return [statistics.median(values) for values in zip(*(row[field] for row in subset))]
+
+        kcp_acks = [row['compact_ack_gap_ns'][0] for row in subset if row['compact_ack_gap_ns'][0]]
+        medians.append(dict(label=label, client_mib_s=[TOTAL * 1e9 / value / 1048576 for value in numbers('elapsed_ns')],
+                            forward_share=numbers('forward_share'),
+                            late_forward_share=numbers('late_forward_share'),
+                            overlap_ns=statistics.median(r['overlap_ns'] for r in subset),
+                            start_offset_ns=None if matrix['solo'] else statistics.median(r['start_offset_ns'] for r in subset),
+                            ingress_offset_ns=None if matrix['solo'] else statistics.median(r['ingress_offset_ns'] for r in subset),
+                            busy_fraction=statistics.median(r['busy_fraction'] for r in subset),
+                            drops=numbers('drops'), retransmits=numbers('retransmits'),
+                            compact_ack_gap_ns=[statistics.median(v[i] for v in kcp_acks) for i in range(2)] if kcp_acks else None))
+    pacing_throughput = {}
+    for mode in ('plain', 'fec'):
+        baseline, candidate = mode + '-unpaced', mode + '-paced'
+        if baseline not in policies or candidate not in policies:
+            continue
+        pacing_throughput[mode] = paired([rows[baseline, pair]['elapsed_ns'][0] / rows[candidate, pair]['elapsed_ns'][0]
+                                          for pair in range(1, matrix['pairs'] + 1)])
+    candidate = {}
+    for label, protocol, _, build in cases:
+        if not has_candidate or protocol == 'quic' or build != 'native':
+            continue
+        pairs = [(rows[label, pair], rows[label + '-candidate', pair]) for pair in range(1, matrix['pairs'] + 1)]
+        candidate[label] = dict(throughput=paired([old['elapsed_ns'][0] / new['elapsed_ns'][0] for old, new in pairs]),
+                                forward_share=paired([new['forward_share'][0] / old['forward_share'][0] for old, new in pairs]))
+    return dict(verified_flows=sum(len(row['elapsed_ns']) for row in rows.values()), groups=len(keys),
+                solo=matrix['solo'], head_start_ms=matrix['head_start_ms'],
+                native_lead_ms=matrix.get('native_lead_ms', 0), rows=list(rows.values()),
+                medians=medians, paced_throughput=pacing_throughput, candidate=candidate)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('results', type=Path)
+    args = parser.parse_args()
+    print(json.dumps(audit(args.results), indent=2))

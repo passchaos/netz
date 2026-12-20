@@ -1,0 +1,3720 @@
+{
+  "verified_flows": 144,
+  "groups": 72,
+  "solo": false,
+  "head_start_ms": 500,
+  "native_lead_ms": 0,
+  "rows": [
+    {
+      "label": "plain-unpaced",
+      "pair": 1,
+      "elapsed_ns": [
+        2920126792,
+        2001182742
+      ],
+      "retransmits": [
+        20,
+        0
+      ],
+      "overlap_ns": 1120028800,
+      "start_offset_ns": 844748447,
+      "ingress_offset_ns": 818066382,
+      "forward_share": [
+        0.15132345609027714,
+        0.8486765439097229
+      ],
+      "late_forward_share": [
+        0.18217646290663603,
+        0.817823537093364
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        20,
+        1
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5458.0,
+          74122336
+        ],
+        [
+          318772,
+          5542868
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          48621.0,
+          82523118
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 1,
+      "elapsed_ns": [
+        3121615203,
+        2199484643
+      ],
+      "retransmits": [
+        24,
+        0
+      ],
+      "overlap_ns": 1316066496,
+      "start_offset_ns": 844138127,
+      "ingress_offset_ns": 818818240,
+      "forward_share": [
+        0.26140297971912924,
+        0.7385970202808708
+      ],
+      "late_forward_share": [
+        0.30402334899320266,
+        0.6959766510067973
+      ],
+      "busy_fraction": 0.984179449850534,
+      "drops": [
+        24,
+        23
+      ],
+      "idle_gap_ns": [
+        622130,
+        2805906
+      ],
+      "large_ingress_gap_ns": [
+        [
+          9843.5,
+          29559125
+        ],
+        [
+          344087,
+          5522396
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          35436.0,
+          57597657
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        3039123014,
+        2170373740
+      ],
+      "retransmits": [
+        4,
+        0
+      ],
+      "overlap_ns": 1395310171,
+      "start_offset_ns": 752183854,
+      "ingress_offset_ns": 727324661,
+      "forward_share": [
+        0.24338723378040417,
+        0.7566127662195958
+      ],
+      "late_forward_share": [
+        0.23064238852536403,
+        0.769357611474636
+      ],
+      "busy_fraction": 0.9959500252220265,
+      "drops": [
+        4,
+        25
+      ],
+      "idle_gap_ns": [
+        313406,
+        1213888
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1039711.0,
+          27449682
+        ],
+        [
+          345902.0,
+          5719815
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1071846,
+          47150694
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 1,
+      "elapsed_ns": [
+        2819075239,
+        2304794999
+      ],
+      "retransmits": [
+        9,
+        0
+      ],
+      "overlap_ns": 1430400000,
+      "start_offset_ns": 845139976,
+      "ingress_offset_ns": 810911591,
+      "forward_share": [
+        0.33408407759572856,
+        0.6659159224042714
+      ],
+      "late_forward_share": [
+        0.41586137340881985,
+        0.5841386265911801
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        9,
+        11
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          980862,
+          10620120
+        ],
+        [
+          269531,
+          6525167
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1042290,
+          15454491
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 1,
+      "elapsed_ns": [
+        3346533607,
+        1949686700
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1115725600,
+      "start_offset_ns": 809667070,
+      "ingress_offset_ns": 766689295,
+      "forward_share": [
+        0.1020211443932695,
+        0.8979788556067305
+      ],
+      "late_forward_share": [
+        0.09249807129893872,
+        0.9075019287010613
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        0,
+        22
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          12935.5,
+          76225860
+        ],
+        [
+          57449.5,
+          6149848
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          93112,
+          82502290
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 1,
+      "elapsed_ns": [
+        3210141611,
+        2085856149
+      ],
+      "retransmits": [
+        38,
+        0
+      ],
+      "overlap_ns": 1203934400,
+      "start_offset_ns": 848470518,
+      "ingress_offset_ns": 811313098,
+      "forward_share": [
+        0.21275566271383817,
+        0.7872443372861618
+      ],
+      "late_forward_share": [
+        0.15806661242143089,
+        0.8419333875785692
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        43,
+        11
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5824,
+          50843275
+        ],
+        [
+          444163.0,
+          6044124
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          31472.5,
+          55218667
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        2969453708,
+        2497689750
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 1617363200,
+      "start_offset_ns": 848453828,
+      "ingress_offset_ns": 811983484,
+      "forward_share": [
+        0.41384437368146276,
+        0.5861556263185372
+      ],
+      "late_forward_share": [
+        0.43390320201429333,
+        0.5660967979857067
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        28,
+        22
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1115374,
+          11009283
+        ],
+        [
+          80158,
+          9091529
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          632118.5,
+          14510648
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 1,
+      "elapsed_ns": [
+        2883676969,
+        2055818262
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1176844800,
+      "start_offset_ns": 852715425,
+      "ingress_offset_ns": 806177912,
+      "forward_share": [
+        0.20139370386938046,
+        0.7986062961306195
+      ],
+      "late_forward_share": [
+        0.2041263690021837,
+        0.7958736309978163
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        0,
+        20
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          2146941.0,
+          23798726
+        ],
+        [
+          191882,
+          6272525
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2704971.0,
+          26328559
+        ],
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 1,
+      "elapsed_ns": [
+        3027343431,
+        3207214912
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2570064000,
+      "start_offset_ns": 593942753,
+      "ingress_offset_ns": 565879353,
+      "forward_share": [
+        0.5311058400104697,
+        0.4688941599895303
+      ],
+      "late_forward_share": [
+        0.602338373460574,
+        0.397661626539426
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        8,
+        17
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          62950.0,
+          9393819
+        ],
+        [
+          738295.5,
+          9032252
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 2,
+      "elapsed_ns": [
+        3094704121,
+        2126833481
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1523362400,
+      "start_offset_ns": 568680642,
+      "ingress_offset_ns": 560266759,
+      "forward_share": [
+        0.19356083752404848,
+        0.8064391624759515
+      ],
+      "late_forward_share": [
+        0.20707326533133308,
+        0.7929267346686669
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        8,
+        35
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1082299,
+          14371043
+        ],
+        [
+          481912.5,
+          5169300
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 2,
+      "elapsed_ns": [
+        2955970203,
+        2170334926
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 1299996000,
+      "start_offset_ns": 839902787,
+      "ingress_offset_ns": 811414674,
+      "forward_share": [
+        0.26466318243786885,
+        0.7353368175621312
+      ],
+      "late_forward_share": [
+        0.2622691696588387,
+        0.7377308303411614
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        11,
+        4
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1670547,
+          13978252
+        ],
+        [
+          867390,
+          5335624
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          3079442.5,
+          43344613
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        2963917534,
+        2299081113
+      ],
+      "retransmits": [
+        1,
+        0
+      ],
+      "overlap_ns": 1439921600,
+      "start_offset_ns": 833382479,
+      "ingress_offset_ns": 800513366,
+      "forward_share": [
+        0.3305402036519861,
+        0.6694597963480139
+      ],
+      "late_forward_share": [
+        0.3735185750426694,
+        0.6264814249573306
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        9,
+        8
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1233547.0,
+          11597687
+        ],
+        [
+          960719.5,
+          6610215
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2080436.0,
+          15115209
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 2,
+      "elapsed_ns": [
+        3422972911,
+        2307886709
+      ],
+      "retransmits": [
+        35,
+        0
+      ],
+      "overlap_ns": 1414045600,
+      "start_offset_ns": 845724480,
+      "ingress_offset_ns": 805435698,
+      "forward_share": [
+        0.3269561141848482,
+        0.6730438858151517
+      ],
+      "late_forward_share": [
+        0.35979590992103255,
+        0.6402040900789675
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        7,
+        27
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          23370,
+          5571517
+        ],
+        [
+          973974,
+          7164508
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          58468.5,
+          6207933
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 2,
+      "elapsed_ns": [
+        3382332951,
+        2162406170
+      ],
+      "retransmits": [
+        75,
+        0
+      ],
+      "overlap_ns": 1301183200,
+      "start_offset_ns": 840474933,
+      "ingress_offset_ns": 813011424,
+      "forward_share": [
+        0.26489835832469927,
+        0.7351016416753008
+      ],
+      "late_forward_share": [
+        0.255760495361203,
+        0.7442395046387971
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        57,
+        14
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5454,
+          36664196
+        ],
+        [
+          924020.0,
+          4812935
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          35288,
+          61303576
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 2,
+      "elapsed_ns": [
+        2822105231,
+        2424272987
+      ],
+      "retransmits": [
+        19,
+        0
+      ],
+      "overlap_ns": 1541909600,
+      "start_offset_ns": 845290571,
+      "ingress_offset_ns": 812013058,
+      "forward_share": [
+        0.38262774222252643,
+        0.6173722577774735
+      ],
+      "late_forward_share": [
+        0.47043531180601755,
+        0.5295646881939824
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        19,
+        15
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1072846,
+          9286041
+        ],
+        [
+          1072706.0,
+          6257710
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1083837.0,
+          11385675
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        2862688100,
+        2074978358
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 1198192800,
+      "start_offset_ns": 844250994,
+      "ingress_offset_ns": 813890760,
+      "forward_share": [
+        0.20669363029051174,
+        0.7933063697094882
+      ],
+      "late_forward_share": [
+        0.2211910275549326,
+        0.7788089724450674
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        2,
+        8
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1311158.5,
+          40337970
+        ],
+        [
+          693425,
+          5101909
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          171751,
+          48047409
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 2,
+      "elapsed_ns": [
+        3260740871,
+        2023330110
+      ],
+      "retransmits": [
+        42,
+        0
+      ],
+      "overlap_ns": 1149516800,
+      "start_offset_ns": 843632220,
+      "ingress_offset_ns": 812370174,
+      "forward_share": [
+        0.17140324231116535,
+        0.8285967576888347
+      ],
+      "late_forward_share": [
+        0.14457796873101092,
+        0.8554220312689891
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        39,
+        3
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5782.0,
+          51130036
+        ],
+        [
+          62908,
+          5026214
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          42709.5,
+          56234723
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 2,
+      "elapsed_ns": [
+        3113715654,
+        2147163757
+      ],
+      "retransmits": [
+        37,
+        0
+      ],
+      "overlap_ns": 1269297600,
+      "start_offset_ns": 846235834,
+      "ingress_offset_ns": 814983041,
+      "forward_share": [
+        0.25084130731304677,
+        0.7491586926869532
+      ],
+      "late_forward_share": [
+        0.27987289343680183,
+        0.7201271065631982
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        37,
+        6
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          9602,
+          44723166
+        ],
+        [
+          461352.0,
+          5503415
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          47806.5,
+          55809226
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 3,
+      "elapsed_ns": [
+        3311965120,
+        2138670797
+      ],
+      "retransmits": [
+        40,
+        0
+      ],
+      "overlap_ns": 1269144118,
+      "start_offset_ns": 848047882,
+      "ingress_offset_ns": 812760312,
+      "forward_share": [
+        0.2333994383293626,
+        0.7666005616706374
+      ],
+      "late_forward_share": [
+        0.25193128529520314,
+        0.7480687147047969
+      ],
+      "busy_fraction": 0.975105649900668,
+      "drops": [
+        40,
+        7
+      ],
+      "idle_gap_ns": [
+        413767,
+        1086863
+      ],
+      "large_ingress_gap_ns": [
+        [
+          10333,
+          52145047
+        ],
+        [
+          999469.5,
+          5182337
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          36828.5,
+          59244462
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 3,
+      "elapsed_ns": [
+        3193678546,
+        2032482812
+      ],
+      "retransmits": [
+        45,
+        0
+      ],
+      "overlap_ns": 1170540000,
+      "start_offset_ns": 841212975,
+      "ingress_offset_ns": 810558068,
+      "forward_share": [
+        0.1801833506360965,
+        0.8198166493639035
+      ],
+      "late_forward_share": [
+        0.16566607228898714,
+        0.8343339277110129
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        45,
+        8
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5297,
+          72558717
+        ],
+        [
+          91797,
+          5433460
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          33009,
+          78602403
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 3,
+      "elapsed_ns": [
+        2825520704,
+        2232289705
+      ],
+      "retransmits": [
+        6,
+        0
+      ],
+      "overlap_ns": 1360973600,
+      "start_offset_ns": 842936087,
+      "ingress_offset_ns": 811596055,
+      "forward_share": [
+        0.29846316905140435,
+        0.7015368309485956
+      ],
+      "late_forward_share": [
+        0.362385340525708,
+        0.637614659474292
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        6,
+        13
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1312894.0,
+          12814951
+        ],
+        [
+          694396.5,
+          6031662
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1114930,
+          13641277
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 3,
+      "elapsed_ns": [
+        2816707541,
+        2688672790
+      ],
+      "retransmits": [
+        38,
+        0
+      ],
+      "overlap_ns": 1799802400,
+      "start_offset_ns": 841842075,
+      "ingress_offset_ns": 814514914,
+      "forward_share": [
+        0.4683261777387343,
+        0.5316738222612657
+      ],
+      "late_forward_share": [
+        0.6176449448037515,
+        0.3823550551962485
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        39,
+        16
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1078294.5,
+          6715105
+        ],
+        [
+          1069753,
+          8342141
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1064618.5,
+          7329564
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 3,
+      "elapsed_ns": [
+        3386020362,
+        2068358198
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1190645600,
+      "start_offset_ns": 849468784,
+      "ingress_offset_ns": 802634853,
+      "forward_share": [
+        0.20971629877788012,
+        0.7902837012221199
+      ],
+      "late_forward_share": [
+        0.16992628632742302,
+        0.830073713672577
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        2,
+        25
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          469162,
+          54894420
+        ],
+        [
+          923349.5,
+          4477273
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1127925.0,
+          63970922
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 3,
+      "elapsed_ns": [
+        3279984353,
+        2129486391
+      ],
+      "retransmits": [
+        77,
+        0
+      ],
+      "overlap_ns": 1265773572,
+      "start_offset_ns": 840129593,
+      "ingress_offset_ns": 812661195,
+      "forward_share": [
+        0.24289708691312856,
+        0.7571029130868714
+      ],
+      "late_forward_share": [
+        0.20903686401886834,
+        0.7909631359811317
+      ],
+      "busy_fraction": 0.9981924318451484,
+      "drops": [
+        65,
+        11
+      ],
+      "idle_gap_ns": [
+        577653.0,
+        1090815
+      ],
+      "large_ingress_gap_ns": [
+        [
+          5296,
+          32599751
+        ],
+        [
+          995197,
+          4161353
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          33250,
+          62257829
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 3,
+      "elapsed_ns": [
+        2948980485,
+        2481217538
+      ],
+      "retransmits": [
+        12,
+        0
+      ],
+      "overlap_ns": 1619268202,
+      "start_offset_ns": 837649252,
+      "ingress_offset_ns": 811222415,
+      "forward_share": [
+        0.4070205878729191,
+        0.5929794121270809
+      ],
+      "late_forward_share": [
+        0.42311949613471755,
+        0.5768805038652824
+      ],
+      "busy_fraction": 0.9997518619833924,
+      "drops": [
+        23,
+        25
+      ],
+      "idle_gap_ns": [
+        200901.0,
+        349777
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1001344,
+          13251605
+        ],
+        [
+          866649,
+          7389602
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1041706.0,
+          24885857
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 3,
+      "elapsed_ns": [
+        2933680351,
+        2635092517
+      ],
+      "retransmits": [
+        16,
+        0
+      ],
+      "overlap_ns": 1741441600,
+      "start_offset_ns": 850921359,
+      "ingress_offset_ns": 816059060,
+      "forward_share": [
+        0.45601761358957343,
+        0.5439823864104265
+      ],
+      "late_forward_share": [
+        0.5020042603550295,
+        0.4979957396449704
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        24,
+        25
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          821176,
+          11360499
+        ],
+        [
+          673489,
+          7502974
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          786286,
+          15481593
+        ],
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 3,
+      "elapsed_ns": [
+        3073938942,
+        2396025324
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1772299200,
+      "start_offset_ns": 595924606,
+      "ingress_offset_ns": 567014865,
+      "forward_share": [
+        0.3218160784271837,
+        0.6781839215728164
+      ],
+      "late_forward_share": [
+        0.2955917885602515,
+        0.7044082114397485
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        13,
+        15
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1417678.5,
+          12011202
+        ],
+        [
+          104987.5,
+          7223712
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 4,
+      "elapsed_ns": [
+        3037761141,
+        2402859964
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1793426400,
+      "start_offset_ns": 586315351,
+      "ingress_offset_ns": 563146684,
+      "forward_share": [
+        0.32544169060666117,
+        0.6745583093933388
+      ],
+      "late_forward_share": [
+        0.36702964875583366,
+        0.6329703512441663
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        2,
+        5
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1166402.0,
+          9115012
+        ],
+        [
+          235179,
+          6749641
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 4,
+      "elapsed_ns": [
+        2960786427,
+        2373005391
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 1495229710,
+      "start_offset_ns": 841314162,
+      "ingress_offset_ns": 812872209,
+      "forward_share": [
+        0.35865121019866697,
+        0.641348789801333
+      ],
+      "late_forward_share": [
+        0.3905204461081626,
+        0.6094795538918374
+      ],
+      "busy_fraction": 0.9978068185924422,
+      "drops": [
+        10,
+        15
+      ],
+      "idle_gap_ns": [
+        1022923,
+        1070340
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1323395,
+          10871550
+        ],
+        [
+          1044933.5,
+          6331961
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2093913.0,
+          13902482
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 4,
+      "elapsed_ns": [
+        3040209966,
+        2704530926
+      ],
+      "retransmits": [
+        5,
+        0
+      ],
+      "overlap_ns": 1812435064,
+      "start_offset_ns": 849959153,
+      "ingress_offset_ns": 815461367,
+      "forward_share": [
+        0.4762118729185389,
+        0.5237881270814612
+      ],
+      "late_forward_share": [
+        0.5503316583197224,
+        0.44966834168027753
+      ],
+      "busy_fraction": 0.996212463477257,
+      "drops": [
+        22,
+        22
+      ],
+      "idle_gap_ns": [
+        972260,
+        1310722
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1111508.0,
+          8284279
+        ],
+        [
+          1035641,
+          8235751
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1083758.0,
+          11312657
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 4,
+      "elapsed_ns": [
+        3323849623,
+        2119692182
+      ],
+      "retransmits": [
+        44,
+        0
+      ],
+      "overlap_ns": 1236530400,
+      "start_offset_ns": 840801962,
+      "ingress_offset_ns": 811330759,
+      "forward_share": [
+        0.22670683879999948,
+        0.7732931612000006
+      ],
+      "late_forward_share": [
+        0.1805539948495594,
+        0.8194460051504406
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        58,
+        9
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5565.0,
+          49048068
+        ],
+        [
+          96205,
+          6572880
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          34968.0,
+          56230806
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 4,
+      "elapsed_ns": [
+        3320939641,
+        2134002261
+      ],
+      "retransmits": [
+        39,
+        0
+      ],
+      "overlap_ns": 1257741600,
+      "start_offset_ns": 842571997,
+      "ingress_offset_ns": 812122967,
+      "forward_share": [
+        0.24223789801604462,
+        0.7577621019839554
+      ],
+      "late_forward_share": [
+        0.23420229092185132,
+        0.7657977090781487
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        55,
+        8
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          10085,
+          47538679
+        ],
+        [
+          789676,
+          5200031
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          39065.5,
+          61153482
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 4,
+      "elapsed_ns": [
+        2844604010,
+        2024077770
+      ],
+      "retransmits": [
+        5,
+        0
+      ],
+      "overlap_ns": 1143593600,
+      "start_offset_ns": 851409177,
+      "ingress_offset_ns": 817513918,
+      "forward_share": [
+        0.17174341787291506,
+        0.828256582127085
+      ],
+      "late_forward_share": [
+        0.14377714542459188,
+        0.8562228545754081
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        5,
+        19
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1665028,
+          46153639
+        ],
+        [
+          745624.5,
+          5150059
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1059800,
+          65577915
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 4,
+      "elapsed_ns": [
+        2817910734,
+        2465664893
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 1591571542,
+      "start_offset_ns": 840510871,
+      "ingress_offset_ns": 815276809,
+      "forward_share": [
+        0.3977590774844768,
+        0.6022409225155232
+      ],
+      "late_forward_share": [
+        0.4609485142336461,
+        0.5390514857663539
+      ],
+      "busy_fraction": 0.9977202771573557,
+      "drops": [
+        3,
+        9
+      ],
+      "idle_gap_ns": [
+        965893,
+        1025139
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1350122.0,
+          8261919
+        ],
+        [
+          996733.0,
+          6569945
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1131253.5,
+          8799934
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 4,
+      "elapsed_ns": [
+        3128317128,
+        1972853905
+      ],
+      "retransmits": [
+        33,
+        0
+      ],
+      "overlap_ns": 1103472579,
+      "start_offset_ns": 846434271,
+      "ingress_offset_ns": 816077321,
+      "forward_share": [
+        0.13849102979571826,
+        0.8615089702042817
+      ],
+      "late_forward_share": [
+        0.07622144115094376,
+        0.9237785588490562
+      ],
+      "busy_fraction": 0.9997638554822665,
+      "drops": [
+        33,
+        5
+      ],
+      "idle_gap_ns": [
+        28497,
+        106782
+      ],
+      "large_ingress_gap_ns": [
+        [
+          5579.0,
+          75107622
+        ],
+        [
+          739967.0,
+          4882066
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          34863,
+          92429374
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 4,
+      "elapsed_ns": [
+        2892051722,
+        2157039468
+      ],
+      "retransmits": [
+        42,
+        0
+      ],
+      "overlap_ns": 1272063200,
+      "start_offset_ns": 851777040,
+      "ingress_offset_ns": 820478880,
+      "forward_share": [
+        0.2551875425188507,
+        0.7448124574811493
+      ],
+      "late_forward_share": [
+        0.28277772789490924,
+        0.7172222721050908
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        42,
+        11
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5472,
+          43329020
+        ],
+        [
+          103778.5,
+          6778013
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          34733,
+          67484271
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 5,
+      "elapsed_ns": [
+        2926347791,
+        2188677784
+      ],
+      "retransmits": [
+        35,
+        0
+      ],
+      "overlap_ns": 1302916000,
+      "start_offset_ns": 841460996,
+      "ingress_offset_ns": 813593340,
+      "forward_share": [
+        0.2667881024127775,
+        0.7332118975872225
+      ],
+      "late_forward_share": [
+        0.3456118137869993,
+        0.6543881862130007
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        35,
+        10
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5514.0,
+          19456001
+        ],
+        [
+          63916,
+          7161860
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          3908.0,
+          52039305
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 5,
+      "elapsed_ns": [
+        3122295424,
+        2026329677
+      ],
+      "retransmits": [
+        31,
+        0
+      ],
+      "overlap_ns": 1145729372,
+      "start_offset_ns": 859679428,
+      "ingress_offset_ns": 827774529,
+      "forward_share": [
+        0.1637673509314999,
+        0.8362326490685
+      ],
+      "late_forward_share": [
+        0.10351414529712893,
+        0.896485854702871
+      ],
+      "busy_fraction": 0.9831787746120556,
+      "drops": [
+        27,
+        15
+      ],
+      "idle_gap_ns": [
+        338631.5,
+        1035682
+      ],
+      "large_ingress_gap_ns": [
+        [
+          5880,
+          50681967
+        ],
+        [
+          438893,
+          5578287
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          56084.0,
+          83729872
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 5,
+      "elapsed_ns": [
+        2854930064,
+        2383473238
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 1525463849,
+      "start_offset_ns": 834832689,
+      "ingress_offset_ns": 810794199,
+      "forward_share": [
+        0.3663643028543757,
+        0.6336356971456243
+      ],
+      "late_forward_share": [
+        0.4231780289839368,
+        0.5768219710160633
+      ],
+      "busy_fraction": 0.9997200530184442,
+      "drops": [
+        10,
+        17
+      ],
+      "idle_gap_ns": [
+        213524.5,
+        402337
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1081674.0,
+          8770219
+        ],
+        [
+          694415,
+          7380649
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1056401,
+          16874859
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 5,
+      "elapsed_ns": [
+        2825693064,
+        2145712295
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 1278144800,
+      "start_offset_ns": 835152991,
+      "ingress_offset_ns": 804365803,
+      "forward_share": [
+        0.2491893738678631,
+        0.7508106261321369
+      ],
+      "late_forward_share": [
+        0.2788281021914275,
+        0.7211718978085725
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        2,
+        11
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1538480,
+          17608089
+        ],
+        [
+          105649,
+          6452091
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2090408.5,
+          19258793
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 5,
+      "elapsed_ns": [
+        3081268321,
+        2466022084
+      ],
+      "retransmits": [
+        69,
+        0
+      ],
+      "overlap_ns": 1603148600,
+      "start_offset_ns": 842181846,
+      "ingress_offset_ns": 816371703,
+      "forward_share": [
+        0.40181277881694816,
+        0.5981872211830518
+      ],
+      "late_forward_share": [
+        0.4497126910618234,
+        0.5502873089381767
+      ],
+      "busy_fraction": 0.9997037080654906,
+      "drops": [
+        86,
+        22
+      ],
+      "idle_gap_ns": [
+        237500.0,
+        453478
+      ],
+      "large_ingress_gap_ns": [
+        [
+          10185,
+          5774066
+        ],
+        [
+          57477.0,
+          8139250
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          33649.0,
+          39376652
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 5,
+      "elapsed_ns": [
+        3301645988,
+        2296455748
+      ],
+      "retransmits": [
+        84,
+        0
+      ],
+      "overlap_ns": 1429359922,
+      "start_offset_ns": 845667705,
+      "ingress_offset_ns": 814605049,
+      "forward_share": [
+        0.32857300365003744,
+        0.6714269963499626
+      ],
+      "late_forward_share": [
+        0.3987034377051664,
+        0.6012965622948336
+      ],
+      "busy_fraction": 0.9915615921404014,
+      "drops": [
+        81,
+        19
+      ],
+      "idle_gap_ns": [
+        431166.0,
+        1324551
+      ],
+      "large_ingress_gap_ns": [
+        [
+          6338.5,
+          16409511
+        ],
+        [
+          846287.0,
+          7083617
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          58270,
+          50977322
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 5,
+      "elapsed_ns": [
+        3162779913,
+        2343869591
+      ],
+      "retransmits": [
+        18,
+        0
+      ],
+      "overlap_ns": 1496673248,
+      "start_offset_ns": 825597551,
+      "ingress_offset_ns": 796698081,
+      "forward_share": [
+        0.3362632647855872,
+        0.6637367352144128
+      ],
+      "late_forward_share": [
+        0.27825637721083785,
+        0.7217436227891622
+      ],
+      "busy_fraction": 0.9784938709614726,
+      "drops": [
+        24,
+        25
+      ],
+      "idle_gap_ns": [
+        698572.0,
+        1633106
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1036391,
+          13311476
+        ],
+        [
+          868005.5,
+          6223191
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1135198,
+          26420606
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 5,
+      "elapsed_ns": [
+        3249190440,
+        2042676932
+      ],
+      "retransmits": [
+        19,
+        0
+      ],
+      "overlap_ns": 1170720800,
+      "start_offset_ns": 851054980,
+      "ingress_offset_ns": 807209592,
+      "forward_share": [
+        0.1916476601551157,
+        0.8083523398448843
+      ],
+      "late_forward_share": [
+        0.025613976905083633,
+        0.9743860230949164
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        34,
+        53
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1226490.5,
+          13875872
+        ],
+        [
+          576913,
+          5818437
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2204914.5,
+          39582691
+        ],
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 5,
+      "elapsed_ns": [
+        3039067601,
+        3114762704
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2501508000,
+      "start_offset_ns": 569860880,
+      "ingress_offset_ns": 560113001,
+      "forward_share": [
+        0.5078634910731316,
+        0.49213650892686844
+      ],
+      "late_forward_share": [
+        0.5287257172683444,
+        0.4712742827316556
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        31,
+        52
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1068887.0,
+          7359278
+        ],
+        [
+          804463,
+          9361467
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 6,
+      "elapsed_ns": [
+        3031636507,
+        3001770589
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2363536000,
+      "start_offset_ns": 591523697,
+      "ingress_offset_ns": 559428854,
+      "forward_share": [
+        0.4911590200674748,
+        0.5088409799325252
+      ],
+      "late_forward_share": [
+        0.5434232049714313,
+        0.4565767950285688
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        10,
+        10
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          100353,
+          8289103
+        ],
+        [
+          62570.0,
+          9716121
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 6,
+      "elapsed_ns": [
+        2966038000,
+        2045299370
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1227048800,
+      "start_offset_ns": 787553818,
+      "ingress_offset_ns": 749055468,
+      "forward_share": [
+        0.17168277047086372,
+        0.8283172295291363
+      ],
+      "late_forward_share": [
+        0.2077500534391708,
+        0.7922499465608291
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        0,
+        21
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          987873,
+          44941606
+        ],
+        [
+          54307,
+          7111406
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          413533,
+          47445114
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 6,
+      "elapsed_ns": [
+        2912664152,
+        2689691189
+      ],
+      "retransmits": [
+        4,
+        0
+      ],
+      "overlap_ns": 1819793600,
+      "start_offset_ns": 839383476,
+      "ingress_offset_ns": 812993856,
+      "forward_share": [
+        0.4735312138273196,
+        0.5264687861726804
+      ],
+      "late_forward_share": [
+        0.5409132877689172,
+        0.4590867122310828
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        6,
+        19
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          67500,
+          10671370
+        ],
+        [
+          413598.0,
+          8773934
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          499542.0,
+          13592404
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 6,
+      "elapsed_ns": [
+        3258007734,
+        2262913252
+      ],
+      "retransmits": [
+        49,
+        0
+      ],
+      "overlap_ns": 1392391157,
+      "start_offset_ns": 849485975,
+      "ingress_offset_ns": 815072455,
+      "forward_share": [
+        0.31617381081569906,
+        0.6838261891843009
+      ],
+      "late_forward_share": [
+        0.35019980494101627,
+        0.6498001950589838
+      ],
+      "busy_fraction": 0.9928365266111784,
+      "drops": [
+        70,
+        8
+      ],
+      "idle_gap_ns": [
+        570759,
+        1206518
+      ],
+      "large_ingress_gap_ns": [
+        [
+          5888,
+          9379709
+        ],
+        [
+          831973.0,
+          6134839
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          37824,
+          63927166
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 6,
+      "elapsed_ns": [
+        3646951886,
+        1937526104
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1195659435,
+      "start_offset_ns": 720831359,
+      "ingress_offset_ns": 720831359,
+      "forward_share": [
+        0.0863618789205522,
+        0.9136381210794479
+      ],
+      "late_forward_share": [
+        0.08167462622062657,
+        0.9183253737793734
+      ],
+      "busy_fraction": 0.9980561061687269,
+      "drops": [
+        2,
+        31
+      ],
+      "idle_gap_ns": [
+        2324235,
+        2324235
+      ],
+      "large_ingress_gap_ns": [
+        [
+          10315,
+          81396547
+        ],
+        [
+          368727.0,
+          5195244
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          64844,
+          88405341
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 6,
+      "elapsed_ns": [
+        2821943883,
+        2491648528
+      ],
+      "retransmits": [
+        31,
+        0
+      ],
+      "overlap_ns": 1616937600,
+      "start_offset_ns": 848517110,
+      "ingress_offset_ns": 811162977,
+      "forward_share": [
+        0.41204600976054423,
+        0.5879539902394557
+      ],
+      "late_forward_share": [
+        0.5103136097940958,
+        0.48968639020590415
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        32,
+        28
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1059225.0,
+          7608235
+        ],
+        [
+          1041456,
+          6903116
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1077327,
+          9470210
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 6,
+      "elapsed_ns": [
+        2812079354,
+        2257796706
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1386440000,
+      "start_offset_ns": 839022267,
+      "ingress_offset_ns": 816192847,
+      "forward_share": [
+        0.30981097757394227,
+        0.6901890224260577
+      ],
+      "late_forward_share": [
+        0.36959497888276344,
+        0.6304050211172366
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        0,
+        21
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1226801,
+          9728999
+        ],
+        [
+          58603.0,
+          7751348
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1086299,
+          11305314
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 6,
+      "elapsed_ns": [
+        3162367004,
+        2206192295
+      ],
+      "retransmits": [
+        37,
+        0
+      ],
+      "overlap_ns": 1312674400,
+      "start_offset_ns": 845207508,
+      "ingress_offset_ns": 812865698,
+      "forward_share": [
+        0.27148832883823026,
+        0.7285116711617697
+      ],
+      "late_forward_share": [
+        0.35343322250095777,
+        0.6465667774990422
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        35,
+        8
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          6278,
+          11147219
+        ],
+        [
+          129108.0,
+          6864411
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          31259,
+          34598828
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 6,
+      "elapsed_ns": [
+        3004724173,
+        2155472634
+      ],
+      "retransmits": [
+        33,
+        0
+      ],
+      "overlap_ns": 1263156800,
+      "start_offset_ns": 850172630,
+      "ingress_offset_ns": 811524563,
+      "forward_share": [
+        0.2454205383182641,
+        0.7545794616817358
+      ],
+      "late_forward_share": [
+        0.3217579990153455,
+        0.6782420009846545
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        33,
+        5
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          8180.5,
+          2115774
+        ],
+        [
+          63546,
+          6142190
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          26751.5,
+          49049196
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 7,
+      "elapsed_ns": [
+        2875429761,
+        2296347743
+      ],
+      "retransmits": [
+        42,
+        0
+      ],
+      "overlap_ns": 1383963200,
+      "start_offset_ns": 862167180,
+      "ingress_offset_ns": 832491730,
+      "forward_share": [
+        0.32530661171879927,
+        0.6746933882812007
+      ],
+      "late_forward_share": [
+        0.42029673463414985,
+        0.5797032653658502
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        42,
+        11
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5944.5,
+          6305507
+        ],
+        [
+          689749,
+          6105754
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          30014.0,
+          32986969
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 7,
+      "elapsed_ns": [
+        3132512730,
+        2313950511
+      ],
+      "retransmits": [
+        22,
+        0
+      ],
+      "overlap_ns": 1416678400,
+      "start_offset_ns": 849670820,
+      "ingress_offset_ns": 816388096,
+      "forward_share": [
+        0.3281381612334479,
+        0.6718618387665521
+      ],
+      "late_forward_share": [
+        0.4707136464829726,
+        0.5292863535170275
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        20,
+        4
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          9166.0,
+          7038172
+        ],
+        [
+          58047,
+          8516569
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          22713,
+          7710459
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 7,
+      "elapsed_ns": [
+        2834512573,
+        2328326264
+      ],
+      "retransmits": [
+        6,
+        0
+      ],
+      "overlap_ns": 1456852000,
+      "start_offset_ns": 843173626,
+      "ingress_offset_ns": 805620449,
+      "forward_share": [
+        0.3427693412118649,
+        0.6572306587881351
+      ],
+      "late_forward_share": [
+        0.4113087623717322,
+        0.5886912376282678
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        6,
+        17
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1162615.0,
+          9308078
+        ],
+        [
+          108436.5,
+          7272824
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1067651.0,
+          9321754
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 7,
+      "elapsed_ns": [
+        2822182412,
+        2429216377
+      ],
+      "retransmits": [
+        16,
+        0
+      ],
+      "overlap_ns": 1548386400,
+      "start_offset_ns": 846098962,
+      "ingress_offset_ns": 817627141,
+      "forward_share": [
+        0.3810668081181205,
+        0.6189331918818796
+      ],
+      "late_forward_share": [
+        0.4696083152933622,
+        0.5303916847066378
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        16,
+        16
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          1268949,
+          8167991
+        ],
+        [
+          992771,
+          6718864
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1131740.0,
+          11009181
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 7,
+      "elapsed_ns": [
+        3271486504,
+        2351622328
+      ],
+      "retransmits": [
+        84,
+        0
+      ],
+      "overlap_ns": 1467471168,
+      "start_offset_ns": 838929107,
+      "ingress_offset_ns": 811144420,
+      "forward_share": [
+        0.3404511267965734,
+        0.6595488732034266
+      ],
+      "late_forward_share": [
+        0.42458067711796377,
+        0.5754193228820362
+      ],
+      "busy_fraction": 0.9893923857998415,
+      "drops": [
+        114,
+        16
+      ],
+      "idle_gap_ns": [
+        270928,
+        2008609
+      ],
+      "large_ingress_gap_ns": [
+        [
+          5523.5,
+          9396848
+        ],
+        [
+          582312.0,
+          6107107
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          24185.0,
+          39115242
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 7,
+      "elapsed_ns": [
+        3285776833,
+        2168823221
+      ],
+      "retransmits": [
+        54,
+        0
+      ],
+      "overlap_ns": 1277926400,
+      "start_offset_ns": 849251603,
+      "ingress_offset_ns": 815739156,
+      "forward_share": [
+        0.2587249147038799,
+        0.7412750852961201
+      ],
+      "late_forward_share": [
+        0.2387223290234227,
+        0.7612776709765773
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        54,
+        11
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          5653.0,
+          32081042
+        ],
+        [
+          107011,
+          6160394
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          31144.0,
+          65368588
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 7,
+      "elapsed_ns": [
+        3285114742,
+        1949991057
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1142538400,
+      "start_offset_ns": 785572160,
+      "ingress_offset_ns": 743871480,
+      "forward_share": [
+        0.1151975546100393,
+        0.8848024453899607
+      ],
+      "late_forward_share": [
+        0.086657075845452,
+        0.913342924154548
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        0,
+        20
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          6219802,
+          27030825
+        ],
+        [
+          177604,
+          5764685
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          8484948,
+          38715922
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 7,
+      "elapsed_ns": [
+        2910319711,
+        2450063810
+      ],
+      "retransmits": [
+        4,
+        0
+      ],
+      "overlap_ns": 1562565600,
+      "start_offset_ns": 851816307,
+      "ingress_offset_ns": 820303413,
+      "forward_share": [
+        0.38858145065085203,
+        0.611418549349148
+      ],
+      "late_forward_share": [
+        0.42102645980354925,
+        0.5789735401964508
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        11,
+        19
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          94357.0,
+          11839663
+        ],
+        [
+          56529,
+          8578746
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          99371,
+          13507126
+        ],
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 7,
+      "elapsed_ns": [
+        3013921661,
+        3104778663
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2452630843,
+      "start_offset_ns": 603781941,
+      "ingress_offset_ns": 585638670,
+      "forward_share": [
+        0.5124862716032746,
+        0.4875137283967254
+      ],
+      "late_forward_share": [
+        0.5409815288658544,
+        0.4590184711341456
+      ],
+      "busy_fraction": 0.9965357840034307,
+      "drops": [
+        13,
+        37
+      ],
+      "idle_gap_ns": [
+        406998.0,
+        4230971
+      ],
+      "large_ingress_gap_ns": [
+        [
+          559035,
+          8452679
+        ],
+        [
+          1048696.5,
+          9374440
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "quic-control",
+      "pair": 8,
+      "elapsed_ns": [
+        3026728900,
+        2873308522
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2247884800,
+      "start_offset_ns": 589829657,
+      "ingress_offset_ns": 567237622,
+      "forward_share": [
+        0.46326572249892684,
+        0.5367342775010732
+      ],
+      "late_forward_share": [
+        0.5087096274381402,
+        0.49129037256185976
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        4,
+        16
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          58329.0,
+          11453167
+        ],
+        [
+          87909,
+          9030178
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 8,
+      "elapsed_ns": [
+        3028456280,
+        2569645044
+      ],
+      "retransmits": [
+        1,
+        0
+      ],
+      "overlap_ns": 1764544800,
+      "start_offset_ns": 783992231,
+      "ingress_offset_ns": 760942497,
+      "forward_share": [
+        0.42172302218507324,
+        0.5782769778149268
+      ],
+      "late_forward_share": [
+        0.4305847166059479,
+        0.5694152833940521
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        24,
+        50
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          925909.0,
+          10196866
+        ],
+        [
+          781009,
+          7370815
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1048632,
+          13517589
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 8,
+      "elapsed_ns": [
+        2932408188,
+        2290586955
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1421651200,
+      "start_offset_ns": 831816636,
+      "ingress_offset_ns": 794972098,
+      "forward_share": [
+        0.3189920311538871,
+        0.6810079688461129
+      ],
+      "late_forward_share": [
+        0.3672447218533547,
+        0.6327552781466452
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        2,
+        15
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          98261,
+          12186352
+        ],
+        [
+          54102,
+          7346473
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1076488.5,
+          16789645
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 8,
+      "elapsed_ns": [
+        3251390395,
+        2246114378
+      ],
+      "retransmits": [
+        43,
+        0
+      ],
+      "overlap_ns": 1367057140,
+      "start_offset_ns": 840951453,
+      "ingress_offset_ns": 811491488,
+      "forward_share": [
+        0.2976402129114867,
+        0.7023597870885133
+      ],
+      "late_forward_share": [
+        0.3265678903785911,
+        0.673432109621409
+      ],
+      "busy_fraction": 0.9967630175282944,
+      "drops": [
+        68,
+        7
+      ],
+      "idle_gap_ns": [
+        238748.0,
+        2393299
+      ],
+      "large_ingress_gap_ns": [
+        [
+          5760,
+          20878626
+        ],
+        [
+          115586,
+          6921903
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          25390,
+          63957952
+        ],
+        null
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 8,
+      "elapsed_ns": [
+        2965676025,
+        2229521542
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1358926400,
+      "start_offset_ns": 839790137,
+      "ingress_offset_ns": 807668612,
+      "forward_share": [
+        0.29621752558590203,
+        0.703782474414098
+      ],
+      "late_forward_share": [
+        0.3318477298841181,
+        0.668152270115882
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        0,
+        28
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          12329.0,
+          10718186
+        ],
+        [
+          174020,
+          5908345
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          49561.0,
+          13047138
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 8,
+      "elapsed_ns": [
+        2832326642,
+        2481669529
+      ],
+      "retransmits": [
+        8,
+        0
+      ],
+      "overlap_ns": 1589956800,
+      "start_offset_ns": 854941045,
+      "ingress_offset_ns": 823672371,
+      "forward_share": [
+        0.3891714051006233,
+        0.6108285948993767
+      ],
+      "late_forward_share": [
+        0.48338218542135053,
+        0.5166178145786494
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        8,
+        18
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          81612.0,
+          8915619
+        ],
+        [
+          136895.0,
+          7665930
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          94065.5,
+          11138516
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 8,
+      "elapsed_ns": [
+        2943973270,
+        2293369157
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 1528592800,
+      "start_offset_ns": 732156787,
+      "ingress_offset_ns": 708204841,
+      "forward_share": [
+        0.29541274236438864,
+        0.7045872576356114
+      ],
+      "late_forward_share": [
+        0.30999357947325845,
+        0.6900064205267415
+      ],
+      "busy_fraction": 1.0,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": null,
+      "large_ingress_gap_ns": [
+        [
+          20713,
+          20110581
+        ],
+        [
+          73149,
+          7281434
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          66676.5,
+          22477636
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 8,
+      "elapsed_ns": [
+        3279198074,
+        2734820770
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 1970452247,
+      "start_offset_ns": 714833473,
+      "ingress_offset_ns": 695271157,
+      "forward_share": [
+        0.43875218072283073,
+        0.5612478192771693
+      ],
+      "late_forward_share": [
+        0.457293947832659,
+        0.542706052167341
+      ],
+      "busy_fraction": 0.9938944742161011,
+      "drops": [
+        2,
+        10
+      ],
+      "idle_gap_ns": [
+        464653.5,
+        4834774
+      ],
+      "large_ingress_gap_ns": [
+        [
+          6416.5,
+          4573348
+        ],
+        [
+          74469.0,
+          10889357
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          23667,
+          5538887
+        ],
+        null
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 8,
+      "elapsed_ns": [
+        3269529528,
+        2033947243
+      ],
+      "retransmits": [
+        43,
+        0
+      ],
+      "overlap_ns": 1158161229,
+      "start_offset_ns": 852851599,
+      "ingress_offset_ns": 820530359,
+      "forward_share": [
+        0.16186787621816986,
+        0.8381321237818301
+      ],
+      "late_forward_share": [
+        0.08933680356677189,
+        0.9106631964332281
+      ],
+      "busy_fraction": 0.9781691630086505,
+      "drops": [
+        31,
+        5
+      ],
+      "idle_gap_ns": [
+        481765,
+        1585081
+      ],
+      "large_ingress_gap_ns": [
+        [
+          6013.5,
+          50856423
+        ],
+        [
+          627525,
+          5151726
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          72408,
+          50811098
+        ],
+        null
+      ]
+    }
+  ],
+  "medians": [
+    {
+      "label": "plain-unpaced",
+      "client_mib_s": [
+        0.6744143426818822,
+        0.9296625688303486
+      ],
+      "forward_share": [
+        0.24813092281565544,
+        0.7518690771843446
+      ],
+      "late_forward_share": [
+        0.28132531066585553,
+        0.7186746893341445
+      ],
+      "overlap_ns": 1269220859.0,
+      "start_offset_ns": 849110256.0,
+      "ingress_offset_ns": 816524711.5,
+      "busy_fraction": 1.0,
+      "drops": [
+        36.0,
+        6.5
+      ],
+      "retransmits": [
+        38.5,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        35780.75,
+        53924265.5
+      ]
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "client_mib_s": [
+        0.6354370804568575,
+        0.9451868528133566
+      ],
+      "forward_share": [
+        0.22079316517761288,
+        0.7792068348223872
+      ],
+      "late_forward_share": [
+        0.2348447106410949,
+        0.7651552893589051
+      ],
+      "overlap_ns": 1241607200.0,
+      "start_offset_ns": 844672817.5,
+      "ingress_offset_ns": 814471509.5,
+      "busy_fraction": 0.9998819277411333,
+      "drops": [
+        30.0,
+        8.0
+      ],
+      "retransmits": [
+        32.0,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        33936.0,
+        56916190.0
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "client_mib_s": [
+        0.7030565655037819,
+        0.8788956764944869
+      ],
+      "forward_share": [
+        0.3041370733126733,
+        0.6958629266873266
+      ],
+      "late_forward_share": [
+        0.3659901597042357,
+        0.6340098402957643
+      ],
+      "overlap_ns": 1426081085.5,
+      "start_offset_ns": 839766569.0,
+      "ingress_offset_ns": 811195127.0,
+      "busy_fraction": 1.0,
+      "drops": [
+        3.5,
+        15.0
+      ],
+      "retransmits": [
+        3.5,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        1069748.5,
+        15258068.0
+      ]
+    },
+    {
+      "label": "plain-paced-candidate",
+      "client_mib_s": [
+        0.7086811043304584,
+        0.8241493284541583
+      ],
+      "forward_share": [
+        0.38184727517032346,
+        0.6181527248296765
+      ],
+      "late_forward_share": [
+        0.47002181354968986,
+        0.5299781864503101
+      ],
+      "overlap_ns": 1545148000.0,
+      "start_offset_ns": 845694766.5,
+      "ingress_offset_ns": 813263986.0,
+      "busy_fraction": 1.0,
+      "drops": [
+        12.5,
+        16.0
+      ],
+      "retransmits": [
+        12.5,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        1070972.75,
+        11262095.5
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "client_mib_s": [
+        0.599927416461679,
+        0.9310101830958818
+      ],
+      "forward_share": [
+        0.25356812817037194,
+        0.7464318718296281
+      ],
+      "late_forward_share": [
+        0.24498139314152717,
+        0.7550186068584729
+      ],
+      "overlap_ns": 1279462400.0,
+      "start_offset_ns": 840132535.0,
+      "ingress_offset_ns": 809406516.0,
+      "busy_fraction": 1.0,
+      "drops": [
+        28.5,
+        22.0
+      ],
+      "retransmits": [
+        19.5,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        44313.25,
+        61228529.0
+      ]
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "client_mib_s": [
+        0.6092210616080729,
+        0.9060150704974891
+      ],
+      "forward_share": [
+        0.2781825638076833,
+        0.7218174361923166
+      ],
+      "late_forward_share": [
+        0.28264510970100687,
+        0.7173548902989931
+      ],
+      "overlap_ns": 1322491770.0,
+      "start_offset_ns": 845696092.5,
+      "ingress_offset_ns": 812076341.5,
+      "busy_fraction": 0.9990962159225742,
+      "drops": [
+        61.5,
+        11.0
+      ],
+      "retransmits": [
+        46.5,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        34109.0,
+        59244317.5
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "client_mib_s": [
+        0.6741529961391214,
+        0.8290005740951253
+      ],
+      "forward_share": [
+        0.3716419263292532,
+        0.6283580736707468
+      ],
+      "late_forward_share": [
+        0.39831903558869347,
+        0.6016809644113066
+      ],
+      "overlap_ns": 1557018224.0,
+      "start_offset_ns": 835515865.5,
+      "ingress_offset_ns": 805867890.5,
+      "busy_fraction": 1.0,
+      "drops": [
+        15.5,
+        21.0
+      ],
+      "retransmits": [
+        3.0,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        1080123.25,
+        15952427.0
+      ]
+    },
+    {
+      "label": "fec-paced-candidate",
+      "client_mib_s": [
+        0.6760460587002376,
+        0.8804095051020145
+      ],
+      "forward_share": [
+        0.31165719631826794,
+        0.6883428036817321
+      ],
+      "late_forward_share": [
+        0.3263948078835006,
+        0.6736051921164994
+      ],
+      "overlap_ns": 1397612855.0,
+      "start_offset_ns": 846117760.5,
+      "ingress_offset_ns": 809312133.0,
+      "busy_fraction": 1.0,
+      "drops": [
+        11.0,
+        20.5
+      ],
+      "retransmits": [
+        2.5,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        1571272.5,
+        20905076.0
+      ]
+    },
+    {
+      "label": "quic-control",
+      "client_mib_s": [
+        0.6590439829425393,
+        0.6808418958156222
+      ],
+      "forward_share": [
+        0.4772123712832008,
+        0.5227876287167992
+      ],
+      "late_forward_share": [
+        0.5187176723532423,
+        0.4812823276467577
+      ],
+      "overlap_ns": 2305710400.0,
+      "start_offset_ns": 590676677.0,
+      "ingress_offset_ns": 564513018.5,
+      "busy_fraction": 1.0,
+      "drops": [
+        9.0,
+        16.5
+      ],
+      "retransmits": [
+        0.0,
+        0.0
+      ],
+      "compact_ack_gap_ns": null
+    }
+  ],
+  "paced_throughput": {
+    "plain": {
+      "ratio": 1.047408402500778,
+      "ci95": [
+        1.0144353524446335,
+        1.110583972116024
+      ]
+    },
+    "fec": {
+      "ratio": 1.1096625982908523,
+      "ci95": [
+        0.9958515184185917,
+        1.148200328629845
+      ]
+    }
+  },
+  "candidate": {
+    "plain-unpaced": {
+      "throughput": {
+        "ratio": 0.9436964055697907,
+        "ci95": [
+          0.924475238176684,
+          0.9970515516959284
+        ]
+      },
+      "forward_share": {
+        "ratio": 0.890349948139046,
+        "ci95": [
+          0.6138480293926948,
+          1.7274452122160124
+        ]
+      }
+    },
+    "plain-paced": {
+      "throughput": {
+        "ratio": 1.0073579292148946,
+        "ci95": [
+          0.9968725298838336,
+          1.0394186978099258
+        ]
+      },
+      "forward_share": {
+        "ratio": 1.3236867783030504,
+        "ci95": [
+          0.680168269469507,
+          1.5691255280415335
+        ]
+      }
+    },
+    "fec-unpaced": {
+      "throughput": {
+        "ratio": 0.9973876833852948,
+        "ci95": [
+          0.9332521815479389,
+          1.0424878440043372
+        ]
+      },
+      "forward_share": {
+        "ratio": 1.0815101724089244,
+        "ci95": [
+          0.8177266154089236,
+          2.0854075297735437
+        ]
+      }
+    },
+    "fec-paced": {
+      "throughput": {
+        "ratio": 1.0039519535893442,
+        "ci95": [
+          0.9734055209764805,
+          1.0297456129525304
+        ]
+      },
+      "forward_share": {
+        "ratio": 0.7769163078966523,
+        "ci95": [
+          0.4866411546877614,
+          1.322048769242223
+        ]
+      }
+    }
+  }
+}

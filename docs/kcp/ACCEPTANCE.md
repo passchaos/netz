@@ -1268,3 +1268,18 @@ ratios of 0.830 plain and 0.753 FEC. The Linux/aarch64 requirement
 continues to include bottleneck contention, paced and unpaced resource
 costs, and expanded lifecycle, security and reference gates.
 [Capped-link trace and qualification](../evidence/kcp_leadership/2026-12-20/rate10-window-attribution/README.md)
+
+## Shared bottleneck and conservative window growth (2026-12-21)
+
+Two authenticated UDP flows now have a reproducible shared-FIFO
+competition qualification with solo, QUIC-only, late-start and aligned
+data-start controls. The audit verifies actual forwarding and byte
+receipts. The additively growing controller improves the overlap wire
+share in all four aligned profiles. Plain unpaced is 35.5% from 15.2%,
+and paced FEC's full-transfer goodput ratio is `1.093 [1.069, 1.112]`.
+The late-start plain loss reverses in the 16-pair repeat. The unpaced
+2 MiB capped plain row retains higher retransmission counts despite
+a crossing throughput interval. This is one 20 ms / 10 Mbit/s shared
+bottleneck qualification. The broader pacing, fairness, service,
+security, resource and reference requirements remain active.
+[Shared-bottleneck evidence](../evidence/kcp_leadership/2026-12-20/shared-bottleneck/README.md)

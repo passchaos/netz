@@ -3,8 +3,8 @@
 //! KCP's legacy additive avoidance grows one segment per RTT, which leaves
 //! bandwidth-limited and long-RTT paths underutilized. After the configured
 //! slow-start threshold this state probes with slow-start-like growth while
-//! the smoothed RTT stays near the path minimum, then holds the window
-//! while queue delay persists, returning to conservative additive probing.
+//! the smoothed RTT stays near the path minimum. Once queue delay ends
+//! probing, use additive growth with less credit while delay persists.
 //! Measurable paths that remain queue-free accelerate to threefold growth per
 //! round trip so a small configured initial window still reaches capacity
 //! promptly. Loss recovery keeps its existing reductions. A bounded RTO cushion
@@ -102,22 +102,23 @@ pub fn ack(k: anytype, mss: u32) void {
         const floor = k.smoothed_rtt +| 40;
         if (k.rx_rto < floor) k.rx_rto = floor;
     }
-    const min_rtt: u32 = k.minimum_rtt_ms;
-    if (delayed(k)) {
-        if (s.probing) {
+    const queued = delayed(k);
+    if (s.probing) {
+        if (queued) {
             s.probing = false;
             s.last_reduce_ms = k.current;
             k.increment = @as(u64, k.cwnd) * mss;
+            return;
         }
-        return;
-    }
-    if (s.probing) {
-        const grow: u32 = if (queueFree(k, min_rtt)) 2 else 1;
+        const grow: u32 = if (queueFree(k, k.minimum_rtt_ms)) 2 else 1;
         k.cwnd += grow;
         k.increment += @as(u64, grow) * mss;
         return;
     }
     k.increment = @max(k.increment, mss);
-    k.increment += @as(u64, mss) * mss / k.increment + mss / 16;
-    if ((@as(u64, k.cwnd) + 1) * mss <= k.increment) k.cwnd = @intCast((k.increment + mss - 1) / mss);
+    k.increment += @as(u64, mss) * mss / k.increment + if (queued) @as(u32, 0) else mss / 16;
+    if ((@as(u64, k.cwnd) + 1) * mss <= k.increment) {
+        const rounding = if (queued) 0 else mss - 1;
+        k.cwnd = @intCast((k.increment + rounding) / mss);
+    }
 }

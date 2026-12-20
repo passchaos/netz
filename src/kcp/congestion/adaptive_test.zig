@@ -78,7 +78,7 @@ test "timeouts in one flight preserve its threshold and old ACKs cannot regrow t
     }
 }
 
-test "adaptive congestion probes at low delay and holds on queue delay" {
+test "adaptive congestion stops probing and grows additively on queue delay" {
     var s = try session(allocator);
     defer s.deinit();
     const mss = s.mss();
@@ -113,13 +113,16 @@ test "adaptive congestion probes at low delay and holds on queue delay" {
     s.current = 140;
     adaptive.ack(&s, mss);
     try std.testing.expectEqual(@as(u32, 8), s.cwnd);
-    try std.testing.expectEqual(@as(u64, 8) * mss, s.increment);
+    try std.testing.expectEqual(@as(u64, 8) * mss + mss / 8, s.increment);
+    for (0..8) |_| adaptive.ack(&s, mss);
+    try std.testing.expectEqual(@as(u32, 9), s.cwnd);
 
     s.smoothed_rtt = 20;
     s.current = 160;
+    const credit = s.increment;
     adaptive.ack(&s, mss);
-    try std.testing.expectEqual(@as(u32, 8), s.cwnd);
-    try std.testing.expect(s.increment > @as(u64, 8) * mss);
+    try std.testing.expectEqual(@as(u32, 9), s.cwnd);
+    try std.testing.expectEqual(credit + @as(u64, mss) * mss / credit + mss / 16, s.increment);
 }
 
 test "adaptive probing accelerates only on queue-free measurable paths" {

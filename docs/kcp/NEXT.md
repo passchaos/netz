@@ -1,5 +1,25 @@
 # KCP goal continuation
 
+## Congestion growth under sustained queue delay (2026-12-21)
+
+The first delay crossing stops probing. Later delayed ACKs earn
+additive segment credit without the extra credit used on a drained
+path. The new two-flow fixture measures nanosecond UDP ingress and
+forwarding, replayable queue admission, overlap share and verified
+full-transfer goodput, with both KCP FEC profiles and a QUIC control.
+
+With first data ingress aligned within about 7 ms at the median,
+the plain unpaced overlap share rises from 15.2% to 35.5%. Its second
+half rises from 12.4% to 43.1%. Paced FEC throughput improves 9.3%.
+The first late-join plain loss reverses in the 16-pair repeat and
+the ordinary RTT20 plain repeat crosses parity.
+[Shared-bottleneck evidence](../evidence/kcp_leadership/2026-12-20/shared-bottleneck/README.md)
+
+Continue with more bottleneck rates, competing KCP senders and longer
+overlap, including changing available bandwidth. Use the relay tool
+to verify where delivery-based pacing changes utilization, completion
+latency and both flows' shares before considering a default change.
+
 ## Hold the congestion window when delay ends probing (2026-12-20)
 
 The first delay crossing ends probing and holds the current congestion
