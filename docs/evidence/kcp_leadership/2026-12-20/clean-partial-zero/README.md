@@ -160,3 +160,15 @@ python3 docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/qualify.py pr
 python3 docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/echo_compare.py zig-out/bin/netz-kcp-slowstart-production zig-out/bin/netz-kcp-partial-zero-production --pairs 8 --cpus 4 5 6 --output docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/echo-old-vs-new
 python3 docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/check_echo.py docs/evidence/kcp_leadership/2026-12-20/clean-partial-zero/echo-old-vs-new/results.json
 ```
+
+## Publication verification
+
+The checkpoint commit `2e5b319874` was pulled (already up to date),
+reverified after pull with Debug 417/417 plus the public echo
+(`postpull-verify-debug.log`), ReleaseFast/official-C 421/421
+(`postpull-verify-release.log`), unchanged hot layouts (`postpull-layout.log`,
+`postpull-layout-audit.json`) and all four result checkers
+(`postpull-production-check.log`, `postpull-scaling-check.log`,
+`postpull-quic-check.log`, `postpull-echo-check.log`), then pushed.
+`postpull-receipts.json` and `publication.json` record the complete receipt;
+`git-pull.log` and `git-push.log` retain the remote branch sequence.

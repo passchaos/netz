@@ -1,0 +1,24 @@
+{
+  "functional_commit": "2e5b319874",
+  "branch": "kcp-notification-policy",
+  "checks": {
+    "git_pull": 0,
+    "debug": 0,
+    "release": 0,
+    "layout": 0,
+    "production_checker": 0,
+    "scaling_checker": 0,
+    "quic_checker": 0,
+    "echo_checker": 0
+  },
+  "debug_tests": 417,
+  "release_tests": 421,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "production_transfers": 448,
+  "scaling_trials": 384,
+  "quic_transfers": 312,
+  "echo_old_vs_new_transfers": 80,
+  "failures": 0,
+  "hot_layouts_unchanged": true
+}
