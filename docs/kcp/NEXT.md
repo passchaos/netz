@@ -1,5 +1,20 @@
 # KCP goal continuation
 
+## FEC receiver-report scheduling experiments (2026-12-20)
+
+Sending the first FEC report query before the next queued PUSH reduced
+parity after 32 clean ACKs. At 10 Mbit/s, the 16-pair ReleaseFast wire
+ratios were 0.993 at 512 KiB and 0.998 at 2 MiB, with both throughput
+intervals crossing parity. The 1% loss FEC throughput ratio fell to
+`0.907 [0.855, 0.980]`. The earlier 10-event candidate also failed the
+default-FEC service test. Both source patches and all measured trials are
+retained in the [FEC scheduling evidence](../evidence/kcp_leadership/2026-12-20/fec-feedback-prefetch/README.md).
+
+For the remaining 10 Mbit/s throughput gap, correlate relay idle periods
+with the sender's usable congestion window, queued segments, in-flight
+sequence range and retransmission deadlines. Measure startup and steady
+state separately for the 512 KiB and 2 MiB transfers.
+
 ## Direct compact ACK receive checkpoint (2026-12-20)
 
 Compact ACK receive now validates extents and future cursors before

@@ -1,0 +1,398 @@
+{
+  "baseline": {
+    "trials": [
+      {
+        "condition": "rtt20_rate10",
+        "pair": 1,
+        "parity_records": 30,
+        "parity_bytes": 33777,
+        "parity_waiting_for_report": 6,
+        "first_adaptive_group": 10,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 2,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 3,
+        "first_adaptive_group": 8,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "parity_records": 30,
+        "parity_bytes": 33777,
+        "parity_waiting_for_report": 6,
+        "first_adaptive_group": 10,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 4,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 3,
+        "first_adaptive_group": 8,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 1,
+        "parity_records": 72,
+        "parity_bytes": 86151,
+        "parity_waiting_for_report": 45,
+        "first_adaptive_group": 24,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 2,
+        "parity_records": 60,
+        "parity_bytes": 71187,
+        "parity_waiting_for_report": 33,
+        "first_adaptive_group": 20,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 3,
+        "parity_records": 78,
+        "parity_bytes": 93633,
+        "parity_waiting_for_report": 51,
+        "first_adaptive_group": 26,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 4,
+        "parity_records": 78,
+        "parity_bytes": 93633,
+        "parity_waiting_for_report": 51,
+        "first_adaptive_group": 26,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 1,
+        "parity_records": 135,
+        "parity_bytes": 164712,
+        "parity_waiting_for_report": 108,
+        "first_adaptive_group": null,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 2,
+        "parity_records": 72,
+        "parity_bytes": 86151,
+        "parity_waiting_for_report": 45,
+        "first_adaptive_group": 24,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 3,
+        "parity_records": 84,
+        "parity_bytes": 101115,
+        "parity_waiting_for_report": 57,
+        "first_adaptive_group": 26,
+        "retransmits": 2
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 4,
+        "parity_records": 78,
+        "parity_bytes": 93633,
+        "parity_waiting_for_report": 51,
+        "first_adaptive_group": 25,
+        "retransmits": 2
+      }
+    ],
+    "medians": {
+      "rtt20_rate10": {
+        "parity_records": 27.0,
+        "parity_bytes": 30036.0,
+        "parity_waiting_for_report": 4.5,
+        "retransmits": 0.0
+      },
+      "rtt20": {
+        "parity_records": 75.0,
+        "parity_bytes": 89892.0,
+        "parity_waiting_for_report": 48.0,
+        "retransmits": 0.0
+      },
+      "rtt20_loss1": {
+        "parity_records": 81.0,
+        "parity_bytes": 97374.0,
+        "parity_waiting_for_report": 54.0,
+        "retransmits": 1.0
+      }
+    }
+  },
+  "early_group": {
+    "trials": [
+      {
+        "condition": "rtt20_rate10",
+        "pair": 1,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 8,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 2,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 8,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 8,
+        "retransmits": 1
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 4,
+        "parity_records": 21,
+        "parity_bytes": 22554,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 7,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 1,
+        "parity_records": 27,
+        "parity_bytes": 30036,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 9,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 2,
+        "parity_records": 27,
+        "parity_bytes": 30036,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 9,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 3,
+        "parity_records": 27,
+        "parity_bytes": 30036,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 9,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 4,
+        "parity_records": 27,
+        "parity_bytes": 30036,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 9,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 1,
+        "parity_records": 69,
+        "parity_bytes": 82410,
+        "parity_waiting_for_report": 42,
+        "first_adaptive_group": 9,
+        "retransmits": 6
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 2,
+        "parity_records": 52,
+        "parity_bytes": 61211,
+        "parity_waiting_for_report": 24,
+        "first_adaptive_group": 9,
+        "retransmits": 1
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 3,
+        "parity_records": 42,
+        "parity_bytes": 48741,
+        "parity_waiting_for_report": 15,
+        "first_adaptive_group": 9,
+        "retransmits": 3
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 4,
+        "parity_records": 70,
+        "parity_bytes": 83657,
+        "parity_waiting_for_report": 39,
+        "first_adaptive_group": 10,
+        "retransmits": 36
+      }
+    ],
+    "medians": {
+      "rtt20_rate10": {
+        "parity_records": 24.0,
+        "parity_bytes": 26295.0,
+        "parity_waiting_for_report": 0.0,
+        "retransmits": 0.0
+      },
+      "rtt20": {
+        "parity_records": 27.0,
+        "parity_bytes": 30036.0,
+        "parity_waiting_for_report": 0.0,
+        "retransmits": 0.0
+      },
+      "rtt20_loss1": {
+        "parity_records": 60.5,
+        "parity_bytes": 71810.5,
+        "parity_waiting_for_report": 31.5,
+        "retransmits": 4.5
+      }
+    }
+  },
+  "prefetch16": {
+    "trials": [
+      {
+        "condition": "rtt20_rate10",
+        "pair": 1,
+        "parity_records": 15,
+        "parity_bytes": 15072,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 5,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 2,
+        "parity_records": 21,
+        "parity_bytes": 22554,
+        "parity_waiting_for_report": 3,
+        "first_adaptive_group": 7,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 3,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 8,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_rate10",
+        "pair": 4,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 3,
+        "first_adaptive_group": 8,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 1,
+        "parity_records": 30,
+        "parity_bytes": 33777,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 10,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 2,
+        "parity_records": 27,
+        "parity_bytes": 30036,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 9,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 3,
+        "parity_records": 24,
+        "parity_bytes": 26295,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 8,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20",
+        "pair": 4,
+        "parity_records": 18,
+        "parity_bytes": 18813,
+        "parity_waiting_for_report": 0,
+        "first_adaptive_group": 6,
+        "retransmits": 0
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 1,
+        "parity_records": 78,
+        "parity_bytes": 93633,
+        "parity_waiting_for_report": 51,
+        "first_adaptive_group": 9,
+        "retransmits": 3
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 2,
+        "parity_records": 81,
+        "parity_bytes": 97374,
+        "parity_waiting_for_report": 54,
+        "first_adaptive_group": 9,
+        "retransmits": 1
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 3,
+        "parity_records": 63,
+        "parity_bytes": 74928,
+        "parity_waiting_for_report": 33,
+        "first_adaptive_group": 10,
+        "retransmits": 4
+      },
+      {
+        "condition": "rtt20_loss1",
+        "pair": 4,
+        "parity_records": 48,
+        "parity_bytes": 52590,
+        "parity_waiting_for_report": 21,
+        "first_adaptive_group": 9,
+        "retransmits": 5
+      }
+    ],
+    "medians": {
+      "rtt20_rate10": {
+        "parity_records": 22.5,
+        "parity_bytes": 24424.5,
+        "parity_waiting_for_report": 1.5,
+        "retransmits": 0.0
+      },
+      "rtt20": {
+        "parity_records": 25.5,
+        "parity_bytes": 28165.5,
+        "parity_waiting_for_report": 0.0,
+        "retransmits": 0.0
+      },
+      "rtt20_loss1": {
+        "parity_records": 70.5,
+        "parity_bytes": 84280.5,
+        "parity_waiting_for_report": 42.0,
+        "retransmits": 3.5
+      }
+    }
+  }
+}

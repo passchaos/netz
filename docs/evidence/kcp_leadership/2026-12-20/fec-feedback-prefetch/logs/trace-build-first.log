@@ -1,0 +1,29 @@
+build-kcp-native-peer
++- install netz-kcp-native-peer
+   +- compile exe netz-kcp-native-peer Debug native 1 errors
+src/kcp/fec/parity/trace.zig:11:64: error: expected type 'u8', found 'usize'
+    history[count] = .{ .kind=kind, .group=enc.group, .real=enc.count, .ms=p.last_push_at, .clean=p.partial.clean,
+                                                            ~~~^~~~~~
+src/kcp/fec/parity/trace.zig:11:64: note: unsigned 8-bit int cannot represent all possible unsigned 64-bit values
+referenced by:
+    emitRow: src/kcp/fec/parity/mod.zig:25:32
+    updateSpaced: src/kcp/fec/parity/mod.zig:159:20
+    17 reference(s) hidden; use '-freference-trace=19' to see all references
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig build-exe -ODebug --dep netz --dep kcp_workload --dep kcp_fec_policy --dep kcp_notification_options --dep kcp_startup_policy --dep kcp_pacing_policy -Mroot=/nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R/tools/interop/kcp/native/peer.zig -ODebug --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R/src/root.zig -ODebug --dep netz -Mkcp_workload=/nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R/tools/interop/kcp/bench_peer.zig -ODebug --dep netz -Mkcp_fec_policy=/nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R/tools/interop/kcp/protection/peer.zig -Mkcp_notification_options=.zig-cache/c/0ea038ae439213fa40c7e62d7475aa28/options.zig -ODebug --dep netz -Mkcp_startup_policy=/nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R/tools/interop/kcp/congestion/peer.zig -ODebug --dep netz -Mkcp_pacing_policy=/nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R/tools/interop/kcp/pacing/peer.zig -ODebug --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/47d597d6f164817a78c1e653f7aa73ae/vort-br-record-optimal.o .zig-cache/o/b9ad8e890267de7552275819dcb06dad/vort-zstd-huffman-x2.o -ODebug -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -ODebug --dep zio_build_options -Mzio=/nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -ODebug -Mkron=/nav_env/project-z/kron/src/root.zig -ODebug -Mregexz=/nav_env/project-z/regexz/src/root.zig -ODebug -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -ODebug -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name netz-kcp-native-peer --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-
+
+Build Summary: 6/9 steps succeeded (1 failed)
+build-kcp-native-peer transitive failure
++- install netz-kcp-native-peer transitive failure
+   +- compile exe netz-kcp-native-peer Debug native 1 errors
+      +- options success
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native success 3s MaxRSS:299M
+      +- WriteFile success
+      +- compile obj vort-zstd-huffman-x2 Debug native success 3s MaxRSS:316M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options success
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bf0ac949750e9581cb5388edc6e310ec/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/.netz-fec-prefetch-trace.QGzA1R .zig-cache /home/passchaos/.cache/zig --seed 0x5f98d62b -Z00fc08b23cb8553f build-kcp-native-peer -Doptimize=Debug -j2 --prefix /nav_env/project-z/netz/zig-out/kcp-fec-prefetch/trace-peer --summary all

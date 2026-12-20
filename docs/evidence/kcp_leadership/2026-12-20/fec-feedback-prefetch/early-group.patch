@@ -1,0 +1,207 @@
+diff --git a/src/kcp/fec/parity/mod.zig b/src/kcp/fec/parity/mod.zig
+index 5a6903e048..96bfd9b5db 100644
+--- a/src/kcp/fec/parity/mod.zig
++++ b/src/kcp/fec/parity/mod.zig
+@@ -2,6 +2,7 @@
+ const Encoder = @import("../encoder.zig").Encoder;
+ const packet = @import("../packet.zig");
+ const policy = @import("../policy.zig");
++const partial = @import("partial.zig");
+ 
+ fn sendFrame(self: *Encoder, length: usize) !void {
+     self.output.send(self.output.context, self.frame[0 .. packet.header_size + length]) catch |err| {
+@@ -61,7 +62,7 @@ fn plannedLimit(self: *const Encoder, state: *align(1) const policy.State, adapt
+         // storage through age expiry or group eviction. A single reported gap
+         // still emits one retention-releasing parity for recovery.
+         if (self.count == self.config.data_shards) return 0;
+-        if (state.partial.clean >= 32 and state.feedback.remote_gap == 0) return 0;
++        if (state.partial.clean >= partial.qualification_progress and state.feedback.remote_gap == 0) return 0;
+         return 1;
+     }
+     if (state.acknowledged.delivered()) return 1;
+diff --git a/src/kcp/fec/parity/partial.zig b/src/kcp/fec/parity/partial.zig
+index be9d8ac5c1..5a29d966e2 100644
+--- a/src/kcp/fec/parity/partial.zig
++++ b/src/kcp/fec/parity/partial.zig
+@@ -1,9 +1,10 @@
+ //! Bounded evidence that recent authenticated cumulative progress is loss-free.
+ const wire = @import("../../wire.zig");
++pub const qualification_progress: u8 = 32;
+ /// Half of the 32-event qualification window is enough to prefetch a fresh
+ /// receiver report, so adaptation starts immediately once the full window
+ /// completes instead of waiting another round trip on short transfers.
+-pub const query_progress: u8 = 16;
++pub const query_progress: u8 = qualification_progress / 2;
+ pub const State = struct {
+     enabled: bool = false,
+     clean: u8 = 0,
+@@ -14,18 +15,19 @@ pub const State = struct {
+     pub fn progress(self: *align(1) State, now_ms: u32) void {
+         const age = wire.diff(now_ms, self.last_at);
+         if (self.clean != 0 and (age < 0 or age > 1000)) self.clean = 0;
+-        self.clean = @min(32, self.clean + 1);
++        self.clean = @min(qualification_progress, self.clean + 1);
+         self.last_at = now_ms;
+     }
+-    pub fn queryable(self: *align(1) const State, now_ms: u32) bool {
+-        if (!self.enabled or self.clean < query_progress) return false;
++    pub fn hasRecentProgress(self: *align(1) const State, now_ms: u32, minimum: u8) bool {
++        if (!self.enabled or self.clean < minimum) return false;
+         const age = wire.diff(now_ms, self.last_at);
+         return age >= 0 and age <= 1000;
+     }
++    pub fn queryable(self: *align(1) const State, now_ms: u32) bool {
++        return self.hasRecentProgress(now_ms, query_progress);
++    }
+     pub fn qualified(self: *align(1) const State, now_ms: u32) bool {
+-        if (!self.enabled or self.clean < 32) return false;
+-        const age = wire.diff(now_ms, self.last_at);
+-        return age >= 0 and age <= 1000;
++        return self.hasRecentProgress(now_ms, qualification_progress);
+     }
+ };
+ test {
+diff --git a/src/kcp/runtime/protection/feedback/mod.zig b/src/kcp/runtime/protection/feedback/mod.zig
+index 3f8021e178..80684f331c 100644
+--- a/src/kcp/runtime/protection/feedback/mod.zig
++++ b/src/kcp/runtime/protection/feedback/mod.zig
+@@ -3,6 +3,7 @@ const packet_wire = @import("../../../wire.zig");
+ const fec = @import("../../../fec/mod.zig");
+ const policy = @import("../../../fec/policy.zig");
+ const parity = @import("../../../fec/parity/mod.zig");
++const partial_policy = @import("../../../fec/parity/partial.zig");
+ pub const wire = @import("wire.zig");
+ 
+ pub fn received(peer: anytype, number: u64) void {
+@@ -50,6 +51,35 @@ pub fn report(peer: anytype, bytes: []const u8, now_ms: u32) void {
+         if (state.feedback.remote_gap >= 2) encoder.noteRecovery();
+     }
+ }
++
++fn startRequest(peer: anytype, encoder: *fec.Encoder, now_ms: u32) bool {
++    const state = policy.state(encoder.frame);
++    if (!state.feedback.allowed(now_ms) or !canSend(peer, wire.query(0).len)) return false;
++    state.feedback.start(peer.session.send_una, now_ms);
++    return true;
++}
++
++fn sendPending(peer: anytype, encoder: *fec.Encoder, now_ms: u32) void {
++    const state = policy.state(encoder.frame);
++    const id = state.feedback.attempt(now_ms, peer.session.rx_rto) orelse return;
++    const request = wire.query(id);
++    if (canSend(peer, request.len)) peer.send(.ping, &request) catch encoder.noteRecovery();
++}
++
++/// Send the first report request before the next flush of a backlogged
++/// direction. A report covers the direction and survives a group boundary.
++/// Only the request moves earlier; parity selection needs full qualification.
++pub fn prefetch(peer: anytype, encoder: *fec.Encoder, now_ms: u32) void {
++    if (peer.status != .active or !peer.session.rtt_sampled or encoder.config.parity_shards <= 1) return;
++    const state = policy.state(encoder.frame);
++    if (state.feedback.sent_any) return;
++    const threshold = @min(encoder.config.data_shards, partial_policy.query_progress);
++    if (!state.partial.hasRecentProgress(now_ms, threshold)) return;
++    const remaining = partial_policy.qualification_progress -| state.partial.clean;
++    if (peer.session.send_queue.items.len < @max(1, remaining)) return;
++    if (startRequest(peer, encoder, now_ms)) sendPending(peer, encoder, now_ms);
++}
++
+ pub fn tick(peer: anytype, now_ms: u32) void {
+     const encoder = if (peer.encoder) |*e| e else return;
+     const state = policy.state(encoder.frame);
+@@ -68,12 +98,9 @@ pub fn tick(peer: anytype, now_ms: u32) void {
+     if (!state.feedback.pending and (spacing or partial) and needs_report and
+         peer.session.rtt_sampled and
+         state.acknowledged.known and state.acknowledged.end != null and
+-        state.acknowledged.prefix != null and !state.acknowledged.delivered() and
+-        state.feedback.allowed(now_ms) and canSend(peer, 13))
+-        state.feedback.start(peer.session.send_una, now_ms);
+-    const id = state.feedback.attempt(now_ms, peer.session.rx_rto) orelse return;
+-    const request = wire.query(id);
+-    if (canSend(peer, request.len)) peer.send(.ping, &request) catch encoder.noteRecovery();
++        state.acknowledged.prefix != null and !state.acknowledged.delivered())
++        _ = startRequest(peer, encoder, now_ms);
++    sendPending(peer, encoder, now_ms);
+ }
+ pub fn next(peer: anytype, now_ms: u64) ?u64 {
+     if (peer.status != .active) return null;
+diff --git a/src/kcp/runtime/protection/input.zig b/src/kcp/runtime/protection/input.zig
+index e46af1f113..a74cdd762b 100644
+--- a/src/kcp/runtime/protection/input.zig
++++ b/src/kcp/runtime/protection/input.zig
+@@ -1,5 +1,6 @@
+ //! Authenticated ARQ validation precedes delivery proof and link qualification.
+ const protection_parity = @import("parity.zig");
++const feedback = @import("feedback/mod.zig");
+ pub fn input(peer: anytype, bytes: []const u8) !void {
+     return inputMode(peer, bytes, false);
+ }
+@@ -31,5 +32,6 @@ fn trackInput(peer: anytype, result: anyerror!u32, now_ms: u32, defer_acks: bool
+             encoder.acknowledgeLinkProgress(peer.session.send_una, steady, now_ms, events)
+         else
+             encoder.acknowledgeLink(peer.session.send_una, steady, now_ms);
++        feedback.prefetch(peer, encoder, now_ms);
+     }
+ }
+diff --git a/src/kcp/runtime/protection/partial_test.zig b/src/kcp/runtime/protection/partial_test.zig
+index b796ab126e..326e4b33e8 100644
+--- a/src/kcp/runtime/protection/partial_test.zig
++++ b/src/kcp/runtime/protection/partial_test.zig
+@@ -199,6 +199,57 @@ test "half-qualified clean progress prefetches a report without enabling adaptat
+     try std.testing.expect(@import("../../fec/parity/mod.zig").partialEligible(&peer.encoder.?, state, base + 32));
+ }
+ 
++test "backlogged FEC prefetches after one clean group before sending the next push" {
++    var backend = try support.Backend.initWithExecutors(support.allocator, 1);
++    defer backend.deinit();
++    for ([_]bool{ false, true }) |backlogged| {
++        var options = support.options(true, false, false);
++        options.parameters.fec_data = 10;
++        options.parameters.fec_parity = 3;
++        var fixture = try Fixture.initWithOptions(backend.io(), options);
++        defer fixture.deinit();
++        const peer = fixture.peer;
++        const encoder = &peer.encoder.?;
++        const fec_state = policy.state(encoder.frame);
++        peer.session.config.send_window = 1;
++        const base = fixture.endpoint.impl.operation_now_ms;
++        for (0..@as(usize, if (backlogged) 40 else 12)) |_| try peer.session.send("data");
++        peer.session.current = @truncate(base);
++        try peer.session.flush();
++        try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
++        var ack: [arq.overhead]u8 = undefined;
++        for (0..10) |index| {
++            const sent = base + 20 * index;
++            (arq.Header{
++                .conv = 42,
++                .command = .ack,
++                .window = 256,
++                .timestamp = @truncate(sent),
++                .sequence = @intCast(index),
++                .unacknowledged = @intCast(index + 1),
++            }).encode(&ack);
++            try fixture.deliver(.data, &ack, sent + 20);
++            if (index == 9 and backlogged) {
++                const query = try fixture.response();
++                try std.testing.expectEqual(crypto.wire.Kind.ping, query.header.kind);
++                const id = wire.decode(query.bytes).?.query;
++                try std.testing.expect(fec_state.feedback.pending);
++                try fixture.deliver(.pong, &wire.report(id, 0), sent + 21);
++                try std.testing.expect(fec_state.feedback.partialReady(10, @truncate(sent + 21)));
++                try std.testing.expect(!fec_state.partial.qualified(@truncate(sent + 21)));
++            } else {
++                try std.testing.expect(!fec_state.feedback.sent_any);
++            }
++            try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
++            if (index == 8) {
++                // The tenth systematic shard closes the first group.
++                for (0..3) |_| try std.testing.expectEqual(crypto.wire.Kind.data_fec, (try fixture.response()).header.kind);
++                try std.testing.expectEqual(@as(usize, 0), encoder.count);
++            }
++        }
++    }
++}
++
+ test "retention-safe stability accepts reorder jitter and rejects exhausted retention" {
+     var backend = try support.Backend.initWithExecutors(support.allocator, 1);
+     defer backend.deinit();
