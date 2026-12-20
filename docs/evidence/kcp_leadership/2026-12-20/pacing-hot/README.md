@@ -129,5 +129,16 @@ final qualification.
 
 ## Publication verification
 
-The checkpoint commit will be recorded here after the required
-commit/pull/reverify/push sequence.
+The OOB build fix commit `b0a70c2e15` and the pacing feature/evidence commit
+`175c397236` were pushed after the required sequence. The feature commit was
+pulled (already up to date), reverified after pull with Debug 416/416 plus the
+public echo (`postpull-verify-debug.log`), ReleaseFast/official-C 420/420
+(`postpull-verify-release.log`), unchanged hot layouts
+(`postpull-layout.log`, `postpull-layout-audit.json`) and all four result
+checkers (`postpull-old-vs-new-check.log`,
+`postpull-enabled-scaling-check.log`, `postpull-quic-auto-check.log`,
+`postpull-quic-cap-check.log`), then pushed. The first post-pull ReleaseFast
+run hit the existing default-FEC service timing test once; the immediate rerun
+passed 420/420. `postpull-receipts.json` and `publication.json` record the
+complete receipt; `git-pull.log` and `git-push.log` retain the remote branch
+sequence.
