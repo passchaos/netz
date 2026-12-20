@@ -1,0 +1,31 @@
+{
+  "verified_transfers": 256,
+  "paired_rows": 16,
+  "compact_ack_records": 11237
+}
+{
+  "verified_transfers": 64,
+  "paired_rows": 2,
+  "compact_ack_records": 0
+}
+PASS 64 full-size old/new authenticated bulk transfers and raw receipts
+PASS 64 full-size old/new authenticated bulk transfers and raw receipts
+PASS 128 completed native scaling transfers, 8 paired rows
+{
+  "verified_transfers": 312,
+  "paired_rows": 26,
+  "pairs": 8,
+  "conditions": [
+    "loopback",
+    "rtt20",
+    "rtt20_loss1",
+    "rtt20_rate10",
+    "rtt20_burst3",
+    "rtt20_reorder5"
+  ],
+  "observed_loss_datagrams": 230,
+  "checker_sha256": "08f758633cc109edee83d00c5d324ffc3beaa585b2e485db3be4d9bca3f7e75e",
+  "changed_test_only_sources": [],
+  "native_build_source_commit": "bec9ba822ed1234d73df90b7396edd403528ba39"
+}
+PASS 384 completed scaling trials, 32 paired rows

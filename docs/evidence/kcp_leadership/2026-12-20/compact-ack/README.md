@@ -98,3 +98,12 @@ zig build test-kcp interop-kcp run-kcp-echo build-kcp-native-peer build-kcp-scal
 taskset -c 2,4,5,6 python3 "$evidence/compare.py" "$baseline" "$candidate" --pairs 8 --output "$ack_out/paired-replay"
 python3 "$evidence/check.py" "$ack_out/paired-replay/results.json"
 ```
+
+## Publication
+
+Commit `7d5f95cc5c` was pulled, reverified and pushed to
+`kcp-notification-policy`. Rebuilt native and scaling peers match
+the fixed qualification binaries. Post-pull checks cover 423 Debug
+tests, 427 ReleaseFast tests, six hot layouts and 1,272 transfers
+replayed from the committed archives.
+[Publication receipt](publication.json)
