@@ -1,5 +1,18 @@
 # KCP goal continuation
 
+## Default-FEC service and loss adaptation checkpoint (2026-12-20)
+
+A real authenticated UDP default-FEC 10+3 service test verifies clean
+qualification and parity reduction on 512 KiB echo transfers, four consecutive
+record drops recovered byte-identically through ARQ with increased
+retransmissions and clean eligibility invalidated, and exact 3-parity
+restoration for the following 10-shard group. Debug407, ReleaseFast/
+official-C411, public echo and unchanged layouts pass; test-only checkpoint
+with no production source, wire, profile or default change. Remaining gates:
+QUIC rate10 plain/FEC and plain echo wire, enabled-pacing CPU/tail, broader FEC
+service/loss matrix, expanded security, lifecycle/platform and current-platform
+reference qualification.
+
 ## Receive-batch ACK coalescing checkpoint (2026-12-20)
 
 Reliable UDP receive batches now defer due ACKs until batch dispatch completes

@@ -13,4 +13,5 @@ test {
     _ = @import("initial_test.zig");
     _ = @import("partial_test.zig");
     _ = @import("deferred_test.zig");
+    _ = @import("service_test.zig");
 }
