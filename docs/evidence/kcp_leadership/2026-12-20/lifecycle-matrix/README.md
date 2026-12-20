@@ -46,3 +46,13 @@ service/loss matrix and further expanded lifecycle/platform qualification in
 
 The checkpoint commit will be recorded here after the required
 commit/pull/reverify/push sequence.
+
+## Publication verification
+
+The checkpoint commit `ec301aa011` was pulled (already up to date), reverified
+after pull with Debug 414/414 plus public echo
+(`postpull-verify-debug.log`), ReleaseFast/official-C 418/418 plus public echo
+(`postpull-verify-release.log`), unchanged hot layouts
+(`postpull-layout.log`, `postpull-layout-audit.json`), and pushed.
+`postpull-receipts.json` and `publication.json` record the complete receipt;
+`git-pull.log` and `git-push.log` retain the remote branch sequence.

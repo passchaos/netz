@@ -1,0 +1,16 @@
+{
+  "functional_commit": "ec301aa011",
+  "branch": "kcp-notification-policy",
+  "checks": {
+    "git_pull": 0,
+    "debug": 0,
+    "release": 0,
+    "layout": 0
+  },
+  "debug_tests": 414,
+  "release_tests": 418,
+  "official_c_interop_tests": 4,
+  "public_fec_echo": true,
+  "new_tests": 2,
+  "hot_layouts_unchanged": true
+}
