@@ -101,5 +101,10 @@ python3 tools/interop/kcp/comparison/run.py zig-out/bin/netz-kcp-ikcp-bench --pa
 
 ## Publication verification
 
-The checkpoint commit will be recorded here after the required
-commit/pull/reverify/push sequence.
+The checkpoint commit `8217bdcc44` was pulled (already up to date), rebuilt
+after pull to the same binary SHA-256
+`9fe29bd44dacca57512d8b096fb614db6ac031d3259a5c522e0ce3f02b778766`, reverified
+with Debug 407/407 and ReleaseFast/official-C 411/411 plus public echo, and all
+four independent comparison checkers (`postpull-*-audit.json`), and pushed.
+`postpull-receipts.json` and `publication.json` record the complete receipt;
+`git-pull.log` and `git-push.log` retain the remote branch sequence.
