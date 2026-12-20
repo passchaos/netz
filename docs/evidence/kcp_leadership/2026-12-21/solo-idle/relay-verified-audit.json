@@ -1,0 +1,221 @@
+{
+  "verified_flows": 4,
+  "groups": 4,
+  "solo": true,
+  "head_start_ms": 0,
+  "native_lead_ms": 0,
+  "rows": [
+    {
+      "label": "plain-unpaced",
+      "pair": 1,
+      "elapsed_ns": [
+        581739227
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 560696721,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.8039369290336905,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        988802,
+        3002318
+      ],
+      "large_ingress_gap_ns": [
+        [
+          9338.0,
+          1279843
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          24574,
+          1206120
+        ]
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 1,
+      "elapsed_ns": [
+        641826067
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 620902443,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.7742768697722776,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        988682.0,
+        3076827
+      ],
+      "large_ingress_gap_ns": [
+        [
+          12908,
+          3170153
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          63130.5,
+          3453805
+        ]
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 2,
+      "elapsed_ns": [
+        647265155
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 626304684,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.7689995178129627,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        987969,
+        3077884
+      ],
+      "large_ingress_gap_ns": [
+        [
+          21116.0,
+          4963806
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          64731,
+          6173196
+        ]
+      ]
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 2,
+      "elapsed_ns": [
+        587611227
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 564064926,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.7999901770173173,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        987385,
+        2691769
+      ],
+      "large_ingress_gap_ns": [
+        [
+          11075,
+          1244103
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          27787,
+          1821374
+        ]
+      ]
+    }
+  ],
+  "medians": [
+    {
+      "label": "plain-unpaced",
+      "client_mib_s": [
+        0.855175620430383
+      ],
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "overlap_ns": 562380823.5,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "busy_fraction": 0.8019635530255039,
+      "drops": [
+        0.0
+      ],
+      "retransmits": [
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        26180.5,
+        1513747.0
+      ]
+    },
+    {
+      "label": "fec-unpaced",
+      "client_mib_s": [
+        0.7757402912483722
+      ],
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "overlap_ns": 623603563.5,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "busy_fraction": 0.7716381937926202,
+      "drops": [
+        0.0
+      ],
+      "retransmits": [
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        63930.75,
+        4813500.5
+      ]
+    }
+  ],
+  "paced_throughput": {},
+  "candidate": {}
+}

@@ -37,7 +37,7 @@ class Relay(threading.Thread):
         origin = self.origin_ns = time.monotonic_ns()
         try:
             os.sched_setaffinity(0, {self.cpu})
-            while not self.stop.is_set():
+            while not self.stop.is_set() or pending:
                 now = time.monotonic_ns() - origin
                 while pending and pending[0][0] <= now:
                     _, payload, target, event = pending.popleft()
@@ -46,7 +46,12 @@ class Relay(threading.Thread):
                     bytes_pending -= len(payload)
                     now = event[5]
                 wait = min(0.01, max(0, pending[0][0] - now) / 1e9) if pending else 0.01
-                if not select.select([self.sock], [], [], wait)[0]:
+                if self.stop.is_set():
+                    # Finish forwarding packets already admitted before teardown.
+                    if pending:
+                        time.sleep(wait)
+                    continue
+                if not select.select([self.sock], [], [], wait)[0] or self.stop.is_set():
                     continue
                 payload, source = self.sock.recvfrom(65535)
                 flow, direction, target = self.routes[source[1]]

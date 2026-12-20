@@ -125,10 +125,9 @@ def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=Fal
         for handle in handles:
             handle.close()
         relay.close()
-        trace = dict(peak_bytes=relay.peak_bytes, events=relay.events)
+        trace = dict(peak_bytes=relay.peak_bytes, events=relay.events, origin_ns=relay.origin_ns)
         if step:
             trace['steps'] = relay.schedule.steps
-            trace['origin_ns'] = relay.origin_ns
         (directory / 'relay.json').write_text(json.dumps(trace) + '\n')
     return dict(records=records, resources=resources)
 

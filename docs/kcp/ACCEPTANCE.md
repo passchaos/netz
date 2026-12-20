@@ -1328,3 +1328,17 @@ trailer, 427 Debug tests, 431 ReleaseFast and official interop tests,
 and fixed reference gates pass. Default single-flow rate10 and the
 broader pacing, service, security and resource requirements remain open.
 [Timeout spacing evidence](../evidence/kcp_leadership/2026-12-21/rto-probe/README.md)
+
+## Default capped single-flow idle attribution (2026-12-21)
+
+The shared-UDP fixture drains admitted datagrams at teardown and
+records its monotonic origin for constant-rate links. The UDP
+regression reproduces a previously unforwarded control record.
+At RTT20 and 10 Mbit/s, the default sender traces tie idle time to
+congestion-window credit. Optional derived pacing nearly fills the
+link after 150 ms in the same 2 MiB workload, with completion goodput
+still below fixed QUIC for both profiles. The extra additive-credit
+candidate records crossing goodput intervals in all 14 paired rows
+and was withdrawn. Default capped throughput and the pacing, service,
+security and resource requirements remain open.
+[Replayed idle traces and audited pairs](../evidence/kcp_leadership/2026-12-21/solo-idle/README.md)

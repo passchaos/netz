@@ -1,0 +1,14 @@
+E
+======================================================================
+ERROR: test_close_forwards_an_already_admitted_datagram (__main__.RelayTest.test_close_forwards_an_already_admitted_datagram)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/zig-out/kcp-solo-idle/relay-baseline.RLCeDd/relay_test.py", line 34, in test_close_forwards_an_already_admitted_datagram
+    payload, address = receiver.recvfrom(65535)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+----------------------------------------------------------------------
+Ran 1 test in 1.014s
+
+FAILED (errors=1)

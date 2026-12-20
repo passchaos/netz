@@ -1,0 +1,561 @@
+{
+  "transfers": 20,
+  "startup_ms": 150,
+  "summary": {
+    "plain-unpaced": {
+      "mbps": 6.903409534470132,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 52.701156,
+          "idle_with_ack_in_delivery_ms": 38.555582
+        },
+        "later": {
+          "span_ms": 436.22769600000004,
+          "idle_ms": 80.4247025,
+          "idle_with_ack_in_delivery_ms": 80.3894015
+        }
+      }
+    },
+    "plain-unpaced-candidate": {
+      "mbps": 7.194655968286224,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 54.336643,
+          "idle_with_ack_in_delivery_ms": 40.0673245,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 54.336643
+          }
+        },
+        "later": {
+          "span_ms": 411.505421,
+          "idle_ms": 56.069578,
+          "idle_with_ack_in_delivery_ms": 56.069578,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 56.069578
+          }
+        }
+      }
+    },
+    "fec-unpaced": {
+      "mbps": 6.616630826481475,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 47.816468,
+          "idle_with_ack_in_delivery_ms": 36.4980585
+        },
+        "later": {
+          "span_ms": 462.95331250000004,
+          "idle_ms": 79.4400445,
+          "idle_with_ack_in_delivery_ms": 79.4400445
+        }
+      }
+    },
+    "fec-unpaced-candidate": {
+      "mbps": 6.447840154296889,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 50.531727000000004,
+          "idle_with_ack_in_delivery_ms": 39.2873715,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 50.531727000000004
+          }
+        },
+        "later": {
+          "span_ms": 478.116708,
+          "idle_ms": 96.753381,
+          "idle_with_ack_in_delivery_ms": 96.753381,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 96.753381
+          }
+        }
+      }
+    },
+    "quic-control": {
+      "mbps": 8.616424745831104,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 24.239296500000002
+        },
+        "later": {
+          "span_ms": 315.28529649999996,
+          "idle_ms": 0.0
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "label": "plain-unpaced",
+      "pair": 1,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 7.351378394929268,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 52.295316,
+          "idle_with_ack_in_delivery_ms": 38.203295
+        },
+        "later": {
+          "span_ms": 399.5218,
+          "idle_ms": 46.265684,
+          "idle_with_ack_in_delivery_ms": 46.265684
+        }
+      }
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 1,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 6.983030110902676,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 54.927175,
+          "idle_with_ack_in_delivery_ms": 40.677269,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 54.927175
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 428.808547,
+          "idle_ms": 71.387772,
+          "idle_with_ack_in_delivery_ms": 71.387772,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 71.387772
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 44
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 1,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 6.629217799054911,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 48.719838,
+          "idle_with_ack_in_delivery_ms": 37.120375
+        },
+        "later": {
+          "span_ms": 461.759072,
+          "idle_ms": 78.893634,
+          "idle_with_ack_in_delivery_ms": 78.893634
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 1,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 6.268302164270524,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 52.065885,
+          "idle_with_ack_in_delivery_ms": 40.905211,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 52.065885
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 497.955184,
+          "idle_ms": 117.670099,
+          "idle_with_ack_in_delivery_ms": 117.670099,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 117.670099
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 31
+          }
+        }
+      }
+    },
+    {
+      "label": "quic-control",
+      "pair": 1,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 8.59214968503194,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 25.512477
+        },
+        "later": {
+          "span_ms": 316.624477,
+          "idle_ms": 0.0
+        }
+      }
+    },
+    {
+      "label": "quic-control",
+      "pair": 2,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 8.615352498732891,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 23.555445
+        },
+        "later": {
+          "span_ms": 314.588245,
+          "idle_ms": 0.0
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 2,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 6.6976323642266316,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 47.996627,
+          "idle_with_ack_in_delivery_ms": 36.427358,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 47.996627
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 455.007787,
+          "idle_ms": 73.10796,
+          "idle_with_ack_in_delivery_ms": 73.10796,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 73.10796
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 38
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 2,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 6.7530792936691855,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 45.698227,
+          "idle_with_ack_in_delivery_ms": 34.71437
+        },
+        "later": {
+          "span_ms": 450.174321,
+          "idle_ms": 70.495294,
+          "idle_with_ack_in_delivery_ms": 70.495294
+        }
+      }
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 2,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 7.236624532354958,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 54.122109,
+          "idle_with_ack_in_delivery_ms": 39.903953,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 54.122109
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 408.277797,
+          "idle_ms": 53.486088,
+          "idle_with_ack_in_delivery_ms": 53.486088,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 53.486088
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 52
+          }
+        }
+      }
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 2,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 7.099958298470336,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 54.469587,
+          "idle_with_ack_in_delivery_ms": 40.332749
+        },
+        "later": {
+          "span_ms": 418.056194,
+          "idle_ms": 62.028207,
+          "idle_with_ack_in_delivery_ms": 62.028207
+        }
+      }
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 3,
+      "retries": 1,
+      "initial_cwnd": null,
+      "mbps": 6.528175662871341,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 53.106996,
+          "idle_with_ack_in_delivery_ms": 38.907869
+        },
+        "later": {
+          "span_ms": 471.467259,
+          "idle_ms": 115.091463,
+          "idle_with_ack_in_delivery_ms": 115.02623
+        }
+      }
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 3,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 7.293343716720825,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 53.918349,
+          "idle_with_ack_in_delivery_ms": 39.701075,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 53.918349
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 403.266458,
+          "idle_ms": 48.622509,
+          "idle_with_ack_in_delivery_ms": 48.622509,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 48.622509
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 51
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 3,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 6.604043853908039,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 46.913098,
+          "idle_with_ack_in_delivery_ms": 35.875742
+        },
+        "later": {
+          "span_ms": 464.147553,
+          "idle_ms": 79.986455,
+          "idle_with_ack_in_delivery_ms": 79.986455
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 3,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 6.487591945070568,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 50.376276,
+          "idle_with_ack_in_delivery_ms": 39.225611,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 50.376276
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 473.004129,
+          "idle_ms": 91.675053,
+          "idle_with_ack_in_delivery_ms": 91.675053,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 91.675053
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 32
+          }
+        }
+      }
+    },
+    {
+      "label": "quic-control",
+      "pair": 3,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 8.617496992929317,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 24.923148
+        },
+        "later": {
+          "span_ms": 315.982348,
+          "idle_ms": 0.0
+        }
+      }
+    },
+    {
+      "label": "quic-control",
+      "pair": 4,
+      "retries": 0,
+      "initial_cwnd": null,
+      "mbps": 8.662458904449585,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 22.262384
+        },
+        "later": {
+          "span_ms": 313.427184,
+          "idle_ms": 0.0
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced-candidate",
+      "pair": 4,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 6.408088363523211,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 50.687178,
+          "idle_with_ack_in_delivery_ms": 39.349132,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 50.687178
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 483.229287,
+          "idle_ms": 101.831709,
+          "idle_with_ack_in_delivery_ms": 101.831709,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 101.831709
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 32
+          }
+        }
+      }
+    },
+    {
+      "label": "fec-unpaced",
+      "pair": 4,
+      "retries": 3,
+      "initial_cwnd": null,
+      "mbps": 6.008149861366976,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 55.024747,
+          "idle_with_ack_in_delivery_ms": 42.295757
+        },
+        "later": {
+          "span_ms": 526.125092,
+          "idle_ms": 127.722745,
+          "idle_with_ack_in_delivery_ms": 127.722745
+        }
+      }
+    },
+    {
+      "label": "plain-unpaced-candidate",
+      "pair": 4,
+      "retries": 0,
+      "initial_cwnd": 2,
+      "mbps": 7.152687404217489,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 54.551177,
+          "idle_with_ack_in_delivery_ms": 40.230696,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 54.551177
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 6
+          }
+        },
+        "later": {
+          "span_ms": 414.733045,
+          "idle_ms": 58.653068,
+          "idle_with_ack_in_delivery_ms": 58.653068,
+          "idle_by_state_ms": {
+            "waiting_for_ack_credit": 58.653068
+          },
+          "median_cwnd_during_idle": {
+            "waiting_for_ack_credit": 50
+          }
+        }
+      }
+    },
+    {
+      "label": "plain-unpaced",
+      "pair": 4,
+      "retries": 1,
+      "initial_cwnd": null,
+      "mbps": 6.706860770469929,
+      "phases": {
+        "startup": {
+          "span_ms": 150.0,
+          "idle_ms": 52.1564,
+          "idle_with_ack_in_delivery_ms": 38.100756
+        },
+        "later": {
+          "span_ms": 454.399198,
+          "idle_ms": 98.821198,
+          "idle_with_ack_in_delivery_ms": 98.750596
+        }
+      }
+    }
+  ]
+}

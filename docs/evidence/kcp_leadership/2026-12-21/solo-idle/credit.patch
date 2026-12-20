@@ -1,0 +1,166 @@
+diff --git a/src/kcp/congestion/adaptive.zig b/src/kcp/congestion/adaptive.zig
+index c0c5b6d31e..062244f35e 100644
+--- a/src/kcp/congestion/adaptive.zig
++++ b/src/kcp/congestion/adaptive.zig
+@@ -147,8 +147,9 @@ pub fn exitSlowStart(k: anytype, mss: u32) void {
+     k.increment = @as(u64, k.cwnd) * mss;
+ }
+ 
+-pub fn ack(k: anytype, mss: u32) void {
++pub fn ack(k: anytype, mss: u32, sample: ?recovery.Sample) void {
+     const s = state(k);
++    const recovering = s.timeout.active;
+     s.timeout.active = false;
+     if (k.config.congestion_control and k.rtt_sampled and k.send_buffer.items.len > 1) {
+         const floor = k.smoothed_rtt +| 40;
+@@ -167,7 +168,18 @@ pub fn ack(k: anytype, mss: u32) void {
+         return;
+     }
+     k.increment = @max(k.increment, mss);
+-    k.increment += @as(u64, mss) * mss / k.increment + if (queued) @as(u32, 0) else mss / 16;
++    const credit = @as(u64, mss) * mss / k.increment;
++    k.increment += credit;
++    if (!queued) {
++        k.increment += mss / 16;
++    } else if (!recovering and k.config.congestion_control and k.config.early_retransmit) {
++        // Sampled queue delay can remain elevated when an ACK-clocked
++        // window is still undershooting the bottleneck. Add one more
++        // additive step while the current proof shows no further growth.
++        if (sample) |fresh| if (fresh.milliseconds <= k.smoothed_rtt) {
++            k.increment += credit;
++        };
++    }
+     if ((@as(u64, k.cwnd) + 1) * mss <= k.increment) {
+         const rounding = if (queued) 0 else mss - 1;
+         k.cwnd = @intCast((k.increment + rounding) / mss);
+diff --git a/src/kcp/congestion/adaptive_test.zig b/src/kcp/congestion/adaptive_test.zig
+index c1ae45ded0..f4616f3c29 100644
+--- a/src/kcp/congestion/adaptive_test.zig
++++ b/src/kcp/congestion/adaptive_test.zig
+@@ -122,14 +122,14 @@ test "adaptive congestion stops probing and grows additively on queue delay" {
+     s.smoothed_rtt = 20;
+     s.rtt_variance = 0;
+     s.current = 100;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 4), s.cwnd);
+     try std.testing.expectEqual(@as(u64, 4) * mss, s.increment);
+     try std.testing.expect(adaptive.state(&s).probing);
+ 
+     s.smoothed_rtt = 25;
+     s.current = 110;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 5), s.cwnd);
+     try std.testing.expectEqual(@as(u64, 5) * mss, s.increment);
+ 
+@@ -137,22 +137,22 @@ test "adaptive congestion stops probing and grows additively on queue delay" {
+     s.increment = @as(u64, s.cwnd) * mss;
+     s.smoothed_rtt = 30;
+     s.current = 120;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 8), s.cwnd);
+     try std.testing.expect(!adaptive.state(&s).probing);
+     try std.testing.expectEqual(@as(u64, 8) * mss, s.increment);
+ 
+     s.current = 140;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 8), s.cwnd);
+     try std.testing.expectEqual(@as(u64, 8) * mss + mss / 8, s.increment);
+-    for (0..8) |_| adaptive.ack(&s, mss);
++    for (0..8) |_| adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 9), s.cwnd);
+ 
+     s.smoothed_rtt = 20;
+     s.current = 160;
+     const credit = s.increment;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 9), s.cwnd);
+     try std.testing.expectEqual(credit + @as(u64, mss) * mss / credit + mss / 16, s.increment);
+ }
+@@ -223,7 +223,7 @@ test "adaptive probing accelerates only on queue-free measurable paths" {
+     s.increment = @as(u64, s.cwnd) * mss;
+     s.minimum_rtt_ms = 4;
+     s.smoothed_rtt = 4;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 3), s.cwnd);
+     try std.testing.expectEqual(@as(u64, 3) * mss, s.increment);
+ 
+@@ -231,18 +231,44 @@ test "adaptive probing accelerates only on queue-free measurable paths" {
+     s.increment = @as(u64, s.cwnd) * mss;
+     s.minimum_rtt_ms = 0;
+     s.smoothed_rtt = 0;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 3), s.cwnd);
+ 
+     s.cwnd = 2;
+     s.increment = @as(u64, s.cwnd) * mss;
+     s.minimum_rtt_ms = 5;
+     s.smoothed_rtt = 6;
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 4), s.cwnd);
+     try std.testing.expectEqual(@as(u64, 4) * mss, s.increment);
+ }
+ 
++test "queued additive growth uses only a non-rising sample outside recovery" {
++    var s = try session(allocator);
++    defer s.deinit();
++    const mss = s.mss();
++    s.config.early_retransmit = true;
++    s.rtt_sampled = true;
++    s.minimum_rtt_ms = 20;
++    s.smoothed_rtt = 40;
++    s.cwnd = 8;
++    const base = @as(u64, mss) * s.cwnd;
++    const step = mss / s.cwnd;
++    adaptive.state(&s).probing = false;
++    s.increment = base;
++    adaptive.ack(&s, mss, .{ .sequence = 0, .milliseconds = 40 });
++    try std.testing.expectEqual(base + 2 * step, s.increment);
++
++    s.increment = base;
++    adaptive.ack(&s, mss, .{ .sequence = 1, .milliseconds = 41 });
++    try std.testing.expectEqual(base + step, s.increment);
++
++    s.increment = base;
++    adaptive.state(&s).timeout.active = true;
++    adaptive.ack(&s, mss, .{ .sequence = 2, .milliseconds = 40 });
++    try std.testing.expectEqual(base + step, s.increment);
++}
++
+ test "adaptive RTO cushion applies only with multiple records in flight" {
+     var s = try session(allocator);
+     defer s.deinit();
+@@ -256,11 +282,11 @@ test "adaptive RTO cushion applies only with multiple records in flight" {
+     s.rx_rto = 30;
+     const first = try allocator.alloc(u8, 1);
+     try s.send_buffer.append(allocator, .{ .data = first });
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 30), s.rx_rto);
+     const second = try allocator.alloc(u8, 1);
+     try s.send_buffer.append(allocator, .{ .data = second });
+-    adaptive.ack(&s, mss);
++    adaptive.ack(&s, mss, null);
+     try std.testing.expectEqual(@as(u32, 60), s.rx_rto);
+ }
+ 
+diff --git a/src/kcp/receive.zig b/src/kcp/receive.zig
+index eb9e1fbe0d..599993c90a 100644
+--- a/src/kcp/receive.zig
++++ b/src/kcp/receive.zig
+@@ -18,7 +18,7 @@ fn grow(k: anytype, sample: ?recovery.Sample) void {
+             k.increment += mss;
+         }
+     } else {
+-        adaptive.ack(k, mss);
++        adaptive.ack(k, mss, sample);
+     }
+     if (k.cwnd > k.remote_window) {
+         k.cwnd = k.remote_window;

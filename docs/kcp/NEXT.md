@@ -1,5 +1,22 @@
 # KCP goal continuation
 
+## Isolate ACK-credit idle time on the single-flow cap (2026-12-21)
+
+At 20 ms RTT and 10 Mbit/s, a fixed 2 MiB ReleaseFast KCP sender leaves
+360.5 ms plain and 268.7 ms FEC of idle time after startup. Fixed QUIC
+leaves zero. Separate synchronized sender traces attribute the idle to a
+full congestion window while application data is queued. The existing
+derived pacing option reduces later idle to 0 ms plain and 0.017 ms FEC.
+Completion goodput is 8.937/8.763 Mbit/s versus QUIC's 9.219 Mbit/s.
+The stable-RTT additive-credit prototype's four capped intervals cross
+parity. The patch is retained with the audited results.
+[Solo cap traces and candidate pairs](../evidence/kcp_leadership/2026-12-21/solo-idle/README.md)
+
+Measure ACK arrival and forward burst sizes with separate reverse
+serialization as a control. Compare burst smoothing and startup at the
+existing queue and resource limits, then repeat any gain with both
+profiles under competition and a genuine outage.
+
 ## Space quiet-flight timeout retries (2026-12-21)
 
 The oldest timed-out segment still retries immediately. First retries
@@ -19,11 +36,6 @@ Default single-flow capped throughput is 0.842 plain and 0.776 FEC
 relative to fixed QUIC. Repeats on the alternate CPUs cross parity
 for both 2 MiB capped profiles.
 [Staged retry traces and benchmarks](../evidence/kcp_leadership/2026-12-21/rto-probe/README.md)
-
-Trace idle time and useful payload on the default single-flow cap.
-The measured KCP wire overhead exceeds QUIC's by less than the
-throughput gap, so the remaining service cost needs separate queue
-and congestion-window attribution for plain and FEC.
 
 ## Recover at the reduced threshold from an original timeout echo (2026-12-21)
 
