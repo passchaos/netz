@@ -1,5 +1,18 @@
 # KCP goal continuation
 
+## Direct compact ACK receive checkpoint (2026-12-20)
+
+Compact ACK receive now validates extents and future cursors before
+using the shared ACK retirement path directly. It skips the temporary
+raw KCP header buffer. The sender attempts negotiated ACK compression
+before the generic FEC classification scan. Wrapped and repeated ACK
+tests check RTT, event count, congestion window and retirement.
+
+The repeated ACK fixture uses 0.779 of old user instructions for one
+entry and 0.897 for 32. The capped-link short and long old/new repeat
+puts every throughput interval across parity. Default QUIC rate10
+retains bulk ratios of 0.814 plain and 0.722 FEC. [Direct ACK evidence](../evidence/kcp_leadership/2026-12-20/direct-compact-ack/README.md)
+
 ## Negotiated compact ACK checkpoint (2026-12-20)
 
 Authenticated peers negotiate a compact standalone ACK record with a

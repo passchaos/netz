@@ -5,6 +5,7 @@ const state = @import("state.zig");
 const acknowledgments = @import("receive/ack.zig");
 const adaptive = @import("congestion/adaptive.zig");
 const recovery = @import("congestion/recovery.zig");
+const compact = @import("receive/compact_acks.zig");
 
 fn grow(k: anytype, sample: ?recovery.Sample) void {
     if (k.cwnd >= k.remote_window or !adaptive.canGrow(k)) return;
@@ -32,6 +33,34 @@ fn markFastAck(k: anytype, sequence: u32, timestamp: u32) void {
         }
     }
 }
+
+inline fn advanceAck(k: anytype, header: wire.Header, before: u32, progress: acknowledgments.Progress) u32 {
+    if (progress.signal) markFastAck(k, header.sequence, header.timestamp);
+    if (wire.diff(k.send_una, before) <= 0) return 0;
+    grow(k, progress.sample);
+    return 1;
+}
+
+inline fn applyCompactAck(k: anytype, header: wire.Header, sent_end: u32) u32 {
+    const before = k.send_una;
+    k.remote_window = header.window;
+    const progress = acknowledgments.apply(k, header, sent_end);
+    return advanceAck(k, header, before, progress);
+}
+
+pub fn inputCompactAcks(k: anytype, batch: compact.Batch) !u32 {
+    const sent_end = acknowledgments.transmittedEnd(k);
+    const first = batch.header(0, k.conv);
+    if (wire.diff(first.unacknowledged, sent_end) > 0) return error.InvalidAcknowledgment;
+    for (1..batch.count()) |index| {
+        if (wire.diff(batch.sequence(index) +% 1, sent_end) > 0) return error.InvalidAcknowledgment;
+    }
+    // Retire ACKs only after checking every cursor in the record.
+    var events = applyCompactAck(k, first, sent_end);
+    for (1..batch.count()) |index| events += applyCompactAck(k, batch.header(index, k.conv), sent_end);
+    return events;
+}
+
 /// Returns the number of cumulative progress events acknowledged by this
 /// datagram. ACK-only batches count each ACK segment that advances the
 /// cumulative prefix so batched ACKs preserve per-ACK RTT, congestion and FEC
@@ -73,11 +102,7 @@ pub fn input(k: anytype, packet: []const u8) !u32 {
         switch (h.command) {
             .ack => {
                 if (only_acks) {
-                    if (progress.signal) markFastAck(k, h.sequence, h.timestamp);
-                    if (wire.diff(k.send_una, before_segment) > 0) {
-                        events += 1;
-                        grow(k, progress.sample);
-                    }
+                    events += advanceAck(k, h, before_segment, progress);
                 } else {
                     if (progress.sample) |sample| latest_sample = sample;
                     if (progress.signal and (max_ack == null or

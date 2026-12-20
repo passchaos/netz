@@ -1,0 +1,8 @@
+{
+  "verified_transfers": 256,
+  "paired_rows": 16,
+  "compact_ack_records": {
+    "baseline": 10819,
+    "candidate": 10854
+  }
+}

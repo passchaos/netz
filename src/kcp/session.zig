@@ -162,11 +162,7 @@ pub const Session = struct {
     /// Input one complete UDP payload; call update with a fresh clock first.
     pub fn input(self: *Session, packet: []const u8) !void {
         self.reordered_input = false;
-        _ = receiver.input(self, packet) catch |err| {
-            ack.schedule(self);
-            return err;
-        };
-        try ack.afterInput(self);
+        _ = try self.finishInput(receiver.input(self, packet), false);
     }
     /// Input with a fresh monotonic timestamp without flushing unrelated data.
     pub fn inputAt(self: *Session, packet: []const u8, now_ms: u32) !void {
@@ -178,12 +174,21 @@ pub const Session = struct {
     /// datagram while preserving per-ACK cumulative progress.
     pub fn inputDeferredWithProgress(self: *Session, packet: []const u8) !u32 {
         self.reordered_input = false;
-        const events = receiver.input(self, packet) catch |err| {
+        return self.finishInput(receiver.input(self, packet), true);
+    }
+    fn finishInput(self: *Session, result: anyerror!u32, defer_acks: bool) !u32 {
+        const events = result catch |err| {
             ack.schedule(self);
             return err;
         };
-        ack.schedule(self);
+        if (defer_acks) ack.schedule(self) else try ack.afterInput(self);
         return events;
+    }
+    /// Input a validated compact ACK record from the authenticated runtime.
+    pub fn inputCompactAcksAt(self: *Session, batch: @import("receive/compact_acks.zig").Batch, now_ms: u32, defer_acks: bool) !u32 {
+        self.current = now_ms;
+        self.reordered_input = false;
+        return self.finishInput(receiver.inputCompactAcks(self, batch), defer_acks);
     }
     pub fn inputDeferredAtWithProgress(self: *Session, packet: []const u8, now_ms: u32) !u32 {
         self.current = now_ms;

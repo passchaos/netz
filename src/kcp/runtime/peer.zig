@@ -107,14 +107,16 @@ pub const Peer = struct {
     }
     fn arqOutput(context: ?*anyopaque, bytes: []const u8) !void {
         const self: *Peer = @ptrCast(@alignCast(context.?));
+        if (bytes.len > 4 and bytes[4] == @intFromEnum(@import("../wire.zig").Command.ack) and
+            self.ackFeatures().compact_ack_tx and
+            (self.encoder == null or !self.owner.options.fec_protect_acks) and
+            try compact_ack.trySend(self, bytes)) return;
         if (self.encoder) |*e| {
             if (self.owner.options.fec_protect_acks or !ackOnly(bytes)) {
                 try e.push(bytes, @truncate(self.owner.operation_now_ms));
                 return;
             }
         }
-        if (bytes.len > 4 and bytes[4] == @intFromEnum(@import("../wire.zig").Command.ack) and self.ackFeatures().compact_ack_tx)
-            return compact_ack.send(self, bytes);
         try self.send(.data, bytes);
     }
     fn ackOnly(bytes: []const u8) bool {
@@ -150,9 +152,8 @@ pub const Peer = struct {
     noinline fn inputCompactAck(self: *Peer, bytes: []const u8, defer_acks: bool) !void {
         const features = self.ackFeatures();
         if (!features.compact_ack_offered and !features.compact_ack_tx) return error.UnsupportedPacket;
-        var buffer: [compact_ack.expanded_capacity]u8 = undefined;
-        const raw = try compact_ack.expand(bytes, buffer[0..@min(buffer.len, self.session.packet_buffer.len)], self.session.conv);
-        try self.inputArqMode(raw, defer_acks);
+        const batch = try @import("../receive/compact_acks.zig").Batch.read(bytes, self.session.packet_buffer.len);
+        try @import("protection/input.zig").inputCompactAcks(self, batch, defer_acks);
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         if (self.pacer) |state| if (!state.draining and (kind == .data_fec or (kind == .data and hasPush(bytes)))) {

@@ -1,0 +1,1 @@
+PASS 64 full-size old/new authenticated bulk transfers and raw receipts with compact records by role {'client_old': 2887, 'server_old': 2453}
