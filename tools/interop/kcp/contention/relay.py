@@ -6,9 +6,11 @@ import socket
 import threading
 import time
 
+from link import CAPACITY, DELAY_NS, QUEUE_BYTES, Schedule
+
 
 class Relay(threading.Thread):
-    def __init__(self, flows, protocols, cpu, bandwidth=1_250_000, delay_ns=10_000_000, limit=81_920):
+    def __init__(self, flows, protocols, cpu, bandwidth=CAPACITY, delay_ns=DELAY_NS, limit=QUEUE_BYTES, step=False):
         super().__init__(daemon=True)
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind(('127.0.0.1', 0))
@@ -19,19 +21,20 @@ class Relay(threading.Thread):
             self.routes[server] = (flow, 1, ('127.0.0.1', client))
         self.cpu = cpu
         self.native = [protocol != 'quic' for protocol in protocols]
-        self.bandwidth = bandwidth
+        self.schedule = Schedule(len(flows), step, bandwidth)
         self.delay_ns = delay_ns
         self.limit = limit
         self.stop = threading.Event()
         self.events = []
         self.error = None
         self.peak_bytes = 0
+        self.origin_ns = 0
 
     def run(self):
         pending = deque()
         bytes_pending = 0
         available = 0
-        origin = time.monotonic_ns()
+        origin = self.origin_ns = time.monotonic_ns()
         try:
             os.sched_setaffinity(0, {self.cpu})
             while not self.stop.is_set():
@@ -55,10 +58,10 @@ class Relay(threading.Thread):
                        and payload[0] & 0xbf == 0x29)
                 event = [flow, direction, len(payload), arrival, None, None, ack]
                 self.events.append(event)
+                self.schedule.observe(flow, direction, len(payload), arrival, available)
                 if bytes_pending + len(payload) > self.limit:
                     continue
-                service_ns = (len(payload) * 1_000_000_000 + self.bandwidth - 1) // self.bandwidth
-                available = max(arrival, available) + service_ns
+                available = self.schedule.finish(max(arrival, available), len(payload))
                 event[4] = available
                 pending.append((available + self.delay_ns, payload, target, event))
                 bytes_pending += len(payload)

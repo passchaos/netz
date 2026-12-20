@@ -38,17 +38,27 @@ def profiles(candidate=False, selected=None):
     return rows
 
 
-def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=False, build='native', native_lead_ms=0):
+def flow_policies(protocol, paced, solo, competitor):
+    selected = [(protocol, paced)]
+    if not solo:
+        selected.append((protocol, paced) if competitor == 'matched' else ('quic', False))
+    return selected
+
+
+def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=False, build='native',
+             native_lead_ms=0, competitor='quic', step=False, total=TOTAL, primary_first=False):
     directory.mkdir(parents=True)
-    protocols = [protocol, 'quic'] if not solo else [protocol]
+    policies = flow_policies(protocol, paced, solo, competitor)
+    protocols = [name for name, _ in policies]
     socket_pairs = [reserve_ports() for _ in protocols]
     ports = [tuple(sock.getsockname()[1] for sock in pair) for pair in socket_pairs]
-    relay = Relay(ports, protocols, cpus[-1])
+    relay = Relay(ports, protocols, cpus[-1], step=step)
     processes = [{} for _ in protocols]
     handles = []
-    executables = [binaries['quic' if name == 'quic' else build] for name in protocols]
+    executables = [binaries['quic' if name == 'quic' else build if i == 0 else 'native']
+                   for i, name in enumerate(protocols)]
     env = {k: v for k, v in os.environ.items() if not k.startswith('NETZ_KCP_')}
-    paced_env = pacing_environment(env, 0) if paced else env
+    environments = [pacing_environment(env, 0 if automatic else None) for _, automatic in policies]
     relay.start()
     try:
         def start(flow, direction):
@@ -59,15 +69,17 @@ def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=Fal
             handles.append(log)
             args = ['taskset', '-c', str(cpus[2 * flow + direction]), str(executables[flow]),
                     role, protocols[flow], str(local), str(relay.port), 'bulk', '1', '0',
-                    str(PAYLOAD), str(TOTAL)]
-            policy = paced_env if flow == 0 else env
-            processes[flow][role] = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, env=policy)
+                    str(PAYLOAD), str(total)]
+            processes[flow][role] = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, env=environments[flow])
 
         for flow in range(len(protocols)):
             start(flow, 1)
         time.sleep(0.1)
         if solo:
             start(0, 0)
+        elif primary_first:
+            start(0, 0)
+            start(1, 0)
         elif protocol != 'quic' and native_lead_ms:
             start(0, 0)
             time.sleep(native_lead_ms / 1000)
@@ -82,14 +94,14 @@ def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=Fal
             futures = [pool.submit(wait_peers, group, binary, deadline)
                        for group, binary in zip(processes, executables)]
             resources = [future.result() for future in futures]
-        checksum = expected_checksum('bulk', 1, PAYLOAD, TOTAL, 0)
+        checksum = expected_checksum('bulk', 1, PAYLOAD, total, 0)
         records = []
         for flow, name in enumerate(protocols):
             peers = {}
             for role in ('client', 'server'):
                 assert resources[flow][role]['exit_code'] == 0, (flow, role)
                 peer = record(directory / f'{flow}-{role}.log')
-                assert (peer['protocol'], peer['role'], peer['total_bytes'], peer['checksum']) == (name, role, TOTAL, checksum)
+                assert (peer['protocol'], peer['role'], peer['total_bytes'], peer['checksum']) == (name, role, total, checksum)
                 peers[role] = peer
             records.append(peers)
         assert all(item['client']['elapsed_ns'] > 0 for item in records)
@@ -113,7 +125,11 @@ def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=Fal
         for handle in handles:
             handle.close()
         relay.close()
-        (directory / 'relay.json').write_text(json.dumps(dict(peak_bytes=relay.peak_bytes, events=relay.events)) + '\n')
+        trace = dict(peak_bytes=relay.peak_bytes, events=relay.events)
+        if step:
+            trace['steps'] = relay.schedule.steps
+            trace['origin_ns'] = relay.origin_ns
+        (directory / 'relay.json').write_text(json.dumps(trace) + '\n')
     return dict(records=records, resources=resources)
 
 
@@ -128,6 +144,9 @@ def main():
     parser.add_argument('--profiles', nargs='+', choices=[row[0] for row in ROWS])
     parser.add_argument('--head-start-ms', type=int, default=0)
     parser.add_argument('--native-lead-ms', type=int, default=0)
+    parser.add_argument('--competitor', choices=('quic', 'matched'), default='quic')
+    parser.add_argument('--step', action='store_true')
+    parser.add_argument('--bytes', type=int, default=TOTAL, dest='total')
     parser.add_argument('--solo', action='store_true')
     args = parser.parse_args()
     allowed = os.sched_getaffinity(0)
@@ -138,6 +157,10 @@ def main():
         parser.error('require 1..64 repetitions and a process head start of 0..1000 ms')
     if all(leads) or (args.solo and any(leads)):
         parser.error('a two-flow workload can give either KCP or QUIC the lead')
+    if args.native_lead_ms and args.competitor == 'matched':
+        parser.error('use a process lead for matching native and QUIC setup times')
+    if not PAYLOAD <= args.total <= 32 * TOTAL:
+        parser.error('invalid transfer size for the requested profile')
     if args.profiles and len(set(args.profiles)) != len(args.profiles):
         parser.error('duplicate profile')
     controller = min(allowed - set(args.cpus))
@@ -150,22 +173,27 @@ def main():
                             for name, binary in binaries.items()},
                   pairs=args.pairs, rows=cases, profiles=args.profiles, cpus=args.cpus, controller_cpu=controller,
                   solo=args.solo, head_start_ms=args.head_start_ms, native_lead_ms=args.native_lead_ms,
+                  competitor=args.competitor, step=args.step, total=args.total,
                   load_before=os.getloadavg(),
                   trials=[], failures=[])
     args.output.mkdir(parents=True)
     partial = args.output / 'results.partial.json'
     for pair in range(1, args.pairs + 1):
+        swap = not args.solo and args.competitor == 'matched' and args.head_start_ms == 0 and pair % 2 == 0
+        cpus = [*args.cpus[2:4], *args.cpus[:2], args.cpus[4]] if swap else args.cpus
         for label, protocol, paced, build in (cases if pair % 2 else reversed(cases)):
             where = args.output / f'{pair}-{label}'
             identity = dict(pair=pair, label=label)
             try:
-                receipt = transfer(binaries, where, protocol, paced, args.cpus, args.head_start_ms,
-                                   solo=args.solo, build=build, native_lead_ms=args.native_lead_ms)
+                receipt = transfer(binaries, where, protocol, paced, cpus, args.head_start_ms,
+                                   solo=args.solo, build=build, native_lead_ms=args.native_lead_ms,
+                                   competitor=args.competitor, step=args.step, total=args.total,
+                                   primary_first=swap)
             except Exception as error:
                 result['failures'].append(dict(identity, error=str(error)))
                 print('FAIL', identity, error, flush=True)
             else:
-                result['trials'].append(dict(identity, **receipt))
+                result['trials'].append(dict(identity, worker_cpus=cpus, primary_first=swap, **receipt))
                 print('PASS', identity, [p['client']['elapsed_ns'] for p in receipt['records']], flush=True)
             partial.write_text(json.dumps(result) + '\n')
     result['load_after'] = os.getloadavg()

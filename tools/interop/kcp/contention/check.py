@@ -7,15 +7,13 @@ from pathlib import Path
 import random
 import statistics
 
-from run import PAYLOAD, TOTAL, expected_checksum, profiles, record
+from run import PAYLOAD, TOTAL, expected_checksum, flow_policies, profiles, record
 from congestion import records as startup
 from pacing.policy import record as pacing_record
 from protection import policy as fec_policy
 
-CAPACITY = 1_250_000
-DELAY_NS = 10_000_000
-QUEUE_BYTES = 81_920
-LARGE = 1000
+from link import DELAY_NS, LARGE, QUEUE_BYTES, NS_PER_SECOND, STEPS, work_ns_bytes
+from phases import measure, summarize
 
 
 def quantiles(values):
@@ -35,6 +33,15 @@ def link_stats(trace, flows):
     ack_departures = [[] for _ in range(flows)]
     departures = []
     drops = [0] * flows
+    steps = [tuple(step) for step in trace.get('steps', [])]
+    if 'steps' in trace:
+        first = {}
+        for flow, direction, size, arrival, _, _, _ in trace['events']:
+            if direction == 0 and size >= LARGE:
+                first.setdefault(flow, arrival)
+        assert len(first) == flows
+        anchor = max(first.values())
+        assert steps == [(anchor + offset, rate) for offset, rate in STEPS]
     for flow, direction, size, arrival, finish, forwarded, compact_ack in trace['events']:
         assert 0 <= flow < flows and direction in (0, 1) and size > 0
         assert arrival >= last_arrival and type(compact_ack) is bool
@@ -45,16 +52,16 @@ def link_stats(trace, flows):
             assert bytes_pending + size > QUEUE_BYTES and forwarded is None
             drops[flow] += 1
             continue
-        service = (size * 1_000_000_000 + CAPACITY - 1) // CAPACITY
         start = max(arrival, available)
-        assert finish == start + service and bytes_pending + size <= QUEUE_BYTES
+        assert finish > start and bytes_pending + size <= QUEUE_BYTES
+        assert work_ns_bytes(start, finish - 1, steps) < size * NS_PER_SECOND <= work_ns_bytes(start, finish, steps)
         assert forwarded is not None and forwarded >= finish + DELAY_NS
         available = finish
         bytes_pending += size
         peak = max(peak, bytes_pending)
         assert not queued or forwarded >= queued[-1][0]
         queued.append((forwarded, size))
-        departures.append((flow, direction, start, finish))
+        departures.append((flow, direction, start, finish, arrival))
         if direction == 0 and size >= LARGE:
             if windows[flow] is None:
                 windows[flow] = (start, finish)
@@ -73,7 +80,7 @@ def link_stats(trace, flows):
     occupied = 0
     idle = []
     previous = begin
-    for flow, direction, start, finish in departures:
+    for flow, direction, start, finish, _ in departures:
         lo, hi = max(start, begin), min(finish, end)
         if lo >= hi:
             continue
@@ -82,8 +89,13 @@ def link_stats(trace, flows):
         previous = hi
         occupied += hi - lo
         if direction == 0:
-            forward_time[flow] += hi - lo
-            late_forward_time[flow] += max(0, hi - max(lo, midpoint))
+            if steps:
+                forward_time[flow] += work_ns_bytes(lo, hi, steps)
+                if hi > midpoint:
+                    late_forward_time[flow] += work_ns_bytes(max(lo, midpoint), hi, steps)
+            else:
+                forward_time[flow] += hi - lo
+                late_forward_time[flow] += max(0, hi - max(lo, midpoint))
     assert sum(idle) + occupied == end - begin
 
     def gaps(events):
@@ -92,13 +104,17 @@ def link_stats(trace, flows):
 
     start_offset = windows[0][0] - windows[1][0] if flows == 2 else None
     ingress_offset = large_arrivals[0][0] - large_arrivals[1][0] if flows == 2 else None
-    return dict(overlap_ns=end - begin, start_offset_ns=start_offset,
+    result = dict(overlap_ns=end - begin, start_offset_ns=start_offset,
                 ingress_offset_ns=ingress_offset,
                 forward_share=[value / sum(forward_time) for value in forward_time],
                 late_forward_share=[value / sum(late_forward_time) for value in late_forward_time],
                 busy_fraction=occupied / (end - begin), drops=drops,
                 idle_gap_ns=quantiles(idle), large_ingress_gap_ns=[gaps(items) for items in large_arrivals],
                 compact_ack_gap_ns=[gaps(items) for items in ack_departures])
+    if steps:
+        result['phases'] = measure(departures, trace['events'], begin, end, steps, flows)
+        result['forward_span_ns'] = max(item[1] for item in windows) - min(item[0] for item in windows)
+    return result
 
 
 def paired(values):
@@ -121,26 +137,33 @@ def audit(path):
     policies = {label: (protocol, paced) for label, protocol, paced, _ in cases}
     keys = {(label, pair) for label in policies for pair in range(1, matrix['pairs'] + 1)}
     rows = {}
-    checksum = expected_checksum('bulk', 1, PAYLOAD, TOTAL, 0)
+    total = matrix.get('total', TOTAL)
+    competitor = matrix.get('competitor', 'quic')
+    checksum = expected_checksum('bulk', 1, PAYLOAD, total, 0)
     for trial in matrix['trials']:
         label, pair = trial['label'], trial['pair']
         assert (label, pair) in keys and (label, pair) not in rows
+        if 'worker_cpus' in trial:
+            swap = not matrix['solo'] and competitor == 'matched' and matrix['head_start_ms'] == 0 and pair % 2 == 0
+            cpus = matrix['cpus']
+            assert trial['primary_first'] == swap
+            assert trial['worker_cpus'] == ([*cpus[2:4], *cpus[:2], cpus[4]] if swap else cpus)
         where = path.parent / f'{pair}-{label}'
         protocol, paced = policies[label]
-        protocols = [protocol] if matrix['solo'] else [protocol, 'quic']
+        selected = flow_policies(protocol, paced, matrix['solo'], competitor)
         elapsed = []
         retx = []
-        for flow, expected in enumerate(protocols):
+        for flow, (expected, automatic) in enumerate(selected):
             for role in ('client', 'server'):
                 peer_path = where / f'{flow}-{role}.log'
                 peer = record(peer_path)
                 assert peer == trial['records'][flow][role]
                 assert (peer['protocol'], peer['role'], peer['mode'], peer['iterations'], peer['payload_bytes'],
-                        peer['total_bytes'], peer['checksum']) == (expected, role, 'bulk', 1, PAYLOAD, TOTAL, checksum)
+                        peer['total_bytes'], peer['checksum']) == (expected, role, 'bulk', 1, PAYLOAD, total, checksum)
                 resource = trial['resources'][flow][role]
                 assert resource['exit_code'] == 0 and resource['rss_samples'] > 0
                 native = expected != 'quic'
-                pace = pacing_record(peer_path, 0 if native and paced else None, 1, required=native)
+                pace = pacing_record(peer_path, 0 if native and automatic else None, 1, required=native)
                 assert native or pace is None
                 startup.validate(startup.record(peer_path), startup.DEFAULT, native)
                 fec_policy.validate(fec_policy.record(peer_path, required=native), None,
@@ -149,7 +172,9 @@ def audit(path):
                     assert peer['elapsed_ns'] > 0
                     elapsed.append(peer['elapsed_ns'])
                     retx.append(peer['kcp_retransmits'])
-        result = link_stats(json.loads((where / 'relay.json').read_text()), len(protocols))
+        trace = json.loads((where / 'relay.json').read_text())
+        assert ('steps' in trace) == matrix.get('step', False)
+        result = link_stats(trace, len(selected))
         rows[label, pair] = dict(label=label, pair=pair, elapsed_ns=elapsed, retransmits=retx, **result)
     assert set(rows) == keys
     medians = []
@@ -159,7 +184,7 @@ def audit(path):
             return [statistics.median(values) for values in zip(*(row[field] for row in subset))]
 
         kcp_acks = [row['compact_ack_gap_ns'][0] for row in subset if row['compact_ack_gap_ns'][0]]
-        medians.append(dict(label=label, client_mib_s=[TOTAL * 1e9 / value / 1048576 for value in numbers('elapsed_ns')],
+        medians.append(dict(label=label, client_mib_s=[total * 1e9 / value / 1048576 for value in numbers('elapsed_ns')],
                             forward_share=numbers('forward_share'),
                             late_forward_share=numbers('late_forward_share'),
                             overlap_ns=statistics.median(r['overlap_ns'] for r in subset),
@@ -168,6 +193,9 @@ def audit(path):
                             busy_fraction=statistics.median(r['busy_fraction'] for r in subset),
                             drops=numbers('drops'), retransmits=numbers('retransmits'),
                             compact_ack_gap_ns=[statistics.median(v[i] for v in kcp_acks) for i in range(2)] if kcp_acks else None))
+        if matrix.get('step'):
+            medians[-1]['phases'] = summarize(subset)
+            medians[-1]['forward_span_ns'] = statistics.median(row['forward_span_ns'] for row in subset)
     pacing_throughput = {}
     for mode in ('plain', 'fec'):
         baseline, candidate = mode + '-unpaced', mode + '-paced'
@@ -182,6 +210,9 @@ def audit(path):
         pairs = [(rows[label, pair], rows[label + '-candidate', pair]) for pair in range(1, matrix['pairs'] + 1)]
         candidate[label] = dict(throughput=paired([old['elapsed_ns'][0] / new['elapsed_ns'][0] for old, new in pairs]),
                                 forward_share=paired([new['forward_share'][0] / old['forward_share'][0] for old, new in pairs]))
+        if matrix.get('step') and not matrix['solo']:
+            candidate[label]['competitor_throughput'] = paired([old['elapsed_ns'][1] / new['elapsed_ns'][1] for old, new in pairs])
+            candidate[label]['forward_span'] = paired([new['forward_span_ns'] / old['forward_span_ns'] for old, new in pairs])
     return dict(verified_flows=sum(len(row['elapsed_ns']) for row in rows.values()), groups=len(keys),
                 solo=matrix['solo'], head_start_ms=matrix['head_start_ms'],
                 native_lead_ms=matrix.get('native_lead_ms', 0), rows=list(rows.values()),

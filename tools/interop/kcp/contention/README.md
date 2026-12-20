@@ -38,3 +38,37 @@ its second half, including transport headers and parity. Full-transfer
 goodput uses receiver-verified bytes divided by the client's elapsed time.
 Compact ACK gap statistics use native reverse records identified by their
 wire header and extent.
+
+## Changing bandwidth and matching KCP peers
+
+Use `--competitor matched` to give the second flow the first flow's
+protocol and pacing policy. With `--candidate`, only the first flow
+changes binary, so the competing peer remains a fixed reference. Matching
+flows with no deliberate lead exchange CPU assignments and client launch
+order on even pairs.
+Use `--bytes` to extend each transfer.
+
+With `--step`, the first large forward datagram from each flow sets the
+schedule's origin. The relay starts at 10 Mbit/s, drops to 5 Mbit/s after
+400 ms, rises to 15 Mbit/s after 900 ms, and returns to 10 Mbit/s after
+1,400 ms. A packet already in serialization continues at the new rate
+for its remaining bytes. The queue limit and propagation delay apply
+throughout.
+
+The audit replays each step boundary from ingress receipts and checks
+serialization by integrating service across the scheduled rates. For
+each phase within the measured overlap, it reports utilization, forward
+byte shares, queue wait p95 and drops. Recovery time tracks the start of
+the first two complete consecutive 50 ms intervals at or above 90%
+utilization. A phase without such evidence reports no recovery time.
+Paired results also verify the second flow's completion throughput and
+the shared-link time from the first large forward serialization to the
+last, including after either flow finishes.
+
+```sh
+taskset -c 2,4,5,6,7,8 python3 "$suite/run.py" "$native" "$quic" \
+  --competitor matched --step --profiles plain-paced fec-paced \
+  --output zig-out/contention-step
+python3 "$suite/check.py" zig-out/contention-step/results.json
+python3 "$suite/link_test.py"
+```

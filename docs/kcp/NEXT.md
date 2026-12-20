@@ -1,5 +1,26 @@
 # KCP goal continuation
 
+## Bandwidth steps and delivery-rate experiments (2026-12-21)
+
+The contention fixture now changes a shared FIFO from 10 to 5 to 15
+to 10 Mbit/s, including packets that cross step boundaries. It replays
+queue wait, utilization, recovery, both clients' throughput and
+forward overlap share from raw UDP timing receipts. Matching KCP peers
+swap CPU assignments and launch order in alternating pairs.
+
+At the capacity rise the published paced KCP/QUIC mix uses 92.5% of
+the plain link and 90.3% of the FEC link at the median. Overlap byte
+shares are 6.9% and 7.9%. Neither flight-based delivery pacing prototype
+established a repeatable gain against the fixed QUIC flow. The growing
+queue variant's FEC gain in the first matching KCP run redistributed
+wire share, with its common forward span interval crossing parity.
+[Bandwidth-step and pacing evidence](../evidence/kcp_leadership/2026-12-21/rate-step/README.md)
+
+For the mixed-transport gap, record congestion window, in-flight
+segments and forward and reverse queue waits through startup and the
+capacity rise. Separate ACK starvation from local pacing admission
+before selecting the next congestion or recovery change.
+
 ## Congestion growth under sustained queue delay (2026-12-21)
 
 The first delay crossing stops probing. Later delayed ACKs earn

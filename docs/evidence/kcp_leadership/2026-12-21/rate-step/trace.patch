@@ -1,0 +1,28 @@
+--- a/src/kcp/runtime/pacing/mod.zig
++++ b/src/kcp/runtime/pacing/mod.zig
+@@ -70,6 +70,7 @@
+         state.rate_mss == inputs.mss and state.rate_delivery == inputs.delivery) return state.plan.config.bytes_per_second;
+     const value = computeRate(inputs);
+     state.rate(value);
++    @import("trace.zig").add(peer.session.current, inputs.window, inputs.rtt_ns, inputs.delivery, value);
+     state.rate_window = inputs.window;
+     state.rate_fec_data = inputs.data;
+     state.rate_fec_parity = inputs.parity;
+--- a/tools/interop/kcp/native/transport.zig
++++ b/tools/interop/kcp/native/transport.zig
+@@ -134,6 +134,7 @@
+         };
+     }
+     pub fn retransmissions(self: *Transport) u64 {
++        netz.kcp.delivery_trace.dump();
+         const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;
+         return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;
+     }
+--- a/src/kcp/mod.zig
++++ b/src/kcp/mod.zig
+@@ -26,3 +26,5 @@
+     _ = @import("congestion/adaptive_test.zig");
+     _ = @import("pacing_test.zig");
+ }
++
++pub const delivery_trace = @import("runtime/pacing/trace.zig");

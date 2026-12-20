@@ -1,0 +1,4 @@
+PASS {'pair': 1, 'label': 'plain-paced'} [3682640283, 3407995776]
+PASS {'pair': 1, 'label': 'fec-paced'} [3751430949, 3847449037]
+PASS {'pair': 2, 'label': 'fec-paced'} [3718711260, 3792150142]
+PASS {'pair': 2, 'label': 'plain-paced'} [3312385076, 3687478365]

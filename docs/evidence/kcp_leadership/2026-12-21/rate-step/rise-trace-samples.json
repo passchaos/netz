@@ -1,0 +1,70 @@
+{
+  "plain": [
+    {
+      "index": 0,
+      "updates": 34,
+      "payload_rate_median": 611500.0,
+      "wire_ratio_median": 0.75,
+      "below_model": 32,
+      "above_model": 0
+    },
+    {
+      "index": 1,
+      "updates": 57,
+      "payload_rate_median": 509583,
+      "wire_ratio_median": 0.8654364582979316,
+      "below_model": 45,
+      "above_model": 0
+    },
+    {
+      "index": 2,
+      "updates": 40,
+      "payload_rate_median": 1488869.0,
+      "wire_ratio_median": 0.8902617006412157,
+      "below_model": 29,
+      "above_model": 0
+    },
+    {
+      "index": 3,
+      "updates": 40,
+      "payload_rate_median": 744434.0,
+      "wire_ratio_median": 0.7929838832509857,
+      "below_model": 28,
+      "above_model": 0
+    }
+  ],
+  "fec": [
+    {
+      "index": 0,
+      "updates": 8,
+      "payload_rate_median": 507348.0,
+      "wire_ratio_median": 0.8009506906150821,
+      "below_model": 8,
+      "above_model": 0
+    },
+    {
+      "index": 1,
+      "updates": 31,
+      "payload_rate_median": 606000,
+      "wire_ratio_median": 0.9333328313490121,
+      "below_model": 20,
+      "above_model": 0
+    },
+    {
+      "index": 2,
+      "updates": 14,
+      "payload_rate_median": 1852495.0,
+      "wire_ratio_median": 0.9975734831213442,
+      "below_model": 7,
+      "above_model": 0
+    },
+    {
+      "index": 3,
+      "updates": 31,
+      "payload_rate_median": 1212000,
+      "wire_ratio_median": 0.8798700551578891,
+      "below_model": 20,
+      "above_model": 0
+    }
+  ]
+}

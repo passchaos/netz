@@ -1,0 +1,4658 @@
+{
+  "verified_flows": 64,
+  "groups": 32,
+  "solo": false,
+  "head_start_ms": 0,
+  "native_lead_ms": 65,
+  "rows": [
+    {
+      "label": "plain-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        4067400382,
+        1999368041
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 1978546003,
+      "start_offset_ns": -9698681,
+      "ingress_offset_ns": -9704081,
+      "forward_share": [
+        0.06599252191894293,
+        0.9340074780810571
+      ],
+      "late_forward_share": [
+        0.015450683155624841,
+        0.9845493168443752
+      ],
+      "busy_fraction": 0.9687997287369619,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        320435.5,
+        1362466
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1061622.0,
+          92559163
+        ],
+        [
+          73833,
+          5963819
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2088974,
+          92306807
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.949678255,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 36670829,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            106240.0,
+            357296.0
+          ],
+          "forward_share": [
+            0.22919471195333263,
+            0.7708052880466674
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 88075977,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            20480.0,
+            283302.1275
+          ],
+          "forward_share": [
+            0.06741673767493118,
+            0.9325832623250688
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.916795052,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 25668829,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            16640.008125,
+            820025.79375
+          ],
+          "forward_share": [
+            0.01988847648333314,
+            0.9801115235166669
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 578546003,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 42829882,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            8960.0,
+            695196.50375
+          ],
+          "forward_share": [
+            0.012724444001132327,
+            0.9872755559988676
+          ]
+        }
+      ],
+      "forward_span_ns": 4046136209
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 1,
+      "elapsed_ns": [
+        4470628256,
+        2003954912
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 1980892962,
+      "start_offset_ns": -2048000,
+      "ingress_offset_ns": -15769,
+      "forward_share": [
+        0.0680597828632785,
+        0.9319402171367215
+      ],
+      "late_forward_share": [
+        0.009048141904646735,
+        0.9909518580953532
+      ],
+      "busy_fraction": 0.9691131322218308,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        335341,
+        1961114
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1128951,
+          95736042
+        ],
+        [
+          554809,
+          4554683
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1200433.0,
+          100746699
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 397937226,
+          "busy_fraction": 0.9430864932450427,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 39364572,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            104960.0,
+            352870.52875
+          ],
+          "forward_share": [
+            0.22925513570833495,
+            0.770744864291665
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 100129619,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            38400.0,
+            265222.0
+          ],
+          "forward_share": [
+            0.12647304872505946,
+            0.8735269512749405
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.922928848,
+          "recovery_ns": 150000000,
+          "forward_wait_p95_ns": 28046115,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            6400.003125,
+            836181.23625
+          ],
+          "forward_share": [
+            0.007595710450125045,
+            0.9924042895498749
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 582955736,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 42861995,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            701546.67
+          ],
+          "forward_share": [
+            0.01082869599362359,
+            0.9891713040063764
+          ]
+        }
+      ],
+      "forward_span_ns": 4449144627
+    },
+    {
+      "label": "fec-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        4067511676,
+        2377406813
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 2346467338,
+      "start_offset_ns": 10250400,
+      "ingress_offset_ns": 2810932,
+      "forward_share": [
+        0.2419004210516352,
+        0.7580995789483648
+      ],
+      "late_forward_share": [
+        0.1332488047689409,
+        0.8667511952310591
+      ],
+      "busy_fraction": 0.991428243779799,
+      "drops": [
+        3,
+        6
+      ],
+      "idle_gap_ns": [
+        963418.5,
+        2899487
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1042274,
+          12850764
+        ],
+        [
+          710699,
+          5799662
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1344873.5,
+          15025399
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 392560532,
+          "busy_fraction": 0.9503873456132366,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 37335273,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            148526.0,
+            306961.7025
+          ],
+          "forward_share": [
+            0.32608125133740573,
+            0.6739187486625943
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 107396452,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            67840.0,
+            236308.0
+          ],
+          "forward_share": [
+            0.22304930494364586,
+            0.7769506950563542
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.998725248,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 32428233,
+          "drops": [
+            3,
+            6
+          ],
+          "forward_bytes": [
+            402661.693125,
+            505789.56
+          ],
+          "forward_share": [
+            0.44323973547273543,
+            0.5567602645272646
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 953906806,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 36543800,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            64814.5075,
+            1094056.0
+          ],
+          "forward_share": [
+            0.05592903355511444,
+            0.9440709664448855
+          ]
+        }
+      ],
+      "forward_span_ns": 4049431358
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 1,
+      "elapsed_ns": [
+        4131797502,
+        1993907547
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 1971501284,
+      "start_offset_ns": -7831991,
+      "ingress_offset_ns": -6134571,
+      "forward_share": [
+        0.07326143549915487,
+        0.9267385645008451
+      ],
+      "late_forward_share": [
+        0.01624437758518529,
+        0.9837556224148147
+      ],
+      "busy_fraction": 0.9764025636820229,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        322490,
+        1024832
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1193487,
+          93698071
+        ],
+        [
+          498012,
+          4950712
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2526060,
+          93757960
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 398297439,
+          "busy_fraction": 0.9554549131811013,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 35998079,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            116290.05625,
+            348357.0
+          ],
+          "forward_share": [
+            0.2502761067476364,
+            0.7497238932523637
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 89153210,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            27207.94375,
+            276479.05625
+          ],
+          "forward_share": [
+            0.08959205942302437,
+            0.9104079405769756
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.942439636,
+          "recovery_ns": 150000000,
+          "forward_wait_p95_ns": 30555414,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            15360.0075,
+            844948.576875
+          ],
+          "forward_share": [
+            0.017854067457851525,
+            0.9821459325421484
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 573203845,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 43771731,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            11566.0,
+            686035.80625
+          ],
+          "forward_share": [
+            0.016579658906237242,
+            0.9834203410937628
+          ]
+        }
+      ],
+      "forward_span_ns": 4111097951
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 2,
+      "elapsed_ns": [
+        3674308969,
+        2794732214
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 2755985740,
+      "start_offset_ns": -2713504,
+      "ingress_offset_ns": -2720089,
+      "forward_share": [
+        0.34967762140280806,
+        0.6503223785971919
+      ],
+      "late_forward_share": [
+        0.37499933246913925,
+        0.6250006675308608
+      ],
+      "busy_fraction": 0.9906031328014056,
+      "drops": [
+        2,
+        2
+      ],
+      "idle_gap_ns": [
+        500496,
+        2961693
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1040344.0,
+          13779881
+        ],
+        [
+          340437,
+          8070259
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1085756,
+          14591126
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.94594424,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 35033389,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            124206.0,
+            337858.12
+          ],
+          "forward_share": [
+            0.2688068487118195,
+            0.7311931512881805
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 106028072,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            66560.0,
+            237677.0
+          ],
+          "forward_share": [
+            0.21877680886940115,
+            0.7812231911305988
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.991449344,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 34718553,
+          "drops": [
+            2,
+            2
+          ],
+          "forward_bytes": [
+            348390.17625,
+            552744.991875
+          ],
+          "forward_share": [
+            0.3866125622140556,
+            0.6133874377859444
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1355985740,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 39904489,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            620026.0,
+            1027540.175
+          ],
+          "forward_share": [
+            0.3763284348806202,
+            0.6236715651193798
+          ]
+        }
+      ],
+      "forward_span_ns": 3653469455
+    },
+    {
+      "label": "fec-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        3731093601,
+        2447900754
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 2419373973,
+      "start_offset_ns": -3102544,
+      "ingress_offset_ns": -3108036,
+      "forward_share": [
+        0.26148139805292714,
+        0.7385186019470729
+      ],
+      "late_forward_share": [
+        0.24949985935037194,
+        0.750500140649628
+      ],
+      "busy_fraction": 0.9917246807548425,
+      "drops": [
+        6,
+        1
+      ],
+      "idle_gap_ns": [
+        816954.5,
+        4159112
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1248201.5,
+          14869638
+        ],
+        [
+          502864,
+          6122655
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1428841.0,
+          18067805
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.94994727,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 37440712,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            120412.0,
+            343835.635
+          ],
+          "forward_share": [
+            0.2593701958223223,
+            0.7406298041776778
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 95265088,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            62720.0,
+            241162.0
+          ],
+          "forward_share": [
+            0.2063959036731363,
+            0.7936040963268637
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 48856031,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            267566.131875,
+            643939.23375
+          ],
+          "forward_share": [
+            0.293543123239363,
+            0.706456876760637
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1019373973,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 51579586,
+          "drops": [
+            6,
+            1
+          ],
+          "forward_bytes": [
+            312596.0,
+            926883.46625
+          ],
+          "forward_share": [
+            0.2521994179909634,
+            0.7478005820090365
+          ]
+        }
+      ],
+      "forward_span_ns": 3709591268
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 2,
+      "elapsed_ns": [
+        4399832384,
+        1996953612
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 1965869532,
+      "start_offset_ns": 10250400,
+      "ingress_offset_ns": 417085,
+      "forward_share": [
+        0.057954441334270836,
+        0.9420455586657291
+      ],
+      "late_forward_share": [
+        0.009195921955872608,
+        0.9908040780441274
+      ],
+      "busy_fraction": 0.9635323337418711,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        582143.5,
+        3078639
+      ],
+      "large_ingress_gap_ns": [
+        [
+          997153,
+          93515197
+        ],
+        [
+          411382,
+          5782078
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1159609,
+          102891109
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 390165598,
+          "busy_fraction": 0.9448149218937545,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 40806792,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            84480.0,
+            364556.84875
+          ],
+          "forward_share": [
+            0.18813600762425178,
+            0.8118639923757482
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 97049034,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            32000.0,
+            272270.0
+          ],
+          "forward_share": [
+            0.10516975055049792,
+            0.8948302494495021
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.89968129,
+          "recovery_ns": 150000000,
+          "forward_wait_p95_ns": 23967071,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.00375,
+            813333.65625
+          ],
+          "forward_share": [
+            0.009354294726350838,
+            0.9906457052736491
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 575703934,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 42978434,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            692889.9175
+          ],
+          "forward_share": [
+            0.010962503253645629,
+            0.9890374967463543
+          ]
+        }
+      ],
+      "forward_span_ns": 4376658307
+    },
+    {
+      "label": "plain-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        4028136210,
+        1910861111
+      ],
+      "retransmits": [
+        7,
+        0
+      ],
+      "overlap_ns": 1879888805,
+      "start_offset_ns": 10250400,
+      "ingress_offset_ns": 949247,
+      "forward_share": [
+        0.04177832840825892,
+        0.9582216715917411
+      ],
+      "late_forward_share": [
+        0.016521263742854314,
+        0.9834787362571457
+      ],
+      "busy_fraction": 0.9820941771074593,
+      "drops": [
+        7,
+        18
+      ],
+      "idle_gap_ns": [
+        202769.5,
+        2737181
+      ],
+      "large_ingress_gap_ns": [
+        [
+          16643.5,
+          82623696
+        ],
+        [
+          515096,
+          4296876
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          4056263,
+          80894360
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 390698847,
+          "busy_fraction": 0.9460691881693728,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 51687368,
+          "drops": [
+            3,
+            8
+          ],
+          "forward_bytes": [
+            55040.0,
+            396439.17625
+          ],
+          "forward_share": [
+            0.12191038456560487,
+            0.8780896154343951
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 115949273,
+          "drops": [
+            4,
+            9
+          ],
+          "forward_bytes": [
+            14080.0,
+            286843.0
+          ],
+          "forward_share": [
+            0.04678937801364469,
+            0.9532106219863553
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.9748195,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 54210198,
+          "drops": [
+            0,
+            1
+          ],
+          "forward_bytes": [
+            16640.008125,
+            872156.829375
+          ],
+          "forward_share": [
+            0.01872194794459988,
+            0.9812780520554001
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 489189958,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 34542566,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            587687.4475
+          ],
+          "forward_share": [
+            0.012899596765407636,
+            0.9871004032345924
+          ]
+        }
+      ],
+      "forward_span_ns": 4007736570
+    },
+    {
+      "label": "plain-paced",
+      "pair": 3,
+      "elapsed_ns": [
+        4118244861,
+        1992270586
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 1971592877,
+      "start_offset_ns": -2682245,
+      "ingress_offset_ns": -2691284,
+      "forward_share": [
+        0.06857517170110042,
+        0.9314248282988996
+      ],
+      "late_forward_share": [
+        0.01449082150527133,
+        0.9855091784947286
+      ],
+      "busy_fraction": 0.9732825931689547,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        387469,
+        2362723
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1078663,
+          95019562
+        ],
+        [
+          120047,
+          6026562
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1158413,
+          93664046
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.9563514875,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 38604655,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            117760.0,
+            349126.74375
+          ],
+          "forward_share": [
+            0.2522239099233367,
+            0.7477760900766632
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 83559643,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            16640.0,
+            287113.0
+          ],
+          "forward_share": [
+            0.05478135195372556,
+            0.9452186480462744
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.929567112,
+          "recovery_ns": 150000000,
+          "forward_wait_p95_ns": 27735292,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            16640.008125,
+            831795.5925
+          ],
+          "forward_share": [
+            0.019612576502850823,
+            0.9803874234971491
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 571592877,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 41871410,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            687785.09625
+          ],
+          "forward_share": [
+            0.011042969721142206,
+            0.9889570302788578
+          ]
+        }
+      ],
+      "forward_span_ns": 4097072063
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 3,
+      "elapsed_ns": [
+        4258721961,
+        2012785284
+      ],
+      "retransmits": [
+        9,
+        0
+      ],
+      "overlap_ns": 1992081354,
+      "start_offset_ns": -6201403,
+      "ingress_offset_ns": -6205692,
+      "forward_share": [
+        0.06960423594738302,
+        0.930395764052617
+      ],
+      "late_forward_share": [
+        0.010908451472594798,
+        0.9890915485274052
+      ],
+      "busy_fraction": 0.9674504166861451,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        410264,
+        2380260
+      ],
+      "large_ingress_gap_ns": [
+        [
+          424346,
+          93408956
+        ],
+        [
+          61731,
+          6151591
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1119955.5,
+          93653834
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.956652235,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 38491436,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            116480.0,
+            350450.1175
+          ],
+          "forward_share": [
+            0.2494591709432836,
+            0.7505408290567164
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 94761465,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            25600.0,
+            278093.0
+          ],
+          "forward_share": [
+            0.08429565383462904,
+            0.915704346165371
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.904995376,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 30513398,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            10240.005,
+            815773.614375
+          ],
+          "forward_share": [
+            0.01239689607993154,
+            0.9876031039200684
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 592081354,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 40612049,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            8960.0,
+            711503.6925
+          ],
+          "forward_share": [
+            0.01243643516428831,
+            0.9875635648357117
+          ]
+        }
+      ],
+      "forward_span_ns": 4237622808
+    },
+    {
+      "label": "fec-paced",
+      "pair": 3,
+      "elapsed_ns": [
+        3701310639,
+        3067669841
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 3034831903,
+      "start_offset_ns": -2670044,
+      "ingress_offset_ns": -2679385,
+      "forward_share": [
+        0.41107500316586376,
+        0.5889249968341362
+      ],
+      "late_forward_share": [
+        0.4861782743982258,
+        0.5138217256017742
+      ],
+      "busy_fraction": 0.9923291540539733,
+      "drops": [
+        3,
+        2
+      ],
+      "idle_gap_ns": [
+        726472,
+        2922245
+      ],
+      "large_ingress_gap_ns": [
+        [
+          654509.0,
+          11824622
+        ],
+        [
+          570720.5,
+          7843350
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          805351.5,
+          13526549
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 399999645,
+          "busy_fraction": 0.9430052219171344,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 35554299,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            124206.0,
+            336576.1925
+          ],
+          "forward_share": [
+            0.2695546877063831,
+            0.7304453122936169
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 99481950,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            69120.0,
+            234713.0
+          ],
+          "forward_share": [
+            0.2274933927519394,
+            0.7725066072480606
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.999036326,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 32919754,
+          "drops": [
+            3,
+            2
+          ],
+          "forward_bytes": [
+            342481.846875,
+            567368.101875
+          ],
+          "forward_share": [
+            0.37641574563533214,
+            0.6235842543646678
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1634832258,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 46780388,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            968974.3225,
+            1017163.0
+          ],
+          "forward_share": [
+            0.4878687447856466,
+            0.5121312552143534
+          ]
+        }
+      ],
+      "forward_span_ns": 3677068347
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 3,
+      "elapsed_ns": [
+        3665432263,
+        2851988158
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2817268749,
+      "start_offset_ns": -9407776,
+      "ingress_offset_ns": -9407776,
+      "forward_share": [
+        0.36510432154910427,
+        0.6348956784508957
+      ],
+      "late_forward_share": [
+        0.44696217280357625,
+        0.5530378271964237
+      ],
+      "busy_fraction": 0.9925187478093876,
+      "drops": [
+        0,
+        4
+      ],
+      "idle_gap_ns": [
+        993697.0,
+        4849648
+      ],
+      "large_ingress_gap_ns": [
+        [
+          96417,
+          15736257
+        ],
+        [
+          187336,
+          7533525
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          333029,
+          17303803
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.959432375,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 39563467,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            108846.0,
+            359895.1875
+          ],
+          "forward_share": [
+            0.232209165532312,
+            0.767790834467688
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 94183316,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            61534.1875,
+            242240.8125
+          ],
+          "forward_share": [
+            0.20256501522508435,
+            0.7974349847749156
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.990300704,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 41596851,
+          "drops": [
+            0,
+            4
+          ],
+          "forward_bytes": [
+            295053.024375,
+            606447.315
+          ],
+          "forward_share": [
+            0.32729108519199995,
+            0.672708914808
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1417268749,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 39931130,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            774296.93625,
+            947237.0
+          ],
+          "forward_share": [
+            0.4497715205874147,
+            0.5502284794125852
+          ]
+        }
+      ],
+      "forward_span_ns": 3644782125
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 4,
+      "elapsed_ns": [
+        3735840167,
+        2462020797
+      ],
+      "retransmits": [
+        1,
+        0
+      ],
+      "overlap_ns": 2440929682,
+      "start_offset_ns": -2935468,
+      "ingress_offset_ns": -2947341,
+      "forward_share": [
+        0.2659529019747792,
+        0.7340470980252208
+      ],
+      "late_forward_share": [
+        0.2709181882383703,
+        0.7290818117616297
+      ],
+      "busy_fraction": 0.989576723906625,
+      "drops": [
+        1,
+        4
+      ],
+      "idle_gap_ns": [
+        986085,
+        1711216
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1588639,
+          16971440
+        ],
+        [
+          741820,
+          5457873
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2104886.5,
+          22535721
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.94468945,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 38838946,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            103726.0,
+            357805.725
+          ],
+          "forward_share": [
+            0.2247429469772636,
+            0.7752570530227364
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 95884045,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            52480.0,
+            251777.0
+          ],
+          "forward_share": [
+            0.17248576039335167,
+            0.8275142396066483
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.993363472,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 32808980,
+          "drops": [
+            1,
+            4
+          ],
+          "forward_bytes": [
+            274058.1375,
+            629474.499375
+          ],
+          "forward_share": [
+            0.3033184705401127,
+            0.6966815294598874
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1040929682,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 47558816,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            350812.0,
+            916763.1025
+          ],
+          "forward_share": [
+            0.2767583548368094,
+            0.7232416451631907
+          ]
+        }
+      ],
+      "forward_span_ns": 3714908429
+    },
+    {
+      "label": "fec-paced",
+      "pair": 4,
+      "elapsed_ns": [
+        3660438034,
+        3124287282
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 3069127448,
+      "start_offset_ns": 10250400,
+      "ingress_offset_ns": 4299525,
+      "forward_share": [
+        0.42026613348822683,
+        0.5797338665117732
+      ],
+      "late_forward_share": [
+        0.4944781395341746,
+        0.5055218604658254
+      ],
+      "busy_fraction": 0.9919641737210777,
+      "drops": [
+        0,
+        5
+      ],
+      "idle_gap_ns": [
+        826191.0,
+        3417185
+      ],
+      "large_ingress_gap_ns": [
+        [
+          659152,
+          11743474
+        ],
+        [
+          880838,
+          6922799
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          761393,
+          12553933
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 394049125,
+          "busy_fraction": 0.9452378025201807,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 37301214,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            126766.0,
+            327821.66125
+          ],
+          "forward_share": [
+            0.27885930658880154,
+            0.7211406934111985
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 102102826,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            61440.0,
+            242848.0
+          ],
+          "forward_share": [
+            0.20191397623304239,
+            0.7980860237669576
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.993832042,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 36744678,
+          "drops": [
+            0,
+            5
+          ],
+          "forward_bytes": [
+            371631.283125,
+            532231.61625
+          ],
+          "forward_share": [
+            0.41115890848266295,
+            0.5888410915173371
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1675078323,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 48554125,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            993722.90375,
+            1040149.0
+          ],
+          "forward_share": [
+            0.48858676985399113,
+            0.5114132301460089
+          ]
+        }
+      ],
+      "forward_span_ns": 3642745048
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 4,
+      "elapsed_ns": [
+        3641611820,
+        2786874011
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2746909036,
+      "start_offset_ns": -3410657,
+      "ingress_offset_ns": -3412316,
+      "forward_share": [
+        0.3454796068761734,
+        0.6545203931238266
+      ],
+      "late_forward_share": [
+        0.39988714531007313,
+        0.6001128546899268
+      ],
+      "busy_fraction": 0.989014410887103,
+      "drops": [
+        0,
+        6
+      ],
+      "idle_gap_ns": [
+        286909,
+        1039419
+      ],
+      "large_ingress_gap_ns": [
+        [
+          722133,
+          15187958
+        ],
+        [
+          768866,
+          7030902
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          976506,
+          16886033
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.953469865,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 38359970,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            112640.0,
+            352695.9325
+          ],
+          "forward_share": [
+            0.24206168518911872,
+            0.7579383148108813
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 95141486,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            46080.0,
+            257744.0
+          ],
+          "forward_share": [
+            0.15166675443677918,
+            0.8483332455632208
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.97687128,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 43179296,
+          "drops": [
+            0,
+            3
+          ],
+          "forward_bytes": [
+            320000.15625,
+            569256.0675
+          ],
+          "forward_share": [
+            0.3598514665442059,
+            0.6401485334557941
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1346909036,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 48836778,
+          "drops": [
+            0,
+            3
+          ],
+          "forward_bytes": [
+            659200.0,
+            976124.295
+          ],
+          "forward_share": [
+            0.40310047494280027,
+            0.5968995250571998
+          ]
+        }
+      ],
+      "forward_span_ns": 3620534893
+    },
+    {
+      "label": "plain-paced",
+      "pair": 4,
+      "elapsed_ns": [
+        4378954535,
+        1996229917
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 1965239549,
+      "start_offset_ns": 10250400,
+      "ingress_offset_ns": 407558,
+      "forward_share": [
+        0.057954441334270836,
+        0.9420455586657291
+      ],
+      "late_forward_share": [
+        0.009205987202150153,
+        0.9907940127978498
+      ],
+      "busy_fraction": 0.9636441043350894,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        366708.0,
+        1362649
+      ],
+      "large_ingress_gap_ns": [
+        [
+          100445,
+          96039517
+        ],
+        [
+          355530,
+          5292133
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          121060.5,
+          100692658
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 390157158,
+          "busy_fraction": 0.943872379242623,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 41027534,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            83200.0,
+            365712.20625
+          ],
+          "forward_share": [
+            0.1853369073989175,
+            0.8146630926010825
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 94052425,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            33280.0,
+            270614.0
+          ],
+          "forward_share": [
+            0.10951186927020606,
+            0.8904881307297939
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.900901098,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 25107800,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.00375,
+            814577.2275
+          ],
+          "forward_share": [
+            0.009340147411443029,
+            0.9906598525885569
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 575082391,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 41424216,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            692146.98875
+          ],
+          "forward_share": [
+            0.010974140928342412,
+            0.9890258590716576
+          ]
+        }
+      ],
+      "forward_span_ns": 4358144495
+    },
+    {
+      "label": "plain-paced",
+      "pair": 5,
+      "elapsed_ns": [
+        4389785017,
+        2026384785
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 2004976806,
+      "start_offset_ns": -4184644,
+      "ingress_offset_ns": -4184644,
+      "forward_share": [
+        0.06908998771804595,
+        0.930910012281954
+      ],
+      "late_forward_share": [
+        0.00998900331939189,
+        0.9900109966806081
+      ],
+      "busy_fraction": 0.9630065700620379,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        375814,
+        1304328
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1055627,
+          93966858
+        ],
+        [
+          114251,
+          6021202
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1417661.0,
+          97088900
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.95649397,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 36509744,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            117760.0,
+            349092.985
+          ],
+          "forward_share": [
+            0.2522421485641781,
+            0.747757851435822
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 89434727,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            25600.0,
+            278068.0
+          ],
+          "forward_share": [
+            0.0843025936219819,
+            0.9156974063780181
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.886462886,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 23699927,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            8960.004375,
+            800173.423125
+          ],
+          "forward_share": [
+            0.011073580784672254,
+            0.9889264192153278
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 604976806,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 41770646,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            728486.0075
+          ],
+          "forward_share": [
+            0.01043242953594268,
+            0.9895675704640573
+          ]
+        }
+      ],
+      "forward_span_ns": 4368648006
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 5,
+      "elapsed_ns": [
+        3661902996,
+        2941932935
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2912308819,
+      "start_offset_ns": -5716810,
+      "ingress_offset_ns": -5738969,
+      "forward_share": [
+        0.37993075998828973,
+        0.6200692400117103
+      ],
+      "late_forward_share": [
+        0.4647062216952097,
+        0.5352937783047903
+      ],
+      "busy_fraction": 0.9861353408894786,
+      "drops": [
+        0,
+        4
+      ],
+      "idle_gap_ns": [
+        397119,
+        1147975
+      ],
+      "large_ingress_gap_ns": [
+        [
+          919482.0,
+          9297434
+        ],
+        [
+          694606,
+          8217965
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1054117,
+          9436196
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.951499785,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 37428821,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            110080.0,
+            354375.8925
+          ],
+          "forward_share": [
+            0.23700851206231602,
+            0.762991487937684
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 95391079,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            47360.0,
+            256618.0
+          ],
+          "forward_share": [
+            0.15580074873839553,
+            0.8441992512616044
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.958043834,
+          "recovery_ns": 150000000,
+          "forward_wait_p95_ns": 40518940,
+          "drops": [
+            0,
+            4
+          ],
+          "forward_bytes": [
+            311040.151875,
+            560561.375625
+          ],
+          "forward_share": [
+            0.35686049422968685,
+            0.6431395057703131
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1512308819,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 42051309,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            852480.0,
+            984329.02375
+          ],
+          "forward_share": [
+            0.46410921820254913,
+            0.5358907817974509
+          ]
+        }
+      ],
+      "forward_span_ns": 3637360829
+    },
+    {
+      "label": "fec-paced",
+      "pair": 5,
+      "elapsed_ns": [
+        4240559361,
+        2022585634
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 1999925822,
+      "start_offset_ns": -2072800,
+      "ingress_offset_ns": -119926,
+      "forward_share": [
+        0.07529668092637869,
+        0.9247033190736214
+      ],
+      "late_forward_share": [
+        0.010808204828734173,
+        0.9891917951712659
+      ],
+      "busy_fraction": 0.9683701018787085,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        313574.5,
+        1329800
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1200692.0,
+          88549721
+        ],
+        [
+          147492,
+          5875646
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          3174314,
+          95668197
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 398047126,
+          "busy_fraction": 0.9515859612060106,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 36247993,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            124252.0,
+            338117.07125
+          ],
+          "forward_share": [
+            0.2687290472610737,
+            0.7312709527389263
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 93543484,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            35932.0,
+            267980.0
+          ],
+          "forward_share": [
+            0.11823159335597147,
+            0.8817684066440286
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.912027238,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 26547065,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.00375,
+            824930.986875
+          ],
+          "forward_share": [
+            0.009223999966941345,
+            0.9907760000330587
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 601878696,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 40784235,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            724792.37
+          ],
+          "forward_share": [
+            0.010485037135257402,
+            0.9895149628647426
+          ]
+        }
+      ],
+      "forward_span_ns": 4218106093
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 5,
+      "elapsed_ns": [
+        4133899197,
+        2527981723
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 2504165785,
+      "start_offset_ns": -2793536,
+      "ingress_offset_ns": -2793536,
+      "forward_share": [
+        0.28438793870992884,
+        0.7156120612900712
+      ],
+      "late_forward_share": [
+        0.27430326730396953,
+        0.7256967326960305
+      ],
+      "busy_fraction": 0.9904143055768171,
+      "drops": [
+        5,
+        6
+      ],
+      "idle_gap_ns": [
+        839252.0,
+        3206338
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1215396.0,
+          13624477
+        ],
+        [
+          705078,
+          6284111
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1496759.5,
+          13615867
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.94414548,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 35412272,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            125486.0,
+            335818.74
+          ],
+          "forward_share": [
+            0.2720240854234448,
+            0.7279759145765552
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 98026394,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            66560.0,
+            237357.0
+          ],
+          "forward_share": [
+            0.21900716313993623,
+            0.7809928368600638
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.99667528,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 37716363,
+          "drops": [
+            0,
+            5
+          ],
+          "forward_bytes": [
+            308618.154375,
+            598870.33875
+          ],
+          "forward_share": [
+            0.3400794133623136,
+            0.6599205866376864
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1104165785,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 48832326,
+          "drops": [
+            5,
+            1
+          ],
+          "forward_bytes": [
+            356070.0,
+            983774.23125
+          ],
+          "forward_share": [
+            0.265754773349889,
+            0.734245226650111
+          ]
+        }
+      ],
+      "forward_span_ns": 4113188987
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 6,
+      "elapsed_ns": [
+        3682657901,
+        2418787351
+      ],
+      "retransmits": [
+        2,
+        0
+      ],
+      "overlap_ns": 2379511919,
+      "start_offset_ns": 10216000,
+      "ingress_offset_ns": 283992,
+      "forward_share": [
+        0.25272142546840054,
+        0.7472785745315995
+      ],
+      "late_forward_share": [
+        0.24610777800728573,
+        0.7538922219927142
+      ],
+      "busy_fraction": 0.9912601185840079,
+      "drops": [
+        5,
+        5
+      ],
+      "idle_gap_ns": [
+        994799,
+        1762119
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1446351,
+          16027215
+        ],
+        [
+          709143,
+          5976553
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2015923.0,
+          26395814
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 390067992,
+          "busy_fraction": 0.9466845462162402,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 39678724,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            110126.0,
+            340952.175
+          ],
+          "forward_share": [
+            0.24413949976630991,
+            0.7558605002336901
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 97214094,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            52480.0,
+            251286.0
+          ],
+          "forward_share": [
+            0.17276456219590078,
+            0.8272354378040992
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 51157762,
+          "drops": [
+            5,
+            5
+          ],
+          "forward_bytes": [
+            276618.13875,
+            633299.24625
+          ],
+          "forward_share": [
+            0.3040035758301288,
+            0.6959964241698712
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 989443927,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 43784052,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            285532.0,
+            917512.90875
+          ],
+          "forward_share": [
+            0.23734109834409786,
+            0.7626589016559021
+          ]
+        }
+      ],
+      "forward_span_ns": 3661587832
+    },
+    {
+      "label": "fec-paced",
+      "pair": 6,
+      "elapsed_ns": [
+        3662980208,
+        3066092378
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 3025031861,
+      "start_offset_ns": -2072800,
+      "ingress_offset_ns": -124260,
+      "forward_share": [
+        0.4084006390201554,
+        0.5915993609798447
+      ],
+      "late_forward_share": [
+        0.4811906930839272,
+        0.5188093069160729
+      ],
+      "busy_fraction": 0.9916638368920637,
+      "drops": [
+        0,
+        4
+      ],
+      "idle_gap_ns": [
+        989937,
+        2009202
+      ],
+      "large_ingress_gap_ns": [
+        [
+          91575.0,
+          14722838
+        ],
+        [
+          545096,
+          8990127
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          140084,
+          15807621
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 398051460,
+          "busy_fraction": 0.93851435188807,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 35288374,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            124206.0,
+            331855.26
+          ],
+          "forward_share": [
+            0.272344991547846,
+            0.727655008452154
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 99551317,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            67673.26,
+            236561.74
+          ],
+          "forward_share": [
+            0.22243745788617353,
+            0.7775625421138265
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.998514586,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 34586693,
+          "drops": [
+            0,
+            4
+          ],
+          "forward_bytes": [
+            344624.911875,
+            563520.79125
+          ],
+          "forward_share": [
+            0.37948196053685973,
+            0.6205180394631402
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1626980401,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 45549868,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            951730.0,
+            1023882.50125
+          ],
+          "forward_share": [
+            0.4817392071561736,
+            0.5182607928438264
+          ]
+        }
+      ],
+      "forward_span_ns": 3642195861
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 6,
+      "elapsed_ns": [
+        4352754004,
+        2007749465
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 1986394215,
+      "start_offset_ns": -4453094,
+      "ingress_offset_ns": -4445665,
+      "forward_share": [
+        0.06908998732647582,
+        0.9309100126735241
+      ],
+      "late_forward_share": [
+        0.009979961758077966,
+        0.9900200382419221
+      ],
+      "busy_fraction": 0.9688620352732954,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        295161,
+        1068578
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1091502.0,
+          91450173
+        ],
+        [
+          107764.5,
+          5776267
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1295656,
+          98607722
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 399992571,
+          "busy_fraction": 0.95556223717965,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 37251763,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            119127.245,
+            347080.0
+          ],
+          "forward_share": [
+            0.2555242250686173,
+            0.7444757749313827
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 93796467,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            24232.755,
+            279640.245
+          ],
+          "forward_share": [
+            0.07974632494496056,
+            0.9202536750550394
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.911845004,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 25711300,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            8960.004375,
+            823153.12875
+          ],
+          "forward_share": [
+            0.010767771854952838,
+            0.9892322281450472
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 586401644,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 41285649,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            705947.055
+          ],
+          "forward_share": [
+            0.010761923817476343,
+            0.9892380761825237
+          ]
+        }
+      ],
+      "forward_span_ns": 4331494288
+    },
+    {
+      "label": "plain-paced",
+      "pair": 6,
+      "elapsed_ns": [
+        4104375385,
+        2010984342
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 1990238342,
+      "start_offset_ns": -6564465,
+      "ingress_offset_ns": -6564465,
+      "forward_share": [
+        0.0690899893461785,
+        0.9309100106538215
+      ],
+      "late_forward_share": [
+        0.01538460155707823,
+        0.9846153984429218
+      ],
+      "busy_fraction": 0.9674784418357869,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        339920.0,
+        1127616
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1119400.5,
+          91283384
+        ],
+        [
+          243742,
+          6131879
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1295036,
+          91490265
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.9537974025,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 37767743,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            119040.0,
+            346262.70125
+          ],
+          "forward_share": [
+            0.2558334599825193,
+            0.7441665400174807
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 87491916,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            15360.0,
+            288390.0
+          ],
+          "forward_share": [
+            0.0505679012345679,
+            0.9494320987654321
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.907510774,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 24177351,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            17920.00875,
+            810279.79125
+          ],
+          "forward_share": [
+            0.0216373014700076,
+            0.9783626985299924
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 590238342,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 41422960,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            710887.9275
+          ],
+          "forward_share": [
+            0.010687924837836572,
+            0.9893120751621635
+          ]
+        }
+      ],
+      "forward_span_ns": 4082558565
+    },
+    {
+      "label": "plain-paced",
+      "pair": 7,
+      "elapsed_ns": [
+        4520209951,
+        1973770365
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 1942820764,
+      "start_offset_ns": 10250400,
+      "ingress_offset_ns": 7082913,
+      "forward_share": [
+        0.06895561725332859,
+        0.9310443827466715
+      ],
+      "late_forward_share": [
+        0.008158073096590382,
+        0.9918419269034097
+      ],
+      "busy_fraction": 0.9787661076284441,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        172975.0,
+        1057966
+      ],
+      "large_ingress_gap_ns": [
+        [
+          933849,
+          100838351
+        ],
+        [
+          572373,
+          4542620
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1007173,
+          112955018
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 396832513,
+          "busy_fraction": 0.9478322079924938,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 42841336,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            107520.0,
+            350877.29625
+          ],
+          "forward_share": [
+            0.23455635729003277,
+            0.7654436427099672
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 100782543,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            38400.0,
+            265331.0
+          ],
+          "forward_share": [
+            0.1264276613187327,
+            0.8735723386812673
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.958896458,
+          "recovery_ns": 150000000,
+          "forward_wait_p95_ns": 31044638,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            5120.0025,
+            870209.8425
+          ],
+          "forward_share": [
+            0.005849226470736869,
+            0.9941507735292632
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 545988251,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 40774794,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            656632.31375
+          ],
+          "forward_share": [
+            0.011560827401567941,
+            0.9884391725984321
+          ]
+        }
+      ],
+      "forward_span_ns": 4506221058
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 7,
+      "elapsed_ns": [
+        3657437501,
+        2469302178
+      ],
+      "retransmits": [
+        1,
+        0
+      ],
+      "overlap_ns": 2446278093,
+      "start_offset_ns": -2072800,
+      "ingress_offset_ns": -1533695,
+      "forward_share": [
+        0.2629927264438109,
+        0.7370072735561891
+      ],
+      "late_forward_share": [
+        0.2557326813227093,
+        0.7442673186772907
+      ],
+      "busy_fraction": 0.9866525404068196,
+      "drops": [
+        1,
+        3
+      ],
+      "idle_gap_ns": [
+        611509.5,
+        1259227
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1684185,
+          12728003
+        ],
+        [
+          883062,
+          5819952
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2083387.5,
+          13173838
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 399460013,
+          "busy_fraction": 0.9520224618828118,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 36845218,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            110080.0,
+            353889.63125
+          ],
+          "forward_share": [
+            0.23725690774939054,
+            0.7627430922506094
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 93411613,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            47360.0,
+            256375.0
+          ],
+          "forward_share": [
+            0.15592539549278153,
+            0.8440746045072185
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.97302702,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 40655402,
+          "drops": [
+            1,
+            2
+          ],
+          "forward_bytes": [
+            292603.543125,
+            594487.678125
+          ],
+          "forward_share": [
+            0.32984605879955886,
+            0.6701539412004411
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1046818080,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 47494909,
+          "drops": [
+            0,
+            1
+          ],
+          "forward_bytes": [
+            319236.6,
+            951068.0
+          ],
+          "forward_share": [
+            0.2513071274401431,
+            0.748692872559857
+          ]
+        }
+      ],
+      "forward_span_ns": 3636212090
+    },
+    {
+      "label": "fec-paced",
+      "pair": 7,
+      "elapsed_ns": [
+        3666128246,
+        2936041123
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 2889934963,
+      "start_offset_ns": -4094507,
+      "ingress_offset_ns": -4094507,
+      "forward_share": [
+        0.3805413917910767,
+        0.6194586082089233
+      ],
+      "late_forward_share": [
+        0.4642763888775211,
+        0.5357236111224789
+      ],
+      "busy_fraction": 0.9919627464640629,
+      "drops": [
+        0,
+        2
+      ],
+      "idle_gap_ns": [
+        993011.5,
+        2163232
+      ],
+      "large_ingress_gap_ns": [
+        [
+          712144,
+          12220721
+        ],
+        [
+          884645,
+          7319748
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          822810.5,
+          12453270
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.9516469075,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 36625841,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            117806.0,
+            347079.45375
+          ],
+          "forward_share": [
+            0.2534086602403184,
+            0.7465913397596816
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 102162289,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            65280.0,
+            238745.0
+          ],
+          "forward_share": [
+            0.21471918427760875,
+            0.7852808157223913
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.992228194,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 32217501,
+          "drops": [
+            0,
+            2
+          ],
+          "forward_bytes": [
+            303452.150625,
+            600019.155
+          ],
+          "forward_share": [
+            0.3358735897152583,
+            0.6641264102847417
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1489934963,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 44681313,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            837810.0,
+            969976.70375
+          ],
+          "forward_share": [
+            0.4634451610148922,
+            0.5365548389851078
+          ]
+        }
+      ],
+      "forward_span_ns": 3645396670
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 7,
+      "elapsed_ns": [
+        3747129720,
+        2646557182
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 2613356974,
+      "start_offset_ns": -2104577,
+      "ingress_offset_ns": -2104577,
+      "forward_share": [
+        0.31663795922861454,
+        0.6833620407713855
+      ],
+      "late_forward_share": [
+        0.33534564426338725,
+        0.6646543557366128
+      ],
+      "busy_fraction": 0.9934697512931504,
+      "drops": [
+        4,
+        5
+      ],
+      "idle_gap_ns": [
+        953993,
+        3745709
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1087368,
+          14656005
+        ],
+        [
+          770828,
+          5967471
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1402637.5,
+          16344014
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.9592503025,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 35411661,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            130218.15125,
+            338141.0
+          ],
+          "forward_share": [
+            0.2780305475028337,
+            0.7219694524971663
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 100208885,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            63153.84875,
+            241078.15125
+          ],
+          "forward_share": [
+            0.20758450376686213,
+            0.7924154962331379
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.998468016,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 34666286,
+          "drops": [
+            0,
+            3
+          ],
+          "forward_bytes": [
+            299658.15,
+            609777.946875
+          ],
+          "forward_share": [
+            0.3294988521235125,
+            0.6705011478764875
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1213356974,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 51249530,
+          "drops": [
+            4,
+            2
+          ],
+          "forward_bytes": [
+            505876.0,
+            966823.2175
+          ],
+          "forward_share": [
+            0.3435025930541041,
+            0.656497406945896
+          ]
+        }
+      ],
+      "forward_span_ns": 3726405774
+    },
+    {
+      "label": "fec-paced-candidate",
+      "pair": 8,
+      "elapsed_ns": [
+        3661912568,
+        3063939817
+      ],
+      "retransmits": [
+        0,
+        0
+      ],
+      "overlap_ns": 3019848400,
+      "start_offset_ns": -2371737,
+      "ingress_offset_ns": -2371737,
+      "forward_share": [
+        0.40776160302318454,
+        0.5922383969768155
+      ],
+      "late_forward_share": [
+        0.48574424472399214,
+        0.5142557552760079
+      ],
+      "busy_fraction": 0.9925697584686701,
+      "drops": [
+        0,
+        2
+      ],
+      "idle_gap_ns": [
+        1003618.5,
+        2105768
+      ],
+      "large_ingress_gap_ns": [
+        [
+          271715,
+          11410967
+        ],
+        [
+          763356,
+          8229198
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          703634,
+          12306416
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.9487431975,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 36368106,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            124206.0,
+            339393.59875
+          ],
+          "forward_share": [
+            0.26791653904553775,
+            0.7320834609544623
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 96096116,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            67840.0,
+            236062.0
+          ],
+          "forward_share": [
+            0.22322985699337286,
+            0.7767701430066272
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.996129036,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 33875202,
+          "drops": [
+            0,
+            2
+          ],
+          "forward_bytes": [
+            343132.17,
+            563683.1925
+          ],
+          "forward_share": [
+            0.3783925418444816,
+            0.6216074581555184
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1619848400,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 46562528,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            949124.0,
+            1016681.5
+          ],
+          "forward_share": [
+            0.48281684022147664,
+            0.5171831597785234
+          ]
+        }
+      ],
+      "forward_span_ns": 3641227337
+    },
+    {
+      "label": "fec-paced",
+      "pair": 8,
+      "elapsed_ns": [
+        3763405808,
+        2581859938
+      ],
+      "retransmits": [
+        3,
+        0
+      ],
+      "overlap_ns": 2549790635,
+      "start_offset_ns": 10250400,
+      "ingress_offset_ns": 525745,
+      "forward_share": [
+        0.30140791355017327,
+        0.6985920864498267
+      ],
+      "late_forward_share": [
+        0.333547666787944,
+        0.666452333212056
+      ],
+      "busy_fraction": 0.9907494134317424,
+      "drops": [
+        3,
+        3
+      ],
+      "idle_gap_ns": [
+        757243,
+        1299448
+      ],
+      "large_ingress_gap_ns": [
+        [
+          926634,
+          13347728
+        ],
+        [
+          858979,
+          6002491
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1083025,
+          15850836
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 390275345,
+          "busy_fraction": 0.9502729156513845,
+          "recovery_ns": 50000000,
+          "forward_wait_p95_ns": 38426869,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            106286.0,
+            346369.1125
+          ],
+          "forward_share": [
+            0.23480569878684404,
+            0.765194301213156
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 101123389,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            53760.0,
+            250448.0
+          ],
+          "forward_share": [
+            0.17672119076421397,
+            0.823278809235786
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.991640392,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 32515516,
+          "drops": [
+            0,
+            1
+          ],
+          "forward_bytes": [
+            307338.15375,
+            595602.084375
+          ],
+          "forward_share": [
+            0.3403748562454176,
+            0.6596251437545824
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1159515290,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 50203803,
+          "drops": [
+            3,
+            2
+          ],
+          "forward_bytes": [
+            457236.0,
+            950631.1125
+          ],
+          "forward_share": [
+            0.32477212937240196,
+            0.675227870627598
+          ]
+        }
+      ],
+      "forward_span_ns": 3742175492
+    },
+    {
+      "label": "plain-paced-candidate",
+      "pair": 8,
+      "elapsed_ns": [
+        3650305118,
+        2670503841
+      ],
+      "retransmits": [
+        1,
+        0
+      ],
+      "overlap_ns": 2646406990,
+      "start_offset_ns": -7852714,
+      "ingress_offset_ns": -7852714,
+      "forward_share": [
+        0.31956569807822816,
+        0.6804343019217719
+      ],
+      "late_forward_share": [
+        0.36519158788874395,
+        0.634808412111256
+      ],
+      "busy_fraction": 0.9876366019574336,
+      "drops": [
+        1,
+        6
+      ],
+      "idle_gap_ns": [
+        438258,
+        1012457
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1384795,
+          10849289
+        ],
+        [
+          912284,
+          6192241
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1420221.5,
+          11355755
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.952462745,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 36759878,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            110080.0,
+            354923.3725
+          ],
+          "forward_share": [
+            0.23672946587070184,
+            0.7632705341292981
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 97412151,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            47360.0,
+            256317.0
+          ],
+          "forward_share": [
+            0.15595517605877296,
+            0.844044823941227
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.97595356,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 43668520,
+          "drops": [
+            0,
+            4
+          ],
+          "forward_bytes": [
+            298240.145625,
+            590433.7725
+          ],
+          "forward_share": [
+            0.33560132636080114,
+            0.6643986736391989
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 1246406990,
+          "busy_fraction": 0.9986517557960742,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 49751285,
+          "drops": [
+            1,
+            2
+          ],
+          "forward_bytes": [
+            556800.0,
+            954146.16125
+          ],
+          "forward_share": [
+            0.3685108141373889,
+            0.631489185862611
+          ]
+        }
+      ],
+      "forward_span_ns": 3628908504
+    },
+    {
+      "label": "plain-paced",
+      "pair": 8,
+      "elapsed_ns": [
+        4343519859,
+        2008764963
+      ],
+      "retransmits": [
+        10,
+        0
+      ],
+      "overlap_ns": 1988083790,
+      "start_offset_ns": -7019245,
+      "ingress_offset_ns": -7039885,
+      "forward_share": [
+        0.06908998732647582,
+        0.9309100126735241
+      ],
+      "late_forward_share": [
+        0.009949747167453955,
+        0.990050252832546
+      ],
+      "busy_fraction": 0.9678786531426827,
+      "drops": [
+        0,
+        0
+      ],
+      "idle_gap_ns": [
+        292817.0,
+        1012791
+      ],
+      "large_ingress_gap_ns": [
+        [
+          1089808.0,
+          92503464
+        ],
+        [
+          523133,
+          4675511
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          2061188,
+          94649595
+        ],
+        null
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 400000000,
+          "busy_fraction": 0.9492575075,
+          "recovery_ns": 100000000,
+          "forward_wait_p95_ns": 36799562,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            116249.75375,
+            347080.0
+          ],
+          "forward_share": [
+            0.2509006874890344,
+            0.7490993125109656
+          ]
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "duration_ns": 500000000,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 94132337,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            27110.24625,
+            276495.75375
+          ],
+          "forward_share": [
+            0.08929417155787435,
+            0.9107058284421257
+          ]
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "duration_ns": 500000000,
+          "busy_fraction": 0.912874136,
+          "recovery_ns": 200000000,
+          "forward_wait_p95_ns": 24388978,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            8960.004375,
+            824049.9375
+          ],
+          "forward_share": [
+            0.01075617939784988,
+            0.9892438206021501
+          ]
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "duration_ns": 588083790,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0,
+          "forward_wait_p95_ns": 41901514,
+          "drops": [
+            0,
+            0
+          ],
+          "forward_bytes": [
+            7680.0,
+            708194.7375
+          ],
+          "forward_share": [
+            0.010728133844784542,
+            0.9892718661552155
+          ]
+        }
+      ],
+      "forward_span_ns": 4322309408
+    }
+  ],
+  "medians": [
+    {
+      "label": "plain-paced",
+      "client_mib_s": [
+        0.47271463250989565,
+        1.001101722957683
+      ],
+      "forward_share": [
+        0.0687653944772145,
+        0.9312346055227856
+      ],
+      "late_forward_share": [
+        0.012239912412331608,
+        0.9877600875876684
+      ],
+      "overlap_ns": 1975069440.0,
+      "start_offset_ns": -3433444.5,
+      "ingress_offset_ns": -3437964.0,
+      "busy_fraction": 0.9683391909398222,
+      "drops": [
+        0.0,
+        0.0
+      ],
+      "retransmits": [
+        8.5,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        1356348.5,
+        94156820.5
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 0.94946788125,
+          "recovery_ns": 50000000.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 38186199.0,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.24272852238953357
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 91743576.0,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.07585966564845655
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "count": 8,
+          "busy_fraction": 0.914834594,
+          "recovery_ns": 200000000.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 25388314.5,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.014897764364636067
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 41597431.0,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.01100855532474231
+        }
+      ],
+      "forward_span_ns": 4209690735.5
+    },
+    {
+      "label": "plain-paced-candidate",
+      "client_mib_s": [
+        0.505010655310087,
+        0.8924413086341508
+      ],
+      "forward_share": [
+        0.16629848119559695,
+        0.833701518804403
+      ],
+      "late_forward_share": [
+        0.13332056639765205,
+        0.866679433602348
+      ],
+      "overlap_ns": 2219179723.5,
+      "start_offset_ns": -3931875.5,
+      "ingress_offset_ns": -3928990.5,
+      "busy_fraction": 0.9776242365556547,
+      "drops": [
+        0.0,
+        1.5
+      ],
+      "retransmits": [
+        5.0,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        1180021.0,
+        55269933.5
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 0.952242603441406,
+          "recovery_ns": 100000000.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 37894395.5,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.23713270990585328
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 95266282.5,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.1390699015809193
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "count": 8,
+          "busy_fraction": 0.940486341,
+          "recovery_ns": 150000000.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 35516169.0,
+          "drops": [
+            0.0,
+            1.0
+          ],
+          "primary_forward_share": 0.1711214774397452
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 42920214.5,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.13187178130221572
+        }
+      ],
+      "forward_span_ns": 3937491818.5
+    },
+    {
+      "label": "fec-paced",
+      "client_mib_s": [
+        0.5381838596012641,
+        0.7249133240665766
+      ],
+      "forward_share": [
+        0.340974652670625,
+        0.659025347329375
+      ],
+      "late_forward_share": [
+        0.39891202783273255,
+        0.6010879721672675
+      ],
+      "overlap_ns": 2719862799.0,
+      "start_offset_ns": -2072800.0,
+      "ingress_offset_ns": -122093.0,
+      "busy_fraction": 0.9916942588234532,
+      "drops": [
+        1.5,
+        2.5
+      ],
+      "retransmits": [
+        1.0,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        952917.75,
+        15416510.0
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 0.9501100928256923,
+          "recovery_ns": 100000000.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 36963527.5,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.26914186748372837
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 100337353.0,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.21055754397537252
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "count": 8,
+          "busy_fraction": 0.996173314,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 32717635.0,
+          "drops": [
+            0.0,
+            2.0
+          ],
+          "primary_forward_share": 0.35839530094037486
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 46165128.0,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.3941086451936471
+        }
+      ],
+      "forward_span_ns": 3693329807.5
+    },
+    {
+      "label": "fec-paced-candidate",
+      "client_mib_s": [
+        0.5391926995646419,
+        0.773015735978895
+      ],
+      "forward_share": [
+        0.3005129489692717,
+        0.6994870510307283
+      ],
+      "late_forward_share": [
+        0.3048244557836784,
+        0.6951755442163217
+      ],
+      "overlap_ns": 2558761379.5,
+      "start_offset_ns": -2753520.0,
+      "ingress_offset_ns": -2756812.5,
+      "busy_fraction": 0.9909316256927068,
+      "drops": [
+        1.5,
+        4.0
+      ],
+      "retransmits": [
+        2.0,
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        1449698.5,
+        16823908.5
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 0.9477138718581202,
+          "recovery_ns": 100000000.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 36183092.5,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.2590963228965871
+        },
+        {
+          "index": 1,
+          "rate": 625000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 96655105.0,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.20507475949597326
+        },
+        {
+          "index": 2,
+          "rate": 1875000,
+          "count": 8,
+          "busy_fraction": 0.994746254,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 34692419.5,
+          "drops": [
+            0.0,
+            3.5
+          ],
+          "primary_forward_share": 0.3283949686577562
+        },
+        {
+          "index": 3,
+          "rate": 1250000,
+          "count": 8,
+          "busy_fraction": 1.0,
+          "recovery_ns": 0.0,
+          "recovered": 8,
+          "forward_wait_p95_ns": 45173290.0,
+          "drops": [
+            0.0,
+            0.0
+          ],
+          "primary_forward_share": 0.31013047394545673
+        }
+      ],
+      "forward_span_ns": 3688248130.5
+    }
+  ],
+  "paced_throughput": {},
+  "candidate": {
+    "plain-paced": {
+      "throughput": {
+        "ratio": 1.0784601153799869,
+        "ci95": [
+          0.9155203786054046,
+          1.2024770215623917
+        ]
+      },
+      "forward_share": {
+        "ratio": 2.6005655566917953,
+        "ci95": [
+          1.0156628278104003,
+          5.499071175678524
+        ]
+      },
+      "competitor_throughput": {
+        "ratio": 0.878105609723043,
+        "ci95": [
+          0.7162971519777109,
+          0.9977110907173944
+        ]
+      },
+      "forward_span": {
+        "ratio": 0.9369407297572734,
+        "ci95": [
+          0.8307514579091532,
+          1.09205239180678
+        ]
+      }
+    },
+    "fec-paced": {
+      "throughput": {
+        "ratio": 1.002222483498571,
+        "ci95": [
+          0.979816552735298,
+          1.0258013461183098
+        ]
+      },
+      "forward_share": {
+        "ratio": 0.8601209611710555,
+        "ci95": [
+          0.6188076151759602,
+          1.3528563275605812
+        ]
+      },
+      "competitor_throughput": {
+        "ratio": 1.0925031781123047,
+        "ci95": [
+          0.8426601344043305,
+          1.2306642906304908
+        ]
+      },
+      "forward_span": {
+        "ratio": 0.9982719139441569,
+        "ci95": [
+          0.9751269636925181,
+          1.0198101651499383
+        ]
+      }
+    }
+  }
+}

@@ -1283,3 +1283,16 @@ a crossing throughput interval. This is one 20 ms / 10 Mbit/s shared
 bottleneck qualification. The broader pacing, fairness, service,
 security, resource and reference requirements remain active.
 [Shared-bottleneck evidence](../evidence/kcp_leadership/2026-12-20/shared-bottleneck/README.md)
+
+## Bandwidth-step recovery and matched-flow pacing (2026-12-21)
+
+The real UDP fixture now qualifies a scheduled shared link, replaying
+capacity across packets that span a transition. It retains both peer
+receipts and checks phase-specific utilization, recovery, queue wait
+and sharing against KCP and QUIC. The paced KCP/QUIC mix still retains
+an overlap share gap as capacity changes. Two delivery-rate prototypes
+and their positive and negative results are archived. The 16-pair
+mixed plain repeat has crossing intervals for first-flow throughput,
+queue wait and up-step utilization. Broader congestion adaptation,
+service, resource and reference requirements remain open.
+[Bandwidth-step qualification](../evidence/kcp_leadership/2026-12-21/rate-step/README.md)

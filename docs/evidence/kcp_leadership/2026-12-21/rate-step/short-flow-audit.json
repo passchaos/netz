@@ -1,0 +1,114 @@
+{
+  "verified_flows": 1,
+  "groups": 1,
+  "solo": true,
+  "head_start_ms": 0,
+  "native_lead_ms": 0,
+  "rows": [
+    {
+      "label": "plain-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        93069188
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 72686810,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.38912149260643025,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        991186.0,
+        9225875
+      ],
+      "large_ingress_gap_ns": [
+        [
+          15269,
+          20869965
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          64175,
+          20873336
+        ]
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "duration_ns": 72686810,
+          "busy_fraction": 0.38912149260643025,
+          "recovery_ns": null,
+          "forward_wait_p95_ns": 8468855,
+          "drops": [
+            0
+          ],
+          "forward_bytes": [
+            34307.0
+          ],
+          "forward_share": [
+            1.0
+          ]
+        }
+      ],
+      "forward_span_ns": 72686810
+    }
+  ],
+  "medians": [
+    {
+      "label": "plain-paced",
+      "client_mib_s": [
+        0.33577170566912007
+      ],
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "overlap_ns": 72686810,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "busy_fraction": 0.38912149260643025,
+      "drops": [
+        0
+      ],
+      "retransmits": [
+        0
+      ],
+      "compact_ack_gap_ns": [
+        64175,
+        20873336
+      ],
+      "phases": [
+        {
+          "index": 0,
+          "rate": 1250000,
+          "count": 1,
+          "busy_fraction": 0.38912149260643025,
+          "recovery_ns": null,
+          "recovered": 0,
+          "forward_wait_p95_ns": 8468855,
+          "drops": [
+            0
+          ],
+          "primary_forward_share": 1.0
+        }
+      ],
+      "forward_span_ns": 72686810
+    }
+  ],
+  "paced_throughput": {},
+  "candidate": {}
+}
