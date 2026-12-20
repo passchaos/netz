@@ -202,13 +202,11 @@ pub const Collector = struct {
     pub fn readerLoop(self: *Collector, transport: anytype) void {
         var buffer: [max_payload]u8 = undefined;
         while (!self.stop.load(.acquire)) {
-            const count = transport.readOobWithTimeout(&buffer, .fromMilliseconds(2)) catch |err| switch (err) {
-                error.Timeout => continue,
-                else => {
-                    if (self.stop.load(.acquire)) return;
-                    self.fail(err);
-                    return;
-                },
+            const count = transport.readOobWithTimeout(&buffer, .fromMilliseconds(2)) catch |err| {
+                if (err == error.Timeout) continue;
+                if (self.stop.load(.acquire)) return;
+                self.fail(err);
+                return;
             };
             self.accept(buffer[0..count]) catch |err| {
                 self.fail(err);
