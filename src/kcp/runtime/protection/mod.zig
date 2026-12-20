@@ -3,6 +3,7 @@ pub const set = @import("policy.zig").set;
 pub const get = @import("policy.zig").get;
 pub const updateParity = @import("parity.zig").update;
 pub const inputArq = @import("input.zig").input;
+pub const inputArqMode = @import("input.zig").inputMode;
 pub const feedback = @import("feedback/mod.zig");
 test {
     _ = @import("spacing_test.zig");

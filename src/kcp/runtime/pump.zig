@@ -7,6 +7,26 @@ const admission = @import("admission.zig");
 const Guard = @import("../../internal/mutex_guard.zig").Guard;
 const waiters = @import("waiters/mod.zig");
 const pacing_scheduler = @import("pacing/scheduler.zig");
+const max_batch = @import("udp/types.zig").max_batch;
+
+const AckBatch = struct {
+    peers: [max_batch]*@import("peer.zig").Peer = undefined,
+    count: usize = 0,
+    fn add(self: *AckBatch, peer: *@import("peer.zig").Peer) void {
+        for (self.peers[0..self.count]) |existing| if (existing == peer) return;
+        if (self.count < self.peers.len) {
+            self.peers[self.count] = peer;
+            self.count += 1;
+        }
+    }
+    fn flush(self: *AckBatch) !void {
+        var first: ?anyerror = null;
+        for (self.peers[0..self.count]) |peer| peer.flushDeferredAcks() catch |err| {
+            if (first == null) first = err;
+        };
+        if (first) |err| return err;
+    }
+};
 
 fn visit(self: *Impl, p: *@import("peer.zig").Peer, now: u64, event: *?types.Event) anyerror!void {
     self.stats.timer_visits += 1;
@@ -85,6 +105,9 @@ fn invalid(err: anyerror) bool {
 }
 
 fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Event {
+    return dispatchMode(self, packet, false, null);
+}
+fn dispatchMode(self: *Impl, packet: std.Io.net.IncomingMessage, defer_acks: bool, batch: ?*AckBatch) anyerror!?types.Event {
     defer self.generation +%= 1;
     self.stats.received_datagrams += 1;
     self.stats.received_bytes += packet.data.len;
@@ -134,12 +157,23 @@ fn dispatch(self: *Impl, packet: std.Io.net.IncomingMessage) anyerror!?types.Eve
         if (!p.server and pending.peer_instance == p.instance) pending.connected = true;
     }
     const was_pending = p.server and p.status == .pending;
-    const result = p.input(opened) catch |err| {
-        if (was_pending and p.status == .active) self.admitted(p.timer.id);
-        if (!invalid(err)) return err;
-        self.stats.invalid_packets += 1;
-        return null;
-    };
+    var input_ok = true;
+    const result = if (defer_acks)
+        p.inputDeferred(opened) catch |err| blk: {
+            input_ok = false;
+            if (was_pending and p.status == .active) self.admitted(p.timer.id);
+            if (!invalid(err)) return err;
+            self.stats.invalid_packets += 1;
+            break :blk null;
+        }
+    else
+        p.input(opened) catch |err| blk: {
+            if (was_pending and p.status == .active) self.admitted(p.timer.id);
+            if (!invalid(err)) return err;
+            self.stats.invalid_packets += 1;
+            break :blk null;
+        };
+    if (defer_acks and input_ok) batch.?.add(p);
     if (was_pending and p.status != .draining) {
         if (p.status == .pending) {
             p.status = .active;
@@ -159,12 +193,16 @@ fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerro
     }
     const now = self.operation_now_ms;
     var event: ?types.Event = null;
+    var batch: AckBatch = .{};
     while (stage.cursor < stage.count) {
         const index = stage.cursor;
         stage.cursor += 1;
         self.operation_now_ms = now;
         self.operation_source = stage.sources[index];
-        const received = try dispatch(self, stage.messages[index]);
+        const received = dispatchMode(self, stage.messages[index], true, &batch) catch |err| {
+            batch.flush() catch {};
+            return err;
+        };
         event = event orelse received;
         if (failure == null and wanted_datagram != null) {
             if (received) |value| switch (value) {
@@ -173,6 +211,7 @@ fn dispatchStage(self: *Impl, wanted_datagram: ?u64, failure: ?anyerror) anyerro
             };
         }
     }
+    try batch.flush();
     return event;
 }
 

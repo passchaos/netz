@@ -30,6 +30,50 @@ fn ack(sequence: u32, una: u32, timestamp: u32) [wire.overhead]u8 {
     (wire.Header{ .conv = 42, .command = .ack, .window = 128, .sequence = sequence, .unacknowledged = una, .timestamp = timestamp }).encode(&bytes);
     return bytes;
 }
+test "batched ACK datagram preserves per-ACK RTT and congestion growth" {
+    var output: Output = .{};
+    var s = try Session.init(allocator, 42, .{ .mtu = 50, .nodelay = 1, .congestion_control = true, .fast_resend = 2, .send_window = 128 }, .{ .context = &output, .send = Output.send });
+    defer s.deinit();
+    const mss = s.mss();
+    for (0..3) |_| try s.send(payload);
+    s.cwnd = 3;
+    s.ssthresh = 2;
+    s.increment = @as(u64, s.cwnd) * mss;
+    s.rtt_sampled = true;
+    s.minimum_rtt_ms = 20;
+    s.smoothed_rtt = 20;
+    s.rtt_variance = 0;
+    try s.update(10);
+    try std.testing.expectEqual(@as(u32, 3), s.send_next);
+    var packet: [wire.overhead * 3]u8 = undefined;
+    for (0..3) |i| {
+        const segment = ack(@intCast(i), @intCast(i + 1), 10);
+        @memcpy(packet[i * wire.overhead ..][0..wire.overhead], &segment);
+    }
+    const events = try s.inputDeferredAtWithProgress(&packet, 30);
+    try std.testing.expectEqual(@as(u32, 3), events);
+    try std.testing.expectEqual(@as(u32, 3), s.send_una);
+    try std.testing.expectEqual(@as(u32, 20), s.smoothed_rtt);
+    try std.testing.expectEqual(@as(u32, 9), s.cwnd);
+    try std.testing.expectEqual(@as(u64, 9) * mss, s.increment);
+
+    var single_output: Output = .{};
+    var single = try Session.init(allocator, 42, .{ .mtu = 50, .nodelay = 1, .congestion_control = true, .fast_resend = 2, .send_window = 128 }, .{ .context = &single_output, .send = Output.send });
+    defer single.deinit();
+    for (0..3) |_| try single.send(payload);
+    single.cwnd = 3;
+    single.ssthresh = 2;
+    single.increment = @as(u64, single.cwnd) * mss;
+    single.rtt_sampled = true;
+    single.minimum_rtt_ms = 20;
+    single.smoothed_rtt = 20;
+    single.rtt_variance = 0;
+    try single.update(10);
+    const cumulative = ack(0, 3, 10);
+    try std.testing.expectEqual(@as(u32, 1), try single.inputDeferredAtWithProgress(&cumulative, 30));
+    try std.testing.expectEqual(@as(u32, 3), single.send_una);
+    try std.testing.expectEqual(@as(u32, 5), single.cwnd);
+}
 test "future ACK without any sent data cannot create an RTT sample" {
     var output: Output = .{};
     var s = try output.init();

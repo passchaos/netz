@@ -13,6 +13,7 @@ test {
     _ = @import("pacing/mod.zig");
     _ = @import("congestion_startup_test.zig");
     _ = @import("ack_boundary_test.zig");
+    _ = @import("ack_batch_test.zig");
     _ = @import("compact_test.zig");
     _ = @import("key_update_test.zig");
     _ = @import("waiters/mod.zig");

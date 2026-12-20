@@ -11,6 +11,14 @@ const key_updates = @import("key_updates/mod.zig");
 const capability = @import("capability.zig");
 const mtu_budget = @import("mtu.zig");
 const pacing = @import("pacing/mod.zig");
+const Recovery = struct {
+    peer: *Peer,
+    defer_acks: bool,
+    fn deliver(context: ?*anyopaque, bytes: []const u8, _: bool) !void {
+        const self: *@This() = @ptrCast(@alignCast(context.?));
+        try self.peer.inputArqMode(bytes, self.defer_acks);
+    }
+};
 pub const Peer = struct {
     owner: *Impl,
     instance: u64,
@@ -126,12 +134,11 @@ pub const Peer = struct {
         const self: *Peer = @ptrCast(@alignCast(context.?));
         try self.send(.data_fec, bytes);
     }
-    fn recovered(context: ?*anyopaque, bytes: []const u8, _: bool) !void {
-        const self: *Peer = @ptrCast(@alignCast(context.?));
-        try self.inputArq(bytes);
-    }
     fn inputArq(self: *Peer, bytes: []const u8) !void {
-        return @import("protection/mod.zig").inputArq(self, bytes);
+        return self.inputArqMode(bytes, false);
+    }
+    fn inputArqMode(self: *Peer, bytes: []const u8, defer_acks: bool) !void {
+        return @import("protection/mod.zig").inputArqMode(self, bytes, defer_acks);
     }
     pub fn send(self: *Peer, kind: crypto.wire.Kind, bytes: []const u8) !void {
         if (self.pacer) |state| if (!state.draining and (kind == .data_fec or (kind == .data and hasPush(bytes)))) {
@@ -183,6 +190,14 @@ pub const Peer = struct {
         return true;
     }
     pub fn input(self: *Peer, opened: crypto.Opened) !?types.Event {
+        return self.inputMode(opened, false);
+    }
+    /// Receive input inside a multi-packet batch; due ACKs are emitted by the
+    /// batch owner after all packets so they can share one authenticated record.
+    pub fn inputDeferred(self: *Peer, opened: crypto.Opened) !?types.Event {
+        return self.inputMode(opened, true);
+    }
+    fn inputMode(self: *Peer, opened: crypto.Opened, defer_acks: bool) !?types.Event {
         const now = self.owner.operation_now_ms;
         self.last_rx = now;
         if (self.pacer) |state| if (state.waiting_key and state.count > 0) pacing.inputProgress(self);
@@ -193,11 +208,14 @@ pub const Peer = struct {
         if (opened.key_updated) try self.send(.pong, &.{});
         switch (opened.header.kind) {
             .data => {
-                if (self.status != .draining) try self.inputArq(opened.bytes);
+                if (self.status != .draining) try self.inputArqMode(opened.bytes, defer_acks);
             },
             .data_fec => {
                 if (self.decoder == null) return error.InvalidPacket;
-                if (self.status != .draining) _ = try self.decoder.?.push(opened.bytes, @truncate(now), .{ .context = self, .receive = recovered });
+                if (self.status != .draining) {
+                    var recovery: Recovery = .{ .peer = self, .defer_acks = defer_acks };
+                    _ = try self.decoder.?.push(opened.bytes, @truncate(now), .{ .context = &recovery, .receive = Recovery.deliver });
+                }
             },
             .connect_ack => {
                 if (self.server and (self.status == .pending or self.status == .active)) {
@@ -261,6 +279,15 @@ pub const Peer = struct {
             if (self.session.peekSize() != null) return .{ .readable = self.timer.id };
         }
         return null;
+    }
+    /// Flush ACKs deferred across one receive batch, then emit any pending
+    /// reliable data that was waiting for the ACK-only fast path.
+    pub fn flushDeferredAcks(self: *Peer) !void {
+        if (self.status == .draining) return;
+        self.session.flushDueAcks(@truncate(self.owner.operation_now_ms)) catch |err| {
+            if (err != error.PacingDeferred or self.pacer == null) return err;
+        };
+        if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try pacing.flush(self);
     }
     pub fn tick(self: *Peer, now: u64) !void {
         if (self.status == .draining) return;

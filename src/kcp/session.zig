@@ -160,7 +160,7 @@ pub const Session = struct {
     /// Input one complete UDP payload; call update with a fresh clock first.
     pub fn input(self: *Session, packet: []const u8) !void {
         self.reordered_input = false;
-        receiver.input(self, packet) catch |err| {
+        _ = receiver.input(self, packet) catch |err| {
             ack.schedule(self);
             return err;
         };
@@ -171,9 +171,37 @@ pub const Session = struct {
         self.current = now_ms;
         try self.input(packet);
     }
+    /// Input one datagram without emitting its due ACKs yet; the caller flushes
+    /// them after a receive batch so multiple ACKs share one authenticated
+    /// datagram while preserving per-ACK cumulative progress.
+    pub fn inputDeferredWithProgress(self: *Session, packet: []const u8) !u32 {
+        self.reordered_input = false;
+        const events = receiver.input(self, packet) catch |err| {
+            ack.schedule(self);
+            return err;
+        };
+        ack.schedule(self);
+        return events;
+    }
+    pub fn inputDeferredAtWithProgress(self: *Session, packet: []const u8, now_ms: u32) !u32 {
+        self.current = now_ms;
+        return self.inputDeferredWithProgress(packet);
+    }
+    pub fn inputDeferred(self: *Session, packet: []const u8) !void {
+        _ = try self.inputDeferredWithProgress(packet);
+    }
+    pub fn inputDeferredAt(self: *Session, packet: []const u8, now_ms: u32) !void {
+        self.current = now_ms;
+        try self.inputDeferred(packet);
+    }
     /// Send only pending ACKs; never transmit data or advance retransmit state.
     pub fn flushAcks(self: *Session) !void {
         try ack.flush(self);
+    }
+    /// Flush deferred ACKs only when their configured threshold or deadline is
+    /// due, preserving batch/delay ACK policy across a receive batch.
+    pub fn flushDueAcks(self: *Session, now_ms: u32) !void {
+        if (ack.due(self, now_ms)) try ack.flush(self);
     }
     /// Size of the next complete message (or next segment in stream mode).
     pub fn peekSize(self: *const Session) ?usize {

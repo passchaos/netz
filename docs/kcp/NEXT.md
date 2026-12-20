@@ -1,5 +1,29 @@
 # KCP goal continuation
 
+## Receive-batch ACK coalescing checkpoint (2026-12-20)
+
+Reliable UDP receive batches now defer due ACKs until batch dispatch completes
+and coalesce them into one authenticated datagram; each ACK retains its
+arrival-time cumulative cursor, preserving per-ACK RTT, retirement, fast-ack,
+congestion growth and FEC clean-link progress. Debug406, ReleaseFast/
+official-C410, public echo and unchanged layouts pass; independent checkers
+verify QUIC 312/26, production 448/28 and scaling 384/32 with zero failures.
+Production bulk is 12 wins/0 losses/0 crossing (96/96 pair wins), CPU/RSS
+28/28, wire 20/28, echo p50 14/16 and p99 13/16; all 12 bulk wire rows are
+lower (plain 1.068-1.090 versus Go 1.085-1.102, FEC 1.258-1.413 versus
+1.428-1.447) and bulk CPU drops substantially. QUIC bulk is 10 wins/2 losses:
+loopback 5.160x/3.925x, RTT20 1.329x/1.293x, burst3 1.346x crossing/1.981x,
+loss1 1.265x/1.970x, reorder5 3.367x/6.845x, rate10 0.819/0.692 losses; RTT20
+wire improves to 1.074/1.315 versus QUIC 1.057. Scaling is 30 wins/0 losses/2
+crossing (246/256 pair wins, p50/CPU/RSS 32/32, p99 30/32, wire 16/32).
+
+Next close QUIC rate10 plain/FEC and plain echo wire/piggyback costs, reduce
+small echo p50/p99 and scaling isolated crossings/p99, expand FEC default-path/
+service qualification, reduce enabled-pacing CPU/tail, and continue expanded
+security, lifecycle/platform and current-platform reference gates in
+ACCEPTANCE.md. See
+[ACK batching evidence](../evidence/kcp_leadership/2026-12-20/ack-batching/README.md).
+
 ## Queue-free accelerated probing checkpoint (2026-12-20)
 
 Queue-free adaptive probing now grows threefold per round trip on measurable

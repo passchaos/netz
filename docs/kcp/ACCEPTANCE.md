@@ -30,7 +30,7 @@ performance, service, security and resource gates remain required.
 | Area | Acceptance evidence | Current status |
 |---|---|---|
 | Official KCP ARQ wire and ordered delivery | Bidirectional official reference interop in message/stream modes, loss/reordering/duplicates, sequence/clock wrap | Initial gate passes |
-| ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core and authenticated UDP integration tested |
+| ACK scheduling | Manual, immediate and bounded batch/deadline policies; no early retransmit side effects; failed output retains pending ACKs | Core and authenticated UDP integration tested; reliable receive batches coalesce due ACKs into one authenticated record while preserving per-ACK cumulative progress, RTT, congestion growth, fast-ack accounting and FEC clean-link qualification; production/scaling/QUIC wire and CPU gains qualified with retained echo/rate10 gaps |
 | Runtime configuration | Safe MTU/window/timing/RTO changes, backpressure, partial stream reads, observable counters and deadlines | Expanded pressure gates pass: live authenticated UDP MTU/window/timing/RTO/ACK changes preserve partial reads and counters, receive-window growth allocation failure preserves data, no-rate backpressure deadline/cancel/abort/shutdown/remote-close preserve exact prefixes, stream switching waits for receive quiescence; production lifecycle/platform matrix pending |
 | Application write rate | Exact per-instance application-byte budget, atomic messages, partial prefixes, dynamic configuration and interruptible waits | Integer bucket, optional instance store and real UDP deadline/cancel/abort/shutdown/remote-close/isolation tests implemented; fixed stock-Go six-link bulk 384 and loopback echo 128 qualifications pass; cap/scheduling differences and bandwidth gaps remain explicit |
 | Resource and parser boundaries | Allocation-failure recovery, malformed datagrams, bounded queues and buffers, stale/invalid acknowledgments | Expanded core/runtime audit passes: atomic malformed batches, receive/encoder/decoder allocation-failure recovery, bounded receive/ACK/datagram queues and authenticated malformed records; production lifecycle/platform matrix pending |
@@ -1042,3 +1042,30 @@ small production echo p50/p99 and scaling p99 costs, enabled-pacing CPU/tail,
 FEC-off wire, expanded security, lifecycle/platform and current-platform
 reference gates. Evidence is under
 [queue-free-probing](../evidence/kcp_leadership/2026-12-20/queue-free-probing/README.md).
+
+## Receive-batch ACK coalescing checkpoint (2026-12-20)
+
+Reliable UDP receive batches now defer due ACKs until batch dispatch completes
+and coalesce them into one authenticated datagram; each queued ACK retains its
+arrival-time cumulative cursor and ACK-only batched datagrams preserve per-ACK
+RTT sampling, retirement, fast-ack accounting, congestion growth and FEC
+clean-link progress. Batch/delay ACK policy, mixed datagrams, single-packet
+echoes, the OOB reader-pool path, wire format, profiles and defaults are
+unchanged. Debug406 and ReleaseFast/official-C410 tests, public echo and
+unchanged hot layouts pass. Independent checkers verify zero failures: QUIC
+312 transfers/26 rows, production 448/28 and scaling 384/32. Production bulk is
+12 wins/0 losses/0 crossing (96/96 pair wins), CPU/RSS 28/28, wire 20/28,
+echo p50 14/16 and p99 13/16; all 12 bulk wire rows are lower (plain loopback
+1.068 versus Go 1.085, RTT20 1.074-1.075, loss1 1.087-1.090; FEC loopback
+1.258-1.296, RTT20/cc 1.314, loss1/cc 1.313) and bulk CPU drops substantially.
+QUIC bulk is 10 wins and 2 losses: loopback 5.160x/3.925x, RTT20
+1.329x/1.293x, burst3 1.346x crossing/1.981x win, loss1 1.265x/1.970x and
+reorder5 3.367x/6.845x; rate10 remains 0.819/0.692 losses with unchanged
+wire, and non-rate10 bulk wire improves (RTT20 plain 1.074 versus 1.057, FEC
+1.315 versus 1.057). Scaling is 30 wins/0 losses/2 crossing (246/256 pair
+wins), p50/CPU/RSS 32/32, p99 30/32 and wire 16/32 with all 16 FEC rows lower.
+Retained gaps: rate10 plain/FEC, plain echo wire and small echo p50/p99 costs,
+scaling isolated plain crossing rows and p99 costs, enabled-pacing CPU/tail,
+FEC-off wire, expanded security, lifecycle/platform and current-platform
+reference gates. Evidence is under
+[ack-batching](../evidence/kcp_leadership/2026-12-20/ack-batching/README.md).

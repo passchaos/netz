@@ -63,6 +63,33 @@ test "out of order and duplicate segments trigger prompt ACK" {
     try s.inputAt(&push(0), 12);
     try std.testing.expectEqual(@as(usize, 3), sink.count);
 }
+test "batched ACK flush retains per-arrival cumulative progress" {
+    const Capture = struct {
+        bytes: [256]u8 = undefined,
+        len: usize = 0,
+        fn emit(context: ?*anyopaque, packet: []const u8) !void {
+            const self: *@This() = @ptrCast(@alignCast(context.?));
+            try std.testing.expect(packet.len <= self.bytes.len);
+            @memcpy(self.bytes[0..packet.len], packet);
+            self.len = packet.len;
+        }
+    };
+    var capture: Capture = .{};
+    var s = try kcp.Session.init(a, 42, .{ .ack_flush_threshold = 16, .ack_max_delay_ms = 5 }, .{ .context = &capture, .send = Capture.emit });
+    defer s.deinit();
+    for (0..3) |i| try s.inputAt(&push(@intCast(i)), 10 + @as(u32, @intCast(i)));
+    try std.testing.expectEqual(@as(usize, 3), s.acks.items.len);
+    try std.testing.expectEqual(@as(usize, 0), capture.len);
+    try s.flushAcks();
+    try std.testing.expectEqual(@as(usize, 3 * 24), capture.len);
+    for (0..3) |i| {
+        const header = try kcp.wire.Header.decode(capture.bytes[i * 24 ..][0..24]);
+        try std.testing.expectEqual(kcp.wire.Command.ack, header.command);
+        try std.testing.expectEqual(@as(u32, @intCast(i)), header.sequence);
+        try std.testing.expectEqual(@as(u32, @intCast(i + 1)), header.unacknowledged);
+        try std.testing.expectEqual(@as(u32, 10), header.timestamp);
+    }
+}
 test "failed immediate ACK is retained and retry does not transmit data" {
     var sink: Sink = .{ .fail = true };
     var s = try kcp.Session.init(a, 42, .{ .ack_flush_threshold = 1 }, .{ .context = &sink, .send = Sink.emit });

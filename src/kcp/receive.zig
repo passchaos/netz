@@ -5,12 +5,39 @@ const state = @import("state.zig");
 const acknowledgments = @import("receive/ack.zig");
 const adaptive = @import("congestion/adaptive.zig");
 
-pub fn input(k: anytype, packet: []const u8) !void {
+fn grow(k: anytype) void {
+    if (!(k.cwnd < k.remote_window)) return;
+    const mss = k.mss();
+    if (k.cwnd < k.ssthresh) {
+        k.cwnd += 1;
+        k.increment += mss;
+    } else {
+        adaptive.ack(k, mss);
+    }
+    if (k.cwnd > k.remote_window) {
+        k.cwnd = k.remote_window;
+        k.increment = @as(u64, k.remote_window) * mss;
+    }
+}
+fn markFastAck(k: anytype, sequence: u32, timestamp: u32) void {
+    if (wire.diff(sequence, k.send_una) >= 0 and wire.diff(sequence, k.send_next) < 0) {
+        for (k.send_buffer.items) |*s| {
+            if (wire.diff(sequence, s.sequence) < 0) break;
+            if (sequence != s.sequence and wire.diff(timestamp, s.timestamp) >= 0) s.fast_acks +|= 1;
+        }
+    }
+}
+/// Returns the number of cumulative progress events acknowledged by this
+/// datagram. ACK-only batches count each ACK segment that advances the
+/// cumulative prefix so batched ACKs preserve per-ACK RTT, congestion and FEC
+/// qualification behavior; mixed datagrams retain one event per datagram.
+pub fn input(k: anytype, packet: []const u8) !u32 {
     // Validate the complete datagram before changing state; malformed suffixes
     // must not acknowledge or deliver a valid-looking prefix.
     if (packet.len < wire.overhead) return error.TruncatedPacket;
     var offset: usize = 0;
     var ack_count: usize = 0;
+    var non_ack = false;
     const sent_end = acknowledgments.transmittedEnd(k);
     while (offset < packet.len) {
         const h = try wire.Header.decode(packet[offset..]);
@@ -20,17 +47,21 @@ pub fn input(k: anytype, packet: []const u8) !void {
             (h.command != .push and (h.length != 0 or h.fragment != 0)) or
             (h.command == .push and h.fragment >= 128)) return error.InvalidLength;
         if (h.command == .push) ack_count += 1;
+        if (h.command != .ack) non_ack = true;
         offset += wire.overhead + h.length;
     }
     if (ack_count > k.config.max_pending_acks -| k.acks.items.len) return error.AckQueueFull;
     try k.acks.ensureUnusedCapacity(k.allocator, ack_count);
+    const only_acks = !non_ack;
     const previous_una = k.send_una;
     var max_ack: ?u32 = null;
     var latest_timestamp: u32 = 0;
+    var events: u32 = 0;
     offset = 0;
     while (offset < packet.len) {
         const h = try wire.Header.decode(packet[offset..]);
         const data = packet[offset + wire.overhead ..][0..h.length];
+        const before_segment = k.send_una;
         k.remote_window = h.window;
         const receipt = acknowledgments.observe(k, h, sent_end);
         state.discard(&k.send_buffer, k.allocator, receipt.prefix);
@@ -38,7 +69,13 @@ pub fn input(k: anytype, packet: []const u8) !void {
         switch (h.command) {
             .ack => {
                 acknowledgments.consume(k, h, receipt);
-                if (receipt.signal and (max_ack == null or
+                if (only_acks) {
+                    if (receipt.signal) markFastAck(k, h.sequence, h.timestamp);
+                    if (wire.diff(k.send_una, before_segment) > 0) {
+                        events += 1;
+                        grow(k);
+                    }
+                } else if (receipt.signal and (max_ack == null or
                     (wire.diff(h.sequence, max_ack.?) > 0 and wire.diff(h.timestamp, latest_timestamp) > 0)))
                 {
                     max_ack = h.sequence;
@@ -60,7 +97,7 @@ pub fn input(k: anytype, packet: []const u8) !void {
                     // Promote before recording the ACK so an allocation failure
                     // cannot acknowledge data that remains stuck in the buffer.
                     try state.promote(k);
-                    k.acks.appendAssumeCapacity(.{ .sequence = h.sequence, .timestamp = h.timestamp });
+                    k.acks.appendAssumeCapacity(.{ .sequence = h.sequence, .timestamp = h.timestamp, .unacknowledged = k.receive_next });
                 }
             },
             .window_ask => k.probe |= 2,
@@ -68,25 +105,12 @@ pub fn input(k: anytype, packet: []const u8) !void {
         }
         offset += wire.overhead + h.length;
     }
-    if (max_ack) |sn| {
-        if (wire.diff(sn, k.send_una) >= 0 and wire.diff(sn, k.send_next) < 0) {
-            for (k.send_buffer.items) |*s| {
-                if (wire.diff(sn, s.sequence) < 0) break;
-                if (sn != s.sequence and wire.diff(latest_timestamp, s.timestamp) >= 0) s.fast_acks +|= 1;
-            }
+    if (!only_acks) {
+        if (max_ack) |sn| markFastAck(k, sn, latest_timestamp);
+        if (wire.diff(k.send_una, previous_una) > 0) {
+            events = 1;
+            grow(k);
         }
     }
-    if (wire.diff(k.send_una, previous_una) > 0 and k.cwnd < k.remote_window) {
-        const mss = k.mss();
-        if (k.cwnd < k.ssthresh) {
-            k.cwnd += 1;
-            k.increment += mss;
-        } else {
-            adaptive.ack(k, mss);
-        }
-        if (k.cwnd > k.remote_window) {
-            k.cwnd = k.remote_window;
-            k.increment = @as(u64, k.remote_window) * mss;
-        }
-    }
+    return events;
 }

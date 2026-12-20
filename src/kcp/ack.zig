@@ -44,6 +44,7 @@ pub fn flush(k: anytype) !void {
         var h = header;
         h.sequence = item.sequence;
         h.timestamp = item.timestamp;
+        if (item.unacknowledged) |una| h.unacknowledged = una;
         try writer.append(k, h, &.{});
     }
     try writer.emit(k);

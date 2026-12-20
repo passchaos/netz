@@ -38,6 +38,9 @@ ACKs); calling it before the first update does nothing, like official ikcp.
 `inputAt(packet, now_ms)` supplies a fresh clock without flushing unrelated
 pending data. `flushAcks()` emits only ACKs, so callers can acknowledge incoming
 traffic without advancing data retransmissions or transmitting queued writes.
+`inputDeferredAtWithProgress` and `flushDueAcks` let a receive batch coalesce due
+ACKs into one authenticated datagram while preserving per-ACK cumulative
+progress, RTT, congestion and FEC clean-link accounting.
 The optional `ack_flush_threshold` sends ACKs after that many pending segments;
 1 provides immediate ACKs. `ack_max_delay_ms` supplies an independent upper
 bound from the first pending ACK, reflected in `check` and serviced by `update`.
@@ -281,6 +284,16 @@ connect/accept/read/write/close operations cooperatively service those timers.
 `shutdown` wakes waiting operations and terminates `run`. Join all operations
 before `deinit`; the endpoint must outlive its borrowed handles. Concurrent
 destruction without joining is unsupported.
+
+The reliable UDP receive path coalesces due ACKs across a multi-packet receive
+batch into one authenticated record while each ACK segment retains its own
+arrival-time cumulative progress. ACK-only batched datagrams preserve per-ACK
+RTT sampling, fast-ack accounting, congestion growth and FEC clean-link
+progress; mixed PUSH/ACK datagrams keep their previous behavior, and
+single-packet echoes and the OOB reader-pool path are unchanged. The
+[ACK batching qualification](../evidence/kcp_leadership/2026-12-20/ack-batching/README.md)
+records production, scaling and QUIC wire/CPU/throughput results and retained
+echo/rate10 gaps.
 
 Batched I/O, rate control and expanded
 production/performance gates remain open. Current concurrency regressions do

@@ -69,7 +69,14 @@ pub fn release(q: *Queue, allocator: std.mem.Allocator) void {
     discard(q, allocator, q.items.len);
     q.deinit(allocator);
 }
-pub const Ack = struct { sequence: u32, timestamp: u32 };
+pub const Ack = struct {
+    sequence: u32,
+    timestamp: u32,
+    /// Cumulative receive progress when this ACK was queued. Batched ACKs
+    /// retain their per-arrival progress instead of all advertising the final
+    /// receive cursor, preserving peer RTT and retirement behavior.
+    unacknowledged: ?u32 = null,
+};
 
 pub fn promote(k: anytype) !void {
     var count: usize = 0;

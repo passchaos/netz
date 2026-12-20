@@ -112,15 +112,29 @@ pub const Encoder = struct {
     /// Runtime calls this only after successful authenticated ARQ validation.
     /// Duplicate/backward progress cannot qualify a stable link history.
     pub fn acknowledgeLink(self: *Encoder, prefix: u32, steady: bool, now_ms: u32) void {
+        self.acknowledgeLinkProgress(prefix, steady, now_ms, 1);
+    }
+    /// A batched ACK datagram can advance cumulative progress once per ACK
+    /// segment. Count those events like separate ACK datagrams so clean-link
+    /// qualification and parity adaptation keep their original timing.
+    pub fn acknowledgeLinkProgress(self: *Encoder, prefix: u32, steady: bool, now_ms: u32, events: u32) void {
         const previous = self.policyState().acknowledged.prefix;
         self.acknowledge(prefix);
         const state = self.policyState();
         const advanced = previous != null and packet.diff(prefix, previous.?) > 0;
-        if (advanced) state.partial.progress(now_ms);
+        if (advanced) {
+            const steps = @max(@as(u32, 1), events);
+            var i: u32 = 0;
+            while (i < steps) : (i += 1) state.partial.progress(now_ms);
+        }
         if (!steady) {
             state.link.clear();
             state.tail_at = null;
-        } else if (advanced) state.link.progress(true, now_ms);
+        } else if (advanced) {
+            const steps = @max(@as(u32, 1), events);
+            var i: u32 = 0;
+            while (i < steps) : (i += 1) state.link.progress(true, now_ms);
+        }
     }
     pub fn noteRecovery(self: *Encoder) void {
         const state = self.policyState();
