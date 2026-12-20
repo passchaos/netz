@@ -1,0 +1,126 @@
+PASS baseline fec=0 shared r=1 instructions=2203743890
+PASS candidate fec=0 shared r=1 instructions=2244641613
+PASS candidate fec=0 shared r=2 instructions=2217854498
+PASS baseline fec=0 shared r=2 instructions=2220648142
+PASS baseline fec=0 shared r=3 instructions=2152923722
+PASS candidate fec=0 shared r=3 instructions=2189331213
+PASS candidate fec=0 shared r=4 instructions=2185474825
+PASS baseline fec=0 shared r=4 instructions=2208875417
+PASS baseline fec=0 shared r=5 instructions=2176054319
+PASS candidate fec=0 shared r=5 instructions=2236353473
+PASS candidate fec=0 shared r=6 instructions=2228943713
+PASS baseline fec=0 shared r=6 instructions=2189934767
+PASS baseline fec=0 shared r=7 instructions=2225229104
+PASS candidate fec=0 shared r=7 instructions=2221659918
+PASS candidate fec=0 shared r=8 instructions=2260586395
+PASS baseline fec=0 shared r=8 instructions=2168098820
+PASS baseline fec=0 isolated r=1 instructions=2512242909
+PASS candidate fec=0 isolated r=1 instructions=2571813100
+PASS candidate fec=0 isolated r=2 instructions=2497161457
+PASS baseline fec=0 isolated r=2 instructions=2478032989
+PASS baseline fec=0 isolated r=3 instructions=2451079450
+PASS candidate fec=0 isolated r=3 instructions=2564078490
+PASS candidate fec=0 isolated r=4 instructions=2541949628
+PASS baseline fec=0 isolated r=4 instructions=2501012195
+PASS baseline fec=0 isolated r=5 instructions=2479703439
+PASS candidate fec=0 isolated r=5 instructions=2523536908
+PASS candidate fec=0 isolated r=6 instructions=2539700601
+PASS baseline fec=0 isolated r=6 instructions=2532741612
+PASS baseline fec=0 isolated r=7 instructions=2448496100
+PASS candidate fec=0 isolated r=7 instructions=2555823478
+PASS candidate fec=0 isolated r=8 instructions=2550993174
+PASS baseline fec=0 isolated r=8 instructions=2464594731
+PASS baseline fec=1 shared r=1 instructions=2523165478
+PASS candidate fec=1 shared r=1 instructions=2552561189
+PASS candidate fec=1 shared r=2 instructions=2538811152
+PASS baseline fec=1 shared r=2 instructions=2542788784
+PASS baseline fec=1 shared r=3 instructions=2543511736
+PASS candidate fec=1 shared r=3 instructions=2515028452
+PASS candidate fec=1 shared r=4 instructions=2545632449
+PASS baseline fec=1 shared r=4 instructions=2474611179
+PASS baseline fec=1 shared r=5 instructions=2532716503
+PASS candidate fec=1 shared r=5 instructions=2589716164
+PASS candidate fec=1 shared r=6 instructions=2586501671
+PASS baseline fec=1 shared r=6 instructions=2508734051
+PASS baseline fec=1 shared r=7 instructions=2467017578
+PASS candidate fec=1 shared r=7 instructions=2596012619
+PASS candidate fec=1 shared r=8 instructions=2588740449
+PASS baseline fec=1 shared r=8 instructions=2508818400
+PASS baseline fec=1 isolated r=1 instructions=2823310361
+PASS candidate fec=1 isolated r=1 instructions=2898149427
+PASS candidate fec=1 isolated r=2 instructions=2950420999
+PASS baseline fec=1 isolated r=2 instructions=2855776045
+PASS baseline fec=1 isolated r=3 instructions=2875999556
+PASS candidate fec=1 isolated r=3 instructions=2967727636
+PASS candidate fec=1 isolated r=4 instructions=2893324082
+PASS baseline fec=1 isolated r=4 instructions=2774792333
+PASS baseline fec=1 isolated r=5 instructions=2773981858
+PASS candidate fec=1 isolated r=5 instructions=2832159424
+PASS candidate fec=1 isolated r=6 instructions=2903544565
+PASS baseline fec=1 isolated r=6 instructions=2766592462
+PASS baseline fec=1 isolated r=7 instructions=2897687508
+PASS candidate fec=1 isolated r=7 instructions=2908758994
+PASS candidate fec=1 isolated r=8 instructions=2862730109
+PASS baseline fec=1 isolated r=8 instructions=2818968791
+[
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": false,
+    "shape": "isolated",
+    "pairs": 8,
+    "paired_instruction_ratio": 1.0206944273930048,
+    "wins": 0,
+    "ci95": [
+      1.0095579785650015,
+      1.0438339999806412
+    ],
+    "baseline_instructions": 2478868214.0,
+    "candidate_instructions": 2546471401.0
+  },
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": false,
+    "shape": "shared",
+    "pairs": 8,
+    "paired_instruction_ratio": 1.0173617775236448,
+    "wins": 3,
+    "ci95": [
+      0.9983960366177199,
+      1.0277103165456414
+    ],
+    "baseline_instructions": 2196839328.5,
+    "candidate_instructions": 2225301815.5
+  },
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": true,
+    "shape": "isolated",
+    "pairs": 8,
+    "paired_instruction_ratio": 1.029200944693347,
+    "wins": 0,
+    "ci95": [
+      1.0155238745954602,
+      1.0413218380640297
+    ],
+    "baseline_instructions": 2821139576.0,
+    "candidate_instructions": 2900846996.0
+  },
+  {
+    "count": 256,
+    "payload": 1024,
+    "fec": true,
+    "shape": "shared",
+    "pairs": 8,
+    "paired_instruction_ratio": 1.025602658643769,
+    "wins": 2,
+    "ci95": [
+      0.9984357206445819,
+      1.0318564504310077
+    ],
+    "baseline_instructions": 2515991939.0,
+    "candidate_instructions": 2569531430.0
+  }
+]

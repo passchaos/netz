@@ -1,0 +1,28 @@
+quic-cap1250000 {'driver_exit_code': 0, 'check_exit_code': 0}
+Traceback (most recent call last):
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/pacing-hot/qualify.py", line 97, in <module>
+    main()
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/pacing-hot/qualify.py", line 90, in main
+    receipts = list(executor.map(run_stage, args.stages))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/pacing-hot/qualify.py", line 84, in run_stage
+    with (ROOT / (name + '-check.log')).open('x') as log:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: '/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/pacing-hot/quic-auto-check.log'

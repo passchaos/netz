@@ -1,0 +1,41 @@
+[
+  {
+    "stage": "enabled-scaling",
+    "command": [
+      "taskset",
+      "-c",
+      "4,12,13",
+      "/home/passchaos/.venv/bin/python3",
+      "/nav_env/project-z/netz/tools/interop/kcp/scaling/compare_native.py",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacing-hot-scaling",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacing-hot-scaling",
+      "--pairs",
+      "8",
+      "--iterations",
+      "100",
+      "--counts",
+      "1",
+      "8",
+      "64",
+      "256",
+      "--payloads",
+      "64",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--cpus",
+      "12",
+      "13",
+      "--candidate-pacing-rate",
+      "0",
+      "--output",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/pacing-hot/enabled-scaling"
+    ],
+    "driver_exit_code": 0,
+    "check_exit_code": 0
+  }
+]

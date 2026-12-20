@@ -89,9 +89,55 @@ test "pacing direct admission reserves both budgets without queue storage" {
     try std.testing.expect(state.directReady(100, 0));
     state.commitDirect(100, 0);
     try std.testing.expect(!state.directReady(100, 0));
+    state.mirrored = false;
     state.plan.credits = @as(u128, state.plan.config.burst_bytes) * std.time.ns_per_s;
     state.actual.credits = 0;
     try std.testing.expect(!state.directReady(100, 0));
+}
+test "pacing mirrored direct path keeps both budgets identical" {
+    var state = try State.init(std.testing.allocator, .{ .enabled = true, .burst_packets = 2, .queue_packets = 4 }, 100, 1000, 0);
+    defer state.deinit();
+    try std.testing.expect(state.mirrored);
+    try std.testing.expect(state.directReady(100, 0));
+    try std.testing.expectEqual(state.plan.credits, state.actual.credits);
+    try std.testing.expectEqual(state.plan.last_ns, state.actual.last_ns);
+    state.commitDirect(100, 0);
+    try std.testing.expectEqual(state.plan.credits, state.actual.credits);
+    try std.testing.expectEqual(state.plan.last_ns, state.actual.last_ns);
+    try std.testing.expect(state.directReady(100, 100_000_000));
+    state.commitDirect(100, 100_000_000);
+    try std.testing.expectEqual(state.plan.credits, state.actual.credits);
+    try std.testing.expectEqual(state.plan.last_ns, state.actual.last_ns);
+    try std.testing.expect(state.directReady(100, 100_000_000));
+    state.commitDirect(100, 100_000_000);
+    try std.testing.expect(!state.directReady(100, 100_000_000));
+}
+test "pacing drained queue keeps the stricter stalled-socket budget" {
+    var state = try State.init(std.testing.allocator, .{ .enabled = true, .burst_packets = 2, .queue_packets = 4 }, 100, 1000, 0);
+    defer state.deinit();
+    for (0..3) |_| try state.push(.data, "packet", null, 100, 0);
+    try std.testing.expect(!state.mirrored);
+    // The queue stalled for a full second and releases its two-packet burst.
+    const resumed: u64 = 1_000_000_000;
+    for (0..2) |_| {
+        try std.testing.expectEqual(@as(usize, 100), state.actual.peek(100, resumed).bytes);
+        state.actual.commit(100);
+        state.actual.last_ns = @max(state.actual.last_ns, resumed);
+        state.consume(100);
+    }
+    try std.testing.expectEqual(@as(usize, 0), state.actual.peek(100, resumed).bytes);
+    const later = resumed + 100_000_000;
+    try std.testing.expectEqual(@as(usize, 100), state.actual.peek(100, later).bytes);
+    state.actual.commit(100);
+    state.actual.last_ns = @max(state.actual.last_ns, later);
+    state.consume(100);
+    try std.testing.expect(state.mirrored);
+    try std.testing.expectEqual(state.plan.credits, state.actual.credits);
+    try std.testing.expectEqual(state.plan.last_ns, state.actual.last_ns);
+    // The drained merge retains the post-send clock instead of replaying the
+    // stall interval as an immediate catch-up burst.
+    try std.testing.expect(!state.directReady(100, later));
+    try std.testing.expect(state.directReady(100, later + 100_000_000));
 }
 test "pacing accepted wire reservations survive derived-rate decreases" {
     var state = try State.init(std.testing.allocator, .{ .enabled = true, .max_bytes_per_second = 1_250_000, .burst_packets = 2, .queue_packets = 4 }, 100, 1_250_000, 0);

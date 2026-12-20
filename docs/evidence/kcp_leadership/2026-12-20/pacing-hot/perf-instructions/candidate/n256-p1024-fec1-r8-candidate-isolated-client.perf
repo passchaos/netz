@@ -1,0 +1,13 @@
+# started on Sun Dec 20 12:36:35 2026
+
+
+ Performance counter stats for '/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacing-hot-scaling client 43142 256 100 1024 1 0 1':
+
+     1,373,610,215      instructions:u                                                        
+
+       1.822251662 seconds time elapsed
+
+       0.460017000 seconds user
+       0.270669000 seconds sys
+
+

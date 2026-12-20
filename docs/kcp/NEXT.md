@@ -1,5 +1,38 @@
 # KCP goal continuation
 
+## Pacing hot-path and rate-cache checkpoint (2026-12-20)
+
+Optional pacing now mirrors the reservation bucket into the actual-send budget
+while no queue has diverged them, conservatively merges both budgets after a
+drained queue, skips full/backward bucket refill arithmetic, caches raw
+window/FEC/RTT/limit/MTU rate inputs, uses native 64-bit derived-rate division
+with an exact 128-bit fallback, and precomputes worst-case FEC reservation
+requirements; default pacing, wire format, profiles and hot layouts are
+unchanged. The shared QUIC workload's OOB collector timeout check is
+transport-agnostic so `build-kcp-quic-bench` compiles. Debug416 and
+ReleaseFast/official-C420 tests, both public echo examples and unchanged hot
+layouts pass; independent checkers verify zero failures: paired old/new
+enabled scaling128, enabled scaling512, QUIC auto312/26 rows and QUIC
+1.25 MB/s cap312/26 rows. Paired old/new CPU/p99 rows mostly cross under load
+37, and retired-instruction ratios are 0.993-0.995 plain and 1.004-1.014 FEC,
+while enabled pacing still adds 1.7-2.9% user instructions over disabled. The
+512-transfer enabled matrix improves its outcome classes to throughput 1
+win/2 losses/29 crossing, p50 4/2/26, p99 1/2/29, CPU 0/6/26 (previously
+0/10/22), RSS 0/9/23 and wire 32 crossing; retained costs include six CPU
+losses, N256 isolated FEC throughput 0.942 [0.910, 0.999], and enabled CPU/tail
+not yet closed. QUIC auto bulk is 8 wins/2 crossings/2 losses (loopback
+3.399x/3.207x, RTT20 1.200x/1.231x, burst3 plain 0.934 crossing/FEC 1.517x,
+loss1 plain 1.241 crossing/FEC 1.375x, reorder5 3.508x/7.259x, rate10
+0.954/0.797 losses); cap retains high-capacity limits and reorder5 wins
+3.508x/3.237x.
+
+Next reduce the remaining enabled-pacing per-packet work (rate refresh and
+direct admission), revisit ACK piggybacking when pacing admits immediate
+output, close QUIC rate10 plain/FEC and burst3 plain, plain echo wire,
+broader FEC service/loss matrix and further lifecycle/platform/security and
+current-platform reference gates in ACCEPTANCE.md. See
+[pacing hot-path evidence](../evidence/kcp_leadership/2026-12-20/pacing-hot/README.md).
+
 ## Multi-peer lifecycle and platform matrix checkpoint (2026-12-20)
 
 Real UDP matrix covers FEC off/on and broadcast/per_connection policies:

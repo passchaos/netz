@@ -1,0 +1,33 @@
+[
+  {
+    "stage": "enabled-old-vs-new",
+    "command": [
+      "taskset",
+      "-c",
+      "4,12,13",
+      "/home/passchaos/.venv/bin/python3",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/pacing-hot/enabled_compare.py",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-fec-zero-production",
+      "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacing-hot-production",
+      "--pairs",
+      "8",
+      "--counts",
+      "1",
+      "256",
+      "--payloads",
+      "1024",
+      "--fec",
+      "off",
+      "on",
+      "--shapes",
+      "native_shared",
+      "native_isolated",
+      "--cpus",
+      "12",
+      "13",
+      "--output",
+      "/nav_env/project-z/netz/docs/evidence/kcp_leadership/2026-12-20/pacing-hot/enabled-old-vs-new"
+    ],
+    "driver_exit_code": 1
+  }
+]

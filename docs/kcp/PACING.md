@@ -22,10 +22,11 @@ bytes instead of throttling FEC data by the parity ratio. A nonzero value caps
 that derived rate in encrypted data/FEC bytes per second. An unsampled RTT
 uses 100ms; after sampling, a smoothed RTT at or below one millisecond or a
 zero-millisecond minimum RTT sample uses a 100us floor, and other paths use
-the smoothed millisecond RTT. The derived rate is cached until its window, RTT,
-ceiling or MTU inputs change. Each peer owns a bounded plaintext queue with an
-initial ten-packet burst. The reservation horizon is the minimum of the
-configured queue delay and one quarter of the current RTO.
+the smoothed millisecond RTT. The derived rate is cached until its raw window,
+FEC parity, RTT, ceiling or MTU inputs change; normal inputs use native 64-bit
+division with an exact 128-bit fallback. Each peer owns a bounded plaintext
+queue with an initial ten-packet burst. The reservation horizon is the minimum
+of the configured queue delay and one quarter of the current RTO.
 
 ARQ checks queue capacity before changing a new PUSH packet's transmission
 state. An empty queue whose reservation and actual-send budgets both admit a

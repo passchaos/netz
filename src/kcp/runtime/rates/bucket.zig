@@ -14,19 +14,26 @@ pub const Config = struct {
 pub const Decision = struct { bytes: usize, ready_ns: ?u64 = null };
 pub const Bucket = struct {
     config: Config,
+    capacity: u128,
     credits: u128,
     last_ns: u64,
     pub fn init(config: Config, now: u64) !Bucket {
         try config.validate();
         if (config.bytes_per_second == 0) return error.InvalidRateLimit;
         const effective = config.effective();
-        return .{ .config = effective, .credits = @as(u128, effective.burst_bytes) * unit, .last_ns = now };
+        const capacity = @as(u128, effective.burst_bytes) * unit;
+        return .{ .config = effective, .capacity = capacity, .credits = capacity, .last_ns = now };
     }
     pub fn peek(self: *Bucket, desired: usize, now: u64) Decision {
-        const capacity = @as(u128, self.config.burst_bytes) * unit;
-        const refill = @as(u128, now -| self.last_ns) * self.config.bytes_per_second;
-        self.credits += @min(refill, capacity - self.credits);
-        self.last_ns = @max(self.last_ns, now);
+        // Backward or repeated clock samples and a full bucket need no refill
+        // arithmetic; only advance the clock to the newest sample.
+        if (now > self.last_ns) {
+            if (self.credits < self.capacity) {
+                const refill = @as(u128, now - self.last_ns) * self.config.bytes_per_second;
+                self.credits += @min(refill, self.capacity - self.credits);
+            }
+            self.last_ns = now;
+        }
         const bytes: usize = @intCast(@min(@as(u64, desired), self.config.burst_bytes));
         const required = @as(u128, bytes) * unit;
         if (required <= self.credits) return .{ .bytes = bytes };

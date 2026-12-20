@@ -1,0 +1,385 @@
+RUN baseline native_shared n=1 p=1024 fec=off r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=off r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=off r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=off r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=off r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=off r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=off r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=off r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=off r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=off r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=off r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=1 p=1024 fec=on r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=1 p=1024 fec=on r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=1 p=1024 fec=on r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=1 p=1024 fec=on r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=off r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=off r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=off r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=off r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=1
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=2
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=3
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=4
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=5
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=6
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=7
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN candidate native_shared n=256 p=1024 fec=on r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_shared n=256 p=1024 fec=on r=8
+FAIL native_shared client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=1
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=2
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=3
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=4
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=5
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=6
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=7
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN candidate native_isolated n=256 p=1024 fec=on r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+RUN baseline native_isolated n=256 p=1024 fec=on r=8
+FAIL native_isolated client failed: error: InvalidArgument
+
+[]

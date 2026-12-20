@@ -1166,3 +1166,34 @@ include QUIC rate10 plain/FEC and plain echo wire, enabled-pacing CPU/tail,
 broader FEC service/loss matrix and further expanded lifecycle/platform and
 security gates. Evidence is under
 [lifecycle-matrix](../evidence/kcp_leadership/2026-12-20/lifecycle-matrix/README.md).
+
+## Pacing hot-path and rate-cache checkpoint (2026-12-20)
+
+Optional pacing now mirrors the reservation bucket into the actual-send budget
+while no queue has diverged them, conservatively merges both budgets after a
+drained queue, skips full/backward bucket refill arithmetic, caches raw
+window/FEC/RTT/limit/MTU rate inputs, uses native 64-bit derived-rate division
+with an exact 128-bit fallback, and precomputes worst-case FEC reservation
+requirements; default pacing, wire format, profiles, startup and hot layouts
+are unchanged. The shared QUIC workload's OOB collector timeout check is
+transport-agnostic so `build-kcp-quic-bench` compiles. Debug416 and
+ReleaseFast/official-C420 tests, both public echo examples and unchanged hot
+layouts pass; independent checkers verify zero failures: paired old/new
+enabled scaling128, enabled scaling512, QUIC auto312/26 rows and QUIC
+1.25 MB/s cap312/26 rows. Paired old/new throughput/p50 rows all cross under
+host load 37; CPU has seven crossings and one N1 FEC shared loss, retired
+instructions are 0.993-0.995 plain and 1.004-1.014 FEC, and enabled pacing
+still adds 1.7-2.9% user instructions over disabled. The 512-transfer enabled
+matrix improves to throughput 1 win/2 losses/29 crossing (previously 1/5/26),
+p50 4/2/26 (previously 1/9/22), p99 1/2/29 (previously 1/3/28), CPU 0/6/26
+(previously 0/10/22), RSS 0/9/23 and wire 32 crossing; retained costs include
+six CPU losses, N256 isolated FEC throughput 0.942 [0.910, 0.999], and open
+enabled CPU/tail closure. QUIC auto bulk is 8 wins/2 crossings/2 losses
+(loopback 3.399x/3.207x, RTT20 1.200x/1.231x, burst3 plain 0.934 crossing/FEC
+1.517x, loss1 plain 1.241 crossing/FEC 1.375x, reorder5 3.508x/7.259x, rate10
+0.954/0.797 losses); the opt-in 1.25 MB/s cap still limits high-capacity links
+and wins reorder5 3.508x/3.237x. Retained gaps: enabled-pacing CPU/tail,
+QUIC rate10 plain/FEC and burst3 plain, plain echo wire, broader FEC
+service/loss matrix and expanded lifecycle/platform/security and
+current-platform reference gates. Evidence is under
+[pacing-hot](../evidence/kcp_leadership/2026-12-20/pacing-hot/README.md).

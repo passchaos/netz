@@ -1,0 +1,13 @@
+# started on Sun Dec 20 12:36:05 2026
+
+
+ Performance counter stats for '/nav_env/project-z/netz/zig-out/bin/netz-kcp-fec-zero-scaling client 40928 256 100 1024 1 1 1':
+
+     1,308,549,967      instructions:u                                                        
+
+       1.653713642 seconds time elapsed
+
+       0.406733000 seconds user
+       0.151340000 seconds sys
+
+

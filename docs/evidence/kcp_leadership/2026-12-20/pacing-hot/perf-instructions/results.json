@@ -1,0 +1,2833 @@
+{
+  "schema": 1,
+  "pairs": 8,
+  "cpus": [
+    12,
+    13
+  ],
+  "binaries": {
+    "baseline": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-fec-zero-scaling",
+    "candidate": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-pacing-hot-scaling"
+  },
+  "load": [
+    36.50927734375,
+    32.84375,
+    33.99755859375
+  ],
+  "rows": [
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pairs": 8,
+      "paired_instruction_ratio": 0.994712037056887,
+      "wins": 5,
+      "ci95": [
+        0.9715668772576921,
+        1.013861287914879
+      ],
+      "baseline_instructions": 2354196671.0,
+      "candidate_instructions": 2304969140.0
+    },
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pairs": 8,
+      "paired_instruction_ratio": 0.9930241524244379,
+      "wins": 6,
+      "ci95": [
+        0.989924558491496,
+        1.003111552693214
+      ],
+      "baseline_instructions": 2250742692.0,
+      "candidate_instructions": 2244933076.5
+    },
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pairs": 8,
+      "paired_instruction_ratio": 1.0137111869644675,
+      "wins": 3,
+      "ci95": [
+        0.97836422230399,
+        1.0297991457229192
+      ],
+      "baseline_instructions": 2753273762.5,
+      "candidate_instructions": 2782394677.0
+    },
+    {
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pairs": 8,
+      "paired_instruction_ratio": 1.0037586541911763,
+      "wins": 3,
+      "ci95": [
+        0.9860428461523736,
+        1.0315782303846746
+      ],
+      "baseline_instructions": 2670340759.0,
+      "candidate_instructions": 2681235867.5
+    }
+  ],
+  "trials": [
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 1,
+      "instructions": {
+        "server": 1154801160,
+        "client": 1094860877
+      },
+      "total_instructions": 2249662037,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29359568,
+          "received_bytes": 29343808
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 824794121,
+          "p50_ns": 8133276,
+          "p99_ns": 10633521,
+          "sent_bytes": 29343808,
+          "received_bytes": 29355099
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 1,
+      "instructions": {
+        "server": 1100273476,
+        "client": 1130518107
+      },
+      "total_instructions": 2230791583,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358740,
+          "received_bytes": 29341729
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 823124810,
+          "p50_ns": 8096525,
+          "p99_ns": 13768156,
+          "sent_bytes": 29341729,
+          "received_bytes": 29355952
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 2,
+      "instructions": {
+        "server": 1081750369,
+        "client": 1160336752
+      },
+      "total_instructions": 2242087121,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29357810,
+          "received_bytes": 29340838
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 831101965,
+          "p50_ns": 8194545,
+          "p99_ns": 12275219,
+          "sent_bytes": 29340838,
+          "received_bytes": 29356908
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 2,
+      "instructions": {
+        "server": 1156339914,
+        "client": 1091990208
+      },
+      "total_instructions": 2248330122,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356498,
+          "received_bytes": 29337670
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 724762449,
+          "p50_ns": 7185308,
+          "p99_ns": 11243549,
+          "sent_bytes": 29337670,
+          "received_bytes": 29355227
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 3,
+      "instructions": {
+        "server": 1179651747,
+        "client": 1115651535
+      },
+      "total_instructions": 2295303282,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29357846,
+          "received_bytes": 29339609
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 991479153,
+          "p50_ns": 9959289,
+          "p99_ns": 16975873,
+          "sent_bytes": 29339650,
+          "received_bytes": 29355304
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 3,
+      "instructions": {
+        "server": 1189845801,
+        "client": 1086525117
+      },
+      "total_instructions": 2276370918,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29359970,
+          "received_bytes": 29344699
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 857457589,
+          "p50_ns": 8284387,
+          "p99_ns": 13806590,
+          "sent_bytes": 29344699,
+          "received_bytes": 29356403
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 4,
+      "instructions": {
+        "server": 1110621123,
+        "client": 1104135688
+      },
+      "total_instructions": 2214756811,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356892,
+          "received_bytes": 29338462
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 608963842,
+          "p50_ns": 5687057,
+          "p99_ns": 12684067,
+          "sent_bytes": 29338462,
+          "received_bytes": 29354719
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 4,
+      "instructions": {
+        "server": 1145955161,
+        "client": 1091343421
+      },
+      "total_instructions": 2237298582,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358257,
+          "received_bytes": 29340244
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 566532464,
+          "p50_ns": 5298219,
+          "p99_ns": 9948048,
+          "sent_bytes": 29340244,
+          "received_bytes": 29355920
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 5,
+      "instructions": {
+        "server": 1162109653,
+        "client": 1098562874
+      },
+      "total_instructions": 2260672527,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358816,
+          "received_bytes": 29341036
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1016617834,
+          "p50_ns": 9674148,
+          "p99_ns": 17164885,
+          "sent_bytes": 29341036,
+          "received_bytes": 29357094
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 5,
+      "instructions": {
+        "server": 1150995381,
+        "client": 1096783651
+      },
+      "total_instructions": 2247779032,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358075,
+          "received_bytes": 29340442
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 968873755,
+          "p50_ns": 8639236,
+          "p99_ns": 17411036,
+          "sent_bytes": 29340442,
+          "received_bytes": 29357665
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 6,
+      "instructions": {
+        "server": 1165585791,
+        "client": 1093244223
+      },
+      "total_instructions": 2258830014,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29359358,
+          "received_bytes": 29342026
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 836023106,
+          "p50_ns": 8249803,
+          "p99_ns": 10650160,
+          "sent_bytes": 29342026,
+          "received_bytes": 29356201
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 6,
+      "instructions": {
+        "server": 1154186671,
+        "client": 1097636676
+      },
+      "total_instructions": 2251823347,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358256,
+          "received_bytes": 29340599
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 870934172,
+          "p50_ns": 8451760,
+          "p99_ns": 12047077,
+          "sent_bytes": 29340640,
+          "received_bytes": 29357764
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 7,
+      "instructions": {
+        "server": 1157019084,
+        "client": 1119123494
+      },
+      "total_instructions": 2276142578,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358486,
+          "received_bytes": 29341036
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 830696471,
+          "p50_ns": 8236527,
+          "p99_ns": 12368618,
+          "sent_bytes": 29341036,
+          "received_bytes": 29354673
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 7,
+      "instructions": {
+        "server": 1148428494,
+        "client": 1090031646
+      },
+      "total_instructions": 2238460140,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358405,
+          "received_bytes": 29340401
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 831035126,
+          "p50_ns": 8239155,
+          "p99_ns": 10594196,
+          "sent_bytes": 29340442,
+          "received_bytes": 29357585
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 8,
+      "instructions": {
+        "server": 1154066826,
+        "client": 1104727857
+      },
+      "total_instructions": 2258794683,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358887,
+          "received_bytes": 29342200
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 870741530,
+          "p50_ns": 8407501,
+          "p99_ns": 15197136,
+          "sent_bytes": 29342323,
+          "received_bytes": 29355525
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "shared",
+      "pair": 8,
+      "instructions": {
+        "server": 1085709016,
+        "client": 1141381711
+      },
+      "total_instructions": 2227090727,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358097,
+          "received_bytes": 29341531
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 866327063,
+          "p50_ns": 8421166,
+          "p99_ns": 13425595,
+          "sent_bytes": 29341531,
+          "received_bytes": 29355063
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 1,
+      "instructions": {
+        "server": 1096953210,
+        "client": 1171031258
+      },
+      "total_instructions": 2267984468,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29353556,
+          "received_bytes": 29329849
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 844895902,
+          "p50_ns": 8042089,
+          "p99_ns": 14445431,
+          "sent_bytes": 29329849,
+          "received_bytes": 29351465
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 1,
+      "instructions": {
+        "server": 1073526534,
+        "client": 1174947801
+      },
+      "total_instructions": 2248474335,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29353915,
+          "received_bytes": 29331433
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 836167186,
+          "p50_ns": 8092385,
+          "p99_ns": 14632063,
+          "sent_bytes": 29331433,
+          "received_bytes": 29351168
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 2,
+      "instructions": {
+        "server": 1148859580,
+        "client": 1167941444
+      },
+      "total_instructions": 2316801024,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358036,
+          "received_bytes": 29339510
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 958177400,
+          "p50_ns": 9284326,
+          "p99_ns": 16206019,
+          "sent_bytes": 29339551,
+          "received_bytes": 29351968
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 2,
+      "instructions": {
+        "server": 1234643729,
+        "client": 1149958997
+      },
+      "total_instructions": 2384602726,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356559,
+          "received_bytes": 29336383
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1136840318,
+          "p50_ns": 11598783,
+          "p99_ns": 16564015,
+          "sent_bytes": 29336383,
+          "received_bytes": 29351762
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 3,
+      "instructions": {
+        "server": 1217969049,
+        "client": 1149980519
+      },
+      "total_instructions": 2367949568,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356937,
+          "received_bytes": 29336977
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1143854869,
+          "p50_ns": 11570162,
+          "p99_ns": 18138602,
+          "sent_bytes": 29336977,
+          "received_bytes": 29351894
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 3,
+      "instructions": {
+        "server": 1276091473,
+        "client": 1147473554
+      },
+      "total_instructions": 2423565027,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356231,
+          "received_bytes": 29335591
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1147901184,
+          "p50_ns": 11652450,
+          "p99_ns": 18024080,
+          "sent_bytes": 29335591,
+          "received_bytes": 29351844
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 4,
+      "instructions": {
+        "server": 1224718669,
+        "client": 1148166670
+      },
+      "total_instructions": 2372885339,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356641,
+          "received_bytes": 29336581
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1142946142,
+          "p50_ns": 11677739,
+          "p99_ns": 17779753,
+          "sent_bytes": 29336581,
+          "received_bytes": 29351762
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 4,
+      "instructions": {
+        "server": 1191293945,
+        "client": 1149149829
+      },
+      "total_instructions": 2340443774,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356334,
+          "received_bytes": 29337274
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1139630869,
+          "p50_ns": 11580347,
+          "p99_ns": 17107299,
+          "sent_bytes": 29337274,
+          "received_bytes": 29351168
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 5,
+      "instructions": {
+        "server": 1229001513,
+        "client": 1149657203
+      },
+      "total_instructions": 2378658716,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29357856,
+          "received_bytes": 29338957
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1144308557,
+          "p50_ns": 11635329,
+          "p99_ns": 16856205,
+          "sent_bytes": 29338957,
+          "received_bytes": 29351993
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 5,
+      "instructions": {
+        "server": 1117823410,
+        "client": 1175313846
+      },
+      "total_instructions": 2293137256,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29356125,
+          "received_bytes": 29335096
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1007287806,
+          "p50_ns": 9715666,
+          "p99_ns": 19163466,
+          "sent_bytes": 29335096,
+          "received_bytes": 29351861
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 6,
+      "instructions": {
+        "server": 1094482501,
+        "client": 1174146785
+      },
+      "total_instructions": 2268629286,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29353491,
+          "received_bytes": 29329453
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 867694216,
+          "p50_ns": 8488158,
+          "p99_ns": 13103506,
+          "sent_bytes": 29329453,
+          "received_bytes": 29351564
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 6,
+      "instructions": {
+        "server": 1070589340,
+        "client": 1186661264
+      },
+      "total_instructions": 2257250604,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29353934,
+          "received_bytes": 29330443
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 878947699,
+          "p50_ns": 8524687,
+          "p99_ns": 16113666,
+          "sent_bytes": 29330443,
+          "received_bytes": 29351597
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 7,
+      "instructions": {
+        "server": 1351408791,
+        "client": 1151339324
+      },
+      "total_instructions": 2502748115,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29358630,
+          "received_bytes": 29342818
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1082285886,
+          "p50_ns": 11057859,
+          "p99_ns": 15820015,
+          "sent_bytes": 29342818,
+          "received_bytes": 29351168
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 7,
+      "instructions": {
+        "server": 1295863973,
+        "client": 1156533089
+      },
+      "total_instructions": 2452397062,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29354384,
+          "received_bytes": 29331928
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1079126443,
+          "p50_ns": 10404072,
+          "p99_ns": 15819293,
+          "sent_bytes": 29331928,
+          "received_bytes": 29351432
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 8,
+      "instructions": {
+        "server": 1065859111,
+        "client": 1172981102
+      },
+      "total_instructions": 2238840213,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29355637,
+          "received_bytes": 29335591
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 846073127,
+          "p50_ns": 8267618,
+          "p99_ns": 12311774,
+          "sent_bytes": 29335591,
+          "received_bytes": 29351168
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": false,
+      "shape": "isolated",
+      "pair": 8,
+      "instructions": {
+        "server": 1078644142,
+        "client": 1164623194
+      },
+      "total_instructions": 2243267336,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 29352260,
+          "received_bytes": 29326879
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 851716920,
+          "p50_ns": 8174634,
+          "p99_ns": 16152879,
+          "sent_bytes": 29326879,
+          "received_bytes": 29351399
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 1,
+      "instructions": {
+        "server": 1285905212,
+        "client": 1368680399
+      },
+      "total_instructions": 2654585611,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33980719,
+          "received_bytes": 34319466
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 791915336,
+          "p50_ns": 6442400,
+          "p99_ns": 21060325,
+          "sent_bytes": 34319466,
+          "received_bytes": 33977808
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 1,
+      "instructions": {
+        "server": 1411969583,
+        "client": 1326443144
+      },
+      "total_instructions": 2738412727,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34484686,
+          "received_bytes": 34141140
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1148089908,
+          "p50_ns": 11284686,
+          "p99_ns": 19290718,
+          "sent_bytes": 34141140,
+          "received_bytes": 34480616
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 2,
+      "instructions": {
+        "server": 1337847566,
+        "client": 1349310617
+      },
+      "total_instructions": 2687158183,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 35846295,
+          "received_bytes": 34315505
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1193515022,
+          "p50_ns": 11498651,
+          "p99_ns": 24803688,
+          "sent_bytes": 34315505,
+          "received_bytes": 35846295
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 2,
+      "instructions": {
+        "server": 1315484041,
+        "client": 1349509749
+      },
+      "total_instructions": 2664993790,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33977945,
+          "received_bytes": 33632828
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1051984714,
+          "p50_ns": 9731860,
+          "p99_ns": 18342511,
+          "sent_bytes": 33632828,
+          "received_bytes": 33977945
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 3,
+      "instructions": {
+        "server": 1300458745,
+        "client": 1388189479
+      },
+      "total_instructions": 2688648224,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33879655,
+          "received_bytes": 33978222
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1061547373,
+          "p50_ns": 9985298,
+          "p99_ns": 16081267,
+          "sent_bytes": 33978222,
+          "received_bytes": 33876334
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 3,
+      "instructions": {
+        "server": 1290217002,
+        "client": 1266929441
+      },
+      "total_instructions": 2557146443,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 32157971,
+          "received_bytes": 32077096
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 781835920,
+          "p50_ns": 5900429,
+          "p99_ns": 17210718,
+          "sent_bytes": 32077096,
+          "received_bytes": 32157643
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 4,
+      "instructions": {
+        "server": 1336136709,
+        "client": 1339176843
+      },
+      "total_instructions": 2675313552,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34882579,
+          "received_bytes": 34354536
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1142622799,
+          "p50_ns": 11064831,
+          "p99_ns": 18786258,
+          "sent_bytes": 34354536,
+          "received_bytes": 34882210
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 4,
+      "instructions": {
+        "server": 1336760489,
+        "client": 1335945080
+      },
+      "total_instructions": 2672705569,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34885956,
+          "received_bytes": 34217960
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1169486112,
+          "p50_ns": 11478651,
+          "p99_ns": 17180357,
+          "sent_bytes": 34217960,
+          "received_bytes": 34884808
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 5,
+      "instructions": {
+        "server": 1341769502,
+        "client": 1326206447
+      },
+      "total_instructions": 2667975949,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34496242,
+          "received_bytes": 34089840
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1131173546,
+          "p50_ns": 11172906,
+          "p99_ns": 18469705,
+          "sent_bytes": 34089840,
+          "received_bytes": 34496037
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 5,
+      "instructions": {
+        "server": 1336021561,
+        "client": 1330199737
+      },
+      "total_instructions": 2666221298,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34527703,
+          "received_bytes": 34159734
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1154155181,
+          "p50_ns": 11407103,
+          "p99_ns": 16802620,
+          "sent_bytes": 34159734,
+          "received_bytes": 34526473
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 6,
+      "instructions": {
+        "server": 1315368980,
+        "client": 1349463436
+      },
+      "total_instructions": 2664832416,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34676850,
+          "received_bytes": 33888695
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1111882997,
+          "p50_ns": 11131479,
+          "p99_ns": 16826425,
+          "sent_bytes": 33888818,
+          "received_bytes": 34674308
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 6,
+      "instructions": {
+        "server": 1327606418,
+        "client": 1374945937
+      },
+      "total_instructions": 2702552355,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33936884,
+          "received_bytes": 34266748
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1052611310,
+          "p50_ns": 9666498,
+          "p99_ns": 18583402,
+          "sent_bytes": 34266748,
+          "received_bytes": 33936392
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 7,
+      "instructions": {
+        "server": 1272963252,
+        "client": 1253560627
+      },
+      "total_instructions": 2526523879,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 31749839,
+          "received_bytes": 31828756
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 726925978,
+          "p50_ns": 5296328,
+          "p99_ns": 15797578,
+          "sent_bytes": 31828756,
+          "received_bytes": 31747461
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 7,
+      "instructions": {
+        "server": 1403393722,
+        "client": 1336082391
+      },
+      "total_instructions": 2739476113,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34202569,
+          "received_bytes": 34147134
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1136953089,
+          "p50_ns": 11151748,
+          "p99_ns": 17011289,
+          "sent_bytes": 34147134,
+          "received_bytes": 34201093
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 8,
+      "instructions": {
+        "server": 1406239580,
+        "client": 1323570051
+      },
+      "total_instructions": 2729809631,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34593774,
+          "received_bytes": 34193516
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1168894394,
+          "p50_ns": 11528771,
+          "p99_ns": 17301837,
+          "sent_bytes": 34193516,
+          "received_bytes": 34589674
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "shared",
+      "pair": 8,
+      "instructions": {
+        "server": 1403518601,
+        "client": 1308549967
+      },
+      "total_instructions": 2712068568,
+      "records": {
+        "server": {
+          "protocol": "native_shared",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33740248,
+          "received_bytes": 33772932
+        },
+        "client": {
+          "protocol": "native_shared",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1081745698,
+          "p50_ns": 10830392,
+          "p99_ns": 16770257,
+          "sent_bytes": 33772932,
+          "received_bytes": 33739551
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 1,
+      "instructions": {
+        "server": 1513159788,
+        "client": 1379236085
+      },
+      "total_instructions": 2892395873,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34250830,
+          "received_bytes": 33865452
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1182041444,
+          "p50_ns": 12008536,
+          "p99_ns": 18726385,
+          "sent_bytes": 33865452,
+          "received_bytes": 34247304
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 1,
+      "instructions": {
+        "server": 1316058128,
+        "client": 1389645961
+      },
+      "total_instructions": 2705704089,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34068531,
+          "received_bytes": 33620099
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1080509935,
+          "p50_ns": 9958880,
+          "p99_ns": 21700258,
+          "sent_bytes": 33620099,
+          "received_bytes": 34058423
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 2,
+      "instructions": {
+        "server": 1390781762,
+        "client": 1374078915
+      },
+      "total_instructions": 2764860677,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34634483,
+          "received_bytes": 34033846
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1233173795,
+          "p50_ns": 12412875,
+          "p99_ns": 19289355,
+          "sent_bytes": 34033846,
+          "received_bytes": 34632720
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 2,
+      "instructions": {
+        "server": 1319737992,
+        "client": 1418658780
+      },
+      "total_instructions": 2738396772,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34171994,
+          "received_bytes": 33848044
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1092985136,
+          "p50_ns": 10375571,
+          "p99_ns": 18934425,
+          "sent_bytes": 33848044,
+          "received_bytes": 34165248
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 3,
+      "instructions": {
+        "server": 1444022374,
+        "client": 1385306721
+      },
+      "total_instructions": 2829329095,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34469268,
+          "received_bytes": 33920972
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1161976443,
+          "p50_ns": 11713422,
+          "p99_ns": 19393254,
+          "sent_bytes": 33920972,
+          "received_bytes": 34464117
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 3,
+      "instructions": {
+        "server": 1548613763,
+        "client": 1365026922
+      },
+      "total_instructions": 2913640685,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34831602,
+          "received_bytes": 34265126
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1255433195,
+          "p50_ns": 12164714,
+          "p99_ns": 20517259,
+          "sent_bytes": 34265126,
+          "received_bytes": 34821285
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 4,
+      "instructions": {
+        "server": 1511215740,
+        "client": 1274414574
+      },
+      "total_instructions": 2785630314,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 32282849,
+          "received_bytes": 31805918
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 739890084,
+          "p50_ns": 5706936,
+          "p99_ns": 17268301,
+          "sent_bytes": 31805918,
+          "received_bytes": 32278175
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 4,
+      "instructions": {
+        "server": 1364408978,
+        "client": 1372616257
+      },
+      "total_instructions": 2737025235,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33046251,
+          "received_bytes": 32605466
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 883226597,
+          "p50_ns": 9023461,
+          "p99_ns": 14523848,
+          "sent_bytes": 32605466,
+          "received_bytes": 33042438
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 5,
+      "instructions": {
+        "server": 1274930427,
+        "client": 1412212326
+      },
+      "total_instructions": 2687142753,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33789668,
+          "received_bytes": 33305866
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1025742227,
+          "p50_ns": 9782202,
+          "p99_ns": 17722528,
+          "sent_bytes": 33305866,
+          "received_bytes": 33786075
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 5,
+      "instructions": {
+        "server": 1440407134,
+        "client": 1382958184
+      },
+      "total_instructions": 2823365318,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34475519,
+          "received_bytes": 33741382
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1183412710,
+          "p50_ns": 11827599,
+          "p99_ns": 19853056,
+          "sent_bytes": 33741382,
+          "received_bytes": 34465176
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 6,
+      "instructions": {
+        "server": 1467718029,
+        "client": 1354558938
+      },
+      "total_instructions": 2822276967,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34817669,
+          "received_bytes": 34281346
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1318936227,
+          "p50_ns": 12481580,
+          "p99_ns": 20557789,
+          "sent_bytes": 34281346,
+          "received_bytes": 34810386
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 6,
+      "instructions": {
+        "server": 1452003634,
+        "client": 1316147119
+      },
+      "total_instructions": 2768150753,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 32597525,
+          "received_bytes": 32355400
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 857932792,
+          "p50_ns": 6321222,
+          "p99_ns": 21648561,
+          "sent_bytes": 32355400,
+          "received_bytes": 32593753
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 7,
+      "instructions": {
+        "server": 1481502031,
+        "client": 1359115989
+      },
+      "total_instructions": 2840618020,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34983593,
+          "received_bytes": 34344028
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1314711387,
+          "p50_ns": 12485451,
+          "p99_ns": 19786407,
+          "sent_bytes": 34344028,
+          "received_bytes": 34972184
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 7,
+      "instructions": {
+        "server": 1411625176,
+        "client": 1367533864
+      },
+      "total_instructions": 2779159040,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 35355727,
+          "received_bytes": 34468495
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1330884500,
+          "p50_ns": 12671370,
+          "p99_ns": 23569067,
+          "sent_bytes": 34468536,
+          "received_bytes": 35346193
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 8,
+      "instructions": {
+        "server": 1320957408,
+        "client": 1373610215
+      },
+      "total_instructions": 2694567623,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 34157384,
+          "received_bytes": 34386109
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1062435666,
+          "p50_ns": 9529550,
+          "p99_ns": 20251155,
+          "sent_bytes": 34386109,
+          "received_bytes": 34148234
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "count": 256,
+      "payload": 1024,
+      "fec": true,
+      "shape": "isolated",
+      "pair": 8,
+      "instructions": {
+        "server": 1349702057,
+        "client": 1352154077
+      },
+      "total_instructions": 2701856134,
+      "records": {
+        "server": {
+          "protocol": "native_isolated",
+          "role": "server",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 0,
+          "p50_ns": 0,
+          "p99_ns": 0,
+          "sent_bytes": 33765742,
+          "received_bytes": 33350539
+        },
+        "client": {
+          "protocol": "native_isolated",
+          "role": "client",
+          "connections": 256,
+          "iterations": 100,
+          "payload_bytes": 1024,
+          "total_bytes": 26214400,
+          "checksum": 3317491200,
+          "elapsed_ns": 1111765976,
+          "p50_ns": 11259740,
+          "p99_ns": 17795001,
+          "sent_bytes": 33350580,
+          "received_bytes": 33760986
+        }
+      }
+    }
+  ]
+}
