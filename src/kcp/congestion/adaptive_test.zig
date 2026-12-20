@@ -157,6 +157,61 @@ test "adaptive congestion stops probing and grows additively on queue delay" {
     try std.testing.expectEqual(credit + @as(u64, mss) * mss / credit + mss / 16, s.increment);
 }
 
+test "a quiet queued flight spaces first timeout retries across wrap" {
+    var s = try session(allocator);
+    defer s.deinit();
+    const initial_at: u32 = std.math.maxInt(u32) - 15;
+    const timeout_at = initial_at +% 60;
+    s.send_next = std.math.maxInt(u32) - 1;
+    s.send_una = s.send_next;
+    s.cwnd = 8;
+    s.increment = @as(u64, s.cwnd) * s.mss();
+    s.config.early_retransmit = true;
+    s.config.fast_resend = 2;
+    s.rx_rto = 60;
+    s.rtt_sampled = true;
+    s.minimum_rtt_ms = 20;
+    s.smoothed_rtt = 45;
+    for (0..4) |_| try s.send("data");
+    try s.update(initial_at);
+    try s.update(timeout_at);
+    try std.testing.expectEqual(@as(u64, 1), s.stats.timeout_retransmits);
+    try std.testing.expectEqual(@as(u32, 1), s.cwnd);
+    try s.update(timeout_at +% 21);
+    try std.testing.expectEqual(@as(u64, 1), s.stats.timeout_retransmits);
+    try std.testing.expectEqual(timeout_at +% 22, s.check(timeout_at +% 21));
+    try s.update(timeout_at +% 22);
+    try std.testing.expectEqual(@as(u64, 2), s.stats.timeout_retransmits);
+
+    // A genuine gap bypasses spacing even while another segment remains held.
+    s.send_buffer.items[2].fast_acks = 2;
+    try s.update(timeout_at +% 23);
+    try std.testing.expectEqual(@as(u64, 3), s.stats.timeout_retransmits);
+    try std.testing.expectEqual(@as(u32, 1), s.send_buffer.items[3].transmissions);
+    try s.update(timeout_at +% 47);
+    try std.testing.expectEqual(@as(u64, 4), s.stats.timeout_retransmits);
+}
+
+test "an echo of the retry opens the rest of a spaced flight" {
+    for ([_]bool{ true, false }) |echo_retry| {
+        var s = try session(allocator);
+        defer s.deinit();
+        s.cwnd = 8;
+        s.increment = @as(u64, s.cwnd) * s.mss();
+        s.config.early_retransmit = true;
+        s.rx_rto = 60;
+        s.rtt_sampled = true;
+        s.minimum_rtt_ms = 20;
+        s.smoothed_rtt = 45;
+        for (0..4) |_| try s.send("data");
+        try s.update(10);
+        try s.update(70);
+        try std.testing.expect(adaptive.timeoutSpacing(&s, 71) != null);
+        try acknowledge(&s, 0, if (echo_retry) 70 else 10, 71);
+        try std.testing.expectEqual(echo_retry, adaptive.timeoutSpacing(&s, 71) == null);
+    }
+}
+
 test "adaptive probing accelerates only on queue-free measurable paths" {
     var s = try session(allocator);
     defer s.deinit();

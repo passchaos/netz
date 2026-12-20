@@ -1,0 +1,70 @@
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 1, 'version': 'baseline'} 0.873 50
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 1, 'version': 'candidate'} 0.89 42
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 2, 'version': 'candidate'} 0.868 28
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_cc', 'pair': 2, 'version': 'baseline'} 0.857 44
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 1, 'version': 'baseline'} 0.836 41
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 1, 'version': 'candidate'} 0.839 37
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 2, 'version': 'candidate'} 0.864 35
+PASS {'condition': 'rtt20_rate10', 'size': 2097152, 'protocol': 'native_fec_cc', 'pair': 2, 'version': 'baseline'} 0.86 41
+[
+  {
+    "condition": "rtt20_rate10",
+    "size": 2097152,
+    "protocol": "native_cc",
+    "ratio": 1.0157998774830967,
+    "ci95": [
+      1.0122335377704554,
+      1.019366217195738
+    ],
+    "pairs": 2,
+    "wins": 2,
+    "cpu_ratio": [
+      0.9852947211853298,
+      [
+        0.9773285487583454,
+        0.9932608936123142
+      ]
+    ],
+    "wire_ratio": [
+      0.9926744849268986,
+      [
+        0.9892728208197261,
+        0.996076149034071
+      ]
+    ],
+    "retransmits": {
+      "baseline": 47.0,
+      "candidate": 35.0
+    }
+  },
+  {
+    "condition": "rtt20_rate10",
+    "size": 2097152,
+    "protocol": "native_fec_cc",
+    "ratio": 1.004357192924616,
+    "ci95": [
+      1.0043046236286859,
+      1.0044097622205463
+    ],
+    "pairs": 2,
+    "wins": 2,
+    "cpu_ratio": [
+      1.0967452873308754,
+      [
+        1.03261022932569,
+        1.1608803453360605
+      ]
+    ],
+    "wire_ratio": [
+      1.0036196965732487,
+      [
+        0.9983055704475515,
+        1.0089338226989457
+      ]
+    ],
+    "retransmits": {
+      "baseline": 41.0,
+      "candidate": 36.0
+    }
+  }
+]

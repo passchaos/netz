@@ -1,0 +1,66 @@
+--- a/src/kcp/runtime/peer.zig
++++ b/src/kcp/runtime/peer.zig
+@@ -213,6 +213,8 @@
+         return self.inputMode(opened, true);
+     }
+     fn inputMode(self: *Peer, opened: crypto.Opened, defer_acks: bool) !?types.Event {
++        const before = self.session.send_una;
++        defer @import("sender_trace.zig").input(self, before);
+         const now = self.owner.operation_now_ms;
+         self.last_rx = now;
+         if (self.pacer) |state| if (state.waiting_key and state.count > 0) pacing.inputProgress(self);
+@@ -305,6 +307,7 @@
+     /// Flush ACKs deferred across one receive batch, then emit any pending
+     /// reliable data that was waiting for the ACK-only fast path.
+     pub fn flushDeferredAcks(self: *Peer) !void {
++        defer @import("sender_trace.zig").capture(self, .flush);
+         if (self.status == .draining) return;
+         self.session.flushDueAcks(@truncate(self.owner.operation_now_ms)) catch |err| {
+             if (err != error.PacingDeferred or self.pacer == null) return err;
+@@ -312,6 +315,7 @@
+         if (self.session.pendingSend() > 0 and self.session.acks.items.len == 0) try pacing.flush(self);
+     }
+     pub fn tick(self: *Peer, now: u64) !void {
++        defer @import("sender_trace.zig").capture(self, .tick);
+         if (self.status == .draining) return;
+         try key_updates.tick(self, now);
+         if (self.pacer) |state| if (state.count > 0 or state.blocked_ns > 0) pacing.drain(self) catch |err| {
+--- a/src/kcp/runtime/connection.zig
++++ b/src/kcp/runtime/connection.zig
+@@ -10,6 +10,7 @@
+     id: u64,
+     instance: u64,
+     fn flushQueued(self: *Connection, p: *Peer) !void {
++        defer @import("sender_trace.zig").capture(p, .queue);
+         const s = &p.session;
+         var window = @min(s.config.send_window, s.remote_window);
+         if (s.config.congestion_control) window = @min(window, s.cwnd);
+--- a/src/kcp/runtime/pacing/mod.zig
++++ b/src/kcp/runtime/pacing/mod.zig
+@@ -123,6 +123,8 @@
+ pub fn drain(peer: anytype) anyerror!void {
+     const state = peer.pacer orelse return;
+     if (state.draining) return;
++    const had_packets = state.count > 0 or state.blocked_ns > 0;
++    defer if (had_packets) @import("../sender_trace.zig").capture(peer, .drain);
+     // A denied retransmission may be retired by an ACK before this timer.
+     // Expire its wake-up so an otherwise idle peer does not keep polling.
+     var now: u64 = 0;
+--- a/src/kcp/mod.zig
++++ b/src/kcp/mod.zig
+@@ -26,3 +26,5 @@
+     _ = @import("congestion/adaptive_test.zig");
+     _ = @import("pacing_test.zig");
+ }
++
++pub const sender_trace = @import("runtime/sender_trace.zig");
+--- a/tools/interop/kcp/native/transport.zig
++++ b/tools/interop/kcp/native/transport.zig
+@@ -134,6 +134,7 @@
+         };
+     }
+     pub fn retransmissions(self: *Transport) u64 {
++        netz.kcp.sender_trace.dump();
+         const p = self.endpoint.impl.peers.get(self.connection.id) orelse return 0;
+         return p.session.stats.timeout_retransmits + p.session.stats.fast_retransmits;
+     }

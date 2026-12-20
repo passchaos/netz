@@ -2,6 +2,7 @@
 const std = @import("std");
 const wire = @import("../wire.zig");
 const Segment = @import("../state.zig").Segment;
+const adaptive = @import("../congestion/adaptive.zig");
 
 /// Immutable loss inputs for one flush or timer scan. Segment mutation cannot
 /// force repeated configuration and RTT reads inside the send-buffer loop.
@@ -63,11 +64,13 @@ pub fn canEarly(k: anytype) bool {
 pub fn due(k: anytype, now: u32) bool {
     if (!k.config.early_retransmit or k.send_buffer.items.len == 0) return false;
     const snapshot = Snapshot.init(k);
+    const spacing = adaptive.timeoutSpacing(k, now);
     const allow_early = if (snapshot.gap_margin != null) canEarly(k) else false;
     for (k.send_buffer.items) |*segment| {
         // Check and update must agree about ordinary retry deadlines too,
         // including an unsampled direction or a failed initial output.
-        if (wire.diff(now, snapshot.timeout(segment)) >= 0) return true;
+        const deadline = snapshot.timeout(segment);
+        if (wire.diff(now, if (spacing) |wait| wait.deadline(segment, deadline) else deadline) >= 0) return true;
         if (segment.fast_acks == 0 or segment.fast_acks == std.math.maxInt(u32)) continue;
         const at = snapshot.deadline(segment, allow_early) orelse continue;
         if (wire.diff(now, at) >= 0) return true;

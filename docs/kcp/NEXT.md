@@ -1,5 +1,30 @@
 # KCP goal continuation
 
+## Space quiet-flight timeout retries (2026-12-21)
+
+The oldest timed-out segment still retries immediately. First retries
+without gap evidence get a paced deadline on sampled paths with queue
+delay, bounded by 60 ms after the first timeout. A matching echo of the
+probe retry releases the spacing. The wraparound test verifies the
+shared timer deadlines and checks that gap evidence bypasses spacing.
+
+The sixteen held-ACK pairs reduce retry medians from 51.5 to 21.5
+plain and from 40 to 24.5 FEC. Plain wire bytes fall 1.6% with a
+crossing throughput interval. Actual reverse loss gains 3.5% plain
+throughput. In a 100 ms actual forward data outage, FEC retries fall
+from 89.5 to 44.5 and both throughput intervals cross parity.
+The paced mixed repeat lowers retry medians from 8.5 to 2 plain and
+from 4 to 1.5 FEC. Its throughput and overlap share intervals cross parity.
+Default single-flow capped throughput is 0.842 plain and 0.776 FEC
+relative to fixed QUIC. Repeats on the alternate CPUs cross parity
+for both 2 MiB capped profiles.
+[Staged retry traces and benchmarks](../evidence/kcp_leadership/2026-12-21/rto-probe/README.md)
+
+Trace idle time and useful payload on the default single-flow cap.
+The measured KCP wire overhead exceeds QUIC's by less than the
+throughput gap, so the remaining service cost needs separate queue
+and congestion-window attribution for plain and FEC.
+
 ## Recover at the reduced threshold from an original timeout echo (2026-12-21)
 
 Synchronized sender and relay traces place most backlogged KCP time

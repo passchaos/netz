@@ -40,7 +40,7 @@ pub fn apply(k: anytype, header: wire.Header, end: u32) Progress {
         const rtt = wire.diff(k.current, header.timestamp);
         if (rtt >= 0) {
             if (k.send_buffer.items[index].transmissions > 1)
-                adaptive.observeRetryEcho(k, header.sequence, header.timestamp);
+                adaptive.observeRetryEcho(k, header.sequence, header.timestamp, k.send_buffer.items[index].timestamp);
             state.updateRtt(k, @intCast(rtt));
             progress.sample = .{ .sequence = header.sequence, .milliseconds = @intCast(rtt) };
         }

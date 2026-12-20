@@ -13,10 +13,13 @@
 //! after the owned packet buffer so hot Peer/Session layouts stay unchanged.
 const std = @import("std");
 const recovery = @import("recovery.zig");
+const wire = @import("../wire.zig");
 
 pub const State = struct {
     probing: bool = true,
     timeout: recovery.Flight = .{},
+    retry_start_offset: u16 = 0,
+    retry_span: u8 = 0,
 };
 
 pub const storage_size = @sizeOf(State);
@@ -76,18 +79,49 @@ noinline fn recoverOnAck(k: anytype) bool {
     return !s.timeout.waitingForProgress(k.send_una);
 }
 
-pub noinline fn observeRetryEcho(k: anytype, sequence: u32, timestamp: u32) void {
-    if (k.config.congestion_control and k.config.early_retransmit)
-        state(k).timeout.acknowledgeOriginal(sequence, timestamp);
+pub noinline fn observeRetryEcho(k: anytype, sequence: u32, timestamp: u32, last_sent_at: u32) void {
+    if (!k.config.congestion_control or !k.config.early_retransmit) return;
+    const s = state(k);
+    s.timeout.acknowledgeOriginal(sequence, timestamp);
+    if (s.retry_span != 0 and s.timeout.matchesProbe(sequence) and timestamp == last_sent_at and
+        timestamp != s.timeout.first_sent_at)
+        s.retry_span = 0;
 }
 
 pub fn canFastRecover(k: anytype) bool {
     return !k.config.congestion_control or !state(k).timeout.outstanding(k.send_una);
 }
 
-pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32, probe: ?recovery.TimeoutProbe) void {
-    if (!k.config.congestion_control or state(k).timeout.begin(k.send_una, transmitted_end, probe)) {
+pub fn timeoutSpacing(k: anytype, now: u32) ?recovery.RetrySpacing {
+    if (!k.config.early_retransmit or !k.config.congestion_control) return null;
+    const s = state(k);
+    if (s.retry_span == 0 or !s.timeout.outstanding(k.send_una)) return null;
+    const start = s.timeout.first_sent_at +% s.retry_start_offset;
+    if (now -% start >= s.retry_span) return null;
+    return .{ .start = start, .end = s.timeout.end, .count = s.timeout.probe_distance, .span = s.retry_span };
+}
+
+pub noinline fn startTimeoutSpacing(k: anytype, probe: recovery.TimeoutProbe, transmitted_end: u32) ?recovery.RetrySpacing {
+    if (!k.rtt_sampled or k.minimum_rtt_ms < 5 or !delayed(k) or probe.sequence != k.send_una or
+        state(k).timeout.outstanding(k.send_una)) return null;
+    const count = transmitted_end -% probe.sequence;
+    if (count < 2 or count > std.math.maxInt(u16) or k.current -% probe.first_sent_at > std.math.maxInt(u16)) return null;
+    return .{ .start = k.current, .end = transmitted_end, .count = @intCast(count), .span = @intCast(@min(@as(u32, k.minimum_rtt_ms) * 3, 60)) };
+}
+
+pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32, probe: ?recovery.TimeoutProbe, spacing: ?recovery.RetrySpacing) void {
+    if (!k.config.congestion_control) {
         k.ssthresh = @max(2, prior_cwnd / 2);
+    } else if (state(k).timeout.begin(k.send_una, transmitted_end, probe)) {
+        k.ssthresh = @max(2, prior_cwnd / 2);
+        const s = state(k);
+        s.retry_span = 0;
+        if (spacing) |wait| {
+            if (s.timeout.probe_distance != 0) {
+                s.retry_start_offset = @intCast(wait.start -% s.timeout.first_sent_at);
+                s.retry_span = wait.span;
+            }
+        }
     }
     k.cwnd = 1;
     k.increment = k.mss();

@@ -1,0 +1,22 @@
+--- a/src/kcp/receive/ack.zig
++++ b/src/kcp/receive/ack.zig
+@@ -37,6 +37,8 @@
+     var progress: Progress = .{ .signal = receipt.signal };
+     var prefix = receipt.prefix;
+     if (receipt.index) |index| {
++        if (k.send_buffer.items[index].transmissions > 1)
++            @import("../runtime/sender_trace.zig").ackRetry(k.output.context, k.send_buffer.items[index], header.timestamp);
+         const rtt = wire.diff(k.current, header.timestamp);
+         if (rtt >= 0) {
+             if (k.send_buffer.items[index].transmissions > 1)
+--- a/src/kcp/flush.zig
++++ b/src/kcp/flush.zig
+@@ -109,6 +109,8 @@
+                     changed = true;
+                 },
+             }
++            if (attempt.reason == .timeout)
++                @import("runtime/sender_trace.zig").timeout(k.output.context, s.*, attempt.timestamp);
+             attempt.commit(s);
+             k.stats.segments_sent += 1;
+             if (s.transmissions >= k.config.dead_link) k.dead = true;

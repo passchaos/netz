@@ -48,6 +48,15 @@ removes the segment and cancels its deadline. `fast_resend = 0` disables gap
 retries while the enabled policy still honors exact ordinary RTO deadlines.
 The existing `fast_limit` applies to fast and early attempts.
 
+On a sampled queued path, the first timeout of the oldest segment can
+space the other first retries in the same transmitted flight. The
+probe goes immediately. Later retries without gap evidence use their
+ordinary deadline or a spaced deadline within a span of three minimum
+RTTs capped at 60 ms, whichever comes later. A matching echo of the
+probe's retransmission releases the spacing. The timer checks use the
+same deadlines as the send scan.
+[Timeout burst evidence](../evidence/kcp_leadership/2026-12-21/rto-probe/README.md)
+
 `Stats.fast_retransmits` includes early retries. The ordinary timeout counter
 remains separate. When a later ACK confirms the first timed-out segment's
 original send and the old flight retires, the congestion window can reopen

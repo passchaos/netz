@@ -56,12 +56,18 @@ pub fn flush(k: anytype) !void {
     var changed = false;
     var lost = false;
     var timeout_probe: ?TimeoutProbe = null;
+    var retry_spacing = adaptive.timeoutSpacing(k, k.current);
     if (k.send_buffer.items.len > 0) {
         var packet_data = false;
         const allow_early = move == 0;
         const snapshot = loss.Snapshot.init(k);
         for (k.send_buffer.items) |*s| {
             if (!transmission.neededWithSnapshot(snapshot, s, allow_early)) continue;
+            if (retry_spacing) |wait| {
+                const deadline = snapshot.timeout(s);
+                const spaced = wait.deadline(s, deadline);
+                if (spaced != deadline and wire.diff(spaced, k.current) > 0) continue;
+            }
             if (k.output.pacing) |pacing| {
                 if (writer.used + wire.overhead + s.data.len > k.config.mtu) {
                     try writer.emit(k);
@@ -90,7 +96,11 @@ pub fn flush(k: anytype) !void {
                 .timeout => {
                     if (!lost and k.config.early_retransmit and k.config.congestion_control and
                         s.transmissions == 1 and wire.diff(attempt.timestamp, s.timestamp) > 0)
+                    {
                         timeout_probe = .{ .sequence = s.sequence, .first_sent_at = s.timestamp };
+                        if (!changed and s.fast_acks == 0)
+                            retry_spacing = adaptive.startTimeoutSpacing(k, timeout_probe.?, @import("receive/ack.zig").transmittedEnd(k)) orelse retry_spacing;
+                    }
                     k.stats.timeout_retransmits += 1;
                     lost = true;
                 },
@@ -113,7 +123,7 @@ pub fn flush(k: anytype) !void {
         k.increment = @as(u64, k.cwnd) * k.mss();
     }
     if (lost) {
-        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k), timeout_probe);
+        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k), timeout_probe, retry_spacing);
     }
     if (k.cwnd < 1) {
         k.cwnd = 1;

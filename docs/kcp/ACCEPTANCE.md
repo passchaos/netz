@@ -1311,3 +1311,20 @@ both profiles. Redundant retransmissions under delayed ACKs, broader
 congestion adaptation and the remaining service, resource, security
 and reference requirements stay open.
 [Synchronized trace and qualification](../evidence/kcp_leadership/2026-12-21/ack-clock/README.md)
+
+## Spaced timeout retries on queued paths (2026-12-21)
+
+The first timeout retries immediately and bounds spacing for later
+unconfirmed first retries to 60 ms. A matching retry echo removes the
+spacing and gap evidence bypasses it. The regression covers sequence
+and timer wrap and consistency between check, update and flush.
+
+Held-ACK plain/FEC retry medians fall from 51.5/40 to 21.5/24.5.
+The actual forward outage lowers FEC retries from 89.5 to 44.5 and
+both throughput intervals cross parity. Reverse-loss plain gains 3.5%.
+The paced contention repeat also lowers retry counts. The alternate-CPU
+capped repeat crosses parity in both profiles. The 16-byte adaptive
+trailer, 427 Debug tests, 431 ReleaseFast and official interop tests,
+and fixed reference gates pass. Default single-flow rate10 and the
+broader pacing, service, security and resource requirements remain open.
+[Timeout spacing evidence](../evidence/kcp_leadership/2026-12-21/rto-probe/README.md)

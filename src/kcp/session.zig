@@ -292,9 +292,11 @@ pub const Session = struct {
         }
         if (self.send_buffer.items.len == 0) return now_ms +% wait_ms;
         const snapshot = loss.Snapshot.init(self);
+        const spacing = adaptive.timeoutSpacing(self, now_ms);
         const allow_early = if (snapshot.gap_margin != null) loss.canEarly(self) else false;
         for (self.send_buffer.items) |*s| {
-            const wait = wire.diff(snapshot.timeout(s), now_ms);
+            const deadline = snapshot.timeout(s);
+            const wait = wire.diff(if (spacing) |probe| probe.deadline(s, deadline) else deadline, now_ms);
             if (wait <= 0) return now_ms;
             wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
             if (snapshot.deadline(s, allow_early)) |at| {

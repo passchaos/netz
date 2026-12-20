@@ -1,0 +1,10 @@
+{
+  "baseline": {
+    "kcp.congestion.recovery.Flight": 12,
+    "kcp.congestion.adaptive.State": 16
+  },
+  "candidate": {
+    "kcp.congestion.adaptive.State": 16,
+    "kcp.congestion.recovery.Flight": 12
+  }
+}

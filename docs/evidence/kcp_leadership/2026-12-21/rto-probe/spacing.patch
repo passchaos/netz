@@ -1,0 +1,291 @@
+diff --git a/src/kcp/congestion/adaptive.zig b/src/kcp/congestion/adaptive.zig
+index 85a101882a..c0c5b6d31e 100644
+--- a/src/kcp/congestion/adaptive.zig
++++ b/src/kcp/congestion/adaptive.zig
+@@ -13,10 +13,13 @@
+ //! after the owned packet buffer so hot Peer/Session layouts stay unchanged.
+ const std = @import("std");
+ const recovery = @import("recovery.zig");
++const wire = @import("../wire.zig");
+ 
+ pub const State = struct {
+     probing: bool = true,
+     timeout: recovery.Flight = .{},
++    retry_start_offset: u16 = 0,
++    retry_span: u8 = 0,
+ };
+ 
+ pub const storage_size = @sizeOf(State);
+@@ -76,18 +79,49 @@ noinline fn recoverOnAck(k: anytype) bool {
+     return !s.timeout.waitingForProgress(k.send_una);
+ }
+ 
+-pub noinline fn observeRetryEcho(k: anytype, sequence: u32, timestamp: u32) void {
+-    if (k.config.congestion_control and k.config.early_retransmit)
+-        state(k).timeout.acknowledgeOriginal(sequence, timestamp);
++pub noinline fn observeRetryEcho(k: anytype, sequence: u32, timestamp: u32, last_sent_at: u32) void {
++    if (!k.config.congestion_control or !k.config.early_retransmit) return;
++    const s = state(k);
++    s.timeout.acknowledgeOriginal(sequence, timestamp);
++    if (s.retry_span != 0 and s.timeout.matchesProbe(sequence) and timestamp == last_sent_at and
++        timestamp != s.timeout.first_sent_at)
++        s.retry_span = 0;
+ }
+ 
+ pub fn canFastRecover(k: anytype) bool {
+     return !k.config.congestion_control or !state(k).timeout.outstanding(k.send_una);
+ }
+ 
+-pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32, probe: ?recovery.TimeoutProbe) void {
+-    if (!k.config.congestion_control or state(k).timeout.begin(k.send_una, transmitted_end, probe)) {
++pub fn timeoutSpacing(k: anytype, now: u32) ?recovery.RetrySpacing {
++    if (!k.config.early_retransmit or !k.config.congestion_control) return null;
++    const s = state(k);
++    if (s.retry_span == 0 or !s.timeout.outstanding(k.send_una)) return null;
++    const start = s.timeout.first_sent_at +% s.retry_start_offset;
++    if (now -% start >= s.retry_span) return null;
++    return .{ .start = start, .end = s.timeout.end, .count = s.timeout.probe_distance, .span = s.retry_span };
++}
++
++pub noinline fn startTimeoutSpacing(k: anytype, probe: recovery.TimeoutProbe, transmitted_end: u32) ?recovery.RetrySpacing {
++    if (!k.rtt_sampled or k.minimum_rtt_ms < 5 or !delayed(k) or probe.sequence != k.send_una or
++        state(k).timeout.outstanding(k.send_una)) return null;
++    const count = transmitted_end -% probe.sequence;
++    if (count < 2 or count > std.math.maxInt(u16) or k.current -% probe.first_sent_at > std.math.maxInt(u16)) return null;
++    return .{ .start = k.current, .end = transmitted_end, .count = @intCast(count), .span = @intCast(@min(@as(u32, k.minimum_rtt_ms) * 3, 60)) };
++}
++
++pub fn onTimeout(k: anytype, prior_cwnd: u32, transmitted_end: u32, probe: ?recovery.TimeoutProbe, spacing: ?recovery.RetrySpacing) void {
++    if (!k.config.congestion_control) {
+         k.ssthresh = @max(2, prior_cwnd / 2);
++    } else if (state(k).timeout.begin(k.send_una, transmitted_end, probe)) {
++        k.ssthresh = @max(2, prior_cwnd / 2);
++        const s = state(k);
++        s.retry_span = 0;
++        if (spacing) |wait| {
++            if (s.timeout.probe_distance != 0) {
++                s.retry_start_offset = @intCast(wait.start -% s.timeout.first_sent_at);
++                s.retry_span = wait.span;
++            }
++        }
+     }
+     k.cwnd = 1;
+     k.increment = k.mss();
+diff --git a/src/kcp/congestion/adaptive_test.zig b/src/kcp/congestion/adaptive_test.zig
+index 0de623d59b..c1ae45ded0 100644
+--- a/src/kcp/congestion/adaptive_test.zig
++++ b/src/kcp/congestion/adaptive_test.zig
+@@ -157,6 +157,61 @@ test "adaptive congestion stops probing and grows additively on queue delay" {
+     try std.testing.expectEqual(credit + @as(u64, mss) * mss / credit + mss / 16, s.increment);
+ }
+ 
++test "a quiet queued flight spaces first timeout retries across wrap" {
++    var s = try session(allocator);
++    defer s.deinit();
++    const initial_at: u32 = std.math.maxInt(u32) - 15;
++    const timeout_at = initial_at +% 60;
++    s.send_next = std.math.maxInt(u32) - 1;
++    s.send_una = s.send_next;
++    s.cwnd = 8;
++    s.increment = @as(u64, s.cwnd) * s.mss();
++    s.config.early_retransmit = true;
++    s.config.fast_resend = 2;
++    s.rx_rto = 60;
++    s.rtt_sampled = true;
++    s.minimum_rtt_ms = 20;
++    s.smoothed_rtt = 45;
++    for (0..4) |_| try s.send("data");
++    try s.update(initial_at);
++    try s.update(timeout_at);
++    try std.testing.expectEqual(@as(u64, 1), s.stats.timeout_retransmits);
++    try std.testing.expectEqual(@as(u32, 1), s.cwnd);
++    try s.update(timeout_at +% 21);
++    try std.testing.expectEqual(@as(u64, 1), s.stats.timeout_retransmits);
++    try std.testing.expectEqual(timeout_at +% 22, s.check(timeout_at +% 21));
++    try s.update(timeout_at +% 22);
++    try std.testing.expectEqual(@as(u64, 2), s.stats.timeout_retransmits);
++
++    // A genuine gap bypasses spacing even while another segment remains held.
++    s.send_buffer.items[2].fast_acks = 2;
++    try s.update(timeout_at +% 23);
++    try std.testing.expectEqual(@as(u64, 3), s.stats.timeout_retransmits);
++    try std.testing.expectEqual(@as(u32, 1), s.send_buffer.items[3].transmissions);
++    try s.update(timeout_at +% 47);
++    try std.testing.expectEqual(@as(u64, 4), s.stats.timeout_retransmits);
++}
++
++test "an echo of the retry opens the rest of a spaced flight" {
++    for ([_]bool{ true, false }) |echo_retry| {
++        var s = try session(allocator);
++        defer s.deinit();
++        s.cwnd = 8;
++        s.increment = @as(u64, s.cwnd) * s.mss();
++        s.config.early_retransmit = true;
++        s.rx_rto = 60;
++        s.rtt_sampled = true;
++        s.minimum_rtt_ms = 20;
++        s.smoothed_rtt = 45;
++        for (0..4) |_| try s.send("data");
++        try s.update(10);
++        try s.update(70);
++        try std.testing.expect(adaptive.timeoutSpacing(&s, 71) != null);
++        try acknowledge(&s, 0, if (echo_retry) 70 else 10, 71);
++        try std.testing.expectEqual(echo_retry, adaptive.timeoutSpacing(&s, 71) == null);
++    }
++}
++
+ test "adaptive probing accelerates only on queue-free measurable paths" {
+     var s = try session(allocator);
+     defer s.deinit();
+diff --git a/src/kcp/congestion/recovery.zig b/src/kcp/congestion/recovery.zig
+index f251ada64f..6645ff6759 100644
+--- a/src/kcp/congestion/recovery.zig
++++ b/src/kcp/congestion/recovery.zig
+@@ -1,6 +1,7 @@
+ //! Timeout recovery covers the transmitted flight in serial sequence space.
+ const wire = @import("../wire.zig");
+ const std = @import("std");
++const Segment = @import("../state.zig").Segment;
+ 
+ pub const Sample = struct {
+     sequence: u32,
+@@ -12,6 +13,24 @@ pub const TimeoutProbe = struct {
+     first_sent_at: u32,
+ };
+ 
++/// Spread first timeout retries for the remainder of an unconfirmed flight.
++pub const RetrySpacing = struct {
++    start: u32,
++    end: u32,
++    count: u16,
++    span: u8,
++
++    pub inline fn deadline(self: RetrySpacing, segment: *const Segment, original: u32) u32 {
++        if (segment.transmissions != 1 or segment.fast_acks != 0) return original;
++        const distance = segment.sequence -% (self.end -% self.count);
++        if (distance == 0 or distance >= self.count) return original;
++        const span: u32 = self.span;
++        const first = @min(10, span / 2);
++        const at = self.start +% (first + (span - first) * distance / self.count);
++        return if (wire.diff(at, original) > 0) at else original;
++    }
++};
++
+ pub const Flight = struct {
+     end: u32 = 0,
+     first_sent_at: u32 = 0,
+@@ -40,8 +59,11 @@ pub const Flight = struct {
+     }
+ 
+     pub fn acknowledgeOriginal(self: *align(1) Flight, sequence: u32, timestamp: u32) void {
+-        if (self.active and self.probe_distance != 0 and self.end -% self.probe_distance == sequence and
+-            self.first_sent_at == timestamp) self.original_acked = true;
++        if (self.matchesProbe(sequence) and self.first_sent_at == timestamp) self.original_acked = true;
++    }
++
++    pub fn matchesProbe(self: *align(1) const Flight, sequence: u32) bool {
++        return self.active and self.probe_distance != 0 and self.end -% self.probe_distance == sequence;
+     }
+ 
+     /// The last ACK of the old flight can empty it but only delivery of a
+diff --git a/src/kcp/flush.zig b/src/kcp/flush.zig
+index 9eaf856a8f..26802d3473 100644
+--- a/src/kcp/flush.zig
++++ b/src/kcp/flush.zig
+@@ -56,12 +56,18 @@ pub fn flush(k: anytype) !void {
+     var changed = false;
+     var lost = false;
+     var timeout_probe: ?TimeoutProbe = null;
++    var retry_spacing = adaptive.timeoutSpacing(k, k.current);
+     if (k.send_buffer.items.len > 0) {
+         var packet_data = false;
+         const allow_early = move == 0;
+         const snapshot = loss.Snapshot.init(k);
+         for (k.send_buffer.items) |*s| {
+             if (!transmission.neededWithSnapshot(snapshot, s, allow_early)) continue;
++            if (retry_spacing) |wait| {
++                const deadline = snapshot.timeout(s);
++                const spaced = wait.deadline(s, deadline);
++                if (spaced != deadline and wire.diff(spaced, k.current) > 0) continue;
++            }
+             if (k.output.pacing) |pacing| {
+                 if (writer.used + wire.overhead + s.data.len > k.config.mtu) {
+                     try writer.emit(k);
+@@ -90,7 +96,11 @@ pub fn flush(k: anytype) !void {
+                 .timeout => {
+                     if (!lost and k.config.early_retransmit and k.config.congestion_control and
+                         s.transmissions == 1 and wire.diff(attempt.timestamp, s.timestamp) > 0)
++                    {
+                         timeout_probe = .{ .sequence = s.sequence, .first_sent_at = s.timestamp };
++                        if (!changed and s.fast_acks == 0)
++                            retry_spacing = adaptive.startTimeoutSpacing(k, timeout_probe.?, @import("receive/ack.zig").transmittedEnd(k)) orelse retry_spacing;
++                    }
+                     k.stats.timeout_retransmits += 1;
+                     lost = true;
+                 },
+@@ -113,7 +123,7 @@ pub fn flush(k: anytype) !void {
+         k.increment = @as(u64, k.cwnd) * k.mss();
+     }
+     if (lost) {
+-        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k), timeout_probe);
++        adaptive.onTimeout(k, prior_cwnd, @import("receive/ack.zig").transmittedEnd(k), timeout_probe, retry_spacing);
+     }
+     if (k.cwnd < 1) {
+         k.cwnd = 1;
+diff --git a/src/kcp/flush/loss.zig b/src/kcp/flush/loss.zig
+index a5dd6aeedf..d3957a8e29 100644
+--- a/src/kcp/flush/loss.zig
++++ b/src/kcp/flush/loss.zig
+@@ -2,6 +2,7 @@
+ const std = @import("std");
+ const wire = @import("../wire.zig");
+ const Segment = @import("../state.zig").Segment;
++const adaptive = @import("../congestion/adaptive.zig");
+ 
+ /// Immutable loss inputs for one flush or timer scan. Segment mutation cannot
+ /// force repeated configuration and RTT reads inside the send-buffer loop.
+@@ -63,11 +64,13 @@ pub fn canEarly(k: anytype) bool {
+ pub fn due(k: anytype, now: u32) bool {
+     if (!k.config.early_retransmit or k.send_buffer.items.len == 0) return false;
+     const snapshot = Snapshot.init(k);
++    const spacing = adaptive.timeoutSpacing(k, now);
+     const allow_early = if (snapshot.gap_margin != null) canEarly(k) else false;
+     for (k.send_buffer.items) |*segment| {
+         // Check and update must agree about ordinary retry deadlines too,
+         // including an unsampled direction or a failed initial output.
+-        if (wire.diff(now, snapshot.timeout(segment)) >= 0) return true;
++        const deadline = snapshot.timeout(segment);
++        if (wire.diff(now, if (spacing) |wait| wait.deadline(segment, deadline) else deadline) >= 0) return true;
+         if (segment.fast_acks == 0 or segment.fast_acks == std.math.maxInt(u32)) continue;
+         const at = snapshot.deadline(segment, allow_early) orelse continue;
+         if (wire.diff(now, at) >= 0) return true;
+diff --git a/src/kcp/receive/ack.zig b/src/kcp/receive/ack.zig
+index 12b1590310..cd63688185 100644
+--- a/src/kcp/receive/ack.zig
++++ b/src/kcp/receive/ack.zig
+@@ -40,7 +40,7 @@ pub fn apply(k: anytype, header: wire.Header, end: u32) Progress {
+         const rtt = wire.diff(k.current, header.timestamp);
+         if (rtt >= 0) {
+             if (k.send_buffer.items[index].transmissions > 1)
+-                adaptive.observeRetryEcho(k, header.sequence, header.timestamp);
++                adaptive.observeRetryEcho(k, header.sequence, header.timestamp, k.send_buffer.items[index].timestamp);
+             state.updateRtt(k, @intCast(rtt));
+             progress.sample = .{ .sequence = header.sequence, .milliseconds = @intCast(rtt) };
+         }
+diff --git a/src/kcp/session.zig b/src/kcp/session.zig
+index aefa702ae4..160818ae63 100644
+--- a/src/kcp/session.zig
++++ b/src/kcp/session.zig
+@@ -292,9 +292,11 @@ pub const Session = struct {
+         }
+         if (self.send_buffer.items.len == 0) return now_ms +% wait_ms;
+         const snapshot = loss.Snapshot.init(self);
++        const spacing = adaptive.timeoutSpacing(self, now_ms);
+         const allow_early = if (snapshot.gap_margin != null) loss.canEarly(self) else false;
+         for (self.send_buffer.items) |*s| {
+-            const wait = wire.diff(snapshot.timeout(s), now_ms);
++            const deadline = snapshot.timeout(s);
++            const wait = wire.diff(if (spacing) |probe| probe.deadline(s, deadline) else deadline, now_ms);
+             if (wait <= 0) return now_ms;
+             wait_ms = @min(wait_ms, @as(u32, @intCast(wait)));
+             if (snapshot.deadline(s, allow_early)) |at| {
