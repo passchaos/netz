@@ -1,0 +1,2024 @@
+{
+  "trace-duplex": {
+    "verified_transfers": 16,
+    "duplex": true,
+    "binaries": {
+      "native": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/trace-debug/bin/netz-kcp-native-peer",
+        "sha256": "281f4c4cc2c230560cac2bfc4751fb4a2e1b427c9d1c4af9bb3265fa0d4cc4de"
+      },
+      "quic": {
+        "path": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+        "sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53"
+      },
+      "candidate": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/trace-debug/bin/netz-kcp-native-peer",
+        "sha256": "281f4c4cc2c230560cac2bfc4751fb4a2e1b427c9d1c4af9bb3265fa0d4cc4de"
+      }
+    },
+    "groups": {
+      "plain-paced": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.18711049999999999,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 21.5,
+            "smoothed_rtt_ms": 21.5,
+            "plan_mbit_s": 1.191336,
+            "actual_mbit_s": 1.191336,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 101.22254699999999,
+            "cwnd": 64.5,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 24.5,
+            "plan_mbit_s": 33.749331999999995,
+            "actual_mbit_s": 33.749331999999995,
+            "queued": 0.0
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 50.139230999999995,
+            "cwnd": 18.0,
+            "minimum_rtt_ms": 21.5,
+            "smoothed_rtt_ms": 21.5,
+            "plan_mbit_s": 10.722072,
+            "actual_mbit_s": 10.722072,
+            "queued": 2.0
+          },
+          "exit_probe": {
+            "n": 4,
+            "ms": 109.491622,
+            "cwnd": 70.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 29.0,
+            "plan_mbit_s": 30.896548000000003,
+            "actual_mbit_s": 30.896548000000003,
+            "queued": 0.0
+          },
+          "first_drop": {
+            "n": 4,
+            "ms": 366.02193500000004,
+            "ingress_previous_20ms_mbit_s": 15.36
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.326755,
+            "start": {
+              "ms": -0.299569,
+              "cwnd": 2,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 1.163632,
+              "actual_mbit_s": 1.163632,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 109.136716,
+              "cwnd": 60,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 26,
+              "plan_mbit_s": 29.538456,
+              "actual_mbit_s": 29.538456,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 49.604755,
+              "cwnd": 18,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 10.47272,
+              "actual_mbit_s": 10.47272,
+              "probing": true,
+              "queued": 5
+            },
+            "exit_probe": {
+              "ms": 116.098957,
+              "cwnd": 65,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 30,
+              "plan_mbit_s": 27.733328,
+              "actual_mbit_s": 27.733328,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 724.575449,
+              "ingress_previous_20ms_mbit_s": 10.24,
+              "sender": {
+                "ms": 724.527892,
+                "cwnd": 73,
+                "minimum_rtt_ms": 22,
+                "smoothed_rtt_ms": 69,
+                "plan_mbit_s": 13.542024,
+                "actual_mbit_s": 13.542024,
+                "probing": false,
+                "queued": 0
+              }
+            }
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 0.074717,
+            "start": {
+              "ms": -0.047003,
+              "cwnd": 2,
+              "minimum_rtt_ms": 25,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 1.024,
+              "actual_mbit_s": 1.024,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 99.096189,
+              "cwnd": 68,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 36.266664,
+              "actual_mbit_s": 36.266664,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 48.820724,
+              "cwnd": 18,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 10.47272,
+              "actual_mbit_s": 10.47272,
+              "probing": true,
+              "queued": 2
+            },
+            "exit_probe": {
+              "ms": 108.250316,
+              "cwnd": 74,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 32.662064,
+              "actual_mbit_s": 32.662064,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 108.616748,
+              "ingress_previous_20ms_mbit_s": 20.48,
+              "sender": {
+                "ms": 108.575145,
+                "cwnd": 74,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 29,
+                "plan_mbit_s": 32.662064,
+                "actual_mbit_s": 32.662064,
+                "probing": false,
+                "queued": 0
+              }
+            }
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.102024,
+            "start": {
+              "ms": -0.074652,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.21904,
+              "actual_mbit_s": 1.21904,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 98.625822,
+              "cwnd": 72,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 40.06956,
+              "actual_mbit_s": 40.06956,
+              "probing": true,
+              "queued": 1
+            },
+            "above_capacity": {
+              "ms": 50.673707,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 109.360506,
+              "cwnd": 81,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 35.75172,
+              "actual_mbit_s": 35.75172,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 101.987441,
+              "ingress_previous_20ms_mbit_s": 24.576,
+              "sender": {
+                "ms": 101.92756,
+                "cwnd": 75,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 25,
+                "plan_mbit_s": 38.4,
+                "actual_mbit_s": 38.4,
+                "probing": true,
+                "queued": 0
+              }
+            }
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.374034,
+            "start": {
+              "ms": -0.347551,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.21904,
+              "actual_mbit_s": 1.21904,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 103.348905,
+              "cwnd": 61,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 31.232,
+              "actual_mbit_s": 31.232,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 50.755765,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 2
+            },
+            "exit_probe": {
+              "ms": 109.622738,
+              "cwnd": 66,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 29.131032,
+              "actual_mbit_s": 29.131032,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 623.427122,
+              "ingress_previous_20ms_mbit_s": 10.24,
+              "sender": {
+                "ms": 623.38638,
+                "cwnd": 73,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 68,
+                "plan_mbit_s": 13.741176,
+                "actual_mbit_s": 13.741176,
+                "probing": false,
+                "queued": 0
+              }
+            }
+          }
+        ]
+      },
+      "plain-paced-candidate": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.0476455,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 22.0,
+            "smoothed_rtt_ms": 22.0,
+            "plan_mbit_s": 1.16604,
+            "actual_mbit_s": 1.16604,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 109.460784,
+            "cwnd": 92.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 22.5,
+            "plan_mbit_s": 53.45138,
+            "actual_mbit_s": 53.45138,
+            "queued": 5.0
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 56.627423,
+            "cwnd": 18.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 21.5,
+            "plan_mbit_s": 10.722072,
+            "actual_mbit_s": 10.722072,
+            "queued": 6.0
+          },
+          "exit_probe": {
+            "n": 3,
+            "ms": 117.302516,
+            "cwnd": 103,
+            "minimum_rtt_ms": 21,
+            "smoothed_rtt_ms": 29,
+            "plan_mbit_s": 45.462064,
+            "actual_mbit_s": 45.462064,
+            "queued": 0
+          },
+          "first_drop": {
+            "n": 4,
+            "ms": 102.73336800000001,
+            "ingress_previous_20ms_mbit_s": 30.976
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.076818,
+            "start": {
+              "ms": -0.048946,
+              "cwnd": 2,
+              "minimum_rtt_ms": 23,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 1.11304,
+              "actual_mbit_s": 1.11304,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 110.430349,
+              "cwnd": 90,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 48.0,
+              "actual_mbit_s": 48.0,
+              "probing": true,
+              "queued": 1
+            },
+            "above_capacity": {
+              "ms": 56.886436,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 5
+            },
+            "exit_probe": {
+              "ms": 116.72354,
+              "cwnd": 94,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 41.489648,
+              "actual_mbit_s": 41.489648,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 100.768201,
+              "ingress_previous_20ms_mbit_s": 31.232,
+              "sender": {
+                "ms": 100.652974,
+                "cwnd": 76,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 21,
+                "plan_mbit_s": 46.323808,
+                "actual_mbit_s": 46.323808,
+                "probing": true,
+                "queued": 2
+              }
+            }
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 0.072605,
+            "start": {
+              "ms": -0.046345,
+              "cwnd": 2,
+              "minimum_rtt_ms": 23,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 1.11304,
+              "actual_mbit_s": 1.11304,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 111.35942,
+              "cwnd": 98,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 54.539128,
+              "actual_mbit_s": 54.539128,
+              "probing": true,
+              "queued": 10
+            },
+            "above_capacity": {
+              "ms": 56.699019,
+              "cwnd": 18,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 10.47272,
+              "actual_mbit_s": 10.47272,
+              "probing": true,
+              "queued": 6
+            },
+            "exit_probe": null,
+            "first_drop": {
+              "ms": 107.091352,
+              "ingress_previous_20ms_mbit_s": 29.184,
+              "sender": {
+                "ms": 107.080675,
+                "cwnd": 88,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 22,
+                "plan_mbit_s": 51.2,
+                "actual_mbit_s": 51.2,
+                "probing": true,
+                "queued": 14
+              }
+            }
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.072096,
+            "start": {
+              "ms": -0.045419,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.21904,
+              "actual_mbit_s": 1.21904,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 108.491219,
+              "cwnd": 94,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 54.690904,
+              "actual_mbit_s": 54.690904,
+              "probing": true,
+              "queued": 9
+            },
+            "above_capacity": {
+              "ms": 56.555827,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 10.47272,
+              "actual_mbit_s": 10.47272,
+              "probing": true,
+              "queued": 6
+            },
+            "exit_probe": {
+              "ms": 119.67794,
+              "cwnd": 104,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 45.903448,
+              "actual_mbit_s": 45.903448,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 104.698535,
+              "ingress_previous_20ms_mbit_s": 30.72,
+              "sender": {
+                "ms": 104.691191,
+                "cwnd": 86,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 22,
+                "plan_mbit_s": 50.03636,
+                "actual_mbit_s": 50.03636,
+                "probing": true,
+                "queued": 13
+              }
+            }
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.077253,
+            "start": {
+              "ms": -0.051225,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.21904,
+              "actual_mbit_s": 1.21904,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 104.983201,
+              "cwnd": 90,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 52.363632,
+              "actual_mbit_s": 52.363632,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 55.462381,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 6
+            },
+            "exit_probe": {
+              "ms": 117.302516,
+              "cwnd": 103,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 45.462064,
+              "actual_mbit_s": 45.462064,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 100.500563,
+              "ingress_previous_20ms_mbit_s": 31.232,
+              "sender": {
+                "ms": 100.495785,
+                "cwnd": 80,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 21,
+                "plan_mbit_s": 48.761904,
+                "actual_mbit_s": 48.761904,
+                "probing": true,
+                "queued": 7
+              }
+            }
+          }
+        ]
+      },
+      "fec-paced": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.044238,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 20.5,
+            "plan_mbit_s": 1.8742839999999998,
+            "actual_mbit_s": 1.8742839999999998,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 94.435823,
+            "cwnd": 40.5,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 25.5,
+            "plan_mbit_s": 27.146664,
+            "actual_mbit_s": 27.146664,
+            "queued": 0.0
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 48.2116015,
+            "cwnd": 13.0,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 20.5,
+            "plan_mbit_s": 10.910476,
+            "actual_mbit_s": 10.910476,
+            "queued": 0.0
+          },
+          "exit_probe": {
+            "n": 4,
+            "ms": 90.539276,
+            "cwnd": 40.5,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 28.0,
+            "plan_mbit_s": 25.125924,
+            "actual_mbit_s": 25.125924,
+            "queued": 0.0
+          },
+          "first_drop": {
+            "n": 1,
+            "ms": 1515.539953,
+            "ingress_previous_20ms_mbit_s": 10.752
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.071012,
+            "start": {
+              "ms": -0.043511,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.828568,
+              "actual_mbit_s": 1.828568,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 98.425178,
+              "cwnd": 39,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 24.177776,
+              "actual_mbit_s": 24.177776,
+              "probing": false,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 49.47449,
+              "cwnd": 16,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 12.8,
+              "actual_mbit_s": 12.8,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 94.15706,
+              "cwnd": 39,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 22.510344,
+              "actual_mbit_s": 22.510344,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 0.072762,
+            "start": {
+              "ms": -0.044965,
+              "cwnd": 2,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 1.92,
+              "actual_mbit_s": 1.92,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 90.446468,
+              "cwnd": 42,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 28.16,
+              "actual_mbit_s": 28.16,
+              "probing": false,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 46.948713,
+              "cwnd": 12,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 10.24,
+              "actual_mbit_s": 10.24,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 86.651558,
+              "cwnd": 42,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 26.074072,
+              "actual_mbit_s": 26.074072,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.077559,
+            "start": {
+              "ms": -0.049002,
+              "cwnd": 2,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 1.92,
+              "actual_mbit_s": 1.92,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 79.211304,
+              "cwnd": 37,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 26.133328,
+              "actual_mbit_s": 26.133328,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 45.754595,
+              "cwnd": 12,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 10.24,
+              "actual_mbit_s": 10.24,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 86.921492,
+              "cwnd": 39,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 24.177776,
+              "actual_mbit_s": 24.177776,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.071605,
+            "start": {
+              "ms": -0.043382,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.828568,
+              "actual_mbit_s": 1.828568,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 104.181877,
+              "cwnd": 50,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 26,
+              "plan_mbit_s": 32.0,
+              "actual_mbit_s": 32.0,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 51.381677,
+              "cwnd": 14,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 11.580952,
+              "actual_mbit_s": 11.580952,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 108.832208,
+              "cwnd": 52,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 30.013792,
+              "actual_mbit_s": 30.013792,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 1515.539953,
+              "ingress_previous_20ms_mbit_s": 10.752,
+              "sender": {
+                "ms": 1515.500562,
+                "cwnd": 73,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 68,
+                "plan_mbit_s": 17.882352,
+                "actual_mbit_s": 17.882352,
+                "probing": false,
+                "queued": 0
+              }
+            }
+          }
+        ]
+      },
+      "fec-paced-candidate": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.051299,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 24.5,
+            "smoothed_rtt_ms": 24.5,
+            "plan_mbit_s": 1.568,
+            "actual_mbit_s": 1.568,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 105.3918875,
+            "cwnd": 64.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 23.0,
+            "plan_mbit_s": 47.883128,
+            "actual_mbit_s": 47.883128,
+            "queued": 23.5
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 53.431278500000005,
+            "cwnd": 14.0,
+            "minimum_rtt_ms": 22.0,
+            "smoothed_rtt_ms": 22.5,
+            "plan_mbit_s": 10.814228,
+            "actual_mbit_s": 10.814228,
+            "queued": 5.5
+          },
+          "exit_probe": {
+            "n": 2,
+            "ms": 113.9986085,
+            "cwnd": 75.5,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 29.5,
+            "plan_mbit_s": 42.791724,
+            "actual_mbit_s": 44.048019999999994,
+            "queued": 4.0
+          },
+          "first_drop": {
+            "n": 4,
+            "ms": 107.92403949999999,
+            "ingress_previous_20ms_mbit_s": 27.648
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.42088,
+            "start": {
+              "ms": -0.391101,
+              "cwnd": 2,
+              "minimum_rtt_ms": 27,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 1.422216,
+              "actual_mbit_s": 1.422216,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 116.245851,
+              "cwnd": 48,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 35.060864,
+              "actual_mbit_s": 35.060864,
+              "probing": true,
+              "queued": 27
+            },
+            "above_capacity": {
+              "ms": 77.918482,
+              "cwnd": 14,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 10.133328,
+              "actual_mbit_s": 10.133328,
+              "probing": true,
+              "queued": 4
+            },
+            "exit_probe": null,
+            "first_drop": {
+              "ms": 1648.563526,
+              "ingress_previous_20ms_mbit_s": 10.24,
+              "sender": {
+                "ms": 1648.505792,
+                "cwnd": 73,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 68,
+                "plan_mbit_s": 17.882352,
+                "actual_mbit_s": 17.882352,
+                "probing": false,
+                "queued": 0
+              }
+            }
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 0.087199,
+            "start": {
+              "ms": -0.057559,
+              "cwnd": 2,
+              "minimum_rtt_ms": 25,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 1.536,
+              "actual_mbit_s": 1.536,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 114.03184,
+              "cwnd": 76,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 50.688,
+              "actual_mbit_s": 50.688,
+              "probing": true,
+              "queued": 11
+            },
+            "above_capacity": {
+              "ms": 54.761311,
+              "cwnd": 14,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 10.573912,
+              "actual_mbit_s": 10.573912,
+              "probing": true,
+              "queued": 7
+            },
+            "exit_probe": null,
+            "first_drop": {
+              "ms": 107.144183,
+              "ingress_previous_20ms_mbit_s": 28.672,
+              "sender": {
+                "ms": 107.138256,
+                "cwnd": 66,
+                "minimum_rtt_ms": 22,
+                "smoothed_rtt_ms": 23,
+                "plan_mbit_s": 47.860864,
+                "actual_mbit_s": 47.860864,
+                "probing": true,
+                "queued": 11
+              }
+            }
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.074484,
+            "start": {
+              "ms": -0.045039,
+              "cwnd": 2,
+              "minimum_rtt_ms": 24,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 1.6,
+              "actual_mbit_s": 1.6,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 96.751935,
+              "cwnd": 66,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 52.41904,
+              "actual_mbit_s": 52.41904,
+              "probing": true,
+              "queued": 20
+            },
+            "above_capacity": {
+              "ms": 52.101246,
+              "cwnd": 14,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 11.054544,
+              "actual_mbit_s": 11.054544,
+              "probing": true,
+              "queued": 5
+            },
+            "exit_probe": {
+              "ms": 116.224151,
+              "cwnd": 80,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 45.903448,
+              "actual_mbit_s": 45.903448,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": {
+              "ms": 99.422421,
+              "ingress_previous_20ms_mbit_s": 29.696,
+              "sender": {
+                "ms": 99.418033,
+                "cwnd": 66,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 21,
+                "plan_mbit_s": 52.41904,
+                "actual_mbit_s": 52.41904,
+                "probing": true,
+                "queued": 12
+              }
+            }
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.07116,
+            "start": {
+              "ms": -0.042604,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.828568,
+              "actual_mbit_s": 1.828568,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 96.519249,
+              "cwnd": 62,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 45.078256,
+              "actual_mbit_s": 45.078256,
+              "probing": true,
+              "queued": 27
+            },
+            "above_capacity": {
+              "ms": 49.252306,
+              "cwnd": 14,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 11.580952,
+              "actual_mbit_s": 11.580952,
+              "probing": true,
+              "queued": 6
+            },
+            "exit_probe": {
+              "ms": 111.773066,
+              "cwnd": 71,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 30,
+              "plan_mbit_s": 39.68,
+              "actual_mbit_s": 42.192592,
+              "probing": false,
+              "queued": 8
+            },
+            "first_drop": {
+              "ms": 108.703896,
+              "ingress_previous_20ms_mbit_s": 26.624,
+              "sender": {
+                "ms": 108.679682,
+                "cwnd": 70,
+                "minimum_rtt_ms": 21,
+                "smoothed_rtt_ms": 28,
+                "plan_mbit_s": 41.6,
+                "actual_mbit_s": 43.733328,
+                "probing": true,
+                "queued": 18
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "trace-shared": {
+    "verified_transfers": 16,
+    "duplex": false,
+    "binaries": {
+      "native": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/trace-debug/bin/netz-kcp-native-peer",
+        "sha256": "281f4c4cc2c230560cac2bfc4751fb4a2e1b427c9d1c4af9bb3265fa0d4cc4de"
+      },
+      "quic": {
+        "path": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+        "sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53"
+      },
+      "candidate": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/trace-debug/bin/netz-kcp-native-peer",
+        "sha256": "281f4c4cc2c230560cac2bfc4751fb4a2e1b427c9d1c4af9bb3265fa0d4cc4de"
+      }
+    },
+    "groups": {
+      "plain-paced": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.0461685,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 22.0,
+            "smoothed_rtt_ms": 22.0,
+            "plan_mbit_s": 1.16604,
+            "actual_mbit_s": 1.16604,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 82.79869,
+            "cwnd": 47.5,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 24.5,
+            "plan_mbit_s": 24.531475999999998,
+            "actual_mbit_s": 24.531475999999998,
+            "queued": 17.5
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 50.934658,
+            "cwnd": 18.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 21.5,
+            "plan_mbit_s": 10.722072,
+            "actual_mbit_s": 10.722072,
+            "queued": 2.0
+          },
+          "exit_probe": {
+            "n": 4,
+            "ms": 116.56415,
+            "cwnd": 49.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 29.5,
+            "plan_mbit_s": 21.406892,
+            "actual_mbit_s": 21.78522,
+            "queued": 0.0
+          },
+          "first_drop": {
+            "n": 0
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.073567,
+            "start": {
+              "ms": -0.046789,
+              "cwnd": 2,
+              "minimum_rtt_ms": 24,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 1.066664,
+              "actual_mbit_s": 1.066664,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 77.244049,
+              "cwnd": 44,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 24.486952,
+              "actual_mbit_s": 24.486952,
+              "probing": true,
+              "queued": 17
+            },
+            "above_capacity": {
+              "ms": 48.099651,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 10.47272,
+              "actual_mbit_s": 10.47272,
+              "probing": true,
+              "queued": 2
+            },
+            "exit_probe": {
+              "ms": 88.215962,
+              "cwnd": 48,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 21.1862,
+              "actual_mbit_s": 21.942856,
+              "probing": false,
+              "queued": 4
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 0.069373,
+            "start": {
+              "ms": -0.041678,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.21904,
+              "actual_mbit_s": 1.21904,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 84.212895,
+              "cwnd": 47,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 24.064,
+              "actual_mbit_s": 24.064,
+              "probing": true,
+              "queued": 11
+            },
+            "above_capacity": {
+              "ms": 52.021276,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 10.47272,
+              "actual_mbit_s": 10.47272,
+              "probing": true,
+              "queued": 2
+            },
+            "exit_probe": {
+              "ms": 115.846165,
+              "cwnd": 49,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 30,
+              "plan_mbit_s": 20.906664,
+              "actual_mbit_s": 20.906664,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.075855,
+            "start": {
+              "ms": -0.049058,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.21904,
+              "actual_mbit_s": 1.21904,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 83.398044,
+              "cwnd": 48,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 24.576,
+              "actual_mbit_s": 24.576,
+              "probing": true,
+              "queued": 18
+            },
+            "above_capacity": {
+              "ms": 49.84804,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 2
+            },
+            "exit_probe": {
+              "ms": 117.282135,
+              "cwnd": 49,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 21.627584,
+              "actual_mbit_s": 21.627584,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.072216,
+            "start": {
+              "ms": -0.045548,
+              "cwnd": 2,
+              "minimum_rtt_ms": 23,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 1.11304,
+              "actual_mbit_s": 1.11304,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 82.199336,
+              "cwnd": 50,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 26.666664,
+              "actual_mbit_s": 26.666664,
+              "probing": true,
+              "queued": 21
+            },
+            "above_capacity": {
+              "ms": 54.051101,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 118.303984,
+              "cwnd": 52,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 30,
+              "plan_mbit_s": 22.186664,
+              "actual_mbit_s": 22.186664,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          }
+        ]
+      },
+      "plain-paced-candidate": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.048789,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 20.5,
+            "plan_mbit_s": 1.24952,
+            "actual_mbit_s": 1.24952,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 89.304071,
+            "cwnd": 49.5,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 21.0,
+            "plan_mbit_s": 27.684568,
+            "actual_mbit_s": 27.684568,
+            "queued": 7.0
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 56.141806,
+            "cwnd": 18.0,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 21.0,
+            "plan_mbit_s": 10.971424,
+            "actual_mbit_s": 10.971424,
+            "queued": 5.0
+          },
+          "exit_probe": {
+            "n": 4,
+            "ms": 107.6174345,
+            "cwnd": 55.5,
+            "minimum_rtt_ms": 20.5,
+            "smoothed_rtt_ms": 28.0,
+            "plan_mbit_s": 24.905231999999998,
+            "actual_mbit_s": 25.354492,
+            "queued": 1.5
+          },
+          "first_drop": {
+            "n": 0
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.073736,
+            "start": {
+              "ms": -0.04679,
+              "cwnd": 2,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 1.163632,
+              "actual_mbit_s": 1.163632,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 87.541838,
+              "cwnd": 48,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 29.257136,
+              "actual_mbit_s": 29.257136,
+              "probing": true,
+              "queued": 13
+            },
+            "above_capacity": {
+              "ms": 56.79919,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 5
+            },
+            "exit_probe": {
+              "ms": 107.321788,
+              "cwnd": 57,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 25.158616,
+              "actual_mbit_s": 26.057136,
+              "probing": false,
+              "queued": 4
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 0.076882,
+            "start": {
+              "ms": -0.049585,
+              "cwnd": 2,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 1.28,
+              "actual_mbit_s": 1.28,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 107.811525,
+              "cwnd": 51,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 26.112,
+              "actual_mbit_s": 26.112,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 55.484422,
+              "cwnd": 18,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 6
+            },
+            "exit_probe": {
+              "ms": 114.017377,
+              "cwnd": 52,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 24.651848,
+              "actual_mbit_s": 24.651848,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.439129,
+            "start": {
+              "ms": -0.408888,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.21904,
+              "actual_mbit_s": 1.21904,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 84.102828,
+              "cwnd": 42,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 25.6,
+              "actual_mbit_s": 25.6,
+              "probing": true,
+              "queued": 8
+            },
+            "above_capacity": {
+              "ms": 57.278691,
+              "cwnd": 18,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 10.971424,
+              "actual_mbit_s": 10.971424,
+              "probing": true,
+              "queued": 5
+            },
+            "exit_probe": {
+              "ms": 106.408954,
+              "cwnd": 54,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 23.83448,
+              "actual_mbit_s": 24.228568,
+              "probing": false,
+              "queued": 3
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.074308,
+            "start": {
+              "ms": -0.047993,
+              "cwnd": 2,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 1.28,
+              "actual_mbit_s": 1.28,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 91.066304,
+              "cwnd": 56,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 35.84,
+              "actual_mbit_s": 35.84,
+              "probing": true,
+              "queued": 6
+            },
+            "above_capacity": {
+              "ms": 53.950456,
+              "cwnd": 16,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 10.24,
+              "actual_mbit_s": 10.24,
+              "probing": true,
+              "queued": 4
+            },
+            "exit_probe": {
+              "ms": 107.913081,
+              "cwnd": 64,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 30.340736,
+              "actual_mbit_s": 30.340736,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          }
+        ]
+      },
+      "fec-paced": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.067633,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 21.0,
+            "plan_mbit_s": 1.828568,
+            "actual_mbit_s": 1.828568,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 85.22959449999999,
+            "cwnd": 32.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 27.5,
+            "plan_mbit_s": 20.009192,
+            "actual_mbit_s": 20.009192,
+            "queued": 4.0
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 47.677802,
+            "cwnd": 14.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 21.0,
+            "plan_mbit_s": 11.317748,
+            "actual_mbit_s": 11.317748,
+            "queued": 0.0
+          },
+          "exit_probe": {
+            "n": 4,
+            "ms": 99.0963295,
+            "cwnd": 32.5,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 29.0,
+            "plan_mbit_s": 19.093736,
+            "actual_mbit_s": 19.382303999999998,
+            "queued": 3.5
+          },
+          "first_drop": {
+            "n": 0
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.105672,
+            "start": {
+              "ms": -0.076986,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.828568,
+              "actual_mbit_s": 1.828568,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 88.33077,
+              "cwnd": 37,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 23.229624,
+              "actual_mbit_s": 23.229624,
+              "probing": true,
+              "queued": 14
+            },
+            "above_capacity": {
+              "ms": 49.027095,
+              "cwnd": 16,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 12.8,
+              "actual_mbit_s": 12.8,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 117.946858,
+              "cwnd": 38,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 22.06896,
+              "actual_mbit_s": 22.06896,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 0.144126,
+            "start": {
+              "ms": -0.116903,
+              "cwnd": 2,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 1.745448,
+              "actual_mbit_s": 1.745448,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 111.931288,
+              "cwnd": 40,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 22.95172,
+              "actual_mbit_s": 22.95172,
+              "probing": true,
+              "queued": 0
+            },
+            "above_capacity": {
+              "ms": 48.736998,
+              "cwnd": 14,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 11.054544,
+              "actual_mbit_s": 11.054544,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 115.999857,
+              "cwnd": 40,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 30,
+              "plan_mbit_s": 22.186664,
+              "actual_mbit_s": 22.186664,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.08642,
+            "start": {
+              "ms": -0.05828,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.828568,
+              "actual_mbit_s": 1.828568,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 82.128419,
+              "cwnd": 27,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 28,
+              "plan_mbit_s": 16.457136,
+              "actual_mbit_s": 16.457136,
+              "probing": true,
+              "queued": 7
+            },
+            "above_capacity": {
+              "ms": 46.618606,
+              "cwnd": 14,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 11.580952,
+              "actual_mbit_s": 11.580952,
+              "probing": true,
+              "queued": 2
+            },
+            "exit_probe": {
+              "ms": 82.192802,
+              "cwnd": 27,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 15.889648,
+              "actual_mbit_s": 16.0,
+              "probing": false,
+              "queued": 12
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.077484,
+            "start": {
+              "ms": -0.049335,
+              "cwnd": 2,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 1.92,
+              "actual_mbit_s": 1.92,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 79.449018,
+              "cwnd": 24,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 24,
+              "plan_mbit_s": 17.066664,
+              "actual_mbit_s": 17.066664,
+              "probing": true,
+              "queued": 1
+            },
+            "above_capacity": {
+              "ms": 45.466771,
+              "cwnd": 12,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 10.24,
+              "actual_mbit_s": 10.24,
+              "probing": true,
+              "queued": 0
+            },
+            "exit_probe": {
+              "ms": 79.490177,
+              "cwnd": 26,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 16.118512,
+              "actual_mbit_s": 16.695648,
+              "probing": false,
+              "queued": 7
+            },
+            "first_drop": null
+          }
+        ]
+      },
+      "fec-paced-candidate": {
+        "summary": {
+          "start": {
+            "n": 4,
+            "ms": -0.0731975,
+            "cwnd": 2.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 21.0,
+            "plan_mbit_s": 1.828568,
+            "actual_mbit_s": 1.828568,
+            "queued": 0.0
+          },
+          "pre120_peak": {
+            "n": 4,
+            "ms": 90.3108465,
+            "cwnd": 43.5,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 23.0,
+            "plan_mbit_s": 30.608691999999998,
+            "actual_mbit_s": 30.608691999999998,
+            "queued": 11.5
+          },
+          "above_capacity": {
+            "n": 4,
+            "ms": 52.405809500000004,
+            "cwnd": 14.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 21.0,
+            "plan_mbit_s": 11.580952,
+            "actual_mbit_s": 11.580952,
+            "queued": 6.0
+          },
+          "exit_probe": {
+            "n": 4,
+            "ms": 109.085514,
+            "cwnd": 47.0,
+            "minimum_rtt_ms": 21.0,
+            "smoothed_rtt_ms": 29.0,
+            "plan_mbit_s": 26.666664,
+            "actual_mbit_s": 26.666664,
+            "queued": 0.0
+          },
+          "first_drop": {
+            "n": 0
+          }
+        },
+        "trials": [
+          {
+            "pair": 1,
+            "first_dispatch_lead_ms": 0.074818,
+            "start": {
+              "ms": -0.045659,
+              "cwnd": 2,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 20,
+              "plan_mbit_s": 1.92,
+              "actual_mbit_s": 1.92,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 90.598602,
+              "cwnd": 46,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 34.909088,
+              "actual_mbit_s": 34.909088,
+              "probing": true,
+              "queued": 24
+            },
+            "above_capacity": {
+              "ms": 53.062018,
+              "cwnd": 14,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 11.580952,
+              "actual_mbit_s": 11.580952,
+              "probing": true,
+              "queued": 7
+            },
+            "exit_probe": {
+              "ms": 113.752441,
+              "cwnd": 50,
+              "minimum_rtt_ms": 20,
+              "smoothed_rtt_ms": 27,
+              "plan_mbit_s": 30.814808,
+              "actual_mbit_s": 30.814808,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 2,
+            "first_dispatch_lead_ms": 1.5315,
+            "start": {
+              "ms": -1.502452,
+              "cwnd": 2,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 1.745448,
+              "actual_mbit_s": 1.745448,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 91.770757,
+              "cwnd": 46,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 33.391304,
+              "actual_mbit_s": 33.391304,
+              "probing": true,
+              "queued": 8
+            },
+            "above_capacity": {
+              "ms": 49.76224,
+              "cwnd": 14,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 22,
+              "plan_mbit_s": 11.054544,
+              "actual_mbit_s": 11.054544,
+              "probing": true,
+              "queued": 7
+            },
+            "exit_probe": {
+              "ms": 118.420989,
+              "cwnd": 50,
+              "minimum_rtt_ms": 22,
+              "smoothed_rtt_ms": 30,
+              "plan_mbit_s": 27.733328,
+              "actual_mbit_s": 27.733328,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 3,
+            "first_dispatch_lead_ms": 0.129338,
+            "start": {
+              "ms": -0.100161,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.828568,
+              "actual_mbit_s": 1.828568,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 86.440158,
+              "cwnd": 38,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 23,
+              "plan_mbit_s": 27.82608,
+              "actual_mbit_s": 27.82608,
+              "probing": true,
+              "queued": 5
+            },
+            "above_capacity": {
+              "ms": 52.55824,
+              "cwnd": 16,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 12.8,
+              "actual_mbit_s": 12.8,
+              "probing": true,
+              "queued": 5
+            },
+            "exit_probe": {
+              "ms": 102.071002,
+              "cwnd": 44,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 25.6,
+              "actual_mbit_s": 25.6,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          },
+          {
+            "pair": 4,
+            "first_dispatch_lead_ms": 0.074892,
+            "start": {
+              "ms": -0.046234,
+              "cwnd": 2,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 1.828568,
+              "actual_mbit_s": 1.828568,
+              "probing": true,
+              "queued": 0
+            },
+            "pre120_peak": {
+              "ms": 90.023091,
+              "cwnd": 41,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 25,
+              "plan_mbit_s": 27.648,
+              "actual_mbit_s": 27.648,
+              "probing": true,
+              "queued": 15
+            },
+            "above_capacity": {
+              "ms": 52.253379,
+              "cwnd": 14,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 21,
+              "plan_mbit_s": 11.580952,
+              "actual_mbit_s": 11.580952,
+              "probing": true,
+              "queued": 4
+            },
+            "exit_probe": {
+              "ms": 104.418587,
+              "cwnd": 44,
+              "minimum_rtt_ms": 21,
+              "smoothed_rtt_ms": 29,
+              "plan_mbit_s": 25.6,
+              "actual_mbit_s": 25.6,
+              "probing": false,
+              "queued": 0
+            },
+            "first_drop": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1838 @@
+{
+  "growth-shared-2097152": {
+    "verified_transfers": 40,
+    "binaries": {
+      "native": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-rto-probe/postpull-release/bin/netz-kcp-native-peer",
+        "sha256": "f418715d7bafe0fec685ba8634c0ab1560b448d6c72b2dec81a8dc5329699bea"
+      },
+      "quic": {
+        "path": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+        "sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53"
+      },
+      "candidate": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/growth-isolated-release/bin/netz-kcp-native-peer",
+        "sha256": "26284e997d9f5a76a127840e6e61e0d5931281ac9eb54d7b29e521d9ec020246"
+      }
+    },
+    "rows": [
+      {
+        "size": 2097152,
+        "label": "plain-paced",
+        "mbps": {
+          "baseline": 8.906999973595884,
+          "candidate": 8.77159273148628,
+          "paired_ratio": {
+            "ratio": 0.9852131127755093,
+            "ci95": [
+              0.945924677849258,
+              0.9924810819399565
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.116798,
+          "candidate": 0.11213699999999999,
+          "paired_ratio": {
+            "ratio": 0.9847944270859827,
+            "ci95": [
+              0.9377816291161178,
+              1.0596462222372185
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 2261304.0,
+          "candidate": 2259274.0,
+          "paired_ratio": {
+            "ratio": 0.999241639489681,
+            "ci95": [
+              0.9986228812154366,
+              0.9998607989521475
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8294.0,
+          "candidate": 8294.0,
+          "paired_ratio": {
+            "ratio": 0.9995179561060055,
+            "ci95": [
+              0.9980741454020221,
+              1.0024166263895602
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 53.186989,
+              "candidate": 73.444244,
+              "paired_difference": {
+                "delta": 17.4217945,
+                "ci95": [
+                  15.303639999999994,
+                  32.6637065
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 26.438601499999997,
+              "candidate": 15.283788000000001,
+              "paired_difference": {
+                "delta": -11.0015745,
+                "ci95": [
+                  -19.0272415,
+                  -2.8164500000000015
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.5,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": -0.5,
+                "ci95": [
+                  -2.0,
+                  1.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 49.0544,
+              "candidate": 62.8424115,
+              "paired_difference": {
+                "delta": 9.1826,
+                "ci95": [
+                  -0.4735999999999976,
+                  76.36857
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 31.243796,
+              "candidate": 24.793931,
+              "paired_difference": {
+                "delta": -6.405687,
+                "ci95": [
+                  -7.527172999999998,
+                  -2.234265999999998
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 8.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": 1.0,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.9685328860645357,
+            "ci95": [
+              0.9628091578811221,
+              0.9775334265240606
+            ]
+          },
+          "candidate": {
+            "ratio": 0.9514046693548235,
+            "ci95": [
+              0.9183061828061627,
+              0.960484363263173
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "fec-paced",
+        "mbps": {
+          "baseline": 8.706312291315736,
+          "candidate": 8.64557537979088,
+          "paired_ratio": {
+            "ratio": 0.9916964083639181,
+            "ci95": [
+              0.9861685089446799,
+              1.0103526539256094
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.12042399999999999,
+          "candidate": 0.1230205,
+          "paired_ratio": {
+            "ratio": 1.0209815361110541,
+            "ci95": [
+              0.9302160623454199,
+              1.0827472731615404
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 2312979.5,
+          "candidate": 2311677.5,
+          "paired_ratio": {
+            "ratio": 0.9999951568592667,
+            "ci95": [
+              0.9977137212193141,
+              1.001136594399469
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8320.0,
+          "candidate": 8324.0,
+          "paired_ratio": {
+            "ratio": 1.0002407318247473,
+            "ci95": [
+              0.9985597695631301,
+              1.0014423076923078
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 46.8430025,
+              "candidate": 61.764010999999996,
+              "paired_difference": {
+                "delta": 16.733933999999998,
+                "ci95": [
+                  11.803868999999999,
+                  23.249954000000002
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 19.923538,
+              "candidate": 21.384818000000003,
+              "paired_difference": {
+                "delta": 0.9451625000000021,
+                "ci95": [
+                  -6.142686999999999,
+                  6.132922000000001
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 8.5,
+              "candidate": 8.0,
+              "paired_difference": {
+                "delta": -0.5,
+                "ci95": [
+                  -1.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 64.27617000000001,
+              "candidate": 60.3030165,
+              "paired_difference": {
+                "delta": 0.8515409999999974,
+                "ci95": [
+                  -28.571627,
+                  3.400644
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 26.610599999999998,
+              "candidate": 26.4799825,
+              "paired_difference": {
+                "delta": -0.8047595000000012,
+                "ci95": [
+                  -2.688098,
+                  0.8318689999999975
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.5
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.9482051773280248,
+            "ci95": [
+              0.9380141152069871,
+              0.9514905248668944
+            ]
+          },
+          "candidate": {
+            "ratio": 0.9403307680174868,
+            "ci95": [
+              0.9340035359959457,
+              0.9490522652302794
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "quic-control",
+        "mbps": {
+          "baseline": 9.198912859154838,
+          "candidate": 9.198912859154838,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.19273349999999997,
+          "candidate": 0.19273349999999997,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 2229953.0,
+          "candidate": 2229953.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 7388.0,
+          "candidate": 7388.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 9.5,
+          "candidate": 9.5,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 29.946928,
+              "candidate": 29.946928,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 48.9624465,
+              "candidate": 48.9624465,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "shared_link": {
+      "plain-paced": {
+        "throughput": {
+          "ratio": 0.9852131127755093,
+          "ci95": [
+            0.9459246778492583,
+            0.9924810819399564
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "fec-paced": {
+        "throughput": {
+          "ratio": 0.9916964083639181,
+          "ci95": [
+            0.9861685089446798,
+            1.0103526539256094
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    }
+  },
+  "growth-duplex-2097152": {
+    "verified_transfers": 40,
+    "binaries": {
+      "native": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-rto-probe/postpull-release/bin/netz-kcp-native-peer",
+        "sha256": "f418715d7bafe0fec685ba8634c0ab1560b448d6c72b2dec81a8dc5329699bea"
+      },
+      "quic": {
+        "path": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+        "sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53"
+      },
+      "candidate": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/growth-isolated-release/bin/netz-kcp-native-peer",
+        "sha256": "26284e997d9f5a76a127840e6e61e0d5931281ac9eb54d7b29e521d9ec020246"
+      }
+    },
+    "rows": [
+      {
+        "size": 2097152,
+        "label": "plain-paced",
+        "mbps": {
+          "baseline": 9.115401384405146,
+          "candidate": 9.001461086686692,
+          "paired_ratio": {
+            "ratio": 0.987968190785987,
+            "ci95": [
+              0.985452736639693,
+              0.9962940988048488
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.1146975,
+          "candidate": 0.10456099999999999,
+          "paired_ratio": {
+            "ratio": 0.9201066004400085,
+            "ci95": [
+              0.8911061233078489,
+              1.0517262013994717
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 2270007.5,
+          "candidate": 2266597.0,
+          "paired_ratio": {
+            "ratio": 0.9982393243206965,
+            "ci95": [
+              0.9929679300495707,
+              1.0020294472800333
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8376.0,
+          "candidate": 8346.0,
+          "paired_ratio": {
+            "ratio": 0.9978486044847601,
+            "ci95": [
+              0.99236276849642,
+              1.0
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 4.5,
+          "candidate": 1.0,
+          "paired_ratio": {
+            "ratio": 0.25,
+            "ci95": [
+              0.0625,
+              1.0
+            ]
+          }
+        },
+        "drops": {
+          "baseline": 4.5,
+          "candidate": 1.0,
+          "paired_ratio": {
+            "ratio": 0.25,
+            "ci95": [
+              0.0625,
+              1.0
+            ]
+          }
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 40.0525195,
+              "candidate": 58.865734,
+              "paired_difference": {
+                "delta": 20.095872,
+                "ci95": [
+                  15.501728,
+                  27.272222999999997
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.010048
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 7.0,
+              "candidate": 7.5,
+              "paired_difference": {
+                "delta": 1.0,
+                "ci95": [
+                  -1.5,
+                  2.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 22.2087195,
+              "candidate": 23.1812325,
+              "paired_difference": {
+                "delta": 1.014553499999998,
+                "ci95": [
+                  -2.219418000000001,
+                  2.4844459999999984
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 5.0,
+              "candidate": 5.0,
+              "paired_difference": {
+                "delta": -0.5,
+                "ci95": [
+                  -1.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.956787350545131,
+            "ci95": [
+              0.948132634248506,
+              0.9586550282325974
+            ]
+          },
+          "candidate": {
+            "ratio": 0.9452356074167365,
+            "ci95": [
+              0.9432185173478751,
+              0.9502595015397862
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "fec-paced",
+        "mbps": {
+          "baseline": 8.819965767867023,
+          "candidate": 8.839731617387926,
+          "paired_ratio": {
+            "ratio": 0.997096572714685,
+            "ci95": [
+              0.9826431051223438,
+              1.0220354054188936
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.128666,
+          "candidate": 0.11942,
+          "paired_ratio": {
+            "ratio": 0.968220958193972,
+            "ci95": [
+              0.8669179155677802,
+              1.1205829669434946
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 2345815.5,
+          "candidate": 2336246.5,
+          "paired_ratio": {
+            "ratio": 0.9945355807399109,
+            "ci95": [
+              0.9874250083705204,
+              1.0065953541308843
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8336.0,
+          "candidate": 8364.0,
+          "paired_ratio": {
+            "ratio": 1.0004777830864788,
+            "ci95": [
+              0.9928808732795443,
+              1.0091566265060241
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 2.5,
+          "candidate": 1.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 4.0,
+          "candidate": 1.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 32.9555835,
+              "candidate": 48.211073999999996,
+              "paired_difference": {
+                "delta": 15.255490499999997,
+                "ci95": [
+                  12.760207999999999,
+                  17.343458
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  -0.022585,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.5,
+              "candidate": 8.5,
+              "paired_difference": {
+                "delta": -1.5,
+                "ci95": [
+                  -3.0,
+                  1.5
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 19.2576515,
+              "candidate": 19.385915500000003,
+              "paired_difference": {
+                "delta": 2.530006,
+                "ci95": [
+                  -13.576186999999997,
+                  21.046848
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 5.0,
+              "candidate": 5.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.9284091105043271,
+            "ci95": [
+              0.9085782025555582,
+              0.9497378536522748
+            ]
+          },
+          "candidate": {
+            "ratio": 0.9294620435921396,
+            "ci95": [
+              0.9249811106713803,
+              0.9332533535651013
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "quic-control",
+        "mbps": {
+          "baseline": 9.5273021351004,
+          "candidate": 9.5273021351004,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.15748849999999998,
+          "candidate": 0.15748849999999998,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 2259141.5,
+          "candidate": 2259141.5,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 7204.0,
+          "candidate": 7204.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 30.0,
+          "candidate": 30.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 14.229458000000001,
+              "candidate": 14.229458000000001,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 7.5,
+              "candidate": 7.5,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 5.0,
+              "candidate": 5.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "shared_link": {
+      "plain-paced": {
+        "throughput": {
+          "ratio": 0.987968190785987,
+          "ci95": [
+            0.985452736639693,
+            0.9962940988048488
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "fec-paced": {
+        "throughput": {
+          "ratio": 0.997096572714685,
+          "ci95": [
+            0.9826431051223438,
+            1.0220354054188936
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    }
+  },
+  "growth-shared-524288": {
+    "verified_transfers": 40,
+    "binaries": {
+      "native": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-rto-probe/postpull-release/bin/netz-kcp-native-peer",
+        "sha256": "f418715d7bafe0fec685ba8634c0ab1560b448d6c72b2dec81a8dc5329699bea"
+      },
+      "quic": {
+        "path": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+        "sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53"
+      },
+      "candidate": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/growth-isolated-release/bin/netz-kcp-native-peer",
+        "sha256": "26284e997d9f5a76a127840e6e61e0d5931281ac9eb54d7b29e521d9ec020246"
+      }
+    },
+    "rows": [
+      {
+        "size": 524288,
+        "label": "plain-paced",
+        "mbps": {
+          "baseline": 8.026385489888963,
+          "candidate": 7.7366556947948855,
+          "paired_ratio": {
+            "ratio": 0.9641673532565453,
+            "ci95": [
+              0.9504402104696386,
+              0.9774959564371604
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.033173,
+          "candidate": 0.035767,
+          "paired_ratio": {
+            "ratio": 1.0642533247437387,
+            "ci95": [
+              0.9889488489580345,
+              1.1034397731475774
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 566682.5,
+          "candidate": 567155.0,
+          "paired_ratio": {
+            "ratio": 0.9998152077926004,
+            "ci95": [
+              0.9986412563966826,
+              1.0011736053509346
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8152.0,
+          "candidate": 8104.0,
+          "paired_ratio": {
+            "ratio": 0.9948478900883219,
+            "ci95": [
+              0.9906908378245958,
+              0.999015263417036
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 48.97622,
+              "candidate": 68.2383395,
+              "paired_difference": {
+                "delta": 18.9314515,
+                "ci95": [
+                  12.468398999999991,
+                  25.547904999999993
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 25.474214,
+              "candidate": 16.560535,
+              "paired_difference": {
+                "delta": -9.4310475,
+                "ci95": [
+                  -12.520571,
+                  -3.094164000000003
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  -1.0,
+                  1.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 10.326799999999999,
+              "candidate": 11.674638999999999,
+              "paired_difference": {
+                "delta": 0.8139690000000002,
+                "ci95": [
+                  -1.5194600000000005,
+                  3.3882689999999993
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 20.0699625,
+              "candidate": 16.390742000000003,
+              "paired_difference": {
+                "delta": -3.517002999999999,
+                "ci95": [
+                  -6.430861,
+                  -1.0303240000000002
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 7.0,
+              "candidate": 8.0,
+              "paired_difference": {
+                "delta": 0.5,
+                "ci95": [
+                  0.0,
+                  2.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.9342830647006355,
+            "ci95": [
+              0.9264041503740569,
+              0.9510485838364671
+            ]
+          },
+          "candidate": {
+            "ratio": 0.9063858545410177,
+            "ci95": [
+              0.8927770053959948,
+              0.9141986743643419
+            ]
+          }
+        }
+      },
+      {
+        "size": 524288,
+        "label": "fec-paced",
+        "mbps": {
+          "baseline": 7.735715024650014,
+          "candidate": 7.411220678596595,
+          "paired_ratio": {
+            "ratio": 0.9568909900537312,
+            "ci95": [
+              0.9450940279886809,
+              0.9688789553057364
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.037151,
+          "candidate": 0.040794,
+          "paired_ratio": {
+            "ratio": 1.0787857357779767,
+            "ci95": [
+              1.0000468460871805,
+              1.2329577381480497
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 600960.0,
+          "candidate": 600942.0,
+          "paired_ratio": {
+            "ratio": 1.000182995101611,
+            "ci95": [
+              0.9964319763195422,
+              1.0014009596573652
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8172.0,
+          "candidate": 8170.0,
+          "paired_ratio": {
+            "ratio": 0.9995100444481926,
+            "ci95": [
+              0.9946341463414634,
+              1.003428011753183
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 43.6269125,
+              "candidate": 60.456447999999995,
+              "paired_difference": {
+                "delta": 16.818228499999996,
+                "ci95": [
+                  11.759413000000002,
+                  19.475879
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 24.421056,
+              "candidate": 23.754776,
+              "paired_difference": {
+                "delta": -0.584643999999999,
+                "ci95": [
+                  -2.0965060000000015,
+                  7.5893429999999995
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 8.0,
+              "paired_difference": {
+                "delta": -1.0,
+                "ci95": [
+                  -2.0,
+                  -1.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 11.713731,
+              "candidate": 16.6600335,
+              "paired_difference": {
+                "delta": 3.539664,
+                "ci95": [
+                  -0.8391509999999993,
+                  14.573104
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 15.611244,
+              "candidate": 17.420745500000002,
+              "paired_difference": {
+                "delta": 1.4568255000000008,
+                "ci95": [
+                  -0.03458399999999884,
+                  3.0191849999999985
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": -0.5,
+                "ci95": [
+                  -1.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.9033201223112146,
+            "ci95": [
+              0.8923644713732756,
+              0.9141597059763144
+            ]
+          },
+          "candidate": {
+            "ratio": 0.8622257313854296,
+            "ci95": [
+              0.8457056296030666,
+              0.8823000804546518
+            ]
+          }
+        }
+      },
+      {
+        "size": 524288,
+        "label": "quic-control",
+        "mbps": {
+          "baseline": 8.586943917384286,
+          "candidate": 8.586943917384286,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.047836000000000004,
+          "candidate": 0.047836000000000004,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 553738.0,
+          "candidate": 553738.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 6944.0,
+          "candidate": 6944.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 26.4858025,
+              "candidate": 26.4858025,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 7.841200000000001,
+              "candidate": 7.841200000000001,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 7.5,
+              "candidate": 7.5,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "shared_link": {
+      "plain-paced": {
+        "throughput": {
+          "ratio": 0.9641673532565453,
+          "ci95": [
+            0.9504402104696386,
+            0.9774959564371604
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "fec-paced": {
+        "throughput": {
+          "ratio": 0.9568909900537311,
+          "ci95": [
+            0.9450940279886809,
+            0.9688789553057364
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    }
+  },
+  "growth-duplex-524288": {
+    "verified_transfers": 40,
+    "binaries": {
+      "native": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-rto-probe/postpull-release/bin/netz-kcp-native-peer",
+        "sha256": "f418715d7bafe0fec685ba8634c0ab1560b448d6c72b2dec81a8dc5329699bea"
+      },
+      "quic": {
+        "path": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+        "sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53"
+      },
+      "candidate": {
+        "path": "/nav_env/project-z/netz/zig-out/kcp-startup-trace/growth-isolated-release/bin/netz-kcp-native-peer",
+        "sha256": "26284e997d9f5a76a127840e6e61e0d5931281ac9eb54d7b29e521d9ec020246"
+      }
+    },
+    "rows": [
+      {
+        "size": 524288,
+        "label": "plain-paced",
+        "mbps": {
+          "baseline": 8.075634856489174,
+          "candidate": 8.046429806972762,
+          "paired_ratio": {
+            "ratio": 0.9912109237216474,
+            "ci95": [
+              0.974316217851826,
+              1.027676539631017
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.0367475,
+          "candidate": 0.035669,
+          "paired_ratio": {
+            "ratio": 0.938911514252008,
+            "ci95": [
+              0.8814314688300598,
+              1.0721681347550611
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 577748.5,
+          "candidate": 567120.0,
+          "paired_ratio": {
+            "ratio": 0.980967961067521,
+            "ci95": [
+              0.9781583326866199,
+              1.0013951626131696
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8196.0,
+          "candidate": 8112.0,
+          "paired_ratio": {
+            "ratio": 0.9895173086299366,
+            "ci95": [
+              0.988780487804878,
+              0.9936461388074291
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 8.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 8.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 39.908322,
+              "candidate": 60.6231595,
+              "paired_difference": {
+                "delta": 19.8543205,
+                "ci95": [
+                  15.738625999999996,
+                  26.359421999999995
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 7.0,
+              "candidate": 7.5,
+              "paired_difference": {
+                "delta": 1.0,
+                "ci95": [
+                  -2.0,
+                  3.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 20.307704,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": -19.8936045,
+                "ci95": [
+                  -28.48153,
+                  0.0
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 6.0,
+              "candidate": 5.5,
+              "paired_difference": {
+                "delta": -0.5,
+                "ci95": [
+                  -1.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.9031530770516368,
+            "ci95": [
+              0.8821370529828657,
+              0.9466009053841306
+            ]
+          },
+          "candidate": {
+            "ratio": 0.905905632074518,
+            "ci95": [
+              0.891310590434816,
+              0.9182313493493879
+            ]
+          }
+        }
+      },
+      {
+        "size": 524288,
+        "label": "fec-paced",
+        "mbps": {
+          "baseline": 7.956009297258511,
+          "candidate": 7.734006566415399,
+          "paired_ratio": {
+            "ratio": 0.9772019620649505,
+            "ci95": [
+              0.9648999731645463,
+              1.0270111330556937
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.040008999999999996,
+          "candidate": 0.0360515,
+          "paired_ratio": {
+            "ratio": 0.9333631757731319,
+            "ci95": [
+              0.8681096899518151,
+              1.0644663192433894
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 608774.5,
+          "candidate": 605891.5,
+          "paired_ratio": {
+            "ratio": 0.9912753557480076,
+            "ci95": [
+              0.9589174173578316,
+              1.0045119158959153
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 8152.0,
+          "candidate": 8138.0,
+          "paired_ratio": {
+            "ratio": 0.997545409916544,
+            "ci95": [
+              0.989815712900097,
+              0.9990186457311089
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 33.428357500000004,
+              "candidate": 49.617821500000005,
+              "paired_difference": {
+                "delta": 15.951539000000004,
+                "ci95": [
+                  14.290380999999996,
+                  17.351694000000002
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 8.5,
+              "candidate": 8.5,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  -1.0,
+                  1.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  -17.212728,
+                  0.0
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 5.0,
+              "candidate": 6.0,
+              "paired_difference": {
+                "delta": 0.5,
+                "ci95": [
+                  -1.0,
+                  2.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "baseline": {
+            "ratio": 0.8915555126252557,
+            "ci95": [
+              0.864162200580677,
+              0.8999025870768003
+            ]
+          },
+          "candidate": {
+            "ratio": 0.8696452526614223,
+            "ci95": [
+              0.8633865098503822,
+              0.8848945174760138
+            ]
+          }
+        }
+      },
+      {
+        "size": 524288,
+        "label": "quic-control",
+        "mbps": {
+          "baseline": 8.875768105785607,
+          "candidate": 8.875768105785607,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "cpu_s": {
+          "baseline": 0.0455005,
+          "candidate": 0.0455005,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "wire_bytes": {
+          "baseline": 600689.5,
+          "candidate": 600689.5,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "baseline": 7228.0,
+          "candidate": 7228.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "retries": {
+          "baseline": 0.0,
+          "candidate": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "baseline": 32.0,
+          "candidate": 32.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "baseline": 15.729436,
+              "candidate": 15.729436,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 9.0,
+              "candidate": 9.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "baseline": 0.0,
+              "candidate": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "baseline": 6.0,
+              "candidate": 6.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "shared_link": {
+      "plain-paced": {
+        "throughput": {
+          "ratio": 0.9912109237216475,
+          "ci95": [
+            0.974316217851826,
+            1.027676539631017
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "fec-paced": {
+        "throughput": {
+          "ratio": 0.9772019620649505,
+          "ci95": [
+            0.9648999731645463,
+            1.0270111330556937
+          ]
+        },
+        "forward_share": {
+          "ratio": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    }
+  }
+}

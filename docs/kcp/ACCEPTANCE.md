@@ -1378,3 +1378,15 @@ coexists with a plain throughput loss. The candidate was withdrawn
 and the exact runtime and fixture patch is retained. Startup rate,
 pacing costs, contention and the other accepted gates remain open.
 [Audited wire-burst results](../evidence/kcp_leadership/2026-12-21/wire-burst/README.md)
+
+## Paced ACK growth and isolated FEC reservation (2026-12-21)
+
+The startup controls add 320 audited real UDP transfers. Each narrow
+plain duplex trace still probes at its first admission drop. One
+segment per advancing ACK lowers duplex plain retries and shared
+plain ACK wait, with higher startup idle and shared short-transfer
+throughput losses. The ten-MTU FEC control's real-outage throughput
+interval crosses parity, while CPU rises 6.9%. Both alternatives
+remain experimental. Startup, pacing, rate10 parity and the original
+functionality and resource gates remain open.
+[Source-isolated trace and paired audits](../evidence/kcp_leadership/2026-12-21/startup-growth/README.md)

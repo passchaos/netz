@@ -20,6 +20,23 @@ first retry. Separate local admission delay from forward queue feedback
 before another startup-rate policy. Keep both layouts, short/long transfers,
 FEC modes and the complete original acceptance scope.
 
+## Pace one additional segment per advancing ACK (2026-12-21)
+
+Buffered two-MTU traces show plain duplex probing at 46–51 Mbit/s
+with smoothed RTT 21–22 ms at the first forward drop. Limiting
+paced probe growth to one segment per advancing ACK lowers the
+2 MiB duplex plain retry median from 4.5 to 1 but adds 15–20 ms
+of initial idle across the long profiles. Shared 512 KiB goodput
+drops 3.6% plain and 4.3% FEC. Ten-MTU FEC reservation alone
+has a crossing outage throughput interval and a 6.9% CPU cost.
+Both controls remain archived and the production candidates are withdrawn.
+[Source-isolated trace and paired audits](../evidence/kcp_leadership/2026-12-21/startup-growth/README.md)
+
+Use the rate-accounting and departure measurements to separate
+pacing admission delay from RTT before changing startup credit again.
+Retain the real forward outage as a check of FEC recovery and of
+the pacing queue during retransmission.
+
 ## Separate wire bursts from FEC reservation (2026-12-21)
 
 Two MTUs reduces the shared 2 MiB later ingress count p95 to 3

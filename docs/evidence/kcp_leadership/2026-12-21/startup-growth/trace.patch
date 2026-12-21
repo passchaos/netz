@@ -1,0 +1,42 @@
+--- a/src/kcp/runtime/pacing/mod.zig
++++ b/src/kcp/runtime/pacing/mod.zig
+@@ -1,6 +1,7 @@
+ //! Per-peer paced admission and actual-send accounting without held-lock sleeps.
+ const std = @import("std");
+ const types = @import("../types.zig");
++const trace = @import("trace.zig");
+ const crypto = @import("../../crypto/wire.zig");
+ pub const fec = @import("fec.zig");
+ pub const Config = @import("config.zig").Config;
+@@ -47,6 +48,7 @@
+     state.rate_rtt_ns = inputs.rtt_ns;
+     state.rate_limit = inputs.limit;
+     state.rate_mtu = inputs.mtu;
++    trace.record(peer, .rate, types.nowNs(peer.owner.io), 0);
+     state.rate_cached = true;
+     return value;
+ }
+@@ -65,6 +67,7 @@
+ }
+ pub fn deinit(peer: anytype) void {
+     if (peer.pacer) |state| {
++        if (!peer.server) trace.dump();
+         @import("scheduler.zig").remove(peer);
+         state.deinit();
+         peer.owner.allocator.destroy(state);
+@@ -115,6 +118,7 @@
+             return;
+         };
+         state.commitDirect(cost, now);
++        trace.record(peer, .direct, now, cost);
+         return;
+     }
+     if (!state.fec_admitted and !state.permit(1, now, delay(peer))) return error.PacingDeferred;
+@@ -170,6 +174,7 @@
+         state.waiting_key = false;
+         now = types.nowNs(peer.owner.io);
+         state.actual.last_ns = @max(state.actual.last_ns, now);
++        trace.record(peer, .drain, now, cost);
+         state.consume(cost);
+     }
+ }
