@@ -1,0 +1,6 @@
+1/5 segment_queue.test_0...OK
+2/5 segment_queue_test.test.segment queue preserves order through prefix removal insert and reuse...OK
+3/5 segment_queue_test.test.segment queue reuses a sliding window without further allocations...OK
+4/5 segment_queue_test.test.segment queue growth failure preserves its live slice and ownership...OK
+5/5 segment_queue_test.test.segment queue agrees with an independent list under mixed operations...OK
+All 5 tests passed.

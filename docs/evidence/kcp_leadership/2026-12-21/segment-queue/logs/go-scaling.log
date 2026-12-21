@@ -1,0 +1,10 @@
+usage: run.py [-h] --output OUTPUT [--counts COUNTS [COUNTS ...]]
+              [--payloads PAYLOADS [PAYLOADS ...]]
+              [--fec {off,on} [{off,on} ...]] [--pairs PAIRS]
+              [--iterations ITERATIONS]
+              [--native-fec-policy GROUP_MS RETAINED_MS MIN_DATA GAP_MS]
+              [--native-pacing-rate NATIVE_PACING_RATE]
+              [--native-startup INITIAL_WINDOW SLOW_START_THRESHOLD]
+              [--cpus CPUS CPUS] [--executors EXECUTORS]
+              native reference
+run.py: error: nonexecutable binary /nav_env/project-z/netz/zig-out/bin/kcp-go-scaling-baseline

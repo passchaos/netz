@@ -1,0 +1,34 @@
+test-kcp
++- run test w
+FEC group=151 data=10 parity_mask=7 delivered_before_seal=false
+FEC recovery: groups=1 data=10 parity=3 duplicate_pushes=0
+FEC group=152 data=5 parity_mask=0 delivered_before_seal=true
+FEC group=153 data=5 parity_mask=0 delivered_before_seal=true
+FEC recovery: groups=2 data=10 parity=0 duplicate_pushes=0
+failed command: ./.zig-cache/o/6448f78ca74d529ee768187f4c67068c/test --cache-dir=./.zig-cache --seed=0xd6eb0720 --listen=-
+
+debug(zio): Spawning thread 0
+Authenticated KCP + FEC echo verified: hello over authenticated KCP
+debug(zio): Removing thread 0
+Build Summary: 12/12 steps succeeded; 435/435 tests passed
+test-kcp success
++- run test 435 pass (435 total) 7s MaxRSS:25M
+   +- compile test Debug native cached 62ms MaxRSS:40M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 23ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 20ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+run-kcp-echo success
++- run exe netz-kcp-echo success 60ms
+   +- compile exe netz-kcp-echo Debug native cached 90ms MaxRSS:40M
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options (reused)

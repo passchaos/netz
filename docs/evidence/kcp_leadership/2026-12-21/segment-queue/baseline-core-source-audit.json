@@ -1,0 +1,7 @@
+[
+  {
+    "manifest": "docs/evidence/kcp_leadership/2026-12-21/segment-queue/baseline-core.manifest.json",
+    "binary_sha256": "744943365026d8a18547d73d9680d7b6ae9512e1a6aa0346fb460583e67961a8",
+    "verified_runtime_sources": 183
+  }
+]

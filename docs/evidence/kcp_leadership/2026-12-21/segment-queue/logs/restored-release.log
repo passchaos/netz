@@ -1,0 +1,35 @@
+test-kcp
++- run test w
+FEC group=89 data=10 parity_mask=7 delivered_before_seal=false
+FEC recovery: groups=1 data=10 parity=3 duplicate_pushes=0
+FEC group=90 data=5 parity_mask=0 delivered_before_seal=true
+FEC group=91 data=5 parity_mask=0 delivered_before_seal=true
+FEC recovery: groups=2 data=10 parity=0 duplicate_pushes=0
+failed command: ./.zig-cache/o/2ba7975c6ff581572653347691a977d4/test --cache-dir=./.zig-cache --seed=0x6fcad08e --listen=-
+
+Build Summary: 13/13 steps succeeded; 434/434 tests passed
+test-kcp success
++- run test 430 pass (430 total) 4s MaxRSS:19M
+   +- compile test ReleaseFast native success 4m MaxRSS:1G
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 8ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 9ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options cached
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 78ms MaxRSS:18M
+   +- compile test ReleaseFast native success 22s MaxRSS:746M
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)

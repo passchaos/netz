@@ -1,5 +1,26 @@
 # KCP goal continuation
 
+## Withdraw the four-queue segment retirement prototype (2026-12-21)
+
+Production stays at `6d0db6f682`. Lazy contiguous prefix reclamation passes
+435 Debug and 439 ReleaseFast/official-C tests and makes single-segment
+retirement about 26 times faster. Plain/no-congestion bulk gains 13.7% with
+3.9% less CPU, but the 24-row native scaling matrix has no proven throughput
+wins and retains N256/plain throughput loss, N64/plain p99 cost and eight
+higher-RSS intervals. Sixteen-pair throughput/tail repeats cross parity;
+N256 RSS remains 2.4% higher in all 16 pairs. The prototype is withdrawn;
+all 1,792 transport trials, original failures and source snapshots remain
+retained. Restoration passes 430 Debug and 434 ReleaseFast/official-C tests
+and authenticated FEC echo.
+[Queue experiment and raw evidence](../evidence/kcp_leadership/2026-12-21/segment-queue/README.md)
+
+The new current-source official ikcp comparison has 14 crossing intervals.
+The rejected candidate's stock-Go matrices retain 31/32 scaling and 11/12 bulk
+proven wins; they do not qualify a new production default. Next isolate
+transmitted-segment retirement and allocation growth/remapping, while keeping
+official core leadership, stock-Go small-message tails/wire, broader
+bottleneck/service and production lifecycle/security/resource gates open.
+
 ## Preserve pacing credit through rate changes and drained queues (2026-12-21)
 
 Derived-rate changes now settle elapsed time at the prior rates. Queue drain

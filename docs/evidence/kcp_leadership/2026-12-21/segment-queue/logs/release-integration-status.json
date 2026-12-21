@@ -1,0 +1,7 @@
+{
+  "status": "stopped_after_compile_error",
+  "roots": [
+    640937
+  ],
+  "reason": "Missing clearRetainingCapacity interface; fixed before a clean verification build."
+}

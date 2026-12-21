@@ -1,0 +1,15 @@
+interop-kcp
++- run test
+   +- compile test ReleaseFast native 1 errors
+src/kcp/session.zig:160:15: error: no field or member function named 'clearRetainingCapacity' in 'kcp.segment_queue.Queue(kcp.state.Segment)'
+        staged.clearRetainingCapacity();
+        ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+src/kcp/segment_queue.zig:5:12: note: struct declared here
+    return struct {
+           ^~~~~~
+referenced by:
+    run: tools/interop/kcp/interop_test.zig:53:24
+    runPolicies: tools/interop/kcp/interop_test.zig:107:73
+    1 reference(s) hidden; use '-freference-trace=3' to see all references
+error: 1 compilation errors
+failed command: /nav_env/Temp/zig-aarch64-linux-0.16.0/zig test -cflags -std=c99 -fno-sanitize=undefined -- /nav_env/project-z/netz-rate-accounting-base-20261221/tools/interop/kcp/reference/ikcp.c /nav_env/project-z/netz-rate-accounting-base-20261221/tools/interop/kcp/reference_bridge.c -OReleaseFast --dep netz -Mroot=/nav_env/project-z/netz-rate-accounting-base-20261221/tools/interop/kcp/interop_test.zig -OReleaseFast --dep vail --dep vort --dep zio --dep kron --dep regexz --dep webpkiz -Mnetz=/nav_env/project-z/netz-rate-accounting-base-20261221/src/root.zig -cflags -- /nav_env/project-z/vail/src/crypto/ec/p256_field_mul_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_field_square_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_point_double_alt_arm64.S /nav_env/project-z/vail/src/crypto/ec/p256_point_mixed_add_alt_arm64.S .zig-cache/o/313e5f84ffa6cb0526f80492b18da8fa/ed25519_scalarmulbase_alt_arm64.S .zig-cache/o/313e5f84ffa6cb0526f80492b18da8fa/ed25519_scalarmuldouble_alt_arm64.S -OReleaseFast --dep vort -Mvail=/nav_env/project-z/vail/src/root.zig .zig-cache/o/acaf995c5456238870fa4e60981b83be/vort-br-record-optimal.o .zig-cache/o/3721d9fba8fa8589e89cf7be9dfd1f50/vort-zstd-huffman-x2.o -OReleaseFast -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d -I .zig-cache/o/2fb5824d4233e9fe32370ab196a5b16d --dep vail_archive_crypto -Mvort=/nav_env/project-z/vort/src/root.zig -OReleaseFast --dep zio_build_options -Mzio=/nav_env/project-z/netz-rate-accounting-base-20261221/zig-pkg/zio-0.19.1-xHbVVBJ1LADvnDEO38bIpqardZa0Mf-A5AscjQKRYcou/src/zio.zig -OReleaseFast -Mkron=/nav_env/project-z/kron/src/root.zig -OReleaseFast -Mregexz=/nav_env/project-z/regexz/src/root.zig -OReleaseFast -Mwebpkiz=/nav_env/project-z/webpkiz/src/root.zig -OReleaseFast -Mvail_archive_crypto=/nav_env/project-z/vail/archive_crypto/src/root.zig -Mzio_build_options=.zig-cache/c/320401b06d5c6c293b0e48afbc96afbe/options.zig -lc --cache-dir .zig-cache --global-cache-dir /home/passchaos/.cache/zig --name test --zig-lib-dir /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/ --listen=-

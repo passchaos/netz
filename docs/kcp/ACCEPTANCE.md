@@ -11,6 +11,17 @@ other representative KCP implementations should be assessed when extending
 the comparison coverage. QUIC is an optional additional reliable-transport
 reference. Beating QUIC is not a completion requirement for this goal.
 
+The 2026-12-21 segment-queue experiment is withdrawn. It passes 435 Debug and
+439 ReleaseFast/official-C tests and retains 1,792 verified transport trials,
+but its plain bulk gain does not remove native scaling throughput, tail and
+RSS costs. Sixteen-pair throughput/tail repeats cross parity while N256 RSS
+remains 2.4% higher. Production stays at `6d0db6f682`; restoration passes 430
+Debug and 434 ReleaseFast/official-C tests and authenticated FEC echo. The new
+current-source official ikcp matrix has 14 crossing intervals, so it does not
+establish core leadership.
+No original goal requirement is removed or completed.
+[Withdrawn queue experiment](../evidence/kcp_leadership/2026-12-21/segment-queue/README.md)
+
 The 2026-12-21 credit-conservation checkpoint fixes elapsed-rate accounting
 and reservation credit discarded at queue drain. It passes 430 Debug and
 434 ReleaseFast/official-C tests and 1,632 final KCP/reference transfers.

@@ -1,0 +1,27 @@
+[
+  {
+    "manifest": "zig-out/rate-accounting/final-drain/bin/netz-kcp-native-peer.manifest.json",
+    "binary_sha256": "2d17f56b0e7eb453b63dafd6a39bb6b697acb94d2990bb2ad556fc82ac57e4b7",
+    "verified_runtime_sources": 183
+  },
+  {
+    "manifest": "zig-out/rate-accounting/final-drain/bin/netz-kcp-scaling-peer.manifest.json",
+    "binary_sha256": "4024df1c18dfa46f156ea261a2a399e6e6d2e483acb82ef00730974199dd9740",
+    "verified_runtime_sources": 183
+  },
+  {
+    "manifest": "docs/evidence/kcp_leadership/2026-12-21/segment-queue/candidate-core.manifest.json",
+    "binary_sha256": "3202f150246999d34f1f9dbed2639d7785f911e819712ac6464a84ef7d2b5a21",
+    "verified_runtime_sources": 185
+  },
+  {
+    "manifest": "docs/evidence/kcp_leadership/2026-12-21/segment-queue/candidate-native.manifest.json",
+    "binary_sha256": "9fd806ee8c73337105c501e3e607f49b98466aedc5e55e5aec8b9913f543aba3",
+    "verified_runtime_sources": 185
+  },
+  {
+    "manifest": "docs/evidence/kcp_leadership/2026-12-21/segment-queue/candidate-scaling.manifest.json",
+    "binary_sha256": "f0dc77804c7e7c1680570604acf89181795b1bbd5cf9ca13a7f840e58e63f8cc",
+    "verified_runtime_sources": 185
+  }
+]

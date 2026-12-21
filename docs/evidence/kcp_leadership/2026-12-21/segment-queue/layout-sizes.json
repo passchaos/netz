@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "array_list.Aligned(kcp.state.Segment,null)": 24,
+    "kcp.state.Segment": 48,
+    "kcp.runtime.peer.Peer": 4992,
+    "kcp.session.Session": 368,
+    "kcp.fec.encoder.Encoder": 184,
+    "kcp.runtime.owner.Impl": 880,
+    "array_list.AlignedManaged(kcp.state.Segment,null)": 40
+  },
+  "candidate": {
+    "kcp.segment_queue.Queue(kcp.state.Segment)": 32,
+    "kcp.state.Segment": 48,
+    "kcp.runtime.peer.Peer": 5024,
+    "kcp.session.Session": 400,
+    "kcp.fec.encoder.Encoder": 184,
+    "kcp.runtime.owner.Impl": 880,
+    "@typeInfo(@typeInfo(@TypeOf(kcp.segment_queue.Queue(kcp.state.Segment).ensureUnusedCapacity)).@\"fn\".return_type.?).error_union.error_set!void": 2,
+    "@typeInfo(@typeInfo(@TypeOf(kcp.segment_queue.Queue(kcp.state.Segment).insert)).@\"fn\".return_type.?).error_union.error_set!void": 2,
+    "@typeInfo(@typeInfo(@TypeOf(kcp.segment_queue.Queue(kcp.state.Segment).ensureTotalCapacity)).@\"fn\".return_type.?).error_union.error_set!void": 2
+  }
+}

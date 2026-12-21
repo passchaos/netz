@@ -1,0 +1,162 @@
+{
+  "binary_sha256": "f5b685829942fa8cd336ac59bb96c17d7cd9b7d746c48dcdf577b27727fc1018",
+  "source_sha256": "aab6be178c52bdc09cafaf879bf6b49373ee62ced24fcdeff00cf7f1e4f2fb4b",
+  "cpu": 1,
+  "load": [
+    37.47998046875,
+    37.56591796875,
+    36.7744140625
+  ],
+  "trials": [
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 252279276,
+      "checksum": 499999500000,
+      "pair": 1
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 11065992,
+      "checksum": 499999500000,
+      "pair": 1
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 8956271,
+      "checksum": 499999500000,
+      "pair": 2
+    },
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 176362769,
+      "checksum": 499999500000,
+      "pair": 2
+    },
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 230986753,
+      "checksum": 499999500000,
+      "pair": 3
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 8796399,
+      "checksum": 499999500000,
+      "pair": 3
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 8844344,
+      "checksum": 499999500000,
+      "pair": 4
+    },
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 201011289,
+      "checksum": 499999500000,
+      "pair": 4
+    },
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 199410781,
+      "checksum": 499999500000,
+      "pair": 5
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 4900486,
+      "checksum": 499999500000,
+      "pair": 5
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 4732854,
+      "checksum": 499999500000,
+      "pair": 6
+    },
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 303014168,
+      "checksum": 499999500000,
+      "pair": 6
+    },
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 325078904,
+      "checksum": 499999500000,
+      "pair": 7
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 10501125,
+      "checksum": 499999500000,
+      "pair": 7
+    },
+    {
+      "version": "queue",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 12372235,
+      "checksum": 499999500000,
+      "pair": 8
+    },
+    {
+      "version": "list",
+      "operations": 1000000,
+      "width": 256,
+      "element_bytes": 48,
+      "elapsed_ns": 318093974,
+      "checksum": 499999500000,
+      "pair": 8
+    }
+  ],
+  "paired_speedup": 25.98477409042679,
+  "wins": 8,
+  "ci95": [
+    22.727665160920925,
+    40.69204176891843
+  ]
+}
