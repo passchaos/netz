@@ -5,9 +5,11 @@
 //! HTTP/2, HTTP/3, MQTT, and WebTransport into Horizon's build graph.
 
 pub const stream = @import("stream.zig");
+pub const tls = @import("tls/mod.zig");
 pub const http1 = @import("http1/mod.zig");
 
 comptime {
     _ = stream;
+    _ = tls;
     _ = http1;
 }
