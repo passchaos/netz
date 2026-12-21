@@ -51,7 +51,16 @@ pub const State = struct {
         self.entries = &.{};
         self.bytes = &.{};
     }
-    pub fn rate(self: *State, value: u64) void {
+    pub fn rate(self: *State, value: u64, now: u64) void {
+        // Credit the elapsed interval at its original rate before changing
+        // either budget. Future reservation clocks must not move backward.
+        _ = self.plan.peek(0, now);
+        if (self.mirrored) {
+            self.actual.credits = self.plan.credits;
+            self.actual.last_ns = self.plan.last_ns;
+        } else {
+            _ = self.actual.peek(0, now);
+        }
         self.plan.config.bytes_per_second = value;
         // Finish the bounded reservations already granted before a window/RTT
         // change. Slowing that queue inflates ACK RTT and feeds back into a
@@ -167,7 +176,7 @@ pub const State = struct {
         if (self.count == 0) return now;
         return @max(now, self.entries[(self.head + self.count - 1) % self.entries.len].ready_ns);
     }
-    pub fn consume(self: *State, cost: usize) void {
+    pub fn consume(self: *State, cost: usize, started_ns: u64) void {
         std.debug.assert(self.count > 0);
         const entry = self.entries[self.head];
         self.bytes_head = @as(usize, entry.offset) + entry.len;
@@ -176,6 +185,10 @@ pub const State = struct {
         self.sent += 1;
         self.charged_bytes += cost;
         if (self.count == 0) {
+            // Virtual reservations may finish before the actual send begins.
+            // Settle that wait before merging; the post-send actual clock still
+            // excludes time spent blocked in output from the next packet.
+            _ = self.plan.peek(0, started_ns);
             // Keep the stricter of both drained budgets and resume the
             // single-bucket direct path without releasing a stalled backlog.
             const credits = @min(self.plan.credits, self.actual.credits);

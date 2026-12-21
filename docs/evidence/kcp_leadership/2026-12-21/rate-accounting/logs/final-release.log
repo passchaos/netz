@@ -1,0 +1,62 @@
+test-kcp
++- run test 428 pass, 1 fail (429 total)
+error: 'kcp.runtime.protection.service_test.test.default FEC service reduces clean parity, restores full parity after loss and recovers data' failed:
+       FEC group=89 data=10 parity_mask=7 delivered_before_seal=false
+       FEC recovery: groups=1 data=10 parity=3 duplicate_pushes=0
+failed command: ./.zig-cache/o/0a4532ffa311bad68ac2153fe034a8d4/test --cache-dir=./.zig-cache --seed=0x576b385c --listen=-
+
+Build Summary: 18/20 steps succeeded (1 failed); 432/433 tests passed (1 failed)
+test-kcp transitive failure
++- run test 428 pass, 1 fail (429 total)
+   +- compile test ReleaseFast native success 8m MaxRSS:1G
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native cached 19ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native cached 16ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options success
+      +- options cached
+interop-kcp success
++- run test 4 pass (4 total) 111ms MaxRSS:19M
+   +- compile test ReleaseFast native success 36s MaxRSS:749M
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-native-peer success
++- install netz-kcp-native-peer success
+   +- compile exe netz-kcp-native-peer ReleaseFast native success 6m MaxRSS:1G
+      +- options cached
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+build-kcp-scaling-peer success
++- install netz-kcp-scaling-peer success
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native success 5m MaxRSS:1G
+      +- options (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- WriteFile (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options (reused)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/655835d09cfa4823fb5584c44ff7d9d3/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz-rate-accounting-base-20261221 .zig-cache /home/passchaos/.cache/zig --seed 0x576b385c -Zc15704205be044d0 test-kcp interop-kcp build-kcp-native-peer build-kcp-scaling-peer -Doptimize=ReleaseFast -j3 --prefix /nav_env/project-z/netz/zig-out/rate-accounting/final --summary all

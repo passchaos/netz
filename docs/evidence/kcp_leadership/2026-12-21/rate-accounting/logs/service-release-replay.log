@@ -1,0 +1,435 @@
+1/429 test_scope.test_0...OK
+2/429 kcp.mod.test_0...OK
+3/429 kcp.wire.test.KCP header matches official little endian wire...OK
+4/429 kcp.fec.mod.test_0...OK
+5/429 kcp.crypto.mod.test_0...OK
+6/429 kcp.handshake.mod.test_0...OK
+7/429 kcp.runtime.mod.test_0...OK
+8/429 kcp.session_test.test.messages survive loss reorder duplicates and sequence/clock wrap...OK
+9/429 kcp.session_test.test.fast retransmit repairs a gap before RTO...OK
+10/429 kcp.session_test.test.zero window recovers and probes a lost window announcement...OK
+11/429 kcp.session_test.test.stream coalescing backpressure and too-small receive are atomic...OK
+12/429 kcp.session_test.test.malformed packet suffix does not mutate state...OK
+13/429 kcp.session_test.test.bounded ACK queue and dead link detection...OK
+14/429 kcp.session_test.test.congestion-controlled standard mode delivers fragmented messages...OK
+15/429 kcp.session_test.test.all allocation failures release owned segments...OK
+16/429 kcp.session_test.test.output failure retains ACKs and recovers pending sends...OK
+17/429 kcp.session_test.test.configuration and official 127-fragment boundary...OK
+18/429 kcp.receive_test.test.receive allocation failures never acknowledge unpromoted data...OK
+19/429 kcp.receive_test.test.transient receive allocation failures recover on retry without false ACK...OK
+20/429 kcp.receive_test.test.malformed multi-segment packets leave all session state unchanged...OK
+21/429 kcp.receive_test.test.malformed suffix prevents earlier acknowledgment from retiring sent data...OK
+22/429 kcp.receive_test.test.receive window bounds queued and buffered segments across sequence wrap...OK
+23/429 kcp.ack_test.test.immediate ACK before update preserves queued data and retransmit state...OK
+24/429 kcp.ack_test.test.batch ACK honors count and first-arrival deadline across clock wrap...OK
+25/429 kcp.ack_test.test.out of order and duplicate segments trigger prompt ACK...OK
+26/429 kcp.ack_test.test.batched ACK flush retains per-arrival cumulative progress...OK
+27/429 kcp.ack_test.test.failed immediate ACK is retained and retry does not transmit data...OK
+28/429 kcp.configure_test.test.MTU changes preserve fragments and reject unsafe shrink...OK
+29/429 kcp.configure_test.test.failed MTU allocation leaves packet buffer and queued message unchanged...OK
+30/429 kcp.configure_test.test.MTU within reserved capacity changes the limit without allocation...OK
+31/429 kcp.configure_test.test.capacity MTU changes preserve queued and in-flight fragment boundaries...OK
+32/429 kcp.configure_test.test.window and timing changes preserve in-flight segments...OK
+33/429 kcp.configure_test.test.minimum RTO and ACK reconfiguration respect observed state and first arrival...OK
+34/429 kcp.configure_test.test.stream mode switches require quiescent application data...OK
+35/429 kcp.configure_test.test.zero millisecond RTT remains a valid adaptive timeout sample...OK
+36/429 kcp.configure_test.test.impossible cumulative ACK cannot discard in-flight application data...OK
+37/429 kcp.configure_test.test.large receive windows keep tiny reads within allocator budget...OK
+38/429 kcp.configure_test.test.receive window growth allocation failure preserves queued and buffered data...OK
+39/429 kcp.configure_test.test.stream mode switching requires empty receive queues and buffers...OK
+40/429 kcp.congestion.startup_test.test.congestion startup retains raw ikcp defaults and first-flight behavior...OK
+41/429 kcp.congestion.startup_test.test.congestion startup controls first flight and grows only on fresh ACK progress...OK
+42/429 kcp.congestion.startup_test.test.congestion startup still obeys remote flow control and timeout recovery...OK
+43/429 kcp.congestion.startup_test.test.configured startup retains fast-loss window reduction...OK
+44/429 kcp.congestion.startup_test.test.congestion startup is allocation-free and rejects invalid or late resets atomically...OK
+45/429 kcp.congestion.adaptive_test.test.timeouts in one flight preserve its threshold and old ACKs cannot regrow the window...OK
+46/429 kcp.congestion.adaptive_test.test.an original-send echo restores the reduced window only after the old flight...OK
+47/429 kcp.congestion.adaptive_test.test.adaptive congestion stops probing and grows additively on queue delay...OK
+48/429 kcp.congestion.adaptive_test.test.a quiet queued flight spaces first timeout retries across wrap...OK
+49/429 kcp.congestion.adaptive_test.test.an echo of the retry opens the rest of a spaced flight...OK
+50/429 kcp.congestion.adaptive_test.test.adaptive probing accelerates only on queue-free measurable paths...OK
+51/429 kcp.congestion.adaptive_test.test.adaptive RTO cushion applies only with multiple records in flight...OK
+52/429 kcp.congestion.adaptive_test.test.slow start exits on sustained queue delay without dropping the window...OK
+53/429 kcp.congestion.adaptive_test.test.adaptive state survives capacity and allocating MTU changes...OK
+54/429 kcp.pacing_test.test.pacing admission leaves unsent data intact and timestamps the admitted flight...OK
+55/429 kcp.pacing_test.test.pacing keeps ACK and receive-window output unpaced...OK
+56/429 kcp.flush.transmission.test_0...OK
+57/429 kcp.receive.ack.test_0...OK
+58/429 kcp.flush.transmission_test.test.one gap ACK retries a full send window once until RTO including clock wrap...OK
+59/429 kcp.flush.transmission_test.test.newly admitted data suppresses an early retry until a later flush...OK
+60/429 kcp.flush.transmission_test.test.disabled early policy keeps ordinary threshold and repeated fast retries...OK
+61/429 kcp.flush.transmission_test.test.early retries respect disabled fast resend and retry limits without suppressing RTO...OK
+62/429 kcp.flush.transmission_test.test.ACK progress cancels a gap deadline before any retry is sent...OK
+63/429 kcp.flush.transmission_test.test.unmatched and future-time ACKs cannot arm an unsampled gap retry...OK
+64/429 kcp.flush.transmission_test.test.RTO deadline wakes update before periodic flush without an RTT sample...OK
+65/429 kcp.flush.transmission_test.test.lower-layer grace delays stable gap recovery independently of RTT variance...OK
+66/429 kcp.flush.transmission_test.test.measured jitter above a clock tick reserves an interval for reordered ACK progress...OK
+67/429 kcp.flush.transmission_test.test.validated RTT growth extends an in-flight timeout consistently across check and update...OK
+68/429 kcp.flush.transmission_test.test.validated RTT floor distinguishes persistent delay inflation from stable one-tick jitter...OK
+69/429 kcp.receive.ack_test.test.batched ACK datagram preserves per-ACK RTT and congestion growth...OK
+70/429 kcp.receive.ack_test.test.future ACK without any sent data cannot create an RTT sample...OK
+71/429 kcp.receive.ack_test.test.retired ACK does not change the established RTT estimate...OK
+72/429 kcp.receive.ack_test.test.duplicate selective ACK above a pending hole cannot resample RTT...OK
+73/429 kcp.receive.ack_test.test.valid ACK samples before cumulative UNA retires its matching segment...OK
+74/429 kcp.receive.ack_test.test.combined cumulative and selective ACK retirement preserves holes across sequence wrap...OK
+75/429 kcp.receive.ack_test.test.ACK membership and RTT remain valid across sequence and clock wrap...OK
+76/429 kcp.receive.ack_test.test.failure flushing ACKs does not mark a following unpacked PUSH transmitted...OK
+77/429 kcp.receive.ack_test.test.failed packed prefix preserves untransmitted suffix and ignores its ACK...OK
+78/429 kcp.receive.ack_test.test.failure before packing a resend preserves timeout and fast retry state...OK
+79/429 kcp.receive.ack_test.test.duplicate ACK in one datagram does not bias its valid RTT observations...OK
+80/429 kcp.receive.ack_test.test.invalid future ACK cannot mask a valid fast ACK in the same datagram...OK
+81/429 kcp.runtime.pacing.mod.test_0...OK
+82/429 kcp.runtime.congestion_startup_test.test.congestion startup validates endpoint options before allocation...OK
+83/429 kcp.runtime.congestion_startup_test.test.congestion startup is inherited by connected and accepted peers with FEC on or off...OK
+84/429 kcp.runtime.ack_boundary_test.test.runtime early retry options reach each initialized peer without wire negotiation...OK
+85/429 kcp.runtime.ack_boundary_test.test.authenticated UDP unmatched duplicate and impossible ACKs preserve estimates and data...OK
+86/429 kcp.runtime.ack_batch_test.test.receive batch defers and coalesces ACKs with per-arrival progress...OK
+87/429 kcp.runtime.ack_batch_test.test.receive batch coalesces ACKs recovered through deferred FEC delivery...OK
+88/429 kcp.runtime.compact_test.test.initial FEC confirmation retains pre-compact u32 epoch routing values...OK
+89/429 kcp.runtime.compact_test.test.connected peers negotiate compact outbound headers on both directions...OK
+90/429 kcp.runtime.compact_test.test.full negotiated ARQ payload transfers in both directions with either initiator and FEC...OK
+91/429 kcp.runtime.compact_test.test.capability marker is exact and legacy empty connect_ack is not compact...OK
+92/429 kcp.runtime.key_update_test.test.OOB key updates retry lost confirmations without new nonces or duplicate delivery...OK
+93/429 kcp.runtime.waiters.mod.test_0...OK
+94/429 kcp.runtime.socket_wait_test.test.direct receive wait drains batches, preserves timeout and filters local wake datagrams...OK
+95/429 kcp.runtime.socket_wait_test.test.local wake interrupts a blocked direct receive without losing the next packet...OK
+96/429 kcp.runtime.runtime_test.test.real UDP authenticated connect echo and close with and without FEC...OK
+97/429 kcp.runtime.runtime_test.test.UDP streaming preserves large writes with a one-segment queue...OK
+98/429 kcp.runtime.runtime_test.test.wrong PSK cannot allocate a server connection and client deadline expires...OK
+99/429 kcp.runtime.runtime_test.test.remote close cannot discard queued local application bytes...OK
+100/429 kcp.runtime.boundary_test.test.authenticated malformed records preserve connection state and delivery...OK
+101/429 kcp.runtime.boundary_test.test.combined FEC datagram pacing endpoint releases every allocation failure...OK
+102/429 kcp.runtime.configuration_test.test.live authenticated UDP configuration changes preserve partial reads and counters...OK
+103/429 kcp.runtime.configuration_test.test.backpressure deadline preserves committed prefix and resumes...OK
+104/429 kcp.runtime.configuration_test.test.backpressure waits preserve committed prefix across cancel abort shutdown and remote close...OK
+105/429 kcp.runtime.security_test.test.real authenticated UDP delivers every AEAD suite with FEC on and off and rejects tampering...OK
+106/429 kcp.runtime.security_matrix_test.test.tampered authenticated ACK close and OOB records preserve peer state...OK
+107/429 kcp.runtime.security_matrix_test.test.authenticated record from a wrong source address is rejected before delivery...OK
+108/429 kcp.runtime.security_matrix_test.test.runtime authentication failure budget bounds subsequent authenticated records...OK
+109/429 kcp.runtime.platform_test.test.Linux loopback interface binding works by name and index with FEC on and off...OK
+110/429 kcp.runtime.platform_test.test.IPv6 wildcard authenticated listener with FEC preserves reply source and lifecycle...OK
+111/429 kcp.runtime.lifecycle_matrix_test.test.multi-peer reconnect and draining matrix covers FEC and notification policies...OK
+112/429 kcp.runtime.lifecycle_matrix_test.test.multi-peer idle-timeout cleanup matrix covers FEC and notification policies...OK
+113/429 kcp.runtime.reconnect_test.test.graceful close drains and permits a fresh connection with a new instance...OK
+114/429 kcp.runtime.reconnect_test.test.zero draining capacity rejects until the old peer expires then reconnects...OK
+115/429 kcp.runtime.reconnect_test.test.idle timeout releases timers and peers before reconnect...OK
+116/429 kcp.runtime.concurrency_test.test.shared UDP endpoints preserve admissions and concurrent connections on one and four executors...OK
+117/429 kcp.runtime.concurrency_test.test.abort wakes a blocked read and cancellation releases shared receive ownership...OK
+118/429 kcp.runtime.concurrency_test.test.shutdown wakes accept and concurrent pending connect without dangling client state...OK
+119/429 kcp.runtime.concurrency_test.test.one connection supports blocked reader and two concurrent atomic message writers...OK
+120/429 kcp.runtime.concurrency_test.test.application-owned endpoint pump services ACK timers while connection callers are idle...OK
+121/429 kcp.runtime.lifecycle_test.test.invalid authenticated close reason preserves remote final and application state...OK
+122/429 kcp.runtime.lifecycle_test.test.authenticated abort is a connection error rather than a graceful EOF...OK
+123/429 kcp.runtime.lifecycle_test.test.cancelled client handshake frees pending admission and configured timeout caps caller budget...OK
+124/429 kcp.runtime.lifecycle_test.test.UDP endpoint initialization releases every allocator failure point...OK
+125/429 kcp.runtime.lifecycle_test.test.stream reads preserve prefixes empty ARQ segments and expired deadline state...OK
+126/429 kcp.runtime.close_test.test.graceful close repairs dropped terminal ACKs using cumulative window control...OK
+127/429 kcp.runtime.close_test.test.close output failure retains closing state and rejects subsequent writes...OK
+128/429 kcp.runtime.ack_fec_test.test.ACKs remain authenticated with optional FEC protection...OK
+129/429 kcp.runtime.fast_socket.test.nonblocking UDP preserves source truncation and empty datagrams on IPv4 and IPv6...OK
+130/429 kcp.runtime.fast_socket_test.test.expired native receive leaves the ready datagram queued...OK
+131/429 kcp.runtime.fast_socket_test.test.cancelled busy native receive yields after committing packet and releasing state lock...OK
+132/429 kcp.runtime.handshake_retry_test.test.lost first encrypted confirmation retries without duplicate admission...OK
+133/429 kcp.runtime.handshake_retry_test.test.server restart during provisional connect refreshes handshake keys within deadline...OK
+134/429 kcp.runtime.source_info.test.packet info validates native lengths and copies IPv4 and IPv6 scopes...OK
+135/429 kcp.runtime.source_info.test.IPv6 packet info distinguishes link local scope from global interface...OK
+136/429 kcp.runtime.source_socket.test.wildcard UDP replies preserve actual IPv4 destination and IPv6 interface...OK
+137/429 kcp.runtime.source_test.test.shared wildcard IPv4 listener preserves two local reply addresses with FEC timers...OK
+138/429 kcp.runtime.source_test.test.wildcard IPv6 authenticated transport preserves reply source...OK
+139/429 kcp.runtime.source_test.test.stateless cookie cannot replay across wildcard local addresses...OK
+140/429 kcp.runtime.timer_test.test.512 idle peers without timeouts perform no periodic timer visits...OK
+141/429 kcp.runtime.timer_test.test.indexed pending and active timeouts enter draining then release the peer...OK
+142/429 kcp.runtime.timer_test.test.aborted timed peer leaves no stale timer and retained peer creation is bounded...OK
+143/429 kcp.runtime.timer_test.test.continued state progress cannot postpone an already due FEC group...OK
+144/429 kcp.runtime.timer_test.test.queuing behind a full window still flushes a due retransmission...OK
+145/429 kcp.runtime.timer_test.test.duplicate admission preserves the existing peer and its timer...OK
+146/429 kcp.runtime.generation_test.test.expired connection handle cannot read addresses or operate on a reused wire ID...OK
+147/429 kcp.runtime.generation_test.test.aborting an expired handle preserves the newly admitted connection...OK
+148/429 kcp.runtime.generation_test.test.an incoming handshake cannot allocate a peer using an outgoing reserved ID...OK
+149/429 kcp.runtime.generation_test.test.cancelled provisional connect cannot remove a peer it does not own...OK
+150/429 kcp.runtime.udp.batch_test.test.batch UDP preserves both IP families, empty packets and truncation order...OK
+151/429 kcp.runtime.udp.batch_test.test.batch send reports committed prefix before an oversized datagram...OK
+152/429 kcp.runtime.udp.batch_test.test.wildcard batch preserves each IPv4 reply destination and IPv6 interface...OK
+153/429 kcp.runtime.udp.batch_test.test.expired and cancelled batch reads retain kernel and staged packets...OK
+154/429 kcp.runtime.udp.batch_test.test.cancelled fair batch yield commits every packet before releasing the state lock...OK
+155/429 kcp.runtime.udp.batch_test.test.failed output retains owned ciphertext and successful retry accounts every packet...OK
+156/429 kcp.runtime.udp.batch_test.test.a waiting batch receiver drains packets already ready when awakened...OK
+157/429 kcp.runtime.udp.prompt_test.test.small single-peer write commits systematic FEC data before parity output...OK
+158/429 kcp.runtime.udp.options_test.test.authenticated FEC transport works with batch sizes one two and thirty-two...OK
+159/429 kcp.runtime.udp.options_test.test.authenticated FEC transport works on the portable threaded provider...OK
+160/429 kcp.runtime.udp.reader_test.test.blocked stream receiver preserves a batch for a waiting single-slot datagram reader...OK
+161/429 kcp.runtime.udp.reader_test.test.active datagram reader preserves a batch across stream polling...OK
+162/429 kcp.runtime.udp.reader_test.test.held datagrams do not block another peer's handshake and reliable stream...OK
+163/429 kcp.runtime.udp.reader_test.test.portable single-packet reception preserves a waiting message consumer...OK
+164/429 kcp.runtime.udp.reader_test.test.cancelled message consumer releases interest ownership and stream reception...OK
+165/429 kcp.runtime.udp.reader_test.test.held ciphertext cannot bind to a replacement connection instance...OK
+166/429 kcp.runtime.udp.progress_test.test.three authenticated stream packets produce one committed batch wake and one handoff wake...OK
+167/429 kcp.runtime.udp.progress_test.test.mixed valid and invalid packets keep data and counters with one committed batch wake...OK
+168/429 kcp.runtime.udp.progress_test.test.three authenticated OOB packets use the same committed batch notification...OK
+169/429 kcp.runtime.udp.progress_test.test.allocation failure still publishes committed receive state before handoff...OK
+170/429 kcp.runtime.datagrams_test.test.owned datagrams obey count bytes and FIFO bounds including empty messages...OK
+171/429 kcp.runtime.datagrams_test.test.every datagram queue allocation failure releases ownership...OK
+172/429 kcp.runtime.datagrams_test.test.negotiated encrypted datagrams overlap blocked stream reads with and without FEC...OK
+173/429 kcp.runtime.datagrams_test.test.optional datagrams stay disabled unless both authenticated peers support them...OK
+174/429 kcp.runtime.datagrams_test.test.compact datagrams use the full authenticated wire capacity with FEC on and off...OK
+175/429 kcp.runtime.datagrams_test.test.datagram capacity follows negotiated compact or legacy authenticated header format...OK
+176/429 kcp.runtime.datagrams_test.test.tampered replayed and overflowing encrypted datagrams never enter application queue...OK
+177/429 kcp.runtime.datagrams_test.test.active datagram reader with one queue slot preserves a kernel batch...OK
+178/429 kcp.runtime.datagrams_test.test.encrypted peer datagram FEC initialization frees every allocation failure...OK
+179/429 kcp.runtime.rates.mod.test_0...OK
+180/429 kcp.runtime.operations.mod.test_0...OK
+181/429 kcp.runtime.protection.mod.test_0...OK
+182/429 kcp.handshake.protocol_test.test.authenticated X25519 handshake derives matching directional packet keys...OK
+183/429 kcp.handshake.protocol_test.test.cookie binds return address and expires without allocating state...OK
+184/429 kcp.handshake.protocol_test.test.handshake tampering and parameter downgrade are rejected...OK
+185/429 kcp.handshake.protocol_test.test.fresh server acceptance prevents handshake replay key reuse...OK
+186/429 kcp.handshake.protocol_test.test.complete handshake and derived master match independent Go vector...OK
+187/429 kcp.handshake.protocol_test.test.authenticated datagram capability cannot exceed client advertisement...OK
+188/429 kcp.handshake.protocol_test.test.handshake vectors match independent Go implementation across suites and parameters...OK
+189/429 kcp.runtime.protection.spacing_test.test.authenticated runtime retains prompt parity and spaces the remaining recovery record...OK
+190/429 kcp.runtime.protection.spacing_test.test.cold authenticated runtime retains full prompt redundancy despite a sampled long RTT...OK
+191/429 kcp.runtime.protection.spacing_test.test.live UDP deferred parity recovers erased data and prompt parity at long and short RTT without ARQ retry...OK
+192/429 kcp.runtime.protection.timing_test.test.authenticated clean short RTT spaces partial parity within the original retention budget...OK
+193/429 kcp.runtime.protection.acknowledged_test.test.acknowledged reliable partial FEC group seals with one retention-releasing parity...OK
+194/429 kcp.runtime.protection.policy_test.test.runtime FEC policy roundtrip validates bounds and preserves prior settings on error...OK
+195/429 kcp.runtime.protection.policy_test.test.runtime FEC policy rejects non-FEC, stale, closed and reused instances...OK
+196/429 kcp.runtime.protection.policy_test.test.runtime FEC policy settings remain independent per connection instance...OK
+197/429 kcp.runtime.protection.policy_test.test.runtime FEC policy changes reschedule pending encoder and decoder deadlines...OK
+198/429 kcp.runtime.protection.policy_test.test.runtime FEC policy applies to live UDP directions and delivers full and partial groups...OK
+199/429 kcp.runtime.protection.policy_test.test.runtime FEC policy changes encrypted UDP parity without delaying systematic data...OK
+200/429 kcp.runtime.protection.initial_test.test.initial FEC option validates disabled profiles and every policy bound...OK
+201/429 kcp.runtime.protection.initial_test.test.initial FEC tail survives maximum packet writes and disabled buffers have no policy...OK
+202/429 kcp.runtime.protection.initial_test.test.shared activation preserves packet and policy with bounded indexed storage...OK
+203/429 kcp.runtime.protection.initial_test.test.every shared activation allocation failure preserves existing peer and mono storage...OK
+204/429 kcp.runtime.protection.initial_test.test.broadcast notification default retains original storage across multiple instances...OK
+205/429 kcp.runtime.protection.initial_test.test.high-fanout broadcast endpoints allocate shared subscriptions at bind...OK
+206/429 kcp.runtime.protection.initial_test.test.high-fanout broadcast bind releases every allocation failure point...OK
+207/429 kcp.runtime.protection.initial_test.test.runtime settings copy preserves every option except separately owned FEC policy...OK
+208/429 kcp.runtime.protection.initial_test.test.initial FEC policy precedes first peer data and survives per-instance overrides and reuse...OK
+209/429 kcp.runtime.protection.initial_test.test.negotiated UDP connections inherit independent client and listener FEC policies...OK
+210/429 kcp.runtime.protection.initial_test.test.initial FEC endpoint and peer creation release every allocation failure point...OK
+211/429 kcp.runtime.protection.partial_test.test.zero-gap and single-gap reports enable proportional partial runtime parity and a multi-gap restores full parity...OK
+212/429 kcp.runtime.protection.partial_test.test.retransmission invalidates clean report until a fresh zero-gap report...OK
+213/429 kcp.runtime.protection.partial_test.test.short-RTT progress qualifies partial link history without spacing RTT requirement...OK
+214/429 kcp.runtime.protection.partial_test.test.half-qualified clean progress prefetches a report without enabling adaptation...OK
+215/429 kcp.runtime.protection.partial_test.test.retention-safe stability accepts reorder jitter and rejects exhausted retention...OK
+216/429 kcp.runtime.protection.deferred_test.test.stable partial group defers parity and falls back at the ACK deadline...OK
+217/429 kcp.runtime.protection.deferred_test.test.delivered partial group batches until the retention bound and emits one parity...OK
+218/429 kcp.runtime.protection.deferred_test.test.new data in a deferred group recomputes the ACK deadline and batches...OK
+219/429 kcp.runtime.protection.deferred_test.test.retransmission and multi-gap clear deferral while a single gap preserves it...OK
+220/429 kcp.runtime.protection.deferred_test.test.multi-gap links batch deferred groups with full configured parity...OK
+221/429 kcp.runtime.protection.deferred_test.test.multiple unacknowledged records retain full configured parity at the deadline...OK
+222/429 kcp.runtime.protection.deferred_test.test.low-RTT delivered partial group leaves retention safety before parity...OK
+223/429 kcp.runtime.protection.deferred_test.test.retention bound prevents deferral when RTT consumes the retention budget...OK
+224/429 kcp.runtime.protection.service_test.test.default FEC service reduces clean parity, restores full parity after loss and recovers data...FEC group=89 data=10 parity_mask=7 delivered_before_seal=false
+FEC recovery: groups=1 data=10 parity=3 duplicate_pushes=0
+FEC group=90 data=5 parity_mask=0 delivered_before_seal=true
+FEC group=91 data=5 parity_mask=7 delivered_before_seal=false
+FEC recovery: groups=2 data=10 parity=3 duplicate_pushes=0
+OK
+225/429 kcp.fec.gf256.test.field multiplication and every nonzero inverse...OK
+226/429 kcp.runtime.udp.reader_pool.test.retained raw payload survives free-slot reuse in arrival order...OK
+227/429 kcp.runtime.udp.reader_pool.test.full raw storage preserves oldest payloads and recycles one receive slot...OK
+228/429 kcp.runtime.udp.transmit.test.ciphertext queue owns bytes and preserves partial prefix and wraparound...OK
+229/429 kcp.runtime.timer_queue.test.indexed timers match independent deadlines through reschedule removal and reuse...OK
+230/429 kcp.runtime.timer_queue.test.timers do not fire early and suspended owners occupy no slot...OK
+231/429 kcp.runtime.waiters.storage.test.unaligned packet lengths cannot overwrite aligned registry metadata or prefix...OK
+232/429 kcp.runtime.waiters.storage.test.tail allocation rejects length overflow and releases every aligned allocation...OK
+233/429 kcp.runtime.waiters.registry.test.colliding target buckets isolate instances and publish each subscriber once...OK
+234/429 kcp.runtime.waiters.registry.test.indexed receive handoff selects one oldest unnotified subscriber...OK
+235/429 kcp.runtime.waiters.registry.test.instance detachment never follows peer memory or removes reused wire IDs...OK
+236/429 kcp.crypto.replay.test.replay window accepts gaps and reordered counters once...OK
+237/429 kcp.crypto.replay.test.counter boundary cannot overflow replay advancement...OK
+238/429 kcp.runtime.waiters.signals.test.progress wrap preserves interest until publication and does not create phantom subscribers...OK
+239/429 kcp.runtime.waiters.signals.test.single-peer reuse cannot restore a global waiter's pre-removal progress value...OK
+240/429 kcp.runtime.waiters.signals.test.peer progress hands an unowned receiver to one waiter and keeps owned reception isolated...OK
+241/429 kcp.runtime.waiters.signals.test.both public notification policies deliver encrypted FEC data on shared endpoints...OK
+242/429 kcp.runtime.operations.read.test_0...OK
+243/429 kcp.fec.acknowledged.test_0...OK
+244/429 kcp.fec.parity.link.test.idle progress requires fresh clean qualification...OK
+245/429 kcp.fec.parity.link.test.stable link qualification resets after recovery, retransmission and idle expiry...OK
+246/429 kcp.fec.parity.link.test.stable link age comparison survives clock wrap and rejects stale clock reads...OK
+247/429 kcp.fec.parity.link.test.unstable validated progress immediately resumes a pending parity tail...OK
+248/429 kcp.fec.parity.link.test.failed FEC output clears qualification while preserving selected recovery output...OK
+249/429 kcp.fec.parity.feedback.test_0...OK
+250/429 kcp.fec.parity.partial.test_0...OK
+251/429 kcp.fec.parity.mod.test_0...OK
+252/429 kcp.runtime.rates.bucket.test.fractional nanosecond credits never admit a byte early...OK
+253/429 kcp.runtime.rates.bucket.test.uncommitted and partial application prefixes consume only their bytes...OK
+254/429 kcp.runtime.rates.bucket.test.every sampled interval obeys burst plus elapsed application rate...OK
+255/429 kcp.runtime.rates.bucket.test.maximum counters and backward clock samples cannot overflow credits...OK
+256/429 kcp.runtime.protection.feedback.mod.test_0...OK
+257/429 kcp.runtime.key_updates.mod.test_0...OK
+258/429 kcp.runtime.mtu.test_0...OK
+259/429 kcp.runtime.protection.parity.test.extra parity spacing remains bounded under RTT overflow and exhausted retention...OK
+260/429 kcp.runtime.protection.feedback.wire.test.versioned feedback bodies preserve exact IDs and reject unknown shapes...OK
+261/429 kcp.fec.vector.test.all coefficients tails and unaligned vectors match polynomial multiplication...OK
+262/429 kcp.fec.vector.test.exact in place multiply XOR preserves source within each vector...OK
+263/429 kcp.runtime.compact_ack.test_0...OK
+264/429 kcp.runtime.udp.reader_socket.test.expired and cancelled pooled reads preserve retained bytes and unread packets...OK
+265/429 kcp.runtime.udp.reader_socket.test.the spare receive slot owns payload and wildcard source metadata...OK
+266/429 kcp.runtime.key_updates.records_test.test.confirmed ARQ write survives receive confirmation allocation failure...OK
+267/429 kcp.runtime.key_updates.records_test.test.confirmed FEC ARQ write survives receive confirmation allocation failure...OK
+268/429 kcp.runtime.key_updates.records_test.test.confirmed graceful close survives receive confirmation allocation failure...OK
+269/429 kcp.runtime.key_updates.confirmed_test.test.confirmed OOB send survives optional cache allocation pressure after receive key update...OK
+270/429 kcp.runtime.key_updates.confirmed_test.test.public OOB send recovers after receive update confirmation allocation fails...OK
+271/429 kcp.runtime.key_updates.test.test.authenticated duplicate probes are rate limited without receive state changes...OK
+272/429 kcp.runtime.key_updates.test.test.lazy confirmation allocation failure preserves queued messages and key counters...OK
+273/429 kcp.runtime.key_updates.test.test.unconfirmed application traffic reserves a reply and retries its ciphertext after exhaustion...OK
+274/429 kcp.runtime.key_updates.test.test.failed auxiliary probe preserves successful OOB output and bounded retry deadline...OK
+275/429 kcp.runtime.key_updates.lifecycle_test.test.OOB confirmation wait respects timeout cancellation abort shutdown and remote close...OK
+276/429 kcp.runtime.key_updates.duplex_test.test.simultaneous OOB updates recover after both confirmation budgets are exhausted...OK
+277/429 kcp.runtime.protection.feedback.test.test_0...OK
+278/429 kcp.runtime.protection.feedback.test.test.authenticated receiver reports missing records and caches the worst duplicate query...OK
+279/429 kcp.runtime.protection.feedback.test.test.reordered authenticated records do not report loss...OK
+280/429 kcp.runtime.protection.feedback.test.test.empty, unknown-version and non-FEC pings retain legacy empty pong behavior...OK
+281/429 kcp.runtime.protection.feedback.test.test.legacy empty replies keep full parity and feedback retries suspend after three attempts...OK
+282/429 kcp.runtime.protection.feedback.test.test.optional feedback preserves pending parity and key-confirmation packet budget...OK
+283/429 kcp.runtime.protection.feedback.test.test.tampered and unmatched reports cannot enable directional spacing...OK
+284/429 kcp.runtime.protection.feedback.test.test.authenticated clean feedback enables prompt spacing and a later burst resumes full output...OK
+285/429 kcp.runtime.protection.feedback.test.test.feedback record numbers stay global across key updates without replacing retained epoch replies...OK
+286/429 kcp.runtime.protection.feedback.timing_test.test.clean authenticated ACK progress qualifies below the FEC group age...OK
+287/429 kcp.runtime.protection.feedback.timing_test.test.ineligible or policy-disabled parity groups do not spend query traffic...OK
+288/429 kcp.runtime.protection.feedback.timing_test.test.short sampled RTT can query the actual receiver for a pending partial group...OK
+289/429 kcp.fec.parity.spacing_test.test.first parity releases storage and ACK proof retires only its deferred tail...OK
+290/429 kcp.fec.parity.spacing_test.test.deferred parity alone recovers when data and prompt parity are erased...OK
+291/429 kcp.fec.parity.spacing_test.test.prompt parity wave recovers every actual data shard of a partial group...OK
+292/429 kcp.fec.parity.spacing_test.test.new PUSH finishes an unacknowledged tail without waiting for its deadline...OK
+293/429 kcp.fec.parity.spacing_test.test.raw, unknown, control and full groups keep immediate configured parity...OK
+294/429 kcp.fec.parity.spacing_test.test.failed prompt parity retains selected output despite later ACK proof...OK
+295/429 kcp.fec.parity.spacing_test.test.failed deferred output cannot be retired as a successfully waiting tail...OK
+296/429 kcp.fec.parity.spacing_test.test.wrapped parity deadline and policy changes preserve coded retry limits...OK
+297/429 kcp.fec.parity.spacing_test.test.duplicate and backward ACK prefixes cannot qualify link history...OK
+298/429 kcp.fec.parity.adaptive_test.test.qualified clean partial groups emit zero parity while single-gap retains one parity...OK
+299/429 kcp.fec.parity.adaptive_test.test.qualified clean full groups reduce parity while gaps and raw retain full parity...OK
+300/429 kcp.fec.parity.adaptive_test.test.unqualified, multi-gap, stale and raw partial groups retain full parity...OK
+301/429 kcp.fec.parity.adaptive_test.test.qualified clean partial groups with multiple unacknowledged records emit zero parity...OK
+302/429 kcp.fec.parity.adaptive_test.test.acknowledged clean partial groups emit zero parity...OK
+303/429 kcp.fec.parity.adaptive_test.test.clean adaptive partial group emits zero parity and releases bounded receiver storage on expiry...OK
+304/429 kcp.fec.parity.partial_test.test.partial qualification requires 32 fresh progress advances...OK
+305/429 kcp.fec.parity.partial_test.test.partial qualification clears on stale progress and clock wrap...OK
+306/429 kcp.fec.parity.partial_test.test.disabled partial qualification never activates...OK
+307/429 kcp.fec.parity.feedback_test.test.reordered records fill gaps while persistent holes report the worst run...OK
+308/429 kcp.fec.parity.feedback_test.test.recent in-flight holes inside the reorder guard are not reported...OK
+309/429 kcp.fec.parity.feedback_test.test.unfilled recent holes are reported after aging past the reorder guard...OK
+310/429 kcp.fec.parity.feedback_test.test.a burst crossing the reorder guard still reports multiple missing records...OK
+311/429 kcp.fec.parity.feedback_test.test.holes older than the reorder guard are reported...OK
+312/429 kcp.fec.parity.feedback_test.test.feedback requires a sent matching query and cannot downgrade a burst report...OK
+313/429 kcp.fec.parity.feedback_test.test.partial report freshness retains bounded age and single-gap tolerance...OK
+314/429 kcp.fec.parity.feedback_test.test.clean report survives a pending refresh until age or retransmission...OK
+315/429 kcp.fec.parity.feedback_test.test.three feedback attempts suspend retries and clock/query wrap preserve bounds...OK
+316/429 kcp.fec.acknowledged_test.test.ACK proof requires every PUSH and ignores backward progress across wrap...OK
+317/429 kcp.fec.acknowledged_test.test.ACK proof preserves controls and malformed or unknown FEC records...OK
+318/429 kcp.fec.acknowledged_test.test.one ACK-proven parity releases the receiver's partial-group storage...OK
+319/429 kcp.fec.acknowledged_test.test.ACK-proven retirement preserves unacknowledged data recovery in the next group...OK
+320/429 kcp.fec.acknowledged_test.test.already generated parity resumes after output failure despite later ACK proof...OK
+321/429 kcp.runtime.operations.read_release_test.test.ready reliable read publishes consumption and direction release once...OK
+322/429 kcp.runtime.operations.read_release_test.test.ready partial stream reads release their direction in the same publication...OK
+323/429 kcp.runtime.operations.read_release_test.test.undersized message reads release ownership without consuming the queued message...OK
+324/429 kcp.runtime.operations.read_release_test.test.publishing read completion wakes a second reader waiting for the same direction...OK
+325/429 kcp.runtime.compact_ack_test.test.compact ACK round-trips a batch across sequence and timestamp wrap...OK
+326/429 kcp.runtime.compact_ack_test.test.compact standalone ACK keeps configured FEC protection...OK
+327/429 kcp.runtime.compact_ack_test.test.compact ACK requires capability and rejects a malformed extent before retirement...OK
+328/429 kcp.runtime.compact_ack_test.test.direct compact and ordinary ACK batches agree on repeated sequence progress...OK
+329/429 kcp.runtime.mtu_test.test.legacy and compact budgets exactly bound FEC and plain authenticated packets...OK
+330/429 kcp.runtime.mtu_test.test.peer reserves capacity while legacy markers high IDs and counters retain the old limit...OK
+331/429 kcp.runtime.mtu_test.test.runtime key lifetime exhausts before compact packet counter fallback...OK
+332/429 kcp.runtime.mtu_test.test.confirmed capacity records preserve a later caller-selected packing limit...OK
+333/429 kcp.runtime.mtu_test.test.failed capacity promotion remains retryable without confirming transmit capability...OK
+334/429 kcp.runtime.operations.scoped_test.test.unrelated connection reads do not wake an instance subscription...OK
+335/429 kcp.runtime.operations.scoped_test.test.canceled connection subscriptions detach before subsequent abort...OK
+336/429 kcp.runtime.operations.reentry_test.test.connection progress wake uses the next state admission for a fresh deadline check...OK
+337/429 kcp.runtime.operations.reentry_test.test.expired progress wakes preserve ready bytes and release direction and reader ownership...OK
+338/429 kcp.runtime.operations.reentry_test.test.cancelled shutdown and reused instances interrupt progress reentry without consuming replacement data...OK
+339/429 kcp.runtime.operations.reentry_test.test.rate waits preserve their committed prefix across expired cancelled closed and reused reentry...OK
+340/429 kcp.runtime.operations.clock_test.test.ready connection input uses one continuously held deadline admission...OK
+341/429 kcp.runtime.operations.clock_test.test.expired ready input keeps its bytes and direction available...OK
+342/429 kcp.runtime.operations.guard_test.test.an unused first state guard releases both lock and direction...OK
+343/429 kcp.runtime.rates.runtime_test.test.limited stream exposes the exact timeout prefix and resumes within the rate bound...OK
+344/429 kcp.runtime.rates.runtime_test.test.message rate admission is atomic and empty messages consume no application credit...OK
+345/429 kcp.runtime.rates.runtime_test.test.a limited writer leaves other peers and datagrams active and disabling wakes it...OK
+346/429 kcp.runtime.rates.runtime_test.test.independent limited peers retain credit when another limit is removed or rejected...OK
+347/429 kcp.runtime.rates.lifecycle_test.test.cancellation abort and shutdown interrupt a rate wait and preserve its prefix...OK
+348/429 kcp.runtime.rates.lifecycle_test.test.failed output charges its accepted prefix before a retry...OK
+349/429 kcp.runtime.rates.lifecycle_test.test.failed rate storage allocation leaves an unlimited connection unchanged...OK
+350/429 kcp.runtime.rates.lifecycle_test.test.rate settings follow instance lifetime and stale handles cannot configure a reused ID...OK
+351/429 kcp.runtime.pacing.allocation_test.test.pacing indexed deadlines and endpoint storage release every allocation failure...OK
+352/429 kcp.runtime.pacing.state_test.test.pacing owns queued plaintext and preserves FIFO scheduling...OK
+353/429 kcp.runtime.pacing.state_test.test.pacing actual budget prevents a stalled queue from producing catch-up bursts...OK
+354/429 kcp.runtime.pacing.state_test.test.pacing validates FEC reservation and lazy allocation failures release storage...OK
+355/429 kcp.runtime.pacing.state_test.test.pacing lazy storage compacts and releases after draining...OK
+356/429 kcp.runtime.pacing.state_test.test.pacing direct admission reserves both budgets without queue storage...OK
+357/429 kcp.runtime.pacing.state_test.test.pacing mirrored direct path keeps both budgets identical...OK
+358/429 kcp.runtime.pacing.state_test.test.pacing drained queue keeps the stricter stalled-socket budget...OK
+359/429 kcp.runtime.pacing.state_test.test.pacing accepted wire reservations survive derived-rate decreases...OK
+360/429 kcp.runtime.pacing.state_test.test.pacing rate changes preserve credit earned before the change...OK
+361/429 kcp.runtime.pacing.state_test.test.pacing rate changes retain future reservations and the accepted head rate...OK
+362/429 kcp.runtime.pacing.runtime_test.test.pacing delivers encrypted bulk and FEC across key updates within its wire budget...OK
+363/429 kcp.runtime.pacing.runtime_test.test.pacing abort releases queued data and another peer still completes...OK
+364/429 kcp.runtime.pacing.runtime_test.test.pacing retries failed encrypted output without charging or copying plaintext again...OK
+365/429 kcp.runtime.pacing.runtime_test.test.pacing preserves FEC delivery proof when protected ACK output defers...OK
+366/429 kcp.runtime.pacing.runtime_test.test.pacing stale retransmission wake does not keep an idle UDP peer armed...OK
+367/429 kcp.runtime.pacing.runtime_test.test.pacing queue deadline retains submillisecond socket scheduling...OK
+368/429 kcp.runtime.pacing.runtime_test.test.pacing keeps plain window probes outside the reliable-data budget...OK
+369/429 kcp.runtime.pacing.runtime_test.test.pacing full data queue does not block standalone receive-window control...OK
+370/429 kcp.runtime.pacing.runtime_test.test.pacing derived rate uses a bounded submillisecond RTT floor...OK
+371/429 kcp.runtime.pacing.runtime_test.test.pacing derived rate accounts for configured FEC parity...OK
+372/429 kcp.runtime.pacing.runtime_test.test.pacing immediate reliable output leaves queue storage unallocated...OK
+373/429 kcp.runtime.pacing.runtime_test.test.pacing admission fast path uses full credit and falls back to bounded permit...OK
+374/429 kcp.crypto.context_test.test.all suites authenticate routing and payload and reject replay...OK
+375/429 kcp.crypto.context_test.test.tampering does not advance replay or key state...OK
+376/429 kcp.crypto.context_test.test.direction transcript and connection isolate traffic keys...OK
+377/429 kcp.crypto.context_test.test.key updates retain reordered previous packets and require confirmation...OK
+378/429 kcp.crypto.context_test.test.replayed key probes verify every suite without advancing replay or key confirmation...OK
+379/429 kcp.crypto.context_test.test.replay confirmation rejects application data, epoch zero and wrong routing...OK
+380/429 kcp.crypto.context_test.test.failed seal preserves counters and packet counter cannot wrap...OK
+381/429 kcp.crypto.context_test.test.authentication budget is bounded without accepting failed packets...OK
+382/429 kcp.crypto.context_test.test.complete packet and traffic secrets match independent Go vectors...OK
+383/429 kcp.crypto.context_test.test.capacity declaration requires prior compact confirmation and preserves failed seal state...OK
+384/429 kcp.crypto.context_test.test.extended compact capacity bit is authenticated without changing overhead or nonce...OK
+385/429 kcp.crypto.context_test.test.MTU capacity advertisement is authenticated and retains legacy nonce and epoch values...OK
+386/429 kcp.crypto.context_test.test.short output and unavailable key epoch preserve receive state...OK
+387/429 kcp.crypto.context_test.test.compact headers authenticate every suite with replay and key updates...OK
+388/429 kcp.crypto.context_test.test.compact headers fall back to legacy format when identifier or counter exceeds 48 bits...OK
+389/429 kcp.fec.codec_test.test.systematic parity matches standard Vandermonde fixture...OK
+390/429 kcp.fec.codec_test.test.recover every erasure pattern within parity capacity...OK
+391/429 kcp.fec.codec_test.test.insufficient shards and allocation failures preserve data...OK
+392/429 kcp.fec.codec_test.test.matches pinned klauspost Reed-Solomon parity and recovery vectors...OK
+393/429 kcp.fec.codec_test.test.all allocation failure points release codec and decode matrices...OK
+394/429 kcp.fec.codec_test.test.invalid shard shapes leave buffers unchanged...OK
+395/429 kcp.fec.codec_test.test.one missing data shard recovers without allocating decode matrices...OK
+396/429 kcp.fec.codec_test.test.limited prefix encoding matches full parity rows and rejects bounds...OK
+397/429 kcp.fec.prepared_test.test.borrowed FEC generator survives complete group compaction and reuse...OK
+398/429 kcp.fec.prepared_test.test.fixed FEC profiles reject equal-size mismatches before allocation or delivery...OK
+399/429 kcp.fec.packet_test.test.FEC recovers every bounded erasure pattern with reordering and duplicates...OK
+400/429 kcp.fec.packet_test.test.partial deadline groups recover without transmitting dummy data...OK
+401/429 kcp.fec.packet_test.test.FEC output errors consume indices and pending parity resumes...OK
+402/429 kcp.fec.packet_test.test.encoder parity rows match full codec encoding without retained parity storage...OK
+403/429 kcp.fec.packet_test.test.decoder allocates group array capacity only as groups arrive...OK
+404/429 kcp.fec.packet_test.test.FEC caches obey group byte expiry and adaptive profile limits...OK
+405/429 kcp.fec.packet_test.test.FEC group and decode allocation failures release retained state...OK
+406/429 kcp.fec.packet_test.test.partial groups zero unused data from earlier full groups...OK
+407/429 kcp.fec.packet_test.test.conflicting group metadata and duplicate payload cannot poison cache...OK
+408/429 kcp.fec.packet_test.test.encoder storage grows with observed shards and preserves earlier payloads...OK
+409/429 kcp.fec.pipeline_test.test.ARQ delivery survives erased encrypted FEC packets without duplicates...OK
+410/429 kcp.fec.pipeline_test.test.ARQ retransmission recovers erased encrypted data when policy skips partial parity...OK
+411/429 kcp.fec.alloc_test.test.encoder storage allocation failure leaves group and policy unchanged...OK
+412/429 kcp.fec.alloc_test.test.decoder new-group allocation failures preserve existing cached groups...OK
+413/429 kcp.fec.zeroing_test.test.every partial FEC size recovers bounded erasures from poisoned allocation storage...OK
+414/429 kcp.fec.policy_test.test.FEC parity policy retains prior data gap when enabled mid-group and rejects invalid updates...OK
+415/429 kcp.fec.policy_test.test.FEC maximum output frames preserve policy metadata across coding and groups...OK
+416/429 kcp.fec.policy_test.test.FEC gap policy handles clock and group wrap without suppressing singleton protection...OK
+417/429 kcp.fec.policy_test.test.FEC policy changes preserve parity already committed across failed output...OK
+418/429 kcp.fec.policy_test.test.FEC parity skip after failed systematic output advances identity without coding...OK
+419/429 kcp.fec.policy_test.test.FEC encoder policy validation bounds...OK
+420/429 kcp.fec.policy_test.test.FEC partial groups below the parity threshold emit data only and full groups keep all parity...OK
+421/429 kcp.fec.policy_test.test.FEC parity policy skips non-contiguous full and partial groups...OK
+422/429 kcp.fec.policy_test.test.FEC policy timing changes move pending group deadlines earlier and later...OK
+423/429 kcp.fec.policy_test.test.FEC receiver retention changes expire existing groups at the new age...OK
+424/429 kcp.fec.recovery.mod.test_0...OK
+425/429 kcp.fec.recovery.codec_test.test.data-only maximum erasures match every pinned Reed-Solomon reference profile...OK
+426/429 kcp.fec.recovery.codec_test.test.data-only recovery preserves missing parity for every bounded erasure...OK
+427/429 kcp.fec.recovery.codec_test.test.data-only recovery needs no allocation when every data shard is present...OK
+428/429 kcp.fec.recovery.codec_test.test.decode allocation failures preserve both data buffers and missing flags...OK
+429/429 kcp.fec.recovery.pipeline_test.test.packet recovery leaves absent parity untouched across callback failure and retry...OK
+All 429 tests passed.

@@ -1,0 +1,25 @@
+PASS 512 completed native scaling transfers, 32 paired rows
+PASS 256 completed native scaling transfers, 16 paired rows
+PASS 64 verified direct transfers and 4 paired rows
+{
+  "verified_transfers": 160,
+  "paired_rows": 10
+}
+{
+  "verified_transfers": 128,
+  "paired_rows": 4
+}
+PASS 512 completed native scaling transfers, 32 paired rows
+PASS 384 completed scaling trials, 32 paired rows
+PASS 448 completed transfers, 28 paired rows, no failed attempts
+This validates the requested matrix only; other acceptance gates remain open.
+PASS 32 completed transfers, 2 paired rows, no failed attempts
+This validates the requested matrix only; other acceptance gates remain open.
+PASS 64 verified direct transfers and 4 paired rows
+{
+  "verified_transfers": 128,
+  "paired_rows": 8
+}
+PASS 32 completed native scaling transfers, 1 paired rows
+PASS 32 completed native scaling transfers, 1 paired rows
+Replayed 2992 completed KCP/reference trials with original failures retained in logs

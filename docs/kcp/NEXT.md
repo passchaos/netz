@@ -1,5 +1,27 @@
 # KCP goal continuation
 
+## Preserve pacing credit through rate changes and drained queues (2026-12-21)
+
+Derived-rate changes now settle elapsed time at the prior rates. Queue drain
+credits the reservation through the last send's actual start before merging,
+while the post-send clock excludes blocked-output time. Deterministic before
+failures and 20 isolated tests verify both defects. Final 430 Debug and 434
+ReleaseFast/official-C tests pass. The FEC service gate drains old retained
+groups and checks the original full recovery plus ACK-proven partial groups.
+
+All 1,632 final KCP/reference transfers pass raw audits. Stock-Go scaling has
+31/32 proven throughput wins and one crossing; production bulk has 11/12
+wins and one crossing. Paced RTT20/rate10 throughput beats Go 1.553 plain
+and 1.736 FEC. Initial native scaling costs remain preserved, with sixteen-pair
+throughput/CPU/p99 repeats crossing parity. The 1,360 earlier transfers and
+intermediate failed verification attempts remain retained.
+[Exact credit and KCP qualification](../evidence/kcp_leadership/2026-12-21/rate-accounting/README.md)
+
+Continue current-version official ikcp core comparisons, remaining stock-Go
+small-message tails/wire and production lifecycle/security/resource gates.
+The user clarified that best means best against other KCP implementations;
+QUIC is an auxiliary comparison and not a completion requirement.
+
 ## Trace startup rates and reject rate-only growth bounds (2026-12-21)
 
 Synchronized sender/relay traces show duplex probing at derived rates of

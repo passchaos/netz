@@ -1,0 +1,32 @@
+test-kcp
++- run test 24 pass, 1 fail (25 total)
+error: 'kcp.runtime.protection.service_test.test.default FEC service reduces clean parity, restores full parity after loss and recovers data' failed:
+       FEC before recovery clean=32 valid=false remote_gap=0
+       FEC after prefix clean=32 valid=false remote_gap=0
+       FEC group=103 data_mask=3ff real=10 parity_mask=7
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:615:14: 0x150add7 in expect (test)
+           if (!ok) return error.TestUnexpectedResult;
+                    ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/service_counter.zig:92:9: 0x150b55f in verifyRecovery (test)
+               try std.testing.expect(self.group_count >= 2);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/service_test.zig:240:5: 0x150e69f in test.default FEC service reduces clean parity, restores full parity after loss and recovers data (test)
+           try counter.verifyRecovery();
+           ^
+failed command: ./.zig-cache/o/b44669106cd7439573fa66737f76fe7e/test --cache-dir=./.zig-cache --seed=0x41647d41 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 24/25 tests passed (1 failed)
+test-kcp transitive failure
++- run test 24 pass, 1 fail (25 total)
+   +- compile test Debug native success 26s MaxRSS:874M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 17ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 18ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bff65547459040fe5317c77fa635371d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x41647d41 -Zc67c529554d50085 test-kcp -Doptimize=Debug -j1 -Dtest-filter=default FEC service --summary all

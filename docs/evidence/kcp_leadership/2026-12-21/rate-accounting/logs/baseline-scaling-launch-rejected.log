@@ -1,0 +1,8 @@
+tools/interop/http_digest/build.zig:1:1: error: unable to load 'build.zig': FileNotFound
+build/interop.zig:464:13: note: file imported here
+    @import("../tools/interop/http_digest/build.zig").add(b, target, optimize, netz_mod, test_step);
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tools/interop/webtransport_h2/build.zig:1:1: error: unable to load 'build.zig': FileNotFound
+build/interop.zig:463:13: note: file imported here
+    @import("../tools/interop/webtransport_h2/build.zig").add(b, target, optimize, netz_mod, test_step);
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

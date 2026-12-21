@@ -48,6 +48,7 @@ def main():
     parser.add_argument('--cpus', nargs=2, type=int)
     parser.add_argument('--baseline-fec-policy', nargs=4, type=int, metavar=('GROUP_MS', 'RETAINED_MS', 'MIN_DATA', 'GAP_MS'))
     parser.add_argument('--candidate-fec-policy', nargs=4, type=int, metavar=('GROUP_MS', 'RETAINED_MS', 'MIN_DATA', 'GAP_MS'))
+    parser.add_argument('--baseline-pacing-rate', type=int, help='Enable baseline pacing; zero derives rate from congestion')
     parser.add_argument('--candidate-pacing-rate', type=int, help='Enable candidate pacing; zero derives rate from congestion')
     args = parser.parse_args()
     if not 1 <= args.pairs <= 64 or not 1 <= args.iterations <= 10000 or not 1 <= args.executors <= 16:
@@ -56,7 +57,9 @@ def main():
         parser.error('invalid workload')
     try:
         policies = {label: scaling.fec_policy.requested(getattr(args, label + '_fec_policy')) for label in ['baseline', 'candidate']}
-        scaling.pacing_policy.validate_rate(args.candidate_pacing_rate)
+        pacing_rates = {label: getattr(args, label + '_pacing_rate') for label in ['baseline', 'candidate']}
+        for rate in pacing_rates.values():
+            scaling.pacing_policy.validate_rate(rate)
     except ValueError as error:
         parser.error(str(error))
     allowed = sorted(os.sched_getaffinity(0))
@@ -84,7 +87,7 @@ def main():
               'payloads': args.payloads, 'fec_profiles': args.fec, 'shapes': args.shapes,
               'executors': args.executors, 'cpus': cpus, 'binaries': manifests,
               'native_fec_policies': policies,
-              'native_pacing_rates': {'baseline': None, 'candidate': args.candidate_pacing_rate},
+              'native_pacing_rates': pacing_rates,
               'runner_sources': {str(p): p.read_text() for p in [Path(__file__), Path(scaling.__file__), Path(__file__).with_name('resources.py'), Path(scaling.fec_policy.__file__), Path(scaling.pacing_policy.__file__)]},
               'load_before': os.getloadavg(), 'trials': [], 'failures': []}
     for count in args.counts:
@@ -97,8 +100,8 @@ def main():
                             try:
                                 trial = scaling.trial({'native': binaries[label]}, args.output / label, shape, count,
                                                       args.iterations, payload, fec == 'on', pair, cpus, args.executors, policies[label],
-                                                      native_pacing_rate=args.candidate_pacing_rate if label == 'candidate' else None,
-                                                      require_pacing_policy=label == 'candidate')
+                                                      native_pacing_rate=pacing_rates[label],
+                                                      require_pacing_policy=label == 'candidate' or pacing_rates[label] is not None)
                                 trial['build'] = label
                                 result['trials'].append(trial)
                                 print(f"PASS {trial['aggregate_mib_s']:.3f} MiB/s", flush=True)

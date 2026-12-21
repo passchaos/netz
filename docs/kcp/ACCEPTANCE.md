@@ -5,6 +5,22 @@ The confirmed scope includes the protocol core and production UDP transport,
 connection management, FEC, and authenticated encryption. The previous
 KCP-versus-QUIC benchmark alone does not establish this objective.
 
+The user clarified on 2026-12-21 that "best" means best against other KCP
+implementations. Official ikcp and kcp-go are the primary reference gates;
+other representative KCP implementations should be assessed when extending
+the comparison coverage. QUIC is an optional additional reliable-transport
+reference. Beating QUIC is not a completion requirement for this goal.
+
+The 2026-12-21 credit-conservation checkpoint fixes elapsed-rate accounting
+and reservation credit discarded at queue drain. It passes 430 Debug and
+434 ReleaseFast/official-C tests and 1,632 final KCP/reference transfers.
+Stock-Go scaling has 31/32 proven throughput wins, and production bulk 11/12;
+native scaling's original throughput/CPU costs and crossing sixteen-pair
+repeats remain explicit. All 1,360 initial trials are retained. This closes
+the two accounting defects and strengthens default FEC service verification;
+the original complete functionality/performance goal remains open.
+[Credit-conservation evidence](../evidence/kcp_leadership/2026-12-21/rate-accounting/README.md)
+
 This goal remains open until every gate below has current, reproducible evidence.
 A successful optimization or a reduced benchmark is progress, not completion.
 

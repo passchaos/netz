@@ -1,0 +1,37 @@
+test-kcp
++- run test 24 pass, 1 fail (25 total)
+error: 'kcp.runtime.protection.service_test.test.default FEC service reduces clean parity, restores full parity after loss and recovers data' failed:
+       FEC group=141 data_mask=3ff real=10 parity_mask=7
+       FEC recovery: groups=1 data=10 parity=3 duplicate_pushes=0
+       FEC group=142 data_mask=1f real=0 parity_mask=0
+       FEC group=143 data_mask=1f real=0 parity_mask=0
+       expected 6, found 0
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x1506db3 in expectEqualInner__anon_47823 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x150bb6b in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/service_counter.zig:95:9: 0x150bbeb in verifyRecovery (test)
+               try std.testing.expectEqual(3 * self.group_count + self.duplicate_parity, self.parity);
+               ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/service_test.zig:237:9: 0x150ee07 in test.default FEC service reduces clean parity, restores full parity after loss and recovers data (test)
+               try counter.verifyRecovery(if (prefix == 0) 1 else 2, prefix == 0);
+               ^
+failed command: ./.zig-cache/o/0af0b5007f75609e61bdd5c20ccfda7d/test --cache-dir=./.zig-cache --seed=0x6a37bd2e --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 24/25 tests passed (1 failed)
+test-kcp transitive failure
++- run test 24 pass, 1 fail (25 total)
+   +- compile test Debug native success 15s MaxRSS:874M
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 13ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 16ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bff65547459040fe5317c77fa635371d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x6a37bd2e -Z1866cb1f31f495d3 test-kcp -Doptimize=Debug -j1 -Dtest-filter=default FEC service --summary all

@@ -28,6 +28,19 @@ division with an exact 128-bit fallback. Each peer owns a bounded plaintext
 queue with an initial ten-packet burst. The reservation horizon is the minimum
 of the configured queue delay and one quarter of the current RTO.
 
+When the derived rate changes, both budgets first credit elapsed time at
+their previous rates. The new rate applies from that clock sample onward.
+For example, 50 ms at 1,000 bytes/s earns 50 bytes before a rise to 10,000
+bytes/s; it does not earn 500 bytes retroactively. Reservation clocks already
+in the future keep their accepted deadlines. Mirrored budgets share the same
+credited state; independently drained budgets retain their own prior rates.
+Admission, enqueue and drain reuse an available clock sample for this update.
+
+When the queued records finish sending, the reservation budget is credited
+through the start of the last actual send before the two budgets merge.
+The stricter remaining credit is retained. Both clocks then use the post-send
+clock, so time spent blocked in output cannot release a catch-up backlog.
+
 ARQ checks queue capacity before changing a new PUSH packet's transmission
 state. An empty queue whose reservation and actual-send budgets both admit a
 record now seals and sends it immediately without queue storage or a plaintext

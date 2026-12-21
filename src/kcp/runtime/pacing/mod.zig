@@ -1,60 +1,18 @@
 //! Per-peer paced admission and actual-send accounting without held-lock sleeps.
 const std = @import("std");
 const types = @import("../types.zig");
+const rates = @import("rate.zig");
 const crypto = @import("../../crypto/wire.zig");
 pub const Config = @import("config.zig").Config;
 pub const State = @import("state.zig").State;
 pub const schedule = @import("scheduler.zig").schedule;
 
-const rtt_floor_ns: u64 = 100 * std.time.ns_per_us;
-
-const Inputs = struct { window: u32, data: u32, parity: u32, rtt_ns: u64, limit: u64, mtu: usize };
-
-fn rateInputs(peer: anytype) Inputs {
-    const window: u32 = if (peer.session.config.congestion_control) @max(1, peer.session.cwnd) else peer.session.config.send_window;
-    const rtt_ns: u64 = if (!peer.session.rtt_sampled) 100 * std.time.ns_per_ms else if (peer.session.smoothed_rtt <= 1 or peer.session.minimum_rtt_ms == 0) rtt_floor_ns else @as(u64, peer.session.smoothed_rtt) * std.time.ns_per_ms;
-    return .{ .window = window, .data = peer.local.fec_data, .parity = peer.local.fec_parity, .rtt_ns = rtt_ns, .limit = peer.owner.options.pacing.max_bytes_per_second, .mtu = peer.out.len };
-}
-fn computeRate(inputs: Inputs) u64 {
-    const effective = if (inputs.data > 0 and inputs.parity > 0) (inputs.window * (inputs.data + inputs.parity) + inputs.data - 1) / inputs.data else inputs.window;
-    const numerator = @as(u128, effective) * inputs.mtu * std.time.ns_per_s * 5;
-    const denominator = @as(u128, inputs.rtt_ns) * 4;
-    // Typical windows and RTTs fit native 64-bit division; keep the exact
-    // 128-bit fallback for extreme configured limits.
-    const derived: u64 = if (numerator <= std.math.maxInt(u64) and denominator <= std.math.maxInt(u64))
-        @intCast(@as(u64, @intCast(numerator)) / @as(u64, @intCast(denominator)))
-    else
-        @intCast(@min(numerator / denominator, std.math.maxInt(u64)));
-    return @max(1, if (inputs.limit == 0) derived else @min(derived, inputs.limit));
-}
-fn rate(peer: anytype) u64 {
-    return computeRate(rateInputs(peer));
-}
-/// Recompute the derived rate only when its raw window/RTT/FEC/limit/MTU
-/// inputs move; cached comparisons avoid the FEC parity division per packet.
-fn refreshRate(peer: anytype) u64 {
-    const state = peer.pacer.?;
-    const inputs = rateInputs(peer);
-    if (state.rate_cached and state.rate_window == inputs.window and state.rate_fec_data == inputs.data and
-        state.rate_fec_parity == inputs.parity and state.rate_rtt_ns == inputs.rtt_ns and
-        state.rate_limit == inputs.limit and state.rate_mtu == inputs.mtu) return state.plan.config.bytes_per_second;
-    const value = computeRate(inputs);
-    state.rate(value);
-    state.rate_window = inputs.window;
-    state.rate_fec_data = inputs.data;
-    state.rate_fec_parity = inputs.parity;
-    state.rate_rtt_ns = inputs.rtt_ns;
-    state.rate_limit = inputs.limit;
-    state.rate_mtu = inputs.mtu;
-    state.rate_cached = true;
-    return value;
-}
 pub fn init(peer: anytype) !void {
     if (!peer.owner.options.pacing.enabled) return;
     const a = peer.owner.allocator;
     const state = try a.create(State);
     errdefer a.destroy(state);
-    state.* = try State.init(a, peer.owner.options.pacing, peer.out.len, rate(peer), types.nowNs(peer.owner.io));
+    state.* = try State.init(a, peer.owner.options.pacing, peer.out.len, rates.initial(peer), types.nowNs(peer.owner.io));
     errdefer state.deinit();
     state.reserved_slots = if (peer.local.fec_data == 0) 1 else 2 * @as(usize, peer.local.fec_parity) + 2;
     state.reservation_required = @as(u128, state.reserved_slots) * state.stride * std.time.ns_per_s;
@@ -76,12 +34,12 @@ fn delay(peer: anytype) u64 {
 fn allow(context: ?*anyopaque, _: usize, _: u32) bool {
     const peer: *@import("../peer.zig").Peer = @ptrCast(@alignCast(context.?));
     const state = peer.pacer.?;
-    _ = refreshRate(peer);
+    const clock = rates.refresh(peer, null);
     // An empty queue with enough reservation credit for the worst-case FEC
     // group admits immediately without a clock read or bucket refill.
     if (state.count == 0 and state.blocked_ns == 0 and state.reserved_slots <= state.config.queue_packets and
         state.plan.credits >= state.reservation_required) return true;
-    return state.permit(state.reserved_slots, types.nowNs(peer.owner.io), delay(peer));
+    return state.permit(state.reserved_slots, clock orelse types.nowNs(peer.owner.io), delay(peer));
 }
 fn earliest(context: ?*anyopaque, current: u32) u32 {
     const peer: *@import("../peer.zig").Peer = @ptrCast(@alignCast(context.?));
@@ -93,8 +51,7 @@ pub const hooks: @import("../../session.zig").Output.Pacing = .{ .allow = allow,
 
 pub fn enqueue(peer: anytype, kind: crypto.Kind, bytes: []const u8) !void {
     const state = peer.pacer.?;
-    _ = refreshRate(peer);
-    const now = types.nowNs(peer.owner.io);
+    const now = rates.refresh(peer, types.nowNs(peer.owner.io)).?;
     const cost = bytes.len + crypto.overheadFor(peer.keys.usesCompactHeader());
     // Uncontended immediate output needs neither plaintext ownership nor a
     // timer entry. A failed send still queues the accepted plaintext below.
@@ -125,25 +82,21 @@ pub fn drain(peer: anytype) anyerror!void {
     if (state.draining) return;
     // A denied retransmission may be retired by an ACK before this timer.
     // Expire its wake-up so an otherwise idle peer does not keep polling.
-    var now: u64 = 0;
-    var have_now = false;
+    var clock: ?u64 = null;
     if (state.blocked_ns > 0) {
-        now = types.nowNs(peer.owner.io);
-        have_now = true;
-        if (state.blocked_ns <= now) state.blocked_ns = 0;
+        clock = types.nowNs(peer.owner.io);
+        if (state.blocked_ns <= clock.?) state.blocked_ns = 0;
     }
     if (state.count == 0) return;
-    _ = refreshRate(peer);
+    clock = rates.refresh(peer, clock);
     state.draining = true;
     defer state.draining = false;
     const depth = peer.owner.output_depth;
     peer.owner.output_depth = 0;
     defer peer.owner.output_depth = depth;
     while (state.count > 0) {
-        if (!have_now) {
-            now = types.nowNs(peer.owner.io);
-            have_now = true;
-        }
+        const now = clock orelse types.nowNs(peer.owner.io);
+        clock = now;
         const entry = &state.entries[state.head];
         if (entry.ready_ns > now) break;
         const cost = @as(usize, entry.len) + crypto.overheadFor(peer.keys.usesCompactHeader());
@@ -165,9 +118,9 @@ pub fn drain(peer: anytype) anyerror!void {
         };
         state.actual.commit(cost);
         state.waiting_key = false;
-        now = types.nowNs(peer.owner.io);
-        state.actual.last_ns = @max(state.actual.last_ns, now);
-        state.consume(cost);
+        clock = types.nowNs(peer.owner.io);
+        state.actual.last_ns = @max(state.actual.last_ns, clock.?);
+        state.consume(cost, now);
     }
 }
 pub fn flush(peer: anytype) !void {

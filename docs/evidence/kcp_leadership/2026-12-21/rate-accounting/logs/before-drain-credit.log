@@ -1,0 +1,11 @@
+1/2 .kcp_credit_test.test_0...OK
+2/2 kcp.runtime.pacing.state_test.test.pacing queue drain retains earned credit without crediting blocked output...FAIL (TestUnexpectedResult)
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:615:14: 0x117f5ef in expect (test)
+    if (!ok) return error.TestUnexpectedResult;
+             ^
+/nav_env/project-z/netz/src/kcp/runtime/pacing/state_test.zig:212:9: 0x117fb57 in test.pacing queue drain retains earned credit without crediting blocked output (test)
+        try std.testing.expect(state.directReady(retained, finished));
+        ^
+1 passed; 0 skipped; 1 failed.
+error: the following test command failed with exit code 1:
+.zig-cache/o/b56e6164c955b821a946315b167b5c30/test --seed=0x51063f93

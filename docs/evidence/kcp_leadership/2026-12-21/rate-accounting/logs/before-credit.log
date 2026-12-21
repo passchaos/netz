@@ -1,0 +1,11 @@
+1/2 .kcp_credit_test.test_0...OK
+2/2 kcp.runtime.pacing.state_test.test.pacing rate changes preserve credit earned before the change...FAIL (TestUnexpectedResult)
+/nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:615:14: 0x117e277 in expect (test)
+    if (!ok) return error.TestUnexpectedResult;
+             ^
+/nav_env/project-z/netz/src/kcp/runtime/pacing/state_test.zig:173:9: 0x117e55b in test.pacing rate changes preserve credit earned before the change (test)
+        try std.testing.expect(!state.directReady(earned + 1, changed_at));
+        ^
+1 passed; 0 skipped; 1 failed.
+error: the following test command failed with exit code 1:
+.zig-cache/o/162596d11b7f1bd98ea8572746e63669/test --seed=0x346515d0

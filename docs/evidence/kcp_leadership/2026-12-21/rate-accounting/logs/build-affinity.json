@@ -1,0 +1,39 @@
+{
+  "build_pid": 68115,
+  "command": "zig build test-kcp interop-kcp build-kcp-native-peer build-kcp-scaling-peer -Doptimize=ReleaseFast -j3 --prefix /nav_env/project-z/netz/zig-out/rate-accounting/final-drain --summary all ",
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    12,
+    13
+  ],
+  "updated_threads": [
+    68115,
+    68117,
+    68118,
+    68119,
+    68140,
+    68141,
+    68142,
+    68153,
+    68173,
+    68174,
+    68175,
+    68176,
+    68177,
+    144897,
+    144924,
+    144925,
+    144926,
+    144927,
+    144928
+  ]
+}

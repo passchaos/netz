@@ -3,27 +3,10 @@ const std = @import("std");
 const support = @import("../rates/test_support.zig");
 const runtime = support.runtime;
 const crypto = @import("../../crypto/mod.zig");
-const fec = @import("../../fec/mod.zig");
 const policy = @import("../../fec/policy.zig");
 const parity = @import("../../fec/parity/mod.zig");
-const Output = @import("../../session.zig").Output;
 const types = @import("../types.zig");
-
-const Counter = struct {
-    base: Output,
-    data: usize = 0,
-    parity: usize = 0,
-    fn emit(context: ?*anyopaque, bytes: []const u8) !void {
-        const self: *@This() = @ptrCast(@alignCast(context.?));
-        const header = try fec.packet.Header.decode(bytes);
-        if (header.index < header.data) self.data += 1 else self.parity += 1;
-        try self.base.send(self.base.context, bytes);
-    }
-    fn reset(self: *@This()) void {
-        self.data = 0;
-        self.parity = 0;
-    }
-};
+const Counter = @import("service_counter.zig").Counter;
 
 const Drop = struct {
     var base: *const std.Io.VTable = undefined;
@@ -81,12 +64,47 @@ const Exchange = struct {
 };
 
 fn roundTrip(pair: *support.Pair, payload: []const u8) !void {
+    return roundTripChunks(pair, payload, 0, null);
+}
+
+fn roundTripChunks(pair: *support.Pair, payload: []const u8, prefix: usize, counter: ?*Counter) !void {
     const io = pair.client.impl.io;
     var exchange: Exchange = .{ .endpoint = &pair.server, .conn = &pair.incoming, .payload = payload };
     var task = try std.Io.concurrent(io, Exchange.run, .{&exchange});
     errdefer task.cancel(io) catch {};
     var committed: usize = 0;
-    try pair.outgoing.writeWithDeadline(payload, &committed, types.deadline(io, .fromSeconds(5)));
+    if (prefix == 0) {
+        try pair.outgoing.writeWithDeadline(payload, &committed, types.deadline(io, .fromSeconds(5)));
+    } else {
+        try pair.outgoing.writeWithDeadline(payload[0..prefix], &committed, types.deadline(io, .fromSeconds(5)));
+        try std.testing.expectEqual(prefix, committed);
+        if (counter) |capture| {
+            const target = capture.first_sequence +% @as(u32, @intCast(prefix / capture.mss));
+            const until = types.nowNs(io) + 5 * std.time.ns_per_s;
+            while (true) {
+                var guard = pair.client.impl.lock();
+                const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+                capture.proveDelivery(peer.session.send_una, peer.encoder.?.group, peer.encoder.?.count != 0);
+                const delivered = @import("../../wire.zig").diff(peer.session.send_una, target) >= 0;
+                guard.unlock();
+                if (delivered) break;
+                if (types.nowNs(io) >= until) return error.PrefixNotAcknowledged;
+                try service(pair, 1);
+            }
+        }
+        // A delivered partial group can defer until the retention-safe batch deadline.
+        const protection = try pair.outgoing.fecPolicy();
+        try service(pair, @as(u64, protection.max_retained_age_ms) + protection.max_group_age_ms);
+        {
+            var guard = pair.client.impl.lock();
+            defer guard.unlock();
+            const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+            try std.testing.expectEqual(@as(u8, 0), peer.encoder.?.count);
+        }
+        var remaining: usize = 0;
+        try pair.outgoing.writeWithDeadline(payload[prefix..], &remaining, types.deadline(io, .fromSeconds(5)));
+        committed += remaining;
+    }
     try std.testing.expectEqual(payload.len, committed);
     const echoed = try support.allocator.alloc(u8, payload.len);
     defer support.allocator.free(echoed);
@@ -192,13 +210,17 @@ test "default FEC service reduces clean parity, restores full parity after loss 
     var table = io.vtable.*;
     table.netSend = Drop.send;
     pair.client.impl.socket.io = .{ .userdata = io.userdata, .vtable = &table };
+    defer {
+        Drop.drop_pings = false;
+        pair.client.impl.socket.io = original_io;
+    }
     const before_retransmits = try retransmissions(&pair);
     const loss_payload = [_]u8{0x5a} ** 8192;
     const loss_result = roundTrip(&pair, &loss_payload);
     try loss_result;
     try std.testing.expectEqual(@as(usize, 4), Drop.dropped);
     try std.testing.expect((try retransmissions(&pair)) > before_retransmits);
-    try service(&pair, 60);
+    try service(&pair, @as(u64, options.fec_policy.max_retained_age_ms) + options.fec_policy.max_group_age_ms);
     try std.testing.expect(!(try adaptiveEligible(&pair)));
 
     const mss = blk: {
@@ -210,11 +232,41 @@ test "default FEC service reduces clean parity, restores full parity after loss 
     const recovery_payload = try support.allocator.alloc(u8, 10 * mss);
     defer support.allocator.free(recovery_payload);
     @memset(recovery_payload, 0x77);
-    counter.reset();
-    const recovery_result = roundTrip(&pair, recovery_payload);
-    Drop.drop_pings = false;
-    pair.client.impl.socket.io = original_io;
-    try recovery_result;
-    try std.testing.expectEqual(@as(usize, 10), counter.data);
-    try std.testing.expectEqual(@as(usize, 3), counter.parity);
+    for ([_]usize{ 0, 5 * mss }) |prefix| {
+        if (prefix != 0) {
+            // The loss/blackout case is complete; exercise ordinary healthy
+            // partial-group delivery with the endpoint's native I/O path.
+            Drop.drop_pings = false;
+            pair.client.impl.socket.io = original_io;
+        }
+        const sequence = blk: {
+            var guard = pair.client.impl.lock();
+            defer guard.unlock();
+            const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+            try std.testing.expectEqual(@as(usize, 0), peer.session.pendingSend());
+            try std.testing.expectEqual(@as(u8, 0), peer.encoder.?.count);
+            break :blk peer.session.send_next;
+        };
+        counter.beginRecovery(sequence, mss);
+        roundTripChunks(&pair, recovery_payload, prefix, &counter) catch |err| {
+            std.debug.print("FEC recovery prefix={d} failed: {s}\n", .{ prefix, @errorName(err) });
+            return err;
+        };
+        {
+            var guard = pair.client.impl.lock();
+            defer guard.unlock();
+            const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+            counter.proveDelivery(peer.session.send_una, peer.encoder.?.group, peer.encoder.?.count != 0);
+        }
+        try service(&pair, @as(u64, options.fec_policy.max_retained_age_ms) + options.fec_policy.max_group_age_ms);
+        _ = pair.client.poll(types.deadline(io, .fromMilliseconds(1))) catch |err| switch (err) {
+            error.Timeout => {},
+            else => return err,
+        };
+        var guard = pair.client.impl.lock();
+        defer guard.unlock();
+        const peer = try pair.client.impl.peerInstance(pair.outgoing.id, pair.outgoing.instance);
+        try std.testing.expectEqual(@as(u8, 0), peer.encoder.?.count);
+        try counter.verifyRecovery(if (prefix == 0) 1 else 2, prefix == 0, peer.encoder.?.group);
+    }
 }

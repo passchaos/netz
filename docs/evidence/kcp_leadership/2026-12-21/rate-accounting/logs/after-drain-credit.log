@@ -1,0 +1,21 @@
+1/20 .kcp_credit_test.test_0...OK
+2/20 kcp.runtime.pacing.state_test.test.pacing owns queued plaintext and preserves FIFO scheduling...OK
+3/20 kcp.runtime.pacing.state_test.test.pacing actual budget prevents a stalled queue from producing catch-up bursts...OK
+4/20 kcp.runtime.pacing.state_test.test.pacing validates FEC reservation and lazy allocation failures release storage...OK
+5/20 kcp.runtime.pacing.state_test.test.pacing lazy storage compacts and releases after draining...OK
+6/20 kcp.runtime.pacing.state_test.test.pacing direct admission reserves both budgets without queue storage...OK
+7/20 kcp.runtime.pacing.state_test.test.pacing mirrored direct path keeps both budgets identical...OK
+8/20 kcp.runtime.pacing.state_test.test.pacing drained queue keeps the stricter stalled-socket budget...OK
+9/20 kcp.runtime.pacing.state_test.test.pacing accepted wire reservations survive derived-rate decreases...OK
+10/20 kcp.runtime.pacing.state_test.test.pacing rate changes preserve credit earned before the change...OK
+11/20 kcp.runtime.pacing.state_test.test.pacing rate changes retain future reservations and the accepted head rate...OK
+12/20 kcp.runtime.pacing.state_test.test.pacing queue drain retains earned credit without crediting blocked output...OK
+13/20 kcp.runtime.rates.bucket.test.fractional nanosecond credits never admit a byte early...OK
+14/20 kcp.runtime.rates.bucket.test.uncommitted and partial application prefixes consume only their bytes...OK
+15/20 kcp.runtime.rates.bucket.test.every sampled interval obeys burst plus elapsed application rate...OK
+16/20 kcp.runtime.rates.bucket.test.maximum counters and backward clock samples cannot overflow credits...OK
+17/20 kcp.runtime.timer_queue.test.indexed timers match independent deadlines through reschedule removal and reuse...OK
+18/20 kcp.runtime.timer_queue.test.timers do not fire early and suspended owners occupy no slot...OK
+19/20 kcp.runtime.source_info.test.packet info validates native lengths and copies IPv4 and IPv6 scopes...OK
+20/20 kcp.runtime.source_info.test.IPv6 packet info distinguishes link local scope from global interface...OK
+All 20 tests passed.

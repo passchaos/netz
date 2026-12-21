@@ -1,0 +1,14 @@
+Build Summary: 10/10 steps succeeded
+build-kcp-scaling-peer success
++- install netz-kcp-scaling-peer success
+   +- compile exe netz-kcp-scaling-peer ReleaseFast native success 3m MaxRSS:1G
+      +- options success
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S success
+      +- WriteFile ed25519_scalarmulbase_alt_arm64.S (reused)
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal ReleaseFast native success 271ms MaxRSS:106M
+      +- WriteFile success
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native success 614ms MaxRSS:117M
+      +- compile obj vort-br-record-optimal ReleaseFast native (reused)
+      +- compile obj vort-zstd-huffman-x2 ReleaseFast native (reused)
+      +- options success
