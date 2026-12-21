@@ -1,4 +1,4 @@
-"""Regression coverage for accepted datagrams at relay teardown."""
+"""Exercise UDP serialization and the teardown drain."""
 import os
 import socket
 from threading import Event
@@ -36,6 +36,42 @@ class RelayTest(unittest.TestCase):
             self.assertEqual(address[1], relay.port)
             self.assertEqual(len(relay.events), 1)
             self.assertGreaterEqual(relay.events[0][5], relay.events[0][4] + relay.delay_ns)
+
+    def test_duplex_reverse_packet_overtakes_pending_forward_packet(self):
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client, \
+             socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+            client.bind(('127.0.0.1', 0))
+            server.bind(('127.0.0.1', 0))
+            client.settimeout(1)
+            server.settimeout(1)
+            ports = (client.getsockname()[1], server.getsockname()[1])
+            relay = Relay([ports], ['quic'], min(os.sched_getaffinity(0)),
+                          bandwidth=10_000, duplex=True)
+            forward_arrived = Event()
+            original = relay.schedule.observe
+
+            def observe(flow, direction, *args):
+                original(flow, direction, *args)
+                if direction == 0:
+                    forward_arrived.set()
+
+            relay.schedule.observe = observe
+            relay.start()
+            forward_payload = bytes(4000)
+            try:
+                client.sendto(forward_payload, ('127.0.0.1', relay.port))
+                self.assertTrue(forward_arrived.wait(1))
+                server.sendto(b'ack', ('127.0.0.1', relay.port))
+                self.assertEqual(client.recv(16), b'ack')
+            finally:
+                relay.close()
+
+            self.assertEqual(server.recv(4000), forward_payload)
+            forward, reverse = relay.events
+            self.assertEqual((forward[1], reverse[1]), (0, 1))
+            self.assertEqual(forward[4] - forward[3], 400_000_000)
+            self.assertEqual(reverse[4] - reverse[3], 300_000)
+            self.assertLess(reverse[5], forward[5])
 
 
 if __name__ == '__main__':

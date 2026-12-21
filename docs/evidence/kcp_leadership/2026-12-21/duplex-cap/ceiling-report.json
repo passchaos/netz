@@ -1,0 +1,3547 @@
+{
+  "verified_transfers": 96,
+  "pairs": 8,
+  "binaries": {
+    "native": {
+      "path": "/nav_env/project-z/netz/zig-out/kcp-rto-probe/postpull-release/bin/netz-kcp-native-peer",
+      "sha256": "f418715d7bafe0fec685ba8634c0ab1560b448d6c72b2dec81a8dc5329699bea"
+    },
+    "quic": {
+      "path": "/nav_env/project-z/netz/zig-out/bin/netz-kcp-partial-zero-quic-bench",
+      "sha256": "44c6520632788faf8828b85d95ef1e7315c533bbed2e320b6ed3883f77d4bb53"
+    }
+  },
+  "summary": [
+    {
+      "size": 2097152,
+      "label": "plain-paced",
+      "mbps": {
+        "shared": 8.928807725411204,
+        "duplex": 9.137489006127925,
+        "paired_ratio": {
+          "ratio": 1.0231417323506558,
+          "ci95": [
+            1.022709247148131,
+            1.024688823046515
+          ]
+        }
+      },
+      "cpu_s": {
+        "shared": 0.07988799999999999,
+        "duplex": 0.078718,
+        "paired_ratio": {
+          "ratio": 0.9519016986090865,
+          "ci95": [
+            0.920654168160442,
+            1.0291475535168195
+          ]
+        }
+      },
+      "wire_bytes": {
+        "shared": 2267464.0,
+        "duplex": 2278048.0,
+        "paired_ratio": {
+          "ratio": 1.0045516590539165,
+          "ci95": [
+            1.0013397881820896,
+            1.0073344416332832
+          ]
+        }
+      },
+      "peak_rss_kib": {
+        "shared": 8276.0,
+        "duplex": 8372.0,
+        "paired_ratio": {
+          "ratio": 1.009404331113955,
+          "ci95": [
+            1.007961108720877,
+            1.014990328820116
+          ]
+        }
+      },
+      "retries": {
+        "shared": 0.0,
+        "duplex": 8.0,
+        "paired_ratio": null
+      },
+      "drops": {
+        "shared": 0.0,
+        "duplex": 8.0,
+        "paired_ratio": null
+      },
+      "phases": {
+        "startup": {
+          "forward_idle_ms": {
+            "shared": 48.62294,
+            "duplex": 38.020314,
+            "paired_difference": {
+              "delta": -10.297251500000002,
+              "ci95": [
+                -11.839131000000002,
+                -8.292028000000002
+              ]
+            }
+          },
+          "compact_ack_wait_p95_ms": {
+            "shared": 25.491121999999997,
+            "duplex": 0.0,
+            "paired_difference": {
+              "delta": -25.491121999999997,
+              "ci95": [
+                -27.975691,
+                -22.3085905
+              ]
+            }
+          },
+          "large_ingress_per_ms_p95": {
+            "shared": 9.0,
+            "duplex": 6.0,
+            "paired_difference": {
+              "delta": -2.5,
+              "ci95": [
+                -4.0,
+                -1.0
+              ]
+            }
+          }
+        },
+        "later": {
+          "forward_idle_ms": {
+            "shared": 53.193200000000004,
+            "duplex": 20.6026265,
+            "paired_difference": {
+              "delta": -32.329792499999996,
+              "ci95": [
+                -32.945935000000006,
+                -31.32432
+              ]
+            }
+          },
+          "compact_ack_wait_p95_ms": {
+            "shared": 30.7612445,
+            "duplex": 0.0,
+            "paired_difference": {
+              "delta": -30.7612445,
+              "ci95": [
+                -31.476741,
+                -27.691275
+              ]
+            }
+          },
+          "large_ingress_per_ms_p95": {
+            "shared": 8.0,
+            "duplex": 3.0,
+            "paired_difference": {
+              "delta": -5.0,
+              "ci95": [
+                -5.0,
+                -3.0
+              ]
+            }
+          }
+        }
+      },
+      "goodput_over_quic": {
+        "shared": {
+          "ratio": 0.9660685146910494,
+          "ci95": [
+            0.9655311206332394,
+            0.968106708123868
+          ]
+        },
+        "duplex": {
+          "ratio": 0.9586301288109171,
+          "ci95": [
+            0.9572401691804914,
+            0.959374846550614
+          ]
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "label": "fec-paced",
+      "mbps": {
+        "shared": 8.76207211572098,
+        "duplex": 9.045116782650844,
+        "paired_ratio": {
+          "ratio": 1.0329004449379187,
+          "ci95": [
+            1.0227316768494046,
+            1.0336869318772965
+          ]
+        }
+      },
+      "cpu_s": {
+        "shared": 0.08279199999999999,
+        "duplex": 0.08215599999999999,
+        "paired_ratio": {
+          "ratio": 1.016227607581524,
+          "ci95": [
+            0.763517668763896,
+            1.0855536419815623
+          ]
+        }
+      },
+      "wire_bytes": {
+        "shared": 2319221.0,
+        "duplex": 2327832.0,
+        "paired_ratio": {
+          "ratio": 1.0037826374877747,
+          "ci95": [
+            1.0016369603840067,
+            1.0127984746209375
+          ]
+        }
+      },
+      "peak_rss_kib": {
+        "shared": 8298.0,
+        "duplex": 8254.0,
+        "paired_ratio": {
+          "ratio": 0.994456073119373,
+          "ci95": [
+            0.9937349397590362,
+            0.9956668271545498
+          ]
+        }
+      },
+      "retries": {
+        "shared": 0.0,
+        "duplex": 0.0,
+        "paired_ratio": null
+      },
+      "drops": {
+        "shared": 0.0,
+        "duplex": 0.0,
+        "paired_ratio": null
+      },
+      "phases": {
+        "startup": {
+          "forward_idle_ms": {
+            "shared": 43.176594,
+            "duplex": 32.39089,
+            "paired_difference": {
+              "delta": -10.880733500000002,
+              "ci95": [
+                -12.811429000000004,
+                -9.70832
+              ]
+            }
+          },
+          "compact_ack_wait_p95_ms": {
+            "shared": 26.105501500000003,
+            "duplex": 0.0,
+            "paired_difference": {
+              "delta": -26.105501500000003,
+              "ci95": [
+                -27.13384,
+                -22.802577
+              ]
+            }
+          },
+          "large_ingress_per_ms_p95": {
+            "shared": 9.0,
+            "duplex": 7.5,
+            "paired_difference": {
+              "delta": -1.5,
+              "ci95": [
+                -2.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "later": {
+          "forward_idle_ms": {
+            "shared": 55.1224,
+            "duplex": 0.0,
+            "paired_difference": {
+              "delta": -55.1224,
+              "ci95": [
+                -55.9384,
+                -53.4288
+              ]
+            }
+          },
+          "compact_ack_wait_p95_ms": {
+            "shared": 28.171265,
+            "duplex": 0.0,
+            "paired_difference": {
+              "delta": -28.171265,
+              "ci95": [
+                -28.800269,
+                -27.508243
+              ]
+            }
+          },
+          "large_ingress_per_ms_p95": {
+            "shared": 8.5,
+            "duplex": 3.0,
+            "paired_difference": {
+              "delta": -5.5,
+              "ci95": [
+                -6.0,
+                -4.0
+              ]
+            }
+          }
+        }
+      },
+      "goodput_over_quic": {
+        "shared": {
+          "ratio": 0.9482248366607244,
+          "ci95": [
+            0.9456323637456764,
+            0.950520595881152
+          ]
+        },
+        "duplex": {
+          "ratio": 0.9490901268540735,
+          "ci95": [
+            0.9396556680086011,
+            0.9500395994919377
+          ]
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "label": "quic-control",
+      "mbps": {
+        "shared": 9.240480010882738,
+        "duplex": 9.535469971397083,
+        "paired_ratio": {
+          "ratio": 1.032443608672704,
+          "ci95": [
+            1.0304279052533851,
+            1.0343946761723182
+          ]
+        }
+      },
+      "cpu_s": {
+        "shared": 0.1283975,
+        "duplex": 0.1276175,
+        "paired_ratio": {
+          "ratio": 0.9908618103367963,
+          "ci95": [
+            0.8785730699329428,
+            1.0423090443428915
+          ]
+        }
+      },
+      "wire_bytes": {
+        "shared": 2215030.0,
+        "duplex": 2261896.5,
+        "paired_ratio": {
+          "ratio": 1.0203760219951874,
+          "ci95": [
+            1.006340874993671,
+            1.0220507171460431
+          ]
+        }
+      },
+      "peak_rss_kib": {
+        "shared": 6986.0,
+        "duplex": 7202.0,
+        "paired_ratio": {
+          "ratio": 1.0306519892554995,
+          "ci95": [
+            0.9832341806381828,
+            1.0332187857961055
+          ]
+        }
+      },
+      "retries": {
+        "shared": 0.0,
+        "duplex": 0.0,
+        "paired_ratio": null
+      },
+      "drops": {
+        "shared": 0.0,
+        "duplex": 30.5,
+        "paired_ratio": null
+      },
+      "phases": {
+        "startup": {
+          "forward_idle_ms": {
+            "shared": 26.983929500000002,
+            "duplex": 12.8581135,
+            "paired_difference": {
+              "delta": -14.057984,
+              "ci95": [
+                -14.912205000000002,
+                -12.784787000000001
+              ]
+            }
+          },
+          "large_ingress_per_ms_p95": {
+            "shared": 9.0,
+            "duplex": 6.0,
+            "paired_difference": {
+              "delta": -3.0,
+              "ci95": [
+                -4.0,
+                -2.0
+              ]
+            }
+          }
+        },
+        "later": {
+          "forward_idle_ms": {
+            "shared": 42.8904,
+            "duplex": 0.0,
+            "paired_difference": {
+              "delta": -42.8904,
+              "ci95": [
+                -46.0976,
+                -42.8096
+              ]
+            }
+          },
+          "large_ingress_per_ms_p95": {
+            "shared": 7.0,
+            "duplex": 3.0,
+            "paired_difference": {
+              "delta": -4.0,
+              "ci95": [
+                -4.0,
+                -3.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "trials": [
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.937556786542675,
+      "cpu_s": 0.100409,
+      "peak_rss_kib": 8296,
+      "wire_bytes": 2266449,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 48.63955,
+          "compact_ack_wait_p95_ms": 24.876996,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 52.1304,
+          "compact_ack_wait_p95_ms": 31.476741,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.774581454845954,
+      "cpu_s": 0.105695,
+      "peak_rss_kib": 8316,
+      "wire_bytes": 2318737,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 41.933606,
+          "compact_ack_wait_p95_ms": 22.802577,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 55.568,
+          "compact_ack_wait_p95_ms": 28.554329,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.180654081142603,
+      "cpu_s": 0.16886400000000001,
+      "peak_rss_kib": 7420,
+      "wire_bytes": 2263020,
+      "retries": 0,
+      "drops": 33,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 27.373812,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 51.330811,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 6
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.831053024729076,
+      "cpu_s": 0.13561800000000002,
+      "peak_rss_kib": 8284,
+      "wire_bytes": 2267989,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 47.152431,
+          "compact_ack_wait_p95_ms": 9.512105,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 75.988043,
+          "compact_ack_wait_p95_ms": 6.82281,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.649637227996527,
+      "cpu_s": 0.13547199999999998,
+      "peak_rss_kib": 8280,
+      "wire_bytes": 2319697,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 40.612609,
+          "compact_ack_wait_p95_ms": 9.564443,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 83.576189,
+          "compact_ack_wait_p95_ms": 5.850178,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.243554984375331,
+      "cpu_s": 0.144031,
+      "peak_rss_kib": 6992,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 25.303743,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 42.836,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.144863028670121,
+      "cpu_s": 0.08054700000000001,
+      "peak_rss_kib": 8376,
+      "wire_bytes": 2286659,
+      "retries": 13,
+      "drops": 13,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.674816,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 20.601991,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 4
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 9.060879354770002,
+      "cpu_s": 0.0807,
+      "peak_rss_kib": 8264,
+      "wire_bytes": 2325254,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 31.46248,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.533064684418715,
+      "cpu_s": 0.131987,
+      "peak_rss_kib": 7192,
+      "wire_bytes": 2259836,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 14.589025,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.882481057206784,
+      "cpu_s": 0.107042,
+      "peak_rss_kib": 8280,
+      "wire_bytes": 2267079,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.569357,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 4
+        },
+        "later": {
+          "forward_idle_ms": 75.014395,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.750289714335958,
+      "cpu_s": 0.094145,
+      "peak_rss_kib": 8236,
+      "wire_bytes": 2317420,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 33.776475,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 71.226403,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 1,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.540967787689391,
+      "cpu_s": 0.125659,
+      "peak_rss_kib": 7292,
+      "wire_bytes": 2260769,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.747663,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 4
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 4
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.875009958667679,
+      "cpu_s": 0.104223,
+      "peak_rss_kib": 8292,
+      "wire_bytes": 2266554,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.27335,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 74.962438,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.740812478855727,
+      "cpu_s": 0.09584899999999999,
+      "peak_rss_kib": 8288,
+      "wire_bytes": 2318831,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.38759,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 73.794472,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.542475935931105,
+      "cpu_s": 0.128193,
+      "peak_rss_kib": 7296,
+      "wire_bytes": 2266233,
+      "retries": 0,
+      "drops": 33,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.788272,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.131467734250622,
+      "cpu_s": 0.075383,
+      "peak_rss_kib": 8344,
+      "wire_bytes": 2270540,
+      "retries": 1,
+      "drops": 1,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.111816,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 21.94688,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 8.898192523510732,
+      "cpu_s": 0.07733799999999999,
+      "peak_rss_kib": 8268,
+      "wire_bytes": 2371114,
+      "retries": 2,
+      "drops": 3,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.359614,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.5330791690434,
+      "cpu_s": 0.142226,
+      "peak_rss_kib": 7188,
+      "wire_bytes": 2263625,
+      "retries": 0,
+      "drops": 33,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.817671,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 4
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.844017466473982,
+      "cpu_s": 0.101263,
+      "peak_rss_kib": 8280,
+      "wire_bytes": 2267534,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 47.014851,
+          "compact_ack_wait_p95_ms": 9.358756,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 73.181991,
+          "compact_ack_wait_p95_ms": 6.775751,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.70305680064171,
+      "cpu_s": 0.103163,
+      "peak_rss_kib": 8284,
+      "wire_bytes": 2320269,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.159113,
+          "compact_ack_wait_p95_ms": 9.465978,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 72.937406,
+          "compact_ack_wait_p95_ms": 6.763008,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.234518066328372,
+      "cpu_s": 0.130927,
+      "peak_rss_kib": 6992,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 28.475727,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 43.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.926814254719616,
+      "cpu_s": 0.07324800000000001,
+      "peak_rss_kib": 8288,
+      "wire_bytes": 2267464,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 49.10481,
+          "compact_ack_wait_p95_ms": 23.895724,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 53.2712,
+          "compact_ack_wait_p95_ms": 30.777741,
+          "large_ingress_per_ms_p95": 9
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.764654488512015,
+      "cpu_s": 0.07681,
+      "peak_rss_kib": 8312,
+      "wire_bytes": 2317942,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 44.439565,
+          "compact_ack_wait_p95_ms": 23.845641,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 55.0568,
+          "compact_ack_wait_p95_ms": 29.28889,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 2,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.220899080452856,
+      "cpu_s": 0.127219,
+      "peak_rss_kib": 6988,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 28.105427,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.8904,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.92672684070377,
+      "cpu_s": 0.094838,
+      "peak_rss_kib": 8248,
+      "wire_bytes": 2267079,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 48.60633,
+          "compact_ack_wait_p95_ms": 20.721457,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 53.1528,
+          "compact_ack_wait_p95_ms": 27.666869,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.661790714524706,
+      "cpu_s": 0.11294099999999999,
+      "peak_rss_kib": 8284,
+      "wire_bytes": 2318899,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 47.95286,
+          "compact_ack_wait_p95_ms": 17.617641,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 74.191135,
+          "compact_ack_wait_p95_ms": 26.43823,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.243238777026091,
+      "cpu_s": 0.143609,
+      "peak_rss_kib": 6976,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 26.809274,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.8096,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.827505109989971,
+      "cpu_s": 0.107808,
+      "peak_rss_kib": 8260,
+      "wire_bytes": 2265714,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 46.724161,
+          "compact_ack_wait_p95_ms": 9.395639,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 77.610476,
+          "compact_ack_wait_p95_ms": 6.746335,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.692217752420213,
+      "cpu_s": 0.10231,
+      "peak_rss_kib": 8252,
+      "wire_bytes": 2320747,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 40.265804,
+          "compact_ack_wait_p95_ms": 9.58126,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 74.486468,
+          "compact_ack_wait_p95_ms": 6.887364,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.229884732943216,
+      "cpu_s": 0.134975,
+      "peak_rss_kib": 6960,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 26.657334,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.9416,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.132989142911207,
+      "cpu_s": 0.087313,
+      "peak_rss_kib": 8384,
+      "wire_bytes": 2278861,
+      "retries": 9,
+      "drops": 9,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 40.136267,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 20.653953,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 4
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 9.040074203586075,
+      "cpu_s": 0.07950499999999999,
+      "peak_rss_kib": 8236,
+      "wire_bytes": 2329081,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.511849,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.541957385308155,
+      "cpu_s": 0.12617099999999998,
+      "peak_rss_kib": 7304,
+      "wire_bytes": 2260168,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.898556,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.882931769495354,
+      "cpu_s": 0.096903,
+      "peak_rss_kib": 8272,
+      "wire_bytes": 2267254,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.71008,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 74.837805,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.776932118325258,
+      "cpu_s": 0.08884600000000001,
+      "peak_rss_kib": 8260,
+      "wire_bytes": 2317875,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.256861,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 66.888986,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 3,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.542996909578607,
+      "cpu_s": 0.13460499999999997,
+      "peak_rss_kib": 7200,
+      "wire_bytes": 2259466,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.763269,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.888451812007917,
+      "cpu_s": 0.09219799999999999,
+      "peak_rss_kib": 8272,
+      "wire_bytes": 2269284,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 38.606301,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 72.746356,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.711799184249507,
+      "cpu_s": 0.105719,
+      "peak_rss_kib": 8268,
+      "wire_bytes": 2316125,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 31.523787,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 78.514672,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.526548670413153,
+      "cpu_s": 0.12809399999999999,
+      "peak_rss_kib": 7196,
+      "wire_bytes": 2253241,
+      "retries": 0,
+      "drops": 26,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 14.636851,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.137523292500761,
+      "cpu_s": 0.080323,
+      "peak_rss_kib": 8388,
+      "wire_bytes": 2277235,
+      "retries": 7,
+      "drops": 7,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.563648,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 20.319754,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 9.04212985685693,
+      "cpu_s": 0.092288,
+      "peak_rss_kib": 8260,
+      "wire_bytes": 2329386,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.028309,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.52349835718334,
+      "cpu_s": 0.12906399999999998,
+      "peak_rss_kib": 7204,
+      "wire_bytes": 2259389,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 16.324936,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.853307724235183,
+      "cpu_s": 0.09292999999999998,
+      "peak_rss_kib": 8280,
+      "wire_bytes": 2268444,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 47.212983,
+          "compact_ack_wait_p95_ms": 9.510827,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 71.611465,
+          "compact_ack_wait_p95_ms": 6.874057,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.6951408840115,
+      "cpu_s": 0.10324699999999999,
+      "peak_rss_kib": 8276,
+      "wire_bytes": 2321506,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.348464,
+          "compact_ack_wait_p95_ms": 9.620555,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 74.799151,
+          "compact_ack_wait_p95_ms": 6.743622,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.235067104300423,
+      "cpu_s": 0.13216,
+      "peak_rss_kib": 6988,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 28.082159,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.756,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.940200227799252,
+      "cpu_s": 0.078313,
+      "peak_rss_kib": 8276,
+      "wire_bytes": 2268374,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 46.55083,
+          "compact_ack_wait_p95_ms": 26.105248,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 53.7112,
+          "compact_ack_wait_p95_ms": 30.744748,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.755851286367594,
+      "cpu_s": 0.08843,
+      "peak_rss_kib": 8292,
+      "wire_bytes": 2322015,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 43.285032,
+          "compact_ack_wait_p95_ms": 27.122792,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 54.7808,
+          "compact_ack_wait_p95_ms": 27.697391,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 4,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.259255099609135,
+      "cpu_s": 0.136487,
+      "peak_rss_kib": 6976,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 23.662706,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 42.8904,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.90368482725196,
+      "cpu_s": 0.081463,
+      "peak_rss_kib": 8268,
+      "wire_bytes": 2268269,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 54.184956,
+          "compact_ack_wait_p95_ms": 21.744873,
+          "large_ingress_per_ms_p95": 10
+        },
+        "later": {
+          "forward_idle_ms": 53.9432,
+          "compact_ack_wait_p95_ms": 25.732614,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.767292425548483,
+      "cpu_s": 0.07896799999999998,
+      "peak_rss_kib": 8284,
+      "wire_bytes": 2319543,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 42.579067,
+          "compact_ack_wait_p95_ms": 27.13384,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 53.4288,
+          "compact_ack_wait_p95_ms": 28.800269,
+          "large_ingress_per_ms_p95": 10
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.224824580138906,
+      "cpu_s": 0.12744699999999998,
+      "peak_rss_kib": 7396,
+      "wire_bytes": 2251582,
+      "retries": 0,
+      "drops": 26,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 27.033103,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 10
+        },
+        "later": {
+          "forward_idle_ms": 46.0976,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.822607015466192,
+      "cpu_s": 0.10041199999999999,
+      "peak_rss_kib": 8272,
+      "wire_bytes": 2266869,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 46.448669,
+          "compact_ack_wait_p95_ms": 9.473493,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 78.664677,
+          "compact_ack_wait_p95_ms": 6.875219,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.687631380997466,
+      "cpu_s": 0.10564899999999999,
+      "peak_rss_kib": 8276,
+      "wire_bytes": 2320875,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.703665,
+          "compact_ack_wait_p95_ms": 8.789273,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 75.68282,
+          "compact_ack_wait_p95_ms": 5.811193,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.24461357143541,
+      "cpu_s": 0.125867,
+      "peak_rss_kib": 6992,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 26.416745,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 43.0808,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.128063327758722,
+      "cpu_s": 0.075262,
+      "peak_rss_kib": 8336,
+      "wire_bytes": 2271308,
+      "retries": 1,
+      "drops": 1,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.464801,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 24.326353,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 9.057535422559727,
+      "cpu_s": 0.085724,
+      "peak_rss_kib": 8248,
+      "wire_bytes": 2323340,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.074323,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 4
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.542109434319224,
+      "cpu_s": 0.125616,
+      "peak_rss_kib": 7272,
+      "wire_bytes": 2265859,
+      "retries": 0,
+      "drops": 33,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.810199,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.766891811453123,
+      "cpu_s": 0.09967699999999999,
+      "peak_rss_kib": 8292,
+      "wire_bytes": 2269291,
+      "retries": 1,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.29043,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 99.035938,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.73383270767952,
+      "cpu_s": 0.11066699999999999,
+      "peak_rss_kib": 8272,
+      "wire_bytes": 2314750,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 31.504423,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 77.021363,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 5,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.536303965541796,
+      "cpu_s": 0.127416,
+      "peak_rss_kib": 7276,
+      "wire_bytes": 2257719,
+      "retries": 0,
+      "drops": 28,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 13.978733,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.87921703489003,
+      "cpu_s": 0.099151,
+      "peak_rss_kib": 8276,
+      "wire_bytes": 2267919,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.256363,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 76.026786,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.70895014940477,
+      "cpu_s": 0.11288899999999999,
+      "peak_rss_kib": 8272,
+      "wire_bytes": 2316371,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 31.99209,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 81.513924,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.52054614061592,
+      "cpu_s": 0.1172,
+      "peak_rss_kib": 7204,
+      "wire_bytes": 2266281,
+      "retries": 0,
+      "drops": 33,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 13.767752,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 4
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.137454719755091,
+      "cpu_s": 0.074631,
+      "peak_rss_kib": 8340,
+      "wire_bytes": 2270435,
+      "retries": 1,
+      "drops": 1,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.516413,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 20.603262,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 9.048103708444756,
+      "cpu_s": 0.08361199999999999,
+      "peak_rss_kib": 8244,
+      "wire_bytes": 2325019,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 33.359836,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.523922700994255,
+      "cpu_s": 0.124533,
+      "peak_rss_kib": 7200,
+      "wire_bytes": 2260159,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.696121,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.829820329695531,
+      "cpu_s": 0.102763,
+      "peak_rss_kib": 8276,
+      "wire_bytes": 2267184,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 46.663207,
+          "compact_ack_wait_p95_ms": 9.464049,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 77.123301,
+          "compact_ack_wait_p95_ms": 7.902827,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.67582754793564,
+      "cpu_s": 0.10694899999999999,
+      "peak_rss_kib": 8292,
+      "wire_bytes": 2321657,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.783929,
+          "compact_ack_wait_p95_ms": 9.593032,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 78.622624,
+          "compact_ack_wait_p95_ms": 6.89246,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.235601829823695,
+      "cpu_s": 0.13056299999999998,
+      "peak_rss_kib": 7320,
+      "wire_bytes": 2243705,
+      "retries": 0,
+      "drops": 21,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 22.08715,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 49.032949,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.930470409466617,
+      "cpu_s": 0.07616,
+      "peak_rss_kib": 8276,
+      "wire_bytes": 2267429,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 48.117922,
+          "compact_ack_wait_p95_ms": 27.975691,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 52.764,
+          "compact_ack_wait_p95_ms": 30.816127,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.753234107363959,
+      "cpu_s": 0.07517499999999999,
+      "peak_rss_kib": 8296,
+      "wire_bytes": 2323276,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 43.068156,
+          "compact_ack_wait_p95_ms": 26.099698,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 55.9384,
+          "compact_ack_wait_p95_ms": 27.508243,
+          "large_ingress_per_ms_p95": 9
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 6,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.249282823333138,
+      "cpu_s": 0.119478,
+      "peak_rss_kib": 7000,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 25.605427,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.972,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.940648569436043,
+      "cpu_s": 0.071864,
+      "peak_rss_kib": 8272,
+      "wire_bytes": 2268339,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 46.65784,
+          "compact_ack_wait_p95_ms": 32.186165,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 53.2336,
+          "compact_ack_wait_p95_ms": 34.061891,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.761039362781972,
+      "cpu_s": 0.086616,
+      "peak_rss_kib": 8300,
+      "wire_bytes": 2316287,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 45.233595,
+          "compact_ack_wait_p95_ms": 26.111305,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 53.2352,
+          "compact_ack_wait_p95_ms": 27.788201,
+          "large_ingress_per_ms_p95": 9
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.24328216507107,
+      "cpu_s": 0.125076,
+      "peak_rss_kib": 6984,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 26.934756,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.808,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.827978660802934,
+      "cpu_s": 0.109382,
+      "peak_rss_kib": 8284,
+      "wire_bytes": 2267289,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 49.075056,
+          "compact_ack_wait_p95_ms": 8.867258,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 75.09271,
+          "compact_ack_wait_p95_ms": 6.828953,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.703806878972491,
+      "cpu_s": 0.097441,
+      "peak_rss_kib": 8288,
+      "wire_bytes": 2317537,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 41.925359,
+          "compact_ack_wait_p95_ms": 9.614178,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 73.352042,
+          "compact_ack_wait_p95_ms": 7.734265,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.249942810237092,
+      "cpu_s": 0.12534499999999998,
+      "peak_rss_kib": 6972,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 25.469364,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.972,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.14368396746395,
+      "cpu_s": 0.090972,
+      "peak_rss_kib": 8396,
+      "wire_bytes": 2284976,
+      "retries": 13,
+      "drops": 13,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 38.365812,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 20.287665,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 4
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 9.05569985144968,
+      "cpu_s": 0.08862300000000001,
+      "peak_rss_kib": 8248,
+      "wire_bytes": 2326583,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.422166,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.542732816996741,
+      "cpu_s": 0.12458699999999999,
+      "peak_rss_kib": 7216,
+      "wire_bytes": 2263873,
+      "retries": 0,
+      "drops": 31,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.729506,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.875765642905963,
+      "cpu_s": 0.101439,
+      "peak_rss_kib": 8300,
+      "wire_bytes": 2266974,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.496684,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 76.525954,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.730553166961013,
+      "cpu_s": 0.10699199999999999,
+      "peak_rss_kib": 8284,
+      "wire_bytes": 2315122,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 33.880493,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 74.383023,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 7,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.538884952068727,
+      "cpu_s": 0.131481,
+      "peak_rss_kib": 7204,
+      "wire_bytes": 2259316,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 13.453948,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "duplex-capped",
+      "label": "plain-paced",
+      "mbps": 8.87436777423349,
+      "cpu_s": 0.10382,
+      "peak_rss_kib": 8280,
+      "wire_bytes": 2267359,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.594497,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 4
+        },
+        "later": {
+          "forward_idle_ms": 76.083132,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "duplex-capped",
+      "label": "fec-paced",
+      "mbps": 8.738308645650537,
+      "cpu_s": 0.098977,
+      "peak_rss_kib": 8292,
+      "wire_bytes": 2316813,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 32.008374,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 5
+        },
+        "later": {
+          "forward_idle_ms": 73.994737,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "duplex-capped",
+      "label": "quic-control",
+      "mbps": 9.541350686525979,
+      "cpu_s": 0.129644,
+      "peak_rss_kib": 7196,
+      "wire_bytes": 2259373,
+      "retries": 0,
+      "drops": 30,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 13.044509,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 4
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "duplex",
+      "label": "plain-paced",
+      "mbps": 9.147545745592398,
+      "cpu_s": 0.07711299999999999,
+      "peak_rss_kib": 8368,
+      "wire_bytes": 2281485,
+      "retries": 10,
+      "drops": 10,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 37.596184,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 10
+        },
+        "later": {
+          "forward_idle_ms": 20.283635,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "duplex",
+      "label": "fec-paced",
+      "mbps": 8.962304936731808,
+      "cpu_s": 0.07675099999999999,
+      "peak_rss_kib": 8272,
+      "wire_bytes": 2352030,
+      "retries": 2,
+      "drops": 2,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 33.101235,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": 0.0,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "duplex",
+      "label": "quic-control",
+      "mbps": 9.537860773750765,
+      "cpu_s": 0.129995,
+      "peak_rss_kib": 7192,
+      "wire_bytes": 2264844,
+      "retries": 0,
+      "drops": 32,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 12.92433,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 0.0,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 3
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "shared-capped",
+      "label": "plain-paced",
+      "mbps": 8.84146675573437,
+      "cpu_s": 0.108147,
+      "peak_rss_kib": 8264,
+      "wire_bytes": 2267849,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 46.824876,
+          "compact_ack_wait_p95_ms": 9.444262,
+          "large_ingress_per_ms_p95": 6
+        },
+        "later": {
+          "forward_idle_ms": 74.379078,
+          "compact_ack_wait_p95_ms": 6.823014,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "shared-capped",
+      "label": "fec-paced",
+      "mbps": 8.691290000783948,
+      "cpu_s": 0.10938,
+      "peak_rss_kib": 8268,
+      "wire_bytes": 2320618,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 39.645821,
+          "compact_ack_wait_p95_ms": 9.510123,
+          "large_ingress_per_ms_p95": 7
+        },
+        "later": {
+          "forward_idle_ms": 73.937214,
+          "compact_ack_wait_p95_ms": 6.884722,
+          "large_ingress_per_ms_p95": 2
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "shared-capped",
+      "label": "quic-control",
+      "mbps": 9.234754369685762,
+      "cpu_s": 0.114835,
+      "peak_rss_kib": 6984,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 27.940247,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 42.8632,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "shared",
+      "label": "plain-paced",
+      "mbps": 8.927145041355791,
+      "cpu_s": 0.08352699999999999,
+      "peak_rss_kib": 8292,
+      "wire_bytes": 2267464,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 49.435315,
+          "compact_ack_wait_p95_ms": 27.090159,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 53.0176,
+          "compact_ack_wait_p95_ms": 29.649936,
+          "large_ingress_per_ms_p95": 8
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "shared",
+      "label": "fec-paced",
+      "mbps": 8.763104868659985,
+      "cpu_s": 0.076045,
+      "peak_rss_kib": 8308,
+      "wire_bytes": 2322308,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 41.744754,
+          "compact_ack_wait_p95_ms": 28.174649,
+          "large_ingress_per_ms_p95": 8
+        },
+        "later": {
+          "forward_idle_ms": 55.188,
+          "compact_ack_wait_p95_ms": 28.727078,
+          "large_ingress_per_ms_p95": 9
+        }
+      }
+    },
+    {
+      "size": 2097152,
+      "pair": 8,
+      "mode": "shared",
+      "label": "quic-control",
+      "mbps": 9.237721244739387,
+      "cpu_s": 0.129348,
+      "peak_rss_kib": 6964,
+      "wire_bytes": 2215030,
+      "retries": 0,
+      "drops": 0,
+      "phases": {
+        "startup": {
+          "forward_idle_ms": 27.836535,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 9
+        },
+        "later": {
+          "forward_idle_ms": 42.836,
+          "compact_ack_wait_p95_ms": null,
+          "large_ingress_per_ms_p95": 7
+        }
+      }
+    }
+  ],
+  "ceiling": 1200000,
+  "ceiling_impact": {
+    "shared": [
+      {
+        "size": 2097152,
+        "label": "plain-paced",
+        "mbps": {
+          "shared": 8.928807725411204,
+          "shared-capped": 8.830436677212305,
+          "paired_ratio": {
+            "ratio": 0.9895827840549973,
+            "ci95": [
+              0.9880835708955761,
+              0.9907249343513719
+            ]
+          }
+        },
+        "cpu_s": {
+          "shared": 0.07988799999999999,
+          "shared-capped": 0.1052855,
+          "paired_ratio": {
+            "ratio": 1.3220295430216396,
+            "ci95": [
+              1.1866484491719127,
+              1.3824677806902577
+            ]
+          }
+        },
+        "wire_bytes": {
+          "shared": 2267464.0,
+          "shared-capped": 2267411.5,
+          "paired_ratio": {
+            "ratio": 0.9999614036069359,
+            "ci95": [
+              0.9994599477404497,
+              1.0001697932139164
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "shared": 8276.0,
+          "shared-capped": 8278.0,
+          "paired_ratio": {
+            "ratio": 1.000241662638956,
+            "ci95": [
+              0.9985535197685632,
+              1.001450676982592
+            ]
+          }
+        },
+        "retries": {
+          "shared": 0.0,
+          "shared-capped": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "shared": 0.0,
+          "shared-capped": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "shared": 48.62294,
+              "shared-capped": 46.919863500000005,
+              "paired_difference": {
+                "delta": -1.6846439999999987,
+                "ci95": [
+                  -2.6104389999999995,
+                  0.6621530000000035
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "shared": 25.491121999999997,
+              "shared-capped": 9.454155499999999,
+              "paired_difference": {
+                "delta": -15.979655999999999,
+                "ci95": [
+                  -18.511642000000002,
+                  -12.931393000000002
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "shared": 9.0,
+              "shared-capped": 6.0,
+              "paired_difference": {
+                "delta": -3.0,
+                "ci95": [
+                  -3.0,
+                  -2.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "shared": 53.193200000000004,
+              "shared-capped": 75.54037650000001,
+              "paired_difference": {
+                "delta": 22.8583765,
+                "ci95": [
+                  19.910790999999996,
+                  24.457676000000006
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "shared": 30.7612445,
+              "shared-capped": 6.8259834999999995,
+              "paired_difference": {
+                "delta": -23.3919955,
+                "ci95": [
+                  -24.653931,
+                  -20.920533999999996
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "shared": 8.0,
+              "shared-capped": 2.0,
+              "paired_difference": {
+                "delta": -6.0,
+                "ci95": [
+                  -6.0,
+                  -5.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "shared": {
+            "ratio": 0.9660685146910494,
+            "ci95": [
+              0.9655311206332394,
+              0.968106708123868
+            ]
+          },
+          "shared-capped": {
+            "ratio": 0.9562340182833288,
+            "ci95": [
+              0.9543819720736908,
+              0.9577129421319491
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "fec-paced",
+        "mbps": {
+          "shared": 8.76207211572098,
+          "shared-capped": 8.69175387660208,
+          "paired_ratio": {
+            "ratio": 0.9923884475268098,
+            "ci95": [
+              0.9909138373987756,
+              0.9934673865234973
+            ]
+          }
+        },
+        "cpu_s": {
+          "shared": 0.08279199999999999,
+          "shared-capped": 0.10444799999999999,
+          "paired_ratio": {
+            "ratio": 1.3097983783009537,
+            "ci95": [
+              1.1249769095779072,
+              1.4226671100764883
+            ]
+          }
+        },
+        "wire_bytes": {
+          "shared": 2319221.0,
+          "shared-capped": 2320682.5,
+          "paired_ratio": {
+            "ratio": 1.0004768376403033,
+            "ci95": [
+              0.9993031391879398,
+              1.0007969299223467
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "shared": 8298.0,
+          "shared-capped": 8278.0,
+          "paired_ratio": {
+            "ratio": 0.997350902826431,
+            "ci95": [
+              0.9956709956709957,
+              0.9990342829550941
+            ]
+          }
+        },
+        "retries": {
+          "shared": 0.0,
+          "shared-capped": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "shared": 0.0,
+          "shared-capped": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "shared": 43.176594,
+              "shared-capped": 39.743797,
+              "paired_difference": {
+                "delta": -3.296231500000001,
+                "ci95": [
+                  -5.280452000000004,
+                  -2.0989330000000024
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "shared": 26.105501500000003,
+              "shared-capped": 9.5728515,
+              "paired_difference": {
+                "delta": -16.5018965,
+                "ci95": [
+                  -18.344566999999998,
+                  -13.238133999999999
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "shared": 9.0,
+              "shared-capped": 7.0,
+              "paired_difference": {
+                "delta": -2.0,
+                "ci95": [
+                  -3.0,
+                  -1.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "shared": 55.1224,
+              "shared-capped": 74.6428095,
+              "paired_difference": {
+                "delta": 20.067596499999997,
+                "ci95": [
+                  17.880605999999993,
+                  22.684224
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "shared": 28.171265,
+              "shared-capped": 6.823865,
+              "paired_difference": {
+                "delta": -21.3980625,
+                "ci95": [
+                  -22.704151,
+                  -20.053936
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "shared": 8.5,
+              "shared-capped": 2.0,
+              "paired_difference": {
+                "delta": -6.5,
+                "ci95": [
+                  -7.0,
+                  -5.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "shared": {
+            "ratio": 0.9482248366607244,
+            "ci95": [
+              0.9456323637456764,
+              0.950520595881152
+            ]
+          },
+          "shared-capped": {
+            "ratio": 0.9410540064548616,
+            "ci95": [
+              0.9393895176294385,
+              0.9417471619549086
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "quic-control",
+        "mbps": {
+          "shared": 9.240480010882738,
+          "shared-capped": 9.23533446706206,
+          "paired_ratio": {
+            "ratio": 1.0001997117500048,
+            "ci95": [
+              0.9985208589929881,
+              1.0021451889002975
+            ]
+          }
+        },
+        "cpu_s": {
+          "shared": 0.1283975,
+          "shared-capped": 0.130745,
+          "paired_ratio": {
+            "ratio": 0.9779500183728111,
+            "ci95": [
+              0.8877988063209328,
+              1.029146589738954
+            ]
+          }
+        },
+        "wire_bytes": {
+          "shared": 2215030.0,
+          "shared-capped": 2215030.0,
+          "paired_ratio": {
+            "ratio": 1.0,
+            "ci95": [
+              0.9837660809155518,
+              1.0
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "shared": 6986.0,
+          "shared-capped": 6990.0,
+          "paired_ratio": {
+            "ratio": 0.9994270983935151,
+            "ci95": [
+              0.9453758788534343,
+              1.0028719126938541
+            ]
+          }
+        },
+        "retries": {
+          "shared": 0.0,
+          "shared-capped": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "shared": 0.0,
+          "shared-capped": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "shared": 26.983929500000002,
+              "shared-capped": 26.5370395,
+              "paired_difference": {
+                "delta": -0.38414900000000074,
+                "ci95": [
+                  -2.070069,
+                  0.3703000000000003
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "shared": 9.0,
+              "shared-capped": 9.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  -1.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "shared": 42.8904,
+              "shared-capped": 42.9568,
+              "paired_difference": {
+                "delta": 0.06840000000000046,
+                "ci95": [
+                  -3.0167999999999964,
+                  0.16400000000000148
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "shared": 7.0,
+              "shared-capped": 7.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "duplex": [
+      {
+        "size": 2097152,
+        "label": "plain-paced",
+        "mbps": {
+          "duplex": 9.137489006127925,
+          "duplex-capped": 8.877491338897997,
+          "paired_ratio": {
+            "ratio": 0.9715234102348336,
+            "ci95": [
+              0.9701364738743684,
+              0.9726204236638186
+            ]
+          }
+        },
+        "cpu_s": {
+          "duplex": 0.078718,
+          "duplex-capped": 0.100558,
+          "paired_ratio": {
+            "ratio": 1.3264749470034896,
+            "ci95": [
+              1.1150573802928374,
+              1.3463358966711192
+            ]
+          }
+        },
+        "wire_bytes": {
+          "duplex": 2278048.0,
+          "duplex-capped": 2267306.5,
+          "paired_ratio": {
+            "ratio": 0.9957075755819957,
+            "ci95": [
+              0.9921215802704273,
+              0.998891842312156
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "duplex": 8372.0,
+          "duplex-capped": 8280.0,
+          "paired_ratio": {
+            "ratio": 0.9890248657058764,
+            "ci95": [
+              0.9866412213740458,
+              0.9937679769894535
+            ]
+          }
+        },
+        "retries": {
+          "duplex": 8.0,
+          "duplex-capped": 0.0,
+          "paired_ratio": {
+            "ratio": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "drops": {
+          "duplex": 8.0,
+          "duplex-capped": 0.0,
+          "paired_ratio": {
+            "ratio": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "duplex": 38.020314,
+              "duplex-capped": 37.58192699999999,
+              "paired_difference": {
+                "delta": -0.2172105000000002,
+                "ci95": [
+                  -0.9573469999999986,
+                  -0.0016870000000039909
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "duplex": 0.0,
+              "duplex-capped": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "duplex": 6.0,
+              "duplex-capped": 5.0,
+              "paired_difference": {
+                "delta": -1.0,
+                "ci95": [
+                  -3.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "duplex": 20.6026265,
+              "duplex-capped": 75.5205905,
+              "paired_difference": {
+                "delta": 54.917964,
+                "ci95": [
+                  53.015558000000006,
+                  56.238288999999995
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "duplex": 0.0,
+              "duplex-capped": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "duplex": 3.0,
+              "duplex-capped": 2.0,
+              "paired_difference": {
+                "delta": -1.0,
+                "ci95": [
+                  -2.0,
+                  -1.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "duplex": {
+            "ratio": 0.9586301288109171,
+            "ci95": [
+              0.9572401691804914,
+              0.959374846550614
+            ]
+          },
+          "duplex-capped": {
+            "ratio": 0.93065751174719,
+            "ci95": [
+              0.9300531663118836,
+              0.9320011646985635
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "fec-paced",
+        "mbps": {
+          "duplex": 9.045116782650844,
+          "duplex-capped": 8.73607067666503,
+          "paired_ratio": {
+            "ratio": 0.9649917056838364,
+            "ci95": [
+              0.9634676035583671,
+              0.9750068433664618
+            ]
+          }
+        },
+        "cpu_s": {
+          "duplex": 0.08215599999999999,
+          "duplex-capped": 0.102348,
+          "paired_ratio": {
+            "ratio": 1.2233115928929985,
+            "ci95": [
+              1.1455335471567267,
+              1.290968690215109
+            ]
+          }
+        },
+        "wire_bytes": {
+          "duplex": 2327832.0,
+          "duplex-capped": 2316592.0,
+          "paired_ratio": {
+            "ratio": 0.995131275937007,
+            "ci95": [
+              0.9850269766967258,
+              0.9963027365775134
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "duplex": 8254.0,
+          "duplex-capped": 8272.0,
+          "paired_ratio": {
+            "ratio": 1.0026643804986868,
+            "ci95": [
+              1.0009685230024212,
+              1.0033964095099466
+            ]
+          }
+        },
+        "retries": {
+          "duplex": 0.0,
+          "duplex-capped": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "duplex": 0.0,
+          "duplex-capped": 0.0,
+          "paired_ratio": null
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "duplex": 32.39089,
+              "duplex-capped": 32.1326175,
+              "paired_difference": {
+                "delta": -0.3797549999999994,
+                "ci95": [
+                  -1.0928609999999992,
+                  1.4583270000000041
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "duplex": 0.0,
+              "duplex-capped": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "duplex": 7.5,
+              "duplex-capped": 5.5,
+              "paired_difference": {
+                "delta": -2.0,
+                "ci95": [
+                  -3.0,
+                  -1.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "duplex": 0.0,
+              "duplex-capped": 74.18888,
+              "paired_difference": {
+                "delta": 74.18888,
+                "ci95": [
+                  71.226403,
+                  78.514672
+                ]
+              }
+            },
+            "compact_ack_wait_p95_ms": {
+              "duplex": 0.0,
+              "duplex-capped": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "duplex": 3.0,
+              "duplex-capped": 2.0,
+              "paired_difference": {
+                "delta": -1.0,
+                "ci95": [
+                  -1.0,
+                  -1.0
+                ]
+              }
+            }
+          }
+        },
+        "goodput_over_quic": {
+          "duplex": {
+            "ratio": 0.9490901268540735,
+            "ci95": [
+              0.9396556680086011,
+              0.9500395994919377
+            ]
+          },
+          "duplex-capped": {
+            "ratio": 0.9158432580220939,
+            "ci95": [
+              0.9148676009408379,
+              0.9171281057699789
+            ]
+          }
+        }
+      },
+      {
+        "size": 2097152,
+        "label": "quic-control",
+        "mbps": {
+          "duplex": 9.535469971397083,
+          "duplex-capped": 9.539926369879058,
+          "paired_ratio": {
+            "ratio": 1.000214617904844,
+            "ci95": [
+              0.9995967753680413,
+              1.0008290202083274
+            ]
+          }
+        },
+        "cpu_s": {
+          "duplex": 0.1276175,
+          "duplex-capped": 0.1281435,
+          "paired_ratio": {
+            "ratio": 0.9948921225000175,
+            "ci95": [
+              0.9465859468513974,
+              1.0553348262659827
+            ]
+          }
+        },
+        "wire_bytes": {
+          "duplex": 2261896.5,
+          "duplex-capped": 2259419.5,
+          "paired_ratio": {
+            "ratio": 0.9988382407582957,
+            "ci95": [
+              0.9972789103602788,
+              1.0011521342978629
+            ]
+          }
+        },
+        "peak_rss_kib": {
+          "duplex": 7202.0,
+          "duplex-capped": 7204.0,
+          "paired_ratio": {
+            "ratio": 1.0005528052805281,
+            "ci95": [
+              0.9983370288248337,
+              1.013904338153504
+            ]
+          }
+        },
+        "retries": {
+          "duplex": 0.0,
+          "duplex-capped": 0.0,
+          "paired_ratio": null
+        },
+        "drops": {
+          "duplex": 30.5,
+          "duplex-capped": 30.0,
+          "paired_ratio": {
+            "ratio": 0.9838709677419355,
+            "ci95": [
+              0.8666666666666667,
+              1.0
+            ]
+          }
+        },
+        "phases": {
+          "startup": {
+            "forward_idle_ms": {
+              "duplex": 12.8581135,
+              "duplex-capped": 13.249228500000001,
+              "paired_difference": {
+                "delta": 0.045389999999999375,
+                "ci95": [
+                  -1.688085000000001,
+                  1.071631
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "duplex": 6.0,
+              "duplex-capped": 6.0,
+              "paired_difference": {
+                "delta": -1.0,
+                "ci95": [
+                  -2.0,
+                  2.0
+                ]
+              }
+            }
+          },
+          "later": {
+            "forward_idle_ms": {
+              "duplex": 0.0,
+              "duplex-capped": 0.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "large_ingress_per_ms_p95": {
+              "duplex": 3.0,
+              "duplex-capped": 3.0,
+              "paired_difference": {
+                "delta": 0.0,
+                "ci95": [
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

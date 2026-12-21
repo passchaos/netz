@@ -26,8 +26,12 @@ def quantiles(values):
 def link_stats(trace, flows):
     # Reconstruct the bytes held by the relay at every ingress event. The
     # timestamp after sendto determines when queued bytes were released.
-    queued = deque()
-    bytes_pending = peak = available = last_arrival = 0
+    releases = deque(sorted((row[5], row[2]) for row in trace['events'] if row[5] is not None))
+    bytes_pending = peak = last_arrival = 0
+    available = [0, 0]
+    last_forwarded = [0, 0]
+    duplex = trace.get('duplex', False)
+    assert type(duplex) is bool
     windows = [None] * flows
     large_arrivals = [[] for _ in range(flows)]
     ack_departures = [[] for _ in range(flows)]
@@ -46,22 +50,27 @@ def link_stats(trace, flows):
         assert 0 <= flow < flows and direction in (0, 1) and size > 0
         assert arrival >= last_arrival and type(compact_ack) is bool
         last_arrival = arrival
-        while queued and queued[0][0] <= arrival:
-            bytes_pending -= queued.popleft()[1]
+        while releases and releases[0][0] <= arrival:
+            bytes_pending -= releases.popleft()[1]
+        assert bytes_pending >= 0
         if finish is None:
             assert bytes_pending + size > QUEUE_BYTES and forwarded is None
             drops[flow] += 1
             continue
-        start = max(arrival, available)
+        lane = direction if duplex else 0
+        start = max(arrival, available[lane])
         assert finish > start and bytes_pending + size <= QUEUE_BYTES
         assert work_ns_bytes(start, finish - 1, steps) < size * NS_PER_SECOND <= work_ns_bytes(start, finish, steps)
         assert forwarded is not None and forwarded >= finish + DELAY_NS
-        available = finish
+        available[lane] = finish
         bytes_pending += size
         peak = max(peak, bytes_pending)
-        assert not queued or forwarded >= queued[-1][0]
-        queued.append((forwarded, size))
-        departures.append((flow, direction, start, finish, arrival))
+        assert forwarded >= last_forwarded[lane]
+        last_forwarded[lane] = forwarded
+        # On a duplex link the overlap and utilization refer to the
+        # forward serializer. Reverse traffic still counts toward admission.
+        if not duplex or direction == 0:
+            departures.append((flow, direction, start, finish, arrival))
         if direction == 0 and size >= LARGE:
             if windows[flow] is None:
                 windows[flow] = (start, finish)
@@ -153,7 +162,7 @@ def audit(path):
         selected = flow_policies(protocol, paced, matrix['solo'], competitor)
         elapsed = []
         retx = []
-        for flow, (expected, automatic) in enumerate(selected):
+        for flow, (expected, pacing_enabled) in enumerate(selected):
             for role in ('client', 'server'):
                 peer_path = where / f'{flow}-{role}.log'
                 peer = record(peer_path)
@@ -163,7 +172,8 @@ def audit(path):
                 resource = trial['resources'][flow][role]
                 assert resource['exit_code'] == 0 and resource['rss_samples'] > 0
                 native = expected != 'quic'
-                pace = pacing_record(peer_path, 0 if native and automatic else None, 1, required=native)
+                rate = matrix.get('pacing_rate', 0) if native and pacing_enabled else None
+                pace = pacing_record(peer_path, rate, 1, required=native)
                 assert native or pace is None
                 startup.validate(startup.record(peer_path), startup.DEFAULT, native)
                 fec_policy.validate(fec_policy.record(peer_path, required=native), None,
@@ -174,6 +184,7 @@ def audit(path):
                     retx.append(peer['kcp_retransmits'])
         trace = json.loads((where / 'relay.json').read_text())
         assert ('steps' in trace) == matrix.get('step', False)
+        assert trace.get('duplex', False) == matrix.get('duplex', False)
         result = link_stats(trace, len(selected))
         rows[label, pair] = dict(label=label, pair=pair, elapsed_ns=elapsed, retransmits=retx, **result)
     assert set(rows) == keys

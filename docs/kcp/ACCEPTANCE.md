@@ -1342,3 +1342,16 @@ candidate records crossing goodput intervals in all 14 paired rows
 and was withdrawn. Default capped throughput and the pacing, service,
 security and resource requirements remain open.
 [Replayed idle traces and audited pairs](../evidence/kcp_leadership/2026-12-21/solo-idle/README.md)
+
+## Independent reverse-link serialization control (2026-12-21)
+
+The real UDP fixture independently serializes directions when requested
+and audits concurrent forwarding and shared queue admission. Across
+160 verified transfers it localizes much of the long default capped gap
+to reverse ACK wait. The 2 MiB duplex default plain/FEC goodput ratios
+to fixed QUIC remain 0.958/0.947. Another 96 transfers cap pacing at
+9.6 Mbit/s. The cap lowers shared-link ACK queueing and prevents duplex
+plain drops in eight pairs, with lower goodput and higher CPU.
+Native pacing, startup, shared-link goodput and the full service,
+security, reference and resource gates remain open.
+[Independent-direction and pacing-ceiling evidence](../evidence/kcp_leadership/2026-12-21/duplex-cap/README.md)

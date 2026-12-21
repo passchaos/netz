@@ -1,5 +1,5 @@
-"""A real UDP bottleneck shared by both directions of every routed flow."""
-from collections import deque
+"""A real UDP bottleneck for routed flows on shared or independent directions."""
+from heapq import heappop, heappush
 import os
 import select
 import socket
@@ -10,7 +10,8 @@ from link import CAPACITY, DELAY_NS, QUEUE_BYTES, Schedule
 
 
 class Relay(threading.Thread):
-    def __init__(self, flows, protocols, cpu, bandwidth=CAPACITY, delay_ns=DELAY_NS, limit=QUEUE_BYTES, step=False):
+    def __init__(self, flows, protocols, cpu, bandwidth=CAPACITY, delay_ns=DELAY_NS, limit=QUEUE_BYTES,
+                 step=False, duplex=False):
         super().__init__(daemon=True)
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind(('127.0.0.1', 0))
@@ -22,6 +23,7 @@ class Relay(threading.Thread):
         self.cpu = cpu
         self.native = [protocol != 'quic' for protocol in protocols]
         self.schedule = Schedule(len(flows), step, bandwidth)
+        self.duplex = duplex
         self.delay_ns = delay_ns
         self.limit = limit
         self.stop = threading.Event()
@@ -31,16 +33,16 @@ class Relay(threading.Thread):
         self.origin_ns = 0
 
     def run(self):
-        pending = deque()
+        pending = []
         bytes_pending = 0
-        available = 0
+        available = [0, 0]
         origin = self.origin_ns = time.monotonic_ns()
         try:
             os.sched_setaffinity(0, {self.cpu})
             while not self.stop.is_set() or pending:
                 now = time.monotonic_ns() - origin
                 while pending and pending[0][0] <= now:
-                    _, payload, target, event = pending.popleft()
+                    _, _, payload, target, event = heappop(pending)
                     self.sock.sendto(payload, target)
                     event[5] = time.monotonic_ns() - origin
                     bytes_pending -= len(payload)
@@ -63,12 +65,13 @@ class Relay(threading.Thread):
                        and payload[0] & 0xbf == 0x29)
                 event = [flow, direction, len(payload), arrival, None, None, ack]
                 self.events.append(event)
-                self.schedule.observe(flow, direction, len(payload), arrival, available)
+                self.schedule.observe(flow, direction, len(payload), arrival, max(available))
                 if bytes_pending + len(payload) > self.limit:
                     continue
-                available = self.schedule.finish(max(arrival, available), len(payload))
-                event[4] = available
-                pending.append((available + self.delay_ns, payload, target, event))
+                lane = direction if self.duplex else 0
+                finish = self.schedule.finish(max(arrival, available[lane]), len(payload))
+                available[lane] = event[4] = finish
+                heappush(pending, (finish + self.delay_ns, len(self.events), payload, target, event))
                 bytes_pending += len(payload)
                 self.peak_bytes = max(self.peak_bytes, bytes_pending)
         except Exception as error:

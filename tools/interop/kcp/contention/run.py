@@ -13,6 +13,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from benchmark import expected_checksum, record, reserve_ports
 from pacing.policy import environment as pacing_environment
+from pacing.policy import validate_rate
 from scaling.resources import wait_peers
 from relay import Relay
 
@@ -46,19 +47,20 @@ def flow_policies(protocol, paced, solo, competitor):
 
 
 def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=False, build='native',
-             native_lead_ms=0, competitor='quic', step=False, total=TOTAL, primary_first=False):
+             native_lead_ms=0, competitor='quic', step=False, total=TOTAL, primary_first=False,
+             duplex=False, pacing_rate=0):
     directory.mkdir(parents=True)
     policies = flow_policies(protocol, paced, solo, competitor)
     protocols = [name for name, _ in policies]
     socket_pairs = [reserve_ports() for _ in protocols]
     ports = [tuple(sock.getsockname()[1] for sock in pair) for pair in socket_pairs]
-    relay = Relay(ports, protocols, cpus[-1], step=step)
+    relay = Relay(ports, protocols, cpus[-1], step=step, duplex=duplex)
     processes = [{} for _ in protocols]
     handles = []
     executables = [binaries['quic' if name == 'quic' else build if i == 0 else 'native']
                    for i, name in enumerate(protocols)]
     env = {k: v for k, v in os.environ.items() if not k.startswith('NETZ_KCP_')}
-    environments = [pacing_environment(env, 0 if automatic else None) for _, automatic in policies]
+    environments = [pacing_environment(env, pacing_rate if enabled else None) for _, enabled in policies]
     relay.start()
     try:
         def start(flow, direction):
@@ -128,6 +130,8 @@ def transfer(binaries, directory, protocol, paced, cpus, head_start_ms, solo=Fal
         trace = dict(peak_bytes=relay.peak_bytes, events=relay.events, origin_ns=relay.origin_ns)
         if step:
             trace['steps'] = relay.schedule.steps
+        if duplex:
+            trace['duplex'] = True
         (directory / 'relay.json').write_text(json.dumps(trace) + '\n')
     return dict(records=records, resources=resources)
 
@@ -145,6 +149,9 @@ def main():
     parser.add_argument('--native-lead-ms', type=int, default=0)
     parser.add_argument('--competitor', choices=('quic', 'matched'), default='quic')
     parser.add_argument('--step', action='store_true')
+    parser.add_argument('--duplex', action='store_true', help='serialize forward and reverse traffic independently')
+    parser.add_argument('--pacing-rate', type=int, default=0, metavar='BYTES_PER_SECOND',
+                        help='limit paced KCP rows to this wire rate (zero leaves the derived rate uncapped)')
     parser.add_argument('--bytes', type=int, default=TOTAL, dest='total')
     parser.add_argument('--solo', action='store_true')
     args = parser.parse_args()
@@ -160,6 +167,10 @@ def main():
         parser.error('use a process lead for matching native and QUIC setup times')
     if not PAYLOAD <= args.total <= 32 * TOTAL:
         parser.error('invalid transfer size for the requested profile')
+    try:
+        validate_rate(args.pacing_rate)
+    except ValueError as error:
+        parser.error(str(error))
     if args.profiles and len(set(args.profiles)) != len(args.profiles):
         parser.error('duplicate profile')
     controller = min(allowed - set(args.cpus))
@@ -175,6 +186,10 @@ def main():
                   competitor=args.competitor, step=args.step, total=args.total,
                   load_before=os.getloadavg(),
                   trials=[], failures=[])
+    if args.duplex:
+        result['duplex'] = True
+    if args.pacing_rate:
+        result['pacing_rate'] = args.pacing_rate
     args.output.mkdir(parents=True)
     partial = args.output / 'results.partial.json'
     for pair in range(1, args.pairs + 1):
@@ -187,7 +202,7 @@ def main():
                 receipt = transfer(binaries, where, protocol, paced, cpus, args.head_start_ms,
                                    solo=args.solo, build=build, native_lead_ms=args.native_lead_ms,
                                    competitor=args.competitor, step=args.step, total=args.total,
-                                   primary_first=swap)
+                                   primary_first=swap, duplex=args.duplex, pacing_rate=args.pacing_rate)
             except Exception as error:
                 result['failures'].append(dict(identity, error=str(error)))
                 print('FAIL', identity, error, flush=True)

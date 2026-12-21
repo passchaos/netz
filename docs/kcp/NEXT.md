@@ -1,5 +1,21 @@
 # KCP goal continuation
 
+## Separate forward and reverse serialization on the cap (2026-12-21)
+
+In eight pairs on the fixed 2 MiB workload, independent reverse
+serialization raises default plain/FEC goodput by 21.4%/15.4%.
+The late compact-ACK wait p95 goes from 44.4/38.1 ms to zero.
+Default duplex KCP retains a startup gap and reaches 0.958/0.947 of
+fixed QUIC goodput. The shared-link 9.6 Mbit/s pacing ceiling separates
+queue delay from useful capacity. It lowers late ACK wait p95 to
+6.8 ms for both profiles, with lower goodput and higher CPU.
+[Duplex and ceiling qualification](../evidence/kcp_leadership/2026-12-21/duplex-cap/README.md)
+
+Isolate the actual wire burst allowance from the FEC admission
+reservation. Test smaller paced bursts at the same derived average
+rate, with startup, delivery deadlines and CPU measured independently.
+Qualify any improvement with shared competition and a real outage.
+
 ## Isolate ACK-credit idle time on the single-flow cap (2026-12-21)
 
 At 20 ms RTT and 10 Mbit/s, a fixed 2 MiB ReleaseFast KCP sender leaves
@@ -11,11 +27,6 @@ Completion goodput is 8.937/8.763 Mbit/s versus QUIC's 9.219 Mbit/s.
 The stable-RTT additive-credit prototype's four capped intervals cross
 parity. The patch is retained with the audited results.
 [Solo cap traces and candidate pairs](../evidence/kcp_leadership/2026-12-21/solo-idle/README.md)
-
-Measure ACK arrival and forward burst sizes with separate reverse
-serialization as a control. Compare burst smoothing and startup at the
-existing queue and resource limits, then repeat any gain with both
-profiles under competition and a genuine outage.
 
 ## Space quiet-flight timeout retries (2026-12-21)
 

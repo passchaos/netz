@@ -39,6 +39,14 @@ goodput uses receiver-verified bytes divided by the client's elapsed time.
 Compact ACK gap statistics use native reverse records identified by their
 wire header and extent.
 
+Use `--duplex` to give each direction its own 10 Mbit/s FIFO serializer.
+Both directions still use the 10 ms propagation delay and share the
+80 KiB admission limit. Forward overlap and utilization then refer to
+the forward serializer. The audit validates that both directions can
+serialize concurrently and replays queued bytes in actual forwarding order.
+Use `--pacing-rate BYTES_PER_SECOND` to limit the wire rate of the paced
+native rows. By default these rows use the derived rate.
+
 ## Changing bandwidth and matching KCP peers
 
 Use `--competitor matched` to give the second flow the first flow's
