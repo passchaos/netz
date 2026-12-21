@@ -1355,3 +1355,17 @@ plain drops in eight pairs, with lower goodput and higher CPU.
 Native pacing, startup, shared-link goodput and the full service,
 security, reference and resource gates remain open.
 [Independent-direction and pacing-ceiling evidence](../evidence/kcp_leadership/2026-12-21/duplex-cap/README.md)
+
+## Narrow paced wire-burst screen (2026-12-21)
+
+The candidate separates FEC output reservation from the wire burst.
+One-MTU encrypted FEC service, two-MTU key updates and independent
+wire-budget tests pass. Across 320 audited solo transfers, derived
+two-MTU pacing smooths one-millisecond ingress but causes duplex losses
+and higher retransmits. An identical 10 Mbit/s ceiling for both arms
+removes duplex drops. It improves shared plain ACK queueing at a paired
+CPU cost of 29%. In 32 real-outage transfers the FEC throughput gain
+coexists with a plain throughput loss. The candidate was withdrawn
+and the exact runtime and fixture patch is retained. Startup rate,
+pacing costs, contention and the other accepted gates remain open.
+[Audited wire-burst results](../evidence/kcp_leadership/2026-12-21/wire-burst/README.md)

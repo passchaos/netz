@@ -1,5 +1,25 @@
 # KCP goal continuation
 
+## Separate wire bursts from FEC reservation (2026-12-21)
+
+Two MTUs reduces the shared 2 MiB later ingress count p95 to 3
+datagrams per millisecond. Derived-rate ACK queueing persists.
+On duplex the candidate reaches about 32 Mbit/s of forward ingress
+in the 20 ms before first drops near 100 ms. Its 2 MiB goodput
+ratios to the usual pacing are 0.795 plain and 0.897 FEC. Six MTUs
+also raises retry counts. With both arms capped at 10 Mbit/s, duplex
+drops disappear and the two-MTU shared plain ACK wait p95 falls from
+29.4 to 12.6 ms, with a 29% paired CPU cost. The candidate was
+withdrawn after 352 audited transfers.
+[Wire-burst and outage qualification](../evidence/kcp_leadership/2026-12-21/wire-burst/README.md)
+
+Trace congestion window, RTT, derived rate and actual departures
+through the first 120 ms and the first duplex drop. Use the measured
+feedback to test a bounded startup rate without requiring a known link
+ceiling. The 100 ms outage shows a 16.4% FEC gain and a 13.5% plain
+loss. Isolate FEC admission in a control with the usual wire burst
+before changing recovery policy.
+
 ## Separate forward and reverse serialization on the cap (2026-12-21)
 
 In eight pairs on the fixed 2 MiB workload, independent reverse
@@ -10,11 +30,6 @@ fixed QUIC goodput. The shared-link 9.6 Mbit/s pacing ceiling separates
 queue delay from useful capacity. It lowers late ACK wait p95 to
 6.8 ms for both profiles, with lower goodput and higher CPU.
 [Duplex and ceiling qualification](../evidence/kcp_leadership/2026-12-21/duplex-cap/README.md)
-
-Isolate the actual wire burst allowance from the FEC admission
-reservation. Test smaller paced bursts at the same derived average
-rate, with startup, delivery deadlines and CPU measured independently.
-Qualify any improvement with shared competition and a real outage.
 
 ## Isolate ACK-credit idle time on the single-flow cap (2026-12-21)
 
