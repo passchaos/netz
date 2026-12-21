@@ -1,0 +1,221 @@
+{
+  "verified_flows": 4,
+  "groups": 4,
+  "solo": true,
+  "head_start_ms": 0,
+  "native_lead_ms": 0,
+  "rows": [
+    {
+      "label": "plain-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        1837680715
+      ],
+      "retransmits": [
+        9
+      ],
+      "overlap_ns": 1813871035,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9676189575407163,
+      "drops": [
+        9
+      ],
+      "idle_gap_ns": [
+        17503127.0,
+        20657821
+      ],
+      "large_ingress_gap_ns": [
+        [
+          967331,
+          3391060
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1019618.0,
+          2697973
+        ]
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        1893171242
+      ],
+      "retransmits": [
+        2
+      ],
+      "overlap_ns": 1871468579,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9697513601696436,
+      "drops": [
+        2
+      ],
+      "idle_gap_ns": [
+        1724447.0,
+        17607858
+      ],
+      "large_ingress_gap_ns": [
+        [
+          962618,
+          3396790
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1025899.5,
+          2925557
+        ]
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        1891635665
+      ],
+      "retransmits": [
+        1
+      ],
+      "overlap_ns": 1869921177,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9722951011854335,
+      "drops": [
+        1
+      ],
+      "idle_gap_ns": [
+        14267790.0,
+        19478026
+      ],
+      "large_ingress_gap_ns": [
+        [
+          949159.0,
+          2930002
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1025391.0,
+          2728963
+        ]
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        1836228958
+      ],
+      "retransmits": [
+        1
+      ],
+      "overlap_ns": 1814833557,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9671057674849903,
+      "drops": [
+        1
+      ],
+      "idle_gap_ns": [
+        235124,
+        20586358
+      ],
+      "large_ingress_gap_ns": [
+        [
+          968747,
+          2950372
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          1024590,
+          2425766
+        ]
+      ]
+    }
+  ],
+  "medians": [
+    {
+      "label": "plain-paced",
+      "client_mib_s": [
+        1.0887583952856752
+      ],
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "overlap_ns": 1814352296.0,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "busy_fraction": 0.9673623625128533,
+      "drops": [
+        5.0
+      ],
+      "retransmits": [
+        5.0
+      ],
+      "compact_ack_gap_ns": [
+        1022104.0,
+        2561869.5
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "client_mib_s": [
+        1.056857086315817
+      ],
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "overlap_ns": 1870694878.0,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "busy_fraction": 0.9710232306775386,
+      "drops": [
+        1.5
+      ],
+      "retransmits": [
+        1.5
+      ],
+      "compact_ack_gap_ns": [
+        1025645.25,
+        2827260.0
+      ]
+    }
+  ],
+  "paced_throughput": {},
+  "candidate": {}
+}

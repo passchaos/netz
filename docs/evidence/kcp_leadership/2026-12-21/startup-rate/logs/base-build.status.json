@@ -1,0 +1,6 @@
+{
+  "status": "cancelled",
+  "exit_code": 130,
+  "reason": "Existing ReleaseFast peer matched every current KCP source hash and its frozen binary hash; stopped redundant rebuild before source instrumentation.",
+  "reused_manifest": "base.manifest.json"
+}

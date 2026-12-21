@@ -1,0 +1,50 @@
+{
+  "status": "rejected",
+  "qualified": false,
+  "expected_groups": 8,
+  "completed": [
+    {
+      "pair": 1,
+      "label": "plain-paced",
+      "elapsed_ns": 1845066579
+    },
+    {
+      "pair": 1,
+      "label": "fec-paced",
+      "elapsed_ns": 1855404013
+    },
+    {
+      "pair": 1,
+      "label": "fec-paced-candidate",
+      "elapsed_ns": 3482366340
+    },
+    {
+      "pair": 2,
+      "label": "fec-paced-candidate",
+      "elapsed_ns": 2063520398
+    },
+    {
+      "pair": 2,
+      "label": "fec-paced",
+      "elapsed_ns": 1853496294
+    }
+  ],
+  "failures": [
+    {
+      "pair": 1,
+      "label": "plain-paced-candidate",
+      "error": "(0, 'client')"
+    }
+  ],
+  "directories": [
+    "1-fec-paced-candidate",
+    "2-fec-paced-candidate",
+    "1-plain-paced-candidate",
+    "2-fec-paced",
+    "1-fec-paced",
+    "1-plain-paced",
+    "2-plain-paced-candidate"
+  ],
+  "stopped_with_signal": "SIGTERM",
+  "exit_code": 143
+}

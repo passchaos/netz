@@ -1,5 +1,25 @@
 # KCP goal continuation
 
+## Trace startup rates and reject rate-only growth bounds (2026-12-21)
+
+Synchronized sender/relay traces show duplex probing at derived rates of
+31.7–40.0 Mbit/s plain and 34.1–34.3 Mbit/s FEC on the 10 Mbit/s forward
+serializer. The first plain trace drops at 100.38 ms; its RTT stops probing
+after the queue fills. Shared traces stop at windows 36–41 and have no drops.
+
+A per-RTT doubling boundary with an RTT hold passes unit/interop tests but
+times out in the real-UDP diagnostic screen. Removing that hold completes
+160 fixed ReleaseFast transfers, yet loses significantly on all four duplex
+rows. Short plain/FEC ratios are 0.434/0.442, long ratios 0.713/0.694, with
+more CPU, wire bytes and retries. Both candidates are withdrawn.
+[Startup-rate traces and all trials](../evidence/kcp_leadership/2026-12-21/startup-rate/README.md)
+
+Measure reservation/actual bucket credits and clocks, queue ready times,
+and ARQ timestamps against actual departure around rate changes and the
+first retry. Separate local admission delay from forward queue feedback
+before another startup-rate policy. Keep both layouts, short/long transfers,
+FEC modes and the complete original acceptance scope.
+
 ## Separate wire bursts from FEC reservation (2026-12-21)
 
 Two MTUs reduces the shared 2 MiB later ingress count p95 to 3

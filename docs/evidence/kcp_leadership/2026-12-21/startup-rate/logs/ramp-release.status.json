@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "exit_code": 0,
+  "reason": "ReleaseFast build and tests finished before the stop signal; authoritative tool session returned exit 0.",
+  "build_log": "ramp-release.log"
+}

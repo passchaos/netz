@@ -8,6 +8,15 @@ KCP-versus-QUIC benchmark alone does not establish this objective.
 This goal remains open until every gate below has current, reproducible evidence.
 A successful optimization or a reduced benchmark is progress, not completion.
 
+The 2026-12-21 startup-rate continuation retains synchronized sender/relay
+samples and 160 independently audited fixed transfers. Both bounded-rate
+prototypes were withdrawn: the first has a 120-second diagnostic timeout,
+and the second loses all four duplex throughput rows with additional CPU,
+wire bytes and retries. The restored current implementation passes 427 Debug
+tests. No original functionality/performance gate is removed or completed by
+this diagnostic checkpoint.
+[Startup-rate evidence](../evidence/kcp_leadership/2026-12-21/startup-rate/README.md)
+
 The user narrowed the platform scope on 2026-12-16: focus optimization and
 acceptance on the current Linux/aarch64 host. Windows/macOS work is deferred;
 already completed cross-platform evidence remains historical and is not a

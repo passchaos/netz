@@ -1,0 +1,30 @@
+test-kcp
++- run test 428 pass, 1 fail (429 total)
+error: 'kcp.runtime.protection.service_test.test.default FEC service reduces clean parity, restores full parity after loss and recovers data' failed:
+       expected 10, found 20
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:118:17: 0x15869cf in expectEqualInner__anon_44626 (test)
+                       return error.TestExpectedEqual;
+                       ^
+       /nav_env/Temp/zig-aarch64-linux-0.16.0/lib/std/testing.zig:83:5: 0x16267f7 in expectEqual (test)
+           return expectEqualInner(T, expected, actual);
+           ^
+       /nav_env/project-z/netz/src/kcp/runtime/protection/service_test.zig:218:5: 0x1626967 in test.default FEC service reduces clean parity, restores full parity after loss and recovers data (test)
+           try std.testing.expectEqual(@as(usize, 10), counter.data);
+           ^
+failed command: ./.zig-cache/o/61e4be96993e6118b73a085a0d7202c8/test --cache-dir=./.zig-cache --seed=0x538c69a1 --listen=-
+
+Build Summary: 7/9 steps succeeded (1 failed); 428/429 tests passed (1 failed)
+test-kcp transitive failure
++- run test 428 pass, 1 fail (429 total)
+   +- compile test Debug native success 25s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 21ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 45ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/bff65547459040fe5317c77fa635371d/build /nav_env/Temp/zig-aarch64-linux-0.16.0/zig /nav_env/Temp/zig-aarch64-linux-0.16.0/lib /nav_env/project-z/netz .zig-cache /home/passchaos/.cache/zig --seed 0x538c69a1 -Z1204e88c30cf3190 test-kcp -Doptimize=Debug -j2 --summary all

@@ -1,0 +1,221 @@
+{
+  "verified_flows": 4,
+  "groups": 4,
+  "solo": true,
+  "head_start_ms": 0,
+  "native_lead_ms": 0,
+  "rows": [
+    {
+      "label": "plain-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        1883422737
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 1858137154,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9721525647939334,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        993135.0,
+        10382375
+      ],
+      "large_ingress_gap_ns": [
+        [
+          10935,
+          6385619
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          53889,
+          8201946
+        ]
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 1,
+      "elapsed_ns": [
+        1909793519
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 1888804335,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9793340505013188,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        988315.5,
+        9689409
+      ],
+      "large_ingress_gap_ns": [
+        [
+          9315,
+          7345367
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          33273.5,
+          8224696
+        ]
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        1914893534
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 1891819361,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9775415338927805,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        969042,
+        6069307
+      ],
+      "large_ingress_gap_ns": [
+        [
+          15782.5,
+          6256525
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          56098.0,
+          7192134
+        ]
+      ]
+    },
+    {
+      "label": "plain-paced",
+      "pair": 2,
+      "elapsed_ns": [
+        1881975470
+      ],
+      "retransmits": [
+        0
+      ],
+      "overlap_ns": 1860000115,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "busy_fraction": 0.9725328430960877,
+      "drops": [
+        0
+      ],
+      "idle_gap_ns": [
+        980690.5,
+        9244059
+      ],
+      "large_ingress_gap_ns": [
+        [
+          54279,
+          5227351
+        ]
+      ],
+      "compact_ack_gap_ns": [
+        [
+          72594,
+          5828338
+        ]
+      ]
+    }
+  ],
+  "medians": [
+    {
+      "label": "plain-paced",
+      "client_mib_s": [
+        1.0623046435205359
+      ],
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "overlap_ns": 1859068634.5,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "busy_fraction": 0.9723427039450105,
+      "drops": [
+        0.0
+      ],
+      "retransmits": [
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        63241.5,
+        7015142.0
+      ]
+    },
+    {
+      "label": "fec-paced",
+      "client_mib_s": [
+        1.045837200422055
+      ],
+      "forward_share": [
+        1.0
+      ],
+      "late_forward_share": [
+        1.0
+      ],
+      "overlap_ns": 1890311848.0,
+      "start_offset_ns": null,
+      "ingress_offset_ns": null,
+      "busy_fraction": 0.9784377921970497,
+      "drops": [
+        0.0
+      ],
+      "retransmits": [
+        0.0
+      ],
+      "compact_ack_gap_ns": [
+        44685.75,
+        7708415.0
+      ]
+    }
+  ],
+  "paced_throughput": {},
+  "candidate": {}
+}

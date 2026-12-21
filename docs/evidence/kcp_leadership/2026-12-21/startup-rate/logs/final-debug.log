@@ -1,0 +1,12 @@
+Build Summary: 9/9 steps succeeded; 427/427 tests passed
+test-kcp success
++- run test 427 pass (427 total) 6s MaxRSS:25M
+   +- compile test Debug native success 29s MaxRSS:1G
+      +- WriteFile cached
+      +- compile obj vort-br-record-optimal Debug native cached 18ms MaxRSS:38M
+      +- WriteFile cached
+      +- compile obj vort-zstd-huffman-x2 Debug native cached 20ms MaxRSS:38M
+      +- compile obj vort-br-record-optimal Debug native (reused)
+      +- compile obj vort-zstd-huffman-x2 Debug native (reused)
+      +- options cached
+      +- options cached

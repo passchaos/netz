@@ -1,0 +1,5 @@
+{
+  "status": "rejected",
+  "reason": "Eight paired duplex 512 KiB transfers prove throughput losses and CPU/wire/retry increases; withdrew the runtime candidate before further default qualification.",
+  "withdrawn": true
+}

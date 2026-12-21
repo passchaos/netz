@@ -1,0 +1,6 @@
+PASS {'pair': 1, 'label': 'plain-paced'} [1845066579]
+FAIL {'pair': 1, 'label': 'plain-paced-candidate'} (0, 'client')
+PASS {'pair': 1, 'label': 'fec-paced'} [1855404013]
+PASS {'pair': 1, 'label': 'fec-paced-candidate'} [3482366340]
+PASS {'pair': 2, 'label': 'fec-paced-candidate'} [2063520398]
+PASS {'pair': 2, 'label': 'fec-paced'} [1853496294]

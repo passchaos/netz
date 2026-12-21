@@ -1,0 +1,7 @@
+{
+  "archive": "docs/evidence/kcp_leadership/2026-12-21/startup-rate/raw-results.tar.gz",
+  "sha256": "30a951264d1f69d0c7eaef17d0021518095eb3c75d0c36b0b74d666334b10670",
+  "bytes": 7113993,
+  "extracted_replay": "passed",
+  "verified_paired_transfers": 160
+}
